@@ -183,8 +183,7 @@
 
 [data-pm] .catalog-cards > .lib-card--overlay .test-card__title {
   display: -webkit-box;
-  color: var(--palette-black);
-  text-shadow: 0 0 2px var(--palette-white), 0 0 4px var(--palette-white);
+  color: var(--palette-white);
   white-space: normal;
   text-wrap: pretty;
   overflow-wrap: anywhere;
@@ -192,14 +191,13 @@
 }
 
 [data-pm] .catalog-cards > .lib-card--overlay :is(.test-card__description, .lib-card__facts, .lib-card__why, .lib-card__pin) {
-  color: color-mix(in srgb, var(--palette-black) 88%, transparent);
-  text-shadow: 0 0 2px var(--palette-white);
+  color: var(--palette-white);
   white-space: normal;
 }
 
 [data-pm] .lib-card--overlay .lib-mark {
-  background: color-mix(in srgb, var(--palette-blue) 24%, var(--palette-white));
-  color: var(--palette-black);
+  background: var(--palette-blue-pressed);
+  color: inherit;
 }
 
 .lib-card--overlay .test-card:is(:active, [data-pressed]) .lib-card__cover {
