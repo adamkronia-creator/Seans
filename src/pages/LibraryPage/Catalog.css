@@ -185,10 +185,6 @@
   contain-intrinsic-size: auto 224px;
 }
 
-[data-pm] .catalog-library .library-page__list--cards .lib-card--overlay {
-  contain-intrinsic-size: auto var(--catalog-cover-height);
-}
-
 [data-pm] .catalog-library .library-page__list--cards :is(.lib-card__check, .lib-card__heart) {
   top: var(--space-3);
   right: var(--space-3);
@@ -274,8 +270,12 @@
 }
 
 [data-pm] .catalog-library .library-page__list--cards .lib-card__favorite {
-  inset-block-start: var(--space-1);
-  inset-inline-end: var(--space-1);
+  inset-block-start: var(--catalog-favorite-inset, var(--space-1));
+  inset-inline-end: var(--catalog-favorite-inset, var(--space-1));
+}
+
+[data-pm] .catalog-library .lib-card--overlay .lib-card__favorite {
+  --catalog-favorite-inset: calc(var(--catalog-cover-pad) - (var(--favorite-target-size) - var(--favorite-badge-size)) / 2);
 }
 
 [data-pm] .catalog-library .library-page__list--cards .lib-card--selected .lib-card__favorite {

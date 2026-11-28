@@ -595,7 +595,7 @@ const SMOL: TestSettingsData = {
 };
 
 /** Данные экрана настроек для теста из библиотеки */
-export function testSettings(test: LibraryTest): TestSettingsData {
+export function testSettings(test: Pick<LibraryTest, 'id' | 'title' | 'description'>): TestSettingsData {
   if (test.id === 'bdi') return BDI;
   if (test.id === 'smol') return SMOL;
   if (test.id === 'bhs') return BHS;

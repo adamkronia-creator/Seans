@@ -46,7 +46,8 @@ import { useListMotion } from '../../utils/listMotion';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
 import { taskSettings } from '../../data/taskSettings';
-import { testCardDescription } from '../../data/testSettings';
+import { testCardDescription, testSettings } from '../../data/testSettings';
+import IconQuestionCount from '../../assets/icons/test-settings/question-count.svg?react';
 import { ChatsHeader } from '../MessagesPage/ChatsHeader';
 import { useLibrarySelection } from './LibrarySelection';
 import '../MessagesPage/MessagesPage.css';
@@ -193,6 +194,7 @@ function LibraryList(p: ListProps) {
         const facts = p.catalogLayout === 'cards' ? [duration, entry.d.format].filter(Boolean)
           : p.catalogLayout === 'list' ? [] : entry.d.line;
         const illustratedTest = catalog.kind === 'test' && p.catalogLayout === 'cards';
+        const questions = illustratedTest ? testSettings(entry.item).questions : undefined;
         const ResultIcon = entry.d.facets.result?.includes('profile') ? IconScaleProfile : IconTotalScore;
         const why = hit ? (hit.via ? `Близко по смыслу: ${hit.via}` : hit.visible ? undefined : `${hit.fieldLabel}: ${hit.text}`) : undefined;
         return (
@@ -208,10 +210,15 @@ function LibraryList(p: ListProps) {
             onFavoriteChange={setFavorites && ((on) => setFavorites([id], on))}
             selecting={p.selecting}
             onClick={p.onOpen}
-            facts={illustratedTest && facts.length > 0 ? (
+            facts={illustratedTest && (facts.length > 0 || questions !== undefined) ? (
               <span className="lib-card__fact-list">
                 {duration && <span><IconClock aria-hidden="true" />{duration}</span>}
-                {duration && entry.d.format && ' '}
+                {questions !== undefined && (
+                  <span>
+                    <IconQuestionCount className="lib-card__questions-icon" aria-hidden="true" />
+                    {questions} {plural(questions, ['вопрос', 'вопроса', 'вопросов'])}
+                  </span>
+                )}
                 {entry.d.format && <span><ResultIcon aria-hidden="true" />{entry.d.format}</span>}
               </span>
             ) : facts.join(' · ') || undefined}
