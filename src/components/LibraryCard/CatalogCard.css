@@ -91,7 +91,11 @@
   font-weight: 400;
 }
 
-/* Перед заголовком оставляем высоту бейджа и зазор 40; поля добавляет сам текстовый блок. */
+.lib-card__caption {
+  display: contents;
+}
+
+/* Перед заголовком оставляем высоту бейджа и зазор не меньше 40; поля добавляет сам текстовый блок. */
 .catalog-cards > .lib-card--overlay {
   --catalog-cover-top: calc(var(--space-8) + var(--space-10));
   --catalog-cover-pad: var(--space-3);
@@ -99,6 +103,7 @@
 
 [data-pm] .catalog-cards > .lib-card--overlay .test-card {
   position: relative;
+  justify-content: flex-end;
   padding-block-start: var(--catalog-cover-top);
 }
 
@@ -109,9 +114,19 @@
 }
 
 [data-pm] .catalog-cards > .lib-card--overlay .test-card__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  z-index: 0;
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+.lib-card--overlay .lib-card__caption {
   position: relative;
   isolation: isolate;
-  flex: 1 0 auto;
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-1);
   padding: var(--catalog-cover-pad);
 }
@@ -142,29 +157,28 @@
     color-mix(in srgb, var(--palette-black) 85%, transparent) var(--space-12),
     var(--palette-black) var(--space-16)
   );
-  position: absolute;
-  inset: var(--glass-start) 0 0;
+  grid-area: 1 / 1;
+  margin-block-start: var(--glass-start);
   z-index: -1;
-  overflow: hidden;
   pointer-events: none;
   font: var(--type-headline);
   -webkit-mask-image: var(--glass-mask);
   mask-image: var(--glass-mask);
 }
 
-/* Копия повторяет высоту карточки, в том числе когда подписи занимают больше строк. */
+/* Маска следует за заголовком в сетке, а изображение позиционируется по всей карточке. */
 .lib-card__glass img {
   position: absolute;
-  inset: auto 0 0;
+  inset: 0;
   width: 100%;
-  height: calc(100% + var(--catalog-cover-top) + var(--glass-start));
+  height: 100%;
   object-fit: cover;
   filter: blur(var(--space-3));
   transform: scale(1.1);
 }
 
 /* Светлая вуаль поддерживает контраст первой строки ещё до начала размытия. */
-.lib-card--overlay .test-card__body::after {
+.lib-card--overlay .lib-card__caption::after {
   position: absolute;
   inset: calc(var(--space-4) * -1) 0 0;
   z-index: -1;
@@ -195,6 +209,10 @@
   color: var(--palette-black);
 }
 
-.lib-card--overlay .test-card:is(:active, [data-pressed]) :is(.lib-card__cover, .lib-card__glass) {
+.lib-card--overlay .test-card:is(:active, [data-pressed]) .lib-card__cover {
   filter: brightness(0.9);
+}
+
+.lib-card--overlay .test-card:is(:active, [data-pressed]) .lib-card__glass img {
+  filter: blur(var(--space-3)) brightness(0.9);
 }

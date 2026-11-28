@@ -60,21 +60,23 @@ export function LibraryCard({ test, cover, overlayText, coverBadge = test.abbr, 
               <img src={glassCover} alt="" loading="lazy" decoding="async" />
             </span>
           )}
-          <span className="test-card__top lib-card__top">
-            <span className="test-card__title">
-              <Highlight text={test.title} words={marks} />
+          <span className="lib-card__caption">
+            <span className="test-card__top lib-card__top">
+              <span className="test-card__title">
+                <Highlight text={test.title} words={marks} />
+              </span>
+              {pinned && (
+                <svg className="lib-card__pin" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Закреплён">
+                  <path d="M9 3.5h6l-1 6 3 3.5H7l3-3.5-1-6zM12 13v7.5" />
+                </svg>
+              )}
             </span>
-            {pinned && (
-              <svg className="lib-card__pin" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Закреплён">
-                <path d="M9 3.5h6l-1 6 3 3.5H7l3-3.5-1-6zM12 13v7.5" />
-              </svg>
-            )}
+            <span className={description ? 'test-card__description lib-card__description--full' : 'test-card__description'}>
+              <Highlight text={description ?? test.catalogDescription ?? test.description} words={marks} />
+            </span>
+            {facts && <span className="lib-card__facts">{facts}</span>}
+            {why && <span className="lib-card__why">{why}</span>}
           </span>
-          <span className={description ? 'test-card__description lib-card__description--full' : 'test-card__description'}>
-            <Highlight text={description ?? test.catalogDescription ?? test.description} words={marks} />
-          </span>
-          {facts && <span className="lib-card__facts">{facts}</span>}
-          {why && <span className="lib-card__why">{why}</span>}
         </span>
       </button>
       {onFavoriteChange ? (
