@@ -95,16 +95,15 @@
   display: contents;
 }
 
-/* Перед заголовком оставляем высоту бейджа и зазор не меньше 40; поля добавляет сам текстовый блок. */
+/* Вместе с верхним полем текста оставляем место под бейдж. */
 .catalog-cards > .lib-card--overlay {
-  --catalog-cover-top: calc(var(--space-8) + var(--space-10));
+  --catalog-cover-top: calc(var(--space-8) + var(--space-1));
   --catalog-cover-pad: var(--space-3);
 }
 
 [data-pm] .catalog-cards > .lib-card--overlay .test-card {
   position: relative;
   justify-content: flex-end;
-  min-block-size: calc(var(--space-16) * 4 + var(--space-6));
   padding-block-start: var(--catalog-cover-top);
 }
 
@@ -126,12 +125,8 @@
   grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   padding: var(--catalog-cover-pad);
-}
-
-.catalog-cards > .lib-card--overlay .lib-card__facts {
-  margin-block-start: var(--space-1);
 }
 
 .lib-card--overlay .lib-card__fact-list {
@@ -179,6 +174,7 @@
 /* На широких карточках сохраняем верхний фокус и совпадение чёткого и размытого слоёв. */
 .lib-card--overlay :is(.lib-card__cover, .lib-card__glass img) {
   object-position: center 20%;
+  opacity: 0.8;
 }
 
 [data-pm] .catalog-cards > .lib-card--overlay .test-card__title {
@@ -187,12 +183,22 @@
   white-space: normal;
   text-wrap: pretty;
   overflow-wrap: anywhere;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
 }
 
 [data-pm] .catalog-cards > .lib-card--overlay :is(.test-card__description, .lib-card__facts, .lib-card__why) {
   color: var(--text-secondary-on-dark);
   white-space: normal;
+}
+
+.lib-card--overlay .test-card__description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.lib-card--overlay .lib-card__why {
+  -webkit-line-clamp: 1;
 }
 
 [data-pm] .catalog-cards > .lib-card--overlay .lib-card__pin {
