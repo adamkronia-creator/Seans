@@ -104,7 +104,7 @@
 [data-pm] .catalog-cards > .lib-card--overlay .test-card {
   position: relative;
   justify-content: flex-end;
-  min-block-size: calc(var(--space-16) * 5 - var(--space-2));
+  min-block-size: calc(var(--space-16) * 4 + var(--space-6));
   padding-block-start: var(--catalog-cover-top);
 }
 
@@ -190,9 +190,13 @@
   -webkit-line-clamp: 3;
 }
 
-[data-pm] .catalog-cards > .lib-card--overlay :is(.test-card__description, .lib-card__facts, .lib-card__why, .lib-card__pin) {
-  color: var(--palette-white);
+[data-pm] .catalog-cards > .lib-card--overlay :is(.test-card__description, .lib-card__facts, .lib-card__why) {
+  color: var(--text-secondary-on-dark);
   white-space: normal;
+}
+
+[data-pm] .catalog-cards > .lib-card--overlay .lib-card__pin {
+  color: var(--palette-white);
 }
 
 [data-pm] .lib-card--overlay .lib-mark {

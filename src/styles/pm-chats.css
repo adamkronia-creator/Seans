@@ -642,7 +642,7 @@ html:has([data-pm]) body {
    Стекло становится тёмным, текст и значки белыми; цвета действий (синий) те же. */
 :root[data-ink='light'] [data-pm] {
   --text-primary: var(--palette-white);
-  --text-secondary: color-mix(in srgb, var(--palette-white) 82%, transparent);
+  --text-secondary: var(--text-secondary-on-dark);
   --text-icon: color-mix(in srgb, var(--palette-white) 82%, transparent);
   --text-chip: color-mix(in srgb, var(--palette-white) 82%, transparent);
   --icon-action: var(--palette-white);

@@ -19,6 +19,7 @@
   --text-primary: var(--palette-black);
   --icon-action: var(--palette-black); /* значки кнопок шапок (поиск, назад, меню): чёрные, не --text-primary */
   --text-secondary: color-mix(in srgb, var(--palette-black) 71%, var(--palette-white));
+  --text-secondary-on-dark: color-mix(in srgb, var(--palette-white) 82%, transparent);
   --text-disabled: color-mix(in srgb, var(--palette-black) 44%, var(--palette-white));
   --text-link: var(--palette-blue);
   --text-inverse: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
