@@ -185,6 +185,21 @@
   contain-intrinsic-size: auto 224px;
 }
 
+/* Высоту всех карточек тестов задаёт самая высокая карточка в текущей выдаче. */
+[data-pm] .catalog-library .library-page__list--test-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+}
+
+[data-pm] .catalog-library .library-page__list--test-cards > .lib-card {
+  content-visibility: visible;
+}
+
+[data-pm] .catalog-library .library-page__list--test-cards > .lib-card > .test-card {
+  height: 100%;
+}
+
 [data-pm] .catalog-library .library-page__list--cards :is(.lib-card__check, .lib-card__heart) {
   top: var(--space-3);
   right: var(--space-3);

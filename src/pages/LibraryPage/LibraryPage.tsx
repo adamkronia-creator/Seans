@@ -180,9 +180,10 @@ function LibraryList(p: ListProps) {
   const describe = (n: number) => `${n} ${plural(n, p.noun)}`;
   const marked = hasMarks(ctx.marks);
   const setFavorites = p.onSetFavorites;
+  const illustratedTests = catalog.kind === 'test' && p.catalogLayout === 'cards';
 
   const cards = (
-    <ul ref={rows} className={`library-page__list${p.catalogLayout === 'cards' ? ' library-page__list--cards catalog-cards' : ''}`}>
+    <ul ref={rows} className={`library-page__list${p.catalogLayout === 'cards' ? ' library-page__list--cards catalog-cards' : ''}${illustratedTests ? ' library-page__list--test-cards' : ''}`}>
       {listing.ids.slice(0, shown).map((id) => {
         const entry = catalog.byId.get(id);
         if (!entry) return null;
@@ -193,8 +194,7 @@ function LibraryList(p: ListProps) {
           : min === undefined ? undefined : `${min === max ? min : `${min}–${max}`} мин`;
         const facts = p.catalogLayout === 'cards' ? [duration, entry.d.format].filter(Boolean)
           : p.catalogLayout === 'list' ? [] : entry.d.line;
-        const illustratedTest = catalog.kind === 'test' && p.catalogLayout === 'cards';
-        const questions = illustratedTest ? testSettings(entry.item).questions : undefined;
+        const questions = illustratedTests ? testSettings(entry.item).questions : undefined;
         const ResultIcon = entry.d.facets.result?.includes('profile') ? IconScaleProfile : IconTotalScore;
         const why = hit ? (hit.via ? `Близко по смыслу: ${hit.via}` : hit.visible ? undefined : `${hit.fieldLabel}: ${hit.text}`) : undefined;
         return (
@@ -202,15 +202,15 @@ function LibraryList(p: ListProps) {
             key={id}
             test={entry.item}
             cover={p.catalogLayout === 'cards' ? entry.item.catalogCover : undefined}
-            overlayText={illustratedTest}
+            overlayText={illustratedTests}
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : undefined}
-            description={illustratedTest ? testCardDescription(id) : undefined}
+            description={illustratedTests ? testCardDescription(id) : undefined}
             favorite={ctx.favorites.has(id)}
             favoriteOnAvatar={p.catalogLayout === 'list'}
             onFavoriteChange={setFavorites && ((on) => setFavorites([id], on))}
             selecting={p.selecting}
             onClick={p.onOpen}
-            facts={illustratedTest && (facts.length > 0 || questions !== undefined) ? (
+            facts={illustratedTests && (facts.length > 0 || questions !== undefined) ? (
               <span className="lib-card__fact-list">
                 {duration && <span><IconClock aria-hidden="true" />{duration}</span>}
                 {questions !== undefined && (
