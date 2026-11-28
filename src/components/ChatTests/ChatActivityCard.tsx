@@ -32,7 +32,7 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
     : (done ? 'Завершено' : assigned ? 'Назначено' : 'Отправлено');
 
   return (
-    <li className="chat-activity-card" data-selecting={selecting || undefined} data-selected={selected || undefined} {...pick}>
+    <li className="chat-activity-card" data-kind={kind} data-selecting={selecting || undefined} data-selected={selected || undefined} {...pick}>
       <button type="button" className="test-card" onClick={onOpen}>
         <span className="test-card__avatar" style={{ '--tint': item.tint } as CSSProperties}>
           <img

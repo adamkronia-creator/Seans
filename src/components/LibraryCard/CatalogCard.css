@@ -104,6 +104,7 @@
 [data-pm] .catalog-cards > .lib-card--overlay .test-card {
   position: relative;
   justify-content: flex-end;
+  min-block-size: calc(var(--space-16) * 5 - var(--space-2));
   padding-block-start: var(--catalog-cover-top);
 }
 
@@ -175,6 +176,11 @@
   object-fit: cover;
   filter: blur(var(--space-3));
   transform: scale(1.1);
+}
+
+/* На широких карточках сохраняем верхний фокус и совпадение чёткого и размытого слоёв. */
+.lib-card--overlay :is(.lib-card__cover, .lib-card__glass img) {
+  object-position: center 20%;
 }
 
 /* Светлая вуаль поддерживает контраст первой строки ещё до начала размытия. */

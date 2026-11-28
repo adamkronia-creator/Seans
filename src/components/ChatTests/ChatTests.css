@@ -296,6 +296,10 @@
   --cover-action-inset: var(--space-1);
 }
 
+.chat-activity-card[data-kind='test'] .lib-card__cover {
+  object-position: center 20%;
+}
+
 .chat-activity-card .test-card__title {
   display: block;
   text-overflow: ellipsis;
