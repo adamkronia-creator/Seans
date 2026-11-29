@@ -16,6 +16,8 @@
   --bg-raised: var(--palette-white);
   --bg-field: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));
   --controls-fill: color-mix(in srgb, var(--bg-field) 80%, transparent);
+  --controls-outline: var(--hairline) solid var(--border-subtle);
+  --controls-outline-offset: calc(var(--hairline) * -1);
   --controls-blur: blur(var(--space-2));
   --bg-subtle: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
   --border-subtle: color-mix(in srgb, var(--palette-black) 10%, var(--palette-white));
@@ -105,10 +107,18 @@
 [data-pm] .screen-header__chips.ts-settings-chips {
   border-radius: var(--radius-full);
   background: var(--controls-fill);
-  outline: var(--hairline) solid var(--border-subtle);
-  outline-offset: calc(var(--hairline) * -1);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
   -webkit-backdrop-filter: var(--controls-blur);
   backdrop-filter: var(--controls-blur);
+}
+
+[data-pm] :is(.messages--dialogs .chats-header__action, .profile :is(.profile__qr-btn, .profile__menu-btn, .profile__side-btn, .profile__card-button), .test-settings__button[aria-pressed], .scale-chip):not(:focus-visible),
+[data-pm] .catalog-layout,
+[data-pm] .catalog-layout::before {
+  border: 0;
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
 }
 
 [data-pm] :is(.catalog-library, .messages--dialogs) :is(.catalog-search, .chats-header) .search-field {
@@ -470,7 +480,6 @@ html:has([data-pm]) body {
 /* Белое стекло: кнопки «поиск» и «оповещения», невыбранные чипсы (слой под подписью гаснет там, где её накрывает синяя плашка),
    плитка «добавить историю», поле поиска */
 [data-pm] .chats-header__action,
-[data-pm] .catalog-layout::before,
 [data-pm] .badge--select,
 [data-pm] .stories__add,
 [data-pm] .chats-header .search-field,
@@ -480,6 +489,11 @@ html:has([data-pm]) body {
   box-shadow: none;
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
+}
+
+[data-pm] .catalog-layout::before {
+  background: var(--glass-fill);
+  box-shadow: none;
 }
 
 [data-pm] .screen-header__chips .chip--follow::before {
@@ -538,7 +552,9 @@ html:has([data-pm]) body {
   border: 0;
   border-radius: var(--radius-full);
   background: var(--glass-fill-panel);
-  box-shadow: var(--active-ring), var(--glass-shadow-panel);
+  box-shadow: var(--glass-shadow-panel);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
 }
 
 [data-pm]:has(.messages, .chat, .profile, .test-settings, .events, .ct--contact) .tabbar__item {

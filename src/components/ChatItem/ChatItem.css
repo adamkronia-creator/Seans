@@ -55,8 +55,12 @@
 
 /* Нижняя строка высотой со счётчик: превью стоит на одном месте со счётчиком и без него */
 .chat-item__row--bottom {
-  align-items: flex-start;
   min-height: var(--line-height-sm);
+}
+
+.chat-item__row--bottom .chat-item__preview {
+  flex: 1;
+  min-width: 0;
 }
 
 /* Имя — headline; перекрывает ступень name из typography.css */
@@ -111,18 +115,11 @@
   user-select: none;
 }
 
-/* Статус своего последнего сообщения: двойная галочка слева от превью, серая — отправлено, акцентная — прочитано */
-.chat-item__line {
-  display: flex;
-  flex: 1;
-  align-items: flex-start;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
+/* Галочки занимают место только в первой строке превью. */
 .chat-item__ticks {
-  display: flex;
-  flex-shrink: 0;
+  display: inline-flex;
+  margin-inline-end: var(--space-1);
+  vertical-align: top;
   color: var(--text-icon);
   font-size: var(--size-icon); /* значок на сетке 24, при 20 галочки 13×7: по высоте строки превью 15 */
 }

@@ -80,16 +80,14 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false }: ChatI
             <span className="chat-item__time">{chat.time}</span>
           </span>
           <span className="chat-item__row chat-item__row--bottom">
-            <span className="chat-item__line">
+            <span className="chat-item__preview">
               {chat.outgoing && (
                 <span className={`chat-item__ticks chat-item__ticks--${chat.outgoing}`} role="img" aria-label={chat.outgoing === 'read' ? 'Прочитано' : 'Отправлено'}>
                   <IconTicksMk />
                 </span>
               )}
-              <span className="chat-item__preview">
-                {chat.lastAuthor && <span className="chat-item__author">{chat.lastAuthor}: </span>}
-                {chat.lastMessage}
-              </span>
+              {chat.lastAuthor && <span className="chat-item__author">{chat.lastAuthor}: </span>}
+              {chat.lastMessage}
             </span>
             <Badge count={chat.unread} ariaLabel={`Непрочитанных: ${chat.unread}`} />
           </span>

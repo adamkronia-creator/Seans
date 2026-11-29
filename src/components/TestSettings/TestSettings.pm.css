@@ -807,8 +807,13 @@
   color: var(--text-secondary);
 }
 
+[data-pm] .test-settings:has(> .ts-settings-chips) {
+  --settings-chips-space: calc(var(--controls-gap) + var(--space-8) + var(--chip-capsule-pad) * 2);
+}
+
 [data-pm] .screen-header__chips.ts-settings-chips {
   --glass-fill: var(--glass-fill-header);
+  z-index: 2;
   flex: none;
   margin: var(--controls-gap) var(--chip-capsule-inset) 0;
   padding: 0;
@@ -829,11 +834,14 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
+  margin-block-start: calc(-1 * var(--settings-chips-space, 0px));
 }
 
 [data-pm] .test-settings__scroll.ts-settings-page {
+  --settings-content-start: calc(var(--settings-chips-space) + var(--header-content-gap));
+  padding-top: var(--settings-content-start);
   padding-bottom: var(--scroll-bottom-tabbar);
-  scroll-padding-block: var(--header-content-gap) var(--scroll-bottom-tabbar);
+  scroll-padding-block: var(--settings-content-start) var(--scroll-bottom-tabbar);
 }
 
 [data-pm] .test-settings__scroll.ts-settings-page :is(.blank-card, .ts-card) {
