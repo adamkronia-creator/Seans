@@ -815,7 +815,6 @@
   padding: 0;
   border: var(--space-1) solid transparent;
   border-radius: var(--radius-full);
-  background: var(--bg-field);
   -webkit-backdrop-filter: blur(var(--space-2));
   backdrop-filter: blur(var(--space-2));
 }
@@ -837,6 +836,10 @@
 
 [data-pm] .test-settings__scroll.ts-settings-page {
   padding-bottom: var(--scroll-bottom-tabbar);
+}
+
+[data-pm] .test-settings__scroll.ts-settings-page :is(.blank-card, .ts-card) {
+  border: 0;
 }
 
 [data-pm] .ts-settings-tabs:has(+ .test-settings__cta) .ts-settings-page {

@@ -208,10 +208,6 @@
   align-items: center;
 }
 
-.profile__stat + .profile__stat {
-  border-left: 1px solid var(--color-divider);
-}
-
 .profile__stat strong {
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);
@@ -485,14 +481,8 @@
   background: var(--glass-card);
 }
 
-/* Разделители, как в карточке контакта: тонкая полупрозрачная линия на всю высоту ячейки */
 [data-pm] .profile__stat {
   padding: var(--space-3) 0;
-}
-
-[data-pm] .profile__stat + .profile__stat {
-  border-left: 0;
-  box-shadow: inset var(--hairline) 0 0 var(--divider);
 }
 
 /* Зазор до «Личной информации» тот же, что между блоками ниже: 16 */
@@ -617,6 +607,11 @@
 [data-pm] .profile__card-head--tabs {
   min-height: 0;
   padding: var(--card-pad) var(--card-pad) 0;
+}
+
+[data-pm] .profile .ptabs__tab[aria-selected='true'] {
+  background: var(--action-primary);
+  color: var(--action-primary-text);
 }
 
 /* Альбомы одним рядом: три обложки с названием и числом фото */
@@ -746,6 +741,7 @@
   position: absolute;
   top: calc(var(--safe-top) + var(--space-4));
   z-index: 2;
+  box-shadow: none;
 }
 
 .profile__menu-btn {

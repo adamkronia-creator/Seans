@@ -98,6 +98,10 @@
   padding: var(--space-1) var(--space-4);
 }
 
+[data-pm] :is(.catalog-library .screen-header__chips, .screen-header__chips.ts-settings-chips) {
+  background: color-mix(in srgb, var(--bg-field) 80%, transparent);
+}
+
 [data-pm] .chip {
   gap: var(--space-2);
   height: var(--space-8);

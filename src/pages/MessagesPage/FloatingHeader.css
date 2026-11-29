@@ -52,10 +52,13 @@
   padding: 0;
   border: var(--space-1) solid transparent;
   border-radius: var(--radius-full);
-  background: var(--bg-field);
   -webkit-backdrop-filter: blur(var(--space-2));
   backdrop-filter: blur(var(--space-2));
   transition: inset-block-start var(--floating-motion);
+}
+
+[data-pm] :is(.messages--dialogs, .hist-host) .screen-header__chips {
+  background: var(--bg-field);
 }
 
 @media (prefers-reduced-motion: reduce) {

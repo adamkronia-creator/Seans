@@ -70,7 +70,7 @@
   box-shadow: 0 var(--hairline) 0 var(--border-subtle);
 }
 
-:root[data-bg='white'] [data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) .screen-header__chips {
+:root[data-bg='white'] [data-pm] :is(.catalog-library .screen-header__chips, .messages--dialogs .screen-header__chips, .hist-host .screen-header__chips, .ts-settings-chips) {
   box-shadow: 0 0 0 var(--hairline) var(--border-subtle);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
