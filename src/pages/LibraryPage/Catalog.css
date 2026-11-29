@@ -185,19 +185,16 @@
   contain-intrinsic-size: auto 224px;
 }
 
-/* Высоту всех карточек тестов задаёт самая высокая карточка в текущей выдаче. */
-[data-pm] .catalog-library .library-page__list--test-cards {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-auto-rows: 1fr;
+[data-pm] .library-page__list--test-cards > .lib-card .test-card__body {
+  padding: var(--space-4);
 }
 
-[data-pm] .catalog-library .library-page__list--test-cards > .lib-card {
-  content-visibility: visible;
+[data-pm] .library-page__list--test-cards > .lib-card .test-card__description {
+  font: var(--type-body);
 }
 
-[data-pm] .catalog-library .library-page__list--test-cards > .lib-card > .test-card {
-  height: 100%;
+[data-pm] .library-page__list--test-cards > .lib-card .lib-card__facts {
+  font: 500 var(--font-size-sm)/var(--line-height-sm) var(--font-sans);
 }
 
 [data-pm] .catalog-library .library-page__list--cards :is(.lib-card__check, .lib-card__heart) {
@@ -285,12 +282,12 @@
 }
 
 [data-pm] .catalog-library .library-page__list--cards .lib-card__favorite {
-  inset-block-start: var(--catalog-favorite-inset, var(--space-1));
-  inset-inline-end: var(--catalog-favorite-inset, var(--space-1));
+  inset-block-start: var(--space-1);
+  inset-inline-end: var(--space-1);
 }
 
-[data-pm] .catalog-library .lib-card--overlay .lib-card__favorite {
-  --catalog-favorite-inset: calc(var(--catalog-cover-pad) - (var(--favorite-target-size) - var(--favorite-badge-size)) / 2);
+[data-pm] .library-page__list--test-cards .lib-card__favorite::before {
+  box-shadow: 0 var(--hairline) var(--space-1) color-mix(in srgb, var(--palette-pink) 45%, transparent);
 }
 
 [data-pm] .catalog-library .library-page__list--cards .lib-card--selected .lib-card__favorite {

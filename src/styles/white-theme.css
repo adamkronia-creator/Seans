@@ -97,8 +97,3 @@
 :root[data-bg='white'] [data-pm] :is(.catalog-cards > li, .test-settings__scroll :is(.blank-card, .ts-card)) {
   box-shadow: var(--white-theme-card-shadow);
 }
-
-/* У карточки с текстом поверх обложки полупрозрачное фото лежит на тёмной основе. */
-:root[data-bg='white'] [data-pm] .catalog-cards > .lib-card--overlay .test-card__avatar::before {
-  background: var(--white-theme-ink);
-}
