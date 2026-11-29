@@ -859,10 +859,6 @@
   pointer-events: none;
 }
 
-.chat__group--selecting > li.bubble[data-selecting]::before {
-  inset: -1px; /* grid:ok — рамка пузыря 1 */
-}
-
 .chat__group--selecting > li[data-selected]::before {
   opacity: 1;
 }

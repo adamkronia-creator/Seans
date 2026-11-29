@@ -6,7 +6,8 @@
   position: relative;
   max-width: 85%;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--glass-border);
+  border: 0;
+  box-shadow: 0 var(--space-1) var(--space-2) color-mix(in srgb, var(--palette-black) 12%, transparent);
   border-radius: var(--radius-lg);
   font: var(--type-body);
   white-space: pre-wrap;
@@ -49,7 +50,6 @@
   align-self: flex-end;
   /* Градиент привязан к окну ленты, а не к самому пузырю, поэтому выше по экрану пузырь светлее, ниже глубже, и при прокрутке цвет
      плавно меняется. --feed-h (высота окна) и --gy (сдвиг пузыря) ставит utils/bubbleGradient.ts; без них градиент идёт по самому пузырю */
-  border-color: var(--glass-border-blue);
   background-color: var(--glass-bubble-out-to);
   background-image: linear-gradient(to bottom, var(--glass-bubble-out-from), var(--glass-bubble-out-to));
   background-repeat: no-repeat;

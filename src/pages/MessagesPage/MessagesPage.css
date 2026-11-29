@@ -175,6 +175,8 @@
 
 /* Закреплённая капсула фильтров поверх списка, истории идут первой строкой списка. */
 [data-pm] .messages.messages--dialogs {
+  --row-pad-y: var(--space-2);
+  --row-h-2: calc(var(--size-avatar) + var(--row-pad-y) * 2);
   --floating-chips-offset: 0px;
   --pm-top: var(--floating-controls-space);
   --floating-row: 0px;
@@ -190,7 +192,6 @@
 /* ——— Список: лежит на фоне экрана, сверху поле на высоту шапки, снизу — на нижнюю панель ——— */
 .messages__list {
   flex: 1;
-  /* От шапки до первой строки на space-2 больше, чем у тестов и заданий (там строка выше на поля карточки): аватар первого чата и первого теста стоит на одном расстоянии от шапки */
   padding: calc(var(--pm-top) + var(--space-2)) 0 var(--pm-bottom);
   overflow-y: auto;
   scroll-padding-top: calc(var(--pm-top) + var(--space-2));
@@ -199,18 +200,13 @@
   scrollbar-width: none; /* полос прокрутки в списке чатов нет */
 }
 
-[data-pm] .messages--dialogs .messages__list {
-  padding-top: calc(var(--pm-top) + var(--header-content-gap));
-  scroll-padding-top: calc(var(--pm-top) + var(--header-content-gap));
-}
-
 .messages__list::-webkit-scrollbar {
   display: none;
 }
 
-/* От линии шапки до первой строки space-3 */
+/* Между историями и диалогами оставляем небольшой зазор. */
 .messages__rows {
-  padding-top: var(--header-content-gap);
+  padding-top: var(--space-2);
 }
 
 .messages__list > .messages__rows:first-child {

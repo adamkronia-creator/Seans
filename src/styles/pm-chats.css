@@ -15,6 +15,8 @@
   --bg-bar: var(--palette-white);
   --bg-raised: var(--palette-white);
   --bg-field: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));
+  --controls-fill: color-mix(in srgb, var(--bg-field) 80%, transparent);
+  --controls-blur: blur(var(--space-2));
   --bg-subtle: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
   --border-subtle: color-mix(in srgb, var(--palette-black) 10%, var(--palette-white));
   /* Разделители следуют цвету текста: тёмный текст — тёмные линии, белый — белые */
@@ -98,8 +100,24 @@
   padding: var(--space-1) var(--space-4);
 }
 
-[data-pm] :is(.catalog-library .screen-header__chips, .screen-header__chips.ts-settings-chips) {
-  background: color-mix(in srgb, var(--bg-field) 80%, transparent);
+[data-pm] :is(.catalog-library, .messages--dialogs) .screen-header__chips,
+[data-pm] :is(.catalog-library, .messages--dialogs) :is(.catalog-search, .chats-header) .search-field,
+[data-pm] .screen-header__chips.ts-settings-chips {
+  border-radius: var(--radius-full);
+  background: var(--controls-fill);
+  outline: var(--hairline) solid var(--border-subtle);
+  outline-offset: calc(var(--hairline) * -1);
+  -webkit-backdrop-filter: var(--controls-blur);
+  backdrop-filter: var(--controls-blur);
+}
+
+[data-pm] :is(.catalog-library, .messages--dialogs) :is(.catalog-search, .chats-header) .search-field {
+  border: 0;
+}
+
+[data-pm] :is(.catalog-library, .messages--dialogs) :is(.catalog-search, .chats-header) .search-field:focus-within {
+  outline-color: var(--border-focus);
+  box-shadow: none;
 }
 
 [data-pm] .chip {

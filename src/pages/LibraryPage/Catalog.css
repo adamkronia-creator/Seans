@@ -1,5 +1,4 @@
 [data-pm] .catalog-library {
-  --catalog-line: color-mix(in srgb, var(--text-primary) 12%, transparent);
   --catalog-search-row: calc(var(--size-touch) + var(--floating-gap));
   --catalog-search-shift: var(--catalog-search-offset, 0px);
   --catalog-search-fade: var(--catalog-search-opacity, 1);
@@ -40,17 +39,9 @@
 }
 
 [data-pm] .catalog-library .catalog-search .search-field {
-  border-radius: var(--radius-full);
-  background: var(--bg-field);
-  -webkit-backdrop-filter: blur(var(--space-2));
-  backdrop-filter: blur(var(--space-2));
-}
-
-[data-pm] .catalog-library .catalog-search .search-field {
   height: var(--size-touch);
   gap: var(--space-4);
   padding-inline-start: var(--space-4);
-  border: var(--hairline) solid var(--catalog-line);
   animation: none;
   translate: 0 calc(-1 * var(--catalog-search-shift));
   opacity: var(--catalog-search-fade);
@@ -291,6 +282,10 @@
 
 [data-pm] .catalog-library .lib-card--favorite-on-avatar .lib-card__favorite[aria-pressed='true']::before {
   box-shadow: 0 1px 3px color-mix(in srgb, var(--palette-pink) 45%, transparent);
+}
+
+[data-pm] .catalog-library .library-page__list:not(.library-page__list--cards) .test-card__description {
+  font: var(--type-preview);
 }
 
 [data-pm] .catalog-library .library-page__list:not(.library-page__list--cards) .test-card__icon {

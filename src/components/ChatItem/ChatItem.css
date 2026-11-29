@@ -55,7 +55,8 @@
 
 /* Нижняя строка высотой со счётчик: превью стоит на одном месте со счётчиком и без него */
 .chat-item__row--bottom {
-  min-height: var(--space-5);
+  align-items: flex-start;
+  min-height: var(--line-height-sm);
 }
 
 /* Имя — headline; перекрывает ступень name из typography.css */
@@ -77,14 +78,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Превью — 14/20 обычного начертания. */
+/* Превью занимает до двух строк. */
 .chat-item .chat-item__preview {
   overflow: hidden;
   color: var(--text-secondary);
-  font: var(--type-label);
-  font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  font: var(--type-preview);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 /* У «Избранного» отступы вокруг аватара задаёт список. */
@@ -113,7 +115,7 @@
 .chat-item__line {
   display: flex;
   flex: 1;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-1);
   min-width: 0;
 }

@@ -14,6 +14,7 @@
   --bg-bar: var(--palette-white);
   --bg-raised: var(--palette-white);
   --bg-field: var(--palette-white);
+  --controls-blur: none;
   --bg-subtle: color-mix(in srgb, var(--white-theme-ink) 6%, var(--palette-white));
   --border-subtle: var(--white-theme-edge);
   --divider: var(--white-theme-edge);
@@ -70,7 +71,7 @@
   box-shadow: 0 var(--hairline) 0 var(--border-subtle);
 }
 
-:root[data-bg='white'] [data-pm] :is(.catalog-library .screen-header__chips, .messages--dialogs .screen-header__chips, .hist-host .screen-header__chips, .ts-settings-chips) {
+:root[data-bg='white'] [data-pm] .hist-host .screen-header__chips {
   box-shadow: 0 0 0 var(--hairline) var(--border-subtle);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

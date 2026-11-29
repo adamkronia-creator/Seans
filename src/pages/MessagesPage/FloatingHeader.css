@@ -52,13 +52,13 @@
   padding: 0;
   border: var(--chip-capsule-pad) solid transparent;
   border-radius: var(--radius-full);
-  -webkit-backdrop-filter: blur(var(--space-2));
-  backdrop-filter: blur(var(--space-2));
   transition: inset-block-start var(--floating-motion);
 }
 
-[data-pm] :is(.messages--dialogs, .hist-host) .screen-header__chips {
+[data-pm] .hist-host .screen-header__chips {
   background: var(--bg-field);
+  -webkit-backdrop-filter: blur(var(--space-2));
+  backdrop-filter: blur(var(--space-2));
 }
 
 @media (prefers-reduced-motion: reduce) {

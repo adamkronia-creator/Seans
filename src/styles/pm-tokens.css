@@ -58,6 +58,7 @@
   --type-title: 600 var(--font-size-heading)/var(--line-height-heading) var(--font-sans);
   --type-headline: 600 var(--font-size-name)/var(--line-height-name) var(--font-sans);
   --type-body: 400 var(--font-size-md)/var(--line-height-md) var(--font-sans);
+  --type-preview: 400 var(--font-size-md)/var(--line-height-sm) var(--font-sans);
   --type-label: 600 var(--font-size-label)/var(--line-height-label) var(--font-sans);
   --type-caption: 500 var(--font-size-caption)/var(--line-height-caption) var(--font-sans);
   --type-meta: 500 var(--font-size-xs)/var(--line-height-xs) var(--font-sans);

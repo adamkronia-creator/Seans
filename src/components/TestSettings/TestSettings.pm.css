@@ -176,6 +176,12 @@
   pointer-events: none;
 }
 
+[data-pm] .test-settings__header:has(+ .ts-settings-chips)::before {
+  background: var(--controls-fill);
+  -webkit-backdrop-filter: var(--controls-blur);
+  backdrop-filter: var(--controls-blur);
+}
+
 [data-pm] .test-settings__peer {
   gap: var(--space-3);
   height: var(--size-avatar-sm);
@@ -808,8 +814,6 @@
   padding: 0;
   border: var(--chip-capsule-pad) solid transparent;
   border-radius: var(--radius-full);
-  -webkit-backdrop-filter: blur(var(--space-2));
-  backdrop-filter: blur(var(--space-2));
 }
 
 [data-pm] .ts-settings-chips .chip {
