@@ -146,12 +146,11 @@
   font: var(--type-meta);
   font-variant-numeric: proportional-nums;
   font-weight: 600;
-  line-height: 1;
 }
 
 .hist-marker__digit {
   display: block;
-  line-height: 1;
+  line-height: var(--line-height-grid);
 }
 
 /* Цифра по центру круга: коробка текста обрезается от высоты заглавных до базовой линии (как в Badge) */

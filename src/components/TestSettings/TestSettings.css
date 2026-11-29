@@ -66,7 +66,7 @@
   overflow: hidden;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-sm);
+  line-height: var(--line-height-lg);
   letter-spacing: var(--letter-spacing-title);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -326,7 +326,7 @@
 .ts-row__label {
   flex: 1;
   min-width: 0;
-  line-height: var(--line-height-md);
+  line-height: var(--line-height-grid);
 }
 
 /* Последнее слово названия и «?» после него переносятся вместе */
@@ -362,7 +362,7 @@
 
 .ts-row__value {
   max-width: 60%;
-  line-height: var(--line-height-md);
+  line-height: var(--line-height-grid);
   text-align: right;
 }
 
@@ -370,7 +370,7 @@
   flex: 1;
   color: var(--color-accent);
   font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-md);
+  line-height: var(--line-height-grid);
 }
 
 .ts-row__chevron {
@@ -394,7 +394,7 @@
 
 .ts-scale__title {
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-md);
+  line-height: var(--line-height-grid);
 }
 
 .ts-scale__list {
@@ -484,7 +484,7 @@
   cursor: pointer;
 }
 
-/* Сообщение: текст 16/24, снизу строка со счётчиком и микрофоном */
+/* Сообщение: текст 16/20, снизу строка со счётчиком и микрофоном */
 .ts-message {
   padding: var(--space-3) var(--space-4);
 }
@@ -545,6 +545,7 @@
   background: var(--color-accent);
   color: var(--color-accent-on);
   font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -584,7 +585,7 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  line-height: 1.2;
+  line-height: var(--line-height-sm);
 }
 
 /* Меню формы бланка: варианты в карточке окна, пояснение под ней */

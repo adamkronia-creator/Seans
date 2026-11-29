@@ -73,7 +73,7 @@
   line-height: var(--line-height-xs);
 }
 
-/* Инструкция: абзацы текста 16/24, поля 16, между абзацами 12 */
+/* Инструкция: абзацы текста 16/20, поля 16, между абзацами 12 */
 .blank-rules {
   display: flex;
   flex-direction: column;
@@ -161,7 +161,7 @@
   list-style: none;
 }
 
-/* Вариант ответа: радиокнопка 20 слева, текст 16/24 рядом, перенос идёт под текстом; строка 48 (поле 12 минус рамка 1 + строка 24) — удобно попадать пальцем */
+/* Вариант ответа: радиокнопка 20 слева, текст 16/20 рядом, перенос идёт под текстом; минимальная высота строки 48 — удобно попадать пальцем */
 .blank-answer {
   position: relative;
   display: flex;
@@ -379,7 +379,7 @@
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--line-height-md);
   transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
 

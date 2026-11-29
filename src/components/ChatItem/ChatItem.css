@@ -77,7 +77,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Превью — 15/20 обычного начертания цветом text-secondary (размер и интерлиньяж label) */
+/* Превью — 14/16 обычного начертания цветом text-secondary (размер и интерлиньяж label) */
 .chat-item .chat-item__preview {
   overflow: hidden;
   color: var(--text-secondary);

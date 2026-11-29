@@ -154,7 +154,7 @@
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--palette-white) 16%, transparent);
   font-size: var(--font-size-xs);
-  line-height: var(--line-height-sm);
+  line-height: var(--line-height-xs);
 }
 
 /* Длинная подпись прокручивается внутри, а не вытесняет снимок */

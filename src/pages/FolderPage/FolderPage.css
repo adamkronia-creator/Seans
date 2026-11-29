@@ -502,6 +502,7 @@
   background: var(--preview-bg, var(--color-accent));
   color: var(--preview-ink, var(--color-accent-on));
   font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
   font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -518,6 +519,7 @@
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
 }
 
 .fp__footer {
@@ -548,7 +550,6 @@
   margin: 0;
   overflow: hidden;
   font: var(--type-headline);
-  line-height: var(--space-5);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -557,7 +558,6 @@
   color: var(--text-secondary);
   font: var(--type-label);
   font-weight: 400;
-  line-height: var(--space-5);
 }
 
 [data-pm] .fp__footer .fp__done {

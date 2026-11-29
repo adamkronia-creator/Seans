@@ -93,7 +93,7 @@
   margin: var(--heading-top) 0 calc(var(--heading-bottom) * -1);
   padding: 0 var(--heading-inset);
   color: var(--text-secondary, var(--color-text-secondary));
-  font: var(--type-label, 600 15px/20px var(--font-family));
+  font: var(--type-label, 600 var(--font-size-label)/var(--line-height-label) var(--font-family));
 }
 
 .filter-group__chips {
@@ -130,6 +130,7 @@
 .filter-chip__count {
   color: var(--color-text-caption);
   font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -181,6 +182,7 @@
 .suggest__clear {
   color: var(--color-accent);
   font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
   font-weight: var(--font-weight-medium);
 }
 
@@ -323,6 +325,7 @@
   flex-shrink: 0;
   color: var(--color-accent);
   font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
   font-weight: var(--font-weight-medium);
 }
 

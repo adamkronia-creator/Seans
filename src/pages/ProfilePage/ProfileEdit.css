@@ -381,7 +381,6 @@
   color: var(--text-primary);
   font: var(--type-headline);
   letter-spacing: 0;
-  line-height: var(--space-5);
 }
 
 [data-pm] .pe__subtitle {
@@ -389,7 +388,6 @@
   color: var(--text-secondary);
   font: var(--type-label);
   font-weight: 400;
-  line-height: var(--space-5);
 }
 
 /* «Готово» внизу экрана — синяя стеклянная кнопка во всю ширину, как в настройке папки */

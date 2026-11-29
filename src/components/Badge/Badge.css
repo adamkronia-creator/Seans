@@ -13,14 +13,14 @@
   font-weight: var(--font-weight-semibold);
   /* Пропорциональные цифры: узкая «1» не уезжает влево от центра круга */
   font-variant-numeric: proportional-nums;
-  line-height: 1;
+  line-height: var(--line-height-xs);
 }
 
 /* Цифры: коробка текста обрезается от высоты заглавных букв до базовой линии.
    Тогда цифра стоит ровно по центру круга независимо от метрик шрифта в браузере. */
 .badge__text {
   display: block;
-  line-height: 1;
+  line-height: var(--line-height-grid);
 }
 
 @supports (text-box: trim-both cap alphabetic) {

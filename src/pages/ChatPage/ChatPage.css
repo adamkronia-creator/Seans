@@ -94,7 +94,7 @@
 .chat .chat__name,
 .chat .chat__status {
   overflow: hidden;
-  line-height: var(--space-5);
+  line-height: var(--line-height-grid);
   letter-spacing: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -103,14 +103,12 @@
 .chat .chat__name {
   color: var(--text-primary);
   font: var(--type-headline);
-  line-height: var(--space-5);
 }
 
 .chat .chat__status {
   color: var(--text-secondary);
   font: var(--type-label);
   font-weight: 400;
-  line-height: var(--space-5);
 }
 
 .chat .chat__status--typing {
@@ -495,7 +493,6 @@
   color: var(--text-link, var(--color-accent));
   font: var(--type-meta);
   font-weight: 600;
-  line-height: var(--space-4);
 }
 
 .chat__pin-text {
@@ -503,7 +500,6 @@
   color: var(--text-primary, var(--color-text-primary));
   font: var(--type-label);
   font-weight: 400;
-  line-height: var(--space-5);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -722,7 +718,7 @@
 .bubble__meta--foot {
   position: static;
   margin-left: auto;
-  line-height: var(--space-4);
+  line-height: var(--line-height-grid);
 }
 
 /* Файл в сообщении */

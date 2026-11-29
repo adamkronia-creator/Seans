@@ -91,6 +91,7 @@
   background: var(--color-bg-fill);
   color: var(--color-text-primary);
   font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -175,6 +176,7 @@
   background: var(--color-bg-panel);
   color: var(--color-text-secondary);
   font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
   font-variant-numeric: tabular-nums;
 }
 
@@ -218,7 +220,7 @@
   color: var(--color-text-primary);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-sm);
+  line-height: var(--line-height-md);
 }
 
 .pass-strip__count {

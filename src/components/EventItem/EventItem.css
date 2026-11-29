@@ -47,7 +47,7 @@ button.event-item__inner[data-pressed] {
   overflow: hidden;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-sm);
+  line-height: var(--line-height-lg);
   letter-spacing: var(--letter-spacing-title);
   text-overflow: ellipsis;
   white-space: nowrap;

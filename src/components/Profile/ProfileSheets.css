@@ -72,6 +72,7 @@
   height: 48px;
   color: var(--color-red-text);
   font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
   font-weight: var(--font-weight-medium);
 }
 
@@ -173,7 +174,7 @@
 .pf-comment__time {
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
-  line-height: var(--line-height-sm);
+  line-height: var(--line-height-xs);
 }
 
 .pf-comment__remove {

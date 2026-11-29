@@ -161,7 +161,6 @@
   border-radius: var(--radius-pill);
   background: var(--glass);
   font: var(--type-meta);
-  line-height: var(--space-5);
   white-space: nowrap;
 }
 
@@ -665,7 +664,6 @@
   color: transparent;
   font: var(--type-label);
   font-weight: 400;
-  line-height: var(--space-4);
   white-space: nowrap;
   transition:
     max-width var(--nc-move),
@@ -770,7 +768,6 @@
   margin-right: var(--space-3);
   color: var(--text-primary);
   font: var(--type-body);
-  line-height: var(--space-8);
 }
 
 .nc-row {

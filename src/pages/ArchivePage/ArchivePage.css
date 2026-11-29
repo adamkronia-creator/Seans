@@ -59,7 +59,6 @@
   overflow: hidden;
   color: var(--text-primary);
   font: var(--type-headline);
-  line-height: var(--space-5);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -69,7 +68,6 @@
   color: var(--text-secondary);
   font: var(--type-label);
   font-weight: 400;
-  line-height: var(--space-5);
 }
 
 /* Поиск: поле на всю строку и «Отмена» в 16 от края, как в списке чатов */

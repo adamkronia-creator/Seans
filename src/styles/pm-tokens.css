@@ -52,15 +52,15 @@
   --size-avatar: 48px;
   --size-bar: 56px;
 
-  /* Гарнитура и 7 стилей текста: начертание размер/интерлиньяж гарнитура. Интерлиньяж кратен 4, поэтому высоты текстовых блоков ложатся на сетку */
+  /* Гарнитура и 7 стилей текста: начертание размер/интерлиньяж гарнитура. Интерлиньяж рассчитан в tokens.css */
   --font-sans: var(--font-family);
-  --type-display: 600 28px/36px var(--font-sans);
-  --type-title: 600 20px/28px var(--font-sans);
-  --type-headline: 600 17px/24px var(--font-sans);
-  --type-body: 400 16px/24px var(--font-sans);
-  --type-label: 600 15px/20px var(--font-sans);
-  --type-caption: 500 13px/16px var(--font-sans);
-  --type-meta: 500 12px/16px var(--font-sans);
+  --type-display: 600 var(--font-size-display)/var(--line-height-display) var(--font-sans);
+  --type-title: 600 var(--font-size-heading)/var(--line-height-heading) var(--font-sans);
+  --type-headline: 600 var(--font-size-name)/var(--line-height-name) var(--font-sans);
+  --type-body: 400 var(--font-size-md)/var(--line-height-md) var(--font-sans);
+  --type-label: 600 var(--font-size-label)/var(--line-height-label) var(--font-sans);
+  --type-caption: 500 var(--font-size-xs)/var(--line-height-xs) var(--font-sans);
+  --type-meta: 500 var(--font-size-xs)/var(--line-height-xs) var(--font-sans);
 }
 
 /* Значения, которые у прежней системы были другими: только на экранах новой системы */

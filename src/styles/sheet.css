@@ -64,7 +64,7 @@
   backdrop-filter: var(--glass-filter);
 }
 
-/* ——— Заголовок: слева, как у шапок экранов (headline 17/24, подпись 16); справа место под крестик ——— */
+/* ——— Заголовок: слева, как у шапок экранов (headline 18/20, подпись 16); справа место под крестик ——— */
 [data-pm] .sheet .sheet__header {
   flex-shrink: 0;
   padding: var(--sheet-gutter) calc(var(--sheet-close) + var(--sheet-gutter)) 0 var(--sheet-gutter);

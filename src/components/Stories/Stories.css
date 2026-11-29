@@ -81,6 +81,8 @@
   position: absolute;
   top: 0;
   right: 0;
+  display: grid;
+  place-items: center;
   min-width: var(--size-badge);
   height: var(--size-badge);
   padding: 0 var(--space-1);
@@ -90,8 +92,6 @@
   color: var(--action-primary-text);
   font: var(--type-meta);
   font-weight: 700;
-  line-height: var(--size-badge);
-  text-align: center;
 }
 
 .stories__label {
@@ -99,7 +99,6 @@
   overflow: hidden;
   color: var(--text-secondary);
   font: var(--type-caption);
-  line-height: var(--space-4);
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;

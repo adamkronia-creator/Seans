@@ -56,7 +56,7 @@
 .sb-item__title {
   margin: 0;
   color: var(--text-primary, var(--color-text-primary));
-  font: var(--type-headline, 600 17px/24px var(--font-family));
+  font: var(--type-headline, 600 var(--font-size-name)/var(--line-height-name) var(--font-family));
 }
 
 [data-pm] .sb-item {

@@ -85,14 +85,12 @@
   color: var(--text-secondary);
   font: var(--type-label);
   font-weight: 400;
-  line-height: var(--space-5);
 }
 
 [data-pm] .events__who .events__title {
   margin: 0;
   overflow: hidden;
   font: var(--type-headline);
-  line-height: var(--space-5);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

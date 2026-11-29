@@ -64,7 +64,7 @@
 .chats-header__name,
 .chats-header__status {
   overflow: hidden;
-  line-height: var(--space-5);
+  line-height: var(--line-height-grid);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -72,14 +72,12 @@
 .chats-header__name {
   color: var(--text-primary);
   font: var(--type-headline);
-  line-height: var(--space-5);
 }
 
 .chats-header__status {
   color: var(--text-secondary);
   font: var(--type-label);
   font-weight: 400;
-  line-height: var(--space-5);
 }
 
 .chats-header__action {

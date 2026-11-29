@@ -168,7 +168,7 @@
 .sheet__toggle-label {
   flex: 1;
   font-size: var(--font-size-md);
-  line-height: var(--line-height-sm);
+  line-height: var(--line-height-md);
 }
 
 /* Сворачивание сеток: строка 0fr → 1fr даёт плавную высоту без измерений в скрипте */
@@ -318,6 +318,7 @@
   background: var(--color-bg-fill);
   color: var(--color-text-primary);
   font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
   font-weight: var(--font-weight-semibold);
 }
 
