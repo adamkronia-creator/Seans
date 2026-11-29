@@ -21,6 +21,7 @@
   --ct-haze: color-mix(in srgb, var(--palette-white) 92%, transparent);
   gap: 0;
   padding: 0 0 var(--ct-scroll-bottom, var(--scroll-bottom));
+  scroll-padding-bottom: var(--ct-scroll-bottom, var(--scroll-bottom));
   overflow-anchor: none;
 }
 
@@ -421,11 +422,11 @@
   border-radius: 0;
 }
 
-/* «Истории» и «Медиа», как в Telegram: плитки на всю ширину экрана (поля колонки 16 снимаются), без скруглений, просвет между плитками тонкий */
+/* «Истории» и «Медиа»: плитки на всю ширину экрана с тем же шагом, что в галерее. */
 [data-pm] .ct__tiles,
 [data-pm] .ct__grid {
-  margin-inline: calc(var(--space-4) * -1);
-  gap: 2px; /* grid:ok — тонкий просвет между плитками */
+  margin-inline: calc(var(--page-gutter) * -1);
+  gap: var(--space-1);
   border-radius: 0;
 }
 

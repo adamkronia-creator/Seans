@@ -1,7 +1,7 @@
 [data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) {
-  --floating-inset: var(--space-3);
-  --floating-gap: var(--space-2);
-  --floating-chips-height: calc(var(--space-8) + var(--space-1) * 2);
+  --floating-inset: var(--chip-capsule-inset);
+  --floating-gap: var(--controls-gap);
+  --floating-chips-height: calc(var(--space-8) + var(--chip-capsule-pad) * 2);
   --floating-controls-space: calc(var(--floating-row) + var(--floating-gap) + var(--floating-chips-height));
   --floating-motion: 120ms ease-out;
 }
@@ -26,8 +26,8 @@
 :is(.catalog-library, .messages--dialogs) .chats-header__top {
   position: relative;
   isolation: isolate;
-  height: calc(var(--size-avatar-sm) + var(--space-4) * 2 + var(--safe-top));
-  padding-block: calc(var(--space-4) + var(--safe-top)) var(--space-4);
+  height: var(--header-h);
+  padding-block: var(--header-top) var(--header-bottom);
 }
 
 [data-pm] :is(.catalog-library, .messages--dialogs) .chats-header__top::before {
@@ -50,7 +50,7 @@
   height: var(--floating-chips-height);
   margin: 0;
   padding: 0;
-  border: var(--space-1) solid transparent;
+  border: var(--chip-capsule-pad) solid transparent;
   border-radius: var(--radius-full);
   -webkit-backdrop-filter: blur(var(--space-2));
   backdrop-filter: blur(var(--space-2));

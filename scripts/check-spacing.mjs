@@ -9,7 +9,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = 'src';
-const SPACING = /(?<![\w-])(margin|padding|gap|row-gap|column-gap|top|right|bottom|left|inset)(-top|-right|-bottom|-left|-inline|-block)?(-start|-end)?\s*:\s*([^;}]+)(;|(?=}))[ \t]*(\/\*[^]*?\*\/)?/g;
+const SPACING = /(?<![\w-])((?:scroll-)?(?:margin|padding)|gap|row-gap|column-gap|top|right|bottom|left|inset)(-top|-right|-bottom|-left|-inline|-block)?(-start|-end)?\s*:\s*([^;}]+)(;|(?=}))[ \t]*(\/\*[^]*?\*\/)?/g;
 const SIZING = /(?<![\w-])(width|height|min-width|min-height|max-width|max-height|flex-basis|line-height|border-radius|border-top-left-radius|border-top-right-radius|border-bottom-left-radius|border-bottom-right-radius)\s*:\s*([^;}]+)(;|(?=}))[ \t]*(\/\*[^]*?\*\/)?/g;
 const FONT_SIZE = /(?<![\w-])(?:font-size|--font-size-[\w-]+)\s*:\s*([^;}]+)/g;
 
@@ -23,7 +23,7 @@ const files = [];
 })(ROOT);
 
 const PX = /(?<![\w.-])(-?\d+(?:\.\d+)?)px/g;
-// Запасное значение в var(--токен, 12px) на раскладку не влияет: токен всегда задан
+// Для проверки размеров и кеглей рассматриваем основное значение.
 const withoutFallbacks = (value) => value.replace(/var\(\s*--[\w-]+\s*,[^()]*\)/g, 'var()');
 const bad = [];
 for (const file of files.sort()) {
@@ -38,7 +38,7 @@ for (const file of files.sort()) {
 
   for (const m of keepMarks.matchAll(SPACING)) {
     if (m[6] && /grid:ok/.test(m[6])) continue;
-    for (const px of withoutFallbacks(m[4]).matchAll(PX)) {
+    for (const px of m[4].matchAll(PX)) {
       if (Number(px[1]) === 0) continue;
       bad.push(`${file}:${lineOf(m.index)}  ${m[1]}${m[2] ?? ''}${m[3] ?? ''}: ${m[4].trim()}   (отступ в пикселях: нужен токен)`);
       break;

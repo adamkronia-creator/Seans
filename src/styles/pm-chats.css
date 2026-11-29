@@ -502,9 +502,8 @@ html:has([data-pm]) body {
 [data-pm]:has(.messages, .chat, .profile, .test-settings, .events, .ct--contact) .tabbar-glass {
   display: block;
   position: absolute;
-  right: var(--space-4);
-  bottom: calc(var(--safe-bottom) + var(--space-3));
-  left: var(--space-4);
+  inset-inline: var(--page-gutter);
+  bottom: var(--bottom-dock-inset);
   z-index: 3;
   border-radius: var(--radius-full);
   -webkit-backdrop-filter: var(--glass-filter-panel);
@@ -518,10 +517,10 @@ html:has([data-pm]) body {
   left: auto;
   z-index: auto;
   padding: var(--space-1);
-  border: var(--active-ring-width) solid var(--active-ring-color);
+  border: 0;
   border-radius: var(--radius-full);
   background: var(--glass-fill-panel);
-  box-shadow: var(--glass-shadow-panel);
+  box-shadow: var(--active-ring), var(--glass-shadow-panel);
 }
 
 [data-pm]:has(.messages, .chat, .profile, .test-settings, .events, .ct--contact) .tabbar__item {

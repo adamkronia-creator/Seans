@@ -197,8 +197,14 @@
   padding: calc(var(--pm-top) + var(--space-2)) 0 var(--pm-bottom);
   overflow-y: auto;
   scroll-padding-top: calc(var(--pm-top) + var(--space-2));
+  scroll-padding-bottom: var(--pm-bottom);
   overflow-x: hidden;
   scrollbar-width: none; /* полос прокрутки в списке чатов нет */
+}
+
+[data-pm] .messages--dialogs .messages__list {
+  padding-top: calc(var(--pm-top) + var(--header-content-gap));
+  scroll-padding-top: calc(var(--pm-top) + var(--header-content-gap));
 }
 
 .messages__list::-webkit-scrollbar {
@@ -207,7 +213,11 @@
 
 /* От линии шапки до первой строки space-3 */
 .messages__rows {
-  padding-top: var(--space-3);
+  padding-top: var(--header-content-gap);
+}
+
+.messages__list > .messages__rows:first-child {
+  padding-top: 0;
 }
 
 /* Тонкий разделитель между «Избранным» и чатами: поля space-4, space-3 сверху, до аватара следующего чата тоже space-3 (space-1 и поле строки space-2) */

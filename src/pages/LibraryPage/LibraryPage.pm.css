@@ -207,7 +207,7 @@
   bottom: 0;
   left: 0;
   z-index: 2;
-  padding: 0 var(--space-4) calc(var(--size-bar) + var(--safe-bottom) + var(--space-3) + var(--space-3));
+  padding: 0 var(--page-gutter) var(--actions-bottom);
   pointer-events: none;
 }
 
@@ -256,7 +256,7 @@
 
 /* Пока выбирают, под кнопкой «Отправить» остаётся место: последние строки не прячутся под ней */
 .library-page[data-selecting] .library-page__page {
-  padding-bottom: calc(var(--pm-bottom) + var(--size-touch) + var(--space-4));
+  padding-bottom: var(--scroll-bottom-actions);
 }
 
 /* Сердечко в шапке выбора — то же, что в карточке теста (серое / красное), крупнее под кнопку 40 */

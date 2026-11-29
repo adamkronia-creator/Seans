@@ -21,7 +21,7 @@
 [data-pm] .chat {
   transition: --chat-pin var(--collapse-time) var(--collapse-ease);
   /* Шапка: безопасная зона, space-4 до фото, фото (size-avatar-sm), space-3 до низа подложки, как у «Диалогов» без историй и чипсов */
-  --chat-top: calc(var(--safe-top) + var(--space-4) + var(--size-avatar-sm) + var(--space-3) + var(--chat-pin, 0px));
+  --chat-top: calc(var(--header-h) + var(--chat-pin, 0px));
   /* Плавающая нижняя капсула приложения: высота панели, отступ над безопасной зоной space-3 и запас space-4 под последней строкой */
   --chat-tabs: var(--scroll-bottom-tabbar);
   /* Подсказка стоит над капсулой */
@@ -36,7 +36,7 @@
   right: 0;
   left: 0;
   z-index: 3;
-  padding: calc(var(--safe-top) + var(--space-4)) 0 var(--space-3);
+  padding: var(--header-top) 0 var(--header-bottom);
   isolation: isolate;
 }
 
@@ -255,12 +255,12 @@
 }
 
 [data-pm] .chat .chat__messages {
-  padding-top: calc(var(--chat-top) + var(--space-4));
+  padding-top: calc(var(--chat-top) + var(--header-content-gap));
   padding-bottom: calc(var(--page-bottom) + var(--space-2));
 }
 
 [data-pm] .chat .chat-tests {
-  padding-top: calc(var(--chat-top) + var(--space-4));
+  padding-top: calc(var(--chat-top) + var(--header-content-gap));
 }
 
 /* У карточек нижний отступ внутри прокручиваемой страницы статуса, чтобы она проходила под капсулой. */
@@ -269,7 +269,7 @@
 }
 
 [data-pm] .chat .chat-case {
-  padding-top: calc(var(--chat-top) + var(--space-4));
+  padding-top: calc(var(--chat-top) + var(--header-content-gap));
   padding-bottom: calc(var(--page-bottom) + var(--space-2));
 }
 

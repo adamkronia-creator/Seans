@@ -121,7 +121,7 @@
   overflow-y: auto;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--palette-black) var(--space-4), var(--palette-black) calc(100% - var(--space-4)), transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0, var(--palette-black) var(--space-4), var(--palette-black) calc(100% - var(--space-4)), transparent 100%);
-  scroll-padding: var(--space-4) 0 65px; /* grid:ok — под панелью форматирования 49 + 16: каретка при вводе не уходит под неё */
+  scroll-padding-block: var(--sheet-gutter);
 }
 
 [data-pm] .sheet .sheet__body:last-child {
@@ -167,7 +167,7 @@
 [data-pm] .sheet .sheet__footer {
   display: flex;
   flex-shrink: 0;
-  gap: var(--space-3);
+  gap: var(--actions-gap);
   padding: 0 var(--sheet-gutter) var(--sheet-gutter);
   border: 0;
   background: none;

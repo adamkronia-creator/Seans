@@ -6,7 +6,9 @@
  *   зазор между блоками ...... --block-gap (16): между карточками и заголовками блоков на странице
  *   поля внутри карточки ..... --card-pad (12): вкладки, сетка фото, нижний ряд кнопок — всё на одной вертикали, от края карточки 12
  *   шапка .................... сверху безопасная зона + 16, снизу 12, между элементами 12, кнопки 40 (--size-control)
+ *   под шапкой ............... --header-content-gap (12), между управляющими рядами --controls-gap (8)
  *   низ прокрутки ............ --scroll-bottom (32 + безопасная зона) или --scroll-bottom-tabbar (под нижнюю капсулу)
+ *   кнопки над капсулой ...... --actions-gap (12) до неё, --scroll-bottom-actions (16 над кнопками)
  *
  * Чтобы изменить отступ у всех экранов сразу, меняют токен здесь. Объявлять padding, gap и размер кнопки шапки в файле компонента нельзя:
  * они перебьют эти правила, и экран «поедет» относительно остальных. Новому экрану достаточно добавить класс шапки в список ниже.
@@ -20,8 +22,17 @@
   --header-gap: var(--space-3);
   --header-bottom: var(--space-3);
   --header-h: calc(var(--header-top) + var(--size-control) + var(--header-bottom));
+  --header-content-gap: var(--space-3);
+  --controls-gap: var(--space-2);
+  --chip-capsule-inset: var(--space-3);
+  --chip-capsule-pad: var(--space-1);
   --scroll-bottom: calc(var(--space-8) + var(--safe-bottom));
-  --scroll-bottom-tabbar: calc(var(--size-bar) + var(--safe-bottom) + var(--space-3) + var(--space-4));
+  --bottom-dock-inset: calc(var(--safe-bottom) + var(--space-3));
+  --bottom-dock-top: calc(var(--bottom-dock-inset) + var(--size-bar));
+  --scroll-bottom-tabbar: calc(var(--bottom-dock-top) + var(--block-gap));
+  --actions-gap: var(--space-3);
+  --actions-bottom: calc(var(--bottom-dock-top) + var(--actions-gap));
+  --scroll-bottom-actions: calc(var(--actions-bottom) + var(--size-touch) + var(--block-gap));
   --emoji-panel-h: calc(var(--space-16) * 5); /* 320: высота панели эмодзи, экран ниже неё прокручивается */
 
   /* Строки списков и поля с подписью. Один набор на все списки: чаты, архив, события, тесты и задания, папки, контакт, листы */
@@ -74,7 +85,7 @@
 /* Область прокрутки страницы из карточек */
 [data-pm] .fp__scroll {
   gap: var(--block-gap);
-  padding: calc(var(--header-h) + var(--block-gap)) var(--page-gutter) var(--scroll-bottom);
+  padding: calc(var(--header-h) + var(--header-content-gap)) var(--page-gutter) var(--scroll-bottom);
 }
 
 /* Если внизу кнопка «Готово», конец страницы оставляет под неё место: от последнего блока до неё 16, как в редактировании профиля */
@@ -85,15 +96,16 @@
 [data-pm] .pe__scroll {
   gap: var(--block-gap);
   /* Как в «Диалогах»: от шапки до содержимого 12; от содержимого до кнопки «Готово» 16 */
-  padding: var(--space-3) var(--page-gutter) calc(var(--size-touch) + var(--space-4) * 2 + var(--safe-bottom));
+  padding: var(--header-content-gap) var(--page-gutter) calc(var(--size-touch) + var(--space-4) * 2 + var(--safe-bottom));
 }
 
 [data-pm] .test-settings__scroll {
   gap: var(--block-gap);
-  padding: var(--block-gap) var(--page-gutter) var(--scroll-bottom-tabbar);
+  padding: var(--header-content-gap) var(--page-gutter) var(--scroll-bottom-tabbar);
 }
 
 [data-pm] .profile__scroll {
   gap: var(--block-gap);
   padding-bottom: var(--scroll-bottom-tabbar);
+  scroll-padding-bottom: var(--scroll-bottom-tabbar);
 }

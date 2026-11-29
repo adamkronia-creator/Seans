@@ -401,7 +401,7 @@
 /* ——— Профиль в стиле «Диалогов» (data-pm): фон-сцена, обложка, стеклянные карточки, Inter, закруглённые плитки ———
    Блоки — отдельные карточки с полями 16 (как карточки вкладок чата); конец страницы оставляет место под плавающую нижнюю капсулу. */
 [data-pm] .profile {
-  --toast-bottom: calc(var(--size-bar) + var(--safe-bottom) + var(--space-3) + var(--space-4));
+  --toast-bottom: var(--scroll-bottom-tabbar);
 }
 
 [data-pm] .profile__scroll {
@@ -502,7 +502,7 @@
 }
 
 [data-pm] .profile__card {
-  margin: 0 var(--space-4);
+  margin: 0 var(--page-gutter);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   background: var(--glass-card);
@@ -653,7 +653,7 @@
 /* Галерея и кнопки разделены прозрачным просветом, как в «Личной информации». */
 .profile__photos {
   display: flex;
-  margin: 0 var(--space-4);
+  margin: 0 var(--page-gutter);
   flex-direction: column;
   gap: 1px; /* grid:ok — просвет-разделитель 1 px */
 }

@@ -446,7 +446,7 @@
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--size-control-sm));
   justify-content: space-between;
-  row-gap: calc((100cqw - var(--space-8) - var(--cols) * var(--size-control-sm)) / (var(--cols) - 1)); /* равен промежутку в ряду: поля 16 × 2 */
+  row-gap: var(--space-2);
   margin: 1px 0 0; /* grid:ok — просвет-разделитель 1 px */
   padding: var(--space-3) var(--space-4) var(--space-4);
   background: var(--glass-card);
@@ -616,7 +616,7 @@
 .fp__emoji::after {
   content: '';
   position: absolute;
-  inset: calc((var(--size-touch, 44px) - var(--space-6)) / -2);
+  inset: calc((var(--size-touch) - var(--space-6)) / -2);
 }
 
 /* Панель эмодзи у нижнего края экрана поверх всего; под ней прокрутка получает запас, чтобы поля были доступны */

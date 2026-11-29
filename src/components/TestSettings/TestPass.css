@@ -38,7 +38,7 @@
 }
 
 .test-pass__bar {
-  height: 4px;
+  height: var(--space-1);
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--color-bg-fill-strong);
@@ -67,7 +67,7 @@
 /* По одному: ряд кнопок 44 с промежутком 12, как у пары кнопок «Предпросмотр» и «Использовать». «Назад» уже, «Далее» и «Завершить» шире; на правилах одна кнопка «Начать» */
 .test-pass__buttons {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--actions-gap);
 }
 
 .test-pass__buttons .test-settings__cta-button {

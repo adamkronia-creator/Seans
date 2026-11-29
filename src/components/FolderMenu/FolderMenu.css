@@ -101,9 +101,8 @@
 /* «Готово» в режиме перестановки чипсов: активная кнопка во всю ширину над капсулой разделов, как «Пройти или отправить» */
 .folder-edit__done {
   position: absolute;
-  right: var(--space-4);
-  bottom: calc(var(--size-bar, 64px) + var(--safe-bottom, 0px) + var(--space-3) + var(--space-3));
-  left: var(--space-4);
+  inset-inline: var(--page-gutter);
+  bottom: var(--actions-bottom);
   z-index: 15;
   height: var(--size-touch, 44px);
   border: 1px solid var(--glass-border-blue, transparent);

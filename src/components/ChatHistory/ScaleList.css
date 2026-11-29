@@ -159,7 +159,7 @@
 }
 
 .hist-scales[data-grouped] .hist-scale {
-  padding: calc(var(--space-3) / 2) var(--space-3);
+  padding: var(--space-2) var(--card-pad);
 }
 
 .hist-scales[data-grouped] > .hist-scales__list > .hist-scale:first-child,

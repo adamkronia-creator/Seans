@@ -31,7 +31,7 @@
   font: var(--type-meta);
 }
 
-/* Прокрутка: карточки с зазором 12; снизу место под плавающую капсулу разделов (у настроек под ней ещё кнопка «Пройти или отправить») */
+/* Прокрутка с общим зазором карточек и запасом под плавающие действия. */
 [data-pm] .test-settings__scroll {
   --bleed: 0px;
   scrollbar-width: none;
@@ -68,7 +68,7 @@
 
 /* Кнопка «Пройти или отправить»: над капсулой разделов, без подложки и линии */
 [data-pm] .test-settings__cta {
-  padding: 0 var(--space-4) calc(var(--size-bar) + var(--safe-bottom) + var(--space-3) + var(--space-3));
+  padding: 0 var(--page-gutter) var(--actions-bottom);
   border-top: 0;
   background: none;
 }
@@ -85,7 +85,7 @@
 
 /* Кнопка «вниз» поверх капсулы разделов не лежит: страница сообщает её высоту */
 [data-pm] .test-settings {
-  --page-bottom: calc(var(--size-bar) + var(--safe-bottom) + var(--space-3) + var(--space-4));
+  --page-bottom: var(--scroll-bottom-tabbar);
 }
 
 /* Затухание свёрнутого описания — маской, а не цветом «бумаги»: карточка стеклянная, белое пятно на ней было бы видно */
@@ -245,7 +245,7 @@
 }
 
 [data-pm] .test-settings__scroll:has(+ .test-settings__cta:not(.test-pass__cta)) {
-  padding-bottom: calc(var(--size-bar) + var(--safe-bottom) + var(--space-3) + var(--space-3) + var(--size-touch) + var(--space-4));
+  padding-bottom: var(--scroll-bottom-actions);
 }
 
 /* Благодарность после теста: без рамки и заливки карточки; значок с галочкой — как круги «Архивы» и «Избранное», но зелёный */
@@ -360,16 +360,15 @@
   box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 12%, transparent);
 }
 
-/* «Отвечено: 3 из 30» и «Сбросить» при прохождении лежали прямо на фоне-сцене: серый текст на тёмной нижней части картинки читался на 1,3–1,9:1.
-   Теперь у каждого стеклянная пилюля (белая 62% с размытием), как у кнопок рядом; в разметке и высоте строки ничего не меняется:
-   пилюля на 4 выше и шире текста и заходит в зазоры (отрицательные поля), а область нажатия «Сбросить» остаётся 44 */
+/* Счётчик и сброс в строке 24. Внутренняя кромка сохраняет геометрию строки. */
 [data-pm] .test-pass__meta > span,
 [data-pm] .test-pass__reset {
-  margin-block: calc(var(--space-1) * -1);
+  margin-block: 0;
   padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--glass-border);
+  border: 0;
   border-radius: var(--radius-full);
   background: var(--glass-fill-header);
+  box-shadow: inset 0 0 0 var(--hairline) var(--glass-border);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
   color: var(--text-primary);
@@ -384,7 +383,7 @@
 [data-pm] .test-pass__reset::after {
   content: '';
   position: absolute;
-  inset: calc(var(--space-2) * -1) calc(var(--space-1) * -1);
+  inset: calc((var(--space-6) - var(--size-touch)) / 2) calc(var(--space-1) * -1);
 }
 
 /* «Назад» при прохождении — стеклянная кнопка с обводкой, как остальные кнопки интерфейса, а не надпись над фоном */
@@ -558,7 +557,7 @@
 /* Две кнопки в ряд: слева «Предпросмотр» (стекло), справа «Использовать» (синее стекло); зазор 12 */
 [data-pm] .test-settings__cta:not(.test-pass__cta) {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--actions-gap);
 }
 
 [data-pm] .test-settings__cta:not(.test-pass__cta) .test-settings__cta-button {
@@ -635,13 +634,13 @@
 }
 
 [data-pm] .test-settings__scroll:has(+ .test-pass__cta) {
-  padding-bottom: calc(var(--size-bar) + var(--safe-bottom) + var(--space-3) * 2 + var(--size-touch) + var(--space-4));
+  padding-bottom: var(--scroll-bottom-actions);
 }
 
 /* У теста над кнопками ещё таблетка «Отвечено: N из M» с полосой: запас считается от верха таблетки, до неё от текста 16 */
 [data-pm] .test-settings__scroll:has(+ .test-pass__cta .test-pass__meta) {
-  --pass-meter-h: 42px; /* grid:ok — таблетка «Отвечено» 26, до полосы 4, полоса 4, до кнопки 8 */
-  padding-bottom: calc(var(--size-bar) + var(--safe-bottom) + var(--space-3) * 2 + var(--size-touch) + var(--space-4) + var(--pass-meter-h));
+  --pass-meter-h: calc(var(--space-6) + var(--space-1) + var(--space-2) * 2);
+  padding-bottom: calc(var(--scroll-bottom-actions) + var(--pass-meter-h));
 }
 
 /* В рамке телефона (предпросмотр) кнопки стоят в потоке у низа экрана телефона */
@@ -811,9 +810,9 @@
 [data-pm] .screen-header__chips.ts-settings-chips {
   --glass-fill: var(--glass-fill-header);
   flex: none;
-  margin: var(--space-2) var(--space-3) 0;
+  margin: var(--controls-gap) var(--chip-capsule-inset) 0;
   padding: 0;
-  border: var(--space-1) solid transparent;
+  border: var(--chip-capsule-pad) solid transparent;
   border-radius: var(--radius-full);
   -webkit-backdrop-filter: blur(var(--space-2));
   backdrop-filter: blur(var(--space-2));
@@ -836,6 +835,7 @@
 
 [data-pm] .test-settings__scroll.ts-settings-page {
   padding-bottom: var(--scroll-bottom-tabbar);
+  scroll-padding-block: var(--header-content-gap) var(--scroll-bottom-tabbar);
 }
 
 [data-pm] .test-settings__scroll.ts-settings-page :is(.blank-card, .ts-card) {
@@ -843,7 +843,8 @@
 }
 
 [data-pm] .ts-settings-tabs:has(+ .test-settings__cta) .ts-settings-page {
-  padding-bottom: calc(var(--scroll-bottom-tabbar) + var(--space-3) + var(--size-touch));
+  padding-bottom: var(--scroll-bottom-actions);
+  scroll-padding-bottom: var(--scroll-bottom-actions);
 }
 
 .ts-settings-page--setup .ts-row {
