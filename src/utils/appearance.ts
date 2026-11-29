@@ -1,11 +1,9 @@
 /**
- * Внешний вид фона (временные настройки): своя картинка или цвет, размытие и цвет текста.
- * Всё хранится в localStorage и применяется при запуске. Цвет текста «авто» считается по яркости фона: на тёмном фоне текст белый,
- * на светлом тёмный (атрибут data-ink на <html>: dark — тёмный текст, light — белый).
+ * Внешний вид приложения: белая тема или обои с настройками размытия и цвета текста.
+ * Для обоев «авто» учитывает яркость изображения (data-ink: dark — тёмный текст, light — белый).
  */
 import { colorPixels, prefersDarkInk, relativeLuminance } from './color';
 import dawn from '../assets/bg-default.webp';
-import { TONES, type ToneId } from '../data/tones';
 
 const K_COLOR = 'seans-bg-color';
 const K_IMAGE = 'seans-bg-image';
@@ -22,6 +20,7 @@ export type InkPref = 'auto' | 'dark' | 'light';
 const DEFAULT_BLUR = 60;
 
 const root = () => document.documentElement;
+export const isWhiteBackground = () => root().dataset.bg === 'white';
 const get = (k: string) => {
   try {
     return localStorage.getItem(k);
@@ -43,28 +42,18 @@ export const getBlur = () => {
   return v !== null && /^\d{1,2}$/.test(v) ? Math.min(60, Number(v)) : DEFAULT_BLUR;
 };
 export const getInkPref = (): InkPref => {
+  if (isWhiteBackground()) return 'dark';
   const v = get(K_INK);
   if (v === 'dark' || v === 'light' || v === 'auto') return v;
-  return get(K_IMAGE) || getBackgroundColor() ? 'auto' : 'light';
+  return get(K_IMAGE) ? 'auto' : 'light';
 };
 
-export function getBackgroundColor() {
-  const id = get(K_COLOR);
-  return TONES.find((tone) => tone.id === id)?.id ?? null;
-}
-
-function showColor(swatch: string) {
-  root().style.removeProperty('--user-bg');
-  root().style.setProperty('--user-bg-color', swatch);
-  root().dataset.bg = 'solid';
-}
-
-export function setBackgroundColor(id: ToneId) {
-  const tone = TONES.find((entry) => entry.id === id);
-  if (!tone) return;
-  set(K_COLOR, id);
+export function selectWhiteBackground() {
+  if (get(K_IMAGE)) saveList(getBackgrounds());
+  set(K_COLOR, 'white');
   set(K_IMAGE, null);
-  showColor(tone.swatch);
+  root().style.removeProperty('--user-bg');
+  root().dataset.bg = 'white';
   void applyInk();
 }
 
@@ -86,17 +75,6 @@ async function luminanceOf(src: string): Promise<number> {
   return sum / (d.length / 4);
 }
 
-/** Яркость однотонного фона или картинки */
-async function sceneLuminance(): Promise<number> {
-  if (root().dataset.bg === 'solid') {
-    const [r, g, b] = colorPixels('var(--user-bg-color)');
-    return relativeLuminance(r, g, b);
-  }
-  const custom = get(K_IMAGE);
-  if (custom) return luminanceOf(custom);
-  return luminanceOf(dawn);
-}
-
 async function imageTopRGB() {
   const img = new Image();
   img.src = get(K_IMAGE) ?? dawn;
@@ -112,7 +90,7 @@ async function imageTopRGB() {
 
 /** Цвет верха приложения: полоса фона у верхнего края (среднее), поверх неё стекло шапки. Нужен, чтобы строка браузера слилась с приложением */
 async function topColor(): Promise<string | null> {
-  const [r, g, b] = root().dataset.bg === 'solid' ? colorPixels('var(--user-bg-color)') : await imageTopRGB();
+  const [r, g, b] = await imageTopRGB();
   // Стекло шапки (rgb(... / альфа)) ложится поверх фона
   // Слой экрана появляется чуть позже запуска: ждём его (до двух секунд)
   let layer = document.querySelector('[data-pm]');
@@ -134,6 +112,7 @@ async function syncChrome(revision: number) {
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', light ? 'dark' : 'only light');
   const meta = document.querySelector('meta[name="theme-color"]');
   meta?.setAttribute('content', light ? '#000000' : '#FFFFFF');
+  if (isWhiteBackground()) return;
   try {
     const color = await topColor();
     if (color && revision === inkRevision) meta?.setAttribute('content', color);
@@ -151,7 +130,7 @@ async function applyInk() {
   let ink = pref === 'auto' ? 'dark' : pref;
   if (pref === 'auto') {
     try {
-      ink = prefersDarkInk(await sceneLuminance()) ? 'dark' : 'light';
+      ink = prefersDarkInk(await luminanceOf(get(K_IMAGE) ?? dawn)) ? 'dark' : 'light';
     } catch {
       // Остаётся тёмный текст.
     }
@@ -162,6 +141,7 @@ async function applyInk() {
 }
 
 export function setInkPref(pref: InkPref) {
+  if (isWhiteBackground()) return;
   set(K_INK, pref);
   void applyInk();
 }
@@ -174,7 +154,6 @@ export function setBlur(px: number) {
 
 function show(dataUrl: string) {
   set(K_COLOR, null);
-  root().style.removeProperty('--user-bg-color');
   root().style.setProperty('--user-bg', `url("${dataUrl}")`);
   root().dataset.bg = 'custom';
 }
@@ -259,7 +238,6 @@ export async function setBackgroundFromFile(file: File): Promise<boolean> {
 /** Возвращает фон приложения по умолчанию (картинка рассвета); загруженные фоны остаются в списке */
 export function resetBackground() {
   set(K_COLOR, null);
-  root().style.removeProperty('--user-bg-color');
   set(K_IMAGE, null);
   root().style.removeProperty('--user-bg');
   root().dataset.bg = '1';
@@ -277,9 +255,12 @@ export function initAppearance() {
   }
   root().dataset.bg = '1';
   root().style.setProperty('--bg-blur', `${getBlur()}px`);
+  // Сохранённое однотонное оформление теперь использует белую тему.
+  if (get(K_COLOR)) {
+    selectWhiteBackground();
+    return;
+  }
   const image = get(K_IMAGE);
-  const color = TONES.find((tone) => tone.id === getBackgroundColor());
-  if (color) showColor(color.swatch);
-  else if (image) show(image);
+  if (image) show(image);
   void applyInk();
 }
