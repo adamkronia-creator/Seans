@@ -367,7 +367,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
         </section>
 
         <button type="button" className="fp__card fp__delete" onClick={() => setAsking(true)}>
-          Удалить папку
+          Удалить
         </button>
       </div>
 

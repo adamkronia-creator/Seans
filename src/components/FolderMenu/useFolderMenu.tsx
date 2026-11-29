@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { onRemoveFolderAsk, startFolderEdit, stopFolderEdit, useFolderEditing } from '../../data/folderEdit';
-import { moveFolder, getFolders } from '../../data/folders';
+import { moveFolderSection, getFolderSections, getFolders } from '../../data/folders';
 import { createFolder, deleteFolder, toggleFolderMuted, useFolders, type Folder, type FolderScope } from '../../data/folders';
 import { navigate } from '../../router';
 import { IconTrash } from '../ChatParts/ChatIcons';
@@ -34,7 +34,7 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
   const open = useCallback((id: string, chip: HTMLElement) => setMenu({ id, rect: chip.getBoundingClientRect(), chip }), []);
   const close = useCallback(() => setMenu(null), []);
   const editing = useFolderEditing(scope);
-  useFolderDrag(scope, editing, moveFolder, getFolders);
+  useFolderDrag(scope, editing, moveFolderSection, getFolderSections);
   // Значок удаления на чипсе и Escape
   useEffect(() => {
     const off = onRemoveFolderAsk((s, id) => {
@@ -52,15 +52,15 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
 
   const folder = menu ? folders.find((f) => f.id === menu.id) : undefined;
   const reorder: ChipMenuItem[] =
-    folders.length > 1 ? [{ key: 'order', label: 'Изменить порядок', Icon: IconReorder, run: () => startFolderEdit(scope) }] : [];
+    getFolderSections(scope).length > 1 ? [{ key: 'order', label: 'Изменить порядок', Icon: IconReorder, run: () => startFolderEdit(scope) }] : [];
 
   let items: ChipMenuItem[] = [];
   if (menu?.id === 'all') {
-    items = [{ key: 'edit', label: 'Настроить папки', Icon: IconFolderCog, run: () => navigate('/folders') }, { key: 'create', label: 'Создать папку', Icon: IconFolderPlus, run: () => navigate(folderPath(createFolder(scope))) }, ...reorder];
+    items = [{ key: 'edit', label: 'Настроить', Icon: IconFolderCog, run: () => navigate('/folders') }, { key: 'create', label: 'Создать', Icon: IconFolderPlus, run: () => navigate(folderPath(createFolder(scope))) }, ...reorder];
   } else if (folder) {
     items = [
       ...reorder,
-      { key: 'edit', label: 'Настроить папку', Icon: IconPencil, run: () => navigate(folderPath(folder.id)) },
+      { key: 'edit', label: 'Настроить', Icon: IconPencil, run: () => navigate(folderPath(folder.id)) },
       ...(scope === 'chats'
         ? [
             {
@@ -71,8 +71,10 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
             },
           ]
         : []),
-      { key: 'delete', label: 'Удалить папку', Icon: IconTrash, danger: true, run: () => setSheet({ kind: 'remove', folder }) },
+      { key: 'delete', label: 'Удалить', Icon: IconTrash, danger: true, run: () => setSheet({ kind: 'remove', folder }) },
     ];
+  } else if (menu) {
+    items = reorder;
   }
 
   const node = (

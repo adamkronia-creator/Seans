@@ -8,7 +8,7 @@ import { IconBack } from '../../components/icons';
 import { IconPencil, IconPlusLine } from '../../components/Profile/ProfileIcons';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { useChats } from '../../data/chatStore';
-import { addFolderWith, createFolder, deleteFolder, moveFolder, useFolders, type Folder, type FolderScope } from '../../data/folders';
+import { addFolderWith, createFolder, deleteFolder, moveFolderSection, useFolderSections, useFolders, type Folder, type FolderScope } from '../../data/folders';
 import { plural } from '../../data/taskValues';
 import { goBack, navigate } from '../../router';
 import { flip } from '../../utils/flip';
@@ -21,7 +21,7 @@ export const foldersPath = '/folders';
 
 const TEXTS: Record<FolderScope, { title: string; all: string; lead: string }> = {
   chats: { title: 'Папки с чатами', all: 'Все чаты', lead: 'Вы можете создать папки с нужными чатами и переключаться между ними.' },
-  tests: { title: 'Папки с тестами', all: 'Все тесты', lead: 'Вы можете создать папки с нужными тестами и переключаться между ними.' },
+  tests: { title: 'Папки с тестами', all: 'Все тесты', lead: 'Вы можете создавать папки с выбранными тестами для комфортного поиска и навигации в библиотеке' },
   tasks: { title: 'Папки с заданиями', all: 'Все задания', lead: 'Вы можете создать папки с нужными заданиями и переключаться между ними.' },
 };
 
@@ -35,10 +35,11 @@ const RECOMMENDED: { name: string; note: string; pick: (c: { unread: number; pin
 
 /**
  * «Папки с чатами» (как в Telegram, открывается из меню чипса «Все»): все папки списком. Строку можно перетащить за значок слева,
- * у каждой папки меню «Настроить» и «Удалить», внизу «Создать новую папку». «Все» всегда первая и не двигается.
+ * у каждой папки меню «Настроить» и «Удалить», внизу «Создать». «Все» всегда первая и не двигается.
  */
 export function FoldersPage({ scope }: { scope: FolderScope }) {
   const folders = useFolders(scope);
+  const sections = useFolderSections(scope);
   const chats = useChats();
   const text = TEXTS[scope];
   // Рекомендуются только те, которых в ряду ещё нет (по названию)
@@ -77,8 +78,8 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
       const n = rows[at + 1];
       const p = rows[at - 1];
       const before = new Map(rows.map((el) => [el, el.offsetTop]));
-      if (n && c > n.offsetTop + ROW / 2) moveFolder(scope, id, 1);
-      else if (p && c < p.offsetTop + ROW / 2) moveFolder(scope, id, -1);
+      if (n && c > n.offsetTop + ROW / 2) moveFolderSection(scope, id, 1);
+      else if (p && c < p.offsetTop + ROW / 2) moveFolderSection(scope, id, -1);
       else return;
       place(ev.clientY);
       requestAnimationFrame(() => {
@@ -103,8 +104,8 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
 
   const items: ChipMenuItem[] = menu
     ? [
-        { key: 'edit', label: 'Настроить папку', Icon: IconPencil, run: () => navigate(folderPath(menu.folder.id)) },
-        { key: 'delete', label: 'Удалить папку', Icon: IconTrash, danger: true, run: () => setAsking(menu.folder) },
+        { key: 'edit', label: 'Настроить', Icon: IconPencil, run: () => navigate(folderPath(menu.folder.id)) },
+        { key: 'delete', label: 'Удалить', Icon: IconTrash, danger: true, run: () => setAsking(menu.folder) },
       ]
     : [];
 
@@ -166,41 +167,49 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
         <section className="fp__card" aria-label={text.title}>
           <h2 className="fp__heading fp__heading--pad">{text.title}</h2>
           <ul ref={list} className="fs__list">
-            <li className="fs-row">
-              <span className="fs-row__grip fs-row__grip--off" aria-hidden="true">
-                <Grip />
-              </span>
-              <span className="fs-row__name">{text.all}</span>
-            </li>
-            {folders.map((folder) => (
-              <li key={folder.id} className="fs-row" data-id={folder.id}>
-                <span className="fs-row__grip" role="button" aria-label={`Переставить папку «${folder.name}»`} onPointerDown={(e) => grab(e, folder.id)}>
-                  <Grip />
-                </span>
-                <button type="button" className="fs-row__body" onClick={() => navigate(folderPath(folder.id))}>
-                  <span className="fs-row__name">{folder.name}</span>
-                  <span className="fs-row__count">
-                    {folder.ids.length} {plural(folder.ids.length, FOLDER_NOUNS[scope])}
+            {sections.map((id) => {
+              const folder = folders.find((item) => item.id === id);
+              if (!folder) {
+                const label = id === 'all' ? text.all : id === 'favorites' ? 'Избранное' : 'Недавние';
+                return (
+                  <li key={id} className="fs-row" data-id={id}>
+                    <span className="fs-row__grip" role="button" aria-label={`Переставить «${label}»`} onPointerDown={(e) => grab(e, id)}>
+                      <Grip />
+                    </span>
+                    <span className="fs-row__name">{label}</span>
+                  </li>
+                );
+              }
+              return (
+                <li key={folder.id} className="fs-row" data-id={folder.id}>
+                  <span className="fs-row__grip" role="button" aria-label={`Переставить папку «${folder.name}»`} onPointerDown={(e) => grab(e, folder.id)}>
+                    <Grip />
                   </span>
-                </button>
-                <button
-                  type="button"
-                  className="fs-row__more"
-                  aria-label={`Меню папки «${folder.name}»`}
-                  onClick={(e) => setMenu({ folder, rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
-                >
-                  <span />
-                  <span />
-                  <span />
-                </button>
-              </li>
-            ))}
+                  <button type="button" className="fs-row__body" onClick={() => navigate(folderPath(folder.id))}>
+                    <span className="fs-row__name">{folder.name}</span>
+                    <span className="fs-row__count">
+                      {folder.ids.length} {plural(folder.ids.length, FOLDER_NOUNS[scope])}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    className="fs-row__more"
+                    aria-label={`Меню папки «${folder.name}»`}
+                    onClick={(e) => setMenu({ folder, rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
+                  >
+                    <span />
+                    <span />
+                    <span />
+                  </button>
+                </li>
+              );
+            })}
             <li data-flip>
               <button type="button" className="fs-row fs-row--create" onClick={() => navigate(folderPath(createFolder(scope)))}>
                 <span className="fs-row__plus" aria-hidden="true">
                   <IconPlusLine />
                 </span>
-                Создать новую папку
+                Создать
               </button>
             </li>
           </ul>

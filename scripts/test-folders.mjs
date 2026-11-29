@@ -183,3 +183,23 @@ test('удаление: папка исчезает, повторное удал
   assert.deepEqual(getFolder('chats', 'clients').ids.includes('vera'), true, 'чат остался в своей исходной папке');
   assert.ok(CHATS.some((c) => c.id === 'vera'), 'и в списке чатов');
 });
+
+test('системные разделы можно переставлять вместе с папками, порядок разделов независим', () => {
+  const { getFolderSections, moveFolderSection } = lib;
+  const chats = getFolderSections('chats');
+  const start = getFolderSections('tests');
+  moveFolderSection('tests', 'all', 1);
+  moveFolderSection('tests', 'training', -1);
+  assert.deepEqual(getFolderSections('tests'), ['favorites', 'all', 'training', 'recent', 'svo']);
+  moveFolderSection('tests', 'filter', 1);
+  assert.deepEqual(getFolderSections('tests'), ['favorites', 'all', 'training', 'recent', 'svo']);
+  const id = createFolder('tests');
+  assert.equal(getFolderSections('tests').at(-1), id);
+  moveFolderSection('tests', id, -1);
+  deleteFolder('tests', id);
+  assert.equal(getFolderSections('tests').includes(id), false);
+  assert.equal(getFolderSections('chats'), chats);
+  moveFolderSection('tests', 'training', 1);
+  moveFolderSection('tests', 'all', -1);
+  assert.deepEqual(getFolderSections('tests'), start);
+});

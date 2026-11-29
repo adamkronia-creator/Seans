@@ -3,7 +3,7 @@ import { CATEGORIES, CHATS } from './chats';
 import { LIBRARY, TASK_CATEGORIES, TASK_LIBRARY, TEST_CATEGORIES } from './library';
 
 /*
- * Папки: чипсы под полем поиска в «Диалогах», «Диагностике» и «Заданиях» (кроме «Все»). Как в Telegram, папка — это
+ * Папки: чипсы под полем поиска в «Диалогах», «Диагностике» и «Заданиях». Папка — это
  * название и выбранные в неё чаты, тесты или задания; один и тот же материал может лежать в нескольких папках.
  * Начальные папки собраны из прежних категорий. Данные только в памяти, как и остальные настройки приложения.
  */
@@ -39,6 +39,18 @@ let state: Record<FolderScope, Folder[]> = {
   tasks: seed(TASK_CATEGORIES, (id) => TASK_LIBRARY.filter((item) => (item.categories as string[]).includes(id)).map((item) => item.id)),
 };
 
+const builtInSections = {
+  chats: ['all'],
+  tests: ['all', 'favorites', 'recent'],
+  tasks: ['all', 'favorites', 'recent'],
+};
+
+const sectionOrder = {
+  chats: [...builtInSections.chats, ...state.chats.map(({ id }) => id)],
+  tests: [...builtInSections.tests, ...state.tests.map(({ id }) => id)],
+  tasks: [...builtInSections.tasks, ...state.tasks.map(({ id }) => id)],
+};
+
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -48,6 +60,27 @@ const subscribe = (listener: () => void) => {
 function commit(scope: FolderScope, folders: Folder[]) {
   state = { ...state, [scope]: folders };
   listeners.forEach((listener) => listener());
+}
+
+export const getFolderSections = (scope: FolderScope): readonly string[] => sectionOrder[scope];
+
+export function useFolderSections(scope: FolderScope): readonly string[] {
+  return useSyncExternalStore(subscribe, () => getFolderSections(scope));
+}
+
+export function moveFolderSection(scope: FolderScope, id: string, step: -1 | 1) {
+  const order = sectionOrder[scope];
+  const from = order.indexOf(id);
+  const to = from + step;
+  if (from < 0 || to < 0 || to >= order.length) return;
+  const next = order.slice();
+  [next[from], next[to]] = [next[to], next[from]];
+  sectionOrder[scope] = next;
+  const folders = new Map(state[scope].map((folder) => [folder.id, folder]));
+  commit(scope, next.flatMap((key) => {
+    const folder = folders.get(key);
+    return folder ? [folder] : [];
+  }));
 }
 
 function patch(scope: FolderScope, id: string, change: Partial<Folder>) {
@@ -90,6 +123,7 @@ export function createFolder(scope: FolderScope): string {
   serial += 1;
   const id = `folder-${serial}`;
   fresh.add(id);
+  sectionOrder[scope] = [...sectionOrder[scope], id];
   commit(scope, [...state[scope], { id, name: NEW_FOLDER_NAME, ids: [], muted: false }]);
   return id;
 }
@@ -98,6 +132,7 @@ export function createFolder(scope: FolderScope): string {
 export function addFolderWith(scope: FolderScope, name: string, ids: string[]): string {
   serial += 1;
   const id = `folder-${serial}`;
+  sectionOrder[scope] = [...sectionOrder[scope], id];
   commit(scope, [...state[scope], { id, name: cleanFolderName(name), ids, muted: false }]);
   return id;
 }
@@ -137,7 +172,7 @@ export function toggleFolderMuted(scope: FolderScope, id: string): boolean {
   return !folder.muted;
 }
 
-/** Сдвинуть папку на шаг в ряду чипсов («Все» всегда первая и не входит в ряд) */
+/** Сдвинуть пользовательскую папку относительно соседней пользовательской папки. */
 export function moveFolder(scope: FolderScope, id: string, step: -1 | 1) {
   const folders = state[scope];
   const from = folders.findIndex((f) => f.id === id);
@@ -145,12 +180,16 @@ export function moveFolder(scope: FolderScope, id: string, step: -1 | 1) {
   if (from < 0 || to < 0 || to >= folders.length) return;
   const next = folders.slice();
   [next[from], next[to]] = [next[to], next[from]];
+  const first = folders[from].id;
+  const second = folders[to].id;
+  sectionOrder[scope] = sectionOrder[scope].map((key) => key === first ? second : key === second ? first : key);
   commit(scope, next);
 }
 
 export function deleteFolder(scope: FolderScope, id: string) {
   fresh.delete(id);
   if (!getFolder(scope, id)) return;
+  sectionOrder[scope] = sectionOrder[scope].filter((key) => key !== id);
   commit(scope, state[scope].filter((f) => f.id !== id));
 }
 

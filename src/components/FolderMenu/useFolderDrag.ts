@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { Folder, FolderScope } from '../../data/folders';
+import type { FolderScope } from '../../data/folders';
 import { flip } from '../../utils/flip';
 
 const HOLD_MS = 220;
@@ -7,10 +7,10 @@ const SLOP = 14;
 
 /**
  * Перестановка чипсов папок в режиме «Изменить порядок»: чипс, который удержали, идёт за пальцем по ряду, а соседи уступают место
- * (порядок меняется в данных, чипсы переставляет React). «Все» не двигается. У края ряд сам прокручивается.
+ * (порядок меняется в данных, чипсы переставляет React). У края ряд сам прокручивается.
  * Работает на уровне документа: чипсы стоят в шапках разных экранов, а режим включён только на одном.
  */
-export function useFolderDrag(scope: FolderScope, editing: boolean, move: (scope: FolderScope, id: string, step: -1 | 1) => void, folders: (scope: FolderScope) => readonly Folder[]) {
+export function useFolderDrag(scope: FolderScope, editing: boolean, move: (scope: FolderScope, id: string, step: -1 | 1) => void, sections: (scope: FolderScope) => readonly string[]) {
   useEffect(() => {
     if (!editing) return;
     // Пока идёт перестановка, жесты экрана (листание папок и разделов, «назад») выключены: палец на чипсе — это перестановка
@@ -35,9 +35,9 @@ export function useFolderDrag(scope: FolderScope, editing: boolean, move: (scope
       if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
       const target = e.target instanceof Element ? e.target : null;
       const chip = target?.closest<HTMLElement>('.chip[data-folder-id]');
-      if (!chip || target?.closest('.chip__x') || !chip.parentElement) return;
+      if (!chip || !screen?.contains(chip) || target?.closest('.chip__x') || !chip.parentElement) return;
       const id = chip.dataset.folderId!;
-      if (!folders(scope).some((f) => f.id === id)) return;
+      if (!sections(scope).includes(id)) return;
       const row = chip.parentElement;
       const start = { id, chip, row, x0: e.clientX, y0: e.clientY, left0: chip.offsetLeft, scroll0: row.scrollLeft, pointer: e.pointerId, drag: false, timer: 0 };
       start.timer = window.setTimeout(() => {
@@ -114,5 +114,5 @@ export function useFolderDrag(scope: FolderScope, editing: boolean, move: (scope
       screen?.removeAttribute('data-no-swipe');
       end();
     };
-  }, [scope, editing, move, folders]);
+  }, [scope, editing, move, sections]);
 }

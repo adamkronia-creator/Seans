@@ -41,6 +41,10 @@
   --grad-chip-active: linear-gradient(135deg, var(--palette-action-blue), var(--palette-blue-pressed)); /* белая подпись ≥ 4,9:1 */
 }
 
+[data-pm] :is(.messages--dialogs .chats-header__top, .chat__header)::before {
+  box-shadow: 0 var(--hairline) 0 var(--border-subtle);
+}
+
 /* ——— Переходный слой: прежние имена переменных указывают на токены новой системы ———
    Так общие части, которых не касаются правила ниже (чипы, переключатели, строки листов), берут новую палитру сами. */
 [data-pm] {
@@ -577,7 +581,8 @@ html:has([data-pm]) body {
   height: calc(var(--size-bar) - var(--space-2));
   border-radius: var(--radius-full);
   background: var(--glass-tab);
-  box-shadow: var(--active-ring);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
   transform: translateX(calc(var(--tab-index, 0) * 100%));
   transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
   pointer-events: none;

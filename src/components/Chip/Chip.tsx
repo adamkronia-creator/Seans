@@ -46,7 +46,7 @@ interface ChipProps {
   /** Чипс недоступен (пункт фильтра, который не даст результатов) */
   disabled?: boolean;
   /** Чипс папки: в режиме «Изменить порядок» он подрагивает, на нём значок удаления, его можно перетащить */
-  folder?: { scope: FolderScope; id: string };
+  folder?: { scope: FolderScope; id: string; removable?: boolean };
   /** Свой цвет заливки выбранного чипса и подписи на ней (настройки папки) */
   paint?: { color?: string; ink?: string; badge?: string };
 }
@@ -154,7 +154,7 @@ export function Chip({ children, count, muted = false, active = false, onClick, 
         children
       )}
       {hasCount && <Badge count={count} variant={muted ? (active ? 'quiet-inverse' : 'quiet') : active ? 'inverse' : 'neutral'} />}
-      {editing && folder && (
+      {editing && folder && folder.removable !== false && (
         <span
           className="chip__x"
           role="button"

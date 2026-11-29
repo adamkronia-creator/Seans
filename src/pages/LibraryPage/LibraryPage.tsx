@@ -20,7 +20,7 @@ import { useToast } from '../../components/Toast/useToast';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { recentIds, useClientData } from '../../data/clientStore';
 import { useFolderEditing, useFrozenWhile } from '../../data/folderEdit';
-import { useFolders } from '../../data/folders';
+import { useFolderSections, useFolders } from '../../data/folders';
 import type { LibraryItem } from '../../data/library';
 import { TASK_META, taskApproachLabel, type Kind } from '../../data/libraryMeta';
 import {
@@ -105,7 +105,7 @@ function emptyText(marks: Marks, whole: boolean, recent: string): { title: strin
   if (marks.recent) return { title: 'Пока пусто', text: `${recent}.` };
   return whole
     ? { title: 'Пока пусто', text: 'Материалов здесь пока нет.' }
-    : { title: 'Папка пуста', text: 'Чтобы добавить, удерживайте название папки и выберите «Настроить папку».' };
+    : { title: 'Папка пуста', text: 'Чтобы добавить, удерживайте название папки и выберите «Настроить».' };
 }
 
 /** Где искали в «Избранном» и «Недавнем»: «Среди избранного по запросу «…» ничего нет» */
@@ -315,7 +315,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const scope = kind === 'test' ? 'tests' : 'tasks';
   const folders = useFolders(scope);
   // Пока чипсы переставляют, страницы пейджера стоят в прежнем порядке (см. useFrozenWhile); чипсы показывают живой порядок
-  const pagerFolders = useFrozenWhile(useFolderEditing(scope), folders);
+  const liveSections = useFolderSections(scope);
+  const sections = useFrozenWhile(useFolderEditing(scope), liveSections);
   const folderMenu = useFolderMenu(scope);
   const root = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -325,9 +326,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const catalog = useMemo(() => catalogOf(kind, items), [kind, items]);
   const picks = useMemo<QuickPick[]>(() => quickPicks(catalog), [catalog]);
 
-  /** Разделы по порядку чипсов: по ним же идут страницы. Папки — после «Все», «Избранного» и «Недавнего» */
-  const sections = useMemo<Section[]>(() => ['all', FAVORITES, RECENT, ...pagerFolders.map((f) => f.id)], [pagerFolders]);
-  const liveOrder = ['all', FAVORITES, RECENT, ...folders.map((f) => f.id)].join('|');
+  const liveOrder = liveSections.join('|');
   /** Страницы пейджера привязаны к номерам, поэтому когда папки добавили, убрали или переставили, пейджер строится заново */
   const order = sections.join('|');
 
@@ -511,7 +510,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   }, [catalogDesign]);
 
   // Чипс раздела: пока что-то ищут, пустые разделы бледнеют, а число находок слышно в подписи.
-  // Долгое нажатие открывает меню папки (у «Избранного» и «Недавнего» меню нет); у «Все» на экране одно слово, а читалке нужно знать, чего «все»: «Все тесты»
+  // Долгое нажатие открывает меню раздела.
   const chip = (id: Section, label: string) => {
     const i = sections.indexOf(id);
     const count = listings[i]?.ids.length ?? 0;
@@ -522,7 +521,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       tone: chatLike ? ('chat' as const) : kind,
       active: sections[shown] === id,
       onClick: () => setSection(id),
-      onLongPress: id === FAVORITES || id === RECENT ? undefined : (el: HTMLElement) => folderMenu.open(id, el),
+      onLongPress: (el: HTMLElement) => folderMenu.open(id, el),
       ariaLabel: narrowed ? `${label}: найдено ${count}` : id === 'all' ? label : undefined,
       className: narrowed && count === 0 ? 'chip--dim' : undefined,
     };
@@ -578,14 +577,16 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           <IconClose />
         </button>
       ))}
-      <Chip {...chip('all', labels.all)}>Все</Chip>
-      <Chip {...chip(FAVORITES, 'Избранное')}>Избранное</Chip>
-      <Chip {...chip(RECENT, catalogDesign ? 'Недавние' : 'Недавнее')}>{catalogDesign ? 'Недавние' : 'Недавнее'}</Chip>
-      {folders.map(({ id, name, color, ink, badge }) => (
-        <Chip key={id} {...chip(id, name)} folder={{ scope, id }} paint={{ color, ink, badge }}>
-          {name}
-        </Chip>
-      ))}
+      {liveSections.map((id) => {
+        const folder = folders.find((item) => item.id === id);
+        const { name, color, ink, badge } = folder ?? {};
+        const label = name ?? (id === 'all' ? 'Все' : id === FAVORITES ? 'Избранное' : catalogDesign ? 'Недавние' : 'Недавнее');
+        return (
+          <Chip key={id} {...chip(id, id === 'all' ? labels.all : label)} folder={{ scope, id, removable: Boolean(folder) }} paint={{ color, ink, badge }}>
+            {label}
+          </Chip>
+        );
+      })}
     </>
   );
 

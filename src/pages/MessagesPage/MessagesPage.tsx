@@ -16,7 +16,7 @@ import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
 import type { Chat } from '../../data/chats';
 import { useFolderEditing, useFrozenWhile } from '../../data/folderEdit';
-import { useFolders } from '../../data/folders';
+import { useFolderSections, useFolders } from '../../data/folders';
 import { guardBack, navigate } from '../../router';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { centerChips } from '../../utils/centerChips';
@@ -100,7 +100,7 @@ const ChatList = memo(function ChatList({
           </button>
         ) : folderId && (
           <button type="button" className="messages__empty-action" onClick={() => navigate(folderPath(folderId))}>
-            Настроить папку
+            Настроить
           </button>
         )}
       </EmptyState>
@@ -127,8 +127,9 @@ export function MessagesPage() {
   const folders = useFolders('chats');
   // Пока чипсы переставляют, страницы пейджера стоят в прежнем порядке (см. useFrozenWhile); чипсы показывают живой порядок
   const folderEditing = useFolderEditing('chats');
-  const pagerFolders = useFrozenWhile(folderEditing, folders);
-  const liveOrder = ['all', ...folders.map((f) => f.id)].join('|');
+  const liveSections = useFolderSections('chats');
+  const filters = useFrozenWhile(folderEditing, liveSections);
+  const liveOrder = liveSections.join('|');
   const folderMenu = useFolderMenu('chats');
   const [toast, say] = useToast();
   const sel = useChatSelection(say);
@@ -140,8 +141,6 @@ export function MessagesPage() {
     setScreen(el);
   }, []);
 
-  /** Фильтры по порядку чипсов: по ним же идут страницы пейджера */
-  const filters = useMemo<Filter[]>(() => ['all', ...pagerFolders.map((f) => f.id)], [pagerFolders]);
   /** Страницы пейджера привязаны к номерам, поэтому когда папки добавили, убрали или переставили, пейджер строится заново */
   const order = filters.join('|');
 
@@ -308,25 +307,26 @@ export function MessagesPage() {
         selection={sel.header(chats)}
         chips={
           <>
-            <Chip follow tone="chat" active={shown === 0} count={countOf('all')} onClick={() => setFilter('all')} onLongPress={(chip) => folderMenu.open('all', chip)}>
-              Все
-            </Chip>
-            {folders.map(({ id, name, muted, color, ink, badge }) => (
-              <Chip
-                key={id}
-                follow
-                tone="chat"
-                active={filters[shown] === id}
-                count={countOf(id)}
-                muted={muted}
-                folder={{ scope: 'chats', id }}
-                paint={{ color, ink, badge }}
-                onClick={() => setFilter(id)}
-                onLongPress={(chip) => folderMenu.open(id, chip)}
-              >
-                {name}
-              </Chip>
-            ))}
+            {liveSections.map((id) => {
+              const folder = folders.find((item) => item.id === id);
+              const { name, muted, color, ink, badge } = folder ?? {};
+              return (
+                <Chip
+                  key={id}
+                  follow
+                  tone="chat"
+                  active={filters[shown] === id}
+                  count={countOf(id)}
+                  muted={muted}
+                  folder={{ scope: 'chats', id, removable: Boolean(folder) }}
+                  paint={{ color, ink, badge }}
+                  onClick={() => setFilter(id)}
+                  onLongPress={(chip) => folderMenu.open(id, chip)}
+                >
+                  {name ?? 'Все'}
+                </Chip>
+              );
+            })}
           </>
         }
       />
