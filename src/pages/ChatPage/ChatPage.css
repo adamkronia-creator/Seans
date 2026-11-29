@@ -89,12 +89,9 @@
   min-width: 0;
 }
 
-/* Имя — headline, подпись — label обычного начертания; строки по space-5, вдвоём ровно высота фото.
-   Перекрывает ступень name из typography.css */
 .chat .chat__name,
 .chat .chat__status {
   overflow: hidden;
-  line-height: var(--line-height-grid);
   letter-spacing: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -102,13 +99,12 @@
 
 .chat .chat__name {
   color: var(--text-primary);
-  font: var(--type-headline);
+  font: var(--type-bar-title);
 }
 
 .chat .chat__status {
   color: var(--text-secondary);
-  font: var(--type-label);
-  font-weight: 400;
+  font: var(--type-bar-status);
 }
 
 .chat .chat__status--typing {
@@ -718,7 +714,7 @@
 .bubble__meta--foot {
   position: static;
   margin-left: auto;
-  line-height: var(--line-height-grid);
+  line-height: var(--line-height-tight);
 }
 
 /* Файл в сообщении */

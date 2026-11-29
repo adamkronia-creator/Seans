@@ -27,11 +27,11 @@
   opacity: 0.35;
 }
 
-/* Поле: 16/20, отступы 12, не меньше трёх строк; пустое показывает подсказку */
+/* Поле для чтения и ввода рассчитано минимум на три строки. */
 .rich-editor {
   position: relative;
   min-height: calc(var(--line-height-md) * 3);
-  padding: var(--space-3);
+  padding: var(--reading-pad, var(--space-4));
   outline: 0;
   box-sizing: content-box;
   caret-color: var(--color-accent);
@@ -43,9 +43,7 @@
 .rich-editor[data-empty='true']::before {
   content: attr(data-placeholder);
   position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  left: var(--space-3);
+  inset: var(--reading-pad, var(--space-4)) var(--reading-pad, var(--space-4)) auto;
   color: var(--color-text-caption);
   pointer-events: none;
 }

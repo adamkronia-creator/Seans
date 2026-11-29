@@ -186,19 +186,13 @@
   height: var(--size-avatar-sm);
 }
 
-[data-pm] .test-settings__name,
-[data-pm] .test-settings__status {
-  line-height: var(--line-height-grid);
-}
-
 [data-pm] .test-settings__name {
-  font: var(--type-headline);
+  font: var(--type-bar-title);
 }
 
 [data-pm] .test-settings__status {
   overflow: hidden;
-  font: var(--type-label);
-  font-weight: 400;
+  font: var(--type-bar-status);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -855,8 +849,8 @@
 .ts-info-rows .ts-row--info .ts-row__label,
 .ts-info-rows .ts-row__value {
   color: var(--text-primary);
-  font-size: var(--font-size-lg);
-  line-height: var(--line-height-lg);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
 }
 
 .ts-settings-page--setup .blank-card .ts-row__text {

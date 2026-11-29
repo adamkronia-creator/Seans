@@ -98,26 +98,26 @@
   --font-weight-medium: 500;     /* кнопки, чипсы, подписи-акценты */
   --font-weight-semibold: 600;   /* заголовки и имена */       /* только крупный заголовок экрана */
 
-  /* Шкала кеглей и высот строк. Высота строки кратна 4 у каждой ступени: тогда любой текстовый блок складывается в сетку 4,
-     а вертикальный ритм не «плывёт» от строки к строке. Одиночные подписи плотнее, текст для чтения свободнее */
-  /* Высота строки — следующая ступень сетки 4 px. Для 16 и 18 это 20 px. */
-  --line-height-grid: round(down, calc(1em + var(--space-1)), var(--space-1));
+  /* Текст для чтения, заголовки и компактные подписи имеют свой интерлиньяж. */
+  --line-height-tight: 1.35;
   --font-size-2xs: 12px;  --line-height-2xs: var(--space-4);  /* подписи вкладок */
   --font-size-xs: 12px;   --line-height-xs: var(--space-4);   /* время, даты, счётчики */
-  --font-size-sm: 14px;   --line-height-sm: var(--space-4);   /* описания, превью, чипсы */
-  --font-size-md: 16px;   --line-height-md: var(--space-5);   /* основной текст */
-  --font-size-lg: 16px;   --line-height-lg: var(--space-5);   /* имена, заголовки карточек и верхней панели */
-  --font-size-xl: 20px;   --line-height-xl: var(--space-6);   /* крупные числа, заголовки листов */
-  --font-size-2xl: 24px;  --line-height-2xl: var(--space-7);  /* заголовок экрана */
-  /* Тихая ссылка у заголовка раздела («Напомнить») */
-  --font-size-label: 14px; --line-height-label: var(--space-4);
+  --font-size-sm: 14px;   --line-height-sm: var(--space-5);   /* описания, превью, чипсы */
+  --font-size-md: 16px;   --line-height-md: var(--space-6);   /* основной текст */
+  --font-size-lg: 18px;   --line-height-lg: var(--space-6);   /* заголовки карточек */
+  --font-size-xl: 20px;   --line-height-xl: var(--space-7);   /* крупные числа, заголовки листов */
+  --font-size-2xl: 24px;  --line-height-2xl: var(--space-8);   /* заголовок экрана */
+  --font-size-label: 14px; --line-height-label: var(--line-height-sm);
+  --font-size-caption: 13px;
+  --line-height-caption: 18px;
 
   /* Роли текста, поверх шкалы Inter: от крупного к мелкому — имя на странице, заголовок раздела, имя в списке, текст для чтения.
      Число-фигура — сводки и итоги: крупные цифры с тихой подписью. Высота строки текста 24 = 16 × 1,5 */
-  --font-size-display: 28px;  --line-height-display: var(--space-8);   /* имя на странице профиля */
-  --font-size-heading: 20px;  --line-height-heading: var(--space-6);   /* заголовок раздела внутри экрана, вложенного экрана и листа */
-  --font-size-name: 18px;     --line-height-name: var(--space-5);      /* имя в списке, название карточки и записи */
-  --font-size-read: 16px;     --line-height-read: var(--space-5);      /* текст, который читают: записи, сведения, вопросы, описания */
+  --font-size-display: 28px;  --line-height-display: var(--space-9);  /* имя на странице профиля */
+  --font-size-heading: 20px;  --line-height-heading: var(--space-7);  /* заголовок раздела внутри экрана, вложенного экрана и листа */
+  --font-size-name: 18px;     --line-height-name: var(--space-6);     /* имя в списке, название карточки и записи */
+  --font-size-read: var(--font-size-md);
+  --line-height-read: var(--line-height-md);
   --font-size-figure: 24px;   --line-height-figure: var(--space-7);    /* число-фигура: сводка профиля и истории, баллы */
   --font-weight-serif: 600;                                  /* вес в именах и заголовках */
 
@@ -134,6 +134,7 @@
   --space-6: calc(var(--space-1) * 6);
   --space-7: calc(var(--space-1) * 7);
   --space-8: calc(var(--space-1) * 8);
+  --space-9: calc(var(--space-1) * 9);
   --space-10: calc(var(--space-1) * 10);
   --space-12: calc(var(--space-1) * 12);
   --space-16: calc(var(--space-1) * 16);

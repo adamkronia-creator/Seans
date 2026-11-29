@@ -7,9 +7,9 @@
 .lib-card {
   position: relative;
   background: var(--color-bg-row);
-  /* В длинном каталоге строки за экраном не раскладываются и не рисуются; 64 — типичная высота (значок 48 и поля по 8), браузер запоминает настоящую */
+  /* За экраном браузер использует типичную высоту строки, затем запоминает измеренную. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 64px;
+  contain-intrinsic-size: auto var(--row-h-2);
 }
 
 .lib-card .test-card {

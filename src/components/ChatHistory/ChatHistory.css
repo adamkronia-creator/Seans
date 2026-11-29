@@ -150,7 +150,7 @@
 
 .hist-marker__digit {
   display: block;
-  line-height: var(--line-height-grid);
+  line-height: var(--line-height-tight);
 }
 
 /* Цифра по центру круга: коробка текста обрезается от высоты заглавных до базовой линии (как в Badge) */

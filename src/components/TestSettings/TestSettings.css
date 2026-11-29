@@ -111,10 +111,10 @@
   background: var(--color-bg-panel);
 }
 
-/* Описание: поля 12 / 16, текст 15/22 */
+/* Описания и длинные пояснения используют поля для чтения. */
 .ts-desc {
   position: relative;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--reading-pad, var(--space-4));
   font-size: var(--font-size-md);
   line-height: var(--line-height-md);
 }
@@ -326,7 +326,7 @@
 .ts-row__label {
   flex: 1;
   min-width: 0;
-  line-height: var(--line-height-grid);
+  line-height: var(--line-height-tight);
 }
 
 /* Последнее слово названия и «?» после него переносятся вместе */
@@ -362,7 +362,7 @@
 
 .ts-row__value {
   max-width: 60%;
-  line-height: var(--line-height-grid);
+  line-height: var(--line-height-tight);
   text-align: right;
 }
 
@@ -370,7 +370,7 @@
   flex: 1;
   color: var(--color-accent);
   font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-grid);
+  line-height: var(--line-height-tight);
 }
 
 .ts-row__chevron {
@@ -394,7 +394,7 @@
 
 .ts-scale__title {
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-grid);
+  line-height: var(--line-height-tight);
 }
 
 .ts-scale__list {
@@ -484,9 +484,9 @@
   cursor: pointer;
 }
 
-/* Сообщение: текст 16/20, снизу строка со счётчиком и микрофоном */
+/* Сообщение: снизу строка со счётчиком и микрофоном. */
 .ts-message {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--reading-pad, var(--space-4));
 }
 
 .ts-message__input {

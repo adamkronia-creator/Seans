@@ -60,24 +60,21 @@
   min-width: 0;
 }
 
-/* Имя — headline, статус — label обычного начертания; строки по space-5, вдвоём ровно высота фото */
 .chats-header__name,
 .chats-header__status {
   overflow: hidden;
-  line-height: var(--line-height-grid);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .chats-header__name {
   color: var(--text-primary);
-  font: var(--type-headline);
+  font: var(--type-bar-title);
 }
 
 .chats-header__status {
   color: var(--text-secondary);
-  font: var(--type-label);
-  font-weight: 400;
+  font: var(--type-bar-status);
 }
 
 .chats-header__action {

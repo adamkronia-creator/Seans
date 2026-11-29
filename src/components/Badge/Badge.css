@@ -20,7 +20,7 @@
    Тогда цифра стоит ровно по центру круга независимо от метрик шрифта в браузере. */
 .badge__text {
   display: block;
-  line-height: var(--line-height-grid);
+  line-height: var(--line-height-tight);
 }
 
 @supports (text-box: trim-both cap alphabetic) {

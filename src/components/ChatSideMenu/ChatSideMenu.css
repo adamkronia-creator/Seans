@@ -83,7 +83,7 @@
 .side-menu__name,
 .side-menu__status {
   overflow: hidden;
-  line-height: var(--line-height-grid);
+  line-height: var(--line-height-tight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -259,5 +259,5 @@
 /* Строки по space-5, вдвоём ровно высота фото 40: фото и имя стоят на одном уровне с шапкой чата */
 .side-menu__who .side-menu__name,
 .side-menu__who .side-menu__status {
-  line-height: var(--line-height-grid);
+  line-height: var(--line-height-tight);
 }

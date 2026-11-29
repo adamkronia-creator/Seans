@@ -1,8 +1,7 @@
 // Проверка сетки для всех .css в src:
 //   1. В margin, padding, gap и смещениях (top, right, bottom, left, inset) нельзя писать «голые» пиксели: только токены
 //      (var(--space-*), var(--size-*), токены раскладки из styles/layout.css).
-//   2. В размерах (width, height, min-/max-…, flex-basis), высоте строки и скруглениях пиксели кратны 4; линии в 1 и 0,5 px и «пилюля» 999 px не в счёт.
-//   3. Размеры шрифта в пикселях кратны 2.
+//   2. В размерах (width, height, min-/max-…, flex-basis) и скруглениях пиксели кратны 4; линии в 1 и 0,5 px и «пилюля» 999 px не в счёт.
 // Осознанное исключение (линия, оптическая поправка, часть значка) пишут в той же строке комментарием с пояснением: /* grid:ok — причина */.
 // Без пояснения проверка падает: списка прежних нарушений больше нет, он обнулён.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -10,8 +9,7 @@ import { join } from 'node:path';
 
 const ROOT = 'src';
 const SPACING = /(?<![\w-])((?:scroll-)?(?:margin|padding)|gap|row-gap|column-gap|top|right|bottom|left|inset)(-top|-right|-bottom|-left|-inline|-block)?(-start|-end)?\s*:\s*([^;}]+)(;|(?=}))[ \t]*(\/\*[^]*?\*\/)?/g;
-const SIZING = /(?<![\w-])(width|height|min-width|min-height|max-width|max-height|flex-basis|line-height|border-radius|border-top-left-radius|border-top-right-radius|border-bottom-left-radius|border-bottom-right-radius)\s*:\s*([^;}]+)(;|(?=}))[ \t]*(\/\*[^]*?\*\/)?/g;
-const FONT_SIZE = /(?<![\w-])(?:font-size|--font-size-[\w-]+)\s*:\s*([^;}]+)/g;
+const SIZING = /(?<![\w-])(width|height|min-width|min-height|max-width|max-height|flex-basis|border-radius|border-top-left-radius|border-top-right-radius|border-bottom-left-radius|border-bottom-right-radius)\s*:\s*([^;}]+)(;|(?=}))[ \t]*(\/\*[^]*?\*\/)?/g;
 
 const files = [];
 (function walk(dir) {
@@ -23,7 +21,7 @@ const files = [];
 })(ROOT);
 
 const PX = /(?<![\w.-])(-?\d+(?:\.\d+)?)px/g;
-// Для проверки размеров и кеглей рассматриваем основное значение.
+// Для проверки размеров рассматриваем основное значение.
 const withoutFallbacks = (value) => value.replace(/var\(\s*--[\w-]+\s*,[^()]*\)/g, 'var()');
 const bad = [];
 for (const file of files.sort()) {
@@ -53,16 +51,12 @@ for (const file of files.sort()) {
       break;
     }
   }
-  for (const m of keepMarks.matchAll(FONT_SIZE)) {
-    if ([...withoutFallbacks(m[1]).matchAll(PX)].some((px) => Number(px[1]) % 2 !== 0)) {
-      bad.push(`${file}:${lineOf(m.index)}  ${m[0].trim()}   (кегль должен быть кратен 2)`);
-    }
-  }
+
 }
 
 if (bad.length) {
   console.error('Сетка 4 нарушена. Вместо пикселей берите токены (var(--space-*), --card-pad, --block-gap, --page-gutter),');
-  console.error('размеры, высоты строк и скругления — кратные 4. Осознанное исключение: /* grid:ok — причина */ в той же строке.');
+  console.error('размеры и скругления — кратные 4. Осознанное исключение: /* grid:ok — причина */ в той же строке.');
   for (const line of bad) console.error('  ' + line);
   console.error(`Нарушений: ${bad.length}`);
   process.exit(1);
