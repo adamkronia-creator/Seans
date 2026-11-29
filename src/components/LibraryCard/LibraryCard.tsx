@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { useLongPress } from '../../utils/useLongPress';
 import { useJustOn } from '../../utils/useJustOn';
 import { IconHeartRed } from '../icons';
@@ -14,13 +14,14 @@ interface LibraryCardProps {
   test: LibraryItem;
   cover?: string;
   coverBadge?: string;
+  description?: string;
   favorite: boolean;
   favoriteOnAvatar?: boolean;
   onFavoriteChange?: (on: boolean) => void;
   selecting?: boolean;
   onClick?: (test: LibraryItem, origin: HTMLElement) => void;
   /** Строка сведений под описанием (у задания: «Дневник · КПТ · 5–7 мин на запись») — по ней материалы различают, не открывая */
-  facts?: string;
+  facts?: ReactNode;
   /** Почему найдено, если в названии и описании этого нет: «Шкала: Ипохондрия (Hs)» */
   why?: string;
   /** Слова, по которым нашлось: подсвечиваются в названии и описании */
@@ -34,7 +35,7 @@ interface LibraryCardProps {
 }
 
 /** Строка теста или задания в библиотеке: вид как у чата в списке «Диалогов», сердечко отмечает избранное (см. LibraryCard.css) */
-export function LibraryCard({ test, cover, coverBadge, favorite, favoriteOnAvatar, onFavoriteChange, selecting, onClick, facts, why, marks, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
+export function LibraryCard({ test, cover, coverBadge, description, favorite, favoriteOnAvatar, onFavoriteChange, selecting, onClick, facts, why, marks, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
   const { handlers, swallow } = useLongPress(onLongPress ? () => onLongPress(test) : undefined);
   // Отметили избранным или закрепили, пока строка на экране: значок выскакивает с пружинкой
   const newFav = useJustOn(favorite);
@@ -63,7 +64,7 @@ export function LibraryCard({ test, cover, coverBadge, favorite, favoriteOnAvata
             )}
           </span>
           <span className="test-card__description">
-            <Highlight text={test.catalogDescription ?? test.description} words={marks} />
+            <Highlight text={description ?? test.catalogDescription ?? test.description} words={marks} />
           </span>
           {facts && <span className="lib-card__facts">{facts}</span>}
           {why && <span className="lib-card__why">{why}</span>}

@@ -1,10 +1,11 @@
 import { guardBack } from '../../router';
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type UIEvent } from 'react';
-import { IconClose } from '../../components/ChatParts/ChatIcons';
+import { IconClock, IconClose } from '../../components/ChatParts/ChatIcons';
 import { Badge } from '../../components/Badge/Badge';
 import { Chip } from '../../components/Chip/Chip';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
-import { IconFavorites, IconTabLibrary, IconTabTests } from '../../components/icons';
+import { IconFavorites, IconScaleProfile, IconTabLibrary, IconTabTests, IconTotalScore } from '../../components/icons';
+import IconQuestionCount from '../../assets/icons/test-settings/question-count.svg?react';
 import { useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
 import { EmptyResults, type EmptyAction } from '../../components/LibraryFilters/EmptyResults';
 import { IconSliders } from '../../components/LibraryFilters/FilterIcons';
@@ -46,6 +47,7 @@ import { useListMotion } from '../../utils/listMotion';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
 import { taskSettings } from '../../data/taskSettings';
+import { testCardDescription, testSettings } from '../../data/testSettings';
 import { ChatsHeader } from '../MessagesPage/ChatsHeader';
 import { useLibrarySelection } from './LibrarySelection';
 import '../MessagesPage/MessagesPage.css';
@@ -190,8 +192,23 @@ function LibraryList(p: ListProps) {
         const duration = catalog.kind === 'task'
           ? TASK_META[id]?.duration
           : min === undefined ? undefined : `${min === max ? min : `${min}–${max}`} мин`;
-        const facts = p.catalogLayout === 'cards' ? [duration, entry.d.format].filter(Boolean)
-          : p.catalogLayout === 'list' ? [] : entry.d.line;
+        const questions = illustratedTests ? testSettings(entry.item).questions : undefined;
+        const ResultIcon = entry.d.facets.result?.includes('profile') ? IconScaleProfile : IconTotalScore;
+        const format = entry.d.format;
+        const facts = p.catalogLayout === 'cards' && (duration || questions !== undefined || format) ? (
+          <span className="lib-card__fact-list">
+            {duration && <span><IconClock aria-hidden="true" />{duration}</span>}
+            {' '}
+            {questions !== undefined && (
+              <span>
+                <IconQuestionCount className="lib-card__questions-icon" aria-hidden="true" />
+                {questions} {plural(questions, ['вопрос', 'вопроса', 'вопросов'])}
+              </span>
+            )}
+            {' '}
+            {format && <span>{illustratedTests && <ResultIcon aria-hidden="true" />}{format}</span>}
+          </span>
+        ) : !p.catalogLayout ? entry.d.line.join(' · ') || undefined : undefined;
         const favorite = ctx.favorites.has(id);
         const why = hit ? (hit.via ? `Близко по смыслу: ${hit.via}` : hit.visible ? undefined : `${hit.fieldLabel}: ${hit.text}`) : undefined;
         return (
@@ -199,13 +216,14 @@ function LibraryList(p: ListProps) {
             key={id}
             test={entry.item}
             cover={p.catalogLayout === 'cards' ? entry.item.catalogCover : undefined}
-            coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : undefined}
+            coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
+            description={illustratedTests ? testCardDescription(id) : undefined}
             favorite={favorite}
             favoriteOnAvatar={p.catalogLayout === 'list'}
             onFavoriteChange={setFavorites && (!illustratedTests || favorite) ? (on) => setFavorites([id], on) : undefined}
             selecting={p.selecting}
             onClick={p.onOpen}
-            facts={facts.join(' · ') || undefined}
+            facts={facts}
             why={why}
             marks={search?.words}
             pinned={p.pinned.has(id)}

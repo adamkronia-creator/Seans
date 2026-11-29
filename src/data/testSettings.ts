@@ -622,7 +622,7 @@ const TEST_CARD_DESCRIPTIONS: Readonly<Partial<Record<string, string>>> = {
   phq9: 'Предназначен для экспресс-диагностики депрессивной симптоматики',
 };
 
-/** Подготовленное описание для карточки теста во вкладке «Опросники» клиента. */
+/** Подготовленное описание для карточки теста в библиотеке и во вкладке «Опросники» клиента. */
 export function testCardDescription(id: string): string | undefined {
   return TEST_CARD_DESCRIPTIONS[id];
 }
