@@ -5,11 +5,6 @@ export { default as IconMessages } from '../../assets/icons/solar/chat-round-dot
 export { default as IconTests } from '../../assets/icons/solar/clipboard-list.svg?react';
 export { default as IconTasks } from '../../assets/icons/solar/meditation-round.svg?react';
 export { default as IconProfile } from '../../assets/icons/solar/user-rounded.svg?react';
-// Выбранный раздел нижней панели — тот же значок в стиле Bold
-export { default as IconMessagesBold } from '../../assets/icons/solar/chat-round-dots-bold.svg?react';
-export { default as IconTestsBold } from '../../assets/icons/solar/clipboard-list-bold.svg?react';
-export { default as IconTasksBold } from '../../assets/icons/solar/meditation-round-bold.svg?react';
-export { default as IconProfileBold } from '../../assets/icons/solar/user-rounded-bold.svg?react';
 export { default as IconSearch } from '../../assets/icons/solar/magnifier.svg?react';
 export { default as IconScaleProfile } from '../../assets/icons/solar/chart-square.svg?react';
 export { default as IconTotalScore } from '../../assets/icons/solar/calculator.svg?react';
