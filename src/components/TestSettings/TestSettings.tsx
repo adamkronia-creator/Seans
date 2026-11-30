@@ -401,12 +401,12 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         />
       ) : view === 'conclusion' && conclusion ? (
         <div className="cc-wrap" key="conclusion">
-          <ScrollHost className="test-settings__scroll">
+          <ScrollHost className="test-settings__scroll ts-material-page">
             <TestConclusion data={conclusion} form={form} />
           </ScrollHost>
         </div>
       ) : view === 'blank' && blank ? (
-        <ScrollHost className="test-settings__scroll" key="blank">
+        <ScrollHost className="test-settings__scroll ts-material-page" key="blank">
           <TestBlank data={blank} />
         </ScrollHost>
       ) : (

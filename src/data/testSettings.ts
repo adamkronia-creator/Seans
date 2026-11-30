@@ -1,4 +1,4 @@
-import type { LibraryTest } from './library';
+import { LIBRARY, type LibraryTest } from './library';
 
 /*
  * Содержимое экрана «Настройка теста». Подробный макет есть только у BDI;
@@ -611,18 +611,7 @@ export function testSettings(test: Pick<LibraryTest, 'id' | 'title' | 'descripti
   return { intro: `${test.title}.\n\n${test.description}.`, message: DEFAULT_MESSAGE };
 }
 
-const TEST_CARD_DESCRIPTIONS: Readonly<Partial<Record<string, string>>> = {
-  itt: 'Предназначен для комплексной экспресс-диагностики тревожности',
-  smol: 'Предназначен для комплексной диагностики личности, эмоционального состояния и характера адаптации',
-  bdi: 'Предназначена для экспресс-диагностики депрессивной симптоматики',
-  rses: 'Предназначена для исследования самооценки и степени принятия себя',
-  scl90: 'Предназначен для комплексной диагностики и оценки психологической и соматической симптоматики',
-  '5pfq': 'Предназначен для комплексной диагностики личности на основе пяти диапазонов черт с разными свойствами',
-  gad7: 'Предназначен для экспресс-диагностики тревожной симптоматики',
-  phq9: 'Предназначен для экспресс-диагностики депрессивной симптоматики',
-};
-
 /** Подготовленное описание для карточки теста в библиотеке и во вкладке «Опросники» клиента. */
 export function testCardDescription(id: string): string | undefined {
-  return TEST_CARD_DESCRIPTIONS[id];
+  return LIBRARY.find((test) => test.id === id)?.catalogDescription;
 }
