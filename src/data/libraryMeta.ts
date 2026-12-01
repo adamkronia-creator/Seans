@@ -61,8 +61,8 @@ const APPROACHES: Option[] = [
 ];
 
 const TEST_RESULTS: Option[] = [
-  { id: 'score', label: 'Общий балл' },
-  { id: 'profile', label: 'Профиль шкал' },
+  { id: 'score', label: 'Шкала' },
+  { id: 'profile', label: 'Таблица' },
 ];
 
 const TASK_SHAPES: Option[] = [

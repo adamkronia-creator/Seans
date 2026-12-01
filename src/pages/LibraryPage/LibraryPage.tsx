@@ -5,7 +5,7 @@ import { Badge } from '../../components/Badge/Badge';
 import { Chip } from '../../components/Chip/Chip';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { IconFavorites, IconScaleProfile, IconTabLibrary, IconTabTests, IconTotalScore } from '../../components/icons';
-import IconQuestionCount from '../../assets/icons/test-settings/question-count.svg?react';
+import IconQuestionCount from '../../assets/icons/solar/checklist-minimalistic.svg?react';
 import { useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
 import { EmptyResults, type EmptyAction } from '../../components/LibraryFilters/EmptyResults';
 import { IconSliders } from '../../components/LibraryFilters/FilterIcons';
@@ -201,7 +201,7 @@ function LibraryList(p: ListProps) {
             {' '}
             {questions !== undefined && (
               <span>
-                <IconQuestionCount className="lib-card__questions-icon" aria-hidden="true" />
+                <IconQuestionCount aria-hidden="true" />
                 {questions} {plural(questions, ['вопрос', 'вопроса', 'вопросов'])}
               </span>
             )}

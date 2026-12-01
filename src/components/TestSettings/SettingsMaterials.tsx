@@ -1,6 +1,6 @@
-import IconMaterialBlank from '../../assets/icons/test-settings/blank.svg?react';
-import IconMaterialExample from '../../assets/icons/test-settings/conclusion.svg?react';
-import IconMaterialChevron from '../../assets/icons/test-settings/chevron-right.svg?react';
+import IconMaterialBlank from '../../assets/icons/solar/clipboard-text.svg?react';
+import IconMaterialExample from '../../assets/icons/solar/chart-square.svg?react';
+import IconMaterialChevron from '../../assets/icons/solar/alt-arrow-right.svg?react';
 
 export function SettingsMaterials({ blankLabel, exampleLabel, onBlank, onExample }: {
   blankLabel: string;

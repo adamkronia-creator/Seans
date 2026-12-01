@@ -41,12 +41,12 @@ import './TestSettings.css';
 import './TestSettings.pm.css';
 import IconRowTime from '../../assets/icons/solar/clock-circle.svg?react';
 import IconRowAge from '../../assets/icons/solar/user.svg?react';
-import IconRowForm from '../../assets/icons/test-settings/form.svg?react';
-import IconRowVolume from '../../assets/icons/test-settings/question-count.svg?react';
+import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
+import IconRowVolume from '../../assets/icons/solar/checklist-minimalistic.svg?react';
 import IconRowComment from '../../assets/icons/solar/chat-round.svg?react';
 import IconRowState from '../../assets/icons/solar/smile-circle.svg?react';
 import IconRowPermanent from '../../assets/icons/solar/restart.svg?react';
-import IconRowMessage from '../../assets/icons/test-settings/client-message.svg?react';
+import IconRowMessage from '../../assets/icons/solar/chat-round-dots.svg?react';
 import './TaskSettings.css';
 
 /** Что показано под шапкой: настройки, бланк, пример выполнения или выполнение самому */
