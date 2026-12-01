@@ -21,7 +21,6 @@ textarea,
 
 /* Время, даты, счётчики и числа в таблицах: цифры одной ширины, колонки не «дышат» */
 .chat-item__time,
-.event-item__date,
 .bubble__meta,
 .badge {
   font-variant-numeric: tabular-nums;

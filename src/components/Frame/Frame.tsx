@@ -12,18 +12,20 @@ interface FrameProps {
   footer?: ReactNode;
   /** Окно без шапки и кнопок: всё место занимает содержимое (предпросмотр — экран телефона), остаётся индикатор закрытия */
   bare?: boolean;
+  /** Скрывает видимую шапку, сохраняя название для скринридера и обычное оформление окна. */
+  hideHeading?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
 
 /** Каркас нижнего окна: заголовок слева, прокручиваемое содержимое и нижние кнопки; вид — styles/sheet.css */
-export function Frame({ title, subtitle, footer, bare, onClose, children }: FrameProps) {
+export function Frame({ title, subtitle, footer, bare, hideHeading, onClose, children }: FrameProps) {
   useSheet(onClose);
   const body = useRef<HTMLDivElement>(null);
   return (
     <SheetOverlay onClose={onClose}>
       <div className={`sheet${bare ? ' sheet--bare' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
-        {!bare && (
+        {!bare && !hideHeading && (
           <div className="sheet__header">
             <h2 className="sheet__heading">{title}</h2>
             {subtitle && <p className="frame-subtitle">{subtitle}</p>}

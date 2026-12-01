@@ -71,7 +71,7 @@ const ChatList = memo(function ChatList({
   return chats.length > 0 || found.length > 0 ? (
     <div ref={scroller} className="messages__list">
       {storiesRoot && <StoriesRow root={storiesRoot} chats={chats} includeOwn={!folderId} />}
-      <ul ref={rows} className="messages__rows">
+      <ul ref={rows} className="chat-list messages__rows">
         {favorites && <ChatItem chat={favorites} onClick={onOpen} />}
         {favorites && others.length > 0 && <li className="messages__divider" role="separator" />}
         {others.map((chat) => (

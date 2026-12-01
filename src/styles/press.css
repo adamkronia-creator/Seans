@@ -10,7 +10,6 @@
 
 .chat-item__button,
 .lib-card .test-card,
-.event-item__inner,
 .hist-card__event--link,
 .blank-card__head,
 .ts-row,
@@ -36,7 +35,6 @@
     .chat-item__button,
     .lib-card .test-card,
     .chat .chat-tests__list .test-card,
-    .event-item__inner,
     .blank-card__head,
     .ts-row--link,
     .msg-menu__item,

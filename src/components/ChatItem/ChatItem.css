@@ -19,14 +19,14 @@
 }
 
 /* Нажатие и наведение мышью: заливка bg-subtle на всю ширину, кольцо присутствия берёт тот же цвет */
-.chat-item__button:active,
-.chat-item__button[data-pressed] {
+button.chat-item__button:active,
+button.chat-item__button[data-pressed] {
   --chat-item-bg: var(--bg-subtle);
   --ring: var(--bg-subtle);
 }
 
 @media (hover: hover) {
-  .chat-item__button:hover {
+  button.chat-item__button:hover {
     --chat-item-bg: var(--bg-subtle);
     --ring: var(--bg-subtle);
   }
@@ -45,11 +45,14 @@
   min-width: 0;
 }
 
-.messages--dialogs .chat-item {
+.chat-list .chat-item {
   --avatar-size: calc(var(--space-12) + var(--space-2));
+  --row-pad-y: var(--space-2);
+  --presence-inset: calc(var(--space-1) + var(--presence-gap));
+  --presence-center: calc(var(--presence-inset) + var(--presence-size) / 2);
 }
 
-.messages--dialogs .chat-item__body {
+.chat-list .chat-item__body {
   /* Имя и начало превью на одной высоте у всех строк. */
   min-height: calc(var(--line-height-name) + var(--line-height-sm) * 2);
 }

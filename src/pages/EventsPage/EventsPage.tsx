@@ -21,7 +21,7 @@ export function EventsPage() {
         </div>
       </header>
 
-      <ul className="events__list">
+      <ul className="chat-list events__list">
         {events.map((event) => (
           <EventItem key={event.id} event={event} onClick={(e) => e.href && navigate(e.href)} />
         ))}

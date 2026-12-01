@@ -49,7 +49,7 @@ export function AttachSheet({ onGallery, onFile, onCamera, onPhoto, onTest, onTa
       ...(onTask ? [{ key: 'task', label: 'Задание', Icon: IconTask, run: () => setView('task') }] : []),
     ];
     return (
-      <Frame title="Прикрепить" onClose={onClose}>
+      <Frame title="Прикрепить" hideHeading onClose={onClose}>
         {/* Одна плитка из двух частей: сверху фото, снизу значки в одну строку; между ними просвет 1 px, как в «Личной информации» */}
         <div className="at-card">
           <ul className={`at-photos${photos.length ? '' : ' at-photos--empty'}`}>
@@ -95,6 +95,7 @@ export function AttachSheet({ onGallery, onFile, onCamera, onPhoto, onTest, onTa
   return (
     <Frame
       title={isTest ? 'Выберите тест' : 'Выберите задание'}
+      hideHeading
       onClose={onClose}
       footer={
         <button type="button" className="sheet__button" onClick={() => { setView('menu'); setQuery(''); }}>
@@ -102,7 +103,9 @@ export function AttachSheet({ onGallery, onFile, onCamera, onPhoto, onTest, onTa
         </button>
       }
     >
-      <SearchField value={query} onChange={setQuery} placeholder={isTest ? 'Поиск тестов' : 'Поиск заданий'} onClear={() => setQuery('')} />
+      <div className="sheet-menu-search">
+        <SearchField value={query} onChange={setQuery} placeholder={isTest ? 'Поиск тестов' : 'Поиск заданий'} onClear={() => setQuery('')} />
+      </div>
       <div className="sheet__card">
         <ul className="at-list">
           {shown.map((item) => (

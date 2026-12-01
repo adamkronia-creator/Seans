@@ -108,33 +108,3 @@
   scroll-padding: calc(var(--pm-top) + var(--header-content-gap)) 0 var(--scroll-bottom-tabbar);
   background: none;
 }
-
-[data-pm] .event-item {
-  background: none;
-}
-
-[data-pm] .event-item + .event-item .event-item__inner::before {
-  display: none; /* разделителей между событиями нет */
-}
-
-[data-pm] button.event-item__inner:active {
-  background: var(--glass);
-}
-
-[data-pm] .event-item__name {
-  color: var(--text-primary);
-  font: var(--type-headline);
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-[data-pm] .event-item__date {
-  color: var(--text-secondary);
-  font: var(--type-meta);
-}
-
-[data-pm] .event-item__text {
-  color: var(--text-secondary);
-  font: var(--type-label);
-  font-weight: 400;
-}

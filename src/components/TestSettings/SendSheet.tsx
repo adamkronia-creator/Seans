@@ -191,7 +191,7 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass,
   return (
     <SheetOverlay onClose={onClose}>
       <div className="sheet send-sheet" role="dialog" aria-modal="true" aria-label="Отправить">
-        <div className="send-sheet__filters">
+        <div className="send-sheet__filters sheet-menu-search">
           <SearchField value={query} onChange={setQuery} placeholder="Поиск чатов" onClear={() => setQuery('')} />
           <div className="screen-header__chips send-sheet__folders" role="group" aria-label="Папки чатов" ref={folderRow} data-hscroll>
             <span className="chips-pill" aria-hidden="true" />

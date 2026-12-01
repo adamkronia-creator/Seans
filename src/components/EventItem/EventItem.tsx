@@ -1,8 +1,6 @@
 import type { AppEvent } from '../../data/events';
 import { Avatar } from '../Avatar/Avatar';
-import './EventItem.css';
-
-const AVATAR_SIZE = 48;
+import '../ChatItem/ChatItem.css';
 
 interface EventItemProps {
   event: AppEvent;
@@ -12,25 +10,27 @@ interface EventItemProps {
 export function EventItem({ event, onClick }: EventItemProps) {
   const content = (
     <>
-      <Avatar src={event.avatar} size={AVATAR_SIZE} />
-      <span className="event-item__body">
-        <span className="event-item__top">
-          <span className="event-item__name">{event.name}</span>
-          <span className="event-item__date">{event.date}</span>
+      <Avatar src={event.avatar} />
+      <span className="chat-item__body">
+        <span className="chat-item__row chat-item__row--top">
+          <span className="chat-item__name">{event.name}</span>
+          <span className="chat-item__time">{event.date}</span>
         </span>
-        <span className="event-item__text">{event.text}</span>
+        <span className="chat-item__row chat-item__row--bottom">
+          <span className="chat-item__preview">{event.text}</span>
+        </span>
       </span>
     </>
   );
 
   return (
-    <li className="event-item">
+    <li className="chat-item">
       {event.link ? (
-        <button type="button" className="event-item__inner" onClick={() => onClick?.(event)}>
+        <button type="button" className="chat-item__button" onClick={() => onClick?.(event)}>
           {content}
         </button>
       ) : (
-        <div className="event-item__inner">{content}</div>
+        <div className="chat-item__button">{content}</div>
       )}
     </li>
   );

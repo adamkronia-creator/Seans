@@ -3,6 +3,10 @@
  * Круг 64 = кольцо 2 + зазор 2 + аватар 56 + зазор 2 + кольцо 2; под ним подпись высотой space-4.
  */
 .stories {
+  --story-plus-offset: var(--space-10);
+  --story-plus-size: var(--space-5);
+  --story-plus-center: calc(var(--story-plus-offset) + var(--story-plus-size) / 2);
+  --story-plus-cutout: calc(var(--story-plus-size) / 2 + 2px); /* grid:ok — зазор вокруг плюса */
   --story-avatar: calc(var(--space-12) + var(--space-2));
   display: flex;
   align-items: flex-start;
@@ -71,7 +75,7 @@
   height: var(--story-avatar);
   border: 1.5px solid transparent;
   border-radius: var(--radius-full);
-  background: var(--glass);
+  background: var(--glass) padding-box;
   color: var(--text-icon);
   font-size: var(--size-icon-lg);
 }
@@ -104,18 +108,22 @@
   white-space: nowrap;
 }
 
+/* Вырез в аватаре и кольце пропускает фон во всех темах. */
+.stories__cell:has(> .stories__plus) .stories__ring {
+  mask-image: radial-gradient(circle at var(--story-plus-center) var(--story-plus-center), transparent var(--story-plus-cutout), #000 calc(var(--story-plus-cutout) + 0.5px));
+}
+
 /* Плюс на круге «Вы», когда свои истории уже есть */
 .stories__plus {
   position: absolute;
-  top: var(--space-10);
-  left: var(--space-10);
+  top: var(--story-plus-offset);
+  left: var(--story-plus-offset);
   display: grid;
   place-items: center;
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--story-plus-size);
+  height: var(--story-plus-size);
   border-radius: var(--radius-full);
   background: var(--action-primary);
-  box-shadow: 0 0 0 2px var(--glass-solid);
   color: var(--action-primary-text);
   font-size: var(--size-icon-sm);
 }

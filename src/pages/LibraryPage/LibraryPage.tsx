@@ -5,7 +5,9 @@ import { Badge } from '../../components/Badge/Badge';
 import { Chip } from '../../components/Chip/Chip';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { IconFavorites, IconScaleProfile, IconTabLibrary, IconTabTests, IconTotalScore } from '../../components/icons';
-import IconTaskFormat from '../../assets/icons/solar/notebook.svg?react';
+import IconTaskDiary from '../../assets/icons/solar/notebook.svg?react';
+import IconTaskSteps from '../../assets/icons/solar/list-ordered.svg?react';
+import IconTaskShort from '../../assets/icons/solar/pen-new-round.svg?react';
 import IconQuestionCount from '../../assets/icons/solar/checklist-minimalistic.svg?react';
 import { useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
 import { EmptyResults, type EmptyAction } from '../../components/LibraryFilters/EmptyResults';
@@ -57,6 +59,8 @@ import './LibraryPage.css';
 import './LibraryPage.pm.css';
 import { CatalogLayoutSwitch, type CatalogLayout } from './CatalogLayoutSwitch';
 import './Catalog.css';
+
+const TASK_FORMAT_ICONS = { diary: IconTaskDiary, steps: IconTaskSteps, short: IconTaskShort };
 
 type Noun = [string, string, string];
 
@@ -190,12 +194,13 @@ function LibraryList(p: ListProps) {
         if (!entry) return null;
         const hit = search?.hits.get(id);
         const [min, max] = entry.d.minutes ?? [];
+        const taskMeta = catalog.kind === 'task' ? TASK_META[id] : undefined;
         const duration = catalog.kind === 'task'
-          ? TASK_META[id]?.duration
+          ? taskMeta?.duration
           : min === undefined ? undefined : `${min === max ? min : `${min}–${max}`} мин`;
         const questions = illustratedTests ? testSettings(entry.item).questions : undefined;
         const ResultIcon = entry.d.facets.result?.includes('profile') ? IconScaleProfile : IconTotalScore;
-        const FormatIcon = catalog.kind === 'task' ? IconTaskFormat : ResultIcon;
+        const FormatIcon = taskMeta ? TASK_FORMAT_ICONS[taskMeta.shape] : ResultIcon;
         const format = entry.d.format;
         const facts = p.catalogLayout === 'cards' && (duration || questions !== undefined || format) ? (
           <span className="lib-card__fact-list">
