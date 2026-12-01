@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { getChat, useChat, useChats } from '../../data/chatStore';
 import { useFolderSections, useFolders } from '../../data/folders';
@@ -16,6 +16,7 @@ import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
 import { SwipePager } from '../SwipePager/SwipePager';
 import { centerChips } from '../../utils/centerChips';
+import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { normalize } from '../../utils/ruText';
 import { SELF_ID } from './TestActions';
 import './SendSheet.css';
@@ -69,9 +70,27 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass,
     return section ? [section] : [];
   });
   const index = Math.max(0, sections.findIndex(({ id }) => id === folder));
-  useEffect(() => {
-    if (folderRow.current) centerChips(folderRow.current, index, '.chip');
-  }, [index]);
+  const folderKey = sections.map(({ id }) => id).join('|');
+  const onPosition = useCallback((position: number, via?: PositionVia) => {
+    const row = folderRow.current;
+    if (!row) return;
+    followChips(row.querySelectorAll<HTMLElement>('.chip'), position, via);
+    centerChips(row, position, '.chip', via);
+  }, []);
+
+  useLayoutEffect(() => {
+    const row = folderRow.current;
+    if (!row) return;
+    const chips = Array.from(row.querySelectorAll<HTMLElement>('.chip'));
+    const pill = row.querySelector<HTMLElement>('.chips-pill');
+    const observer = new ResizeObserver(() => {
+      const weights = pill?.dataset.weights?.split(',').map(Number);
+      if (weights?.length === chips.length) placePill(chips, weights);
+    });
+    observer.observe(row);
+    chips.forEach((chip) => observer.observe(chip));
+    return () => observer.disconnect();
+  }, [folderKey]);
 
   const candidates = origin && !chats.some(({ id }) => id === origin.id) ? [...chats, origin] : chats;
   const rows = [
@@ -174,13 +193,14 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass,
       <div className="sheet send-sheet" role="dialog" aria-modal="true" aria-label="Отправить">
         <div className="send-sheet__filters">
           <SearchField value={query} onChange={setQuery} placeholder="Поиск чатов" onClear={() => setQuery('')} />
-          <div className="send-sheet__folders" role="group" aria-label="Папки чатов" ref={folderRow} data-hscroll>
+          <div className="screen-header__chips send-sheet__folders" role="group" aria-label="Папки чатов" ref={folderRow} data-hscroll>
+            <span className="chips-pill" aria-hidden="true" />
             {sections.map(({ id, name }, tab) => (
-              <Chip key={id} active={tab === index} onClick={() => setFolder(id)}>{name}</Chip>
+              <Chip key={id} follow tone="chat" active={tab === index} onClick={() => setFolder(id)}>{name}</Chip>
             ))}
           </div>
         </div>
-        <SwipePager className="send-sheet__pager" index={index} pages={pages} onIndexChange={(tab) => setFolder(sections[tab].id)} />
+        <SwipePager key={folderKey} className="send-sheet__pager" onPosition={onPosition} index={index} pages={pages} onIndexChange={(tab) => setFolder(sections[tab].id)} />
         <div className="send-tools">
           <button type="button" className="send-tools__item" onClick={() => onCopy(url)}>
             <span className="send-tools__disc">

@@ -5,6 +5,7 @@ import { Badge } from '../../components/Badge/Badge';
 import { Chip } from '../../components/Chip/Chip';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { IconFavorites, IconScaleProfile, IconTabLibrary, IconTabTests, IconTotalScore } from '../../components/icons';
+import IconTaskFormat from '../../assets/icons/solar/notebook.svg?react';
 import IconQuestionCount from '../../assets/icons/solar/checklist-minimalistic.svg?react';
 import { useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
 import { EmptyResults, type EmptyAction } from '../../components/LibraryFilters/EmptyResults';
@@ -194,6 +195,7 @@ function LibraryList(p: ListProps) {
           : min === undefined ? undefined : `${min === max ? min : `${min}–${max}`} мин`;
         const questions = illustratedTests ? testSettings(entry.item).questions : undefined;
         const ResultIcon = entry.d.facets.result?.includes('profile') ? IconScaleProfile : IconTotalScore;
+        const FormatIcon = catalog.kind === 'task' ? IconTaskFormat : ResultIcon;
         const format = entry.d.format;
         const facts = p.catalogLayout === 'cards' && (duration || questions !== undefined || format) ? (
           <span className="lib-card__fact-list">
@@ -206,7 +208,7 @@ function LibraryList(p: ListProps) {
               </span>
             )}
             {' '}
-            {format && <span>{illustratedTests && <ResultIcon aria-hidden="true" />}{format}</span>}
+            {format && <span><FormatIcon aria-hidden="true" />{format}</span>}
           </span>
         ) : !p.catalogLayout ? entry.d.line.join(' · ') || undefined : undefined;
         const favorite = ctx.favorites.has(id);

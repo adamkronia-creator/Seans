@@ -45,6 +45,15 @@
   min-width: 0;
 }
 
+.messages--dialogs .chat-item {
+  --avatar-size: calc(var(--space-12) + var(--space-2));
+}
+
+.messages--dialogs .chat-item__body {
+  /* Имя и начало превью на одной высоте у всех строк. */
+  min-height: calc(var(--line-height-name) + var(--line-height-sm) * 2);
+}
+
 .chat-item__row {
   display: flex;
   align-items: center;
@@ -135,8 +144,8 @@
 
 .chat-item__check {
   position: absolute;
-  top: calc(50% + var(--size-avatar) / 2 - var(--space-5));
-  left: calc(var(--space-4) + var(--size-avatar) - var(--space-5));
+  top: calc(50% + var(--avatar-size) / 2 - var(--space-5));
+  left: calc(var(--row-pad-x) + var(--avatar-size) - var(--space-5));
   display: grid;
   place-items: center;
   width: var(--space-5);

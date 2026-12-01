@@ -9,23 +9,16 @@
   padding: 0 var(--sheet-gutter) var(--controls-gap);
 }
 
-.send-sheet__filters .search-field {
-  border-radius: var(--radius-full);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-}
-
-.send-sheet__filters .search-field:focus-within {
-  outline-color: var(--border-focus);
-}
-
-.send-sheet__folders {
-  display: flex;
-  gap: var(--space-2);
+[data-pm] .screen-header__chips.send-sheet__folders {
+  --controls-fill: transparent;
   min-width: 0;
-  padding: var(--space-1);
-  overflow-x: auto;
-  scrollbar-width: none;
+  margin: 0;
+  padding: 0;
+  border: var(--chip-capsule-pad) solid transparent;
+}
+
+[data-pm] .send-sheet .send-sheet__folders .chip--follow::before {
+  display: none;
 }
 
 .send-sheet__recipients {
@@ -101,16 +94,17 @@
   color: var(--action-primary-text);
   font: var(--type-label);
   white-space: nowrap;
+  transition: background-color var(--dur-quick), color var(--dur-quick);
 }
 
-[data-pm] .send-row__button:not(.send-row__button--open):is(:active, [data-pressed], .send-row__button--sending) {
-  background: var(--palette-mix-ice);
-  color: var(--palette-blue-pressed);
+[data-pm] .send-row__button:is(:active, [data-pressed], .send-row__button--sending) {
+  background: var(--glass-tab);
+  color: var(--text-link);
 }
 
 [data-pm] .send-row__button--open {
   background: var(--sheet-tile-strong);
-  color: var(--text-primary);
+  color: var(--text-link);
 }
 
 .send-row__ring {
@@ -179,8 +173,7 @@
   color: var(--action-primary-text);
 }
 
-/* Поиск над списком получателей: плитка, как у списка под ним */
-[data-pm] .sheet .search-field {
+[data-pm] .sheet:not(.send-sheet) .search-field {
   flex-shrink: 0;
   background: var(--sheet-tile);
 }
