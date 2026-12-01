@@ -101,6 +101,7 @@
 
 /* Поиск: поле на всю строку и кнопка «Отмена» */
 .chats-header .search-field {
+  --search-placeholder: var(--text-secondary);
   flex: 1;
   min-width: 0;
   height: var(--size-control);
@@ -110,7 +111,6 @@
 }
 
 .chats-header .search-field__icon {
-  color: var(--icon-action, var(--text-primary));
   font-size: var(--size-icon);
 }
 
@@ -118,10 +118,6 @@
   min-width: 0;
   color: var(--text-primary);
   font: var(--type-body);
-}
-
-.chats-header .search-field__input::placeholder {
-  color: var(--text-secondary);
 }
 
 .chats-header .search-field:focus-within {

@@ -289,6 +289,7 @@
 
 /* Поиск: стеклянное поле, как в шапке «Диалогов» */
 .gu-search .search-field {
+  --search-placeholder: var(--text-secondary);
   height: var(--size-control);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
@@ -299,17 +300,12 @@
 }
 
 .gu-search .search-field__icon {
-  color: var(--icon-action, var(--text-primary));
   font-size: var(--size-icon);
 }
 
 .gu-search .search-field__input {
   color: var(--text-primary);
   font: var(--type-body);
-}
-
-.gu-search .search-field__input::placeholder {
-  color: var(--text-secondary);
 }
 
 .gu-search .search-field:focus-within {

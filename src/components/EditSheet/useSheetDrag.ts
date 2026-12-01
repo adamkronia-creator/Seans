@@ -15,7 +15,7 @@ import { reducedMotion, runSpring, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, Ve
 const DOMINANCE = SWIPE_DOMINANCE;
 
 /** Начали в поле ввода (поставить курсор, выделить текст) или там, где жест запрещён: окно не двигаем */
-const NOT_FROM = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [data-no-swipe]';
+const NOT_FROM = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [data-no-swipe], [data-sheet-scroll]';
 
 interface Drag {
   startX: number;

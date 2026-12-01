@@ -1,5 +1,6 @@
 /* Поле поиска: заливка без рамки, радиус 12, высота 40 */
 .search-field {
+  --search-placeholder: var(--color-text-caption);
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -15,6 +16,7 @@
   display: flex;
   flex-shrink: 0;
   font-size: var(--size-icon-sm);
+  color: var(--color-text-primary);
 }
 
 .search-field__input {
@@ -31,8 +33,9 @@
   appearance: none;
 }
 
+.search-field:has(.search-field__input:placeholder-shown) .search-field__icon,
 .search-field__input::placeholder {
-  color: var(--color-text-caption);
+  color: var(--search-placeholder);
   opacity: 1;
 }
 

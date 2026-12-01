@@ -1,8 +1,45 @@
-/* «Отправить»: строки как у «Выбранных чатов» (фото 48, имя, роль), справа кнопка; внизу круглые «Скопировать» и «Поделиться через…» */
+.sheet.send-sheet {
+  block-size: calc(var(--space-16) * 9);
+}
+
+.send-sheet__filters {
+  display: grid;
+  flex: none;
+  gap: var(--controls-gap);
+  padding: 0 var(--sheet-gutter) var(--controls-gap);
+}
+
+.send-sheet__filters .search-field {
+  border-radius: var(--radius-full);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+}
+
+.send-sheet__filters .search-field:focus-within {
+  outline-color: var(--border-focus);
+}
+
+.send-sheet__folders {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.send-sheet__recipients {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: var(--sheet-gutter);
+}
+
 .send-list {
   display: flex;
   flex-direction: column;
-  margin: calc(var(--space-1) * -1) 0; /* 12 карточки + 8 строки − 4 = 16: до первого и от последнего фото столько же, сколько между фото */
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -52,7 +89,6 @@
   color: var(--text-link);
 }
 
-/* Кнопка 32 справа; «Отправить» — светлая плитка, как в списках отправки; обводка при отправке — тонкое кольцо по краю */
 [data-pm] .send-row__button {
   position: relative;
   flex-shrink: 0;
@@ -61,13 +97,17 @@
   padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-md);
-  background: var(--text-primary);
-  color: var(--sheet-solid, var(--bg-subtle));
+  background: var(--action-primary);
+  color: var(--action-primary-text);
   font: var(--type-label);
   white-space: nowrap;
 }
 
-[data-pm] .send-row__button--sending,
+[data-pm] .send-row__button:not(.send-row__button--open):is(:active, [data-pressed], .send-row__button--sending) {
+  background: var(--palette-mix-ice);
+  color: var(--palette-blue-pressed);
+}
+
 [data-pm] .send-row__button--open {
   background: var(--sheet-tile-strong);
   color: var(--text-primary);
@@ -89,7 +129,7 @@
   height: calc(100% - 2px); /* grid:ok — рамка 1 внутри кнопки */
   rx: var(--radius-md);
   fill: none;
-  stroke: var(--text-primary);
+  stroke: currentColor;
   stroke-width: 2px;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -104,9 +144,10 @@
 
 .send-tools {
   display: flex;
+  flex: none;
   justify-content: center;
   gap: var(--space-3);
-  padding-top: var(--space-2);
+  padding: var(--space-3) var(--sheet-gutter) var(--sheet-gutter);
 }
 
 .send-tools__item {
@@ -115,6 +156,7 @@
   align-items: center;
   gap: var(--space-2);
   width: 96px;
+  min-width: 0;
   color: var(--text-primary);
   font: var(--type-caption);
   text-align: center;

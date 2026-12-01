@@ -15,8 +15,7 @@
  * насыщенный элемент.
  *
  * Сетка 4 и ритм 16. Сверху вниз: заголовок (16 сверху, строка 24, подпись 16) → 16 → блоки через 16 → 16 → кнопки 44 → 16.
- * Крестик 40 стоит в 8 от верха и правого края, его центр на одной линии с первой строкой заголовка (8 + 20 = 16 + 12). У листа нет
- * рамки (она сдвигала всё внутри на 1 px от сетки): ни одна граница блоков не выпадает из шага 4.
+ * Индикатор закрытия находится над заголовком по центру окна.
  *
  * Внутри листа токены стекла переопределены на --sheet-*: всё, что читает --glass-card, --glass-fill, --divider и т. п. (строки, карточки,
  * поля, чипсы), ложится светлой плиткой на лист без правки отдельных файлов. Размеры — токены --sheet-* в layout.css, цвета — в pm-chats.css.
@@ -64,10 +63,10 @@
   backdrop-filter: var(--glass-filter);
 }
 
-/* ——— Заголовок: слева, как у шапок экранов (headline 18/20, подпись 16); справа место под крестик ——— */
+/* Заголовок и подпись под индикатором. */
 [data-pm] .sheet .sheet__header {
   flex-shrink: 0;
-  padding: var(--sheet-gutter) calc(var(--sheet-close) + var(--sheet-gutter)) 0 var(--sheet-gutter);
+  padding: var(--space-1) var(--sheet-gutter) 0;
   text-align: left;
 }
 
@@ -87,26 +86,8 @@
   text-align: left;
 }
 
-/* ——— Крестик: круглая плитка 40 в 8 от верха и правого края; зона нажатия доведена до 44 невидимой рамкой в 2 px (как у кнопок шапок).
-   Размытия у кнопки нет: она внутри стекла листа, и собственное размытие увидело бы только его ——— */
-[data-pm] .sheet .sheet__close {
-  top: var(--sheet-inset);
-  right: var(--sheet-inset);
-  width: var(--sheet-close);
-  height: var(--sheet-close);
-  background: var(--sheet-tile);
-  color: var(--text-secondary);
-  font-size: var(--size-icon-sm);
-}
-
-[data-pm] .sheet .sheet__close[data-pressed] {
-  background: var(--sheet-tile-press);
-}
-
-[data-pm] .sheet .sheet__close::after {
-  content: '';
-  position: absolute;
-  inset: calc((var(--sheet-close) - var(--size-touch)) / 2);
+[data-pm] .sheet:has(> .sheet__close) {
+  padding-block-start: var(--sheet-handle-area);
 }
 
 /* ——— Содержимое: поля и зазоры 16; прокручиваемое тает под заголовком и над кнопками на 16, а не режется ———

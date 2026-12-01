@@ -693,12 +693,6 @@
   display: none;
 }
 
-/* Предпросмотр: на обычном затемнении (страница настройки видна позади) нет панели, только экран телефона клиента;
-   «Отмена» (крестик) стоит в его шапке напротив «Назад», окно своего крестика не рисует */
-[data-pm] .sheet--bare > .sheet__close {
-  display: none;
-}
-
 /* Телефон растянут на всю высоту: по 16 до верхнего и нижнего краёв экрана (с безопасными зонами) */
 .sheet-overlay[data-pm]:has(.sheet--bare) {
   padding: calc(var(--space-4) + var(--safe-top)) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
@@ -709,7 +703,7 @@
   flex-direction: column;
   height: 100%;
   max-height: none;
-  padding: 0;
+  padding: var(--sheet-handle-area) 0 0;
   background: none;
   box-shadow: none;
   -webkit-backdrop-filter: none;

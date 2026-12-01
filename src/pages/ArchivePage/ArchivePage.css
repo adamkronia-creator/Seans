@@ -72,6 +72,7 @@
 
 /* Поиск: поле на всю строку и «Отмена» в 16 от края, как в списке чатов */
 .archive__bar .search-field {
+  --search-placeholder: var(--text-secondary);
   flex: 1;
   min-width: 0;
   height: var(--size-control);
@@ -84,7 +85,6 @@
 }
 
 .archive__bar .search-field__icon {
-  color: var(--icon-action, var(--text-primary));
   font-size: var(--size-icon);
 }
 
@@ -92,10 +92,6 @@
   min-width: 0;
   color: var(--text-primary);
   font: var(--type-body);
-}
-
-.archive__bar .search-field__input::placeholder {
-  color: var(--text-secondary);
 }
 
 .archive__bar .search-field:focus-within {

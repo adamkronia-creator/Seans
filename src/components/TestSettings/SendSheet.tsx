@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
-import { CHATS } from '../../data/chats';
+import { getChat, useChat, useChats } from '../../data/chatStore';
+import { useFolderSections, useFolders } from '../../data/folders';
+import { canWrite, getGroup } from '../../data/groups';
 import { useAvatarSrc } from '../../data/profile';
 import { roleOf } from '../../data/roles';
 import { copyText } from '../../utils/clipboard';
@@ -9,6 +11,12 @@ import { CopyIcon } from '../CopyIcon/CopyIcon';
 import { IconShareLine } from '../GroupUi/GroupIcons';
 import { Frame } from '../Frame/Frame';
 import { SearchField } from '../SearchField/SearchField';
+import { Chip } from '../Chip/Chip';
+import { SheetOverlay } from '../EditSheet/SheetOverlay';
+import { useSheet } from '../EditSheet/useSheet';
+import { SwipePager } from '../SwipePager/SwipePager';
+import { centerChips } from '../../utils/centerChips';
+import { normalize } from '../../utils/ruText';
 import { SELF_ID } from './TestActions';
 import './SendSheet.css';
 
@@ -18,7 +26,6 @@ const IconPass = () => (
   </svg>
 );
 
-const CLIENTS = CHATS.filter((c) => c.category === 'clients');
 /** Сколько заполняется обводка кнопки: пока она идёт, отправку можно отменить */
 export const SEND_MS = 3000;
 
@@ -45,13 +52,33 @@ interface SendSheetProps {
 /**
  * «Отправить»: получатели в виде строк «выбранных чатов» (фото, имя, роль), справа кнопка «Отправить». Нажатие запускает обводку кнопки,
  * надпись меняется на «Отменить»; когда обводка заполнилась, отправка идёт, под именем «Отправлено», а кнопка становится «Открыть чат».
- * Закрытое окно отменяет то, что ещё не отправлено. Внизу «Скопировать» (ссылка) и «Поделиться через…».
+ * Закрытое окно отменяет незавершённую отправку. Нижние действия остаются за пределами прокрутки списка.
  */
 export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass, onClose }: SendSheetProps) {
+  useSheet(onClose);
   const myAvatar = useAvatarSrc();
+  const chats = useChats();
+  const origin = useChat(chatId ?? '');
+  const folders = useFolders('chats');
+  const sectionOrder = useFolderSections('chats');
+  const folderRow = useRef<HTMLDivElement>(null);
+  const [folder, setFolder] = useState('all');
+  const sections = sectionOrder.flatMap<{ id: string; name: string; ids: readonly string[] | null }>((id) => {
+    if (id === 'all') return [{ id, name: 'Все', ids: null }];
+    const section = folders.find((item) => item.id === id);
+    return section ? [section] : [];
+  });
+  const index = Math.max(0, sections.findIndex(({ id }) => id === folder));
+  useEffect(() => {
+    if (folderRow.current) centerChips(folderRow.current, index, '.chip');
+  }, [index]);
+
+  const candidates = origin && !chats.some(({ id }) => id === origin.id) ? [...chats, origin] : chats;
   const rows = [
     { id: SELF_ID, name: 'Себе', note: 'Избранное', avatar: myAvatar },
-    ...CLIENTS.map((c) => ({ id: c.id, name: c.name, note: roleOf(c), avatar: c.avatar })),
+    ...candidates
+      .filter((c) => !c.favorites && !c.blocked && (!c.archived || c.id === chatId) && canWrite(getGroup(c.id)))
+      .map((c) => ({ id: c.id, name: c.name, note: roleOf(c), avatar: c.avatar })),
   ];
   if (chatId) rows.sort((a, b) => Number(b.id === chatId) - Number(a.id === chatId));
   const [query, setQuery] = useState('');
@@ -63,9 +90,15 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass,
 
   const set = (id: string, next: State) => setState((s) => ({ ...s, [id]: next }));
   const start = (id: string) => {
+    if (timers.current[id] !== undefined) return;
     set(id, 'sending');
     timers.current[id] = window.setTimeout(() => {
       delete timers.current[id];
+      const chat = getChat(id);
+      if (id !== SELF_ID && (!chat || chat.blocked || !canWrite(getGroup(id)))) {
+        set(id, 'idle');
+        return;
+      }
       deliver.current(id);
       set(id, 'sent');
     }, SEND_MS);
@@ -106,59 +139,77 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass,
     );
   };
 
-  const q = query.trim().toLowerCase();
-  const shown = q ? rows.filter((r) => r.name.toLowerCase().includes(q)) : rows;
+  const q = normalize(query);
+  const found = q ? rows.filter((row) => normalize(row.name).includes(q)) : rows;
+  const pages = sections.map(({ id, ids }) => {
+    const members = ids && new Set(ids);
+    const shown = members ? found.filter((row) => members.has(row.id)) : found;
+    return {
+      key: id,
+      node: (
+        <div className="send-sheet__recipients" data-sheet-scroll>
+          <ul className="send-list" aria-label={`Кому отправить ${noun}`}>
+            {shown.map((r) => {
+              const sent = state[r.id] === 'sent';
+              return (
+                <li key={r.id} className="send-row">
+                  <Avatar src={r.avatar} alt="" size={48} />
+                  <span className="send-row__text">
+                    <span className="send-row__name">{r.name}</span>
+                    <span className={`send-row__note${sent ? ' send-row__note--sent' : ''}`}>{sent ? 'Отправлено' : r.note}</span>
+                  </span>
+                  {action(r.id)}
+                </li>
+              );
+            })}
+          </ul>
+          {shown.length === 0 && <p className="send-empty">{q ? 'Никого не нашли' : 'В этой папке нет доступных чатов'}</p>}
+        </div>
+      ),
+    };
+  });
 
   return (
-    <Frame title="Отправить" onClose={onClose}>
-      <SearchField value={query} onChange={setQuery} placeholder="Поиск контактов" onClear={() => setQuery('')} />
-      <div className="sheet__card">
-      <ul className="send-list" aria-label={`Кому отправить ${noun}`}>
-        {shown.map((r) => {
-          const sent = state[r.id] === 'sent';
-          return (
-            <li key={r.id} className="send-row">
-              <Avatar src={r.avatar} alt="" size={48} />
-              <span className="send-row__text">
-                <span className="send-row__name">{r.name}</span>
-                <span className={`send-row__note${sent ? ' send-row__note--sent' : ''}`}>{sent ? 'Отправлено' : r.note}</span>
-              </span>
-              {action(r.id)}
-            </li>
-          );
-        })}
-      </ul>
-      {shown.length === 0 && <p className="send-empty">Никого не нашли</p>}
-      </div>
-      <div className="send-tools">
-        <button type="button" className="send-tools__item" onClick={() => onCopy(url)}>
-          <span className="send-tools__disc">
-            <CopyIcon />
-          </span>
-          Скопировать
-        </button>
-        {onPass && (
-          <button type="button" className="send-tools__item" onClick={onPass}>
-            <span className="send-tools__disc send-tools__disc--accent">
-              <IconPass />
+    <SheetOverlay onClose={onClose}>
+      <div className="sheet send-sheet" role="dialog" aria-modal="true" aria-label="Отправить">
+        <div className="send-sheet__filters">
+          <SearchField value={query} onChange={setQuery} placeholder="Поиск чатов" onClear={() => setQuery('')} />
+          <div className="send-sheet__folders" role="group" aria-label="Папки чатов" ref={folderRow} data-hscroll>
+            {sections.map(({ id, name }, tab) => (
+              <Chip key={id} active={tab === index} onClick={() => setFolder(id)}>{name}</Chip>
+            ))}
+          </div>
+        </div>
+        <SwipePager className="send-sheet__pager" index={index} pages={pages} onIndexChange={(tab) => setFolder(sections[tab].id)} />
+        <div className="send-tools">
+          <button type="button" className="send-tools__item" onClick={() => onCopy(url)}>
+            <span className="send-tools__disc">
+              <CopyIcon />
             </span>
-            Пройти
+            Скопировать
           </button>
-        )}
-        <button type="button" className="send-tools__item" onClick={share}>
-          <span className="send-tools__disc">
-            <IconShareLine />
-          </span>
-          Поделиться через…
-        </button>
+          {onPass && (
+            <button type="button" className="send-tools__item" onClick={onPass}>
+              <span className="send-tools__disc send-tools__disc--accent">
+                <IconPass />
+              </span>
+              Пройти
+            </button>
+          )}
+          <button type="button" className="send-tools__item" onClick={share}>
+            <span className="send-tools__disc">
+              <IconShareLine />
+            </span>
+            Поделиться через…
+          </button>
+        </div>
       </div>
-    </Frame>
+    </SheetOverlay>
   );
 }
 
 /** «Предпросмотр»: то, что увидит клиент, с вкладками «Начало / В процессе / Конец» */
 export function PreviewSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  // Окно без панели: на затемнении только экран телефона клиента и кнопка «Отмена» (крестик) над ним
   return (
     <Frame title={`Предпросмотр: ${title}`} bare onClose={onClose}>
       {children}
