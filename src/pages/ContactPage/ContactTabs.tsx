@@ -25,10 +25,11 @@ interface Props {
   onCopy: (text: string, done: string) => void;
   /** Чьи истории: «собеседника» или «канала» */
   whose?: string;
+  compactTabs?: boolean;
 }
 
 /** Общие материалы собеседника на вкладках в стиле галереи. */
-export function ContactTabs({ author, root, stories, media, files, links, onCopy, whose = 'собеседника' }: Props) {
+export function ContactTabs({ author, root, stories, media, files, links, onCopy, whose = 'собеседника', compactTabs }: Props) {
   const [tab, setTab] = useState<Tab>('Истории');
   const [viewing, setViewing] = useState<{ at: number; x: number; y: number } | null>(null);
   const tabs = [
@@ -39,7 +40,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
   ] as const;
   return (
     <section className="ct__tabs-block" data-no-swipe-back>
-      <MediaTabs value={tab} onChange={setTab} tabs={tabs} label="Материалы" />
+      <MediaTabs value={tab} onChange={setTab} tabs={tabs} label="Материалы" compact={compactTabs} />
       <SwipePager
         autoHeight
         animateHeight

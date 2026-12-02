@@ -28,11 +28,12 @@ interface MediaTab<T extends string> {
   Icon: typeof IconImage;
 }
 
-export function MediaTabs<T extends string>({ value, onChange, tabs, label }: {
+export function MediaTabs<T extends string>({ value, onChange, tabs, label, compact = false }: {
   value: T;
   onChange: (value: T) => void;
   tabs: readonly MediaTab<T>[];
   label: string;
+  compact?: boolean;
 }) {
   const row = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -68,7 +69,7 @@ export function MediaTabs<T extends string>({ value, onChange, tabs, label }: {
   };
 
   return (
-    <div ref={row} className="ptabs" role="tablist" aria-label={label} data-hscroll>
+    <div ref={row} className={compact ? 'ptabs ptabs--compact' : 'ptabs'} role="tablist" aria-label={label} data-hscroll>
       {tabs.map(({ id, label, count, Icon }, index) => (
         <button
           key={id}
@@ -80,9 +81,9 @@ export function MediaTabs<T extends string>({ value, onChange, tabs, label }: {
           onClick={() => onChange(id)}
           onKeyDown={(event) => moveFocus(event, index)}
         >
-          <Icon aria-hidden="true" />
+          {!compact && <Icon aria-hidden="true" />}
           <span className="ptabs__label">{label}</span>
-          <Badge count={count} showZero variant={value === id ? 'inverse' : 'neutral'} />
+          {!compact && <Badge count={count} showZero variant={value === id ? 'inverse' : 'neutral'} />}
         </button>
       ))}
     </div>
