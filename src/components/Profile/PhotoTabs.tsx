@@ -37,13 +37,20 @@ export function MediaTabs<T extends string>({ value, onChange, tabs, label }: {
   const row = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const list = row.current;
-    const selected = list?.querySelector('[aria-selected="true"]');
+    const selected = list?.querySelector<HTMLElement>('[aria-selected="true"]');
     if (!list || !selected) return;
-    const bounds = list.getBoundingClientRect();
-    const button = selected.getBoundingClientRect();
-    if (button.left < bounds.left) list.scrollLeft += button.left - bounds.left;
-    if (button.right > bounds.right) list.scrollLeft += button.right - bounds.right;
-  }, [value, tabs]);
+    const reveal = () => {
+      const bounds = list.getBoundingClientRect();
+      const button = selected.getBoundingClientRect();
+      if (button.left < bounds.left) list.scrollLeft += button.left - bounds.left;
+      else if (button.right > bounds.right) list.scrollLeft += button.right - bounds.right;
+    };
+    reveal();
+    const observer = new ResizeObserver(reveal);
+    observer.observe(list);
+    observer.observe(selected);
+    return () => observer.disconnect();
+  }, [value]);
 
   const moveFocus = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const count = tabs.length;

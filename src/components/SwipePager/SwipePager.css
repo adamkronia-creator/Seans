@@ -12,6 +12,10 @@
   touch-action: pan-y pinch-zoom;
 }
 
+.swipe-pager--stable {
+  flex: none;
+}
+
 .swipe-pager__track {
   display: flex;
   flex: 0 0 100%;

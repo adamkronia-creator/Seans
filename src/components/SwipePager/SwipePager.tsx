@@ -43,6 +43,8 @@ interface SwipePagerProps {
   autoHeight?: boolean;
   /** Подстраивать высоту одновременно с листанием, вместо запаса до конца перехода. */
   animateHeight?: boolean;
+  /** Высота самой высокой страницы: все небольшие панели отрисовываются сразу. */
+  stableHeight?: boolean;
   /** Над страницами, но в окне жеста: за пальцем не едет (только с autoHeight) */
   header?: ReactNode;
   className?: string;
@@ -148,7 +150,7 @@ interface ScrollMetrics {
  *    куда листать, а на его краю тот же жест листает внешний.
  * Мышью тоже можно тянуть (там, где не выделяется текст), а двухпальцевый жест по тачпаду листает страницы шагами.
  */
-export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, nested = false, onEdgeSwipe, autoHeight = false, animateHeight = false, header, className }: SwipePagerProps) {
+export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, nested = false, onEdgeSwipe, autoHeight = false, animateHeight = false, stableHeight = false, header, className }: SwipePagerProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   /** Обрезка по высоте страницы (только autoHeight): меняется её высота, а ряд страниц остаётся своего размера */
@@ -188,11 +190,12 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
 
   // Страница, на которую пришли, остаётся нарисованной и после ухода: прокрутка и введённое не теряются
   useEffect(() => {
-    setLoaded((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
-  }, [index]);
+    if (!stableHeight) setLoaded((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
+  }, [index, stableHeight]);
 
   // Остальные дорисовываются по одной в простое, сначала ближайшие. Пока страницы движутся или их тянут, ждём
   useEffect(() => {
+    if (stableHeight) return;
     let next = -1;
     for (let i = 0; i < pages.length; i += 1) {
       if (!loaded.has(i) && i !== index && (next < 0 || Math.abs(i - index) < Math.abs(next - index))) next = i;
@@ -218,13 +221,13 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
       window.clearTimeout(timer);
       if (idle) window.cancelIdleCallback?.(idle);
     };
-  }, [loaded, index, pages.length]);
+  }, [loaded, index, pages.length, stableHeight]);
 
   /** Нарисовать страницу немедленно: к ней уже тянут палец, а она ещё не готова */
   const ensureLoaded = useCallback((i: number) => {
-    if (i < 0 || i >= live.current.count || i === live.current.index || loadedNow.current.has(i)) return;
+    if (stableHeight || i < 0 || i >= live.current.count || i === live.current.index || loadedNow.current.has(i)) return;
     flushSync(() => setLoaded((prev) => (prev.has(i) ? prev : new Set(prev).add(i))));
-  }, []);
+  }, [stableHeight]);
 
   const scrollerEl = useCallback(() => {
     const r = rest.current;
@@ -692,7 +695,7 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
     <div ref={track} className="swipe-pager__track">
       {pages.map((page, i) => (
         <div key={page.key} className="swipe-pager__page">
-          {i === index || loaded.has(i) ? page.node : null}
+          {stableHeight || i === index || loaded.has(i) ? page.node : null}
         </div>
       ))}
     </div>
@@ -701,7 +704,7 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
   return (
     <div
       ref={viewport}
-      className={`swipe-pager${autoHeight ? ' swipe-pager--auto' : ''}${className ? ` ${className}` : ''}`}
+      className={`swipe-pager${autoHeight ? ' swipe-pager--auto' : stableHeight ? ' swipe-pager--stable' : ''}${className ? ` ${className}` : ''}`}
       data-page={index}
     >
       {header && <div className="swipe-pager__head">{header}</div>}

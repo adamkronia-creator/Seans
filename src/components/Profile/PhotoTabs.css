@@ -12,6 +12,7 @@
 }
 
 .ptabs__tab {
+  --press-scale: 1;
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -35,7 +36,12 @@
   color: var(--text-primary);
 }
 
-.ptabs__tab[data-pressed] {
+[data-pm] :is(.profile, .ct) .ptabs__tab[aria-selected='true'] {
+  background: var(--action-primary);
+  color: var(--action-primary-text);
+}
+
+.ptabs__tab:not([aria-selected='true'])[data-pressed] {
   background: var(--glass);
 }
 

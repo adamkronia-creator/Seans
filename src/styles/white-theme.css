@@ -90,7 +90,7 @@
   box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 12%, transparent);
 }
 
-:root[data-bg='white'] [data-pm] :is(.profile__card, .profile__stats, .ct__tabs-block) {
+:root[data-bg='white'] [data-pm] :is(.profile__card, .profile__stats, .ct__tabs-block):not(.ct__personal > .profile__card) {
   border: 0;
   box-shadow: var(--white-theme-card-shadow);
 }

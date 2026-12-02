@@ -2,6 +2,7 @@
    Шапка без подложки: «назад» слева и «⋯» справа, отступ от безопасной зоны 16 и поля 16, как у кнопок шапки открытого чата.
    Фото на всю ширину; снизу оно растворяется в фоне: светлая дымка при тёмном тексте и тёмная при белом (data-ink), на ней имя и роль. */
 [data-pm] .ct--contact {
+  --ct-card-shadow: var(--white-theme-card-shadow, var(--glass-shadow-panel));
   --ct-scroll-bottom: var(--scroll-bottom-tabbar);
   --toast-bottom: calc(var(--scroll-bottom-tabbar) + var(--space-4));
 }
@@ -102,6 +103,8 @@
 /* Всё ниже фото: поля 16, зазор 16 */
 .ct__body {
   display: flex;
+  flex-shrink: 0;
+  min-width: 0;
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-4) 0;
@@ -110,7 +113,7 @@
 /* Стеклянные плитки под фото */
 .ct__actions {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-2);
 }
 
@@ -123,7 +126,7 @@
   min-width: 0;
   height: 64px;
   padding: 0 var(--space-1);
-  border: 1px solid var(--glass-border);
+  border: 0;
   border-radius: var(--radius-lg);
   background: var(--glass-card);
   color: var(--text-link);
@@ -230,23 +233,15 @@
 }
 
 /* ---------- Вкладки «Истории», «Медиа», «Файлы», «Ссылки» ---------- */
-/* Вкладки и их содержимое — один стеклянный контейнер, как «Фото и альбомы» в профиле: чипсы сверху, под ними содержимое с полем 12 */
+/* Вкладки и их содержимое — одна карточка, как «Фото и альбомы» в профиле. */
 .ct__tabs-block {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   gap: var(--card-pad);
   padding: var(--card-pad);
-  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   background: var(--glass-card);
-}
-
-.ct__pager {
-  margin-inline: calc(var(--page-gutter) * -1);
-}
-
-.ct__panel {
-  padding-inline: var(--page-gutter);
 }
 
 .ct__tiles,
@@ -411,7 +406,7 @@
   box-shadow: none;
 }
 
-/* «Личная информация» контакта: как «Описание теста» — одна рамка вокруг карточки и кнопки «Читать далее» (.ts-desc-unit), поля даёт сама колонка */
+/* «Личная информация» и кнопка «Читать далее» используют одну тень. */
 [data-pm] .ct__personal {
   --read-more-gap: 1px; /* grid:ok — прозрачный просвет как в профиле */
 }
@@ -422,34 +417,21 @@
   border-radius: 0;
 }
 
-/* «Истории» и «Медиа»: плитки на всю ширину экрана с тем же шагом, что в галерее. */
-[data-pm] .ct__tiles,
-[data-pm] .ct__grid {
-  margin-inline: calc(var(--page-gutter) * -1);
-  gap: var(--space-1);
-  border-radius: 0;
-}
-
-[data-pm] .ct__story {
-  border-radius: 0;
-}
-
-/* Вкладки материалов и содержимое располагаются на фоне профиля. */
-[data-pm] .ct__tabs-block {
-  gap: var(--space-3);
-  padding: 0;
+[data-pm] .ct--contact :is(.ct__action, .ct__card, .ct__personal, .ct__tabs-block) {
   border: 0;
+  box-shadow: var(--ct-card-shadow);
+}
+
+[data-pm] .ct--contact :is(.ct__list, .ct__personal > .profile__card) {
+  border: 0;
+  box-shadow: none;
+}
+
+[data-pm] .ct--contact .ct__list {
   background: none;
 }
 
 /* Итоги (сеансы, тесты, задания): подложка у самих ячеек, а у карточки её нет — иначе стекло ложится дважды и панель темнее остальных */
 [data-pm] .fp__card.ct__card:not(.fp__delete):has(.ct__stats) {
   background: none;
-}
-
-/* Как в Telegram: верхние углы плиток «Историй» и «Медиа» скруглены */
-[data-pm] .ct__tiles,
-[data-pm] .ct__grid {
-  overflow: hidden;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }

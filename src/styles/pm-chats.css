@@ -117,7 +117,7 @@
   backdrop-filter: var(--controls-blur);
 }
 
-[data-pm] :is(.messages--dialogs .chats-header__action, .profile :is(.profile__qr-btn, .profile__menu-btn, .profile__side-btn, .profile__card-button), .test-settings__button[aria-pressed], .scale-chip):not(:focus-visible),
+[data-pm] :is(.messages--dialogs .chats-header__action, .ct .ct__bar .fp__back, .profile :is(.profile__qr-btn, .profile__menu-btn, .profile__side-btn, .profile__card-button), .test-settings__button[aria-pressed], .scale-chip):not(:focus-visible),
 [data-pm] .catalog-layout,
 [data-pm] .catalog-layout::before {
   border: 0;

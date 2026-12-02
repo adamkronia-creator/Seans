@@ -42,6 +42,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
       <MediaTabs value={tab} onChange={setTab} tabs={tabs} label="Материалы" />
       <SwipePager
         autoHeight
+        animateHeight
         className="ct__pager"
         index={TABS.indexOf(tab)}
         onIndexChange={(index) => setTab(TABS[index])}

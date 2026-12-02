@@ -272,8 +272,7 @@ export function ProfilePage() {
           </header>
 
           <SwipePager
-            autoHeight
-            animateHeight
+            stableHeight
             index={PHOTO_VIEWS.indexOf(tab)}
             onIndexChange={(index) => setTab(PHOTO_VIEWS[index])}
             pages={[
