@@ -373,6 +373,12 @@
   line-height: var(--line-height-tight);
 }
 
+.ts-row__link-hint {
+  display: block;
+  margin-top: var(--space-1);
+  font-weight: 400;
+}
+
 .ts-row__chevron {
   flex-shrink: 0;
   color: var(--color-text-placeholder);

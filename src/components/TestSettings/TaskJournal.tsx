@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
-import { IconTabPractices } from '../icons';
 import IconRepeat from '../../assets/icons/solar/restart.svg?react';
+import IconInfo from '../../assets/icons/solar/info-circle.svg?react';
 import IconCalendar from '../../assets/icons/solar/calendar.svg?react';
-import { EmptyState } from '../EmptyState/EmptyState';
+import IconAdd from '../../assets/icons/solar/add-circle.svg?react';
+import IconRecord from '../../assets/icons/solar/clipboard-text.svg?react';
+import IconDraft from '../../assets/icons/solar/pen-new-round.svg?react';
+import IconStop from '../../assets/icons/solar/close-circle.svg?react';
+import IconSettings from '../../assets/icons/solar/settings.svg?react';
 import { ConfirmSheet } from './PassParts';
+import { SettingsLinkRow } from './SettingsMaterials';
+import { CollapseCard } from './TestBlank';
 import { TestHeader } from './TestHeader';
 import { setAssignmentClosed } from '../../data/chatStore';
 import type { LibraryTask } from '../../data/library';
@@ -11,6 +17,7 @@ import type { Message, MessageGroup } from '../../data/messages';
 import { useAssignmentDraft, useTaskResults } from '../../data/selfTask';
 import { assignmentEnd, assignmentMessages, journalDate, journalProgress, journalStatus } from '../../data/taskJournal';
 import { navigate } from '../../router';
+import './TestSettings.pm.css';
 import './TaskJournal.css';
 
 export function TaskJournal({ chatId, task, message, groups, onBack }: {
@@ -49,49 +56,77 @@ export function TaskJournal({ chatId, task, message, groups, onBack }: {
   const canResume = message.assignmentClosed && !journalStatus({ ...message, assignmentClosed: false }, records.length);
   const progress = journalProgress(message, records.length);
 
+  const openSettings = () => navigate(`${base}/sent/${message.id}`);
+  const resume = () => setAssignmentClosed(chatId, message.id, false);
+
+  let primary;
+  if (message.toSelf && !status) {
+    primary = {
+      Icon: draft ? IconDraft : IconAdd,
+      label: draft ? 'Продолжить черновик' : 'Новая запись',
+      run: () => navigate(`${base}/entry/${message.id}`),
+    };
+  } else if (canResume) {
+    primary = { Icon: IconRepeat, label: 'Возобновить приём записей', run: resume };
+  } else if (!message.toSelf) {
+    primary = { Icon: IconSettings, label: 'Настройки назначения', run: openSettings };
+  }
+
   return (
     <section className="test-settings">
       <TestHeader test={task} kind="task" client={{}} status="Журнал задания" onBack={onBack} />
       <div className="test-settings__scroll task-journal">
-        <section className="ts-card task-journal__summary" aria-label="Сведения о задании">
-          <div className="task-journal__stat">
-            <IconRepeat aria-hidden="true" />
-            <strong>{progress}</strong>
-            <span className="task-journal__status">{status || 'Активно'}</span>
-          </div>
-          {rule?.limit && <progress className="task-journal__progress" aria-label={progress} value={records.length} max={rule.limit} />}
-          {end && <span className="task-journal__date"><IconCalendar aria-hidden="true" />До {journalDate(end)}, {end.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</span>}
-          {message.toSelf && draft && (!status || canResume) && <p className="task-hint">У вас есть незавершённая запись</p>}
-          {!message.toSelf && (
-            <button type="button" className="task-journal__manage" onClick={() => navigate(`${base}/sent/${message.id}`)}>Настройки назначения</button>
-          )}
-          {canResume && (
-            <button type="button" className="task-journal__manage" onClick={() => setAssignmentClosed(chatId, message.id, false)}>Возобновить приём записей</button>
-          )}
-          {!status && (
-            <button type="button" className="task-journal__manage" onClick={() => setConfirm(true)}>Завершить приём записей</button>
-          )}
-        </section>
+        <CollapseCard title="Сведения о журнале">
+          <ul className="ts-rows ts-info-rows">
+            <li className="ts-row ts-row--info">
+              <IconInfo className="ts-row__icon" aria-hidden="true" />
+              <span className="ts-row__label">Статус</span>
+              <span className="ts-row__value">{status || 'Активно'}</span>
+            </li>
+            <li className="ts-row">
+              <IconRecord className="ts-row__icon" aria-hidden="true" />
+              <span className="ts-row__text task-journal__progress-row">
+                <span className="ts-row__label">{progress}</span>
+                {rule?.limit && <progress className="task-journal__progress" aria-label={progress} value={records.length} max={rule.limit} />}
+              </span>
+            </li>
+            {end && (
+              <li className="ts-row ts-row--info">
+                <IconCalendar className="ts-row__icon" aria-hidden="true" />
+                <span className="ts-row__label">Записи до</span>
+                <span className="ts-row__value">{journalDate(end)}, {end.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</span>
+              </li>
+            )}
+          </ul>
+        </CollapseCard>
 
-        <section aria-labelledby="task-journal-records">
-          <h2 className="task-journal__heading" id="task-journal-records">Записи</h2>
+        {(!status || (!message.toSelf && canResume)) && (
+          <ul className="ts-card ts-materials">
+            {!status && <SettingsLinkRow Icon={IconStop} label="Завершить приём записей" onOpen={() => setConfirm(true)} />}
+            {!message.toSelf && canResume && <SettingsLinkRow Icon={IconSettings} label="Настройки назначения" onOpen={openSettings} />}
+          </ul>
+        )}
+
+        <CollapseCard title="Записи">
           {records.length ? (
-            <ul className="ts-card task-journal__records">
+            <ul className="ts-rows ts-materials task-journal__records">
               {records.map(({ number, date, href }) => (
-                <li key={number}>
-                  <button type="button" disabled={!href} onClick={() => href && navigate(href)}>
-                    <span>Запись №{number}</span><span>{date}</span>
-                  </button>
-                </li>
+                <SettingsLinkRow key={number} Icon={IconRecord} label={`Запись №${number}`} hint={date} onOpen={href ? () => navigate(href) : undefined} />
               ))}
             </ul>
-          ) : <EmptyState icon={<IconTabPractices />} title="Записей пока нет" />}
-        </section>
+          ) : (
+            <div className="ts-row task-journal__empty" role="status">
+              <IconRecord className="ts-row__icon" aria-hidden="true" />
+              <span className="ts-row__label">Записей пока нет</span>
+            </div>
+          )}
+        </CollapseCard>
       </div>
-      {message.toSelf && !status && (
+      {primary && (
         <div className="test-settings__cta">
-          <button type="button" className="test-settings__cta-button" onClick={() => navigate(`${base}/entry/${message.id}`)}>
-            {draft ? 'Продолжить черновик' : 'Новая запись'}
+          <button type="button" className="test-settings__cta-button task-journal__cta" onClick={primary.run}>
+            <primary.Icon aria-hidden="true" />
+            {primary.label}
           </button>
         </div>
       )}

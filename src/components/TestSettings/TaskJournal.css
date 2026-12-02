@@ -1,83 +1,58 @@
-.task-journal__summary,
-.task-journal__records {
-  padding: var(--card-pad);
+[data-pm] .test-settings__scroll.task-journal :is(.ts-card, .blank-card) {
+  border: 0;
 }
 
-.task-journal__summary {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.task-journal__stat,
-.task-journal__date {
-  display: flex;
-  align-items: center;
+.task-journal__progress-row {
   gap: var(--space-2);
-}
-
-.task-journal__stat > svg,
-.task-journal__date > svg {
-  flex: none;
-  color: var(--text-link);
-}
-
-.task-journal__stat {
-  flex-wrap: wrap;
-  font: var(--type-body);
-}
-
-.task-journal__status {
-  color: var(--text-link);
-  font: var(--type-caption);
-}
-
-.task-journal__date {
-  color: var(--text-secondary);
-  font: var(--type-label);
 }
 
 .task-journal__progress {
   width: 100%;
   height: var(--space-2);
-  accent-color: var(--action-primary);
+  border: 0;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  appearance: none;
+  background: var(--bg-subtle);
 }
 
-.task-journal__manage,
-.task-journal__records button {
-  min-height: var(--size-touch);
-  text-align: left;
+.task-journal__progress::-webkit-progress-bar {
+  background: var(--bg-subtle);
 }
 
-.task-journal__manage {
-  color: var(--text-link);
-  font: var(--type-label);
+.task-journal__progress::-webkit-progress-value {
+  border-radius: var(--radius-full);
+  background: var(--action-primary);
 }
 
-.task-journal__heading {
-  margin: 0 0 var(--space-2);
-  font: var(--type-headline);
+.task-journal__progress::-moz-progress-bar {
+  border-radius: var(--radius-full);
+  background: var(--action-primary);
 }
 
-.task-journal__records {
-  margin: 0;
-  list-style: none;
+.task-journal__empty {
+  color: var(--text-secondary);
 }
 
-.task-journal__records button {
+.task-journal__records .ts-row--link {
+  padding-block: var(--space-3);
+}
+
+.task-journal__records .ts-row--link:disabled :is(.ts-row__link, .ts-row__icon) {
+  color: var(--text-secondary);
+}
+
+.test-settings__cta-button.task-journal__cta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: var(--space-2);
-  width: 100%;
-  color: var(--text-link);
-  font: var(--type-body);
+  min-height: var(--size-touch);
+  height: auto;
+  padding: var(--space-2) var(--space-3);
 }
 
-.task-journal__records button > :last-child {
-  color: var(--text-secondary);
-  font: var(--type-label);
-}
-
-.task-journal__records li + li {
-  border-top: var(--hairline) solid var(--divider);
+.task-journal__cta > svg {
+  flex: none;
+  font-size: var(--size-icon);
 }
