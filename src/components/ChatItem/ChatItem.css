@@ -105,6 +105,10 @@ button.chat-item__button[data-pressed] {
   -webkit-line-clamp: 2;
 }
 
+.messages--dialogs .chat-item .chat-item__preview {
+  font-size: var(--font-size-sm);
+}
+
 /* У «Избранного» отступы вокруг аватара задаёт список. */
 .chat-item--compact .chat-item__button {
   /* Область нажатия та же, что у обычной строки, а поля уходят в отрицательный отступ.

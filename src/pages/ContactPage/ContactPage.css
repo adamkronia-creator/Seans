@@ -250,25 +250,16 @@
   background: none;
 }
 
-.ct--contact .ptabs--compact {
-  gap: 0;
+[data-pm] .ct--contact .ptabs--compact {
   width: auto;
-  margin-inline: var(--space-4);
-  padding: var(--space-1);
-  border-radius: var(--radius-lg);
-  background: var(--controls-fill);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
+  margin: 0 var(--space-4);
+  padding: 0;
+  border: var(--chip-capsule-pad) solid transparent;
 }
 
-.ct--contact .ptabs--compact .ptabs__tab {
-  flex: 1 0 auto;
+.ct--contact .ptabs--compact > .chip {
+  flex-grow: 1;
   justify-content: center;
-  height: var(--size-chip-h);
-  padding-inline: var(--space-2);
-  border-radius: var(--radius-md);
-  font: var(--type-label);
-  font-weight: 600;
 }
 
 .ct--contact :is(.ct__tiles, .ct__grid) {

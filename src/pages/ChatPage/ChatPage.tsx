@@ -1110,6 +1110,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
           anchor={menuAnchor.rect}
           opener={menuAnchor.opener}
           label="Меню чата"
+          className="chip-menu--chat"
           width={240}
           onClose={closeMenu}
           items={

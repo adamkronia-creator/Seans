@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { getChat, useChat, useChats } from '../../data/chatStore';
 import { useFolderSections, useFolders } from '../../data/folders';
@@ -15,8 +15,7 @@ import { Chip } from '../Chip/Chip';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
 import { SwipePager } from '../SwipePager/SwipePager';
-import { centerChips } from '../../utils/centerChips';
-import { followChips, placePill, type PositionVia } from '../../utils/followChips';
+import { useChipPill } from '../../utils/useChipPill';
 import { normalize } from '../../utils/ruText';
 import { SELF_ID } from './TestActions';
 import './SendSheet.css';
@@ -63,35 +62,15 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass,
   const origin = useChat(chatId ?? '');
   const folders = useFolders('chats');
   const sectionOrder = useFolderSections('chats');
-  const folderRow = useRef<HTMLDivElement>(null);
   const [folder, setFolder] = useState('all');
-  const sections = sectionOrder.flatMap<{ id: string; name: string; ids: readonly string[] | null }>((id) => {
+  const sections = sectionOrder.flatMap<{ id: string; name: string; ids: readonly string[] | null; muted?: boolean; color?: string; ink?: string; badge?: string }>((id) => {
     if (id === 'all') return [{ id, name: 'Все', ids: null }];
     const section = folders.find((item) => item.id === id);
     return section ? [section] : [];
   });
   const index = Math.max(0, sections.findIndex(({ id }) => id === folder));
   const folderKey = sections.map(({ id }) => id).join('|');
-  const onPosition = useCallback((position: number, via?: PositionVia) => {
-    const row = folderRow.current;
-    if (!row) return;
-    followChips(row.querySelectorAll<HTMLElement>('.chip'), position, via);
-    centerChips(row, position, '.chip', via);
-  }, []);
-
-  useLayoutEffect(() => {
-    const row = folderRow.current;
-    if (!row) return;
-    const chips = Array.from(row.querySelectorAll<HTMLElement>('.chip'));
-    const pill = row.querySelector<HTMLElement>('.chips-pill');
-    const observer = new ResizeObserver(() => {
-      const weights = pill?.dataset.weights?.split(',').map(Number);
-      if (weights?.length === chips.length) placePill(chips, weights);
-    });
-    observer.observe(row);
-    chips.forEach((chip) => observer.observe(chip));
-    return () => observer.disconnect();
-  }, [folderKey]);
+  const { row: folderRow, onPosition } = useChipPill(folderKey);
 
   const candidates = origin && !chats.some(({ id }) => id === origin.id) ? [...chats, origin] : chats;
   const rows = [
@@ -199,9 +178,12 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass,
           <SearchField value={query} onChange={setQuery} placeholder="Поиск чатов" onClear={() => setQuery('')} />
           <div className="screen-header__chips send-sheet__folders" role="group" aria-label="Папки чатов" ref={folderRow} data-hscroll>
             <span className="chips-pill" aria-hidden="true" />
-            {sections.map(({ id, name }, tab) => (
-              <Chip key={id} follow tone="chat" active={tab === index} onClick={() => setFolder(id)}>{name}</Chip>
-            ))}
+            {sections.map(({ id, name, ids, muted, color, ink, badge }, tab) => {
+              const members = ids && new Set(ids);
+              const count = chats.filter((chat) => !chat.archived && !chat.favorites && chat.unread > 0 && (!members || members.has(chat.id))).length;
+              return <Chip key={id} follow tone="chat" active={tab === index} count={count} muted={muted}
+                paint={{ color, ink, badge }} onClick={() => setFolder(id)}>{name}</Chip>;
+            })}
           </div>
         </div>
         <SwipePager key={folderKey} className="send-sheet__pager" onPosition={onPosition} index={index} pages={pages} onIndexChange={(tab) => setFolder(sections[tab].id)} />

@@ -30,6 +30,7 @@ interface ChipMenuProps {
   label?: string;
   /** Ширина плашки, px (по умолчанию 240) */
   width?: number;
+  className?: string;
   onClose: () => void;
 }
 
@@ -38,7 +39,7 @@ interface ChipMenuProps {
  * Плашка не выходит за колонку приложения, на широком экране не растягивается на всё окно. Закрывается нажатием мимо и Escape;
  * с клавиатуры: стрелки и Home/End ходят по пунктам, Tab уводит фокус дальше и закрывает меню.
  */
-export function ChipMenu({ anchor, opener, items, label = 'Меню папки', width = MENU_W, onClose }: ChipMenuProps) {
+export function ChipMenu({ anchor, opener, items, label = 'Меню папки', width = MENU_W, className, onClose }: ChipMenuProps) {
   const backdrop = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLUListElement>(null);
   /**
@@ -99,7 +100,7 @@ export function ChipMenu({ anchor, opener, items, label = 'Меню папки',
     >
       <ul
         ref={menu}
-        className="chip-menu"
+        className={className ? `chip-menu ${className}` : 'chip-menu'}
         role="menu"
         aria-label={label}
         style={{ left, top, width, maxHeight, transformOrigin: `${originX}px ${below ? 'top' : 'bottom'}` }}

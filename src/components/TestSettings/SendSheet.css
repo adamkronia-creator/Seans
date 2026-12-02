@@ -10,15 +10,10 @@
 }
 
 [data-pm] .screen-header__chips.send-sheet__folders {
-  --controls-fill: transparent;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: var(--chip-capsule-pad) solid transparent;
-}
-
-[data-pm] .send-sheet .send-sheet__folders .chip--follow::before {
-  display: none;
 }
 
 .send-sheet__recipients {

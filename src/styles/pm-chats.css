@@ -108,7 +108,7 @@
 
 [data-pm] :is(.catalog-library, .messages--dialogs) .screen-header__chips,
 [data-pm] :is(.catalog-library .catalog-search, .messages--dialogs .chats-header, .sheet .sheet-menu-search) .search-field,
-[data-pm] .screen-header__chips:is(.ts-settings-chips, .send-sheet__folders) {
+[data-pm] .screen-header__chips:is(.ts-settings-chips, .send-sheet__folders, .ptabs--compact) {
   border-radius: var(--radius-full);
   background: var(--controls-fill);
   outline: var(--controls-outline);
@@ -117,9 +117,10 @@
   backdrop-filter: var(--controls-blur);
 }
 
-[data-pm] :is(.messages--dialogs .chats-header__action, .ct .ct__bar .fp__back, .profile :is(.profile__qr-btn, .profile__menu-btn, .profile__side-btn, .profile__card-button), .test-settings__button[aria-pressed], .scale-chip):not(:focus-visible),
+[data-pm] :is(.messages--dialogs .chats-header__action, .chat__top > .chat__action, .ct .ct__bar .fp__back, .profile :is(.profile__qr-btn, .profile__menu-btn, .profile__side-btn, .profile__card-button), .test-settings__button[aria-pressed], .scale-chip):not(:focus-visible),
 [data-pm] .catalog-layout,
-[data-pm] .catalog-layout::before {
+[data-pm] .catalog-layout::before,
+[data-pm] .chip-menu.chip-menu--chat {
   border: 0;
   outline: var(--controls-outline);
   outline-offset: var(--controls-outline-offset);
