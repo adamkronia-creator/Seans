@@ -47,10 +47,11 @@ export function ChatSentTestScreen({ chatId, messageId, onAppTabChange }: ChatSe
   const message = groups.flatMap((g) => g.messages).find((m) => m.id === messageId);
   const test = message?.test ? LIBRARY.find((t) => t.id === message.test) : undefined;
   const task = message?.task ? TASK_LIBRARY.find((t) => t.id === message.task) : undefined;
+  const incomingTask = message?.toSelf && !message.taskOptions?.permanent;
   return (
     <section className="chat">
       {message && task ? (
-        <TaskSettings task={task} chatId={chatId} sent={message} onBack={() => goBack(`/chat/${chatId}`)} />
+        <TaskSettings task={task} chatId={chatId} sent={incomingTask ? undefined : message} incoming={incomingTask ? message : undefined} onBack={() => goBack(`/chat/${chatId}`)} />
       ) : message && test ? (
         <TestSettings test={test} chatId={chatId} sent={message} onBack={() => goBack(`/chat/${chatId}`)} />
       ) : (
@@ -71,7 +72,7 @@ export function ChatJournalScreen({ chatId, messageId, entry, onAppTabChange }: 
   return (
     <section className="chat">
       {task && message?.taskOptions?.permanent ? canEnter
-        ? <TaskSettings task={task} chatId={chatId} assignment={message} onBack={onBack} />
+        ? <TaskSettings task={task} chatId={chatId} incoming={message} onBack={onBack} />
         : <TaskJournal chatId={chatId} task={task} message={message} groups={groups} onBack={onBack} />
         : <p className="chat__empty">Назначение недоступно</p>}
       <TabBar active="messages" onChange={onAppTabChange} />

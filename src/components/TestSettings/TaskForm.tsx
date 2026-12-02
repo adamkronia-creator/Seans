@@ -1,6 +1,8 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { IconClose } from '../ChatParts/ChatIcons';
+import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { IconPlus, IconTestChevronDown } from '../icons';
+import IconTrash from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
+import { AutoTextarea } from '../EditSheet/AutoTextarea';
+import { ConfirmSheet } from './PassParts';
 import { IconTaskState } from './TaskIcons';
 import { typo } from '../../utils/typography';
 import { BlankRules, CollapseCard } from './TestBlank';
@@ -8,6 +10,7 @@ import {
   emptyValues,
   entriesOf,
   entryFields,
+  entryFilled,
   filledEntries,
   listOf,
   ownShare,
@@ -27,10 +30,7 @@ import './TaskForm.css';
  * Бланк задания: те же карточки видит специалист в «Бланке задания», «Примере выполнения» и результате,
  * а клиент (и специалист, который проходит задание сам) заполняет их. Без `onChange` бланк показан только для просмотра.
  *
- * Как устроено заполнение (стили — TaskForm.css, всё на сетке 4):
- *   поле ответа — рамка с подписью на линии, как в окне «Новый контакт» (AnswerField);
- *   варианты, ползунки, «пирог», записи — на плитках (подложка чуть светлее карточки);
- *   у вопроса сверху вопрос (жирным), под ним пояснение, затем само поле; между вопросами 24, внутри вопроса 12.
+ * Поля и элементы выбора используют одну визуальную сетку во всех режимах.
  */
 
 const MAX_TEXT = 3000;
@@ -41,10 +41,6 @@ const PIE_COLORS = [
   'var(--palette-yellow)', 'var(--palette-cyan)', 'var(--palette-brown)', 'var(--palette-magenta)',
 ];
 const colorOf = (i: number) => PIE_COLORS[i % PIE_COLORS.length];
-
-/** Подпись умещается на рамке поля, если она короткая: тогда вопроса над полем нет, он сам стоит на рамке. Длинный вопрос остаётся текстом над полем */
-const NOTCH_MAX = 32;
-const fitsNotch = (label?: string): label is string => Boolean(label) && (label as string).length <= NOTCH_MAX;
 
 // ——— Мелочи ———
 
@@ -59,16 +55,22 @@ function Ask({ label, hint }: { label?: string; hint?: string }) {
   );
 }
 
-/** Кнопка «Удалить» (крестик 20 в зоне 40): внутри рамки поля, в заголовке записи и карточки */
-function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
+/** Пустую строку удаляем сразу. Ответы требуют подтверждения. */
+function RemoveButton({ label, onClick, filled }: { label: string; onClick: () => void; filled: boolean }) {
+  const [confirm, setConfirm] = useState(false);
   return (
-    <button type="button" className="tf-remove" aria-label={label} onClick={onClick}>
-      <IconClose />
-    </button>
+    <>
+      <button type="button" className="tf-remove" aria-label={label} onClick={() => filled ? setConfirm(true) : onClick()}>
+        <IconTrash aria-hidden="true" />
+      </button>
+      {confirm && (
+        <ConfirmSheet title="Удалить заполненный ответ?" text="Введённые в этом блоке данные будут удалены." confirm="Удалить"
+          onClose={() => setConfirm(false)} onConfirm={() => { setConfirm(false); onClick(); }} />
+      )}
+    </>
   );
 }
 
-/** «Добавить …»: пунктирная плитка во всю ширину под списком */
 function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button type="button" className="tf-add" onClick={onClick}>
@@ -83,76 +85,31 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
 interface AnswerFieldProps {
   value: string;
   onChange: (v: string) => void;
-  /** Подпись поля: пока оно пустое и не в фокусе, стоит внутри вместо подсказки, когда в нём пишут или есть текст, переезжает на рамку */
   label: string;
-  /** Пример: виден в пустом поле, пока в нём пишут */
   example?: string;
-  /** Сколько строк занимает пустое поле; дальше оно растёт по тексту */
+  hint?: string;
   rows?: number;
   max?: number;
-  /** Подпись для программы чтения, если она точнее («Запись 2: Ситуация») */
+  /** Подпись с контекстом записи для скринридера. */
   aria?: string;
-  /** Справа внутри рамки: кнопка «Удалить» */
   end?: ReactNode;
 }
 
-/**
- * Поле ответа в форме окна «Новый контакт»: рамка, подпись разрывает линию сверху (это legend, а не наложенный текст,
- * поэтому разрыв настоящий, сквозь него виден фон). В фокусе рамка 2 акцентного цвета. Растёт по тексту.
- */
-function AnswerField({ value, onChange, label, example, rows = 1, max = MAX_TEXT, aria, end }: AnswerFieldProps) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const [focus, setFocus] = useState(false);
-  const fit = () => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
-  };
-  useLayoutEffect(fit, [value]);
-  // Ширина поля устанавливается уже после первой отрисовки (и при повороте экрана): высоту считаем заново
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new ResizeObserver(fit);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  const up = focus || value !== '';
+/** Подпись и поле остаются на своих местах при фокусе и вводе. */
+function AnswerField({ value, onChange, label, example, hint, rows = 1, max = MAX_TEXT, aria, end }: AnswerFieldProps) {
+  const id = useId();
   return (
-    <fieldset
-      className={`tf-box${up ? ' tf-box--up' : ''}${focus ? ' tf-box--focus' : ''}${end ? ' tf-box--end' : ''}`}
-      // Нажатие на поле внутри рамки (по бокам от текста, на подписи) тоже ставит курсор
-      onClick={(e) => {
-        const target = e.target as Element;
-        if (target === e.currentTarget || target.tagName === 'LEGEND') ref.current?.focus();
-      }}
-    >
-      <legend>{label}</legend>
-      {/* Подпись, которая переезжает: из поля на рамку (legend только раскрывает разрыв в линии, сам он прозрачный) */}
-      <span className="tf-box__label" aria-hidden="true">
-        {label}
-      </span>
-      {/* Пример: пока в пустом поле пишут, мягко выезжает снизу после того, как подпись поднялась; уходит быстрее */}
-      {example && (
-        <span className={`tf-box__example${focus && value === '' ? ' tf-box__example--show' : ''}`} aria-hidden="true">
-          {example}
-        </span>
-      )}
-      <textarea
-        ref={ref}
-        className="tf-box__input"
-        rows={rows}
-        maxLength={max}
-        value={value}
-        placeholder=""
-        aria-label={aria ?? label}
-        onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      {end}
-    </fieldset>
+    <div className="tf-answer-field">
+      <div className="tf-ask">
+        <label htmlFor={id} className="tf-prompt">{typo(label)}</label>
+        {hint && <p className="tf-hint" id={`${id}-hint`}>{typo(hint)}</p>}
+      </div>
+      <div className={`tf-box${end ? ' tf-box--end' : ''}`}>
+        <AutoTextarea id={id} className="tf-box__input" rows={rows} maxLength={max} value={value}
+          placeholder={example} aria-label={aria} aria-describedby={hint ? `${id}-hint` : undefined} onChange={onChange} />
+        {end}
+      </div>
+    </div>
   );
 }
 
@@ -203,6 +160,9 @@ function Slider({
         onChange={(e) => onChange(Math.min(Number(e.target.value), cap))}
         // Пока оценку не выбрали, бегунок стоит на нуле, и нажатие на него ничего не меняет: засчитываем «0», когда палец отпустили
         onPointerUp={(e) => value === undefined && onChange(Math.min(Number(e.currentTarget.value), cap))}
+        onKeyDown={(e) => {
+          if (e.key === 'Home' && value === undefined) onChange(0);
+        }}
       />
       <output className="tf-slider__value">{value === undefined ? '—' : text(shown)}</output>
       {ends && (
@@ -308,7 +268,7 @@ function Factors({ field, list, onChange }: { field: Extract<TaskField, { kind: 
                 label={`Фактор ${i + 1}`}
                 example={field.namePlaceholder}
                 onChange={(name) => patch(i, { name })}
-                end={rows.length > 1 ? <RemoveButton label={`Удалить фактор ${i + 1}`} onClick={() => onChange(rows.filter((_, j) => j !== i))} /> : undefined}
+                end={rows.length > 1 ? <RemoveButton label={`Удалить фактор ${i + 1}`} filled={Boolean(f.name.trim() || f.percent > 0)} onClick={() => onChange(rows.filter((_, j) => j !== i))} /> : undefined}
               />
               <PercentSlider value={f.percent} max={100 - others} label={`Доля фактора ${i + 1}`} tone={colorOf(i)} onChange={(percent) => patch(i, { percent })} />
             </li>
@@ -326,10 +286,10 @@ function Factors({ field, list, onChange }: { field: Extract<TaskField, { kind: 
 }
 
 /** Вариант выбора на плитке: кружок, значок (у шкалы состояния) и текст; выбранный — акцентное кольцо и лёгкая заливка */
-function Option({ name, checked, locked, onSelect, icon, children }: { name: string; checked: boolean; locked?: boolean; onSelect?: () => void; icon?: ReactNode; children: ReactNode }) {
+function Option({ name, checked, onSelect, icon, children }: { name: string; checked: boolean; onSelect?: () => void; icon?: ReactNode; children: ReactNode }) {
   return (
-    <label className={`tf-option${locked ? ' tf-option--locked' : ''}`}>
-      <input type="radio" className="tf-option__input" name={name} checked={checked} disabled={locked} onChange={() => onSelect?.()} />
+    <label className="tf-option">
+      <input type="radio" className="tf-option__input" name={name} checked={checked} onChange={() => onSelect?.()} />
       <span className="tf-option__mark" aria-hidden="true" />
       {icon}
       <span className="tf-option__text">{children}</span>
@@ -415,9 +375,10 @@ function List({ field, rows, onChange, scope }: { field: ListField; rows: string
                 value={line}
                 label={label}
                 example={field.placeholder}
+                hint={!field.item && rows.length === 1 ? field.hint : undefined}
                 aria={named(scope, label)}
                 onChange={(value) => onChange(rows.map((r, j) => (j === i ? value : r)))}
-                end={rows.length > 1 ? <RemoveButton label={`Удалить: ${label}`} onClick={() => onChange(rows.filter((_, j) => j !== i))} /> : undefined}
+                end={rows.length > 1 ? <RemoveButton label={`Удалить: ${label}`} filled={Boolean(line.trim())} onClick={() => onChange(rows.filter((_, j) => j !== i))} /> : undefined}
               />
             </li>
           );
@@ -446,7 +407,7 @@ function Entries({ field, values, onChange }: { field: EntriesField; values: Tas
             <li key={i} className="tf-entry">
               <div className="tf-entry__head">
                 <h5 className="tf-entry__title">{title}</h5>
-                {onChange && list.length > 1 && <RemoveButton label={`Удалить: ${title}`} onClick={() => set(list.filter((_, j) => j !== i))} />}
+                {onChange && list.length > 1 && <RemoveButton label={`Удалить: ${title}`} filled={entryFilled(field, entry)} onClick={() => set(list.filter((_, j) => j !== i))} />}
               </div>
               <EntryGroups field={field} entry={entry} title={title} onChange={onChange && ((next) => set(list.map((e, j) => (j === i ? next : e))))} />
             </li>
@@ -478,11 +439,17 @@ function EntryGroups({ field, entry, title, skip = [], onChange }: { field: Entr
 
 /** Шкала «Как вы себя чувствуете?»: пять плиток со значком лица */
 function StateScale({ labels, value, onChange }: { labels: string[]; value?: number; onChange?: (i: number) => void }) {
+  const name = useId();
+  if (!onChange) {
+    return value !== undefined ? (
+      <p className="tf-state-answer"><IconTaskState level={value} className="tf-option__icon" />{labels[value]}</p>
+    ) : <Answer />;
+  }
   return (
     <ul className="tf-options" role="radiogroup" aria-label="Как вы себя чувствуете">
       {labels.map((label, i) => (
         <li key={label}>
-          <Option name="task-state" checked={value === i} locked={!onChange} onSelect={() => onChange?.(i)} icon={<IconTaskState level={i} className="tf-option__icon" />}>
+          <Option name={name} checked={value === i} onSelect={() => onChange(i)} icon={<IconTaskState level={i} className="tf-option__icon" />}>
             {label}
           </Option>
         </li>
@@ -557,14 +524,9 @@ function FieldBody({ field, number, values, onChange, scope }: FieldProps) {
           </div>
         );
       }
-      // Короткое название стоит прямо на рамке; длинный вопрос — над полем, а на рамке «Ваш ответ»
-      const short = fitsNotch(field.label) ? field.label : undefined;
-      return (
-        <div className={`tf-q${short && !field.hint ? ' tf-q--box' : ''}`}>
-          <Ask label={short ? undefined : field.label} hint={field.hint} />
-          <AnswerField value={text} onChange={setText} label={short ?? 'Ваш ответ'} example={field.placeholder} rows={field.rows} aria={named(scope, field.label ?? 'Ответ')} />
-        </div>
-      );
+      const label = field.label ?? 'Ваш ответ';
+      return <AnswerField value={text} onChange={setText} label={label} hint={field.hint}
+        example={field.placeholder} rows={field.rows} aria={named(scope, label)} />;
     }
     case 'percent': {
       const value = values.percent[field.id];
@@ -621,12 +583,11 @@ function FieldBody({ field, number, values, onChange, scope }: FieldProps) {
         </div>
       );
     case 'list': {
-      // У списка с названием строки («Факт 1») вопрос стоит над строками; без него короткое название списка само стоит на рамках строк
-      const onBox = !onChange ? false : !field.item && fitsNotch(field.label);
+      const rows = listOf(field, values);
       return (
-        <div className={`tf-q${onBox && !field.hint ? ' tf-q--box' : ''}`}>
-          <Ask label={onBox ? undefined : field.label} hint={field.hint} />
-          <List field={field} rows={listOf(field, values)} scope={scope} onChange={onChange && ((next) => onChange({ ...values, list: { ...values.list, [field.id]: next } }))} />
+        <div className="tf-q">
+          {(!onChange || field.item || rows.length > 1) && <Ask label={field.label} hint={field.hint} />}
+          <List field={field} rows={rows} scope={scope} onChange={onChange && ((next) => onChange({ ...values, list: { ...values.list, [field.id]: next } }))} />
         </div>
       );
     }
@@ -681,6 +642,7 @@ function EntryPage({
         list.length > 1 ? (
           <RemoveButton
             label={`Удалить: ${title}`}
+            filled={entryFilled(field, entry)}
             onClick={() => {
               set(list.filter((_, j) => j !== at));
               onStep?.(section.id, Math.min(at, list.length - 2));
@@ -779,13 +741,11 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         return <TaskSectionCard key={section.id} section={section} values={values} onChange={onChange} />;
       })}
       {options.comment && (!only || ids.includes('comment')) && (
-        <CollapseCard title="Комментарий">
+        <CollapseCard title="Комментарий" badge={onChange && <span className="blank-card__badge">Необязательно</span>}>
           <div className="tf-body">
             {onChange ? (
-              <div className="tf-q">
-                <Ask hint={data.blank.commentHint} />
-                <AnswerField value={values.comment} onChange={(comment) => onChange({ ...values, comment })} label="Комментарий" rows={3} />
-              </div>
+              <AnswerField value={values.comment} onChange={(comment) => onChange({ ...values, comment })} label="Ваш комментарий"
+                hint={data.blank.commentHint} rows={3} />
             ) : (
               <Answer text={values.comment} />
             )}
@@ -793,7 +753,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         </CollapseCard>
       )}
       {options.state && (!only || ids.includes('state')) && (
-        <CollapseCard title="Как вы себя чувствуете?">
+        <CollapseCard title="Как вы себя чувствуете?" badge={onChange && <span className="blank-card__badge">Необязательно</span>}>
           <div className="tf-body">
             <StateScale labels={data.blank.state} value={values.state} onChange={onChange && ((state) => onChange({ ...values, state }))} />
           </div>

@@ -245,7 +245,7 @@ export const valuesFilled = (v: TaskValues): boolean =>
   Object.values(v.list).some((l) => l.some((t) => t.trim() !== ''));
 
 /** В записи заполнено хотя бы одно поле */
-const entryFilled = (field: EntriesField, entry: TaskValues): boolean => entryFields(field).some((f) => isFilled(f, entry));
+export const entryFilled = (field: EntriesField, entry: TaskValues): boolean => entryFields(field).some((f) => isFilled(f, entry));
 
 /** Заполненные записи поля: пустые в просмотре и в итогах не показываются */
 export const filledEntries = (field: EntriesField, values: TaskValues): TaskValues[] => entriesOf(field, values).filter((entry) => entryFilled(field, entry));

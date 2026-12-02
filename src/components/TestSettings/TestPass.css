@@ -198,7 +198,7 @@
 }
 
 /* ——— Задание: полоса шагов под шапкой ———
-   «Шаг 2 из 5» слева, справа «Сбросить» (когда что-то написано) или число шагов (на инструкции), под ними по сегменту на шаг:
+   «Шаг 2 из 5» слева, справа переход к списку шагов, под ними по сегменту на шаг:
    пройденные бледнее, текущий яркий. Поля 16, подпись и сегменты через 8, снизу 12: под шапкой та же стеклянная подложка, одним куском с ней */
 .pass-strip {
   flex-shrink: 0;
@@ -229,14 +229,84 @@
   line-height: var(--line-height-sm);
 }
 
-/* Область нажатия 44: на 12 выше и ниже и на 8 шире текста, видимые отступы остаются прежними */
-.pass-strip__reset {
-  margin: calc(var(--space-3) * -1) calc(var(--space-2) * -1);
-  padding: var(--space-3) var(--space-2);
-  color: var(--color-accent);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-sm);
+/* «Все шаги» — отдельная кнопка в шапке бланка. */
+.pass-strip__steps {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-touch);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--text-link);
+  font: var(--type-label);
+  white-space: nowrap;
+  background: var(--bg-subtle);
+}
+
+.pass-strip__steps:active {
+  background: var(--glass-solid);
+}
+
+.pass-strip__steps svg {
+  font-size: var(--size-icon-sm);
+}
+
+.task-pass__buttons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.task-pass__buttons svg {
+  flex: none;
+  font-size: var(--size-icon-sm);
+}
+
+.task-pass__content:focus {
+  outline: 0;
+}
+
+.task-step-menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-step-menu .task-step-menu__button {
+  display: flex;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--size-touch);
+  text-align: start;
+}
+
+.task-step-menu__number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font: var(--type-meta);
+}
+
+.task-step-menu__detail {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
+  font: var(--type-meta);
+}
+
+.task-step-menu__button[aria-current='step'] {
+  color: var(--text-link);
+}
+
+.task-step-menu__button[aria-current='step'] .task-step-menu__number {
+  background: var(--action-primary);
+  color: var(--action-primary-text);
 }
 
 .pass-strip__bar {

@@ -1,6 +1,5 @@
 import { requestPass } from '../../data/selfTest';
-import { requestTaskPass, useAssignmentRecords } from '../../data/selfTask';
-import { TASK_DEADLINES } from '../../data/taskValues';
+import { useAssignmentRecords } from '../../data/selfTask';
 import { journalProgress, journalStatus } from '../../data/taskJournal';
 import { BLIND_FALLBACK_TITLE } from '../../data/resultMode';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
@@ -539,19 +538,7 @@ export function MessageBubble({
                 if (settings) return onTestSettings(message);
                 if (link) return onOpenLink(link.href);
                 if (isTask) {
-                  // Задание, отправленное себе, откроется выполнением с теми настройками, с какими оно ушло
-                  if (message.toSelf) {
-                    const o = message.taskOptions;
-                    requestTaskPass({
-                      taskId: message.task!,
-                      form: o?.form ?? '',
-                      comment: o?.comment ?? true,
-                      state: o?.state ?? true,
-                      deadline: o?.deadline ?? TASK_DEADLINES[0],
-                      message: o?.note ?? '',
-                    });
-                  }
-                  return onOpenTask(message.task!);
+                  return message.toSelf ? onTestSettings(message) : onOpenTask(message.task!);
                 }
                 if (message.toSelf) {
                   const o = message.testOptions;

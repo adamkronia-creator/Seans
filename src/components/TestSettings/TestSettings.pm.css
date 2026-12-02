@@ -588,11 +588,6 @@
   font-weight: 400;
 }
 
-[data-pm] .pass-strip__reset {
-  color: var(--text-link);
-  font: var(--type-label);
-}
-
 /* Сегменты: дорожка тем же цветом текста с прозрачностью, пройденные и текущий — цвета действий */
 [data-pm] .pass-strip__seg {
   background: color-mix(in srgb, var(--text-primary) 22%, transparent);
@@ -641,6 +636,15 @@
 [data-pm] .test-settings__scroll:has(+ .test-pass__cta .test-pass__meta) {
   --pass-meter-h: calc(var(--space-6) + var(--space-1) + var(--space-2) * 2);
   padding-bottom: calc(var(--scroll-bottom-actions) + var(--pass-meter-h));
+}
+
+/* При фокусе нижнее поле прокручивается выше плавающих кнопок задания. */
+[data-pm] .task-pass__content:has(+ .test-pass__cta) {
+  scroll-padding-bottom: var(--scroll-bottom-actions);
+}
+
+[data-pm] .task-pass__content:has(+ .test-pass__cta .test-pass__meta) {
+  scroll-padding-bottom: calc(var(--scroll-bottom-actions) + var(--pass-meter-h));
 }
 
 /* В рамке телефона (предпросмотр) кнопки стоят в потоке у низа экрана телефона */

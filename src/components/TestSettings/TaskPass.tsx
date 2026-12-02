@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, useTaskRun } from '../../data/selfTask';
+import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, setTaskRunStep, useTaskRun } from '../../data/selfTask';
 import { JOURNAL_FORM, progressOf, type PermanentRule, type TaskSettingsData } from '../../data/taskValues';
 import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
-import { ConfirmSheet, PassStrip, taskSteps, unfilledText, type TaskStep } from './PassParts';
+import { ConfirmSheet, FillMeter, PassStrip, TaskPassButtons, TaskStepMenu, taskSteps, unfilledText, type TaskStep } from './PassParts';
 import { TaskForm } from './TaskForm';
 import { BlankRules, CollapseCard } from './TestBlank';
 import { usePassSwipe } from './usePassSwipe';
@@ -19,6 +19,7 @@ interface TaskClient {
   /** Постоянное задание: правило и карточка-назначение в чате, к которой добавляется запись */
   permanent?: PermanentRule;
   assignment?: string;
+  draftKey?: string;
   /** «Завершить» на экране «Спасибо» */
   onExit: () => void;
 }
@@ -43,7 +44,7 @@ interface TaskPassProps {
  * У клиента тот же экран: на первом шаге добавляются сообщение специалиста и сведения, после завершения — «Спасибо».
  */
 export function TaskPass({ taskId, data, form, options, onDone, client, stripHost }: TaskPassProps) {
-  const runKey = client?.assignment ? assignmentRunKey(client.assignment) : taskId;
+  const runKey = client?.assignment ? assignmentRunKey(client.assignment) : client?.draftKey ?? taskId;
   const run = useTaskRun(runKey);
   const blankForm = client?.assignment && data.formCount ? JOURNAL_FORM : form;
   const sections = data.blank.sections(blankForm);
@@ -51,10 +52,11 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   const started = run.startedAt !== undefined;
   // Если что-то уже написано (вышли и вернулись), открываем бланк, а не инструкцию
   const steps = taskSteps(options, data.blank.pages, sections, run.values);
-  const [step, setStep] = useState<TaskStep>(started ? steps[1] : 'rules');
+  const [current, setStep] = useState<TaskStep>(() => run.step ?? (started ? steps[1] : 'rules'));
+  const step = steps.includes(current) ? current : steps[1];
   const at = steps.indexOf(step);
   const lastStep = at === steps.length - 1;
-  const [sheet, setSheet] = useState<'reset' | 'finish' | null>(null);
+  const [sheet, setSheet] = useState<'steps' | 'reset' | 'finish' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   // Клиент выполнил задание: вместо результата экран «Спасибо»; у постоянного задания в нём номер записи
   const [finished, setFinished] = useState(false);
@@ -65,8 +67,10 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   const [moved, setMoved] = useState<'next' | 'prev' | null>(null);
   const goTo = (target: TaskStep) => {
     const to = steps.indexOf(target);
-    setMoved(to === at ? null : to > at ? 'next' : 'prev');
+    if (to === at) return;
+    setMoved(to === -1 || to > at ? 'next' : 'prev');
     setStep(target);
+    setTaskRunStep(runKey, target);
   };
   // Свайп листает шаги, как кнопки «Далее» и «Назад»: влево — дальше, вправо — назад (на последнем шаге «Завершить» свайпом не нажимается)
   const swipe = usePassSwipe(!finished && sheet === null, (direction) => {
@@ -78,11 +82,12 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   // Новый экран всегда открывается с начала
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 });
-  }, [step, finished]);
+    if (moved) scrollRef.current?.focus({ preventScroll: true });
+  }, [step, finished, moved]);
 
   const finish = () => {
     setSheet(null);
-    const result = finishTaskRun(taskId, form, client?.assignment);
+    const result = finishTaskRun(taskId, form, client?.assignment, client?.draftKey);
     if ('error' in result) {
       notify(result.error);
       return;
@@ -108,16 +113,20 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   };
 
   const rules = data.blank.rules(blankForm);
-  const stripEl = <PassStrip at={at} total={steps.length - 1} onReset={started ? () => setSheet('reset') : undefined} />;
+  const stripEl = <PassStrip at={at} total={steps.length - 1} onSteps={() => setSheet('steps')} />;
+  const continueLabel = client?.assignment ? 'Сохранить запись' : 'Завершить задание';
+  const nextLabel = step === 'rules' ? (started ? 'Продолжить' : 'Начать') : lastStep ? continueLabel : 'Далее';
   const strip = stripHost === undefined ? stripEl : stripHost ? createPortal(stripEl, stripHost) : null;
 
   return (
     <>
       {!finished && strip}
       <div
-        className={`test-settings__scroll${moved && !finished ? ` pass-step pass-step--${moved}` : ''}`}
+        className={`test-settings__scroll task-pass__content${moved && !finished ? ` pass-step pass-step--${moved}` : ''}`}
         key={finished ? 'thanks' : step}
         ref={scrollRef}
+        tabIndex={-1}
+        aria-label={finished ? 'Завершение задания' : step === 'rules' ? 'Инструкция' : `Шаг ${at} из ${steps.length - 1}`}
         onTouchStart={swipe.onTouchStart}
         onTouchEnd={swipe.onTouchEnd}
       >
@@ -132,43 +141,31 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
             </CollapseCard>
           )
         ) : (
-          <TaskForm data={data} form={blankForm} options={options} only={step} onEntryStep={(sectionId, index) => goTo(`each:${sectionId}:${index}`)} values={run.values} onChange={(next) => editTaskRun(runKey, () => next)} />
+          <TaskForm data={data} form={blankForm} options={options} only={step} onEntryStep={(sectionId, index) => goTo(`each:${sectionId}:${index}`)} values={run.values} onChange={(next) => editTaskRun(runKey, () => next, step)} />
         )}
       </div>
 
       <div className="test-settings__cta test-pass__cta">
-        <div className="test-pass__buttons">
-          {finished && client ? (
-            <button type="button" className="test-settings__cta-button" onClick={client.onExit}>
-              {client.assignment ? 'К журналу' : 'Завершить'}
-            </button>
-          ) : (
-            <>
-              {step !== 'rules' && (
-                <button type="button" className="test-pass__back" onClick={() => goTo(steps[at - 1])}>
-                  Назад
-                </button>
-              )}
-              {step === 'rules' ? (
-                <button type="button" className="test-settings__cta-button" onClick={() => goTo(steps[1])}>
-                  {started ? 'Продолжить' : 'Начать'}
-                </button>
-              ) : !lastStep ? (
-                <button type="button" className="test-settings__cta-button" onClick={() => goTo(steps[at + 1])}>
-                  Далее
-                </button>
-              ) : (
-                <button type="button" className="test-settings__cta-button" onClick={tryFinish}>
-                  {client?.assignment ? 'Сохранить запись' : 'Завершить задание'}
-                </button>
-              )}
-            </>
-          )}
-        </div>
+        {!finished && lastStep && <FillMeter done={done} total={total} />}
+        {finished && client ? (
+          <TaskPassButtons label={client.assignment ? 'К журналу' : 'Завершить'} onNext={client.onExit} />
+        ) : (
+          <TaskPassButtons label={nextLabel} advance={!lastStep}
+            onBack={at > 0 ? () => goTo(steps[at - 1]) : undefined}
+            onNext={lastStep ? tryFinish : () => goTo(steps[at + 1])} />
+        )}
 
         {toast && <Toast text={toast} className="test-pass__toast" />}
       </div>
 
+      {sheet === 'steps' && (
+        <TaskStepMenu steps={steps} sections={sections} active={step} onClose={() => setSheet(null)}
+          onReset={started ? () => setSheet('reset') : undefined}
+          onSelect={(next) => {
+            setSheet(null);
+            goTo(next);
+          }} />
+      )}
       {sheet === 'finish' && (
         <ConfirmSheet title={client?.assignment ? 'Сохранить запись?' : 'Завершить задание?'} text={unfilledText(done, total)} confirm={client?.assignment ? 'Сохранить' : 'Завершить'} cancel="Вернуться" onConfirm={finish} onClose={() => setSheet(null)} />
       )}

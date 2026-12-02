@@ -1,136 +1,75 @@
-import { useEffect, useRef, useState, type TouchEvent } from 'react';
+import { useState } from 'react';
 import type { LibraryTask } from '../../data/library';
-import { JOURNAL_FORM, emptyValues, type PermanentRule, type TaskSettingsData, type TaskValues } from '../../data/taskValues';
+import { JOURNAL_FORM, emptyValues, progressOf, type PermanentRule, type TaskSettingsData, type TaskValues } from '../../data/taskValues';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
-import { PassStrip, taskSteps } from './PassParts';
+import { FillMeter, PassStrip, TaskPassButtons, TaskStepMenu, taskSteps } from './PassParts';
 import { TaskForm } from './TaskForm';
 import { TestHeader } from './TestHeader';
+import { usePassSwipe } from './usePassSwipe';
 import './TestPreview.css';
-
-type Stage = 'start' | 'progress' | 'end';
-
-const STAGES: { id: Stage; label: string }[] = [
-  { id: 'start', label: 'Начало' },
-  { id: 'progress', label: 'В процессе' },
-  { id: 'end', label: 'Конец' },
-];
 
 interface TaskPreviewProps {
   task: LibraryTask;
   data: TaskSettingsData;
   form: string;
-  /** Что включено в настройках: комментарий и оценка состояния */
   options: { comment: boolean; state: boolean };
-  /** Срок выполнения из настроек («Без срока», «Сутки»…) */
   deadline: string;
-  /** Правило постоянного задания, если оно включено в «Правилах назначения» */
   permanent?: PermanentRule;
-  /** Предпросмотр в окне: без вкладок этапов */
-  screen?: boolean;
-  /** «Отмена» в шапке экрана (предпросмотр в окне) */
 }
 
-/**
- * Окно «Предпросмотр» настроек задания (как у теста): то, что увидит клиент, в рамке телефона, и меняется вместе с настройками выше.
- * Внутри: начало (инструкция и сведения), бланк страницами и завершение; сообщения специалиста в рамке нет.
- * Внутри рамки тот же интерфейс, что у клиента и при прохождении самому. Написанное здесь никуда не сохраняется.
- */
-export function TaskPreview({ task, data, form, options, deadline, permanent, screen }: TaskPreviewProps) {
+/** Предпросмотр повторяет шаги и навигацию прохождения. Введённые ответы остаются в окне. */
+export function TaskPreview({ task, data, form, options, deadline, permanent }: TaskPreviewProps) {
   const blankForm = permanent && data.formCount ? JOURNAL_FORM : form;
-  const [stage, setStage] = useState<Stage>('start');
+  const [current, setStep] = useState('rules');
   const [values, setValues] = useState<TaskValues>(emptyValues);
-  // В процессе бланк идёт страницами, как при выполнении: поля, комментарий, состояние
+  const [choosing, setChoosing] = useState(false);
   const sections = data.blank.sections(blankForm);
-  const parts = taskSteps(options, data.blank.pages, sections, values).slice(1);
-  const [partId, setPartId] = useState('');
-  const part = Math.max(0, parts.indexOf(partId));
-  const setPartAt = (n: number) => setPartId(parts[n]);
-  const screenRef = useRef<HTMLDivElement>(null);
-
-  // Новый этап открывается с начала экрана
-  useEffect(() => {
-    screenRef.current?.scrollTo({ top: 0 });
-  }, [stage, part]);
-
-  // Свайпы переключают этапы целиком, как вкладки «Начало / В процессе / Конец»; на первом этапе вправо — ничего.
-  // На полях ввода и ползунках свайп не работает
-  const touch = useRef<{ x: number; y: number } | null>(null);
-  const step = (dir: 1 | -1) => {
-    const order: Stage[] = ['start', 'progress', 'end'];
-    const next = order.indexOf(stage) + dir;
-    if (next < 0) return;
-    if (next < order.length) setStage(order[next]);
-  };
-  const onTouchStart = (e: TouchEvent) => {
-    const onField = (e.target as Element).closest('input, textarea, select, [data-no-swipe]');
-    touch.current = e.touches.length === 1 && !onField ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
-  };
-  const onTouchEnd = (e: TouchEvent) => {
-    const s = touch.current;
-    touch.current = null;
-    if (!s) return;
-    const dx = e.changedTouches[0].clientX - s.x;
-    const dy = e.changedTouches[0].clientY - s.y;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-    step(dx < 0 ? 1 : -1);
-  };
+  const steps = taskSteps(options, data.blank.pages, sections, values);
+  const step = steps.includes(current) ? current : steps[1];
+  const at = steps.indexOf(step);
+  const [finished, setFinished] = useState(false);
+  const last = at === steps.length - 1;
+  const progress = last && !finished ? progressOf(sections, values) : null;
+  const swipe = usePassSwipe(!choosing, (direction) => {
+    if (finished && direction === 'prev') setFinished(false);
+    else if (!finished && direction === 'prev' && at > 0) setStep(steps[at - 1]);
+    else if (!finished && direction === 'next' && !last) setStep(steps[at + 1]);
+  });
+  const label = step === 'rules' ? 'Начать' : last ? (permanent ? 'Сохранить запись' : 'Завершить задание') : 'Далее';
 
   return (
-        <div id="preview" className="tp tp--inline" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      {!screen && (
-        <div className="tp__tabs" role="group" aria-label="Этап выполнения">
-          {STAGES.map(({ id, label }) => (
-            <button key={id} type="button" className={`tp__tab${stage === id ? ' tp__tab--on' : ''}`} aria-pressed={stage === id} onClick={() => setStage(id)}>
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="tp__phone" data-hscroll>
+    <div id="preview" className="tp tp--inline">
+      <div className="tp__phone">
         <div className="tp__status" aria-hidden="true">
           <span className="tp__notch" />
         </div>
-        <TestHeader test={task} kind="task" client={{}} status="Задание от вашего специалиста" />
-        {stage !== 'end' && <PassStrip at={stage === 'start' ? 0 : part + 1} total={parts.length} />}
-        <div className="test-settings__scroll tp__screen" key={`${stage}${part}`} ref={screenRef}>
-          {stage === 'start' && <ClientIntro message="" rules={data.blank.rules(blankForm)} facts={taskFacts(data, deadline, permanent)} />}
-          {stage === 'progress' && <TaskForm data={data} form={blankForm} options={options} only={parts[part]} values={values} onChange={setValues} onEntryStep={(sectionId, index) => setPartId(`each:${sectionId}:${index}`)} />}
-          {stage === 'end' && <TaskDone record={permanent ? 1 : undefined} limit={permanent?.limit} />}
+        <TestHeader test={task} kind="task" client={{}} status="Предпросмотр задания" />
+        {!finished && <PassStrip at={at} total={steps.length - 1} onSteps={() => setChoosing(true)} />}
+        <div className="test-settings__scroll tp__screen" key={finished ? 'thanks' : step} {...swipe}>
+          {finished ? (
+            <TaskDone record={permanent ? 1 : undefined} limit={permanent?.limit} />
+          ) : step === 'rules' ? (
+            <ClientIntro message="" rules={data.blank.rules(blankForm)} facts={taskFacts(data, deadline, permanent)} />
+          ) : (
+            <TaskForm data={data} form={blankForm} options={options} only={step} values={values} onChange={setValues}
+              onEntryStep={(sectionId, index) => setStep(`each:${sectionId}:${index}`)} />
+          )}
         </div>
-
-        {stage !== 'end' && (
-          <div className="test-settings__cta test-pass__cta tp__footer">
-            <div className="test-pass__buttons">
-              {stage === 'progress' && (
-                <button type="button" className="test-pass__back" onClick={() => (part > 0 ? setPartAt(part - 1) : setStage('start'))}>
-                  Назад
-                </button>
-              )}
-              {stage === 'start' ? (
-                <button
-                  type="button"
-                  className="test-settings__cta-button"
-                  onClick={() => {
-                    setPartAt(0);
-                    setStage('progress');
-                  }}
-                >
-                  Начать
-                </button>
-              ) : part < parts.length - 1 ? (
-                <button type="button" className="test-settings__cta-button" onClick={() => setPartAt(part + 1)}>
-                  Далее
-                </button>
-              ) : (
-                <button type="button" className="test-settings__cta-button" onClick={() => setStage('end')}>
-                  {permanent ? 'Сохранить запись' : 'Завершить задание'}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
+        <div className="test-settings__cta test-pass__cta tp__footer">
+          {progress && <FillMeter {...progress} />}
+          {finished ? (
+            <TaskPassButtons label="К инструкции" onNext={() => { setFinished(false); setStep('rules'); }} />
+          ) : (
+            <TaskPassButtons label={label} advance={!last}
+              onBack={at > 0 ? () => setStep(steps[at - 1]) : undefined}
+              onNext={last ? () => setFinished(true) : () => setStep(steps[at + 1])} />
+          )}
+        </div>
       </div>
+      {choosing && (
+        <TaskStepMenu steps={steps} sections={sections} active={step} onClose={() => setChoosing(false)}
+          onSelect={(next) => { setChoosing(false); setStep(next); }} />
+      )}
     </div>
-      );
+  );
 }

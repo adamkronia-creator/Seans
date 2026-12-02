@@ -1,4 +1,9 @@
+import { useLayoutEffect, useRef } from 'react';
 import { entriesOf, plural, type EntriesField, type TaskSection, type TaskValues } from '../../data/taskValues';
+import IconSteps from '../../assets/icons/solar/list-ordered.svg?react';
+import IconBackStep from '../../assets/icons/solar/alt-arrow-left.svg?react';
+import IconNextStep from '../../assets/icons/solar/alt-arrow-right.svg?react';
+import { Frame } from '../Frame/Frame';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
 import '../EditSheet/EditSheet.css';
@@ -57,7 +62,7 @@ export function FillMeter({ label = 'Заполнено', done, total, onReset }
           </button>
         )}
       </div>
-      <div className="test-pass__bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+      <div className="test-pass__bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
         <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
       </div>
     </>
@@ -66,9 +71,8 @@ export function FillMeter({ label = 'Заполнено', done, total, onReset }
 
 /**
  * Полоса шагов под шапкой задания: «Шаг 2 из 5» и сегменты по числу шагов (пройденные бледнее, текущий яркий).
- * До начала (`at` 0) вместо номера «Инструкция», а справа число шагов; когда что-то уже написано, справа «Сбросить».
  */
-export function PassStrip({ at: step, total, onReset }: { at: number; total: number; onReset?: () => void }) {
+export function PassStrip({ at: step, total, onSteps }: { at: number; total: number; onSteps?: () => void }) {
   // Шага, которого уже нет (запись убрали), в счётчике не бывает: номер всегда в пределах полосы
   const at = Math.min(Math.max(step, 0), total);
   const intro = at === 0;
@@ -76,9 +80,10 @@ export function PassStrip({ at: step, total, onReset }: { at: number; total: num
     <div className="pass-strip">
       <div className="pass-strip__row">
         <span className="pass-strip__step">{intro ? 'Инструкция' : `Шаг ${at} из ${total}`}</span>
-        {onReset ? (
-          <button type="button" className="pass-strip__reset" onClick={onReset}>
-            Сбросить
+        {onSteps ? (
+          <button type="button" className="pass-strip__steps" onClick={onSteps} aria-haspopup="dialog">
+            <IconSteps aria-hidden="true" />
+            Все шаги
           </button>
         ) : (
           intro && (
@@ -121,3 +126,80 @@ export const taskSteps = (options: { comment: boolean; state: boolean }, pages: 
     : ['form', ...(options.comment ? ['comment'] : [])]),
   ...(options.state ? ['state'] : []),
 ];
+
+function stepTitle(step: TaskStep, sections: TaskSection[]) {
+  if (step === 'rules') return 'Инструкция';
+  if (step === 'form') return sections.length === 1 ? sections[0].title : 'Основные вопросы';
+  const [first, sectionId, index] = step.split(':');
+  if (first === 'each') {
+    const field = sections.find(({ id }) => id === sectionId)?.fields.find((item): item is EntriesField => item.kind === 'entries');
+    return `${field?.title ?? 'Запись'} ${Number(index) + 1}`;
+  }
+  if (first === 'late') return 'После разбора';
+  if (first === 'comment') return 'Комментарий';
+  if (first === 'state') return 'Самочувствие';
+  return sections.find(({ id }) => id === first)?.title ?? 'Вопросы задания';
+}
+
+export function TaskStepMenu({ steps, sections, active, onSelect, onClose, onReset }: {
+  steps: TaskStep[];
+  sections: TaskSection[];
+  active: TaskStep;
+  onSelect: (step: TaskStep) => void;
+  onClose: () => void;
+  onReset?: () => void;
+}) {
+  const trigger = useRef(document.activeElement);
+  const current = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    current.current?.focus();
+    return () => {
+      if (trigger.current instanceof HTMLElement && trigger.current.isConnected) trigger.current.focus({ preventScroll: true });
+    };
+  }, []);
+
+  return (
+    <Frame title="Шаги задания" onClose={onClose} footer={onReset && (
+      <button type="button" className="sheet__button sheet__button--danger" onClick={onReset}>Сбросить ответы</button>
+    )}>
+      <ol className="sheet__card task-step-menu">
+        {steps.map((step, index) => {
+          const [main, ...rest] = step.split('+');
+          const detail = rest.map((part) => stepTitle(part, sections)).join(' · ');
+          return (
+            <li key={step}>
+              <button type="button" className="sheet__row task-step-menu__button" ref={active === step ? current : undefined}
+                aria-current={active === step ? 'step' : undefined} onClick={() => onSelect(step)}>
+                <span className="task-step-menu__number" aria-hidden="true">{index || '–'}</span>
+                <span>
+                  {stepTitle(main, sections)}
+                  {detail && <span className="task-step-menu__detail">{detail}</span>}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </Frame>
+  );
+}
+
+export function TaskPassButtons({ label, onNext, onBack, advance = false }: {
+  label: string;
+  onNext: () => void;
+  onBack?: () => void;
+  advance?: boolean;
+}) {
+  return (
+    <div className="test-pass__buttons task-pass__buttons">
+      {onBack && (
+        <button type="button" className="test-pass__back" onClick={onBack}>
+          <IconBackStep aria-hidden="true" />Назад
+        </button>
+      )}
+      <button type="button" className="test-settings__cta-button" onClick={onNext}>
+        {label}{advance && <IconNextStep aria-hidden="true" />}
+      </button>
+    </div>
+  );
+}

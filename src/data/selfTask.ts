@@ -43,6 +43,7 @@ interface TaskRun {
   values: TaskValues;
   /** Время первого ответа: от него считается длительность */
   startedAt?: number;
+  step?: string;
 }
 
 const EMPTY: TaskRun = { values: emptyValues() };
@@ -92,10 +93,19 @@ const isSelfTaskId = (id: string): boolean => /^t\d+$/.test(id);
 export const isTaskResultId = (id: string): boolean => isSelfTaskId(id) || findClientTaskResult(id) !== undefined;
 
 /** Изменить заполненное: время начала ставится при первой правке */
-export function editTaskRun(taskId: string, change: (values: TaskValues) => TaskValues) {
+export function editTaskRun(taskId: string, change: (values: TaskValues) => TaskValues, step?: string) {
   const run = getTaskRun(taskId);
-  runs.set(taskId, { startedAt: run.startedAt ?? Date.now(), values: change(run.values) });
+  runs.set(taskId, { ...run, ...(step && { step }), startedAt: run.startedAt ?? Date.now(), values: change(run.values) });
   if (taskId.startsWith('assignment:')) saveJournal();
+  emit();
+}
+
+/** Запоминаем, где остановились, после появления ответов в черновике. */
+export function setTaskRunStep(key: string, step: string) {
+  const run = runs.get(key);
+  if (!run || run.step === step) return;
+  runs.set(key, { ...run, step });
+  if (key.startsWith('assignment:')) saveJournal();
   emit();
 }
 
@@ -124,8 +134,8 @@ const titleOf = (taskId: string) => TASK_LIBRARY.find((t) => t.id === taskId)?.t
  * Сохранить выполненное задание вместе с написанным: бланк сохраняется всегда. В «Избранное» приходит сообщение с кнопкой
  * к результату. У постоянного задания (`assignment` — карточка-назначение в чате) результат становится очередной записью.
  */
-export function finishTaskRun(taskId: string, form: string, assignment?: string): TaskResult | { error: string } {
-  const key = assignment ? assignmentRunKey(assignment) : taskId;
+export function finishTaskRun(taskId: string, form: string, assignment?: string, draftKey?: string): TaskResult | { error: string } {
+  const key = assignment ? assignmentRunKey(assignment) : draftKey ?? taskId;
   const run = getTaskRun(key);
   if (assignment) {
     const message = getMessages(FAVORITES_CHAT).flatMap((group) => group.messages).find((item) => item.id === assignment);
@@ -165,26 +175,4 @@ export function finishTaskRun(taskId: string, form: string, assignment?: string)
     buttons: [{ label: 'Посмотреть', href: `/chat/${FAVORITES_CHAT}/result/${result.id}` }],
   });
   return result;
-}
-
-/** Задание, отправленное себе: кнопка «Пройти» в чате открывает его так, как увидит клиент, с теми настройками, с какими оно ушло */
-interface TaskPassRequest {
-  taskId: string;
-  form: string;
-  comment: boolean;
-  state: boolean;
-  deadline: string;
-  /** Сообщение клиенту без строки про срок */
-  message: string;
-}
-let pendingPass: TaskPassRequest | null = null;
-export const requestTaskPass = (request: TaskPassRequest) => {
-  pendingPass = request;
-  // Клиент начинает с чистого листа: черновик собственного выполнения этого задания ему не показывают
-  resetTaskRun(request.taskId);
-};
-export function takeTaskPass(taskId: string) {
-  const request = pendingPass?.taskId === taskId ? pendingPass : null;
-  pendingPass = null;
-  return request;
 }

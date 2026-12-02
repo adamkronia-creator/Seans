@@ -1,11 +1,4 @@
-/* Бланк задания: поля ответа, выбор начала фразы, ползунки, «пирог» долей, шкала состояния, записи.
-   Те же стили в бланке задания, примере выполнения, прохождении, предпросмотре и результате.
-
-   Ритм (всё шаги сетки 4):
-     поле карточки 16 (у карточки с записями 12, как у вложенного блока), между вопросами 24, внутри вопроса 12,
-     вопрос и пояснение под ним через 4, между соседними полями и плитками 8, между списками и кнопкой «Добавить» 12.
-   Подложки: плитка — тот же цвет текста с прозрачностью 6%, поэтому она чуть светлее тёмной карточки и чуть темнее светлой;
-   выбранное — акцентный оттенок 16% с кольцом 1. Рамка только у поля ответа (как в окне «Новый контакт»), у остального её нет. */
+/* Общие поля, шкалы и карточки для бланка, прохождения, предпросмотра и результата. */
 
 /* Тело карточки бланка: на нём лежат поля и плитки. Здесь же краски подложек */
 .tf-body {
@@ -33,11 +26,6 @@
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
-}
-
-/* Поле без вопроса над ним: подпись на рамке занимает 8 над линией, и она заходит в промежуток, чтобы линия стояла в 24 от соседа */
-.tf-q--box {
-  margin-top: calc(var(--space-2) * -1);
 }
 
 .tf-ask {
@@ -78,87 +66,34 @@
   padding: var(--space-1) var(--space-1) var(--space-2);
 }
 
-/* ——— Поле ответа: рамка, подпись разрывает линию (как «Новый контакт») ——— */
+/* Поле на тихой подложке с постоянной подписью и акцентом при фокусе. */
+.tf-answer-field {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
 
 .tf-box {
   display: flex;
   align-items: flex-start;
-  box-sizing: border-box;
   min-width: 0;
-  margin: 0;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--tf-line);
+  padding-inline: var(--space-3);
   border-radius: var(--radius-md);
-  cursor: text;
-  transition: border-color 0.22s ease;
+  background: var(--tf-tile);
+  box-shadow: inset 0 0 0 var(--hairline) var(--tf-line);
 }
 
-/* Подпись переезжает из поля на рамку. Legend остаётся прозрачным и только раскрывает разрыв в линии (ширина растёт плавно),
-   а видимый текст — .tf-box__label: в пустом поле он стоит на месте подсказки, при вводе всплывает на линию, уменьшаясь и синея в фокусе */
-.tf-box {
-  --tf-move: 0.22s cubic-bezier(0.2, 0, 0, 1);
-
-  position: relative;
+.tf-box:focus-within {
+  box-shadow: inset 0 0 0 var(--focus-width, 2px) var(--action-primary);
 }
 
-.tf-box legend {
-  max-width: 0;
-  padding: 0;
-  overflow: hidden;
-  color: transparent;
-  font: var(--type-label);
-  font-weight: 400;
-  white-space: nowrap;
-  transition:
-    max-width var(--tf-move),
-    padding var(--tf-move);
-}
-
-.tf-box--up legend {
-  max-width: 100%;
-  padding: 0 var(--space-1);
-}
-
-.tf-box__label {
-  position: absolute;
-  top: var(--space-2); /* первая строка поля: от начала области рамки (под подписью) 8 */
-  left: var(--space-4);
-  max-width: calc(100% - var(--space-8));
-  overflow: hidden;
-  color: var(--text-secondary);
-  font: var(--type-body);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  pointer-events: none;
-  transform-origin: 0 50%;
-  transition:
-    transform var(--tf-move),
-    color var(--tf-move);
-}
-
-/* Наверху: на линию (центр строки 24 → центр линии), правее на поле legend 4, размер как у подписи на рамке 15 из 16 */
-.tf-box--up .tf-box__label {
-  transform: translate(var(--space-1), calc(var(--space-7) * -1)) scale(0.9375);
-}
-
-.tf-box--focus .tf-box__label {
-  color: var(--action-primary);
-}
-
-.tf-box--focus {
-  /* 2 px настоящей рамкой (не тенью), чтобы линия расступалась под подписью; отрицательные отступы оставляют место в колонке прежним */
-  margin: -1px -1px 0; /* grid:ok — компенсирует рамку 2 px */
-  border-width: 2px;
-  border-color: var(--action-primary);
-}
-
-/* Сам ввод: строка 24, поля 16 сверху и снизу, поэтому пустое поле в одну строку высотой 56 (рамка с подписью занимает 64) */
 .tf-box__input {
   flex: 1;
   box-sizing: border-box;
   min-width: 0;
-  margin: calc(var(--space-2) * -1) 0 -1px; /* grid:ok — вверх на половину подписи, вниз на нижнюю рамку 1 px: поле целиком кратно 4 */
-  padding: var(--space-4) 0;
+  min-height: var(--size-touch);
+  margin: 0;
+  padding-block: var(--space-3);
   border: 0;
   outline: 0;
   overflow: hidden;
@@ -173,53 +108,21 @@
   color: var(--text-secondary);
 }
 
-/* Пример в пустом поле: стоит на первой строке; скрыт сдвинутым вниз на 4, показывается с задержкой, когда подпись уже наверху */
-.tf-box__example {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-4);
-  left: var(--space-4);
-  color: var(--text-secondary);
-  font: var(--type-body);
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(var(--space-1));
-  transition:
-    opacity 0.12s ease,
-    transform 0.12s ease;
-}
-
-.tf-box__example--show {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.28s ease 0.12s,
-    transform 0.28s cubic-bezier(0.2, 0, 0, 1) 0.12s;
-}
-
-.tf-box--end .tf-box__example {
-  right: calc(var(--size-control) + var(--space-2));
-}
-
-/* С кнопкой «Удалить» справа: поле до кнопки, кнопка 40 стоит на середине первой строки (4 от рамки) */
 .tf-box--end {
-  padding-right: var(--space-1);
-}
-
-.tf-box--end .tf-box__input {
-  margin-right: var(--space-2);
+  gap: var(--space-1);
+  padding-inline-end: var(--space-1);
 }
 
 /* ——— Кнопки ——— */
 
-/* Крестик 20 в зоне 40: в рамке поля, заголовке записи и карточки */
+/* Удаление строки или записи. */
 .tf-remove {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--size-control);
-  height: var(--size-control);
+  width: var(--size-touch);
+  height: var(--size-touch);
   border-radius: var(--radius-full);
   color: var(--text-secondary);
 }
@@ -233,10 +136,11 @@
   background: color-mix(in srgb, var(--text-primary) 12%, transparent);
 }
 
-/* В заголовке карточки и записи кнопка 40 не делает строку выше: до края строки 8 вычтено, правый край значка на поле 16 */
+/* Значок остаётся на общей вертикали с краем карточки. */
 .blank-card__head .tf-remove,
 .tf-entry__head .tf-remove {
-  margin: calc(var(--space-2) * -1) calc((var(--space-5) - var(--size-control)) / 2) calc(var(--space-2) * -1) 0;
+  margin-block: calc(var(--space-2) * -1);
+  margin-inline-end: calc((var(--space-5) - var(--size-touch)) / 2);
 }
 
 /* «Добавить …»: плитка акцентного оттенка с цветом ссылки, высота 44 */
@@ -330,11 +234,15 @@
   gap: var(--space-1);
   align-items: center;
   min-width: 0;
-  height: var(--size-control-sm);
-  padding: 0 var(--space-2) 0 var(--space-4);
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-full);
   background: var(--tf-tile);
   color: var(--text-primary);
+}
+
+.tf-starter:has(select:focus-visible) {
+  outline: 2px solid var(--action-primary);
 }
 
 .tf-starter__value {
@@ -741,14 +649,14 @@
   min-width: 0;
 }
 
-/* Сохранённый бланк: выбранное видно, менять нельзя; остальные тише */
-.tf-option--locked {
-  cursor: default;
-  pointer-events: none;
-}
-
-.tf-option--locked:not(:has(.tf-option__input:checked)) {
-  color: var(--text-secondary);
+/* В результате состояние читается как ответ, без отключённых вариантов. */
+.tf-state-answer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-body);
 }
 
 .tf-chips {
@@ -760,13 +668,13 @@
   list-style: none;
 }
 
-/* Чипс 40: плитка с текстом; выбранный — сплошной акцентный */
+/* Чипс: выбранный — сплошной акцентный. */
 .tf-chip {
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
-  min-height: var(--size-control);
-  padding: var(--space-2) var(--space-4);
+  min-height: var(--size-touch);
+  padding: var(--space-2) var(--space-3);
   border: 0;
   border-radius: var(--radius-full);
   background: var(--tf-tile);
