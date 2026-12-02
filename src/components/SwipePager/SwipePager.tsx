@@ -45,6 +45,8 @@ interface SwipePagerProps {
   animateHeight?: boolean;
   /** Высота самой высокой страницы: все небольшие панели отрисовываются сразу. */
   stableHeight?: boolean;
+  /** При перелистывании соседняя страница — предел жеста и движения после отпускания. */
+  boundedSwipe?: boolean;
   /** Над страницами, но в окне жеста: за пальцем не едет (только с autoHeight) */
   header?: ReactNode;
   className?: string;
@@ -150,7 +152,7 @@ interface ScrollMetrics {
  *    куда листать, а на его краю тот же жест листает внешний.
  * Мышью тоже можно тянуть (там, где не выделяется текст), а двухпальцевый жест по тачпаду листает страницы шагами.
  */
-export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, nested = false, onEdgeSwipe, autoHeight = false, animateHeight = false, stableHeight = false, header, className }: SwipePagerProps) {
+export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, nested = false, onEdgeSwipe, autoHeight = false, animateHeight = false, stableHeight = false, boundedSwipe = false, header, className }: SwipePagerProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   /** Обрезка по высоте страницы (только autoHeight): меняется её высота, а ряд страниц остаётся своего размера */
@@ -387,17 +389,23 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
         apply(to);
         return;
       }
+      const from = position.current;
+      const distance = to - from;
+      // Ограничиваем импульс, чтобы пружина не прошла мимо соседней вкладки.
+      const initialVelocity = boundedSwipe
+        ? Math.sign(distance) * Math.min(Math.abs(distance) * 20, Math.max(0, velocity * Math.sign(distance)))
+        : velocity;
       stopSpring.current = runSpring({
-        from: position.current,
+        from,
         to,
-        velocity,
+        velocity: initialVelocity,
         onFrame: apply,
         onDone: () => {
           stopSpring.current = null;
         },
       });
     },
-    [apply, endJump],
+    [apply, boundedSwipe, endJump],
   );
 
   // Страница нарисовалась или сменилась: высота окна по ней. Раньше эффекта, который ставит страницы на место
@@ -603,7 +611,9 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
 
       g.tracker.push(e.timeStamp, e.clientX);
       if (g.mode === 'drag') {
-        const next = withResistance(g.base - (e.clientX - g.anchorX) / g.width);
+        const raw = g.base - (e.clientX - g.anchorX) / g.width;
+        const origin = Math.round(g.base);
+        const next = withResistance(boundedSwipe ? Math.max(origin - 1, Math.min(origin + 1, raw)) : raw);
         // Палец мог развернуться: страницы с обеих сторон должны быть готовы, а не появляться пустыми
         ensureLoaded(Math.floor(next));
         ensureLoaded(Math.ceil(next));
@@ -689,7 +699,7 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
       }
       stopFling?.();
     };
-  }, [apply, settle, ensureLoaded, measure, endJump]);
+  }, [apply, boundedSwipe, settle, ensureLoaded, measure, endJump]);
 
   const row = (
     <div ref={track} className="swipe-pager__track">

@@ -244,6 +244,15 @@
   background: var(--glass-card);
 }
 
+.ct--contact .ct__tabs-block {
+  margin-inline: calc(var(--space-4) * -1);
+  padding-inline: 0;
+}
+
+.ct--contact .ct__tabs-block > .ptabs {
+  padding-inline: var(--card-pad);
+}
+
 .ct__tiles,
 .ct__grid,
 .ct__list {

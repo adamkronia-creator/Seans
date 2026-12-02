@@ -14,6 +14,8 @@ interface ToggleAnchor {
   /** Верх раскрываемого фрагмента, иногда с отступом до первой ранее скрытой строки. */
   reveal?: HTMLElement;
   inset?: number;
+  /** Двигать прокрутку только там, где текст или кнопка уходят за видимую область. */
+  keepVisible?: boolean;
 }
 
 /** Пока меняется высота блока, держим видимым нажатый элемент или начало нового текста. */
@@ -21,7 +23,7 @@ export function anchorToggle(
   trigger: HTMLElement,
   animated: HTMLElement | null,
   update: () => void,
-  { reveal, inset = 0 }: ToggleAnchor = {},
+  { reveal, inset = 0, keepVisible = false }: ToggleAnchor = {},
 ) {
   const scroller = scrollContainer(trigger);
   if (!scroller || !animated) {
@@ -64,7 +66,10 @@ export function anchorToggle(
     const rect = anchor.getBoundingClientRect();
     const progress = reduced ? 1 : Math.min(1, (now - start) / 160);
     const position = from + (target - from) * (1 - (1 - progress) ** 3);
-    const delta = rect.top + (reveal ? inset : rect.height / 2) - position;
+    const anchorTop = rect.top + (reveal ? inset : 0);
+    const delta = keepVisible
+      ? reveal ? Math.max(0, anchorTop - bottom) : Math.min(0, anchorTop - top)
+      : rect.top + (reveal ? inset : rect.height / 2) - position;
     if (Math.abs(delta) > 0.5) scroller.scrollTo({ top: scroller.scrollTop + delta, behavior: 'instant' });
     if (progress < 1 || (!reduced && animated.getAnimations().some((animation) => animation.playState === 'running'))) {
       frame = requestAnimationFrame(follow);
@@ -75,5 +80,6 @@ export function anchorToggle(
 
   pending.set(scroller, cleanup);
   interrupts.forEach((type) => scroller.addEventListener(type, cleanup, { passive: true }));
-  follow(start);
+  if (keepVisible) frame = requestAnimationFrame(follow);
+  else follow(start);
 }

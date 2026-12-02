@@ -86,7 +86,7 @@ export function ProfilePage() {
   const input = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLElement>(null);
   // Свайп вправо ведёт в чаты (предыдущий раздел нижней панели)
-  useTabSwipe(root, 'right', 'messages');
+  useTabSwipe(root, 'right', 'messages', (origin) => !origin.closest('.profile__photos'));
 
   const { photos, albums, thumbs, uploading, name, headline, city, username, phone, birthday, gender, family, fields } = profile;
   const cover = coverSrcOf(profile);
@@ -273,6 +273,7 @@ export function ProfilePage() {
 
           <SwipePager
             stableHeight
+            boundedSwipe
             index={PHOTO_VIEWS.indexOf(tab)}
             onIndexChange={(index) => setTab(PHOTO_VIEWS[index])}
             pages={[

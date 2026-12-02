@@ -272,7 +272,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
                       event.currentTarget,
                       details?.closest<HTMLElement>('.collapse') ?? null,
                       () => setReadMore(!readMore),
-                      !readMore && details ? { reveal: details } : undefined,
+                      { keepVisible: true, reveal: !readMore ? details ?? undefined : undefined },
                     );
                   }}
                 >

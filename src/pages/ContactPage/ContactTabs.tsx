@@ -38,11 +38,12 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
     { id: 'Ссылки', label: 'Ссылки', count: links.length, Icon: IconLink },
   ] as const;
   return (
-    <section className="ct__tabs-block">
+    <section className="ct__tabs-block" data-no-swipe-back>
       <MediaTabs value={tab} onChange={setTab} tabs={tabs} label="Материалы" />
       <SwipePager
         autoHeight
         animateHeight
+        boundedSwipe
         className="ct__pager"
         index={TABS.indexOf(tab)}
         onIndexChange={(index) => setTab(TABS[index])}
