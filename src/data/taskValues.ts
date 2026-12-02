@@ -141,15 +141,22 @@ export const TASK_DEADLINES = ['Без срока', 'Сутки', '3 дня', '�
 
 /**
  * Постоянное задание: клиент выполняет его не один раз, а когда нужно (записать сон, вести дневник);
- * каждое выполнение — новая запись. Срока и напоминания у такого задания нет.
+ * каждое выполнение — новая запись. У дневника можно задать период ведения.
  */
 export interface PermanentRule {
   /** Сколько записей всего; нет — без ограничения */
   limit?: number;
+  /** Длительность ведения дневника со дня назначения. */
+  days?: number;
 }
 
-/** Варианты «Всего записей» в правилах назначения; 0 — без ограничения */
-export const PERMANENT_LIMITS = [0, 3, 5, 7, 10, 14, 20, 30];
+/** Бланк для одной записи дневника. */
+export const JOURNAL_FORM = 'journal';
+
+/** Настройки дневника, где 0 означает отсутствие ограничения. */
+export const JOURNAL_PERIODS = [0, 3, 7, 14, 30];
+
+export const PERMANENT_LIMITS = [0, 2, 3, 5, 7, 10, 14, 20, 30];
 
 /** «Без лимита», «5 записей» */
 export const limitText = (limit?: number): string => (limit ? `${limit} ${plural(limit, ['запись', 'записи', 'записей'])}` : 'Без лимита');
@@ -157,9 +164,11 @@ export const limitText = (limit?: number): string => (limit ? `${limit} ${plural
 /** Сколько записей уже есть: «Записей: 2» или «Записей: 2 из 10» */
 export const recordsText = (count: number, limit?: number): string => `Записей: ${count}${limit ? ` из ${limit}` : ''}`;
 
+export const journalDays = (days: number): string => `${days} ${plural(days, ['день', 'дня', 'дней'])}`;
+
 /** Строка в сообщении клиенту вместо срока выполнения */
 export const permanentNote = (rule: PermanentRule): string =>
-  `Задание постоянное: выполняйте его снова, когда это нужно.${rule.limit ? ` Всего записей: ${rule.limit}.` : ''}`;
+  `Задание постоянное: выполняйте его снова, когда это нужно.${rule.limit ? ` Всего записей: ${rule.limit}.` : ''}${rule.days ? ` Период ведения: ${journalDays(rule.days)}.` : ''}`;
 
 /** Слово после числа: 1 предложение, 3 предложения, 10 предложений */
 export function plural(n: number, [one, few, many]: [string, string, string]): string {

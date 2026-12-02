@@ -47,6 +47,7 @@ interface SendSheetProps {
   onCopy: (url: string) => void;
   /** Пройти самому: окно закрывается, открывается прохождение */
   onPass?: () => void;
+  passLabel?: string;
   onClose: () => void;
 }
 
@@ -55,7 +56,7 @@ interface SendSheetProps {
  * надпись меняется на «Отменить»; когда обводка заполнилась, отправка идёт, под именем «Отправлено», а кнопка становится «Открыть чат».
  * Закрытое окно отменяет незавершённую отправку. Нижние действия остаются за пределами прокрутки списка.
  */
-export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass, onClose }: SendSheetProps) {
+export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass, passLabel = 'Пройти', onClose }: SendSheetProps) {
   useSheet(onClose);
   const myAvatar = useAvatarSrc();
   const chats = useChats();
@@ -136,7 +137,10 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass,
     const s = state[id] ?? 'idle';
     if (s === 'sent') {
       return (
-        <button type="button" className="send-row__button send-row__button--open" onClick={() => navigate(`/chat/${id}`)}>
+        <button type="button" className="send-row__button send-row__button--open" onClick={() => {
+          onClose();
+          navigate(`/chat/${id}`);
+        }}>
           Открыть чат
         </button>
       );
@@ -213,7 +217,7 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass,
               <span className="send-tools__disc send-tools__disc--accent">
                 <IconPass />
               </span>
-              Пройти
+              {passLabel}
             </button>
           )}
           <button type="button" className="send-tools__item" onClick={share}>

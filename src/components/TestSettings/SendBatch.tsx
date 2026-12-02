@@ -6,12 +6,12 @@ import { conclusionFor } from '../../data/conclusions';
 import type { LibraryItem } from '../../data/library';
 import { SAVE_BLANK_LABEL } from '../../data/optionHelp';
 import { blindTitle, type ResultMode } from '../../data/resultMode';
-import { formText, limitText, PERMANENT_LIMITS, permanentNote, TASK_DEADLINES, TASK_MESSAGE_LIMIT, taskSettings, type PermanentRule } from '../../data/taskSettings';
+import { formText, permanentNote, TASK_DEADLINES, TASK_MESSAGE_LIMIT, taskSettings, type PermanentRule } from '../../data/taskSettings';
 import { MESSAGE_LIMIT, testSettings } from '../../data/testSettings';
 import { formHint } from '../../data/selfTest';
 import { Frame } from '../Frame/Frame';
 import { Switch } from '../Switch/Switch';
-import { IconTestChevronDown } from '../icons';
+import { TaskScheduleFields, type TaskSchedule } from './TaskScheduleFields';
 import { FormMenu } from './FormMenu';
 import { ResultChoice } from './ResultChoice';
 import { CollapseCard } from './TestBlank';
@@ -31,12 +31,10 @@ interface TestOpts {
 }
 
 /** Настройки одного задания перед отправкой: те же, что на экране «Настройка задания» */
-interface TaskOpts {
+interface TaskOpts extends TaskSchedule {
   form: string;
   comment: boolean;
   state: boolean;
-  permanent: boolean;
-  limit: number;
   messageOn: boolean;
   message: string;
 }
@@ -50,7 +48,7 @@ const initialTest = (item: LibraryItem): TestOpts => {
 
 const initialTask = (item: LibraryItem): TaskOpts => {
   const data = taskSettings(item);
-  return { form: data?.defaultForm ?? data?.forms?.[0] ?? '', comment: true, state: true, permanent: false, limit: 0, messageOn: true, message: data?.message ?? '' };
+  return { form: data?.defaultForm ?? data?.forms?.[0] ?? '', comment: true, state: true, permanent: Boolean(data?.formCount), limit: 0, days: data?.formCount ? 7 : 0, messageOn: true, message: data?.message ?? '' };
 };
 
 interface Props {
@@ -89,14 +87,14 @@ export function SendBatchSheet({ kind, items, recipients, onBack, onSent }: Prop
           const t = o as TaskOpts;
           const data = taskSettings(item);
           if (!data) return;
-          const rule: PermanentRule | undefined = t.permanent ? (t.limit ? { limit: t.limit } : {}) : undefined;
+          const rule: PermanentRule | undefined = t.permanent ? { ...(t.limit ? { limit: t.limit } : {}), ...(data.formCount && t.days ? { days: t.days } : {}) } : undefined;
           const note = t.messageOn ? t.message.trim() : '';
           const outgoing = [note, rule ? permanentNote(rule) : ''].filter(Boolean).join('\n\n');
-          sendMessage(to, outgoing, undefined, {
+          const messageId = sendMessage(to, outgoing, undefined, {
             task: item.id,
             ...(to === SELF_ID ? { toSelf: true } : {}),
             taskOptions: {
-              ...(data.forms ? { form: t.form, ...(data.formLabel ? { formLabel: data.formLabel } : {}) } : {}),
+              ...(data.forms ? { form: data.formCount && rule ? '1' : t.form, ...(data.formLabel ? { formLabel: data.formLabel } : {}) } : {}),
               comment: t.comment,
               state: t.state,
               deadline: TASK_DEADLINES[0],
@@ -105,7 +103,7 @@ export function SendBatchSheet({ kind, items, recipients, onBack, onSent }: Prop
               ...(rule ? { permanent: rule } : {}),
             },
           });
-          if (to === 'maxim') logStep('task', item.id, 'sent', rule ? { permanent: rule } : undefined);
+          if (messageId && to === 'maxim') logStep('task', item.id, 'sent', rule ? { permanent: rule, assignment: messageId } : undefined);
         }
       });
     });
@@ -210,12 +208,11 @@ function TaskFields({ item, o, onChange }: { item: LibraryItem; o: TaskOpts; onC
   const data = taskSettings(item);
   if (!data) return null;
   const formLabel = data.formLabel ?? 'Форма бланка';
-  const limits = PERMANENT_LIMITS.map(limitText);
   return (
     <>
       <CollapseCard title="Особенности задания">
         <ul className="ts-rows">
-          {data.forms && (
+          {data.forms && (!data.formCount || !o.permanent) && (
             <Row label={formLabel} info value={data.forms.length === 1 ? data.forms[0] : undefined}>
               {data.forms.length > 1 && <FormMenu forms={data.forms} value={o.form} title={formLabel} hint={data.formHint} format={data.formCount ? (v) => formText(data, v) : undefined} onChange={(form) => onChange({ form })} />}
             </Row>
@@ -226,26 +223,7 @@ function TaskFields({ item, o, onChange }: { item: LibraryItem; o: TaskOpts; onC
           <Row label="Оценить состояние" help="state">
             <Switch checked={o.state} onChange={(state) => onChange({ state })} label={`Оценить состояние: ${item.title}`} />
           </Row>
-          <Row label="Назначить постоянным">
-            <Switch checked={o.permanent} onChange={(permanent) => onChange({ permanent })} label={`Назначить постоянным: ${item.title}`} />
-          </Row>
-          <li className={`ts-fold${o.permanent ? ' ts-fold--open' : ''}`} aria-hidden={!o.permanent}>
-            <div className="ts-fold__inner">
-              <ul className="ts-rows">
-                <Row label="Всего записей" info>
-                  <label className="ts-select">
-                    <span className="ts-select__value">{limitText(o.limit)}</span>
-                    <IconTestChevronDown className="ts-select__chevron" />
-                    <select className="ts-select__native" aria-label={`Всего записей: ${item.title}`} value={limitText(o.limit)} onChange={(e) => onChange({ limit: PERMANENT_LIMITS[limits.indexOf(e.target.value)] ?? 0 })}>
-                      {limits.map((v) => (
-                        <option key={v}>{v}</option>
-                      ))}
-                    </select>
-                  </label>
-                </Row>
-              </ul>
-            </div>
-          </li>
+          <TaskScheduleFields schedule={o} diary={Boolean(data.formCount)} onChange={onChange} />
         </ul>
       </CollapseCard>
       <MessageCard id={item.id} o={o} limit={TASK_MESSAGE_LIMIT} onChange={onChange} />

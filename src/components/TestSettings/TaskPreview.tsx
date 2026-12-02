@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import type { LibraryTask } from '../../data/library';
-import { emptyValues, type PermanentRule, type TaskSettingsData, type TaskValues } from '../../data/taskValues';
+import { JOURNAL_FORM, emptyValues, type PermanentRule, type TaskSettingsData, type TaskValues } from '../../data/taskValues';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
 import { PassStrip, taskSteps } from './PassParts';
 import { TaskForm } from './TaskForm';
@@ -36,10 +36,11 @@ interface TaskPreviewProps {
  * Внутри рамки тот же интерфейс, что у клиента и при прохождении самому. Написанное здесь никуда не сохраняется.
  */
 export function TaskPreview({ task, data, form, options, deadline, permanent, screen }: TaskPreviewProps) {
+  const blankForm = permanent && data.formCount ? JOURNAL_FORM : form;
   const [stage, setStage] = useState<Stage>('start');
   const [values, setValues] = useState<TaskValues>(emptyValues);
   // В процессе бланк идёт страницами, как при выполнении: поля, комментарий, состояние
-  const sections = data.blank.sections(form);
+  const sections = data.blank.sections(blankForm);
   const parts = taskSteps(options, data.blank.pages, sections, values).slice(1);
   const [partId, setPartId] = useState('');
   const part = Math.max(0, parts.indexOf(partId));
@@ -93,8 +94,8 @@ export function TaskPreview({ task, data, form, options, deadline, permanent, sc
         <TestHeader test={task} kind="task" client={{}} status="Задание от вашего специалиста" />
         {stage !== 'end' && <PassStrip at={stage === 'start' ? 0 : part + 1} total={parts.length} />}
         <div className="test-settings__scroll tp__screen" key={`${stage}${part}`} ref={screenRef}>
-          {stage === 'start' && <ClientIntro message="" rules={data.blank.rules(form)} facts={taskFacts(data, deadline, permanent)} />}
-          {stage === 'progress' && <TaskForm data={data} form={form} options={options} only={parts[part]} values={values} onChange={setValues} onEntryStep={(sectionId, index) => setPartId(`each:${sectionId}:${index}`)} />}
+          {stage === 'start' && <ClientIntro message="" rules={data.blank.rules(blankForm)} facts={taskFacts(data, deadline, permanent)} />}
+          {stage === 'progress' && <TaskForm data={data} form={blankForm} options={options} only={parts[part]} values={values} onChange={setValues} onEntryStep={(sectionId, index) => setPartId(`each:${sectionId}:${index}`)} />}
           {stage === 'end' && <TaskDone record={permanent ? 1 : undefined} limit={permanent?.limit} />}
         </div>
 
@@ -123,7 +124,7 @@ export function TaskPreview({ task, data, form, options, deadline, permanent, sc
                 </button>
               ) : (
                 <button type="button" className="test-settings__cta-button" onClick={() => setStage('end')}>
-                  Завершить задание
+                  {permanent ? 'Сохранить запись' : 'Завершить задание'}
                 </button>
               )}
             </div>

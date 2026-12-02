@@ -23,6 +23,11 @@ export interface Message {
   taskOptions?: SentTaskOptions;
   /** Номер записи постоянного задания: карточка выполненного получает подпись «Запись задания» */
   record?: number;
+  /** Карточка назначения, к которой относится запись. */
+  assignment?: string;
+  /** Время отправки повторяемого задания. */
+  createdAt?: number;
+  assignmentClosed?: boolean;
   /** Подпись карточки: «Отправленный тест» (у отправленного вами кнопка «Настройки теста») или «Присланный тест» (отправленный себе) или «Пройденный тест» (кнопка «Посмотреть»); без значения — присланный */
   testKind?: 'sent' | 'passed';
   /** С какими настройками тест отправлен клиенту; у старых сообщений нет, тогда считаются настройки по умолчанию */
@@ -316,6 +321,7 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
         {
           id: 't-smer-sent',
           from: 'me',
+          createdAt: new Date(2026, 9, 5, 18, 20).getTime(),
           text: 'Максим, предлагаю завести дневник. Когда заметите сильную эмоцию, коротко записывайте, что произошло, какая мысль пришла и как вы отреагировали. По одной записи за раз, как только получится.\n\nЗадание постоянное: выполняйте его снова, когда это нужно. Всего записей: 10.',
           time: '18:20',
           task: 'smer',
@@ -344,6 +350,8 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
           task: 'smer',
           testKind: 'passed',
           record: 1,
+          assignment: 't-smer-sent',
+          createdAt: new Date(2026, 9, 6, 22, 40).getTime(),
           buttons: [{ label: 'Посмотреть', href: clientResultPath('maxim', recordRef('smer', 1)) }],
         },
       ],
@@ -359,6 +367,8 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
           task: 'smer',
           testKind: 'passed',
           record: 2,
+          assignment: 't-smer-sent',
+          createdAt: new Date(2026, 9, 7, 21, 15).getTime(),
           buttons: [{ label: 'Посмотреть', href: clientResultPath('maxim', recordRef('smer', 2)) }],
         },
       ],
@@ -381,6 +391,16 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
       label: '9 октября, пт',
       messages: [
         { id: 't-itt-sent', from: 'me', text: 'Доброе утро, Максим. Прошу вас пройти тест тревожности ИТТ, это около 5 минут. Он покажет, как вы себя чувствуете сейчас и в последнее время.', time: '09:30', test: 'itt', testKind: 'sent' },
+        {
+          id: 't-evidence-assigned',
+          from: 'me',
+          text: 'Возвращайтесь к этому заданию, когда захотите проверить, на чём основана тревожная мысль.',
+          time: '09:50',
+          task: 'evidence',
+          testKind: 'sent',
+          createdAt: new Date(2026, 9, 9, 9, 50).getTime(),
+          taskOptions: { comment: true, state: true, deadline: 'Без срока', remind: false, note: '', permanent: {} },
+        },
         { id: '1', from: 'them', text: 'Доброго вечера!', time: '17:00' },
         { id: '2', from: 'me', text: 'И вам доброго. Вы что-\nто хотели спросить?', time: '17:00' },
         { id: '3', from: 'them', text: 'Да :)', time: '17:00' },

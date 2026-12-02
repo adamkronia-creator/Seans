@@ -16,6 +16,7 @@ import { TestHeader } from './TestHeader';
 import { TaskForm } from './TaskForm';
 import { Paragraphs } from './TaskParts';
 import { TaskPass } from './TaskPass';
+import { TaskScheduleFields } from './TaskScheduleFields';
 import { TaskPreview } from './TaskPreview';
 import { TaskResult } from './TaskResult';
 import { sendMessage } from '../../data/chatStore';
@@ -26,6 +27,7 @@ import {
   emptyValues,
   exampleValues,
   formText,
+  JOURNAL_FORM,
   permanentNote,
   TASK_DEADLINES,
   TASK_MESSAGE_LIMIT,
@@ -37,6 +39,7 @@ import { takeTaskPass } from '../../data/selfTask';
 import { useBackHandler } from '../../utils/backHandler';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { transition } from '../../utils/transition';
+import { navigate } from '../../router';
 import './TestSettings.css';
 import './TestSettings.pm.css';
 import IconRowTime from '../../assets/icons/solar/clock-circle.svg?react';
@@ -45,7 +48,6 @@ import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
 import IconRowVolume from '../../assets/icons/solar/checklist-minimalistic.svg?react';
 import IconRowComment from '../../assets/icons/solar/chat-round.svg?react';
 import IconRowState from '../../assets/icons/solar/smile-circle.svg?react';
-import IconRowPermanent from '../../assets/icons/solar/restart.svg?react';
 import IconRowMessage from '../../assets/icons/solar/chat-round-dots.svg?react';
 import './TaskSettings.css';
 
@@ -102,6 +104,7 @@ interface TaskSettingsProps {
   chatId?: string;
   /** Отправленная клиенту карточка задания: экран открывается только для просмотра, с теми настройками, с какими задание ушло */
   sent?: Message;
+  assignment?: Message;
   onBack: () => void;
 }
 
@@ -111,24 +114,28 @@ interface TaskSettingsProps {
  * (постоянное задание с числом записей, а у обычного срок и напоминание), сообщение клиенту
  * и кнопка «Пройти или отправить» над нижней панелью.
  */
-export function TaskSettings({ task, chatId, sent, onBack }: TaskSettingsProps) {
+export function TaskSettings({ task, chatId, sent, assignment, onBack }: TaskSettingsProps) {
   const data = taskSettings(task);
-  const so = sent?.taskOptions;
+  const so = (assignment ?? sent)?.taskOptions;
   const locked = Boolean(sent);
   // Задание, отправленное себе, открывается сразу выполнением, как у клиента; «назад» возвращает в чат
   const [passRequest] = useState(() => takeTaskPass(task.id));
   const [form, setForm] = useState(so?.form ?? (passRequest?.form || (data?.defaultForm ?? data?.forms?.[0] ?? '')));
   const [comment, setComment] = useState(so?.comment ?? passRequest?.comment ?? true);
   const [state, setState] = useState(so?.state ?? passRequest?.state ?? true);
-  // Срока выполнения и напоминания в настройках нет: задание уходит без срока
-  const deadline = passRequest?.deadline ?? TASK_DEADLINES[0];
+  // У разового задания сохраняем исходный срок, если он пришёл с сообщением.
+  const deadline = so?.deadline ?? passRequest?.deadline ?? TASK_DEADLINES[0];
   // Правила назначения: постоянное задание и сколько записей всего (0 — без ограничения)
-  const [permanent, setPermanent] = useState(Boolean(so?.permanent));
+  const [schedule, setSchedule] = useState({
+    permanent: so ? Boolean(so.permanent) : Boolean(data?.formCount),
+    limit: so?.permanent?.limit ?? 0,
+    days: so ? so.permanent?.days ?? 0 : data?.formCount ? 7 : 0,
+  });
   const [messageOn, setMessageOn] = useState(so ? so.note !== '' : true);
   const [message, setMessage] = useState(so ? so.note : (data?.message ?? ''));
   const [sheet, setSheet] = useState<'preview' | 'send' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [view, setView] = useState<View>(passRequest && data ? 'pass' : 'settings');
+  const [view, setView] = useState<View>((passRequest || assignment) && data ? 'pass' : 'settings');
   // Результат только что выполненного задания: открывается вместо настроек, «назад» возвращает к ним
   const [resultId, setResultId] = useState<string | null>(null);
   const toastTimer = useRef<number>();
@@ -144,7 +151,7 @@ export function TaskSettings({ task, chatId, sent, onBack }: TaskSettingsProps) 
 
   // Бланк, пример, выполнение и предпросмотр открываются как следующий экран: выезжают справа, «назад» возвращает к настройкам
   const openView = (next: View) => transition(() => setView(next), next === 'settings' ? 'back' : 'forward');
-  const stepBack = () => (passRequest && view === 'pass' ? onBack() : openView('settings'));
+  const stepBack = () => ((passRequest || assignment) && view === 'pass' ? onBack() : openView('settings'));
   useBackHandler(Boolean(resultId) || view !== 'settings', () => (resultId ? transition(() => setResultId(null), 'back') : stepBack()));
   // Свайп вправо на настройках, бланке и примере — тот же «назад», что стрелка в шапке
   useSwipeBack('.test-settings', !resultId && (view === 'settings' || view === 'blank' || view === 'example'), () => (view === 'settings' ? onBack() : openView('settings')));
@@ -153,8 +160,12 @@ export function TaskSettings({ task, chatId, sent, onBack }: TaskSettingsProps) 
   const options = { comment, state };
   const formLabel = data.formLabel ?? 'Форма бланка';
 
-  // Постоянное задание: срока и напоминания у него нет, вместо них в сообщении строка про постоянство и число записей
-  const rule: PermanentRule | undefined = permanent ? {} : undefined;
+  // Настройки журнала передаются вместе с карточкой назначения.
+  const rule: PermanentRule | undefined = schedule.permanent ? {
+    ...(schedule.limit ? { limit: schedule.limit } : {}),
+    ...(data.formCount && schedule.days ? { days: schedule.days } : {}),
+  } : undefined;
+  const assignmentForm = data.formCount && rule ? '1' : form;
 
   // Сообщение клиенту и, если выбран, срок или правило: клиент видит их в карточке задания
   const note = messageOn ? message.trim() : '';
@@ -164,11 +175,11 @@ export function TaskSettings({ task, chatId, sent, onBack }: TaskSettingsProps) 
   /** Задание уходит одному получателю, когда у него заполнилась обводка кнопки в окне «Отправить» */
   const deliver = (id: string) => {
     // В чат уходит карточка задания; настройки, с которыми оно ушло, лежат в ней же (их показывает кнопка «Настройки задания»)
-    sendMessage(id, outgoing, undefined, {
+    const messageId = sendMessage(id, outgoing, undefined, {
       task: task.id,
       ...(id === SELF_ID ? { toSelf: true } : {}),
       taskOptions: {
-        ...(data.forms ? { form, ...(data.formLabel ? { formLabel: data.formLabel } : {}) } : {}),
+        ...(data.forms ? { form: assignmentForm, ...(data.formLabel ? { formLabel: data.formLabel } : {}) } : {}),
         comment,
         state,
         deadline: rule ? TASK_DEADLINES[0] : deadline,
@@ -178,7 +189,8 @@ export function TaskSettings({ task, chatId, sent, onBack }: TaskSettingsProps) 
       },
     });
     // Журнал действий (история, вкладка «Задания») пока ведется только у Максима
-    if (id === 'maxim') logStep('task', task.id, 'sent', rule ? { permanent: rule } : undefined);
+    if (messageId && id === 'maxim') logStep('task', task.id, 'sent', rule ? { permanent: rule, assignment: messageId } : undefined);
+    return messageId;
   };
   const taskUrl = `${window.location.href.split('#')[0]}#/tasks/${task.id}`;
   const copyUrl = (url: string) => void copyText(url).then((ok) => notify(ok ? 'Ссылка скопирована' : 'Не удалось скопировать'));
@@ -193,7 +205,14 @@ export function TaskSettings({ task, chatId, sent, onBack }: TaskSettingsProps) 
   }
 
   // Задание, отправленное себе, открыто как у клиента: тот же интерфейс, только без «избранного» в шапке, с сообщением специалиста и «Спасибо» в конце
-  const live = Boolean(passRequest) && view === 'pass';
+  const live = Boolean(passRequest || assignment) && view === 'pass';
+  const client = assignment ? {
+    message: so?.note ?? '',
+    deadline: so?.deadline ?? TASK_DEADLINES[0],
+    permanent: so?.permanent,
+    assignment: assignment.id,
+    onExit: onBack,
+  } : passRequest ? { message: passRequest.message, deadline: passRequest.deadline, onExit: onBack } : undefined;
 
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
@@ -202,7 +221,7 @@ export function TaskSettings({ task, chatId, sent, onBack }: TaskSettingsProps) 
         test={task}
         kind="task"
         client={live ? {} : undefined}
-        status={live ? 'Задание от вашего специалиста' : locked && view === 'settings' ? 'Отправленное задание' : STATUS[view]}
+        status={assignment ? 'Запись задания' : live ? 'Задание от вашего специалиста' : locked && view === 'settings' ? 'Отправленное задание' : STATUS[view]}
         onBack={view === 'settings' ? onBack : stepBack}
         slotRef={view === 'pass' ? setStripSlot : undefined}
       />
@@ -214,11 +233,7 @@ export function TaskSettings({ task, chatId, sent, onBack }: TaskSettingsProps) 
           data={data}
           form={form}
           options={options}
-          client={
-            passRequest
-              ? { message: passRequest.message, deadline: passRequest.deadline, permanent: passRequest.permanent, assignment: passRequest.assignment, onExit: onBack }
-              : undefined
-          }
+          client={client}
           onDone={(id) => {
             // Результат открывается сразу; его копия лежит в «Избранное» → «Задания», в чате — сообщение с кнопкой
             transition(() => {
@@ -230,11 +245,11 @@ export function TaskSettings({ task, chatId, sent, onBack }: TaskSettingsProps) 
         />
       ) : view === 'blank' ? (
         <ScrollHost className="test-settings__scroll" key="blank">
-          <BlankView task={task} form={form} options={options} />
+          <BlankView task={task} form={data.formCount && rule ? JOURNAL_FORM : form} options={options} />
         </ScrollHost>
       ) : view === 'example' ? (
         <ScrollHost className="test-settings__scroll" key="example">
-          <ExampleView task={task} form={form} options={options} />
+          <ExampleView task={task} form={assignmentForm} options={options} />
         </ScrollHost>
       ) : (
         <>
@@ -247,10 +262,9 @@ export function TaskSettings({ task, chatId, sent, onBack }: TaskSettingsProps) 
               <>
                 <CollapseCard title="Выполнение">
                   <ul className="ts-rows">
-                    <Row Icon={IconRowPermanent} label="Назначить постоянным" hint="Клиент сможет возвращаться к заданию">
-                      <Switch checked={permanent} disabled={locked} onChange={setPermanent} label="Назначить постоянным" />
-                    </Row>
-                    {data.forms && (
+                    <TaskScheduleFields schedule={schedule} diary={Boolean(data.formCount)} disabled={locked} active={settingsTab === 0}
+                      onChange={(patch) => setSchedule((current) => ({ ...current, ...patch }))} />
+                    {data.forms && (!data.formCount || !schedule.permanent) && (
                       <SettingChoice
                         Icon={IconRowForm}
                         label={formLabel}
@@ -307,7 +321,7 @@ export function TaskSettings({ task, chatId, sent, onBack }: TaskSettingsProps) 
               <>
                 <CollapseCard title="Общая информация">
                   <ul className="ts-rows ts-info-rows">
-                    <Row Icon={IconRowVolume} label={data.volume.label} value={data.formCount ? form : data.volume.value} />
+                    <Row Icon={IconRowVolume} label={data.volume.label} value={data.formCount ? assignmentForm : data.volume.value} />
                     <Row Icon={IconRowTime} label="Время выполнения" value={data.duration} />
                     <Row Icon={IconRowAge} label="Возраст" value={data.age} />
                   </ul>
@@ -371,10 +385,15 @@ export function TaskSettings({ task, chatId, sent, onBack }: TaskSettingsProps) 
 
       {sheet === 'preview' && (
         <PreviewSheet title={task.title} onClose={() => setSheet(null)}>
-          <TaskPreview task={task} data={data} form={form} options={options} deadline={deadline} permanent={rule} screen />
+          <TaskPreview task={task} data={data} form={assignmentForm} options={options} deadline={deadline} permanent={rule} screen />
         </PreviewSheet>
       )}
-      {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver} onCopy={copyUrl} onPass={() => { setSheet(null); openView('pass'); }} onClose={() => setSheet(null)} />}
+      {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver} onCopy={copyUrl} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {
+        setSheet(null);
+        if (!rule) return openView('pass');
+        const id = deliver(SELF_ID);
+        if (id) navigate(`/chat/${SELF_ID}/journal/${id}`);
+      }} onClose={() => setSheet(null)} />}
     </section>
     </HelpContext.Provider>
   );

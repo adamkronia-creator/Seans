@@ -3,10 +3,41 @@ import { CHATS, type Chat } from './chats';
 import { ROLE_MAX } from './roles';
 import { MESSAGES, type Message, type MessageGroup } from './messages';
 import { firstNameOf, type Contact } from './contacts';
+import { journalDate, readTaskStorage, writeTaskStorage } from './taskJournal';
 
 // Общее состояние: список чатов и переписки. Список и открытый чат видят одни и те же данные.
 let messages: Record<string, MessageGroup[]> = MESSAGES;
+const JOURNAL_MESSAGES = 'seans-task-journal-messages-v1';
+const savedJournal = readTaskStorage<Record<string, Record<string, Message | null>>>(JOURNAL_MESSAGES, {});
 let nextId = 1000;
+
+for (const [chatId, saved] of Object.entries(savedJournal)) {
+  const groups = MESSAGES[chatId] ?? [];
+  const original = new Set(groups.flatMap((group) => group.messages.map((message) => message.id)));
+  messages = {
+    ...messages,
+    [chatId]: groups.map((group) => ({
+      ...group,
+      messages: group.messages.flatMap((message) => {
+        const updated = saved[message.id];
+        return updated === null ? [] : [updated ?? message];
+      }),
+    })).filter((group) => group.messages.length > 0),
+  };
+  for (const [id, message] of Object.entries(saved)) {
+    if (/^\d+$/.test(id)) nextId = Math.max(nextId, Number(id) + 1);
+    if (message && !original.has(id)) {
+      const date = message.createdAt ? journalDate(new Date(message.createdAt)) : undefined;
+      const label = date && date !== journalDate(new Date()) ? date : 'Сегодня';
+      appendMessage(chatId, { ...message, status: 'read' }, label);
+    }
+  }
+}
+
+function saveJournalMessage(chatId: string, id: string, message: Message | null) {
+  savedJournal[chatId] = { ...savedJournal[chatId], [id]: message };
+  writeTaskStorage(JOURNAL_MESSAGES, savedJournal);
+}
 let typing: Record<string, boolean> = {};
 const listeners = new Set<() => void>();
 
@@ -210,16 +241,16 @@ function patchMessage(chatId: string, id: string, patch: Partial<Message>) {
 
 const clock = () => new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 
-/** Добавляет сообщение в конец переписки, в день «Сегодня» */
-function appendToday(chatId: string, message: Message) {
+/** Добавляет сообщение к последней группе, если дата совпадает. */
+function appendMessage(chatId: string, message: Message, label = 'Сегодня') {
   const groups = messages[chatId] ?? [];
   const last = groups[groups.length - 1];
   messages = {
     ...messages,
     [chatId]:
-      last?.label === 'Сегодня'
+      last?.label === label
         ? [...groups.slice(0, -1), { ...last, messages: [...last.messages, message] }]
-        : [...groups, { label: 'Сегодня', messages: [message] }],
+        : [...groups, { label, messages: [message] }],
   };
 }
 
@@ -227,8 +258,10 @@ function appendToday(chatId: string, message: Message) {
  * Входящее сообщение (от собеседника или от самого приложения, как от бота): попадает в переписку
  * и в превью чата, счётчик непрочитанных растёт.
  */
-export function receiveMessage(chatId: string, content: Pick<Message, 'text' | 'buttons' | 'test' | 'task' | 'testKind'>) {
-  appendToday(chatId, { id: String(nextId++), from: 'them', time: clock(), ...content });
+export function receiveMessage(chatId: string, content: Pick<Message, 'text' | 'buttons' | 'test' | 'task' | 'testKind' | 'record' | 'assignment' | 'createdAt'>) {
+  const message: Message = { id: String(nextId++), from: 'them', time: clock(), ...content };
+  appendMessage(chatId, message);
+  if (message.assignment) saveJournalMessage(chatId, message.id, message);
   reveal(chatId);
   chats = chats.map((c) => (c.id === chatId ? { ...c, unread: c.unread + 1 } : c));
   setPreview(chatId);
@@ -247,7 +280,7 @@ export function registerSendHooks(hooks: SendHooks) {
 
 /** Служебная запись в переписке группы («Вы добавили Анну»): по центру, без пузыря */
 export function postService(chatId: string, text: string) {
-  appendToday(chatId, { id: String(nextId++), from: 'me', service: true, text, time: clock() });
+  appendMessage(chatId, { id: String(nextId++), from: 'me', service: true, text, time: clock() });
   reveal(chatId);
   setPreview(chatId);
   emit();
@@ -255,7 +288,7 @@ export function postService(chatId: string, text: string) {
 
 /** Сообщение участника группы или пост канала от другого человека. Если чат открыт, оно сразу прочитано */
 export function postIncoming(chatId: string, content: Pick<Message, 'text' | 'author' | 'views' | 'signature' | 'counts'>) {
-  appendToday(chatId, { id: String(nextId++), from: 'them', time: clock(), ...content });
+  appendMessage(chatId, { id: String(nextId++), from: 'them', time: clock(), ...content });
   reveal(chatId);
   if (openChat !== chatId) chats = chats.map((c) => (c.id === chatId ? { ...c, unread: c.unread + 1 } : c));
   setPreview(chatId);
@@ -294,7 +327,10 @@ export function sendMessage(chatId: string, rawText: string, replyTo?: string, t
   if (!text && !test) return undefined;
 
   const id = String(nextId++);
-  appendToday(chatId, { id, from: 'me', text, time: clock(), status: 'sending', ...sendHooks?.decorate(chatId), ...(replyTo ? { replyTo } : {}), ...test });
+  const recurring = test?.taskOptions?.permanent;
+  const message: Message = { id, from: 'me', text, time: clock(), status: 'sending', ...sendHooks?.decorate(chatId), ...(replyTo ? { replyTo } : {}), ...test, ...(recurring ? { createdAt: Date.now() } : {}) };
+  appendMessage(chatId, message);
+  if (recurring) saveJournalMessage(chatId, id, message);
   reveal(chatId);
   // Тест или задание, отправленные себе («Избранное»), приходят как входящие: в чате счётчик, на вкладке «Диалоги» значок
   if (test?.toSelf && (test.test || test.task) && chats.find((c) => c.id === chatId)?.favorites) {
@@ -348,7 +384,16 @@ export function forwardMessage(toIds: string[], message: Message, from: string, 
 }
 
 /** Удаление сообщения; пустые дни убираются, превью списка обновляется */
+export function setAssignmentClosed(chatId: string, id: string, closed: boolean) {
+  const message = getMessages(chatId).flatMap((group) => group.messages).find((item) => item.id === id);
+  if (!message?.taskOptions?.permanent) return;
+  saveJournalMessage(chatId, id, { ...message, assignmentClosed: closed });
+  patchMessage(chatId, id, { assignmentClosed: closed });
+}
+
 export function deleteMessage(chatId: string, id: string) {
+  const message = getMessages(chatId).flatMap((group) => group.messages).find((item) => item.id === id);
+  if (message?.taskOptions?.permanent || message?.assignment) saveJournalMessage(chatId, id, null);
   messages = {
     ...messages,
     [chatId]: (messages[chatId] ?? [])

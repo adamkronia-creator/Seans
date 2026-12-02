@@ -1,13 +1,16 @@
+import { useState } from 'react';
 import { TabBar, type TabId } from '../../components/TabBar/TabBar';
 import { TaskResult } from '../../components/TestSettings/TaskResultLazy';
 import { TaskSettings } from '../../components/TestSettings/TaskSettingsLazy';
 import { TestResult } from '../../components/TestSettings/TestResult';
 import { TestSettings } from '../../components/TestSettings/TestSettingsLazy';
 import type { LibraryTask, LibraryTest } from '../../data/library';
-import { isTaskResultId } from '../../data/selfTask';
+import { isTaskResultId, useAssignmentRecords } from '../../data/selfTask';
 import { useMessages } from '../../data/chatStore';
 import { LIBRARY, TASK_LIBRARY } from '../../data/library';
 import { goBack } from '../../router';
+import { journalStatus } from '../../data/taskJournal';
+import { TaskJournal } from '../../components/TestSettings/TaskJournal';
 import './ChatPage.css';
 
 /*
@@ -53,6 +56,24 @@ export function ChatSentTestScreen({ chatId, messageId, onAppTabChange }: ChatSe
       ) : (
         <p className="chat__empty">Сообщение удалено</p>
       )}
+      <TabBar active="messages" onChange={onAppTabChange} />
+    </section>
+  );
+}
+
+export function ChatJournalScreen({ chatId, messageId, entry, onAppTabChange }: ChatSentTestScreenProps & { entry: boolean }) {
+  const groups = useMessages(chatId);
+  const message = groups.flatMap((group) => group.messages).find((item) => item.id === messageId);
+  const task = TASK_LIBRARY.find((item) => item.id === message?.task);
+  const count = useAssignmentRecords(message?.toSelf ? messageId : '');
+  const onBack = () => goBack(entry ? `/chat/${chatId}/journal/${messageId}` : `/chat/${chatId}`);
+  const [canEnter] = useState(() => Boolean(entry && message?.toSelf && !journalStatus(message, count)));
+  return (
+    <section className="chat">
+      {task && message?.taskOptions?.permanent ? canEnter
+        ? <TaskSettings task={task} chatId={chatId} assignment={message} onBack={onBack} />
+        : <TaskJournal chatId={chatId} task={task} message={message} groups={groups} onBack={onBack} />
+        : <p className="chat__empty">Назначение недоступно</p>}
       <TabBar active="messages" onChange={onAppTabChange} />
     </section>
   );

@@ -28,7 +28,6 @@ export function TaskResult({ resultId, onBack }: TaskResultProps) {
   const task = result && TASK_LIBRARY.find((t) => t.id === result.taskId);
   const data = task && taskSettings(task);
 
-  // Результаты своих выполнений живут, пока открыта страница: после перезагрузки по прямой ссылке их уже нет
   if (!result || !task || !data) {
     return (
       <section className="test-settings">
@@ -38,7 +37,7 @@ export function TaskResult({ resultId, onBack }: TaskResultProps) {
           </button>
           <h1 className="test-settings__name">Результат задания</h1>
         </header>
-        <EmptyState icon={<IconSearch />} title="Результат не найден" text="Результаты хранятся, пока приложение открыто: после перезагрузки страницы они пропадают." />
+        <EmptyState icon={<IconSearch />} title="Результат не найден" text="Запись недоступна на этом устройстве." />
       </section>
     );
   }

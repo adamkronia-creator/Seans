@@ -16,14 +16,15 @@ interface ChatActivityCardProps extends PickProps {
   badge?: string;
   description?: string;
   date?: string;
+  dateLabel?: string;
   details?: string;
   result?: ConclusionData;
   onOpen: () => void;
-  onMenu: (id: string, opener: HTMLButtonElement) => void;
+  onMenu?: (id: string, opener: HTMLButtonElement) => void;
   onRemind?: () => void;
 }
 
-export function ChatActivityCard({ item, kind, cover, badge, description, date = item.fullDate || item.date, details, result, onOpen, onMenu, onRemind, selecting, selected, onPick }: ChatActivityCardProps) {
+export function ChatActivityCard({ item, kind, cover, badge, description, date = item.fullDate || item.date, dateLabel, details, result, onOpen, onMenu, onRemind, selecting, selected, onPick }: ChatActivityCardProps) {
   const pick = usePick(item.id, { selecting, onPick }, true);
   const done = item.status === 'done';
   const assigned = item.status === 'permanent' || item.status === 'assigned';
@@ -49,7 +50,7 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
           <span className="test-card__description">{description || item.description}</span>
           <span className="chat-activity-card__facts lib-card__fact-list">
             {done && item.sentDate && <><span><IconCalendar aria-hidden="true" />Отправлен {item.sentDate}</span>{' '}</>}
-            {date && <span><IconCalendar aria-hidden="true" />{label} {date}</span>}
+            {date && <span><IconCalendar aria-hidden="true" />{dateLabel ?? label} {date}</span>}
             {details && <>{' '}<span>{details}</span></>}
           </span>
         </span>
@@ -72,7 +73,7 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
           Напомнить
         </button>
       )}
-      {!selecting && (
+      {!selecting && onMenu && (
         <button
           type="button"
           className="chat-activity-card__menu"

@@ -13,6 +13,9 @@ import { clientResultId } from '../../data/resultLinks';
 import { LIBRARY, TASK_LIBRARY } from '../../data/library';
 import { taskApproachLabel } from '../../data/libraryMeta';
 import { useTaskResult, useTaskResults } from '../../data/selfTask';
+import { useMessages } from '../../data/chatStore';
+import { assignmentMessages, journalDate, journalProgress, journalStatus, taskAssignments } from '../../data/taskJournal';
+import { navigate } from '../../router';
 import { useSelfResults } from '../../data/selfTest';
 import { TASKS } from '../../data/taskContent';
 import { testCardDescription, testSettings } from '../../data/testSettings';
@@ -220,12 +223,40 @@ export function SelfTests({ onOpen }: { onOpen: (resultId: string) => void }) {
   );
 }
 
+function useTaskAssignments(chatId: string) {
+  const groups = useMessages(chatId);
+  const ownResults = useTaskResults();
+  return taskAssignments(groups).flatMap((message) => {
+    const task = TASK_LIBRARY.find((item) => item.id === message.task);
+    if (!task) return [];
+    const count = message.toSelf ? ownResults.filter((item) => item.assignment === message.id).length : assignmentMessages(groups, message.id).length;
+    const status = journalStatus(message, count);
+    const item: PsyTest = {
+      id: `journal-${message.id}`,
+      title: task.title,
+      description: task.catalogDescription ?? task.description,
+      status: status ? 'done' : 'permanent',
+      date: message.createdAt ? journalDate(new Date(message.createdAt)) : '',
+      icon: task.icon,
+      tint: task.tint,
+    };
+    return [{ item, task, message, details: status ? `${journalProgress(message, count)} · ${status}` : journalProgress(message, count) }];
+  });
+}
+
+function AssignmentCard({ entry, chatId }: { entry: ReturnType<typeof useTaskAssignments>[number]; chatId: string }) {
+  const { item, task, message, details } = entry;
+  return <ChatActivityCard item={item} kind="task" cover={task.catalogCover} badge={taskApproachLabel(task.id)} dateLabel="Назначено" details={details}
+    onOpen={() => navigate(`/chat/${chatId}/journal/${message.id}`)} />;
+}
+
 /**
  * Вкладка «Задания» в открытом чате: отправленное задание открывает его настройку, выполненное — результат клиента.
  * Постоянное задание стоит в своём разделе с числом записей, а каждая новая запись клиента появляется среди завершённых
  * отдельной карточкой: её можно открыть и посмотреть.
  */
 export function ChatTasks({
+  chatId,
   hasData,
   onCardMenu,
   onOpenTask,
@@ -234,16 +265,22 @@ export function ChatTasks({
   onPick,
   onRemind,
 }: TabProps & {
+  chatId: string;
   hasData: boolean;
   onOpenTask?: (id: string) => void;
   onOpenResult?: (id: string) => void;
 }) {
   const data = useClientData();
+  const assignments = useTaskAssignments(chatId);
+  const backed = new Set(assignments.map(({ task }) => task.id));
+  const legacy = hasData ? itemsWithStatus(data, 'task').filter((item) => item.status !== 'permanent' || !backed.has(item.id)) : [];
   return (
     <ChatActivityList
-      items={hasData ? itemsWithStatus(data, 'task') : []}
+      items={[...assignments.map(({ item }) => item), ...legacy]}
       empty={{ kind: 'task', title: 'Заданий пока нет', text: 'Отправьте задание из раздела «Задания» — оно появится здесь.' }}
       renderCard={(item) => {
+        const assignment = assignments.find((entry) => entry.item.id === item.id);
+        if (assignment) return <AssignmentCard key={item.id} entry={assignment} chatId={chatId} />;
         const done = item.status === 'done';
         const result = done ? findClientTaskResult(clientResultId(CLIENT_CHAT, item.id)) : undefined;
         const taskId = item.record?.taskId ?? item.id;
@@ -273,8 +310,9 @@ export function ChatTasks({
 }
 
 /** Вкладка «Задания» в чате «Избранное»: задания, которые психолог выполнил сам, новые сверху */
-export function SelfTasks({ onOpen }: { onOpen: (resultId: string) => void }) {
+export function SelfTasks({ chatId, onOpen }: { chatId: string; onOpen: (resultId: string) => void }) {
   const results = useTaskResults();
+  const assignments = useTaskAssignments(chatId);
   const items = results.flatMap<PsyTest>((r) => {
     const task = TASK_LIBRARY.find((t) => t.id === r.taskId);
     // id карточки — id результата: по нему открывается экран результата
@@ -282,6 +320,20 @@ export function SelfTasks({ onOpen }: { onOpen: (resultId: string) => void }) {
       ? [{ id: r.id, title: task.title, description: r.record ? `Запись ${r.record}` : task.description, date: r.date, status: 'done', icon: task.icon, tint: task.tint }]
       : [];
   });
+  if (assignments.length) {
+    return (
+      <ChatActivityList items={[...assignments.map(({ item }) => item), ...items]}
+        empty={{ kind: 'task', title: 'Нет заданий', text: 'Отправьте задание себе, чтобы начать.' }}
+        renderCard={(item) => {
+          const assignment = assignments.find((entry) => entry.item.id === item.id);
+          if (assignment) return <AssignmentCard key={item.id} entry={assignment} chatId={chatId} />;
+          const result = results.find((entry) => entry.id === item.id);
+          const task = TASK_LIBRARY.find((entry) => entry.id === result?.taskId);
+          return <ChatActivityCard key={item.id} item={item} kind="task" cover={task?.catalogCover}
+            details={result?.record ? `Запись №${result.record}` : undefined} onOpen={() => onOpen(item.id)} />;
+        }} />
+    );
+  }
   return (
     <CompletedList
       items={items}

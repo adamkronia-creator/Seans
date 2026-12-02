@@ -325,9 +325,10 @@ const SectionPage = memo(function SectionPage({ id, chatId, favorites, hasClient
         ))}
       {id === 'tasks' &&
         (favorites ? (
-          <SelfTasks onOpen={(resultId) => navigate(`/chat/${chatId}/result/${resultId}`)} />
+          <SelfTasks chatId={chatId} onOpen={(resultId) => navigate(`/chat/${chatId}/result/${resultId}`)} />
         ) : (
           <ChatTasks
+            chatId={chatId}
             selected={picked}
             onPick={onPick}
             onCardMenu={onCardMenu}
@@ -820,6 +821,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
                     onReact={(m, emoji) => setMessageReaction(chatId, m.id, emoji)}
                     onQuoteClick={jumpTo}
                     onOpenTest={(id) => navigate(`/chat/${chatId}/tests/${id}`)}
+                    onOpenJournal={(id) => navigate(`/chat/${chatId}/journal/${id}`)}
                     onOpenTask={(id) => navigate(`/chat/${chatId}/tasks/${id}`)}
                     onTestSettings={(m) => navigate(`/chat/${chatId}/sent/${m.id}`)}
                     onOpenLink={(href) => navigate(href)}

@@ -1,6 +1,7 @@
 import { requestPass } from '../../data/selfTest';
 import { requestTaskPass, useAssignmentRecords } from '../../data/selfTask';
-import { recordsText, TASK_DEADLINES } from '../../data/taskValues';
+import { TASK_DEADLINES } from '../../data/taskValues';
+import { journalProgress, journalStatus } from '../../data/taskJournal';
 import { BLIND_FALLBACK_TITLE } from '../../data/resultMode';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { useAvatarSrc } from '../../data/profile';
@@ -199,6 +200,7 @@ interface MessageBubbleProps {
   onQuoteClick: (id: string) => void;
   onOpenTest: (id: string) => void;
   onOpenTask: (id: string) => void;
+  onOpenJournal?: (id: string) => void;
   /** Кнопка «Настройки теста» или «Настройки задания» под карточкой, отправленной вами */
   onTestSettings: (m: Message) => void;
   /** Нажатие на кнопку под сообщением: переход по адресу кнопки */
@@ -242,6 +244,7 @@ export function MessageBubble({
   onQuoteClick,
   onOpenTest,
   onOpenTask,
+  onOpenJournal,
   onTestSettings,
   onOpenLink,
   chatKind,
@@ -334,7 +337,7 @@ export function MessageBubble({
   // Постоянное задание: клиенту ушло правило (сколько записей всего), а у отправленного себе считаются сделанные записи
   const permanent = message.task ? message.taskOptions?.permanent : undefined;
   const selfRecords = useAssignmentRecords(message.toSelf && permanent ? message.id : '');
-  const exhausted = Boolean(permanent?.limit && selfRecords >= permanent.limit);
+  const assignmentStatus = permanent ? journalStatus(message, selfRecords) : '';
 
   const clearTimer = () => {
     if (gesture.current?.timer) window.clearTimeout(gesture.current.timer);
@@ -466,7 +469,7 @@ export function MessageBubble({
               {test.blurb && <span className="gcard__snippet">{typo(test.blurb)}</span>}
               {permanent && (
                 <span className="gcard__note">
-                  {message.toSelf ? recordsText(selfRecords, permanent.limit) : permanent.limit ? `Всего записей: ${permanent.limit}` : 'Записей без ограничения'}
+                  {message.toSelf ? (assignmentStatus || journalProgress(message, selfRecords)) : permanent.limit ? `Всего записей: ${permanent.limit}` : 'Записей без ограничения'}
                 </span>
               )}
             </div>
@@ -499,7 +502,7 @@ export function MessageBubble({
                 {settings && message.testOptions?.blind && <span className="tcard__note">Слепой тест: клиент не видит название</span>}
                 {!passed && permanent && (
                   <span className="tcard__note">
-                    {message.toSelf ? recordsText(selfRecords, permanent.limit) : permanent.limit ? `Всего записей: ${permanent.limit}` : 'Записей без ограничения'}
+                    {message.toSelf ? (assignmentStatus || journalProgress(message, selfRecords)) : permanent.limit ? `Всего записей: ${permanent.limit}` : 'Записей без ограничения'}
                   </span>
                 )}
               </span>
@@ -531,8 +534,8 @@ export function MessageBubble({
             <button
               type="button"
               className="bubble-button"
-              disabled={exhausted}
               onClick={() => {
+                if (permanent && onOpenJournal) return onOpenJournal(message.id);
                 if (settings) return onTestSettings(message);
                 if (link) return onOpenLink(link.href);
                 if (isTask) {
@@ -546,7 +549,6 @@ export function MessageBubble({
                       state: o?.state ?? true,
                       deadline: o?.deadline ?? TASK_DEADLINES[0],
                       message: o?.note ?? '',
-                      ...(permanent ? { permanent, assignment: message.id } : {}),
                     });
                   }
                   return onOpenTask(message.task!);
@@ -558,7 +560,7 @@ export function MessageBubble({
                 onOpenTest(message.test!);
               }}
             >
-              {settings ? (isTask ? 'Настройки задания' : 'Настройки теста') : passed ? 'Посмотреть' : exhausted ? 'Все записи выполнены' : 'Пройти'}
+              {permanent && onOpenJournal ? 'Открыть журнал' : settings ? (isTask ? 'Настройки задания' : 'Настройки теста') : passed ? 'Посмотреть' : 'Пройти'}
             </button>
           </li>
         </ul>

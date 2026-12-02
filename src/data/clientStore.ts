@@ -6,6 +6,7 @@ import type { PsyTest } from './tests';
 import type { AppEvent } from './events';
 import { findClientTaskResult } from './clientTaskResults';
 import { clientResultId, clientResultPath, recordRef } from './resultLinks';
+import { readTaskStorage, writeTaskStorage } from './taskJournal';
 import { recordsText, type PermanentRule } from './taskValues';
 import avatarMaxim from '../assets/avatars/maxim.jpg';
 
@@ -40,6 +41,7 @@ type Activity =
       time: string;
       /** Постоянное задание (отправлено): клиент выполняет его не один раз, а когда нужно */
       permanent?: PermanentRule;
+      assignment?: string;
       /** Запись постоянного задания (выполнено): её номер; каждая запись — отдельное действие журнала */
       record?: number;
     };
@@ -197,8 +199,12 @@ const SEED: Activity[] = [
   t('task', 'evidence', 'assigned', '09.10.2026', '09:50'),
 ];
 
+const JOURNAL_ACTIVITY = 'seans-task-journal-activity-v1';
+const savedAssignments = readTaskStorage<ItemActivity[]>(JOURNAL_ACTIVITY, []);
+seq = savedAssignments.reduce((last, item) => Math.max(last, Number(item.id.slice(1)) || 0), seq);
+
 let data: ClientData = {
-  activity: SEED,
+  activity: [...SEED, ...savedAssignments],
   notes: CASE_NOTES,
   sessions: SESSIONS,
   caseSections: CASE_SECTIONS,
@@ -208,6 +214,7 @@ const listeners = new Set<() => void>();
 
 function update(next: Partial<ClientData>) {
   data = { ...data, ...next };
+  if (next.activity) writeTaskStorage(JOURNAL_ACTIVITY, data.activity.filter((item) => item.kind === 'task' && item.assignment));
   listeners.forEach((l) => l());
 }
 
@@ -342,7 +349,7 @@ export function setComment(activityId: string, text: string) {
 }
 
 /** Тест или задание: назначено / отправлено / выполнено; у постоянного задания — правило или номер записи */
-export function logStep(kind: 'test' | 'task', ref: string, state: ActivityState, extra: { permanent?: PermanentRule; record?: number } = {}) {
+export function logStep(kind: 'test' | 'task', ref: string, state: ActivityState, extra: { permanent?: PermanentRule; record?: number; assignment?: string } = {}) {
   const { date, time } = nowStamp();
   update({ activity: [...data.activity, { id: nextId(), kind, ref, state, date, time, ...extra }] });
 }

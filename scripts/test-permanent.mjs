@@ -17,6 +17,8 @@ const built = esbuild.buildSync({
   stdin: {
     contents: `
       export * from './src/data/taskValues';
+      export * from './src/data/taskJournal';
+      export { TASKS } from './src/data/taskContent';
       export * from './src/data/resultLinks';
       export * from './src/data/clientStore';
       export { findClientTaskResult } from './src/data/clientTaskResults';
@@ -175,4 +177,29 @@ test('снять постоянное и удалить: задание уход
   assert.ok(!tasksBy('done').some((t) => t.id === 'smer-r1') && tasksBy('done').some((t) => t.id === 'smer-r2'));
   deleteItems('test', ['itt']);
   assert.ok(!itemsWithStatus(readClientData(), 'test').some((t) => t.id === 'itt'));
+});
+
+test('журнал закрывается по сроку, лимиту или вручную, а записи привязаны к назначению', () => {
+  const { assignmentEnd, assignmentMessages, journalStatus } = lib;
+  const createdAt = new Date(2026, 10, 3, 14, 30).getTime();
+  const first = { id: 'first', createdAt, taskOptions: { permanent: { limit: 2, days: 7 } } };
+  const end = assignmentEnd(first);
+  assert.equal(end.getTime(), new Date(2026, 10, 10, 14, 30).getTime());
+  assert.equal(journalStatus(first, 1, end.getTime() - 1), '');
+  assert.equal(journalStatus(first, 1, end.getTime()), 'Срок ведения истёк');
+  assert.equal(journalStatus(first, 2, createdAt), 'Лимит записей достигнут');
+  assert.equal(journalStatus({ ...first, assignmentClosed: true }, 0, createdAt), 'Приём записей завершён');
+  assert.deepEqual(assignmentMessages([{ messages: [
+    { id: 'r1', assignment: 'first', record: 1 }, { id: 'r2', assignment: 'second', record: 1 },
+  ] }], 'first').map(({ id }) => id), ['r1']);
+});
+
+test('периодические дневники сохраняют один случай на запись, прежний бланк остаётся многозаписным', () => {
+  const { TASKS, JOURNAL_FORM } = lib;
+  for (const id of ['smer', 'worry', 'activation']) {
+    const data = TASKS[id];
+    const fields = (form) => data.blank.sections(form).flatMap(({ fields }) => fields).filter(({ kind }) => kind === 'entries');
+    assert.deepEqual(fields(JOURNAL_FORM).map(({ count, max }) => [count, max]), [[1, 1]], id);
+    assert.ok(fields('3').every(({ count, max }) => count === 3 && max > 3), id);
+  }
 });

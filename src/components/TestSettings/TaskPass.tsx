@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { editTaskRun, finishTaskRun, resetTaskRun, useTaskRun } from '../../data/selfTask';
-import { progressOf, type PermanentRule, type TaskSettingsData } from '../../data/taskValues';
+import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, useTaskRun } from '../../data/selfTask';
+import { JOURNAL_FORM, progressOf, type PermanentRule, type TaskSettingsData } from '../../data/taskValues';
 import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
 import { ConfirmSheet, PassStrip, taskSteps, unfilledText, type TaskStep } from './PassParts';
@@ -43,8 +43,10 @@ interface TaskPassProps {
  * У клиента тот же экран: на первом шаге добавляются сообщение специалиста и сведения, после завершения — «Спасибо».
  */
 export function TaskPass({ taskId, data, form, options, onDone, client, stripHost }: TaskPassProps) {
-  const run = useTaskRun(taskId);
-  const sections = data.blank.sections(form);
+  const runKey = client?.assignment ? assignmentRunKey(client.assignment) : taskId;
+  const run = useTaskRun(runKey);
+  const blankForm = client?.assignment && data.formCount ? JOURNAL_FORM : form;
+  const sections = data.blank.sections(blankForm);
   const { done, total } = progressOf(sections, run.values);
   const started = run.startedAt !== undefined;
   // Если что-то уже написано (вышли и вернулись), открываем бланк, а не инструкцию
@@ -81,24 +83,31 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   const finish = () => {
     setSheet(null);
     const result = finishTaskRun(taskId, form, client?.assignment);
+    if ('error' in result) {
+      notify(result.error);
+      return;
+    }
     if (client) {
       setRecord(result.record);
       setFinished(true);
     } else onDone?.(result.id);
   };
 
+  const notify = (text: string) => {
+    setToast(text);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setToast(null), 3000);
+  };
   const tryFinish = () => {
     if (done === 0) {
-      setToast('Заполните хотя бы одно поле');
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setToast(null), 2600);
+      notify('Заполните хотя бы одно поле');
       return;
     }
     if (done < total) setSheet('finish');
     else finish();
   };
 
-  const rules = data.blank.rules(form);
+  const rules = data.blank.rules(blankForm);
   const stripEl = <PassStrip at={at} total={steps.length - 1} onReset={started ? () => setSheet('reset') : undefined} />;
   const strip = stripHost === undefined ? stripEl : stripHost ? createPortal(stripEl, stripHost) : null;
 
@@ -123,7 +132,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
             </CollapseCard>
           )
         ) : (
-          <TaskForm data={data} form={form} options={options} only={step} onEntryStep={(sectionId, index) => goTo(`each:${sectionId}:${index}`)} values={run.values} onChange={(next) => editTaskRun(taskId, () => next)} />
+          <TaskForm data={data} form={blankForm} options={options} only={step} onEntryStep={(sectionId, index) => goTo(`each:${sectionId}:${index}`)} values={run.values} onChange={(next) => editTaskRun(runKey, () => next)} />
         )}
       </div>
 
@@ -131,7 +140,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
         <div className="test-pass__buttons">
           {finished && client ? (
             <button type="button" className="test-settings__cta-button" onClick={client.onExit}>
-              Завершить
+              {client.assignment ? 'К журналу' : 'Завершить'}
             </button>
           ) : (
             <>
@@ -150,7 +159,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
                 </button>
               ) : (
                 <button type="button" className="test-settings__cta-button" onClick={tryFinish}>
-                  Завершить задание
+                  {client?.assignment ? 'Сохранить запись' : 'Завершить задание'}
                 </button>
               )}
             </>
@@ -161,7 +170,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
       </div>
 
       {sheet === 'finish' && (
-        <ConfirmSheet title="Завершить задание?" text={unfilledText(done, total)} confirm="Завершить" cancel="Вернуться" onConfirm={finish} onClose={() => setSheet(null)} />
+        <ConfirmSheet title={client?.assignment ? 'Сохранить запись?' : 'Завершить задание?'} text={unfilledText(done, total)} confirm={client?.assignment ? 'Сохранить' : 'Завершить'} cancel="Вернуться" onConfirm={finish} onClose={() => setSheet(null)} />
       )}
       {sheet === 'reset' && (
         <ConfirmSheet
@@ -170,7 +179,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
           confirm="Сбросить"
           onClose={() => setSheet(null)}
           onConfirm={() => {
-            resetTaskRun(taskId);
+            resetTaskRun(runKey);
             setSheet(null);
             setMoved(null);
             setStep('rules');

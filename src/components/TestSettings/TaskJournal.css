@@ -1,0 +1,83 @@
+.task-journal__summary,
+.task-journal__records {
+  padding: var(--card-pad);
+}
+
+.task-journal__summary {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.task-journal__stat,
+.task-journal__date {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.task-journal__stat > svg,
+.task-journal__date > svg {
+  flex: none;
+  color: var(--text-link);
+}
+
+.task-journal__stat {
+  flex-wrap: wrap;
+  font: var(--type-body);
+}
+
+.task-journal__status {
+  color: var(--text-link);
+  font: var(--type-caption);
+}
+
+.task-journal__date {
+  color: var(--text-secondary);
+  font: var(--type-label);
+}
+
+.task-journal__progress {
+  width: 100%;
+  height: var(--space-2);
+  accent-color: var(--action-primary);
+}
+
+.task-journal__manage,
+.task-journal__records button {
+  min-height: var(--size-touch);
+  text-align: left;
+}
+
+.task-journal__manage {
+  color: var(--text-link);
+  font: var(--type-label);
+}
+
+.task-journal__heading {
+  margin: 0 0 var(--space-2);
+  font: var(--type-headline);
+}
+
+.task-journal__records {
+  margin: 0;
+  list-style: none;
+}
+
+.task-journal__records button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  color: var(--text-link);
+  font: var(--type-body);
+}
+
+.task-journal__records button > :last-child {
+  color: var(--text-secondary);
+  font: var(--type-label);
+}
+
+.task-journal__records li + li {
+  border-top: var(--hairline) solid var(--divider);
+}

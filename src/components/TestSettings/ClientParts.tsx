@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { TASK_DEADLINES, type PermanentRule, type TaskSettingsData } from '../../data/taskValues';
+import { journalDays, TASK_DEADLINES, type PermanentRule, type TaskSettingsData } from '../../data/taskValues';
 import { typo } from '../../utils/typography';
 import { BlankRules, CollapseCard } from './TestBlank';
 import './ClientParts.css';
@@ -91,6 +91,7 @@ export function taskFacts(data: TaskSettingsData, deadline: string, permanent?: 
       : deadline !== TASK_DEADLINES[0]
         ? [{ icon: <IconCalendar />, text: `Срок выполнения: ${deadline.toLowerCase()}` }]
         : []),
+    ...(permanent?.days ? [{ icon: <IconCalendar />, text: `Период ведения: ${journalDays(permanent.days)}` }] : []),
     { icon: <IconLock />, text: 'Ответы видит только специалист' },
   ];
 }
