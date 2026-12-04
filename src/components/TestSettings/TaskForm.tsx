@@ -45,12 +45,11 @@ const colorOf = (i: number) => PIE_COLORS[i % PIE_COLORS.length];
 // ——— Мелочи ———
 
 /** Вопрос и пояснение под ним: сверху поля. Без вопроса остаётся одно пояснение */
-function Ask({ label, hint, heading = false }: { label?: string; hint?: string; heading?: boolean }) {
+function Ask({ label, hint }: { label?: string; hint?: string }) {
   if (!label && !hint) return null;
-  const Title = heading ? 'h2' : 'p';
   return (
     <div className="tf-ask">
-      {label && <Title className={heading ? 'tf-entry-panel__title' : 'tf-prompt'}>{typo(label)}</Title>}
+      {label && <p className="tf-prompt">{typo(label)}</p>}
       {hint && <p className="tf-hint">{typo(hint)}</p>}
     </div>
   );
@@ -94,23 +93,22 @@ interface AnswerFieldProps {
   /** Подпись с контекстом записи для скринридера. */
   aria?: string;
   end?: ReactNode;
-  heading?: boolean;
   hideLabel?: boolean;
+  descriptionId?: string;
 }
 
 /** Подпись и поле остаются на своих местах при фокусе и вводе. */
-function AnswerField({ value, onChange, label, example, hint, rows = 1, max = MAX_TEXT, aria, end, heading = false, hideLabel = false }: AnswerFieldProps) {
+function AnswerField({ value, onChange, label, example, hint, rows = 1, max = MAX_TEXT, aria, end, hideLabel = false, descriptionId }: AnswerFieldProps) {
   const id = useId();
-  const caption = <label htmlFor={id} className={heading ? undefined : 'tf-prompt'}>{typo(label)}</label>;
   return (
     <div className="tf-answer-field">
       <div className={hideLabel ? 'visually-hidden' : 'tf-ask'}>
-        {heading ? <h2 className="tf-entry-panel__title">{caption}</h2> : caption}
+        <label htmlFor={id} className="tf-prompt">{typo(label)}</label>
         {hint && <p className="tf-hint" id={`${id}-hint`}>{typo(hint)}</p>}
       </div>
       <div className={`tf-box${end ? ' tf-box--end' : ''}`}>
         <AutoTextarea id={id} className="tf-box__input" rows={rows} maxLength={max} value={value}
-          placeholder={example} aria-label={aria} aria-describedby={hint ? `${id}-hint` : undefined} onChange={onChange} />
+          placeholder={example} aria-label={aria} aria-describedby={hint ? `${id}-hint` : descriptionId} onChange={onChange} />
         {end}
       </div>
     </div>
@@ -354,7 +352,7 @@ function Choice({ field, picked, onChange, scope }: { field: ChoiceField; picked
 }
 
 /** Список строк: доказательства «за» или «против». Строки можно добавлять и убирать (одна остаётся всегда) */
-function List({ field, rows, onChange, scope, panel = false }: { field: ListField; rows: string[]; onChange?: (next: string[]) => void; scope?: string; panel?: boolean }) {
+function List({ field, rows, onChange, scope, panel }: { field: ListField; rows: string[]; onChange?: (next: string[]) => void; scope?: string; panel?: EntryPanelField }) {
   if (!onChange) {
     const filled = rows.filter((line) => line.trim() !== '');
     return filled.length > 0 ? (
@@ -380,7 +378,8 @@ function List({ field, rows, onChange, scope, panel = false }: { field: ListFiel
                 label={label}
                 example={field.placeholder}
                 hint={!panel && !field.item && rows.length === 1 ? field.hint : undefined}
-                hideLabel={panel}
+                hideLabel={Boolean(panel)}
+                descriptionId={panel?.descriptionId}
                 aria={named(scope, label)}
                 onChange={(value) => onChange(rows.map((r, j) => (j === i ? value : r)))}
                 end={rows.length > 1 ? <RemoveButton label={`Удалить: ${label}`} filled={Boolean(line.trim())} onClick={() => onChange(rows.filter((_, j) => j !== i))} /> : undefined}
@@ -435,17 +434,49 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false 
 }) {
   return (
     <>
-      {field.groups.map((group, g) => (
-        <div key={g} className={panels ? 'tf-body tf-entry-panel' : 'tf-group'}>
-          {group.title && <p className="tf-group__title">{group.title}</p>}
-          {group.fields
-            .filter((inner) => !skip.includes(inner.id))
-            .map((inner, index) => (
-              <FieldBody key={inner.id} field={inner} number={0} values={entry} scope={title} onChange={onChange} heading={panels && index === 0} />
+      {field.groups.map((group, g) => {
+        const fields = group.fields.filter((inner) => !skip.includes(inner.id));
+        const [first, ...rest] = fields;
+        if (panels && (first?.kind === 'text' || first?.kind === 'list')) {
+          return <EntryPanel key={first.id} field={first} rest={rest} entry={entry} scope={title} onChange={onChange} />;
+        }
+        return (
+          <div key={g} className="tf-group">
+            {group.title && <p className="tf-group__title">{group.title}</p>}
+            {fields.map((inner) => (
+              <FieldBody key={inner.id} field={inner} number={0} values={entry} scope={title} onChange={onChange} />
             ))}
-        </div>
-      ))}
+          </div>
+        );
+      })}
     </>
+  );
+}
+
+type EntryPanelField = { descriptionId?: string };
+
+function EntryPanel({ field, rest, entry, scope, onChange }: {
+  field: Extract<TaskField, { kind: 'text' | 'list' }>;
+  rest: TaskField[];
+  entry: TaskValues;
+  scope: string;
+  onChange?: (next: TaskValues) => void;
+}) {
+  const headingId = useId();
+  const descriptionId = field.hint ? `${headingId}-hint` : undefined;
+  return (
+    <section className="tf-entry-panel" aria-labelledby={headingId}>
+      <header className="tf-entry-panel__head tf-ask">
+        <h2 className="tf-entry-panel__title" id={headingId}>{typo(field.label ?? 'Ваш ответ')}</h2>
+        {field.hint && <p className="tf-hint" id={descriptionId}>{typo(field.hint)}</p>}
+      </header>
+      <div className={`tf-entry-panel__body${field.kind === 'list' || rest.length ? ' tf-entry-panel__body--group' : ''}`}>
+        <FieldBody field={field} number={0} values={entry} scope={scope} onChange={onChange} panel={{ descriptionId }} />
+        {rest.map((inner) => (
+          <FieldBody key={inner.id} field={inner} number={0} values={entry} scope={scope} onChange={onChange} />
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -480,10 +511,10 @@ interface FieldProps {
   onChange?: (next: TaskValues) => void;
   /** Запись, в которой лежит поле («Запись 2»): входит в подпись поля для программы чтения */
   scope?: string;
-  heading?: boolean;
+  panel?: EntryPanelField;
 }
 
-function FieldBody({ field, number, values, onChange, scope, heading = false }: FieldProps) {
+function FieldBody({ field, number, values, onChange, scope, panel }: FieldProps) {
   const text = values.text[field.id] ?? '';
   const setText = (value: string) => onChange?.({ ...values, text: { ...values.text, [field.id]: value } });
 
@@ -532,14 +563,14 @@ function FieldBody({ field, number, values, onChange, scope, heading = false }: 
       if (!onChange) {
         return (
           <div className="tf-q">
-            <Ask label={field.label} hint={field.hint} />
+            {!panel && <Ask label={field.label} hint={field.hint} />}
             <Answer text={text} />
           </div>
         );
       }
       const label = field.label ?? 'Ваш ответ';
-      return <AnswerField value={text} onChange={setText} label={label} hint={field.hint}
-        example={field.placeholder} rows={field.rows} aria={named(scope, label)} heading={heading} />;
+      return <AnswerField value={text} onChange={setText} label={label} hint={panel ? undefined : field.hint}
+        example={field.placeholder} rows={field.rows} aria={named(scope, label)} hideLabel={Boolean(panel)} descriptionId={panel?.descriptionId} />;
     }
     case 'percent': {
       const value = values.percent[field.id];
@@ -599,8 +630,8 @@ function FieldBody({ field, number, values, onChange, scope, heading = false }: 
       const rows = listOf(field, values);
       return (
         <div className="tf-q">
-          {(heading || !onChange || field.item || rows.length > 1) && <Ask label={field.label} hint={field.hint} heading={heading} />}
-          <List field={field} rows={rows} scope={scope} panel={heading} onChange={onChange && ((next) => onChange({ ...values, list: { ...values.list, [field.id]: next } }))} />
+          {!panel && (!onChange || field.item || rows.length > 1) && <Ask label={field.label} hint={field.hint} />}
+          <List field={field} rows={rows} scope={scope} panel={panel} onChange={onChange && ((next) => onChange({ ...values, list: { ...values.list, [field.id]: next } }))} />
         </div>
       );
     }

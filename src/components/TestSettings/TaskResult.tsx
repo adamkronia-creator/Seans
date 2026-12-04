@@ -4,6 +4,7 @@ import { findClientTaskResult } from '../../data/clientTaskResults';
 import { TASK_LIBRARY } from '../../data/library';
 import { useTaskResult } from '../../data/selfTask';
 import { formText, progressOf, taskSettings } from '../../data/taskSettings';
+import { SmerResult } from './SmerResult';
 import { TaskForm } from './TaskForm';
 import { CollapseCard } from './TestBlank';
 import { TestHeader } from './TestHeader';
@@ -43,9 +44,9 @@ export function TaskResult({ resultId, onBack }: TaskResultProps) {
   }
 
   const { info, form, values } = result;
-  const progress = progressOf(data.blank.sections(form), values);
-  const summary = data.summary?.(values) ?? [];
-  const rows: { label: string; value: string }[] = [
+  const isSmer = task.id === 'smer';
+  const progress = isSmer ? undefined : progressOf(data.blank.sections(form), values);
+  const rows = progress ? [
     ...(result.record ? [{ label: 'Запись задания', value: `№${result.record}` }] : []),
     { label: 'Дата выполнения', value: info.date },
     { label: 'Время выполнения', value: info.time },
@@ -53,26 +54,29 @@ export function TaskResult({ resultId, onBack }: TaskResultProps) {
     ...(info.age ? [{ label: 'Возраст', value: info.age }] : []),
     ...(form ? [{ label: data.formLabel ?? 'Форма бланка', value: formText(data, form) }] : []),
     { label: 'Заполнено полей', value: `${progress.done} из ${progress.total}` },
-    ...summary,
-  ];
+    ...(data.summary?.(values) ?? []),
+  ] : [];
 
   return (
     <section className="test-settings">
       <TestHeader test={task} kind="task" status={own ? 'Результат задания' : 'Результат клиента'} onBack={onBack} />
       <div className="cc-wrap" key="result">
-        <div className="test-settings__scroll">
-          <CollapseCard title="Общая информация" id="cc-info">
-            <ul className="cc-info">
-              {rows.map(({ label, value }) => (
-                <li key={label}>
-                  <span className="cc-info__label">{label}</span>
-                  <span className="cc-info__value">{value}</span>
-                </li>
-              ))}
-            </ul>
-          </CollapseCard>
+        <div className={`test-settings__scroll${isSmer ? ' task-form-page smer-result' : ''}`}>
+          {isSmer ? <SmerResult info={info} values={values} record={result.record} /> : (
+            <CollapseCard title="Общая информация" id="cc-info">
+              <ul className="cc-info">
+                {rows.map(({ label, value }) => (
+                  <li key={label}>
+                    <span className="cc-info__label">{label}</span>
+                    <span className="cc-info__value">{value}</span>
+                  </li>
+                ))}
+              </ul>
+            </CollapseCard>
+          )}
 
-          <TaskForm data={data} form={form} options={{ comment: values.comment.trim() !== '', state: values.state !== undefined }} values={values} />
+          <TaskForm data={data} form={form} options={{ comment: values.comment.trim() !== '', state: values.state !== undefined }}
+            values={values} only={isSmer ? 'comment+state' : undefined} />
         </div>
       </div>
     </section>
