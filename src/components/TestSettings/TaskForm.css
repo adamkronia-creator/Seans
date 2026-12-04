@@ -1,13 +1,15 @@
 /* Общие поля, шкалы и карточки для бланка, прохождения, предпросмотра и результата. */
 
-/* Тело карточки бланка: на нём лежат поля и плитки. Здесь же краски подложек */
-.tf-body {
+/* Общие подложки полей и действий бланка. */
+:is(.tf-body, .tf-entry-flow) {
   --tf-line: var(--field-line, color-mix(in srgb, var(--text-secondary) 55%, transparent));
   --tf-tile: color-mix(in srgb, var(--text-primary) 6%, transparent);
   --tf-tile-strong: color-mix(in srgb, var(--text-primary) 12%, transparent);
   --tf-track: color-mix(in srgb, var(--text-primary) 18%, transparent);
   --tf-on: color-mix(in srgb, var(--action-primary) 16%, transparent);
+}
 
+.tf-body {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
@@ -800,6 +802,56 @@
 
 .tf-entry__title {
   margin: 0;
+}
+
+.tf-entry-flow {
+  display: grid;
+  flex-shrink: 0;
+  min-width: 0;
+  gap: var(--space-3);
+}
+
+.tf-entry-flow__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  padding-inline-start: var(--space-4);
+  color: var(--text-secondary);
+  font: var(--type-label);
+}
+
+.tf-entry-flow__header p {
+  margin: 0;
+}
+
+.tf-body.tf-entry-panel {
+  min-width: 0;
+  gap: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--glass-card);
+  box-shadow: var(--white-theme-card-shadow, var(--glass-shadow-panel));
+}
+
+.tf-entry-panel__title {
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-headline);
+}
+
+.tf-entry-panel .tf-q {
+  gap: var(--space-2);
+}
+
+.tf-entry-panel .tf-list > .tf-add {
+  align-self: flex-start;
+  width: auto;
+  padding-inline: var(--space-3);
+}
+
+.tf-entry-panel .tf-slider__value {
+  min-width: var(--space-14);
 }
 
 /* Группа полей записи: название — метка слева, до первого поля 16 */

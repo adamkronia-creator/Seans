@@ -21,7 +21,7 @@ export type TaskField =
   /** Список коротких строк, который клиент пополняет: доказательства «за» и «против». Сначала показано `count` строк, добавить можно до `max`; `item` — подпись строки на рамке («Факт» → «Факт 1»), без неё берётся короткое название списка */
   | { kind: 'list'; id: string; label: string; item?: string; hint?: string; placeholder: string; addLabel: string; count: number; max: number }
   /** Повторяющаяся запись из нескольких полей (запись дневника, дело плана, беспокойство): сначала показано `count` записей, добавить можно до `max` */
-  | { kind: 'entries'; id: string; title: string; addLabel: string; count: number; max: number; groups: EntryGroup[] };
+  | { kind: 'entries'; id: string; title: string; addLabel: string; count: number; max: number; groups: EntryGroup[]; layout?: 'panels' };
 
 export type ChoiceField = Extract<TaskField, { kind: 'choice' }>;
 export type ListField = Extract<TaskField, { kind: 'list' }>;
