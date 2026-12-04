@@ -242,11 +242,11 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
           }}
         />
       ) : view === 'blank' ? (
-        <ScrollHost className="test-settings__scroll" key="blank">
+        <ScrollHost className="test-settings__scroll task-form-page" key="blank">
           <BlankView task={task} form={data.formCount && rule ? JOURNAL_FORM : form} options={options} />
         </ScrollHost>
       ) : view === 'example' ? (
-        <ScrollHost className="test-settings__scroll" key="example">
+        <ScrollHost className="test-settings__scroll task-form-page" key="example">
           <ExampleView task={task} form={assignmentForm} options={options} />
         </ScrollHost>
       ) : (

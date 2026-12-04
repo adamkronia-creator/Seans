@@ -45,7 +45,7 @@ export function TaskPreview({ task, data, form, options, deadline, permanent }: 
         </div>
         <TestHeader test={task} kind="task" client={{}} status="Предпросмотр задания" />
         {!finished && <PassStrip at={at} total={steps.length - 1} onSteps={() => setChoosing(true)} />}
-        <div className="test-settings__scroll tp__screen" key={finished ? 'thanks' : step} {...swipe}>
+        <div className="test-settings__scroll task-form-page tp__screen" key={finished ? 'thanks' : step} {...swipe}>
           {finished ? (
             <TaskDone record={permanent ? 1 : undefined} limit={permanent?.limit} />
           ) : step === 'rules' ? (

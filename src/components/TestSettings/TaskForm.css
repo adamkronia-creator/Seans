@@ -704,6 +704,21 @@
   color: var(--text-link);
 }
 
+.task-form-page :is(.tf-box, .tf-slider, .tf-starter, .tf-option:not(:has(:checked)), .tf-chip:not(.tf-chip--static, .tf-chip--on)) {
+  background: var(--glass-card);
+}
+
+.task-form-page :is(.tf-box, .tf-slider, .tf-starter, .tf-option, .tf-chip:not(.tf-chip--static)),
+.task-form-page .tf-option:has(.tf-option__input:checked) {
+  box-shadow: var(--white-theme-card-shadow, var(--glass-shadow-panel));
+}
+
+.task-form-page .tf-box:focus-within {
+  outline: var(--controls-outline);
+  outline-color: var(--border-focus);
+  outline-offset: var(--controls-outline-offset);
+}
+
 /* ——— Список строк (доказательства «за» и «против», эмоции) ——— */
 
 .tf-list {

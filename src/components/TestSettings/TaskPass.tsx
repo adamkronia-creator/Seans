@@ -122,7 +122,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
     <>
       {!finished && strip}
       <div
-        className={`test-settings__scroll task-pass__content${moved && !finished ? ` pass-step pass-step--${moved}` : ''}`}
+        className={`test-settings__scroll task-form-page task-pass__content${moved && !finished ? ` pass-step pass-step--${moved}` : ''}`}
         key={finished ? 'thanks' : step}
         ref={scrollRef}
         tabIndex={-1}

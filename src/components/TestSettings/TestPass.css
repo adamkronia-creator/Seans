@@ -213,7 +213,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: var(--space-5);
+  min-height: var(--space-6);
+  padding-inline-start: var(--space-3);
 }
 
 .pass-strip__step {
@@ -231,20 +232,27 @@
 
 /* «Все шаги» — отдельная кнопка в шапке бланка. */
 .pass-strip__steps {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: var(--size-touch);
-  padding: 0 var(--space-2);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-md);
   color: var(--text-link);
   font: var(--type-label);
+  line-height: var(--line-height-xs);
   white-space: nowrap;
-  background: var(--bg-subtle);
+  background: transparent;
+}
+
+.pass-strip__steps::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--space-6) - var(--size-touch)) / 2) 0;
 }
 
 .pass-strip__steps:active {
-  background: var(--glass-solid);
+  opacity: 0.75;
 }
 
 .pass-strip__steps svg {

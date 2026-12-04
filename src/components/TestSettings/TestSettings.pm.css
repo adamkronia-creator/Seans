@@ -842,7 +842,7 @@
   scroll-padding-block: var(--settings-content-start) var(--scroll-bottom-tabbar);
 }
 
-[data-pm] .test-settings__scroll:is(.ts-settings-page, .ts-material-page) :is(.blank-card, .ts-card, .cc-alert) {
+[data-pm] .test-settings__scroll:is(.ts-settings-page, .ts-material-page, .task-form-page) :is(.blank-card, .ts-card, .cc-alert) {
   border: 0;
 }
 
