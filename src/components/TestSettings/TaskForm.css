@@ -860,6 +860,33 @@
   color: var(--text-secondary);
 }
 
+.tf-diary-answer {
+  min-width: 0;
+}
+
+.ts-message__foot.tf-diary-answer__tools {
+  margin-top: var(--space-1);
+  gap: var(--space-1);
+}
+
+.tf-diary-answer__tools > .ts-message__mic {
+  justify-content: center;
+  align-items: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-full);
+}
+
+.tf-diary-answer__tools > .ts-message__mic[aria-pressed='true'] {
+  color: var(--text-link);
+}
+
+.tf-diary-answer__notice {
+  text-align: end;
+}
+
 [data-pm] .tf-entry-panel > .profile__add {
   border-top: 0;
 }
@@ -890,6 +917,7 @@
 .task-form-page .tf-diary-emotions .tf-slider {
   flex: 1;
   min-width: 0;
+  column-gap: inherit;
   padding: 0;
   background: none;
   box-shadow: none;

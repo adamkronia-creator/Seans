@@ -1,15 +1,17 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type RefObject } from 'react';
 
 /** Textarea, которая растёт по тексту: виден весь текст без внутренней прокрутки */
 export function AutoTextarea({
   value,
   onChange,
+  inputRef,
   ...rest
-}: { value: string; onChange: (v: string) => void } & Omit<
+}: { value: string; onChange: (v: string) => void; inputRef?: RefObject<HTMLTextAreaElement> } & Omit<
   React.TextareaHTMLAttributes<HTMLTextAreaElement>,
   'value' | 'onChange'
 >) {
-  const ref = useRef<HTMLTextAreaElement>(null);
+  const ownRef = useRef<HTMLTextAreaElement>(null);
+  const ref = inputRef ?? ownRef;
   const fit = () => {
     const el = ref.current;
     if (!el) return;

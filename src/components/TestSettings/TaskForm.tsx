@@ -1,7 +1,8 @@
-import { useId, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { IconPlus, IconTestChevronDown } from '../icons';
 import IconTrash from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
 import { AutoTextarea } from '../EditSheet/AutoTextarea';
+import { DiaryAnswer } from './DiaryAnswer';
 import { ConfirmSheet } from './PassParts';
 import { IconTaskState } from './TaskIcons';
 import { typo } from '../../utils/typography';
@@ -462,6 +463,8 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
 }) {
   const fieldId = useId();
   const rows = listOf(field, entry).map((text, index) => ({ text, score: entry.listRatings?.[field.id]?.[index] ?? null }));
+  const keys = useRef({ next: 0, rows: [] as number[] }).current;
+  while (keys.rows.length < rows.length) keys.rows.push(keys.next++);
   const update = (next: typeof rows) => onChange({
     ...entry,
     list: { ...entry.list, [field.id]: next.map(({ text }) => text) },
@@ -472,13 +475,13 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
     <ul className="tf-diary-emotions">
       {rows.map((row, index) => {
         const label = `Эмоция ${index + 1}`;
-        const id = `${fieldId}-${index}`;
+        const key = keys.rows[index];
+        const id = `${fieldId}-${key}`;
         const emotion = row.text.trim();
         return (
-          <li key={index}>
-            <label htmlFor={id} className="visually-hidden">{named(scope, label)}</label>
-            <AutoTextarea id={id} rows={1} className="ts-message__input" value={row.text} maxLength={MAX_TEXT}
-              placeholder={field.placeholder} aria-describedby={descriptionId}
+          <li key={key}>
+            <DiaryAnswer id={id} label={named(scope, label)} value={row.text} limit={MAX_TEXT}
+              placeholder={field.placeholder} descriptionId={descriptionId}
               onChange={(text) => change(index, { ...row, text })} />
             <div className="tf-diary-emotions__rating">
               <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
@@ -487,7 +490,10 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
                 min={1} top={10} step={1} text={(score) => `${score}/10`} />
               {rows.length > 1 && (
                 <RemoveButton label={`Удалить: ${label}`} filled={Boolean(emotion) || row.score !== null}
-                  onClick={() => update(rows.filter((_, i) => i !== index))} />
+                  onClick={() => {
+                    keys.rows.splice(index, 1);
+                    update(rows.filter((_, i) => i !== index));
+                  }} />
               )}
             </div>
           </li>
@@ -521,12 +527,9 @@ function EntryPanel({ field, rest, entry, scope, onChange }: {
           </div>
         )}
         {field.kind === 'text' && onChange ? (
-          <>
-            <label htmlFor={inputId} className="visually-hidden">{named(scope, label)}</label>
-            <AutoTextarea id={inputId} rows={1} className="ts-message__input" value={entry.text[field.id] ?? ''} maxLength={MAX_TEXT}
-              placeholder="Ваш ответ" aria-describedby={descriptionId}
-              onChange={(text) => onChange({ ...entry, text: { ...entry.text, [field.id]: text } })} />
-          </>
+          <DiaryAnswer id={inputId} label={named(scope, label)} value={entry.text[field.id] ?? ''} limit={MAX_TEXT}
+            placeholder="Ваш ответ" descriptionId={descriptionId}
+            onChange={(text) => onChange({ ...entry, text: { ...entry.text, [field.id]: text } })} />
         ) : field.kind === 'list' && list && onChange ? (
           <DiaryEmotions field={field} entry={entry} scope={scope} descriptionId={descriptionId} onChange={onChange} />
         ) : <FieldBody field={field} number={0} values={entry} scope={scope} onChange={onChange} />}
