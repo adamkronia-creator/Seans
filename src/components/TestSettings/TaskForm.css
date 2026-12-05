@@ -891,6 +891,12 @@
   margin-block: calc((var(--line-height-md) - var(--size-touch)) / 2);
 }
 
+.task-form-page .tf-diary-emotions .tf-slider {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
 /* Группа полей записи: название — метка слева, до первого поля 16 */
 .tf-group {
   display: flex;
