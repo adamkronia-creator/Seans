@@ -519,7 +519,9 @@ html:has([data-pm]) body {
 [data-pm] .chips-pill,
 [data-pm] .screen-header__chips .catalog-filter-chip[data-filtered]::before {
   box-sizing: border-box;
-  border: var(--active-ring-width) solid var(--active-ring-color);
+  border: 0;
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
   background: var(--glass-chip-active);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
@@ -753,7 +755,9 @@ html:has([data-pm]) body {
 }
 
 [data-pm] .screen-header__chips .chip--dragging.chip--active::before {
-  border-color: var(--glass-border-blue);
+  border: 0;
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
   background: var(--glass-chip-active);
 }
 

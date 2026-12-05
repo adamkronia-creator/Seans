@@ -476,20 +476,20 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
         const emotion = row.text.trim();
         return (
           <li key={index}>
-            <div className="tf-diary-emotions__input">
-              <label htmlFor={id} className="visually-hidden">{named(scope, label)}</label>
-              <AutoTextarea id={id} rows={1} className="ts-message__input" value={row.text} maxLength={MAX_TEXT}
-                placeholder={field.placeholder} aria-describedby={descriptionId}
-                onChange={(text) => change(index, { ...row, text })} />
+            <label htmlFor={id} className="visually-hidden">{named(scope, label)}</label>
+            <AutoTextarea id={id} rows={1} className="ts-message__input" value={row.text} maxLength={MAX_TEXT}
+              placeholder={field.placeholder} aria-describedby={descriptionId}
+              onChange={(text) => change(index, { ...row, text })} />
+            <div className="tf-diary-emotions__rating">
+              <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
+                onChange={(score) => change(index, { ...row, score })}
+                label={named(scope, emotion ? `Оценка: ${emotion}` : `Оценка эмоции ${index + 1}`)}
+                min={1} top={10} step={1} text={(score) => `${score}/10`} />
               {rows.length > 1 && (
                 <RemoveButton label={`Удалить: ${label}`} filled={Boolean(emotion) || row.score !== null}
                   onClick={() => update(rows.filter((_, i) => i !== index))} />
               )}
             </div>
-            <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
-              onChange={(score) => change(index, { ...row, score })}
-              label={named(scope, emotion ? `Оценка: ${emotion}` : `Оценка эмоции ${index + 1}`)}
-              min={1} top={10} step={1} text={(score) => `${score}/10`} />
           </li>
         );
       })}

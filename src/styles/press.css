@@ -83,11 +83,17 @@ summary {
 :is(
   button[aria-pressed='true'],
   button[role='tab'][aria-selected='true'],
-  button[aria-current='page'],
+  button[aria-current]:not([aria-current='false']),
+  button[aria-checked='true']:not(.gu-row--switch),
+  .gu-row--switch[aria-checked='true'] .switch,
+  button.composer__emoji--active,
+  button.cc-sort--on,
+  button.msg-react__emoji--on,
+  button.ts-select--settings[aria-expanded='true'],
   button.sheet__button--primary:enabled,
   button.messages__fab:enabled,
   button.ph__fab:enabled
-):not(:focus-visible, .rich-toolbar__button, .ptabs__tab, .tabbar__item, .test-settings__button, .catalog-layout .segmented-control__item, .screen-header__chips:has(.chips-pill) .chip) {
-  outline: var(--active-ring-width) solid var(--active-ring-color);
-  outline-offset: calc(var(--active-ring-width) * -1);
+):not(:focus-visible, :focus-visible > .switch, .tabbar__item, .test-settings__button, .segmented-control__item, .screen-header__chips:has(.chips-pill) .chip, .screen-header__chips .catalog-filter-chip[data-filtered]) {
+  outline: var(--controls-outline, var(--active-ring-width) solid var(--active-ring-color));
+  outline-offset: var(--controls-outline-offset, calc(var(--active-ring-width) * -1));
 }

@@ -877,7 +877,6 @@
 
 .ts-select--settings[aria-expanded="true"] {
   background: var(--bg-subtle);
-  box-shadow: var(--active-ring);
 }
 
 .ts-select--settings .ts-select__chevron {
