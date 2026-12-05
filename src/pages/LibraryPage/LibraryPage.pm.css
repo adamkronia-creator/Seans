@@ -230,7 +230,7 @@
 .library-send__button {
   width: 100%;
   height: var(--size-touch);
-  border: 1px solid var(--glass-border-blue);
+  border: 0;
   border-radius: var(--radius-md);
   background: var(--glass-chip-active);
   color: var(--action-primary-text);

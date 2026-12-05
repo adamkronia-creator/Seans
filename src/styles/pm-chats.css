@@ -574,6 +574,12 @@ html:has([data-pm]) body {
   box-shadow: none;
 }
 
+/* Закреплённые действия над панелью разделов используют её обводку. */
+[data-pm] :is(.test-settings__cta button, .library-send__button, .folder-edit__done):not(:focus-visible) {
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+}
+
 /* Плашка выбранного раздела одна на всю панель и скользит к новому разделу: ширина — четверть внутренней ширины, сдвиг — на номер раздела */
 [data-pm]:has(.messages, .chat, .profile, .test-settings, .events, .ct--contact) .tabbar__pill {
   position: absolute;

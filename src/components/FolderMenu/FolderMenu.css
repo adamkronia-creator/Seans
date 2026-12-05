@@ -105,7 +105,7 @@
   bottom: var(--actions-bottom);
   z-index: 15;
   height: var(--size-touch, 44px);
-  border: 1px solid var(--glass-border-blue, transparent);
+  border: 0;
   border-radius: var(--radius-full);
   background: var(--glass-chip-active, var(--color-accent));
   -webkit-backdrop-filter: var(--glass-filter);
