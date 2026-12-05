@@ -808,7 +808,11 @@
   display: grid;
   flex-shrink: 0;
   min-width: 0;
-  gap: var(--space-3);
+  gap: var(--block-gap);
+}
+
+.tf-entry-flow > .tf-entries {
+  gap: var(--space-6);
 }
 
 .tf-entry-flow__header {
@@ -822,8 +826,9 @@
   font: var(--type-label);
 }
 
-.tf-entry-flow__header p {
+.tf-entry-flow__header :is(p, .tf-entry__title) {
   margin: 0;
+  font: inherit;
 }
 
 .tf-entry-panel {
@@ -851,9 +856,10 @@
   font: var(--type-headline);
 }
 
-.tf-entry-panel__body {
+.tf-entry-panel > .tf-entry-panel__body {
   display: grid;
   gap: var(--space-3);
+  padding: var(--space-3) var(--reading-pad);
 }
 
 .tf-entry-panel__body .ts-message__input::placeholder {
@@ -861,12 +867,33 @@
 }
 
 .tf-entry-panel__description {
+  gap: var(--space-2);
   padding-bottom: var(--space-3);
-  border-bottom: var(--hairline) solid var(--divider);
+  box-shadow: inset 0 calc(-1 * var(--hairline)) 0 var(--divider);
 }
 
 .tf-diary-answer {
+  display: grid;
+  gap: var(--space-1);
   min-width: 0;
+}
+
+.tf-diary-answer .ts-message__input {
+  font: var(--type-body);
+}
+
+.ts-message__foot.tf-diary-answer__tools {
+  margin-top: 0;
+}
+
+.tf-diary-answer__tools > .ts-message__mic {
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  margin-block: 0;
+  padding: 0;
+  border-radius: var(--radius-full);
 }
 
 .tf-diary-answer__tools > .tf-diary-answer__emoji {
@@ -899,7 +926,7 @@
 
 .tf-diary-emotions > li + li {
   padding-top: var(--space-3);
-  border-top: var(--hairline) solid var(--border-subtle);
+  box-shadow: inset 0 var(--hairline) 0 var(--border-subtle);
 }
 
 .tf-diary-emotions__rating {
@@ -917,10 +944,15 @@
   box-shadow: none;
 }
 
+.tf-diary-emotions .tf-slider__range {
+  height: var(--size-touch);
+}
+
 .tf-diary-emotions .tf-slider__value {
   width: var(--size-touch);
   min-width: var(--size-touch);
   font-size: var(--font-size-md);
+  line-height: var(--line-height-sm);
   text-align: center;
 }
 

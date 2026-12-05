@@ -400,6 +400,7 @@ function List({ field, rows, onChange, scope, ratings }: { field: ListField; row
 function Entries({ field, values, onChange }: { field: EntriesField; values: TaskValues; onChange?: (next: TaskValues) => void }) {
   const list = entriesOf(field, values);
   const shown = onChange ? list : filledEntries(field, values);
+  const panels = field.layout === 'panels' && Boolean(onChange);
   const set = (next: TaskValues[]) => onChange?.({ ...values, entries: { ...values.entries, [field.id]: next } });
   if (shown.length === 0) return <p className="tf-empty">Не заполнено</p>;
   return (
@@ -408,12 +409,12 @@ function Entries({ field, values, onChange }: { field: EntriesField; values: Tas
         {shown.map((entry, i) => {
           const title = `${field.title} ${i + 1}`;
           return (
-            <li key={i} className={field.layout === 'panels' && onChange ? 'tf-entry-flow' : 'tf-entry'}>
-              <div className="tf-entry__head">
+            <li key={i} className={panels ? 'tf-entry-flow' : 'tf-entry'}>
+              <div className={panels ? 'tf-entry-flow__header' : 'tf-entry__head'}>
                 <h5 className="tf-entry__title">{title}</h5>
                 {onChange && list.length > 1 && <RemoveButton label={`Удалить: ${title}`} filled={entryFilled(field, entry)} onClick={() => set(list.filter((_, j) => j !== i))} />}
               </div>
-              <EntryGroups field={field} entry={entry} title={title} panels={field.layout === 'panels' && Boolean(onChange)}
+              <EntryGroups field={field} entry={entry} title={title} panels={panels}
                 onChange={onChange && ((next) => set(list.map((e, j) => (j === i ? next : e))))} />
             </li>
           );
