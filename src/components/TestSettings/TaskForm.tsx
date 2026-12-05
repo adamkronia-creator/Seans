@@ -483,20 +483,22 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
           <li key={key}>
             <DiaryAnswer id={id} label={named(scope, label)} value={row.text} limit={MAX_TEXT}
               placeholder={field.placeholder} descriptionId={descriptionId}
-              onChange={(text) => change(index, { ...row, text })} />
-            <div className="tf-diary-emotions__rating">
-              <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
-                onChange={(score) => change(index, { ...row, score })}
-                label={named(scope, emotion ? `Оценка: ${emotion}` : `Оценка эмоции ${index + 1}`)}
-                min={1} top={10} step={1} text={(score) => `${score}/10`} />
-              {rows.length > 1 && (
-                <RemoveButton label={`Удалить: ${label}`} filled={Boolean(emotion) || row.score !== null}
-                  onClick={() => {
-                    keys.rows.splice(index, 1);
-                    update(rows.filter((_, i) => i !== index));
-                  }} />
-              )}
-            </div>
+              onChange={(text) => change(index, { ...row, text })}
+              rating={
+                <div className="tf-diary-emotions__rating">
+                  <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
+                    onChange={(score) => change(index, { ...row, score })}
+                    label={named(scope, emotion ? `Оценка: ${emotion}` : `Оценка эмоции ${index + 1}`)}
+                    min={1} top={10} step={1} text={(score) => `${score}/10`} />
+                  {rows.length > 1 && (
+                    <RemoveButton label={`Удалить: ${label}`} filled={Boolean(emotion) || row.score !== null}
+                      onClick={() => {
+                        keys.rows.splice(index, 1);
+                        update(rows.filter((_, i) => i !== index));
+                      }} />
+                  )}
+                </div>
+              } />
           </li>
         );
       })}

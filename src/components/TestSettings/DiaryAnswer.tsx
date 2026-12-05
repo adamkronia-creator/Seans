@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AutoTextarea } from '../EditSheet/AutoTextarea';
 import { Frame } from '../Frame/Frame';
 import { EmojiPanel } from '../MessageInput/EmojiPanel';
@@ -26,10 +26,11 @@ interface DiaryAnswerProps {
   placeholder: string;
   value: string;
   limit: number;
+  rating?: ReactNode;
   onChange: (value: string) => void;
 }
 
-export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, onChange }: DiaryAnswerProps) {
+export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, onChange }: DiaryAnswerProps) {
   const input = useRef<HTMLTextAreaElement>(null);
   const recognition = useRef<Recognition | null>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -56,7 +57,7 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
       return;
     }
     setNotice('');
-    const shouldFocus = !spoken || document.activeElement === area;
+    const shouldFocus = !emojiOpen && (!spoken || document.activeElement === area);
     onChange(before + inserted + after);
     requestAnimationFrame(() => {
       if (input.current !== area) return;
@@ -116,26 +117,29 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
           onChange(next);
         }} />
       <div className="ts-message__foot tf-diary-answer__tools">
-        <button type="button" className="ts-message__mic tf-diary-answer__emoji" aria-label="Добавить эмодзи" aria-haspopup="dialog"
-          aria-expanded={emojiOpen} onClick={() => setEmojiOpen(true)}>
-          <IconEmoji aria-hidden="true" />
-        </button>
-        <span className="ts-message__count">{value.length} / {limit}</span>
+        {rating}
+        <span className="ts-message__count" title={rating ? `${value.length} / ${limit}` : undefined}>
+          {value.length}<span className={rating ? 'tf-diary-answer__limit' : undefined}> / {limit}</span>
+        </span>
         <button type="button" className="ts-message__mic" aria-label={listening ? 'Остановить диктовку' : 'Надиктовать ответ'}
           aria-pressed={listening} onClick={toggleMic}>
           <IconTestMic aria-hidden="true" />
         </button>
+        <button type="button" className="ts-message__mic" aria-label="Добавить эмодзи" aria-haspopup="dialog"
+          aria-expanded={emojiOpen} onClick={() => {
+            input.current?.blur();
+            setEmojiOpen(true);
+          }}>
+          <IconEmoji aria-hidden="true" />
+        </button>
       </div>
       {(listening || notice) && <p className="tf-hint tf-diary-answer__notice" role="status">{notice || 'Идёт диктовка'}</p>}
       {emojiOpen && (
-        <Frame title="Добавить эмодзи" onClose={() => {
+        <Frame title="Добавить эмодзи" hideHeading onClose={() => {
           setEmojiOpen(false);
           input.current?.focus({ preventScroll: true });
         }}>
-          <EmojiPanel onPick={(emoji) => {
-            setEmojiOpen(false);
-            insert(emoji);
-          }} />
+          <div className="tf-diary-emoji-picker"><EmojiPanel onPick={insert} /></div>
         </Frame>
       )}
     </div>

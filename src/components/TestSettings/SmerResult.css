@@ -10,7 +10,7 @@
   padding: var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--glass-card);
-  box-shadow: var(--white-theme-card-shadow, var(--glass-shadow-panel));
+  box-shadow: var(--diary-panel-shadow, var(--glass-shadow-panel));
 }
 
 .smer-result__overview-head,
