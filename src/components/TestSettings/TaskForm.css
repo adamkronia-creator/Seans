@@ -897,6 +897,13 @@
   box-shadow: none;
 }
 
+.tf-diary-emotions .tf-slider__value {
+  width: var(--size-touch);
+  min-width: var(--size-touch);
+  font-size: var(--font-size-md);
+  text-align: center;
+}
+
 /* Группа полей записи: название — метка слева, до первого поля 16 */
 .tf-group {
   display: flex;

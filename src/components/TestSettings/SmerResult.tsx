@@ -11,8 +11,8 @@ function ResultAnswer({ text }: { text?: string }) {
 
 function DiaryRecord({ value, title }: { value: TaskValues; title?: string }) {
   const emotions = (value.list.emotions ?? [])
-    .map((emotion, index) => ({ name: emotion.trim(), score: value.listRatings?.emotions?.[index] }))
-    .filter(({ name }) => name);
+    .map((emotion, index) => ({ name: emotion.trim(), score: value.listRatings?.emotions?.[index], number: index + 1 }))
+    .filter(({ name, score }) => name || score != null);
   const strength = value.percent.power;
   return (
     <article className="smer-result__card">
@@ -31,9 +31,9 @@ function DiaryRecord({ value, title }: { value: TaskValues; title?: string }) {
           <dd>
             {emotions.length > 0 ? (
               <ul className="smer-result__emotions">
-                {emotions.map(({ name, score }, index) => (
-                  <li key={index}>
-                    {name}{score != null && <strong className="smer-result__emotion-score">{score}/10</strong>}
+                {emotions.map(({ name, score, number }) => (
+                  <li key={number}>
+                    {name || `Эмоция ${number}`}{score != null && <strong className="smer-result__emotion-score">{score}/10</strong>}
                   </li>
                 ))}
               </ul>

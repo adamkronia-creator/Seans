@@ -133,7 +133,6 @@ function Slider({
   text,
   ends,
   tone,
-  disabled,
 }: {
   value: number | undefined;
   onChange: (v: number) => void;
@@ -146,7 +145,6 @@ function Slider({
   ends?: [string, string];
   /** Цвет заливки дорожки, если не акцентный: у доли «пирога» — цвет её куска */
   tone?: string;
-  disabled?: boolean;
 }) {
   const shown = Math.max(min, Math.min(value ?? min, cap));
   return (
@@ -158,7 +156,6 @@ function Slider({
         max={top}
         step={step}
         value={shown}
-        disabled={disabled}
         aria-label={label}
         aria-valuetext={value === undefined ? 'Не выбрано' : text(shown)}
         style={{ '--fill': ((shown - min) / (top - min)) * 100 } as CSSProperties}
@@ -357,11 +354,12 @@ function Choice({ field, picked, onChange, scope }: { field: ChoiceField; picked
 /** Список строк: доказательства «за» или «против». Строки можно добавлять и убирать (одна остаётся всегда) */
 function List({ field, rows, onChange, scope, ratings }: { field: ListField; rows: string[]; onChange?: (next: string[]) => void; scope?: string; ratings?: (number | null)[] }) {
   if (!onChange) {
-    const filled = rows.map((line, index) => ({ line, score: ratings?.[index] })).filter(({ line }) => line.trim());
+    const filled = rows.map((line, index) => ({ line: line.trim(), score: ratings?.[index], number: index + 1 }))
+      .filter(({ line, score }) => line || score != null);
     return filled.length > 0 ? (
       <ul className="tf-bullets">
-        {filled.map(({ line, score }, i) => (
-          <li key={i}>{line}{score != null && ` · ${score}/10`}</li>
+        {filled.map(({ line, score, number }) => (
+          <li key={number}>{line || `${field.item ?? field.label} ${number}`}{score != null && ` · ${score}/10`}</li>
         ))}
       </ul>
     ) : (
@@ -482,16 +480,16 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
               <label htmlFor={id} className="visually-hidden">{named(scope, label)}</label>
               <AutoTextarea id={id} rows={1} className="ts-message__input" value={row.text} maxLength={MAX_TEXT}
                 placeholder={field.placeholder} aria-describedby={descriptionId}
-                onChange={(text) => change(index, { text, score: text.trim() ? row.score : null })} />
+                onChange={(text) => change(index, { ...row, text })} />
               {rows.length > 1 && (
-                <RemoveButton label={`Удалить: ${label}`} filled={Boolean(row.text.trim())}
+                <RemoveButton label={`Удалить: ${label}`} filled={Boolean(emotion) || row.score !== null}
                   onClick={() => update(rows.filter((_, i) => i !== index))} />
               )}
             </div>
             <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
               onChange={(score) => change(index, { ...row, score })}
               label={named(scope, emotion ? `Оценка: ${emotion}` : `Оценка эмоции ${index + 1}`)}
-              min={1} top={10} step={1} disabled={!emotion} text={(score) => `${score}/10`} />
+              min={1} top={10} step={1} text={(score) => `${score}/10`} />
           </li>
         );
       })}

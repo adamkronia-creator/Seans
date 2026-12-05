@@ -489,7 +489,7 @@ const smerSections = (form: string): TaskSection[] => [
           },
           {
             fields: [
-              { kind: 'list', id: 'emotions', label: 'Э — Эмоции', item: 'Эмоция', hint: 'Напишите и оцените переживания, которые вы испытали во время и после события.\n\nПример: тревога 8/10, стыд 6/10', placeholder: 'Введите эмоцию', addLabel: 'Добавить эмоцию', count: 1, max: 5, rating: { legacyPercentId: 'power' } },
+              { kind: 'list', id: 'emotions', label: 'Э — Эмоции', item: 'Эмоция', hint: 'Напишите и оцените переживания, которые вы испытали во время и после события.\n\nПример: тревога 8/10, стыд 6/10', placeholder: 'Ваш ответ', addLabel: 'Добавить эмоцию', count: 1, max: 5, rating: { legacyPercentId: 'power' } },
             ],
           },
           {

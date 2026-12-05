@@ -233,7 +233,10 @@ function isFilled(field: TaskField, values: TaskValues): boolean {
       return (values.choice[field.id] ?? []).length > 0;
     case 'list':
       return (values.list[field.id] ?? []).some((line) => line.trim() !== '') ||
-        (field.rating !== undefined && values.percent[field.rating.legacyPercentId] !== undefined);
+        (field.rating !== undefined && (
+          values.percent[field.rating.legacyPercentId] !== undefined ||
+          (values.listRatings?.[field.id] ?? []).some((score) => score != null)
+        ));
     case 'entries':
       return entriesOf(field, values).some((entry) => entryFilled(field, entry));
   }
@@ -245,6 +248,7 @@ export const valuesFilled = (v: TaskValues): boolean =>
   Object.keys(v.percent).length > 0 ||
   Object.keys(v.scale).length > 0 ||
   Object.values(v.choice).some((c) => c.length > 0) ||
+  Object.values(v.listRatings ?? {}).some((scores) => scores.some((score) => score != null)) ||
   Object.values(v.list).some((l) => l.some((t) => t.trim() !== ''));
 
 /** В записи заполнено хотя бы одно поле */
