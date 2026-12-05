@@ -851,43 +851,54 @@
   font: var(--type-headline);
 }
 
-.tf-entry-panel__body--group {
+.tf-entry-panel__body {
   display: grid;
-  gap: var(--space-4);
-  padding: var(--space-2) var(--space-4) var(--space-4);
+  gap: var(--space-3);
 }
 
-.task-form-page .tf-entry-panel .tf-box {
+.tf-entry-panel__body .ts-message__input::placeholder {
+  color: var(--text-secondary);
+}
+
+[data-pm] .tf-entry-panel > .profile__add {
+  border-top: 0;
+}
+
+[data-pm] .tf-entry-panel > .profile__add:not([data-pressed]) {
+  background-color: var(--glass-card);
+}
+
+.tf-diary-emotions {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tf-diary-emotions > li + li {
+  padding-top: var(--space-3);
+  border-top: var(--hairline) solid var(--border-subtle);
+}
+
+.tf-diary-emotions__input {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.tf-diary-emotions__input .tf-remove {
+  margin-block: calc((var(--line-height-md) - var(--size-touch)) / 2);
+}
+
+.task-form-page .tf-diary-emotions .tf-slider {
+  padding: 0;
   background: transparent;
   box-shadow: none;
 }
 
-.tf-entry-panel__body > .tf-answer-field .tf-box {
-  padding-inline: var(--space-4);
-  border-radius: var(--radius-md);
-}
-
-.tf-entry-panel .tf-list .tf-box {
-  margin-inline: calc(var(--space-2) * -1);
-  padding-inline-start: var(--space-2);
-}
-
-.tf-entry-panel .tf-list__rows > li + li {
-  border-top: var(--hairline) solid var(--border-subtle);
-}
-
-.tf-entry-panel .tf-q {
-  gap: var(--space-2);
-}
-
-.tf-entry-panel .tf-list > .tf-add {
-  align-self: flex-start;
-  width: auto;
-  padding-inline: var(--space-3);
-}
-
 .tf-entry-panel .tf-slider__value {
-  min-width: var(--space-14);
+  min-width: var(--space-12);
 }
 
 /* Группа полей записи: название — метка слева, до первого поля 16 */

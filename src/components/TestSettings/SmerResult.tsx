@@ -10,26 +10,32 @@ function ResultAnswer({ text }: { text?: string }) {
 }
 
 function DiaryRecord({ value, title }: { value: TaskValues; title?: string }) {
-  const emotions = (value.list.emotions ?? []).map((emotion) => emotion.trim()).filter(Boolean);
+  const emotions = (value.list.emotions ?? [])
+    .map((emotion, index) => ({ name: emotion.trim(), score: value.listRatings?.emotions?.[index] }))
+    .filter(({ name }) => name);
   const strength = value.percent.power;
   return (
     <article className="smer-result__card">
       {title && <h2 className="smer-result__title">{title}</h2>}
       <dl className="smer-result__answers">
         <div>
-          <dt>Ситуация</dt>
+          <dt>Событие</dt>
           <dd><ResultAnswer text={value.text.situation} /></dd>
         </div>
         <div>
-          <dt>Мысль</dt>
+          <dt>Мысли</dt>
           <dd><ResultAnswer text={value.text.thought} /></dd>
         </div>
         <div>
-          <dt>Эмоция</dt>
+          <dt>Эмоции</dt>
           <dd>
             {emotions.length > 0 ? (
               <ul className="smer-result__emotions">
-                {emotions.map((emotion, index) => <li key={index}>{emotion}</li>)}
+                {emotions.map(({ name, score }, index) => (
+                  <li key={index}>
+                    {name}{score != null && <strong className="smer-result__emotion-score">{score}/10</strong>}
+                  </li>
+                ))}
               </ul>
             ) : <ResultAnswer />}
             {strength !== undefined && (
@@ -46,7 +52,7 @@ function DiaryRecord({ value, title }: { value: TaskValues; title?: string }) {
           </dd>
         </div>
         <div>
-          <dt>Реакция</dt>
+          <dt>Реакции</dt>
           <dd><ResultAnswer text={value.text.reaction} /></dd>
         </div>
       </dl>

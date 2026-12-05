@@ -108,12 +108,20 @@
 }
 
 .smer-result__emotions li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
   max-width: 100%;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--bg-subtle);
   color: var(--text-primary);
   font: var(--type-caption);
+}
+
+.smer-result__emotion-score {
+  color: var(--text-link);
+  font-variant-numeric: tabular-nums;
 }
 
 .smer-result__strength {

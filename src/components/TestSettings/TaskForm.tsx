@@ -93,22 +93,20 @@ interface AnswerFieldProps {
   /** Подпись с контекстом записи для скринридера. */
   aria?: string;
   end?: ReactNode;
-  hideLabel?: boolean;
-  descriptionId?: string;
 }
 
 /** Подпись и поле остаются на своих местах при фокусе и вводе. */
-function AnswerField({ value, onChange, label, example, hint, rows = 1, max = MAX_TEXT, aria, end, hideLabel = false, descriptionId }: AnswerFieldProps) {
+function AnswerField({ value, onChange, label, example, hint, rows = 1, max = MAX_TEXT, aria, end }: AnswerFieldProps) {
   const id = useId();
   return (
     <div className="tf-answer-field">
-      <div className={hideLabel ? 'visually-hidden' : 'tf-ask'}>
+      <div className="tf-ask">
         <label htmlFor={id} className="tf-prompt">{typo(label)}</label>
         {hint && <p className="tf-hint" id={`${id}-hint`}>{typo(hint)}</p>}
       </div>
       <div className={`tf-box${end ? ' tf-box--end' : ''}`}>
         <AutoTextarea id={id} className="tf-box__input" rows={rows} maxLength={max} value={value}
-          placeholder={example} aria-label={aria} aria-describedby={hint ? `${id}-hint` : descriptionId} onChange={onChange} />
+          placeholder={example} aria-label={aria} aria-describedby={hint ? `${id}-hint` : undefined} onChange={onChange} />
         {end}
       </div>
     </div>
@@ -352,13 +350,13 @@ function Choice({ field, picked, onChange, scope }: { field: ChoiceField; picked
 }
 
 /** Список строк: доказательства «за» или «против». Строки можно добавлять и убирать (одна остаётся всегда) */
-function List({ field, rows, onChange, scope, panel }: { field: ListField; rows: string[]; onChange?: (next: string[]) => void; scope?: string; panel?: EntryPanelField }) {
+function List({ field, rows, onChange, scope, ratings }: { field: ListField; rows: string[]; onChange?: (next: string[]) => void; scope?: string; ratings?: (number | null)[] }) {
   if (!onChange) {
-    const filled = rows.filter((line) => line.trim() !== '');
+    const filled = rows.map((line, index) => ({ line, score: ratings?.[index] })).filter(({ line }) => line.trim());
     return filled.length > 0 ? (
       <ul className="tf-bullets">
-        {filled.map((line, i) => (
-          <li key={i}>{line}</li>
+        {filled.map(({ line, score }, i) => (
+          <li key={i}>{line}{score != null && ` · ${score}/10`}</li>
         ))}
       </ul>
     ) : (
@@ -377,9 +375,7 @@ function List({ field, rows, onChange, scope, panel }: { field: ListField; rows:
                 value={line}
                 label={label}
                 example={field.placeholder}
-                hint={!panel && !field.item && rows.length === 1 ? field.hint : undefined}
-                hideLabel={Boolean(panel)}
-                descriptionId={panel?.descriptionId}
+                hint={!field.item && rows.length === 1 ? field.hint : undefined}
                 aria={named(scope, label)}
                 onChange={(value) => onChange(rows.map((r, j) => (j === i ? value : r)))}
                 end={rows.length > 1 ? <RemoveButton label={`Удалить: ${label}`} filled={Boolean(line.trim())} onClick={() => onChange(rows.filter((_, j) => j !== i))} /> : undefined}
@@ -408,12 +404,13 @@ function Entries({ field, values, onChange }: { field: EntriesField; values: Tas
         {shown.map((entry, i) => {
           const title = `${field.title} ${i + 1}`;
           return (
-            <li key={i} className="tf-entry">
+            <li key={i} className={field.layout === 'panels' && onChange ? 'tf-entry-flow' : 'tf-entry'}>
               <div className="tf-entry__head">
                 <h5 className="tf-entry__title">{title}</h5>
                 {onChange && list.length > 1 && <RemoveButton label={`Удалить: ${title}`} filled={entryFilled(field, entry)} onClick={() => set(list.filter((_, j) => j !== i))} />}
               </div>
-              <EntryGroups field={field} entry={entry} title={title} onChange={onChange && ((next) => set(list.map((e, j) => (j === i ? next : e))))} />
+              <EntryGroups field={field} entry={entry} title={title} panels={field.layout === 'panels' && Boolean(onChange)}
+                onChange={onChange && ((next) => set(list.map((e, j) => (j === i ? next : e))))} />
             </li>
           );
         })}
@@ -453,7 +450,48 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false 
   );
 }
 
-type EntryPanelField = { descriptionId?: string };
+function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
+  field: ListField;
+  entry: TaskValues;
+  scope: string;
+  descriptionId?: string;
+  onChange: (next: TaskValues) => void;
+}) {
+  const fieldId = useId();
+  const rows = listOf(field, entry).map((text, index) => ({ text, score: entry.listRatings?.[field.id]?.[index] ?? null }));
+  const update = (next: typeof rows) => onChange({
+    ...entry,
+    list: { ...entry.list, [field.id]: next.map(({ text }) => text) },
+    listRatings: { ...entry.listRatings, [field.id]: next.map(({ score }) => score) },
+  });
+  const change = (index: number, row: typeof rows[number]) => update(rows.map((item, i) => i === index ? row : item));
+  return (
+    <ul className="tf-diary-emotions">
+      {rows.map((row, index) => {
+        const label = `Эмоция ${index + 1}`;
+        const id = `${fieldId}-${index}`;
+        return (
+          <li key={index}>
+            <div className="tf-diary-emotions__input">
+              <label htmlFor={id} className="visually-hidden">{named(scope, label)}</label>
+              <AutoTextarea id={id} rows={1} className="ts-message__input" value={row.text} maxLength={MAX_TEXT}
+                placeholder={field.placeholder} aria-describedby={descriptionId}
+                onChange={(text) => change(index, { text, score: text.trim() ? row.score : null })} />
+              {rows.length > 1 && (
+                <RemoveButton label={`Удалить: ${label}`} filled={Boolean(row.text.trim())}
+                  onClick={() => update(rows.filter((_, i) => i !== index))} />
+              )}
+            </div>
+            {row.text.trim() && (
+              <Slider value={row.score ?? undefined} onChange={(score) => change(index, { ...row, score })}
+                label={named(scope, `Оценка: ${row.text.trim()}`)} top={10} step={1} text={(score) => `${score}/10`} />
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 function EntryPanel({ field, rest, entry, scope, onChange }: {
   field: Extract<TaskField, { kind: 'text' | 'list' }>;
@@ -463,19 +501,37 @@ function EntryPanel({ field, rest, entry, scope, onChange }: {
   onChange?: (next: TaskValues) => void;
 }) {
   const headingId = useId();
+  const inputId = `${headingId}-input`;
   const descriptionId = field.hint ? `${headingId}-hint` : undefined;
+  const label = field.label ?? 'Ваш ответ';
+  const list = field.kind === 'list' && field.rating && onChange ? listOf(field, entry) : undefined;
   return (
     <section className="tf-entry-panel" aria-labelledby={headingId}>
-      <header className="tf-entry-panel__head tf-ask">
-        <h2 className="tf-entry-panel__title" id={headingId}>{typo(field.label ?? 'Ваш ответ')}</h2>
-        {field.hint && <p className="tf-hint" id={descriptionId}>{typo(field.hint)}</p>}
+      <header className="tf-entry-panel__head">
+        <h2 className="tf-entry-panel__title" id={headingId}>{typo(label)}</h2>
       </header>
-      <div className={`tf-entry-panel__body${field.kind === 'list' || rest.length ? ' tf-entry-panel__body--group' : ''}`}>
-        <FieldBody field={field} number={0} values={entry} scope={scope} onChange={onChange} panel={{ descriptionId }} />
+      <div className="tf-entry-panel__body ts-message">
+        {field.hint && <p className="tf-hint" id={descriptionId}>{typo(field.hint)}</p>}
+        {field.kind === 'text' && onChange ? (
+          <>
+            <label htmlFor={inputId} className="visually-hidden">{named(scope, label)}</label>
+            <AutoTextarea id={inputId} rows={1} className="ts-message__input" value={entry.text[field.id] ?? ''} maxLength={MAX_TEXT}
+              placeholder="Ваш ответ" aria-describedby={descriptionId}
+              onChange={(text) => onChange({ ...entry, text: { ...entry.text, [field.id]: text } })} />
+          </>
+        ) : field.kind === 'list' && list && onChange ? (
+          <DiaryEmotions field={field} entry={entry} scope={scope} descriptionId={descriptionId} onChange={onChange} />
+        ) : <FieldBody field={field} number={0} values={entry} scope={scope} onChange={onChange} />}
         {rest.map((inner) => (
           <FieldBody key={inner.id} field={inner} number={0} values={entry} scope={scope} onChange={onChange} />
         ))}
       </div>
+      {field.kind === 'list' && list && list.length < field.max && onChange && (
+        <button type="button" className="profile__add" onClick={() => onChange({
+          ...entry,
+          list: { ...entry.list, [field.id]: [...list, ''] },
+        })}>{field.addLabel}</button>
+      )}
     </section>
   );
 }
@@ -511,10 +567,9 @@ interface FieldProps {
   onChange?: (next: TaskValues) => void;
   /** Запись, в которой лежит поле («Запись 2»): входит в подпись поля для программы чтения */
   scope?: string;
-  panel?: EntryPanelField;
 }
 
-function FieldBody({ field, number, values, onChange, scope, panel }: FieldProps) {
+function FieldBody({ field, number, values, onChange, scope }: FieldProps) {
   const text = values.text[field.id] ?? '';
   const setText = (value: string) => onChange?.({ ...values, text: { ...values.text, [field.id]: value } });
 
@@ -563,14 +618,14 @@ function FieldBody({ field, number, values, onChange, scope, panel }: FieldProps
       if (!onChange) {
         return (
           <div className="tf-q">
-            {!panel && <Ask label={field.label} hint={field.hint} />}
+            <Ask label={field.label} hint={field.hint} />
             <Answer text={text} />
           </div>
         );
       }
       const label = field.label ?? 'Ваш ответ';
-      return <AnswerField value={text} onChange={setText} label={label} hint={panel ? undefined : field.hint}
-        example={field.placeholder} rows={field.rows} aria={named(scope, label)} hideLabel={Boolean(panel)} descriptionId={panel?.descriptionId} />;
+      return <AnswerField value={text} onChange={setText} label={label} hint={field.hint}
+        example={field.placeholder} rows={field.rows} aria={named(scope, label)} />;
     }
     case 'percent': {
       const value = values.percent[field.id];
@@ -628,10 +683,13 @@ function FieldBody({ field, number, values, onChange, scope, panel }: FieldProps
       );
     case 'list': {
       const rows = listOf(field, values);
+      const legacyRating = field.rating && values.percent[field.rating.legacyPercentId];
       return (
         <div className="tf-q">
-          {!panel && (!onChange || field.item || rows.length > 1) && <Ask label={field.label} hint={field.hint} />}
-          <List field={field} rows={rows} scope={scope} panel={panel} onChange={onChange && ((next) => onChange({ ...values, list: { ...values.list, [field.id]: next } }))} />
+          {(!onChange || field.item || rows.length > 1) && <Ask label={field.label} hint={field.hint} />}
+          <List field={field} rows={rows} scope={scope} ratings={values.listRatings?.[field.id]}
+            onChange={onChange && ((next) => onChange({ ...values, list: { ...values.list, [field.id]: next } }))} />
+          {!onChange && legacyRating !== undefined && <p className="task-answer">Сила эмоции: {legacyRating}%</p>}
         </div>
       );
     }
@@ -643,6 +701,10 @@ function FieldBody({ field, number, values, onChange, scope, panel }: FieldProps
 /** Раздел бланка: карточка с заголовком, пояснением и полями. Если в нём записи, поля лежат на плитках, и поле карточки 12 */
 function TaskSectionCard({ section, values, onChange }: { section: TaskSection; values: TaskValues; onChange?: (next: TaskValues) => void }) {
   let sentence = 0;
+  const [first] = section.fields;
+  if (onChange && section.fields.length === 1 && first.kind === 'entries' && first.layout === 'panels') {
+    return <div className="tf-entry-flow"><Entries field={first} values={values} onChange={onChange} /></div>;
+  }
   const tiles = section.fields.some((f) => f.kind === 'entries');
   return (
     <CollapseCard title={section.title}>

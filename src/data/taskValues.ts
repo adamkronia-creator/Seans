@@ -19,7 +19,7 @@ export type TaskField =
   /** Выбор из вариантов: один (список) или несколько (чипсы) */
   | { kind: 'choice'; id: string; label: string; hint?: string; options: string[]; multiple?: boolean }
   /** Список коротких строк, который клиент пополняет: доказательства «за» и «против». Сначала показано `count` строк, добавить можно до `max`; `item` — подпись строки на рамке («Факт» → «Факт 1»), без неё берётся короткое название списка */
-  | { kind: 'list'; id: string; label: string; item?: string; hint?: string; placeholder: string; addLabel: string; count: number; max: number }
+  | { kind: 'list'; id: string; label: string; item?: string; hint?: string; placeholder: string; addLabel: string; count: number; max: number; rating?: { legacyPercentId: string } }
   /** Повторяющаяся запись из нескольких полей (запись дневника, дело плана, беспокойство): сначала показано `count` записей, добавить можно до `max` */
   | { kind: 'entries'; id: string; title: string; addLabel: string; count: number; max: number; groups: EntryGroup[]; layout?: 'panels' };
 
@@ -78,6 +78,8 @@ export interface TaskValues {
   choice: Record<string, number[]>;
   /** Списки строк: id поля → строки */
   list: Record<string, string[]>;
+  /** Оценки строк того же списка от 0 до 10. У пустых или неоценённых строк null. */
+  listRatings?: Record<string, (number | null)[]>;
   /** Записи: id поля → записи; у каждой те же виды значений, что у всего бланка (поля записи берутся по своим id) */
   entries: Record<string, TaskValues[]>;
   comment: string;
@@ -230,7 +232,8 @@ function isFilled(field: TaskField, values: TaskValues): boolean {
     case 'choice':
       return (values.choice[field.id] ?? []).length > 0;
     case 'list':
-      return (values.list[field.id] ?? []).some((line) => line.trim() !== '');
+      return (values.list[field.id] ?? []).some((line) => line.trim() !== '') ||
+        (field.rating !== undefined && values.percent[field.rating.legacyPercentId] !== undefined);
     case 'entries':
       return entriesOf(field, values).some((entry) => entryFilled(field, entry));
   }
