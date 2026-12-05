@@ -126,16 +126,19 @@ function Slider({
   value,
   onChange,
   label,
+  min = 0,
   top,
   step,
   cap = top,
   text,
   ends,
   tone,
+  disabled,
 }: {
   value: number | undefined;
   onChange: (v: number) => void;
   label: string;
+  min?: number;
   top: number;
   step: number;
   cap?: number;
@@ -143,25 +146,27 @@ function Slider({
   ends?: [string, string];
   /** Цвет заливки дорожки, если не акцентный: у доли «пирога» — цвет её куска */
   tone?: string;
+  disabled?: boolean;
 }) {
-  const shown = value === undefined ? 0 : Math.min(value, cap);
+  const shown = Math.max(min, Math.min(value ?? min, cap));
   return (
     <div className={`tf-slider${value === undefined ? ' tf-slider--unset' : ''}`} style={tone ? ({ '--tone': tone } as CSSProperties) : undefined}>
       <input
         type="range"
         className="tf-slider__range"
-        min={0}
+        min={min}
         max={top}
         step={step}
         value={shown}
+        disabled={disabled}
         aria-label={label}
         aria-valuetext={value === undefined ? 'Не выбрано' : text(shown)}
-        style={{ '--fill': (shown / top) * 100 } as CSSProperties}
+        style={{ '--fill': ((shown - min) / (top - min)) * 100 } as CSSProperties}
         onChange={(e) => onChange(Math.min(Number(e.target.value), cap))}
-        // Пока оценку не выбрали, бегунок стоит на нуле, и нажатие на него ничего не меняет: засчитываем «0», когда палец отпустили
+        // Нажатие на начальную позицию не меняет значение input, но считается выбором.
         onPointerUp={(e) => value === undefined && onChange(Math.min(Number(e.currentTarget.value), cap))}
         onKeyDown={(e) => {
-          if (e.key === 'Home' && value === undefined) onChange(0);
+          if (e.key === 'Home' && value === undefined) onChange(min);
         }}
       />
       <output className="tf-slider__value">{value === undefined ? '—' : text(shown)}</output>
@@ -470,6 +475,7 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
       {rows.map((row, index) => {
         const label = `Эмоция ${index + 1}`;
         const id = `${fieldId}-${index}`;
+        const emotion = row.text.trim();
         return (
           <li key={index}>
             <div className="tf-diary-emotions__input">
@@ -482,10 +488,10 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
                   onClick={() => update(rows.filter((_, i) => i !== index))} />
               )}
             </div>
-            {row.text.trim() && (
-              <Slider value={row.score ?? undefined} onChange={(score) => change(index, { ...row, score })}
-                label={named(scope, `Оценка: ${row.text.trim()}`)} top={10} step={1} text={(score) => `${score}/10`} />
-            )}
+            <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
+              onChange={(score) => change(index, { ...row, score })}
+              label={named(scope, emotion ? `Оценка: ${emotion}` : `Оценка эмоции ${index + 1}`)}
+              min={1} top={10} step={1} ends={['1', '10']} disabled={!emotion} text={(score) => `${score}/10`} />
           </li>
         );
       })}
@@ -511,7 +517,11 @@ function EntryPanel({ field, rest, entry, scope, onChange }: {
         <h2 className="tf-entry-panel__title" id={headingId}>{typo(label)}</h2>
       </header>
       <div className="tf-entry-panel__body ts-message">
-        {field.hint && <p className="tf-hint" id={descriptionId}>{typo(field.hint)}</p>}
+        {field.hint && (
+          <div className="tf-ask" id={descriptionId}>
+            {field.hint.split('\n\n').map((paragraph) => <p className="tf-hint" key={paragraph}>{typo(paragraph)}</p>)}
+          </div>
+        )}
         {field.kind === 'text' && onChange ? (
           <>
             <label htmlFor={inputId} className="visually-hidden">{named(scope, label)}</label>
