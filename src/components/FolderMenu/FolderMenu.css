@@ -18,7 +18,7 @@
   padding: var(--space-1) 0;
   border-radius: var(--radius-lg);
   background: var(--color-bg-panel);
-  box-shadow: var(--shadow-float);
+  box-shadow: var(--glass-shadow-panel);
   list-style: none;
   /* Вырастает из-под чипса; движение то же, что у меню сообщения (motion.css) */
   animation: menu-in 0.2s var(--ease-ios) both;

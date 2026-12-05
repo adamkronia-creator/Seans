@@ -288,13 +288,12 @@ function Factors({ field, list, onChange }: { field: Extract<TaskField, { kind: 
   );
 }
 
-/** Вариант выбора на плитке: кружок, значок (у шкалы состояния) и текст; выбранный — акцентное кольцо и лёгкая заливка */
-function Option({ name, checked, onSelect, icon, children }: { name: string; checked: boolean; onSelect?: () => void; icon?: ReactNode; children: ReactNode }) {
+/** Вариант выбора на плитке: кружок и текст */
+function Option({ name, checked, onSelect, children }: { name: string; checked: boolean; onSelect: () => void; children: ReactNode }) {
   return (
     <label className="tf-option">
-      <input type="radio" className="tf-option__input" name={name} checked={checked} onChange={() => onSelect?.()} />
+      <input type="radio" className="tf-option__input" name={name} checked={checked} onChange={onSelect} />
       <span className="tf-option__mark" aria-hidden="true" />
-      {icon}
       <span className="tf-option__text">{children}</span>
     </label>
   );
@@ -586,13 +585,16 @@ function StateScale({ labels, value, onChange, descriptionId }: {
     ) : <Answer />;
   }
   return (
-    <ul className={descriptionId ? 'tf-options tf-diary-state' : 'tf-options'} role="radiogroup"
+    <ul className="blank-answers" role="radiogroup"
       aria-label="Как вы себя чувствуете" aria-describedby={descriptionId}>
       {labels.map((label, i) => (
         <li key={label}>
-          <Option name={name} checked={value === i} onSelect={() => onChange(i)} icon={icon(i)}>
-            {label}
-          </Option>
+          <label className="blank-answer">
+            <input type="radio" className="blank-answer__input" name={name} checked={value === i} onChange={() => onChange(i)} />
+            <span className="blank-answer__radio" aria-hidden="true" />
+            {icon(i)}
+            <span className="blank-answer__text">{label}</span>
+          </label>
         </li>
       ))}
     </ul>

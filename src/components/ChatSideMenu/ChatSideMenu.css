@@ -48,7 +48,7 @@
   padding: calc(var(--safe-top) + var(--space-4)) var(--space-4) calc(var(--safe-bottom) + var(--space-4)) var(--space-3);
   border-left: 1px solid var(--glass-border);
   background: var(--glass-sheet);
-  box-shadow: calc(var(--space-2) * -1) 0 var(--space-8) color-mix(in srgb, var(--palette-black) 14%, transparent);
+  box-shadow: var(--glass-shadow-panel);
   -webkit-backdrop-filter: blur(var(--space-8)) saturate(2);
   backdrop-filter: blur(var(--space-8)) saturate(2);
   transform: translateX(100%);

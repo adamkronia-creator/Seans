@@ -153,6 +153,9 @@
 
   /* Тени: только у того, что парит над страницей */
   --shadow-float: 0 4px 16px color-mix(in srgb, var(--palette-black) 14%, transparent), 0 1px 3px color-mix(in srgb, var(--palette-black) 8%, transparent);
+  --glass-shadow-panel:
+    0 var(--space-1) var(--space-2) color-mix(in srgb, var(--palette-black) 14%, transparent),
+    0 var(--space-3) var(--space-6) color-mix(in srgb, var(--palette-black) 24%, transparent);
 
   /* Безопасные зоны: строка состояния, вырез камеры, индикатор «домой». Приложение рисуется до краёв экрана (viewport-fit=cover),
      шапки и нижние панели тянутся под системные области, а их содержимое отступает на эту величину. Без вырезов (браузер, рабочий стол) везде 0 */

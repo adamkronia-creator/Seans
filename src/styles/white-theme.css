@@ -8,7 +8,6 @@
 :root[data-bg='white'] [data-pm] {
   --white-theme-ink: color-mix(in srgb, var(--palette-black) 72%, var(--palette-blue));
   --white-theme-edge: color-mix(in srgb, var(--white-theme-ink) 10%, transparent);
-  --white-theme-card-shadow: 0 var(--hairline) var(--space-2) color-mix(in srgb, var(--white-theme-ink) 7%, transparent);
 
   --bg-canvas: color-mix(in srgb, var(--white-theme-ink) 4%, var(--palette-white));
   --bg-bar: var(--palette-white);
@@ -48,7 +47,9 @@
   --glass-chip-active: var(--action-primary);
   --glass-filter: none;
   --glass-filter-panel: none;
-  --glass-shadow-panel: 0 var(--space-1) var(--space-4) color-mix(in srgb, var(--white-theme-ink) 9%, transparent);
+  --glass-shadow-panel:
+    0 var(--hairline) var(--space-1) color-mix(in srgb, var(--white-theme-ink) 8%, transparent),
+    0 var(--space-2) var(--space-5) color-mix(in srgb, var(--white-theme-ink) 10%, transparent);
 
   --sheet-fill: var(--bg-canvas);
   --sheet-sheen: transparent;
@@ -95,9 +96,9 @@
 
 :root[data-bg='white'] [data-pm] :is(.profile__card, .profile__stats, .ct__tabs-block):not(.ct__personal > .profile__card, .ct--contact .ct__tabs-block) {
   border: 0;
-  box-shadow: var(--white-theme-card-shadow);
+  box-shadow: var(--glass-shadow-panel);
 }
 
 :root[data-bg='white'] [data-pm] :is(.catalog-cards > li, .test-settings__scroll :is(.blank-card, .ts-card)) {
-  box-shadow: var(--white-theme-card-shadow);
+  box-shadow: var(--glass-shadow-panel);
 }

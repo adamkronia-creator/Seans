@@ -712,7 +712,7 @@
 
 .task-form-page :is(.tf-box, .tf-slider, .tf-starter, .tf-option, .tf-chip:not(.tf-chip--static)),
 .task-form-page .tf-option:has(.tf-option__input:checked) {
-  box-shadow: var(--white-theme-card-shadow, var(--glass-shadow-panel));
+  box-shadow: var(--glass-shadow-panel);
 }
 
 .task-form-page .tf-box:focus-within {
@@ -831,25 +831,14 @@
   font: inherit;
 }
 
-:is(.tf-entry-panel, .smer-result) {
-  --diary-panel-shadow:
-    0 var(--space-1) var(--space-2) color-mix(in srgb, var(--palette-black) 14%, transparent),
-    0 var(--space-3) var(--space-6) color-mix(in srgb, var(--palette-black) 24%, transparent);
-}
-
-:root[data-bg='white'] :is(.tf-entry-panel, .smer-result) {
-  --diary-panel-shadow:
-    0 var(--hairline) var(--space-1) color-mix(in srgb, var(--white-theme-ink) 8%, transparent),
-    0 var(--space-2) var(--space-5) color-mix(in srgb, var(--white-theme-ink) 10%, transparent);
-}
-
 .tf-entry-panel {
   display: grid;
+  flex-shrink: 0;
   min-width: 0;
   gap: 1px; /* grid:ok — просвет, как у сообщения для клиента */
   overflow: hidden;
   border-radius: var(--radius-lg);
-  box-shadow: var(--diary-panel-shadow);
+  box-shadow: var(--glass-shadow-panel);
 }
 
 .tf-entry-panel__head,
@@ -867,20 +856,10 @@
   padding: var(--space-3) var(--space-4);
 }
 
-[data-pm] .task-form-page .tf-diary-state .tf-option {
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-  box-shadow: none;
-}
-
-[data-pm] .task-form-page .tf-diary-state .tf-option:has(.tf-option__input:checked) {
-  outline-color: var(--border-focus);
-}
-
 .tf-option__emoji {
   flex: 0 0 var(--size-icon-lg);
   font-size: var(--size-icon-lg);
-  line-height: var(--space-7);
+  line-height: inherit;
   text-align: center;
 }
 

@@ -2,7 +2,6 @@
    Шапка без подложки: «назад» слева и «⋯» справа, отступ от безопасной зоны 16 и поля 16, как у кнопок шапки открытого чата.
    Фото на всю ширину; снизу оно растворяется в фоне: светлая дымка при тёмном тексте и тёмная при белом (data-ink), на ней имя и роль. */
 [data-pm] .ct--contact {
-  --ct-card-shadow: var(--white-theme-card-shadow, var(--glass-shadow-panel));
   --ct-scroll-bottom: var(--scroll-bottom-tabbar);
   --toast-bottom: calc(var(--scroll-bottom-tabbar) + var(--space-4));
 }
@@ -448,7 +447,7 @@
 
 [data-pm] .ct--contact :is(.ct__action, .ct__card, .ct__personal, .ct__list) {
   border: 0;
-  box-shadow: var(--ct-card-shadow);
+  box-shadow: var(--glass-shadow-panel);
 }
 
 [data-pm] .ct--contact .ct__personal > .profile__card {
