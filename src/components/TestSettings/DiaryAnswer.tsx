@@ -116,11 +116,11 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
           onChange(next);
         }} />
       <div className="ts-message__foot tf-diary-answer__tools">
-        <span className="ts-message__count">{value.length} / {limit}</span>
-        <button type="button" className="ts-message__mic" aria-label="Добавить эмодзи" aria-haspopup="dialog"
+        <button type="button" className="ts-message__mic tf-diary-answer__emoji" aria-label="Добавить эмодзи" aria-haspopup="dialog"
           aria-expanded={emojiOpen} onClick={() => setEmojiOpen(true)}>
           <IconEmoji aria-hidden="true" />
         </button>
+        <span className="ts-message__count">{value.length} / {limit}</span>
         <button type="button" className="ts-message__mic" aria-label={listening ? 'Остановить диктовку' : 'Надиктовать ответ'}
           aria-pressed={listening} onClick={toggleMic}>
           <IconTestMic aria-hidden="true" />

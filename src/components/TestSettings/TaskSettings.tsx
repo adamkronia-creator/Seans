@@ -266,7 +266,6 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                       <SettingChoice
                         Icon={IconRowForm}
                         label={formLabel}
-                        hint={data.formHint ?? 'Меняет обращение в бланке'}
                         value={form}
                         options={data.forms.map((value) => ({
                           value,
@@ -282,10 +281,10 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
 
                 <CollapseCard title="Завершение">
                   <ul className="ts-rows">
-                    <Row Icon={IconRowComment} label="Комментарий клиента" hint="Клиент сможет оставить комментарий">
+                    <Row Icon={IconRowComment} label="Комментарий клиента">
                       <Switch checked={comment} disabled={locked} onChange={setComment} label="Комментарий клиента" />
                     </Row>
-                    <Row Icon={IconRowState} label="Оценить состояние" hint="Клиент отметит своё самочувствие">
+                    <Row Icon={IconRowState} label="Оценить состояние">
                       <Switch checked={state} disabled={locked} onChange={setState} label="Оценить состояние" />
                     </Row>
                   </ul>
@@ -390,7 +389,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
         setSheet(null);
         if (!rule) return openView('pass');
         const id = deliver(SELF_ID);
-        if (id) navigate(`/chat/${SELF_ID}/journal/${id}`);
+        if (id) navigate(`${chatId ? `/chat/${SELF_ID}` : '/tasks'}/journal/${id}`);
       }} onClose={() => setSheet(null)} />}
     </section>
     </HelpContext.Provider>

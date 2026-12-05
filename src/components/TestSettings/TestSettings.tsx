@@ -420,17 +420,16 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
           <>
             <CollapseCard title="Прохождение">
               <ul className="ts-rows">
-                <Row Icon={IconRowBlind} label="Слепое тестирование" hint="Скрыть название и цель теста">
+                <Row Icon={IconRowBlind} label="Слепое тестирование">
                   <Switch checked={blind} disabled={locked} onChange={setBlind} label="Слепое тестирование" />
                 </Row>
-                <Row Icon={IconRowShuffle} label="Перемешать вопросы" hint="Вопросы в произвольном порядке">
+                <Row Icon={IconRowShuffle} label="Перемешать вопросы">
                   <Switch checked={shuffle} disabled={locked} onChange={setShuffle} label="Перемешать вопросы" />
                 </Row>
                 {data.forms && (
                   <SettingChoice
                     Icon={IconRowForm}
                     label="Форма бланка"
-                    hint="Особенности подсчёта"
                     value={form}
                     options={data.forms.map((form) => ({ value: form, label: formatTestForm(form) }))}
                     disabled={locked}
@@ -443,14 +442,13 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
 
             <CollapseCard title="Заключение">
               <ul className="ts-rows">
-                <Row Icon={IconRowBlank} label={SAVE_BLANK_LABEL} hint="Остается в заключении теста">
+                <Row Icon={IconRowBlank} label={SAVE_BLANK_LABEL}>
                   <Switch checked={saveBlank} disabled={locked} onChange={setSaveBlank} label={SAVE_BLANK_LABEL} />
                 </Row>
                 {conclusion && (
                   <SettingChoice
                     Icon={IconRowResult}
                     label="Экран завершения"
-                    hint="Что видит клиент"
                     value={result}
                     options={COMPLETION_OPTIONS}
                     disabled={locked}

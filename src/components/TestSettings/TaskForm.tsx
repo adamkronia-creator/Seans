@@ -439,7 +439,7 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false 
         const fields = group.fields.filter((inner) => !skip.includes(inner.id));
         const [first, ...rest] = fields;
         if (panels && (first?.kind === 'text' || first?.kind === 'list')) {
-          return <EntryPanel key={first.id} field={first} rest={rest} entry={entry} scope={title} onChange={onChange} />;
+          return <EntryPanel key={first.id} field={first} instructions={group.instructions} rest={rest} entry={entry} scope={title} onChange={onChange} />;
         }
         return (
           <div key={g} className="tf-group">
@@ -503,8 +503,9 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
   );
 }
 
-function EntryPanel({ field, rest, entry, scope, onChange }: {
+function EntryPanel({ field, instructions, rest, entry, scope, onChange }: {
   field: Extract<TaskField, { kind: 'text' | 'list' }>;
+  instructions?: string[];
   rest: TaskField[];
   entry: TaskValues;
   scope: string;
@@ -512,7 +513,8 @@ function EntryPanel({ field, rest, entry, scope, onChange }: {
 }) {
   const headingId = useId();
   const inputId = `${headingId}-input`;
-  const descriptionId = field.hint ? `${headingId}-hint` : undefined;
+  const paragraphs = instructions ?? field.hint?.split('\n\n');
+  const descriptionId = paragraphs?.length ? `${headingId}-hint` : undefined;
   const label = field.label ?? 'Ваш ответ';
   const list = field.kind === 'list' && field.rating && onChange ? listOf(field, entry) : undefined;
   return (
@@ -521,9 +523,9 @@ function EntryPanel({ field, rest, entry, scope, onChange }: {
         <h2 className="tf-entry-panel__title" id={headingId}>{typo(label)}</h2>
       </header>
       <div className="tf-entry-panel__body ts-message">
-        {field.hint && (
-          <div className="tf-ask" id={descriptionId}>
-            {field.hint.split('\n\n').map((paragraph) => <p className="tf-hint" key={paragraph}>{typo(paragraph)}</p>)}
+        {descriptionId && (
+          <div className="tf-ask tf-entry-panel__description" id={descriptionId}>
+            {paragraphs?.map((paragraph) => <p className="tf-hint" key={paragraph}>{typo(paragraph)}</p>)}
           </div>
         )}
         {field.kind === 'text' && onChange ? (

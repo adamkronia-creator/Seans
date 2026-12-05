@@ -39,43 +39,46 @@ interface ChatSentTestScreenProps {
   chatId: string;
   messageId: string;
   onAppTabChange: (id: TabId) => void;
+  activeTab?: 'tasks' | 'messages';
 }
 
 /** Настройки отправленного клиенту теста или задания: тот же экран, только для просмотра, с водяным знаком (адрес /chat/<чат>/sent/<сообщение>) */
-export function ChatSentTestScreen({ chatId, messageId, onAppTabChange }: ChatSentTestScreenProps) {
+export function ChatSentTestScreen({ chatId, messageId, onAppTabChange, activeTab = 'messages' }: ChatSentTestScreenProps) {
   const groups = useMessages(chatId);
   const message = groups.flatMap((g) => g.messages).find((m) => m.id === messageId);
   const test = message?.test ? LIBRARY.find((t) => t.id === message.test) : undefined;
   const task = message?.task ? TASK_LIBRARY.find((t) => t.id === message.task) : undefined;
   const incomingTask = message?.toSelf && !message.taskOptions?.permanent;
+  const onBack = () => goBack(activeTab === 'tasks' ? `/tasks/journal/${messageId}` : `/chat/${chatId}`);
   return (
     <section className="chat">
       {message && task ? (
-        <TaskSettings task={task} chatId={chatId} sent={incomingTask ? undefined : message} incoming={incomingTask ? message : undefined} onBack={() => goBack(`/chat/${chatId}`)} />
+        <TaskSettings task={task} chatId={chatId} sent={incomingTask ? undefined : message} incoming={incomingTask ? message : undefined} onBack={onBack} />
       ) : message && test ? (
-        <TestSettings test={test} chatId={chatId} sent={message} onBack={() => goBack(`/chat/${chatId}`)} />
+        <TestSettings test={test} chatId={chatId} sent={message} onBack={onBack} />
       ) : (
         <p className="chat__empty">Сообщение удалено</p>
       )}
-      <TabBar active="messages" onChange={onAppTabChange} />
+      <TabBar active={activeTab} onChange={onAppTabChange} />
     </section>
   );
 }
 
-export function ChatJournalScreen({ chatId, messageId, entry, onAppTabChange }: ChatSentTestScreenProps & { entry: boolean }) {
+export function ChatJournalScreen({ chatId, messageId, entry, onAppTabChange, activeTab = 'messages' }: ChatSentTestScreenProps & { entry: boolean }) {
   const groups = useMessages(chatId);
   const message = groups.flatMap((group) => group.messages).find((item) => item.id === messageId);
   const task = TASK_LIBRARY.find((item) => item.id === message?.task);
   const count = useAssignmentRecords(message?.toSelf ? messageId : '');
-  const onBack = () => goBack(entry ? `/chat/${chatId}/journal/${messageId}` : `/chat/${chatId}`);
+  const routeBase = activeTab === 'tasks' ? '/tasks' : `/chat/${chatId}`;
+  const onBack = () => goBack(entry ? `${routeBase}/journal/${messageId}` : activeTab === 'tasks' ? '/tasks/' : routeBase);
   const [canEnter] = useState(() => Boolean(entry && message?.toSelf && !journalStatus(message, count)));
   return (
     <section className="chat">
       {task && message?.taskOptions?.permanent ? canEnter
         ? <TaskSettings task={task} chatId={chatId} incoming={message} onBack={onBack} />
-        : <TaskJournal chatId={chatId} task={task} message={message} groups={groups} onBack={onBack} />
+        : <TaskJournal chatId={chatId} routeBase={routeBase} task={task} message={message} groups={groups} onBack={onBack} />
         : <p className="chat__empty">Назначение недоступно</p>}
-      <TabBar active="messages" onChange={onAppTabChange} />
+      <TabBar active={activeTab} onChange={onAppTabChange} />
     </section>
   );
 }
@@ -100,18 +103,20 @@ interface ChatResultScreenProps {
   chatId: string;
   resultId: string;
   onAppTabChange: (id: TabId) => void;
+  activeTab?: 'tasks' | 'messages';
 }
 
 /** Результат теста или задания: своего прохождения или клиента (адрес /chat/<чат>/result/<результат>) */
-export function ChatResultScreen({ chatId, resultId, onAppTabChange }: ChatResultScreenProps) {
+export function ChatResultScreen({ chatId, resultId, onAppTabChange, activeTab = 'messages' }: ChatResultScreenProps) {
+  const onBack = () => goBack(activeTab === 'tasks' ? '/tasks/' : `/chat/${chatId}`);
   return (
     <section className="chat">
       {isTaskResultId(resultId) ? (
-        <TaskResult resultId={resultId} onBack={() => goBack(`/chat/${chatId}`)} />
+        <TaskResult resultId={resultId} onBack={onBack} />
       ) : (
-        <TestResult resultId={resultId} onBack={() => goBack(`/chat/${chatId}`)} />
+        <TestResult resultId={resultId} onBack={onBack} />
       )}
-      <TabBar active="messages" onChange={onAppTabChange} />
+      <TabBar active={activeTab} onChange={onAppTabChange} />
     </section>
   );
 }

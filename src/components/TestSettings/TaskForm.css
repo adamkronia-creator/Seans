@@ -860,23 +860,17 @@
   color: var(--text-secondary);
 }
 
+.tf-entry-panel__description {
+  padding-bottom: var(--space-3);
+  border-bottom: var(--hairline) solid var(--divider);
+}
+
 .tf-diary-answer {
   min-width: 0;
 }
 
-.ts-message__foot.tf-diary-answer__tools {
-  margin-top: var(--space-1);
-  gap: var(--space-1);
-}
-
-.tf-diary-answer__tools > .ts-message__mic {
-  justify-content: center;
-  align-items: center;
-  width: var(--size-control);
-  height: var(--size-control);
-  margin: 0;
-  padding: 0;
-  border-radius: var(--radius-full);
+.tf-diary-answer__tools > .tf-diary-answer__emoji {
+  margin-inline-end: auto;
 }
 
 .tf-diary-answer__tools > .ts-message__mic[aria-pressed='true'] {

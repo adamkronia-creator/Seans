@@ -22,6 +22,7 @@ import { TestSettings } from './components/TestSettings/TestSettingsLazy';
 import { getChat } from './data/chatStore';
 import { getFolder, type FolderScope } from './data/folders';
 import { LIBRARY, TASK_LIBRARY } from './data/library';
+import { FAVORITES_CHAT } from './data/selfTest';
 import { ArchivePage } from './pages/ArchivePage/ArchivePage';
 import { MessagesPage } from './pages/MessagesPage/MessagesPage';
 import { NewChatPage, type NewStep } from './pages/NewChatPage/NewChatPage';
@@ -87,6 +88,9 @@ function parentOf(path: string): string | null {
   const grp = groupSubOf(path);
   if (grp) return groupParentOf(grp.chatId, grp.sub);
   if (JOIN_ROUTE.test(path)) return '/';
+  const libraryEntry = /^\/tasks\/entry\/([^/]+)$/.exec(path);
+  if (libraryEntry) return `/tasks/journal/${libraryEntry[1]}`;
+  if (/^\/tasks\/(journal|result|sent)\//.test(path)) return '/tasks/';
   const entry = path.match(/^(\/chat\/[^/]+)\/entry\/([^/]+)/);
   if (entry) return `${entry[1]}/journal/${entry[2]}`;
   const nested = path.match(/^(\/chat\/[^/]+)\/(?:(?:tests|tasks|result|sent|comments|journal)\/|contact|profile|tabs)/);
@@ -375,6 +379,16 @@ export default function App() {
     if (at === 'tasks') {
       const folder = folderScreen(path, 'tasks');
       if (folder) return folder;
+      const journalRoute = /^\/tasks\/(journal|entry|sent|result)\/([^/]+)$/.exec(path);
+      if (journalRoute) {
+        const [, kind, id] = journalRoute;
+        const screen = kind === 'result'
+          ? <ChatResultScreen chatId={FAVORITES_CHAT} resultId={id} activeTab={at} onAppTabChange={handleTabChange} />
+          : kind === 'sent'
+            ? <ChatSentTestScreen chatId={FAVORITES_CHAT} messageId={id} activeTab={at} onAppTabChange={handleTabChange} />
+            : <ChatJournalScreen chatId={FAVORITES_CHAT} messageId={id} entry={kind === 'entry'} activeTab={at} onAppTabChange={handleTabChange} />;
+        return { key: path, pm: true, build: () => <main className="app__content">{screen}</main> };
+      }
       // /tasks/<задание>: настройка задания из раздела «Задания»
       const taskId = path.match(/^\/tasks\/([^/]+)/)?.[1];
       const task = taskId ? TASK_LIBRARY.find((t) => t.id === taskId) : undefined;

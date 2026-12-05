@@ -30,6 +30,7 @@ export type EntriesField = Extract<TaskField, { kind: 'entries' }>;
 /** Группа полей внутри записи: необязательный заголовок («До дела», «После дела») и сами поля */
 export interface EntryGroup {
   title?: string;
+  instructions?: string[];
   fields: TaskField[];
 }
 

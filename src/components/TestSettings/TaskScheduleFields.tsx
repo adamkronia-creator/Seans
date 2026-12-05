@@ -22,7 +22,7 @@ export function TaskScheduleFields({ schedule, diary, onChange, disabled = false
   const label = diary ? 'Вести дневник' : 'Назначить постоянным';
   return (
     <>
-      <Row Icon={IconRepeat} label={label} hint={diary ? 'Отдельный бланк для каждой записи' : 'Клиент сможет выполнять задание повторно'}>
+      <Row Icon={IconRepeat} label={label}>
         <Switch checked={permanent} disabled={disabled} onChange={(value) => onChange({ permanent: value })} label={label} />
       </Row>
       {permanent && (

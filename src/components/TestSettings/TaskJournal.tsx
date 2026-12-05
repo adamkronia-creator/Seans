@@ -20,8 +20,9 @@ import { navigate } from '../../router';
 import './TestSettings.pm.css';
 import './TaskJournal.css';
 
-export function TaskJournal({ chatId, task, message, groups, onBack }: {
+export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }: {
   chatId: string;
+  routeBase: string;
   task: LibraryTask;
   message: Message;
   groups: MessageGroup[];
@@ -31,7 +32,7 @@ export function TaskJournal({ chatId, task, message, groups, onBack }: {
   const draft = useAssignmentDraft(message.id);
   const [confirm, setConfirm] = useState(false);
   const [checkedAt, setCheckedAt] = useState(Date.now);
-  const base = `/chat/${chatId}`;
+  const base = routeBase;
   const records = message.toSelf
     ? allResults.filter((item) => item.assignment === message.id).map((item) => ({
         number: item.record, date: item.savedAt ? journalDate(new Date(item.savedAt)) : item.info.date, href: `${base}/result/${item.id}`,
