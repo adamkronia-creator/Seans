@@ -506,17 +506,18 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
   );
 }
 
-function DiaryPanel({ title, instructions, optional, children, footer }: {
+function DiaryPanel({ title, instructions, optional, children, footer, className }: {
   title: string;
   instructions?: string[];
   optional?: boolean;
   children: (descriptionId?: string) => ReactNode;
   footer?: ReactNode;
+  className?: string;
 }) {
   const headingId = useId();
   const descriptionId = instructions?.length ? `${headingId}-hint` : undefined;
   return (
-    <section className="tf-entry-panel" aria-labelledby={headingId}>
+    <section className={className ? `tf-entry-panel ${className}` : 'tf-entry-panel'} aria-labelledby={headingId}>
       <header className="tf-entry-panel__head">
         <h2 className="tf-entry-panel__title" id={headingId}>{typo(title)}</h2>
         {optional && <span className="blank-card__badge">Необязательно</span>}
@@ -569,14 +570,19 @@ function EntryPanel({ field, instructions, rest, entry, scope, onChange }: {
   );
 }
 
+const DIARY_STATE_EMOJI = ['😣', '🙁', '😐', '🙂', '😄'];
+
 /** Шкала «Как вы себя чувствуете?»: пять плиток со значком лица */
 function StateScale({ labels, value, onChange, descriptionId }: {
   labels: string[]; value?: number; onChange?: (i: number) => void; descriptionId?: string;
 }) {
   const name = useId();
+  const icon = (level: number) => descriptionId
+    ? <span className="tf-option__emoji" aria-hidden="true">{DIARY_STATE_EMOJI[level]}</span>
+    : <IconTaskState level={level} className="tf-option__icon" />;
   if (!onChange) {
     return value !== undefined ? (
-      <p className="tf-state-answer"><IconTaskState level={value} className="tf-option__icon" />{labels[value]}</p>
+      <p className="tf-state-answer">{icon(value)}{labels[value]}</p>
     ) : <Answer />;
   }
   return (
@@ -584,7 +590,7 @@ function StateScale({ labels, value, onChange, descriptionId }: {
       aria-label="Как вы себя чувствуете" aria-describedby={descriptionId}>
       {labels.map((label, i) => (
         <li key={label}>
-          <Option name={name} checked={value === i} onSelect={() => onChange(i)} icon={<IconTaskState level={i} className="tf-option__icon" />}>
+          <Option name={name} checked={value === i} onSelect={() => onChange(i)} icon={icon(i)}>
             {label}
           </Option>
         </li>
@@ -926,7 +932,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         </CollapseCard>
       ))}
       {options.state && (!only || ids.includes('state')) && (diary ? (
-        <DiaryPanel title={data.blank.stateTitle ?? 'Завершение'} instructions={['Оцените свои эмоции и переживания после задания.']}
+        <DiaryPanel className="tf-entry-panel--state" title={data.blank.stateTitle ?? 'Завершение'} instructions={['Оцените свои эмоции и переживания после задания.']}
           optional={Boolean(onChange)}>{stateScale}</DiaryPanel>
       ) : (
         <CollapseCard title="Как вы себя чувствуете?" badge={onChange && <span className="blank-card__badge">Необязательно</span>}>
