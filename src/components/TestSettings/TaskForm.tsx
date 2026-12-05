@@ -491,7 +491,7 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
             <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
               onChange={(score) => change(index, { ...row, score })}
               label={named(scope, emotion ? `Оценка: ${emotion}` : `Оценка эмоции ${index + 1}`)}
-              min={1} top={10} step={1} ends={['1', '10']} disabled={!emotion} text={(score) => `${score}/10`} />
+              min={1} top={10} step={1} disabled={!emotion} text={(score) => `${score}/10`} />
           </li>
         );
       })}

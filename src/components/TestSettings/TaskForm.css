@@ -891,16 +891,6 @@
   margin-block: calc((var(--line-height-md) - var(--size-touch)) / 2);
 }
 
-.task-form-page .tf-diary-emotions .tf-slider {
-  padding: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.tf-entry-panel .tf-slider__value {
-  min-width: var(--space-12);
-}
-
 /* Группа полей записи: название — метка слева, до первого поля 16 */
 .tf-group {
   display: flex;
