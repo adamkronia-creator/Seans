@@ -50,6 +50,7 @@ export interface TaskBlankData {
   sections: (form: string) => TaskSection[];
   /** Шкала «Как вы себя чувствуете?»: от худшего к лучшему */
   state: string[];
+  stateTitle?: string;
   /** Подсказка над полем комментария */
   commentHint: string;
   /** При выполнении бланк идёт страницами: на каждой номера разделов и, если нужно, 'comment'. Без этого все разделы на одной странице, комментарий отдельной */

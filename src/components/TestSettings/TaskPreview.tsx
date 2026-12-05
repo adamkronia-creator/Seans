@@ -67,7 +67,7 @@ export function TaskPreview({ task, data, form, options, deadline, permanent }: 
         </div>
       </div>
       {choosing && (
-        <TaskStepMenu steps={steps} sections={sections} active={step} onClose={() => setChoosing(false)}
+        <TaskStepMenu steps={steps} sections={sections} active={step} stateTitle={data.blank.stateTitle} onClose={() => setChoosing(false)}
           onSelect={(next) => { setChoosing(false); setStep(next); }} />
       )}
     </div>

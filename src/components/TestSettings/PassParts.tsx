@@ -127,7 +127,7 @@ export const taskSteps = (options: { comment: boolean; state: boolean }, pages: 
   ...(options.state ? ['state'] : []),
 ];
 
-function stepTitle(step: TaskStep, sections: TaskSection[]) {
+function stepTitle(step: TaskStep, sections: TaskSection[], stateTitle?: string) {
   if (step === 'rules') return 'Инструкция';
   if (step === 'form') return sections.length === 1 ? sections[0].title : 'Основные вопросы';
   const [first, sectionId, index] = step.split(':');
@@ -137,14 +137,15 @@ function stepTitle(step: TaskStep, sections: TaskSection[]) {
   }
   if (first === 'late') return 'После разбора';
   if (first === 'comment') return 'Комментарий';
-  if (first === 'state') return 'Самочувствие';
+  if (first === 'state') return stateTitle ?? 'Самочувствие';
   return sections.find(({ id }) => id === first)?.title ?? 'Вопросы задания';
 }
 
-export function TaskStepMenu({ steps, sections, active, onSelect, onClose, onReset }: {
+export function TaskStepMenu({ steps, sections, active, stateTitle, onSelect, onClose, onReset }: {
   steps: TaskStep[];
   sections: TaskSection[];
   active: TaskStep;
+  stateTitle?: string;
   onSelect: (step: TaskStep) => void;
   onClose: () => void;
   onReset?: () => void;
@@ -165,14 +166,14 @@ export function TaskStepMenu({ steps, sections, active, onSelect, onClose, onRes
       <ol className="sheet__card task-step-menu">
         {steps.map((step, index) => {
           const [main, ...rest] = step.split('+');
-          const detail = rest.map((part) => stepTitle(part, sections)).join(' · ');
+          const detail = rest.map((part) => stepTitle(part, sections, stateTitle)).join(' · ');
           return (
             <li key={step}>
               <button type="button" className="sheet__row task-step-menu__button" ref={active === step ? current : undefined}
                 aria-current={active === step ? 'step' : undefined} onClick={() => onSelect(step)}>
                 <span className="task-step-menu__number" aria-hidden="true">{index || '–'}</span>
                 <span>
-                  {stepTitle(main, sections)}
+                  {stepTitle(main, sections, stateTitle)}
                   {detail && <span className="task-step-menu__detail">{detail}</span>}
                 </span>
               </button>

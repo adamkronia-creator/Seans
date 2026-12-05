@@ -159,7 +159,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
       </div>
 
       {sheet === 'steps' && (
-        <TaskStepMenu steps={steps} sections={sections} active={step} onClose={() => setSheet(null)}
+        <TaskStepMenu steps={steps} sections={sections} active={step} stateTitle={data.blank.stateTitle} onClose={() => setSheet(null)}
           onReset={started ? () => setSheet('reset') : undefined}
           onSelect={(next) => {
             setSheet(null);

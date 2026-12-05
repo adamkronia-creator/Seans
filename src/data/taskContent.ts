@@ -575,7 +575,8 @@ const SMER: TaskSettingsData = {
     sections: smerSections,
     pages: [['each:diary'], ['comment']],
     state: STATE,
-    commentHint: 'Что вы заметили, пока вели дневник? Что было сложно записать?',
+    stateTitle: 'Завершение',
+    commentHint: 'Что вы заметили, пока вели дневник? Что было сложно записать? Вы можете оставить комментарий для себя или вашего специалиста',
   },
   summary: (values) => {
     const records = (values.entries.records ?? []).filter(valuesFilled);
