@@ -266,6 +266,10 @@
   gap: var(--space-1);
 }
 
+[data-pm] .task-pass__buttons--capsule > :is(.test-pass__back, .test-settings__cta-button) {
+  border-radius: var(--radius-pill);
+}
+
 .task-pass__buttons svg {
   flex: none;
   font-size: var(--size-icon-sm);

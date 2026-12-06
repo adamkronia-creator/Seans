@@ -148,11 +148,11 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
       </div>
 
       <div className="test-settings__cta test-pass__cta">
-        {!finished && lastStep && <FillMeter done={done} total={total} />}
+        {!header && !finished && lastStep && <FillMeter done={done} total={total} />}
         {finished && client ? (
-          <TaskPassButtons label={client.assignment ? 'К журналу' : 'Завершить'} onNext={client.onExit} />
+          <TaskPassButtons capsule={Boolean(header)} label={client.assignment ? 'К журналу' : 'Завершить'} onNext={client.onExit} />
         ) : (
-          <TaskPassButtons label={nextLabel} advance={!lastStep}
+          <TaskPassButtons capsule={Boolean(header)} label={nextLabel} advance={!lastStep}
             onBack={at > 0 ? () => goTo(steps[at - 1]) : undefined}
             onNext={lastStep ? tryFinish : () => goTo(steps[at + 1])} />
         )}

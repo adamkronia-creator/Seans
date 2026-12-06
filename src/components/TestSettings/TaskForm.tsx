@@ -495,7 +495,7 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
           <li key={key}>
             <div className="tf-diary-emotions__row">
               <DiaryAnswer id={id} label={named(scope, label)} value={row.text} limit={MAX_TEXT}
-                placeholder={field.placeholder} descriptionId={descriptionId} rows={2}
+                placeholder={field.placeholder} descriptionId={descriptionId}
                 onChange={(text) => change(index, { ...row, text })}
                 rating={
                   <div className="tf-diary-emotions__rating">

@@ -216,14 +216,15 @@ export function TaskStepMenu({ steps, sections, active, stateTitle, onSelect, on
   );
 }
 
-export function TaskPassButtons({ label, onNext, onBack, advance = false }: {
+export function TaskPassButtons({ label, onNext, onBack, advance = false, capsule = false }: {
   label: string;
   onNext: () => void;
   onBack?: () => void;
   advance?: boolean;
+  capsule?: boolean;
 }) {
   return (
-    <div className="test-pass__buttons task-pass__buttons">
+    <div className={`test-pass__buttons task-pass__buttons${capsule ? ' task-pass__buttons--capsule' : ''}`}>
       {onBack && (
         <button type="button" className="test-pass__back" onClick={onBack}>
           <IconBackStep aria-hidden="true" />Назад
