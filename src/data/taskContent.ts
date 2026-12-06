@@ -24,6 +24,7 @@ const FEMALE = 'Женская';
 
 const STATE = ['Очень плохо', 'Скорее плохо', 'Нейтрально', 'Скорее хорошо', 'Очень хорошо'];
 const COMMENT_HINT = 'Что вы заметили, пока выполняли задание? Что было сложно?';
+const REFLECTION_COMMENT_HINT = 'Что вы заметили, пока выполняли задание? Что было сложно записать? Вы можете оставить комментарий для вашего специалиста';
 
 /** Последний абзац инструкции заданий с письменным ответом: как отвечать */
 const NO_RIGHT_ANSWERS = 'Правильных и неправильных ответов здесь нет. Пишите своими словами то, что действительно думаете, не стараясь сделать ответ красивым.';
@@ -156,7 +157,10 @@ const CHOICE: TaskSettingsData = {
         title: 'Три решения',
         fields: [
           text('d1', 'Начало', {
-            instructions: ['Напишите три решения, которые вы хотели бы принять в ближайшее время, без деления на правильные или неправильные.'],
+            instructions: [
+              'Напишите три решения, которые вы хотели бы принять в ближайшее время, без деления на правильные или неправильные.',
+              'Что бы вы хотели решить или изменить?',
+            ],
           }),
           text('d2', 'Продолжение', { instructions: ['Что ещё для вас важно?'] }),
           text('d3', 'Завершение', { instructions: ['Что бы вы хотели выбрать для себя?'] }),
@@ -164,7 +168,7 @@ const CHOICE: TaskSettingsData = {
       },
     ],
     state: STATE,
-    commentHint: COMMENT_HINT,
+    commentHint: REFLECTION_COMMENT_HINT,
   },
   example: {
     values: {
@@ -240,7 +244,7 @@ const PHRASE: TaskSettingsData = {
       },
     ],
     state: STATE,
-    commentHint: COMMENT_HINT,
+    commentHint: REFLECTION_COMMENT_HINT,
   },
   example: {
     values: {
@@ -311,7 +315,7 @@ const SECRET: TaskSettingsData = {
     state: STATE,
     stateTitle: 'Завершение',
     stateHint: 'Оцените свои эмоции и переживания после выполненного задания.',
-    commentHint: 'Что вы заметили, пока выполняли задание? Что было сложно записать? Вы можете оставить комментарий для специалиста',
+    commentHint: REFLECTION_COMMENT_HINT,
   },
   example: {
     values: {
