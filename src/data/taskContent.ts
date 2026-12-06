@@ -586,7 +586,8 @@ const SMER: TaskSettingsData = {
     pages: [['each:diary'], ['comment']],
     state: STATE,
     stateTitle: 'Завершение',
-    commentHint: 'Что вы заметили, пока вели дневник? Что было сложно записать? Вы можете оставить комментарий для себя или вашего специалиста',
+    stateHint: 'Оцените свои эмоции и переживания после выполненного задания.',
+    commentHint: 'Что вы заметили, пока вели дневник? Что было сложно записать? Вы можете оставить комментарий для специалиста',
   },
   summary: (values) => {
     const records = (values.entries.records ?? []).filter(valuesFilled);

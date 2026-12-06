@@ -933,7 +933,7 @@
   padding-bottom: var(--reading-pad);
 }
 
-.tf-entry-panel--state .tf-entry-panel__description {
+.tf-entry-panel--state:not([data-letter]) .tf-entry-panel__description {
   padding-bottom: 0;
   box-shadow: none;
 }

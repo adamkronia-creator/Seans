@@ -901,7 +901,8 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
   const sections = data.blank.sections(form);
   const ids = (only ?? '').split('+');
   const panelLayout = data.blank.layout === 'panels';
-  const panelExtras = panelLayout || sections.some(({ fields }) => fields.some((field) => field.kind === 'entries' && field.layout === 'panels'));
+  const diaryPanels = sections.some(({ fields }) => fields.some((field) => field.kind === 'entries' && field.layout === 'panels'));
+  const panelExtras = panelLayout || diaryPanels;
   const commentId = useId();
   const stateScale = (descriptionId?: string) => (
     <StateScale labels={data.blank.state} value={values.state} descriptionId={descriptionId}
@@ -932,10 +933,11 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         return <TaskSectionCard key={section.id} section={section} values={values} onChange={onChange} />;
       })}
       {options.comment && (!only || ids.includes('comment')) && (panelExtras ? (
-        <DiaryPanel title="Комментарий" instructions={[data.blank.commentHint.replace(/[^.!?…]$/, '$&.')]} optional={Boolean(onChange)}>
+        <DiaryPanel title="Комментарий" letter={diaryPanels ? 'К' : undefined}
+          instructions={[data.blank.commentHint.replace(/[^.!?…]$/, '$&.')]} optional={Boolean(onChange)}>
           {(descriptionId) => onChange ? (
             <DiaryAnswer id={commentId} label="Ваш комментарий" placeholder="Ваш ответ" descriptionId={descriptionId}
-              limit={MAX_TEXT} value={values.comment} onChange={(comment) => onChange({ ...values, comment })} />
+              rows={diaryPanels ? 2 : 1} limit={MAX_TEXT} value={values.comment} onChange={(comment) => onChange({ ...values, comment })} />
           ) : <Answer text={values.comment} />}
         </DiaryPanel>
       ) : (
@@ -951,7 +953,8 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         </CollapseCard>
       ))}
       {options.state && (!only || ids.includes('state')) && (panelExtras ? (
-        <DiaryPanel className="tf-entry-panel--state" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} instructions={['Оцените свои эмоции и переживания после задания.']}
+        <DiaryPanel className="tf-entry-panel--state" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} letter={diaryPanels ? 'З' : undefined}
+          instructions={[data.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.']}
           optional={Boolean(onChange)}>{stateScale}</DiaryPanel>
       ) : (
         <CollapseCard title="Как вы себя чувствуете?" badge={onChange && <span className="blank-card__badge">Необязательно</span>}>
