@@ -842,9 +842,11 @@
 }
 
 .tf-entry-panel[data-diary] {
-  --diary-pad: var(--space-3);
+  --diary-pad: var(--space-4);
   gap: 0;
+  border: var(--hairline) solid var(--divider);
   background: var(--glass-card);
+  box-shadow: none;
 }
 
 .tf-entry-panel__head,
@@ -916,7 +918,7 @@
 }
 
 .tf-entry-panel[data-diary] > .tf-entry-panel__body {
-  padding: var(--diary-pad);
+  padding: var(--space-3) var(--diary-pad) var(--diary-pad);
 }
 
 .tf-entry-panel__body .ts-message__input::placeholder {
@@ -943,7 +945,7 @@
 
 .tf-entry-panel__example {
   margin: 0;
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   border-inline-start: var(--space-1) solid var(--action-primary);
   background: var(--bg-subtle);
   color: var(--text-secondary);
@@ -965,9 +967,9 @@
 }
 
 .tf-entry-panel--state[data-diary] .blank-answer {
-  --mood-border: color-mix(in srgb, var(--palette-black) 22%, var(--palette-white));
-  border-color: var(--mood-border);
+  border: var(--hairline) solid var(--divider);
   background: var(--palette-white);
+  background-clip: padding-box;
   color: var(--palette-black);
 }
 
@@ -976,7 +978,7 @@
 }
 
 .tf-entry-panel--state[data-diary] .blank-answer__input:not(:checked) + .blank-answer__radio {
-  border-color: var(--mood-border);
+  border-color: color-mix(in srgb, var(--palette-black) 22%, var(--palette-white));
 }
 
 .tf-diary-answer {
