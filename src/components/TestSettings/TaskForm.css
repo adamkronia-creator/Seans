@@ -935,7 +935,6 @@
 .tf-entry-panel__example {
   margin: 0;
   padding: var(--space-2) var(--space-3);
-  border: var(--hairline) solid var(--divider);
   border-inline-start: var(--space-1) solid var(--action-primary);
   background: var(--bg-subtle);
   color: var(--text-secondary);
