@@ -88,6 +88,11 @@
   text-wrap: pretty;
 }
 
+.tf-entry-panel__body .blank-rules {
+  padding: 0;
+  font: var(--type-body);
+}
+
 .blank-questions {
   margin: 0;
   padding: 0;

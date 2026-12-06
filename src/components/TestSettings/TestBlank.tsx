@@ -1,6 +1,7 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import type { TestBlankData } from '../../data/testBlank';
 import { typo } from '../../utils/typography';
+import { FormPanel, REGULATION_TITLE } from './FormPanel';
 import './TestBlank.css';
 
 /** Карточка бланка, настройки или заключения: заголовок и содержимое; сворачивать её не нужно, всё всегда раскрыто */
@@ -45,6 +46,14 @@ export function BlankRules({ rules }: { rules: string[] }) {
         <p key={rule}>{ruleText(rule)}</p>
       ))}
     </div>
+  );
+}
+
+export function RegulationPanel({ rules, action }: { rules: string[]; action?: ReactNode }) {
+  return (
+    <FormPanel title={REGULATION_TITLE} id="blank-rules" diary action={action}>
+      {() => <BlankRules rules={rules} />}
+    </FormPanel>
   );
 }
 
@@ -186,9 +195,7 @@ export function TestBlank({ data, fill }: { data: TestBlankData; fill?: BlankFil
     fill ? fill.onAnswer?.(question, answer) : setPicked({ ...picked, [question]: answer });
   return (
     <>
-      <CollapseCard title="Инструкция" id="blank-rules">
-        <BlankRules rules={data.rules} />
-      </CollapseCard>
+      <RegulationPanel rules={data.rules} />
 
       <CollapseCard title="Вопросы и ответы" id="blank-qa" badge={<span className="blank-card__badge">{data.questions.length}</span>}>
         <ol className="blank-questions">

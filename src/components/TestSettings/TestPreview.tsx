@@ -3,6 +3,7 @@ import type { LibraryTest } from '../../data/library';
 import { blindTitle, type ResultMode } from '../../data/resultMode';
 import type { TestBlankData } from '../../data/testBlank';
 import { ClientIntro, testFacts } from './ClientParts';
+import { REGULATION_TITLE } from './FormPanel';
 import { FillMeter } from './PassParts';
 import { TestDone } from './TestDone';
 import { TestHeader } from './TestHeader';
@@ -177,7 +178,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, duration, m
           total={total}
           answers={picked}
           current={index}
-          rulesLabel="Инструкция"
+          rulesLabel={REGULATION_TITLE}
           onClose={() => setJumpOpen(false)}
           onPick={(i) => {
             setJumpOpen(false);

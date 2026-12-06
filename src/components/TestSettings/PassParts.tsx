@@ -6,6 +6,7 @@ import IconNextStep from '../../assets/icons/solar/alt-arrow-right.svg?react';
 import { Frame } from '../Frame/Frame';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
+import { REGULATION_TITLE } from './FormPanel';
 import '../EditSheet/EditSheet.css';
 import './TestPass.css';
 
@@ -79,7 +80,7 @@ export function PassStrip({ at: step, total, onSteps }: { at: number; total: num
   return (
     <div className="pass-strip">
       <div className="pass-strip__row">
-        <span className="pass-strip__step">{intro ? 'Инструкция' : `Шаг ${at} из ${total}`}</span>
+        <span className="pass-strip__step">{intro ? REGULATION_TITLE : `Шаг ${at} из ${total}`}</span>
         {onSteps ? (
           <button type="button" className="pass-strip__steps" onClick={onSteps} aria-haspopup="dialog">
             <IconSteps aria-hidden="true" />
@@ -122,7 +123,7 @@ export function TaskPassHeader({ title, onBack, progress }: {
       {progress && (
         <>
           <button type="button" className="task-pass-header__action task-pass-header__steps" aria-haspopup="dialog"
-            aria-label={`Все шаги. ${progress.at === 0 ? `Инструкция. Шагов: ${progress.total}` : `Шаг ${progress.at} из ${progress.total}`}`}
+            aria-label={`Все шаги. ${progress.at === 0 ? `${REGULATION_TITLE}. Шагов: ${progress.total}` : `Шаг ${progress.at} из ${progress.total}`}`}
             onClick={progress.onSteps}>
             {progress.at} / {progress.total}
           </button>
@@ -159,7 +160,7 @@ export const taskSteps = (options: { comment: boolean; state: boolean }, pages: 
 ];
 
 function stepTitle(step: TaskStep, sections: TaskSection[], stateTitle?: string) {
-  if (step === 'rules') return 'Инструкция';
+  if (step === 'rules') return REGULATION_TITLE;
   if (step === 'form') return sections.length === 1 ? sections[0].title : 'Основные вопросы';
   const [first, sectionId, index] = step.split(':');
   if (first === 'each') {

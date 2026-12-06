@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { journalDays, TASK_DEADLINES, type PermanentRule, type TaskSettingsData } from '../../data/taskValues';
 import { typo } from '../../utils/typography';
-import { BlankRules, CollapseCard } from './TestBlank';
+import { FormPanel } from './FormPanel';
+import { RegulationPanel } from './TestBlank';
 import './ClientParts.css';
 
 /**
@@ -114,25 +115,27 @@ export function ClientIntro({ message, rules, facts, onOpenAll }: { message: str
   return (
     <>
       {paragraphs.length > 0 && (
-        <CollapseCard title="Сообщение специалиста">
-          <div className="blank-rules">
-            {paragraphs.map((p) => (
-              <p key={p}>{typo(p)}</p>
-            ))}
-          </div>
-        </CollapseCard>
+        <FormPanel title="Сообщение специалиста" diary>
+          {() => (
+            <div className="blank-rules">
+              {paragraphs.map((p) => <p key={p}>{typo(p)}</p>)}
+            </div>
+          )}
+        </FormPanel>
       )}
-      <CollapseCard title="Инструкция" id="blank-rules" badge={onOpenAll ? <AllQuestionsLink onClick={onOpenAll} /> : undefined}>
-        <BlankRules rules={rules} />
-      </CollapseCard>
-      <ul className="ts-card tp__facts">
-        {facts.map((fact) => (
-          <li key={fact.text}>
-            {fact.icon}
-            <span>{fact.text}</span>
-          </li>
-        ))}
-      </ul>
+      <RegulationPanel rules={rules} action={onOpenAll ? <AllQuestionsLink onClick={onOpenAll} /> : undefined} />
+      <FormPanel title="Параметры" diary>
+        {() => (
+          <ul className="tp__facts">
+            {facts.map((fact) => (
+              <li key={fact.text}>
+                {fact.icon}
+                <span>{fact.text}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </FormPanel>
     </>
   );
 }

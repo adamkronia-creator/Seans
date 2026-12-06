@@ -384,7 +384,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
 
       {sheet === 'preview' && (
         <PreviewSheet title={task.title} onClose={() => setSheet(null)}>
-          <TaskPreview task={task} data={data} form={assignmentForm} options={options} deadline={deadline} permanent={rule} onClose={() => setSheet(null)} />
+          <TaskPreview task={task} data={data} form={assignmentForm} options={options} deadline={deadline} message={note} permanent={rule} onClose={() => setSheet(null)} />
         </PreviewSheet>
       )}
       {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver} onCopy={copyUrl} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {

@@ -7,7 +7,8 @@ import { DiaryAnswer } from './DiaryAnswer';
 import { ConfirmSheet } from './PassParts';
 import { IconTaskState } from './TaskIcons';
 import { typo } from '../../utils/typography';
-import { BlankRules, CollapseCard } from './TestBlank';
+import { CollapseCard, RegulationPanel } from './TestBlank';
+import { FormPanel } from './FormPanel';
 import {
   emptyValues,
   entriesOf,
@@ -522,42 +523,6 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
   );
 }
 
-function DiaryPanel({ title, instructions, letter, diary = Boolean(letter), example, optional, children, footer, className }: {
-  title: string;
-  instructions?: string[];
-  letter?: string;
-  diary?: boolean;
-  example?: string;
-  optional?: boolean;
-  children: (descriptionId?: string) => ReactNode;
-  footer?: ReactNode;
-  className?: string;
-}) {
-  const headingId = useId();
-  const descriptionId = instructions?.length || example ? `${headingId}-hint` : undefined;
-  return (
-    <section className={className ? `tf-entry-panel ${className}` : 'tf-entry-panel'} data-diary={diary || undefined} aria-labelledby={headingId}>
-      <header className="tf-entry-panel__head">
-        <h2 className="tf-entry-panel__title" id={headingId}>
-          {letter && <span className="tf-entry-panel__letter" aria-hidden="true">{letter}</span>}
-          {typo(title)}
-        </h2>
-        {optional && <span className="blank-card__badge">Необязательно</span>}
-      </header>
-      <div className="tf-entry-panel__body ts-message">
-        {descriptionId && (
-          <div className="tf-ask tf-entry-panel__description" id={descriptionId}>
-            {instructions?.map((paragraph) => <p className="tf-hint" key={paragraph}>{typo(paragraph)}</p>)}
-            {example && <p className="tf-entry-panel__example"><strong>Пример:</strong> {typo(example)}</p>}
-          </div>
-        )}
-        {children(descriptionId)}
-      </div>
-      {footer}
-    </section>
-  );
-}
-
 function EntryPanel({ field, instructions, letter, example, rest = [], entry, scope, onChange }: {
   field: Extract<TaskField, { kind: 'text' | 'list' }>;
   instructions?: string[];
@@ -573,7 +538,7 @@ function EntryPanel({ field, instructions, letter, example, rest = [], entry, sc
   const label = field.label ?? 'Ваш ответ';
   const list = field.kind === 'list' && field.rating && onChange ? listOf(field, entry) : undefined;
   return (
-    <DiaryPanel title={label} instructions={paragraphs} letter={letter} example={example} footer={field.kind === 'list' && list && onChange && (
+    <FormPanel title={label} instructions={paragraphs} letter={letter} example={example} footer={field.kind === 'list' && list && onChange && (
       <Collapse className="tf-entry-panel__footer" open={list.length < field.max}>
         <button type="button" className="profile__add" disabled={list.length >= field.max} onClick={() => onChange({
           ...entry,
@@ -595,7 +560,7 @@ function EntryPanel({ field, instructions, letter, example, rest = [], entry, sc
           <FieldBody key={inner.id} field={inner} number={0} values={entry} scope={scope} onChange={onChange} />
         ))}
       </>}
-    </DiaryPanel>
+    </FormPanel>
   );
 }
 
@@ -929,11 +894,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
   );
   return (
     <>
-      {rules && (
-        <CollapseCard title="Инструкция" id="blank-rules">
-          <BlankRules rules={data.blank.rules(form)} />
-        </CollapseCard>
-      )}
+      {rules && <RegulationPanel rules={data.blank.rules(form)} />}
       {sections.map((section) => {
         const entries = section.fields.find((f): f is EntriesField => f.kind === 'entries');
         const each = entries && ids.map((id) => new RegExp(`^each:${section.id}:(\\d+)$`).exec(id)).find(Boolean);
@@ -952,13 +913,13 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         return <TaskSectionCard key={section.id} section={section} values={values} onChange={onChange} />;
       })}
       {options.comment && (!only || ids.includes('comment')) && (panelExtras ? (
-        <DiaryPanel title="Комментарий" diary={diaryPanels}
+        <FormPanel title="Комментарий" diary={diaryPanels}
           instructions={[data.blank.commentHint.replace(/[^.!?…]$/, '$&.')]} optional={Boolean(onChange)}>
           {(descriptionId) => onChange ? (
             <DiaryAnswer id={commentId} label="Ваш комментарий" placeholder="Ваш ответ" descriptionId={descriptionId}
               rows={diaryPanels ? 2 : 1} limit={MAX_TEXT} value={values.comment} onChange={(comment) => onChange({ ...values, comment })} />
           ) : <Answer text={values.comment} />}
-        </DiaryPanel>
+        </FormPanel>
       ) : (
         <CollapseCard title="Комментарий" badge={onChange && <span className="blank-card__badge">Необязательно</span>}>
           <div className="tf-body">
@@ -972,9 +933,9 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         </CollapseCard>
       ))}
       {options.state && (!only || ids.includes('state')) && (panelExtras ? (
-        <DiaryPanel className="tf-entry-panel--state" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} diary={diaryPanels}
+        <FormPanel className="tf-entry-panel--state" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} diary={diaryPanels}
           instructions={[data.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.']}
-          optional={Boolean(onChange)}>{stateScale}</DiaryPanel>
+          optional={Boolean(onChange)}>{stateScale}</FormPanel>
       ) : (
         <CollapseCard title="Как вы себя чувствуете?" badge={onChange && <span className="blank-card__badge">Необязательно</span>}>
           <div className="tf-body">

@@ -6,7 +6,8 @@ import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
 import { ConfirmSheet, FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, taskSteps, unfilledText, type TaskStep } from './PassParts';
 import { TaskForm } from './TaskForm';
-import { BlankRules, CollapseCard } from './TestBlank';
+import { RegulationPanel } from './TestBlank';
+import { REGULATION_TITLE } from './FormPanel';
 import { usePassSwipe } from './usePassSwipe';
 import './TestPass.css';
 
@@ -128,7 +129,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
         key={finished ? 'thanks' : step}
         ref={scrollRef}
         tabIndex={-1}
-        aria-label={finished ? 'Завершение задания' : step === 'rules' ? 'Инструкция' : `Шаг ${at} из ${steps.length - 1}`}
+        aria-label={finished ? 'Завершение задания' : step === 'rules' ? REGULATION_TITLE : `Шаг ${at} из ${steps.length - 1}`}
         onTouchStart={swipe.onTouchStart}
         onTouchEnd={swipe.onTouchEnd}
       >
@@ -138,9 +139,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
           client ? (
             <ClientIntro message={client.message} rules={rules} facts={taskFacts(data, client.deadline, client.permanent)} />
           ) : (
-            <CollapseCard title="Инструкция" id="blank-rules">
-              <BlankRules rules={rules} />
-            </CollapseCard>
+            <RegulationPanel rules={rules} />
           )
         ) : (
           <TaskForm data={data} form={blankForm} options={options} only={step} onEntryStep={(sectionId, index) => goTo(`each:${sectionId}:${index}`)} values={run.values} onChange={(next) => editTaskRun(runKey, () => next, step)} />

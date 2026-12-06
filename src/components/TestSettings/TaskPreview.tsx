@@ -14,12 +14,13 @@ interface TaskPreviewProps {
   form: string;
   options: { comment: boolean; state: boolean };
   deadline: string;
+  message: string;
   permanent?: PermanentRule;
   onClose: () => void;
 }
 
 /** Предпросмотр повторяет шаги и навигацию прохождения. Введённые ответы остаются в окне. */
-export function TaskPreview({ task, data, form, options, deadline, permanent, onClose }: TaskPreviewProps) {
+export function TaskPreview({ task, data, form, options, deadline, message, permanent, onClose }: TaskPreviewProps) {
   const blankForm = permanent && data.formCount ? JOURNAL_FORM : form;
   const [current, setStep] = useState('rules');
   const [values, setValues] = useState<TaskValues>(emptyValues);
@@ -58,7 +59,7 @@ export function TaskPreview({ task, data, form, options, deadline, permanent, on
           {finished ? (
             <TaskDone record={permanent ? 1 : undefined} limit={permanent?.limit} />
           ) : step === 'rules' ? (
-            <ClientIntro message="" rules={data.blank.rules(blankForm)} facts={taskFacts(data, deadline, permanent)} />
+            <ClientIntro message={message} rules={data.blank.rules(blankForm)} facts={taskFacts(data, deadline, permanent)} />
           ) : (
             <TaskForm data={data} form={blankForm} options={options} only={step} values={values} onChange={setValues}
               onEntryStep={(sectionId, index) => setStep(`each:${sectionId}:${index}`)} />
@@ -67,7 +68,7 @@ export function TaskPreview({ task, data, form, options, deadline, permanent, on
         <div className="test-settings__cta test-pass__cta tp__footer">
           {progress && <FillMeter {...progress} />}
           {finished ? (
-            <TaskPassButtons capsule={diary} label="К инструкции" onNext={() => { setFinished(false); setStep('rules'); }} />
+            <TaskPassButtons capsule={diary} label="К регламенту" onNext={() => { setFinished(false); setStep('rules'); }} />
           ) : (
             <TaskPassButtons capsule={diary} label={label} advance={!last}
               onBack={at > 0 ? () => setStep(steps[at - 1]) : undefined}

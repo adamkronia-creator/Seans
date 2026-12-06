@@ -6,7 +6,8 @@ import { Toast } from '../Toast/Toast';
 import { useSheet } from '../EditSheet/useSheet';
 import { AllQuestionsLink, ClientIntro, testFacts } from './ClientParts';
 import { FillMeter } from './PassParts';
-import { BlankRules, CollapseCard } from './TestBlank';
+import { RegulationPanel } from './TestBlank';
+import { REGULATION_TITLE } from './FormPanel';
 import { TestDone } from './TestDone';
 import { ADVANCE_MS, JumpSheet, PassQuestion } from './TestPassSingle';
 import { usePassSwipe } from './usePassSwipe';
@@ -183,11 +184,9 @@ export function TestPass({ testId, blank: source, form, saveBlank, shuffle = fal
           <TestDone testId={testId} result={client.result} />
         ) : step < 0 ? (
           client ? (
-            <ClientIntro message="" rules={blank.rules} facts={testFacts(total, client.duration)} onOpenAll={openAll} />
+            <ClientIntro message={client.message} rules={blank.rules} facts={testFacts(total, client.duration)} onOpenAll={openAll} />
           ) : (
-            <CollapseCard title="Инструкция" id="blank-rules" badge={<AllQuestionsLink onClick={openAll} />}>
-              <BlankRules rules={blank.rules} />
-            </CollapseCard>
+            <RegulationPanel rules={blank.rules} action={<AllQuestionsLink onClick={openAll} />} />
           )
         ) : (
           <PassQuestion
@@ -249,7 +248,7 @@ export function TestPass({ testId, blank: source, form, saveBlank, shuffle = fal
           total={total}
           answers={run.answers}
           current={step}
-          rulesLabel="Инструкция"
+          rulesLabel={REGULATION_TITLE}
           onClose={() => setJumpOpen(false)}
           onPick={(index) => {
             setJumpOpen(false);

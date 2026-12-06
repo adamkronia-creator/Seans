@@ -831,53 +831,6 @@
   font: inherit;
 }
 
-.tf-entry-panel {
-  display: grid;
-  flex-shrink: 0;
-  min-width: 0;
-  gap: 1px; /* grid:ok — просвет между частями обычной панели */
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--glass-shadow-panel);
-}
-
-.tf-entry-panel[data-diary] {
-  --diary-pad: var(--space-4);
-  gap: 0;
-  border: var(--hairline) solid var(--divider);
-  background: var(--glass-card);
-  box-shadow: none;
-}
-
-.tf-entry-panel__head,
-.tf-entry-panel__body {
-  min-width: 0;
-  background: var(--glass-card);
-}
-
-.tf-entry-panel[data-diary] > :is(.tf-entry-panel__head, .tf-entry-panel__body) {
-  background: transparent;
-}
-
-.tf-entry-panel__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-2);
-  padding: var(--space-3) var(--space-4);
-}
-
-.tf-entry-panel[data-diary] > .tf-entry-panel__head {
-  align-items: flex-start;
-  flex-wrap: nowrap;
-  padding: var(--diary-pad) var(--diary-pad) 0;
-}
-
-.tf-entry-panel[data-diary] .blank-card__badge {
-  margin-inline-start: auto;
-}
-
 .tf-option__emoji {
   flex: 0 0 var(--size-icon-lg);
   font-size: var(--size-icon-lg);
@@ -885,82 +838,11 @@
   text-align: center;
 }
 
-.tf-entry-panel__title {
-  margin: 0;
-  color: var(--text-primary);
-  font: var(--type-headline);
-}
-
-.tf-entry-panel[data-diary] .tf-entry-panel__title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.tf-entry-panel__letter {
-  display: grid;
-  flex: none;
-  width: var(--space-7);
-  height: var(--space-7);
-  place-items: center;
-  border-radius: var(--radius-sm);
-  background: var(--action-primary);
-  color: var(--action-primary-text);
-  font: var(--type-label);
-}
-
-.tf-entry-panel > .tf-entry-panel__body {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--reading-pad);
-}
-
-.tf-entry-panel[data-diary] > .tf-entry-panel__body {
-  padding: var(--space-3) var(--diary-pad) var(--diary-pad);
-}
-
-.tf-entry-panel__body .ts-message__input::placeholder {
-  color: var(--text-secondary);
-}
-
-.tf-entry-panel__description {
-  gap: var(--space-2);
-  padding-bottom: var(--space-3);
-  box-shadow: inset 0 calc(-1 * var(--hairline)) 0 var(--divider);
-}
-
-.tf-entry-panel[data-diary] .tf-entry-panel__description {
-  margin-inline: calc(-1 * var(--diary-pad));
-  padding-inline: var(--diary-pad);
-  border-block-end: var(--hairline) solid var(--divider);
-  box-shadow: none;
-}
-
-.tf-entry-panel[data-diary] .tf-entry-panel__description > .tf-hint {
-  color: var(--text-primary);
-  font: var(--type-body);
-}
-
-.tf-entry-panel__example {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-inline-start: var(--space-1) solid var(--action-primary);
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  font: var(--type-caption);
-}
-
-.tf-entry-panel__example strong {
-  color: var(--text-primary);
-}
-
 .tf-entry-panel--state > .tf-entry-panel__body {
   padding-bottom: var(--reading-pad);
 }
 
-.tf-entry-panel.tf-entry-panel--state .tf-entry-panel__description {
+.tf-entry-panel.tf-entry-panel--state .tf-entry-panel__body .tf-entry-panel__description {
   padding-bottom: 0;
   border-block-end: 0;
   box-shadow: none;

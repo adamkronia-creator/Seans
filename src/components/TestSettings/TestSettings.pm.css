@@ -659,24 +659,6 @@
   padding-bottom: var(--space-4);
 }
 
-/* Сведения перед началом — блок как «Контактная информация» профиля: строки на подложке со значком 24, просвет 1 между ними */
-[data-pm] ul.tp__facts {
-  padding: 0;
-}
-
-[data-pm] ul.tp__facts > li {
-  min-height: var(--row-h);
-  padding: var(--field-pad-y) var(--row-pad-x);
-  gap: var(--row-gap);
-  background: var(--glass-card);
-  color: var(--text-primary);
-  font: var(--type-body);
-}
-
-[data-pm] ul.tp__facts > li + li {
-  border-top: 0;
-}
-
 [data-pm] .tp__fact-icon {
   width: var(--size-icon-lg);
   height: var(--size-icon-lg);
