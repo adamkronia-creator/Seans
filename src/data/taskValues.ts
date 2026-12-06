@@ -9,7 +9,7 @@ export type TaskField =
   /** Предложение: начало на выбор («Я должен…») и продолжение, которое пишет клиент */
   | { kind: 'sentence'; id: string; starters: string[]; defaultStarter: number }
   /** Свободный текст */
-  | { kind: 'text'; id: string; label?: string; hint?: string; instructions?: string[]; placeholder?: string; rows?: number }
+  | { kind: 'text'; id: string; label?: string; hint?: string; instructions?: string[]; example?: string; placeholder?: string; rows?: number }
   /** Оценка в процентах ползунком */
   | { kind: 'percent'; id: string; label: string; hint?: string }
   /** Доли ответственности: у каждого фактора название и процент, остаток до 100 — доля самого клиента */
@@ -50,8 +50,8 @@ export interface TaskBlankData {
   rules: (form: string) => string[];
   /** Разделы бланка; у задания с формами формулировки зависят от формы («Я должен» / «Я должна») */
   sections: (form: string) => TaskSection[];
-  /** Свободные ответы, комментарий и оценка состояния оформляются отдельными панелями. */
-  layout?: 'panels';
+  /** Отдельные панели для ответов и завершения. Вариант с обводкой также использует компактную навигацию. */
+  layout?: 'panels' | 'outlined';
   /** Шкала «Как вы себя чувствуете?»: от худшего к лучшему */
   state: string[];
   stateTitle?: string;

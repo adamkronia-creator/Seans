@@ -292,7 +292,7 @@ const SECRET: TaskSettingsData = {
   age: '16+',
   message: TASK_MESSAGE,
   blank: {
-    layout: 'panels',
+    layout: 'outlined',
     rules: () => [
       'Представьте, что в ближайшую неделю вы можете принять любое решение, а никто о нём не узнает, не оценит его и не выскажет своего мнения. Что бы вы сделали?',
       'Запишите свои желания. Это может быть небольшое повседневное дело или что-то более значимое.',
@@ -306,12 +306,15 @@ const SECRET: TaskSettingsData = {
         fields: [
           text('answer', 'Ближайшая неделя', {
             instructions: ['Что бы вы сделали на ближайшей неделе, если бы ваше решение осталось в тайне?'],
+            example: 'Я бы отключил все оповещения и отправился отдыхать. Сходил бы в кино, больше читал, смог бы наконец-то посидеть в тишине дома.',
           }),
         ],
       },
     ],
     state: STATE,
-    commentHint: COMMENT_HINT,
+    stateTitle: 'Завершение',
+    stateHint: 'Оцените свои эмоции и переживания после выполненного задания.',
+    commentHint: 'Что вы заметили, пока выполняли задание? Что было сложно записать? Вы можете оставить комментарий для специалиста',
   },
   example: {
     values: {
@@ -573,6 +576,7 @@ const SMER: TaskSettingsData = {
   age: '16+',
   message: TASK_MESSAGE,
   blank: {
+    layout: 'outlined',
     rules: (form) => {
       const n = countOf(form);
       return [

@@ -348,7 +348,7 @@ function taskStrings(id, t) {
     if (typeof value === 'string' && value !== '') out.push({ where: `${id}: ${where}`, text: value });
   };
   const addField = (where, f) => {
-    for (const key of ['label', 'item', 'hint', 'placeholder', 'addLabel', 'namePlaceholder', 'ownLabel', 'low', 'high', 'title']) add(`${where} ${f.id ?? ''}.${key}`, f[key]);
+    for (const key of ['label', 'item', 'hint', 'example', 'placeholder', 'addLabel', 'namePlaceholder', 'ownLabel', 'low', 'high', 'title']) add(`${where} ${f.id ?? ''}.${key}`, f[key]);
     for (const key of ['options', 'starters', 'instructions']) (f[key] ?? []).forEach((v, i) => add(`${where} ${f.id}.${key}[${i}]`, v));
     for (const g of f.groups ?? []) {
       add(`${where} ${f.id} группа`, g.title);

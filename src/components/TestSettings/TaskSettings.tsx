@@ -203,7 +203,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
 
   // Задание, отправленное себе, открыто как у клиента: тот же интерфейс, только без «избранного» в шапке, с сообщением специалиста и «Спасибо» в конце
   const live = Boolean(incoming) && view === 'pass';
-  const compactPass = task.id === 'smer' && view === 'pass';
+  const compactPass = data.blank.layout === 'outlined' && view === 'pass';
   const client = incoming ? {
     message: so?.note ?? '',
     deadline,

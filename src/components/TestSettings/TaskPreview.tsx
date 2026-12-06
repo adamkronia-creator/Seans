@@ -31,8 +31,8 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
   const at = steps.indexOf(step);
   const [finished, setFinished] = useState(false);
   const last = at === steps.length - 1;
-  const diary = task.id === 'smer';
-  const progress = !diary && last && !finished ? progressOf(sections, values) : null;
+  const compact = data.blank.layout === 'outlined';
+  const progress = !compact && last && !finished ? progressOf(sections, values) : null;
   const swipe = usePassSwipe(!choosing, (direction) => {
     if (finished && direction === 'prev') setFinished(false);
     else if (!finished && direction === 'prev' && at > 0) setStep(steps[at - 1]);
@@ -47,7 +47,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
         <div className="tp__status" aria-hidden="true">
           <span className="tp__notch" />
         </div>
-        {diary ? (
+        {compact ? (
           <TaskPassHeader title={task.title} onBack={onClose} progress={finished ? undefined : stepProgress} />
         ) : (
           <>
@@ -68,9 +68,9 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
         <div className="test-settings__cta test-pass__cta tp__footer">
           {progress && <FillMeter {...progress} />}
           {finished ? (
-            <TaskPassButtons capsule={diary} label="К регламенту" onNext={() => { setFinished(false); setStep('rules'); }} />
+            <TaskPassButtons capsule={compact} label="К регламенту" onNext={() => { setFinished(false); setStep('rules'); }} />
           ) : (
-            <TaskPassButtons capsule={diary} label={label} advance={!last}
+            <TaskPassButtons capsule={compact} label={label} advance={!last}
               onBack={at > 0 ? () => setStep(steps[at - 1]) : undefined}
               onNext={last ? () => setFinished(true) : () => setStep(steps[at + 1])} />
           )}
