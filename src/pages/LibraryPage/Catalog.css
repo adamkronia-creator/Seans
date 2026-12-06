@@ -242,12 +242,8 @@
   height: var(--favorite-badge-size);
   margin: auto;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--palette-black) 62%, transparent);
-  content: '';
-}
-
-.lib-card__favorite[aria-pressed='true']::before {
   background: linear-gradient(135deg, var(--palette-mix-blossom), var(--palette-pink));
+  content: '';
 }
 
 [data-pm] .catalog-library .lib-card > .lib-card__favorite[aria-pressed='true']:not(:focus-visible) {
@@ -266,14 +262,6 @@
   --favorite-icon-size: var(--space-3);
   inset-block-start: calc(50% - var(--size-avatar) / 2 + var(--presence-center) - var(--favorite-target-size) / 2);
   inset-inline-start: calc(var(--row-pad-x) + var(--size-avatar) - var(--presence-center) - var(--favorite-target-size) / 2);
-}
-
-[data-pm] .catalog-library .lib-card--favorite-on-avatar .lib-card__favorite[aria-pressed='false'] {
-  color: var(--text-primary);
-}
-
-[data-pm] .catalog-library .lib-card--favorite-on-avatar .lib-card__favorite[aria-pressed='false']::before {
-  background: var(--glass-card);
 }
 
 [data-pm] .catalog-library .lib-card--favorite-on-avatar .lib-card__favorite[aria-pressed='true']::before {

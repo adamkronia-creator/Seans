@@ -227,7 +227,7 @@ function LibraryList(p: ListProps) {
             description={illustratedTests ? testCardDescription(id) : undefined}
             favorite={favorite}
             favoriteOnAvatar={p.catalogLayout === 'list'}
-            onFavoriteChange={setFavorites && (!illustratedTests || favorite) ? (on) => setFavorites([id], on) : undefined}
+            onFavoriteChange={setFavorites ? (on) => setFavorites([id], on) : undefined}
             selecting={p.selecting}
             onClick={p.onOpen}
             facts={facts}
