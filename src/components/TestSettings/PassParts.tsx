@@ -93,12 +93,43 @@ export function PassStrip({ at: step, total, onSteps }: { at: number; total: num
           )
         )}
       </div>
-      <div className="pass-strip__bar" role="progressbar" aria-label="Шаги задания" aria-valuemin={0} aria-valuemax={total} aria-valuenow={at}>
-        {Array.from({ length: total }, (_, i) => (
-          <span key={i} className={`pass-strip__seg${i + 1 < at ? ' pass-strip__seg--done' : i + 1 === at ? ' pass-strip__seg--now' : ''}`} />
-        ))}
-      </div>
+      <PassProgress at={at} total={total} />
     </div>
+  );
+}
+
+function PassProgress({ at, total }: { at: number; total: number }) {
+  return (
+    <div className="pass-strip__bar" role="progressbar" aria-label="Шаги задания" aria-valuemin={0} aria-valuemax={total} aria-valuenow={at}>
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={`pass-strip__seg${i + 1 < at ? ' pass-strip__seg--done' : i + 1 === at ? ' pass-strip__seg--now' : ''}`} />
+      ))}
+    </div>
+  );
+}
+
+export function TaskPassHeader({ title, onBack, progress }: {
+  title: string;
+  onBack: () => void;
+  progress?: { at: number; total: number; onSteps: () => void };
+}) {
+  return (
+    <header className="test-settings__header task-pass-header">
+      <button type="button" className="task-pass-header__action task-pass-header__back" aria-label="Назад" onClick={onBack}>
+        <IconBackStep aria-hidden="true" />
+      </button>
+      <h1 className="test-settings__name task-pass-header__title">{title}</h1>
+      {progress && (
+        <>
+          <button type="button" className="task-pass-header__action task-pass-header__steps" aria-haspopup="dialog"
+            aria-label={`Все шаги. ${progress.at === 0 ? `Инструкция. Шагов: ${progress.total}` : `Шаг ${progress.at} из ${progress.total}`}`}
+            onClick={progress.onSteps}>
+            {progress.at} / {progress.total}
+          </button>
+          <PassProgress at={progress.at} total={progress.total} />
+        </>
+      )}
+    </header>
   );
 }
 

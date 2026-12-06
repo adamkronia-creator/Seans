@@ -203,6 +203,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
 
   // Задание, отправленное себе, открыто как у клиента: тот же интерфейс, только без «избранного» в шапке, с сообщением специалиста и «Спасибо» в конце
   const live = Boolean(incoming) && view === 'pass';
+  const compactPass = task.id === 'smer' && view === 'pass';
   const client = incoming ? {
     message: so?.note ?? '',
     deadline,
@@ -215,17 +216,18 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
     <section className={`test-settings${locked ? ' test-settings--sent' : ''}`}>
-      <TestHeader
+      {!compactPass && <TestHeader
         test={task}
         kind="task"
         client={live ? {} : undefined}
         status={client?.assignment ? 'Запись задания' : live ? 'Задание от вашего специалиста' : locked && view === 'settings' ? 'Отправленное задание' : STATUS[view]}
         onBack={view === 'settings' ? onBack : stepBack}
         slotRef={view === 'pass' ? setStripSlot : undefined}
-      />
+      />}
 
       {view === 'pass' ? (
         <TaskPass
+          header={compactPass ? { title: task.title, onBack: stepBack } : undefined}
           stripHost={stripSlot}
           taskId={task.id}
           data={data}
@@ -382,7 +384,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
 
       {sheet === 'preview' && (
         <PreviewSheet title={task.title} onClose={() => setSheet(null)}>
-          <TaskPreview task={task} data={data} form={assignmentForm} options={options} deadline={deadline} permanent={rule} />
+          <TaskPreview task={task} data={data} form={assignmentForm} options={options} deadline={deadline} permanent={rule} onClose={() => setSheet(null)} />
         </PreviewSheet>
       )}
       {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver} onCopy={copyUrl} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {

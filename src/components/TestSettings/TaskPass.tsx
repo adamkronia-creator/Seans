@@ -4,7 +4,7 @@ import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, setTaskRunS
 import { JOURNAL_FORM, progressOf, type PermanentRule, type TaskSettingsData } from '../../data/taskValues';
 import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
-import { ConfirmSheet, FillMeter, PassStrip, TaskPassButtons, TaskStepMenu, taskSteps, unfilledText, type TaskStep } from './PassParts';
+import { ConfirmSheet, FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, taskSteps, unfilledText, type TaskStep } from './PassParts';
 import { TaskForm } from './TaskForm';
 import { BlankRules, CollapseCard } from './TestBlank';
 import { usePassSwipe } from './usePassSwipe';
@@ -36,6 +36,7 @@ interface TaskPassProps {
   client?: TaskClient;
   /** Куда класть полосу шагов: место в шапке (null — шапка ещё не готова). Без значения полоса стоит под шапкой сама */
   stripHost?: HTMLElement | null;
+  header?: { title: string; onBack: () => void };
 }
 
 /**
@@ -43,7 +44,7 @@ interface TaskPassProps {
  * Внизу счётчик заполненных полей и кнопки; пустые поля можно пропустить, но не все сразу.
  * У клиента тот же экран: на первом шаге добавляются сообщение специалиста и сведения, после завершения — «Спасибо».
  */
-export function TaskPass({ taskId, data, form, options, onDone, client, stripHost }: TaskPassProps) {
+export function TaskPass({ taskId, data, form, options, onDone, client, stripHost, header }: TaskPassProps) {
   const runKey = client?.assignment ? assignmentRunKey(client.assignment) : client?.draftKey ?? taskId;
   const run = useTaskRun(runKey);
   const blankForm = client?.assignment && data.formCount ? JOURNAL_FORM : form;
@@ -113,14 +114,15 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   };
 
   const rules = data.blank.rules(blankForm);
-  const stripEl = <PassStrip at={at} total={steps.length - 1} onSteps={() => setSheet('steps')} />;
+  const progress = { at, total: steps.length - 1, onSteps: () => setSheet('steps') };
+  const stripEl = <PassStrip {...progress} />;
   const continueLabel = client?.assignment ? 'Сохранить запись' : 'Завершить задание';
   const nextLabel = step === 'rules' ? (started ? 'Продолжить' : 'Начать') : lastStep ? continueLabel : 'Далее';
   const strip = stripHost === undefined ? stripEl : stripHost ? createPortal(stripEl, stripHost) : null;
 
   return (
     <>
-      {!finished && strip}
+      {header ? <TaskPassHeader {...header} progress={finished ? undefined : progress} /> : !finished && strip}
       <div
         className={`test-settings__scroll task-form-page task-pass__content${moved && !finished ? ` pass-step pass-step--${moved}` : ''}`}
         key={finished ? 'thanks' : step}

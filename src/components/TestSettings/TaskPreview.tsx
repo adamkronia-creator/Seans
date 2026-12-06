@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { LibraryTask } from '../../data/library';
 import { JOURNAL_FORM, emptyValues, progressOf, type PermanentRule, type TaskSettingsData, type TaskValues } from '../../data/taskValues';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
-import { FillMeter, PassStrip, TaskPassButtons, TaskStepMenu, taskSteps } from './PassParts';
+import { FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, taskSteps } from './PassParts';
 import { TaskForm } from './TaskForm';
 import { TestHeader } from './TestHeader';
 import { usePassSwipe } from './usePassSwipe';
@@ -15,10 +15,11 @@ interface TaskPreviewProps {
   options: { comment: boolean; state: boolean };
   deadline: string;
   permanent?: PermanentRule;
+  onClose: () => void;
 }
 
 /** Предпросмотр повторяет шаги и навигацию прохождения. Введённые ответы остаются в окне. */
-export function TaskPreview({ task, data, form, options, deadline, permanent }: TaskPreviewProps) {
+export function TaskPreview({ task, data, form, options, deadline, permanent, onClose }: TaskPreviewProps) {
   const blankForm = permanent && data.formCount ? JOURNAL_FORM : form;
   const [current, setStep] = useState('rules');
   const [values, setValues] = useState<TaskValues>(emptyValues);
@@ -36,6 +37,7 @@ export function TaskPreview({ task, data, form, options, deadline, permanent }: 
     else if (!finished && direction === 'next' && !last) setStep(steps[at + 1]);
   });
   const label = step === 'rules' ? 'Начать' : last ? (permanent ? 'Сохранить запись' : 'Завершить задание') : 'Далее';
+  const stepProgress = { at, total: steps.length - 1, onSteps: () => setChoosing(true) };
 
   return (
     <div id="preview" className="tp tp--inline">
@@ -43,8 +45,14 @@ export function TaskPreview({ task, data, form, options, deadline, permanent }: 
         <div className="tp__status" aria-hidden="true">
           <span className="tp__notch" />
         </div>
-        <TestHeader test={task} kind="task" client={{}} status="Предпросмотр задания" />
-        {!finished && <PassStrip at={at} total={steps.length - 1} onSteps={() => setChoosing(true)} />}
+        {task.id === 'smer' ? (
+          <TaskPassHeader title={task.title} onBack={onClose} progress={finished ? undefined : stepProgress} />
+        ) : (
+          <>
+            <TestHeader test={task} kind="task" client={{}} status="Предпросмотр задания" />
+            {!finished && <PassStrip {...stepProgress} />}
+          </>
+        )}
         <div className="test-settings__scroll task-form-page tp__screen" key={finished ? 'thanks' : step} {...swipe}>
           {finished ? (
             <TaskDone record={permanent ? 1 : undefined} limit={permanent?.limit} />

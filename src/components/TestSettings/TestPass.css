@@ -317,6 +317,56 @@
   color: var(--action-primary-text);
 }
 
+/* Симметричные боковые колонки удерживают название точно в центре шапки. */
+.test-settings__header.task-pass-header {
+  display: grid;
+  grid-template-columns: minmax(var(--space-12), 1fr) minmax(0, max-content) minmax(var(--space-12), 1fr);
+  gap: var(--space-1);
+  min-height: 0;
+  padding-bottom: var(--space-3);
+}
+
+.task-pass-header__action {
+  display: grid;
+  min-width: var(--size-touch);
+  min-height: var(--size-touch);
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.task-pass-header__action:active {
+  opacity: 0.7;
+}
+
+.task-pass-header__back {
+  justify-self: start;
+  margin-inline-start: calc((var(--size-touch) - var(--size-icon-sm)) / -2);
+  font-size: var(--size-icon-sm);
+}
+
+.task-pass-header__title {
+  grid-column: 2;
+  text-align: center;
+}
+
+.task-pass-header__steps {
+  justify-self: end;
+  font: var(--type-label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.task-pass-header .pass-strip__bar {
+  grid-column: 1 / -1;
+}
+
+.task-pass-header .pass-strip__seg {
+  height: 2px; /* grid:ok — тонкая полоса шагов */
+}
+
 .pass-strip__bar {
   display: flex;
   gap: var(--space-1);
