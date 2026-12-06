@@ -835,16 +835,15 @@
   display: grid;
   flex-shrink: 0;
   min-width: 0;
-  gap: 1px; /* grid:ok — просвет, как у сообщения для клиента */
   overflow: hidden;
   border-radius: var(--radius-lg);
+  background: var(--glass-card);
   box-shadow: var(--glass-shadow-panel);
 }
 
 .tf-entry-panel__head,
 .tf-entry-panel__body {
   min-width: 0;
-  background: var(--glass-card);
 }
 
 .tf-entry-panel__head {
@@ -853,7 +852,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-1) var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--reading-pad) 0;
 }
 
 .tf-option__emoji {
@@ -864,15 +863,12 @@
 }
 
 .tf-entry-panel__title {
-  margin: 0;
-  color: var(--text-primary);
-  font: var(--type-headline);
-}
-
-.tf-entry-panel[data-letter] .tf-entry-panel__title {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-headline);
 }
 
 .tf-entry-panel__letter {
@@ -890,7 +886,7 @@
 .tf-entry-panel > .tf-entry-panel__body {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-3) var(--reading-pad);
+  padding: var(--space-2) var(--reading-pad) var(--space-3);
 }
 
 .tf-entry-panel__body .ts-message__input::placeholder {
@@ -903,14 +899,14 @@
   box-shadow: inset 0 calc(-1 * var(--hairline)) 0 var(--divider);
 }
 
-.tf-entry-panel[data-letter] .tf-entry-panel__description {
+.tf-entry-panel[data-diary] .tf-entry-panel__description {
   margin-inline: calc(-1 * var(--reading-pad));
   padding-inline: var(--reading-pad);
   border-block-end: var(--hairline) solid var(--divider);
   box-shadow: none;
 }
 
-.tf-entry-panel[data-letter] .tf-entry-panel__description > .tf-hint {
+.tf-entry-panel[data-diary] .tf-entry-panel__description > .tf-hint {
   color: var(--text-primary);
   font: var(--type-body);
 }
@@ -933,7 +929,7 @@
   padding-bottom: var(--reading-pad);
 }
 
-.tf-entry-panel--state:not([data-letter]) .tf-entry-panel__description {
+.tf-entry-panel--state:not([data-diary]) .tf-entry-panel__description {
   padding-bottom: 0;
   box-shadow: none;
 }
@@ -958,7 +954,7 @@
   white-space: nowrap;
 }
 
-.tf-entry-panel[data-letter] .tf-diary-answer__tools > .ts-message__count {
+.tf-entry-panel[data-diary] .tf-diary-answer__tools > .ts-message__count {
   margin-inline-end: auto;
 }
 
@@ -977,7 +973,7 @@
   color: var(--text-link);
 }
 
-.tf-entry-panel[data-letter] .tf-diary-answer__tools > .ts-message__mic {
+.tf-entry-panel[data-diary] .tf-diary-answer__tools > .ts-message__mic {
   font-size: var(--size-icon-lg);
 }
 
@@ -1005,10 +1001,6 @@
 
 [data-pm] .tf-entry-panel > .profile__add {
   border-top: 0;
-}
-
-[data-pm] .tf-entry-panel > .profile__add:not([data-pressed]) {
-  background-color: var(--glass-card);
 }
 
 .tf-diary-emotions {

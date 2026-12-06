@@ -506,10 +506,11 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
   );
 }
 
-function DiaryPanel({ title, instructions, letter, example, optional, children, footer, className }: {
+function DiaryPanel({ title, instructions, letter, diary = Boolean(letter), example, optional, children, footer, className }: {
   title: string;
   instructions?: string[];
   letter?: string;
+  diary?: boolean;
   example?: string;
   optional?: boolean;
   children: (descriptionId?: string) => ReactNode;
@@ -519,7 +520,7 @@ function DiaryPanel({ title, instructions, letter, example, optional, children, 
   const headingId = useId();
   const descriptionId = instructions?.length || example ? `${headingId}-hint` : undefined;
   return (
-    <section className={className ? `tf-entry-panel ${className}` : 'tf-entry-panel'} data-letter={letter} aria-labelledby={headingId}>
+    <section className={className ? `tf-entry-panel ${className}` : 'tf-entry-panel'} data-diary={diary || undefined} aria-labelledby={headingId}>
       <header className="tf-entry-panel__head">
         <h2 className="tf-entry-panel__title" id={headingId}>
           {letter && <span className="tf-entry-panel__letter" aria-hidden="true">{letter}</span>}
@@ -933,7 +934,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         return <TaskSectionCard key={section.id} section={section} values={values} onChange={onChange} />;
       })}
       {options.comment && (!only || ids.includes('comment')) && (panelExtras ? (
-        <DiaryPanel title="Комментарий" letter={diaryPanels ? 'К' : undefined}
+        <DiaryPanel title="Комментарий" diary={diaryPanels}
           instructions={[data.blank.commentHint.replace(/[^.!?…]$/, '$&.')]} optional={Boolean(onChange)}>
           {(descriptionId) => onChange ? (
             <DiaryAnswer id={commentId} label="Ваш комментарий" placeholder="Ваш ответ" descriptionId={descriptionId}
@@ -953,7 +954,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         </CollapseCard>
       ))}
       {options.state && (!only || ids.includes('state')) && (panelExtras ? (
-        <DiaryPanel className="tf-entry-panel--state" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} letter={diaryPanels ? 'З' : undefined}
+        <DiaryPanel className="tf-entry-panel--state" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} diary={diaryPanels}
           instructions={[data.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.']}
           optional={Boolean(onChange)}>{stateScale}</DiaryPanel>
       ) : (
