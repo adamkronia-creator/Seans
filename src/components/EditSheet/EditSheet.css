@@ -325,7 +325,7 @@
 }
 
 .sheet__button--primary {
-  background: var(--color-accent);
+  background: var(--accent-gradient);
   color: var(--color-accent-on);
 }
 

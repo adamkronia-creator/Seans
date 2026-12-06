@@ -435,7 +435,7 @@
 }
 
 .tf-dot--own {
-  background: var(--action-primary);
+  background: var(--accent-gradient);
 }
 
 /* Доля самого клиента: остаток до 100, считается сама */
@@ -589,7 +589,7 @@
 }
 
 .tf-option:has(.tf-option__input:checked) {
-  background: var(--tf-on);
+  background: var(--accent-gradient-soft);
   box-shadow: inset 0 0 0 1px var(--action-primary);
 }
 
@@ -622,7 +622,7 @@
   width: var(--space-2);
   height: var(--space-2);
   border-radius: var(--radius-full);
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   transform: scale(0);
   transition: transform 0.15s ease;
 }
@@ -694,7 +694,7 @@
 
 .tf-chip--on,
 .tf-chip--on:active {
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   color: var(--action-primary-text);
 }
 

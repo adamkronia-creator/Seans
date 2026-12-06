@@ -107,7 +107,7 @@
   height: var(--size-touch, 44px);
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--glass-chip-active, var(--color-accent));
+  background: var(--glass-chip-active, var(--accent-gradient));
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
   color: var(--action-primary-text, var(--color-accent-on));

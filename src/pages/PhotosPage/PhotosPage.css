@@ -161,7 +161,7 @@
 
 .ph__check--on {
   border-color: var(--color-accent);
-  background: var(--color-accent);
+  background: var(--accent-gradient);
 }
 
 /* Закреплённое фото помечено булавкой */
@@ -235,7 +235,7 @@
   width: var(--size-bar);
   height: var(--size-bar);
   border-radius: var(--radius-full);
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   color: var(--palette-white); /* grid:ok — белый знак на синем круге */
   font-size: var(--size-icon-lg);
   box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 20%, transparent);

@@ -188,7 +188,7 @@
 }
 
 .cc-fill--accent {
-  background: var(--color-accent);
+  background: var(--accent-gradient);
 }
 
 .cc-fill--red {

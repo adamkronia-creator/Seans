@@ -32,7 +32,6 @@
   --action-disabled: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));
   --error-bg: color-mix(in srgb, var(--palette-red) 14%, var(--palette-white));
   --error-text: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
-  --chat-unread-bg: var(--palette-action-blue);
   --chat-unread-text: var(--palette-white);
   --presence-online: var(--palette-green);
   --presence-session: color-mix(in srgb, var(--palette-orange) 61%, var(--palette-black));

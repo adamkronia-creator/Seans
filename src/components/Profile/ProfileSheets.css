@@ -53,7 +53,7 @@
   width: 20px;
   height: 20px;
   border-radius: var(--radius-full);
-  background: var(--color-accent);
+  background: var(--accent-gradient);
   color: var(--color-accent-on);
   font-size: 14px;
 }
@@ -107,7 +107,7 @@
 }
 
 [data-pm] .pf-check {
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   color: var(--action-primary-text);
 }
 

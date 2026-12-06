@@ -56,7 +56,7 @@
   width: 100%;
   height: var(--size-control);
   border-radius: var(--radius-pill);
-  background: var(--glass-chip-active, var(--color-accent));
+  background: var(--glass-chip-active, var(--accent-gradient));
   color: var(--palette-white);
   font-weight: var(--font-weight-medium);
 }

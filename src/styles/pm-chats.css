@@ -31,14 +31,13 @@
   --text-link: var(--palette-blue-pressed);
   --action-primary: var(--palette-action-blue);
   --action-primary-text: var(--palette-white);
-  --chat-unread-bg: var(--palette-action-blue);
   --chat-unread-text: var(--palette-white);
   --border-focus: var(--palette-blue);
   --focus-ring: 0 0 0 2px var(--palette-white), 0 0 0 4px var(--palette-blue);
   --presence-online: var(--palette-green); /* точка «в сети» */
-  /* Градиенты: круги «Архивы» и «Избранное» (акцент на 50%) и выбранный чипс; невыбранный чипс без заливки */
-  --grad-circle: linear-gradient(135deg, color-mix(in srgb, var(--palette-blue) 96%, transparent), color-mix(in srgb, var(--palette-blue) 92%, transparent));
-  --grad-chip-active: linear-gradient(135deg, var(--palette-action-blue), var(--palette-blue-pressed)); /* белая подпись ≥ 4,9:1 */
+  /* Градиент для «Архивов», «Избранного» и выбранного чипса */
+  --grad-circle: var(--accent-gradient);
+  --grad-chip-active: var(--accent-gradient);
 }
 
 [data-pm] :is(.messages--dialogs .chats-header__top, .chat__header)::before {
@@ -211,13 +210,13 @@ html:has([data-pm]) body {
 }
 
 [data-pm] .badge--accent {
-  background: var(--chat-unread-bg);
+  background: var(--accent-gradient);
   color: var(--chat-unread-text);
 }
 
 /* Счётчик на невыбранном чипсе — акцентный круг */
 [data-pm] .badge--neutral {
-  background: var(--chat-unread-bg);
+  background: var(--accent-gradient);
   color: var(--chat-unread-text);
 }
 
@@ -388,7 +387,7 @@ html:has([data-pm]) body {
   --glass-filter: blur(var(--space-4)) saturate(1.8);
   --glass-filter-panel: blur(var(--space-6)) saturate(2);
   /* синее стекло: выбранный чипс и круги «Избранное» и «Архивы» */
-  --glass-chip-active: linear-gradient(135deg, color-mix(in srgb, var(--palette-action-blue) 97%, transparent), color-mix(in srgb, var(--palette-blue-pressed) 97%, transparent)); /* белая подпись ≥ 4,9:1 */
+  --glass-chip-active: var(--accent-gradient);
   --glass-border-blue: var(--active-ring-color);
   /* Фон по умолчанию — картинка рассвета; своя картинка пользователя — :root[data-bg='custom'] ниже */
   --scene: url('../assets/bg-default.webp') center / cover no-repeat, color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
@@ -420,8 +419,8 @@ html:has([data-pm]) body {
   --glass-bubble-in: color-mix(in srgb, var(--palette-white) 78%, transparent);
   /* Карточки внутри вкладок чата (тесты, сведения, заметки, события): белое стекло плотнее панелей, без размытия — позади гладкий фон */
   --glass-card: color-mix(in srgb, var(--palette-white) 62%, transparent);
-  --glass-bubble-out-from: var(--palette-action-blue);
-  --glass-bubble-out-to: var(--palette-blue-pressed);
+  --glass-bubble-out-from: var(--accent-gradient-from);
+  --glass-bubble-out-to: var(--accent-gradient-to);
 }
 
 /* Своя картинка пользователя (data-bg='custom' ставит utils/appearance.ts) */

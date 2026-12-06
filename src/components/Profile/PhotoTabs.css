@@ -37,7 +37,7 @@
 }
 
 [data-pm] :is(.profile, .ct) .ptabs__tab[aria-selected='true'] {
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   color: var(--action-primary-text);
 }
 

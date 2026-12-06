@@ -600,7 +600,7 @@
 }
 
 [data-pm] .pass-strip__seg--now {
-  background: var(--action-primary);
+  background: var(--accent-gradient);
 }
 
 /* В рамке телефона (предпросмотр) шапка без стекла, и полоса тоже */
@@ -770,7 +770,7 @@
   min-height: var(--space-12);
   padding: var(--space-2);
   border-radius: var(--radius-md);
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   color: var(--action-primary-text);
   font: var(--type-label);
   text-align: center;

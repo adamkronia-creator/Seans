@@ -22,12 +22,12 @@
 
 .task-journal__progress::-webkit-progress-value {
   border-radius: var(--radius-full);
-  background: var(--action-primary);
+  background: var(--accent-gradient);
 }
 
 .task-journal__progress::-moz-progress-bar {
   border-radius: var(--radius-full);
-  background: var(--action-primary);
+  background: var(--accent-gradient);
 }
 
 .task-journal__empty {

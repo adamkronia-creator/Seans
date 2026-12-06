@@ -306,7 +306,7 @@
 
 .fp-pick__box--on {
   border-color: var(--color-accent);
-  background: var(--color-accent);
+  background: var(--accent-gradient);
 }
 
 /* Галочка не появляется рывком: вырастает с пружинкой, а когда выбор сняли, сжимается */
@@ -499,7 +499,7 @@
   padding: 0 var(--space-3);
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: var(--preview-bg, var(--color-accent));
+  background: var(--preview-bg, var(--accent-gradient));
   color: var(--preview-ink, var(--color-accent-on));
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);

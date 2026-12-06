@@ -85,7 +85,7 @@
   padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-md);
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   color: var(--action-primary-text);
   font: var(--type-label);
   white-space: nowrap;
@@ -164,7 +164,7 @@
 }
 
 .send-tools__disc--accent {
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   color: var(--action-primary-text);
 }
 

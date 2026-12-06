@@ -432,6 +432,55 @@
   border-bottom-right-radius: var(--radius-xs);
 }
 
+/* Кнопка теста или задания примыкает к сообщению, как строка внутри панели. */
+.bubble-group.bubble-group--card {
+  gap: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 var(--space-1) var(--space-2) color-mix(in srgb, var(--palette-black) 12%, transparent);
+}
+
+.bubble-group--card.bubble-group--in {
+  border-bottom-left-radius: var(--radius-xs);
+  background: var(--glass-bubble-in);
+}
+
+.bubble-group--card.bubble-group--out {
+  border-bottom-right-radius: var(--radius-xs);
+}
+
+.bubble-group--card > .bubble--tcard {
+  align-self: stretch;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  box-shadow: none;
+}
+
+.bubble-group--card > .bubble--in,
+.bubble-group--card.bubble-group--in .bubble-button {
+  background: transparent;
+}
+
+.bubble-group--card .bubble-buttons {
+  gap: 0;
+}
+
+.bubble-group--card .bubble-button {
+  border: 0;
+  border-top: var(--hairline) solid var(--divider);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.bubble-group--card.bubble-group--in .bubble-button:is(:active, [data-pressed]) {
+  background: var(--glass);
+}
+
+.bubble-group--card .bubble-button:focus-visible {
+  outline: var(--hairline) solid var(--border-focus);
+  outline-offset: calc(-1 * var(--hairline));
+  box-shadow: none;
+}
+
 /* «Печатает…»: три точки в белом стекле */
 .bubble--typing {
   display: flex;
@@ -593,7 +642,7 @@
 
 /* Два класса: общая плашка из ChatPage.css подключается позже и иначе перекрашивала бы и вашу реакцию в белый */
 .bubble__reaction.bubble__reaction--mine {
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   color: var(--action-primary-text);
 }
 

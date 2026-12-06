@@ -149,7 +149,7 @@
   /* Те же краски подложек, что у плиток бланка задания: стеклянная плитка без обводки, выбранная — тонкое акцентное кольцо */
   --tf-tile: color-mix(in srgb, var(--text-primary) 6%, transparent);
   --tf-tile-strong: color-mix(in srgb, var(--text-primary) 12%, transparent);
-  --tf-on: color-mix(in srgb, var(--action-primary) 16%, transparent);
+  --tf-on: var(--accent-gradient-soft);
 }
 
 .blank-answers {
@@ -222,7 +222,7 @@
   width: var(--space-2);
   height: var(--space-2);
   border-radius: var(--radius-full);
-  background: var(--color-accent);
+  background: var(--accent-gradient);
   transform: scale(0);
   transition: transform 0.15s ease;
 }

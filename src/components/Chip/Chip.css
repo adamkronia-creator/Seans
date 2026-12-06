@@ -1,6 +1,6 @@
 /* Чипс: заливка без рамки, высота 32, подпись 14 средней насыщенности. Выбранный — акцентный, а с тоном (data-tone) — пастель своего вида с тёмной подписью */
 .chip {
-  --chip-bg: var(--color-accent);
+  --chip-bg: var(--accent-gradient);
   --chip-on: var(--color-accent-on);
   display: inline-flex;
   flex-shrink: 0;

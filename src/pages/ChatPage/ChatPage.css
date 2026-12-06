@@ -361,7 +361,7 @@
   height: var(--space-5);
   padding: 0 var(--space-1);
   border-radius: var(--radius-full);
-  background: var(--chat-unread-bg);
+  background: var(--accent-gradient);
   color: var(--chat-unread-text);
   font: var(--type-caption);
   font-weight: 700;
@@ -739,7 +739,7 @@
 }
 
 .bubble--in .bubble__file-icon {
-  background: var(--color-accent);
+  background: var(--accent-gradient);
   color: var(--palette-white);
 }
 
@@ -885,7 +885,7 @@
 
 .chat__group--selecting > li[data-selected]::after {
   border-color: var(--color-accent);
-  background: var(--color-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 100% no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 100% no-repeat, var(--accent-gradient);
 }
 
 @keyframes select-pop {

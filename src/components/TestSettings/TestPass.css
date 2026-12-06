@@ -48,7 +48,7 @@
   display: block;
   height: 100%;
   border-radius: var(--radius-pill);
-  background: var(--color-accent);
+  background: var(--accent-gradient);
   transition: width 0.2s ease;
 }
 
@@ -313,7 +313,7 @@
 }
 
 .task-step-menu__button[aria-current='step'] .task-step-menu__number {
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   color: var(--action-primary-text);
 }
 
@@ -335,7 +335,7 @@
 }
 
 .pass-strip__seg--now {
-  background: var(--color-accent);
+  background: var(--accent-gradient);
 }
 
 @media (prefers-reduced-motion: reduce) {

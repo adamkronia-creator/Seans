@@ -64,7 +64,7 @@
 
 /* Фильтры в шапке: выбранные — синее стекло, с числом выбранного */
 .chats-header__action.library-page__tile--on {
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   color: var(--action-primary-text);
 }
 
@@ -182,7 +182,7 @@
 }
 
 [data-pm] .lib-card--selected .test-card {
-  background: color-mix(in srgb, var(--action-primary, var(--palette-blue)) 14%, transparent);
+  background: var(--accent-gradient-soft);
 }
 
 [data-pm] .lib-card--selected .test-card__avatar {

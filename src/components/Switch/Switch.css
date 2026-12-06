@@ -5,7 +5,16 @@
   height: 28px;
   border-radius: var(--radius-pill);
   background: var(--color-bg-fill-strong);
-  transition: background-color var(--dur-base, 0.24s) ease;
+}
+
+.switch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent-gradient);
+  opacity: 0;
+  transition: opacity var(--dur-base, 0.24s) ease;
 }
 
 /* Ползунок переезжает с пружинкой, чуть проскакивая край (в зазоре 2 px это незаметно, но живо), а под пальцем вытягивается, как на телефоне.
@@ -25,8 +34,8 @@
     width var(--dur-quick, 0.16s) var(--ease-ios, ease-out);
 }
 
-.switch--on {
-  background: var(--color-accent);
+.switch--on::before {
+  opacity: 1;
 }
 
 .switch--on::after {

@@ -56,6 +56,12 @@
 
   /* Акцент: systemBlue */
   --color-accent: var(--palette-action-blue);
+  --accent-gradient-from: var(--palette-action-blue);
+  --accent-gradient-to: color-mix(in srgb, var(--palette-blue) 68%, var(--palette-black));
+  --accent-gradient: linear-gradient(135deg, var(--accent-gradient-from), var(--accent-gradient-to));
+  --accent-gradient-soft: linear-gradient(135deg,
+    color-mix(in srgb, var(--accent-gradient-from) 16%, transparent),
+    color-mix(in srgb, var(--accent-gradient-to) 16%, transparent));
 
   /* Палитра: статусные цвета и оттенки схем, по смыслу прежние, по тону — из пастели */
   --color-green: var(--palette-green);

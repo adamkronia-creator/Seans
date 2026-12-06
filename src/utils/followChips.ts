@@ -42,9 +42,6 @@ export function followChips(chips: Iterable<HTMLElement>, position: number, via?
  * Ряд с общей подвижной заливкой (элемент `.chips-pill` внутри ряда, как у «Диалогов»): заливка выбранного одна на весь ряд и едет
  * от чипса к чипсу, а не перетекает цветом: положение и ширина — взвешенная сумма положений и ширин чипсов (веса те же, что у --w).
  */
-/** Обычная заливка выбранного чипса одним цветом (середина градиента --glass-chip-active), чтобы смешивать её с цветом папки */
-const DEFAULT_PILL = 'var(--palette-action-blue)';
-
 export function placePill(chips: HTMLElement[], weights: number[]) {
   const pill = chips[0]?.parentElement?.querySelector<HTMLElement>(':scope > .chips-pill');
   if (!pill) return;
@@ -61,20 +58,23 @@ export function placePill(chips: HTMLElement[], weights: number[]) {
     const overlap = Math.max(0, Math.min(x + w, chip.offsetLeft + chip.offsetWidth) - Math.max(x, chip.offsetLeft));
     chip.style.setProperty('--cover', String(Math.min(1, overlap / chip.offsetWidth)));
   });
-  // Плашка берёт цвет папки у чипса, на котором стоит, и перетекает между цветами вместе с положением: цвет — взвешенная смесь
-  // цветов чипсов под ней (у чипса без своего цвета — обычный синий). Если красить нечего, остаётся обычная синяя заливка
+  // При свайпе смешиваем оба края градиента с заданными цветами соседних папок.
   if (chips.some((c) => c.dataset.paintColor)) {
-    let mix = '';
+    let from = '';
+    let to = '';
     let sum = 0;
     chips.forEach((chip, i) => {
       const wt = weights[i];
       if (wt < 0.001) return;
-      const color = chip.dataset.paintColor ?? DEFAULT_PILL;
-      mix = mix ? `color-mix(in srgb, ${color} ${((wt / (sum + wt)) * 100).toFixed(1)}%, ${mix})` : color;
+      const ratio = ((wt / (sum + wt)) * 100).toFixed(1);
+      const blend = (previous: string, next: string) =>
+        previous ? `color-mix(in srgb, ${next} ${ratio}%, ${previous})` : next;
+      from = blend(from, chip.dataset.paintColor ?? 'var(--accent-gradient-from)');
+      to = blend(to, chip.dataset.paintColor ?? 'var(--accent-gradient-to)');
       sum += wt;
     });
-    pill.style.setProperty('--pill-fill', mix);
-    pill.style.setProperty('--pill-border', `color-mix(in srgb, ${mix} 60%, var(--palette-white))`);
+    pill.style.setProperty('--pill-fill', `linear-gradient(135deg, ${from}, ${to})`);
+    pill.style.setProperty('--pill-border', `color-mix(in srgb, ${from} 60%, var(--palette-white))`);
   } else {
     pill.style.removeProperty('--pill-fill');
     pill.style.removeProperty('--pill-border');

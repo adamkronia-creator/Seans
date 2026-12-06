@@ -17,7 +17,7 @@
   left: var(--space-1);
   width: calc((100% - var(--space-1) * (var(--seg-n, 3) + 1)) / var(--seg-n, 3));
   border-radius: calc(var(--radius-md) - var(--space-1));
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   outline: var(--controls-outline, var(--active-ring-width) solid var(--active-ring-color));
   outline-offset: var(--controls-outline-offset, calc(var(--active-ring-width) * -1));
   transform: translateX(calc(var(--seg-i, 0) * (100% + var(--space-1))));

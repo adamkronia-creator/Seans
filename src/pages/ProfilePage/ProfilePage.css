@@ -105,7 +105,7 @@
   width: 28px;
   height: 28px;
   border: 2px solid var(--color-bg-panel);
-  background: var(--color-accent);
+  background: var(--accent-gradient);
   font-size: 16px;
 }
 
@@ -434,7 +434,7 @@
 
 [data-pm] .profile__badge--avatar {
   border: 2px solid var(--glass-solid);
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   color: var(--action-primary-text);
 }
 
@@ -545,8 +545,7 @@
   color: var(--text-secondary);
 }
 
-[data-pm] .profile__fields li + li::before,
-[data-pm] .profile__add {
+[data-pm] .profile__fields li + li::before {
   border-color: var(--divider);
   background-color: transparent;
 }
@@ -568,12 +567,25 @@
   display: none;
 }
 
+[data-pm] .profile__card:has(#profile-info) {
+  gap: 0;
+  background: var(--glass-card);
+}
+
+[data-pm] .profile__card:has(#profile-info) > :not(.profile__add[data-pressed]) {
+  background: transparent;
+}
+
+[data-pm] .profile__card:has(#profile-info) .profile__card-head {
+  border-bottom: var(--hairline) solid var(--divider);
+}
+
 [data-pm] .profile__card:has(#profile-info) .profile__add {
-  border-top: 0;
+  border-top: var(--hairline) solid var(--divider);
 }
 
 [data-pm] .profile__field[data-pressed],
-[data-pm] .profile__add[data-pressed] {
+[data-pm] .profile__card:has(#profile-info) > .profile__add[data-pressed] {
   background: var(--glass);
 }
 
@@ -645,24 +657,28 @@
   object-fit: cover;
 }
 
-/* Галерея и кнопки разделены прозрачным просветом, как в «Личной информации». */
+/* Общая подложка галереи и кнопок, между ними тонкие линии. */
 .profile__photos {
   display: flex;
-  margin: 0 var(--page-gutter);
+  flex-shrink: 0;
   flex-direction: column;
-  gap: 1px; /* grid:ok — просвет-разделитель 1 px */
+  margin: 0 var(--page-gutter);
+  overflow: hidden;
+  border: var(--hairline) solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-card);
 }
 
-/* Нижние углы панели почти прямые (4), как у пузыря с кнопками: панель и кнопки читаются одним блоком */
 [data-pm] .profile__card--joined {
   margin: 0;
-  border-bottom-right-radius: var(--radius-xs);
-  border-bottom-left-radius: var(--radius-xs);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .profile__foot {
   display: flex;
-  gap: 1px; /* grid:ok — просвет-разделитель 1 px */
+  border-top: var(--hairline) solid var(--divider);
 }
 
 .profile__foot-button {
@@ -674,24 +690,22 @@
   gap: var(--space-2);
   min-height: var(--row-h);
   padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-xs);
-  background: var(--glass-card);
   color: var(--text-link);
   font: var(--type-label);
   text-align: center;
-  transition: filter 0.15s ease;
+  transition: background-color 0.15s ease;
 }
 
-.profile__foot-button:first-child {
-  border-bottom-left-radius: var(--radius-lg);
+.profile__foot-button + .profile__foot-button {
+  border-inline-start: var(--hairline) solid var(--divider);
 }
 
-.profile__foot-button:last-child {
-  border-bottom-right-radius: var(--radius-lg);
+.profile__foot-button:focus-visible {
+  outline-offset: calc(-1 * var(--hairline));
 }
 
 .profile__foot-button[data-pressed] {
-  filter: brightness(0.94);
+  background: var(--glass);
 }
 
 /* Горизонтальный жест раздела (свайп в чаты) достаётся странице, а не браузеру */

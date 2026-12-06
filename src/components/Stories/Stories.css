@@ -91,7 +91,7 @@
   height: var(--size-badge);
   padding: 0 var(--space-1);
   border-radius: var(--radius-full);
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   box-shadow: 0 0 0 2px var(--glass-solid);
   color: var(--action-primary-text);
   font: var(--type-meta);
@@ -123,7 +123,7 @@
   width: var(--story-plus-size);
   height: var(--story-plus-size);
   border-radius: var(--radius-full);
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   color: var(--action-primary-text);
   font-size: var(--size-icon-sm);
 }

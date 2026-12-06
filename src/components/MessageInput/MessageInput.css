@@ -333,12 +333,12 @@
 
 /* Главные действия панели: активные синие кнопки */
 .composer__bar--primary {
-  background: var(--action-primary);
+  background: var(--accent-gradient);
   color: var(--action-primary-text);
 }
 
 .composer__bar--primary:is(button):active {
-  background: var(--action-primary-press, var(--action-primary));
+  background: var(--accent-gradient);
   filter: brightness(0.9);
 }
 

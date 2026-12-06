@@ -2,6 +2,8 @@
   --body-bg: var(--palette-white);
   --action-primary: var(--palette-blue);
   --color-accent: var(--action-primary);
+  --accent-gradient-from: var(--palette-blue);
+  --accent-gradient-to: var(--palette-blue-pressed);
   --active-ring-color: color-mix(in srgb, var(--palette-black) 16%, transparent);
 }
 
@@ -24,8 +26,6 @@
   --text-link: var(--palette-blue);
   --action-primary: var(--palette-blue);
   --action-secondary-text: var(--text-link);
-  --chat-unread-bg: var(--action-primary);
-  --grad-chip-active: var(--action-primary);
   --color-bg-panel: var(--bg-raised);
   --ring: var(--bg-canvas);
   --scene: var(--bg-canvas);
@@ -40,11 +40,10 @@
   --glass-card: var(--bg-raised);
   --glass-strong: var(--bg-raised);
   --glass-border: var(--border-subtle);
-  --glass-tab: color-mix(in srgb, var(--action-primary) 10%, var(--bg-raised));
+  --glass-tab: linear-gradient(135deg,
+    color-mix(in srgb, var(--accent-gradient-from) 10%, var(--bg-raised)),
+    color-mix(in srgb, var(--accent-gradient-to) 10%, var(--bg-raised)));
   --glass-bubble-in: var(--bg-raised);
-  --glass-bubble-out-from: var(--action-primary);
-  --glass-bubble-out-to: var(--action-primary);
-  --glass-chip-active: var(--action-primary);
   --glass-filter: none;
   --glass-filter-panel: none;
   --glass-shadow-panel:
@@ -94,7 +93,7 @@
   box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 12%, transparent);
 }
 
-:root[data-bg='white'] [data-pm] :is(.profile__card, .profile__stats, .ct__tabs-block):not(.ct__personal > .profile__card, .ct--contact .ct__tabs-block) {
+:root[data-bg='white'] [data-pm] :is(.profile__card, .profile__photos, .profile__stats, .ct__tabs-block):not(.profile__card--joined, .ct__personal > .profile__card, .ct--contact .ct__tabs-block) {
   border: 0;
   box-shadow: var(--glass-shadow-panel);
 }
