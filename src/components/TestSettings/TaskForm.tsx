@@ -457,7 +457,7 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false 
 function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
   field: ListField;
   entry: TaskValues;
-  scope: string;
+  scope?: string;
   descriptionId?: string;
   onChange: (next: TaskValues) => void;
 }) {
@@ -534,16 +534,16 @@ function DiaryPanel({ title, instructions, optional, children, footer, className
   );
 }
 
-function EntryPanel({ field, instructions, rest, entry, scope, onChange }: {
+function EntryPanel({ field, instructions, rest = [], entry, scope, onChange }: {
   field: Extract<TaskField, { kind: 'text' | 'list' }>;
   instructions?: string[];
-  rest: TaskField[];
+  rest?: TaskField[];
   entry: TaskValues;
-  scope: string;
+  scope?: string;
   onChange?: (next: TaskValues) => void;
 }) {
   const inputId = useId();
-  const paragraphs = instructions ?? field.hint?.split('\n\n');
+  const paragraphs = instructions ?? (field.kind === 'text' ? field.instructions : undefined) ?? field.hint?.split('\n\n');
   const label = field.label ?? 'Ваш ответ';
   const list = field.kind === 'list' && field.rating && onChange ? listOf(field, entry) : undefined;
   return (
@@ -554,10 +554,12 @@ function EntryPanel({ field, instructions, rest, entry, scope, onChange }: {
       })}>{field.addLabel}</button>
     )}>
       {(descriptionId) => <>
-        {field.kind === 'text' && onChange ? (
-          <DiaryAnswer id={inputId} label={named(scope, label)} value={entry.text[field.id] ?? ''} limit={MAX_TEXT}
-            placeholder="Ваш ответ" descriptionId={descriptionId}
-            onChange={(text) => onChange({ ...entry, text: { ...entry.text, [field.id]: text } })} />
+        {field.kind === 'text' ? (
+          onChange ? (
+            <DiaryAnswer id={inputId} label={named(scope, label)} value={entry.text[field.id] ?? ''} limit={MAX_TEXT}
+              placeholder="Ваш ответ" descriptionId={descriptionId}
+              onChange={(text) => onChange({ ...entry, text: { ...entry.text, [field.id]: text } })} />
+          ) : <Answer text={entry.text[field.id]} />
         ) : field.kind === 'list' && list && onChange ? (
           <DiaryEmotions field={field} entry={entry} scope={scope} descriptionId={descriptionId} onChange={onChange} />
         ) : <FieldBody field={field} number={0} values={entry} scope={scope} onChange={onChange} />}
@@ -889,7 +891,8 @@ interface TaskFormProps {
 export function TaskForm({ data, form, options, values, onChange, rules = false, after, only, onEntryStep }: TaskFormProps) {
   const sections = data.blank.sections(form);
   const ids = (only ?? '').split('+');
-  const diary = sections.some(({ fields }) => fields.some((field) => field.kind === 'entries' && field.layout === 'panels'));
+  const panelLayout = data.blank.layout === 'panels';
+  const panelExtras = panelLayout || sections.some(({ fields }) => fields.some((field) => field.kind === 'entries' && field.layout === 'panels'));
   const commentId = useId();
   const stateScale = (descriptionId?: string) => (
     <StateScale labels={data.blank.state} value={values.state} descriptionId={descriptionId}
@@ -912,10 +915,15 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           return <LateCard key={section.id} field={entries} late={data.blank.late ?? []} values={values} onChange={onChange} />;
         }
         if (only && only !== 'form' && !ids.includes(section.id)) return null;
+        if (panelLayout && section.fields.every((field) => field.kind === 'text')) {
+          return section.fields.map((field) => (
+            <EntryPanel key={field.id} field={field} entry={values} onChange={onChange} />
+          ));
+        }
         return <TaskSectionCard key={section.id} section={section} values={values} onChange={onChange} />;
       })}
-      {options.comment && (!only || ids.includes('comment')) && (diary ? (
-        <DiaryPanel title="Комментарий" instructions={[`${data.blank.commentHint}.`]} optional={Boolean(onChange)}>
+      {options.comment && (!only || ids.includes('comment')) && (panelExtras ? (
+        <DiaryPanel title="Комментарий" instructions={[data.blank.commentHint.replace(/[^.!?…]$/, '$&.')]} optional={Boolean(onChange)}>
           {(descriptionId) => onChange ? (
             <DiaryAnswer id={commentId} label="Ваш комментарий" placeholder="Ваш ответ" descriptionId={descriptionId}
               limit={MAX_TEXT} value={values.comment} onChange={(comment) => onChange({ ...values, comment })} />
@@ -933,8 +941,8 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           </div>
         </CollapseCard>
       ))}
-      {options.state && (!only || ids.includes('state')) && (diary ? (
-        <DiaryPanel className="tf-entry-panel--state" title={data.blank.stateTitle ?? 'Завершение'} instructions={['Оцените свои эмоции и переживания после задания.']}
+      {options.state && (!only || ids.includes('state')) && (panelExtras ? (
+        <DiaryPanel className="tf-entry-panel--state" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} instructions={['Оцените свои эмоции и переживания после задания.']}
           optional={Boolean(onChange)}>{stateScale}</DiaryPanel>
       ) : (
         <CollapseCard title="Как вы себя чувствуете?" badge={onChange && <span className="blank-card__badge">Необязательно</span>}>
