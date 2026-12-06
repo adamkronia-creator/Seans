@@ -301,7 +301,7 @@
 }
 
 /* Шапка в рамке телефона лежит на том же фоне, что и сам экран: без стеклянной подложки и своей заливки */
-[data-pm] .tp__phone .test-settings__header {
+[data-pm] .tp__phone .test-settings__header:not(.task-pass-header) {
   padding: var(--space-3) var(--space-4);
   background: none;
 }

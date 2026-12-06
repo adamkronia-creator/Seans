@@ -322,12 +322,15 @@
 }
 
 /* Симметричные боковые колонки удерживают название точно в центре шапки. */
-.test-settings__header.task-pass-header {
+[data-pm] .test-settings__header.task-pass-header {
   display: grid;
-  grid-template-columns: minmax(var(--space-12), 1fr) minmax(0, max-content) minmax(var(--space-12), 1fr);
+  grid-template-columns: minmax(var(--size-touch), 1fr) minmax(0, max-content) minmax(var(--size-touch), 1fr);
   gap: var(--space-1);
-  min-height: 0;
-  padding-bottom: var(--space-3);
+  padding: calc(var(--safe-top) + var(--space-1)) var(--page-gutter) var(--space-2);
+}
+
+[data-pm] .tp__phone .test-settings__header.task-pass-header {
+  padding-block-start: var(--space-1);
 }
 
 .task-pass-header__action {
@@ -351,9 +354,13 @@
   font-size: var(--size-icon-sm);
 }
 
-.task-pass-header__title {
+[data-pm] .task-pass-header .task-pass-header__title {
   grid-column: 2;
+  font-size: var(--font-size-md);
+  line-height: var(--space-5);
   text-align: center;
+  text-wrap: balance;
+  white-space: normal;
 }
 
 .task-pass-header__steps {
