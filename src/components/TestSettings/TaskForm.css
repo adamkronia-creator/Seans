@@ -835,15 +835,25 @@
   display: grid;
   flex-shrink: 0;
   min-width: 0;
+  gap: 1px; /* grid:ok — просвет между частями обычной панели */
   overflow: hidden;
   border-radius: var(--radius-lg);
-  background: var(--glass-card);
   box-shadow: var(--glass-shadow-panel);
+}
+
+.tf-entry-panel[data-diary] {
+  gap: 0;
+  background: var(--glass-card);
 }
 
 .tf-entry-panel__head,
 .tf-entry-panel__body {
   min-width: 0;
+  background: var(--glass-card);
+}
+
+.tf-entry-panel[data-diary] > :is(.tf-entry-panel__head, .tf-entry-panel__body) {
+  background: transparent;
 }
 
 .tf-entry-panel__head {
@@ -852,6 +862,10 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-1) var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.tf-entry-panel[data-diary] > .tf-entry-panel__head {
   padding: var(--space-3) var(--reading-pad) 0;
 }
 
@@ -863,12 +877,15 @@
 }
 
 .tf-entry-panel__title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   margin: 0;
   color: var(--text-primary);
   font: var(--type-headline);
+}
+
+.tf-entry-panel[data-diary] .tf-entry-panel__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .tf-entry-panel__letter {
@@ -886,7 +903,11 @@
 .tf-entry-panel > .tf-entry-panel__body {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-2) var(--reading-pad) var(--space-3);
+  padding: var(--space-3) var(--reading-pad);
+}
+
+.tf-entry-panel[data-diary] > .tf-entry-panel__body {
+  padding-block-start: var(--space-2);
 }
 
 .tf-entry-panel__body .ts-message__input::placeholder {
@@ -1001,6 +1022,10 @@
 
 [data-pm] .tf-entry-panel > .profile__add {
   border-top: 0;
+}
+
+[data-pm] .tf-entry-panel:not([data-diary]) > .profile__add:not([data-pressed]) {
+  background-color: var(--glass-card);
 }
 
 .tf-diary-emotions {
