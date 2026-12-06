@@ -920,7 +920,6 @@
   padding: var(--space-2) var(--space-3);
   border: var(--hairline) solid var(--divider);
   border-inline-start: var(--space-1) solid var(--action-primary);
-  border-radius: var(--radius-sm);
   background: var(--bg-subtle);
   color: var(--text-secondary);
   font: var(--type-caption);
@@ -959,9 +958,8 @@
   white-space: nowrap;
 }
 
-.tf-diary-answer__tools[data-actions-first] > .ts-message__count {
-  margin-inline-start: auto;
-  text-align: end;
+.tf-entry-panel[data-letter] .tf-diary-answer__tools > .ts-message__count {
+  margin-inline-end: auto;
 }
 
 .tf-diary-answer__tools > .ts-message__mic {
@@ -977,6 +975,10 @@
 
 .tf-diary-answer__tools > .ts-message__mic:is([aria-pressed='true'], [aria-expanded='true']) {
   color: var(--text-link);
+}
+
+.tf-entry-panel[data-letter] .tf-diary-answer__tools > .ts-message__mic {
+  font-size: var(--size-icon-lg);
 }
 
 [data-pm] .sheet:has(.tf-diary-emoji-picker) {
@@ -1039,21 +1041,7 @@
   height: var(--size-touch);
 }
 
-@container (width < 288px) {
-  .tf-diary-answer__limit {
-    display: none;
-  }
-}
-
 @container (width < 248px) {
-  .ts-message__foot.tf-diary-answer__tools:has(> .tf-diary-emotions__rating) {
-    margin-inline: calc(-1 * var(--space-3));
-  }
-
-  .ts-message__foot.tf-diary-answer__tools[data-actions-first]:has(> .tf-diary-emotions__rating) {
-    margin-inline: calc(-1 * var(--reading-pad)) 0;
-  }
-
   .tf-diary-emotions :is(.tf-diary-answer__tools > .ts-message__mic, .tf-diary-emotions__rating > .tf-remove) {
     width: var(--space-7);
   }

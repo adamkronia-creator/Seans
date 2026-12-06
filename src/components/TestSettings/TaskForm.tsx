@@ -455,12 +455,11 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false 
   );
 }
 
-function DiaryEmotions({ field, entry, scope, descriptionId, actionsFirst, onChange }: {
+function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
   field: ListField;
   entry: TaskValues;
   scope?: string;
   descriptionId?: string;
-  actionsFirst?: boolean;
   onChange: (next: TaskValues) => void;
 }) {
   const fieldId = useId();
@@ -483,7 +482,7 @@ function DiaryEmotions({ field, entry, scope, descriptionId, actionsFirst, onCha
         return (
           <li key={key}>
             <DiaryAnswer id={id} label={named(scope, label)} value={row.text} limit={MAX_TEXT}
-              placeholder={field.placeholder} descriptionId={descriptionId} actionsFirst={actionsFirst}
+              placeholder={field.placeholder} descriptionId={descriptionId} rows={2}
               onChange={(text) => change(index, { ...row, text })}
               rating={
                 <div className="tf-diary-emotions__rating">
@@ -567,11 +566,11 @@ function EntryPanel({ field, instructions, letter, example, rest = [], entry, sc
         {field.kind === 'text' ? (
           onChange ? (
             <DiaryAnswer id={inputId} label={named(scope, label)} value={entry.text[field.id] ?? ''} limit={MAX_TEXT}
-              placeholder="Ваш ответ" descriptionId={descriptionId} actionsFirst={Boolean(letter)}
+              placeholder="Ваш ответ" descriptionId={descriptionId} rows={letter ? 2 : 1}
               onChange={(text) => onChange({ ...entry, text: { ...entry.text, [field.id]: text } })} />
           ) : <Answer text={entry.text[field.id]} />
         ) : field.kind === 'list' && list && onChange ? (
-          <DiaryEmotions field={field} entry={entry} scope={scope} descriptionId={descriptionId} actionsFirst={Boolean(letter)} onChange={onChange} />
+          <DiaryEmotions field={field} entry={entry} scope={scope} descriptionId={descriptionId} onChange={onChange} />
         ) : <FieldBody field={field} number={0} values={entry} scope={scope} onChange={onChange} />}
         {rest.map((inner) => (
           <FieldBody key={inner.id} field={inner} number={0} values={entry} scope={scope} onChange={onChange} />

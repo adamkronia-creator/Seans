@@ -27,11 +27,11 @@ interface DiaryAnswerProps {
   value: string;
   limit: number;
   rating?: ReactNode;
-  actionsFirst?: boolean;
+  rows?: number;
   onChange: (value: string) => void;
 }
 
-export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, actionsFirst = false, onChange }: DiaryAnswerProps) {
+export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, rows = 1, onChange }: DiaryAnswerProps) {
   const input = useRef<HTMLTextAreaElement>(null);
   const recognition = useRef<Recognition | null>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -109,21 +109,16 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
     }
   };
 
-  const count = (
-    <span className="ts-message__count" title={rating ? `${value.length} / ${limit}` : undefined}>
-      {value.length}<span className={rating ? 'tf-diary-answer__limit' : undefined}> / {limit}</span>
-    </span>
-  );
   return (
     <div className="tf-diary-answer">
       <label htmlFor={id} className="visually-hidden">{label}</label>
-      <AutoTextarea id={id} inputRef={input} rows={1} className="ts-message__input" value={value} maxLength={limit}
+      <AutoTextarea id={id} inputRef={input} rows={rows} className="ts-message__input" value={value} maxLength={limit}
         placeholder={placeholder} aria-describedby={descriptionId} onChange={(next) => {
           setNotice('');
           onChange(next);
         }} />
-      <div className="ts-message__foot tf-diary-answer__tools" data-actions-first={actionsFirst || undefined}>
-        {!actionsFirst && <>{rating}{count}</>}
+      <div className="ts-message__foot tf-diary-answer__tools">
+        {rating ?? <span className="ts-message__count">{value.length} / {limit}</span>}
         <button type="button" className="ts-message__mic" aria-label={listening ? 'Остановить диктовку' : 'Надиктовать ответ'}
           aria-pressed={listening} onClick={toggleMic}>
           <IconTestMic aria-hidden="true" />
@@ -135,7 +130,6 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
           }}>
           <IconEmoji aria-hidden="true" />
         </button>
-        {actionsFirst && <>{rating}{count}</>}
       </div>
       {(listening || notice) && <p className="tf-hint tf-diary-answer__notice" role="status">{notice || 'Идёт диктовка'}</p>}
       {emojiOpen && (
