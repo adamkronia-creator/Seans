@@ -1,6 +1,7 @@
-import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { IconPlus, IconTestChevronDown } from '../icons';
 import IconTrash from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
+import { Collapse } from '../Collapse/Collapse';
 import { AutoTextarea } from '../EditSheet/AutoTextarea';
 import { DiaryAnswer } from './DiaryAnswer';
 import { ConfirmSheet } from './PassParts';
@@ -464,6 +465,17 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
 }) {
   const fieldId = useId();
   const rows = listOf(field, entry).map((text, index) => ({ text, score: entry.listRatings?.[field.id]?.[index] ?? null }));
+  const listRef = useRef<HTMLUListElement>(null);
+  const previousCount = useRef(rows.length);
+  useLayoutEffect(() => {
+    const added = rows.length > previousCount.current;
+    previousCount.current = rows.length;
+    if (!added || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    listRef.current?.lastElementChild?.animate([
+      { gridTemplateRows: '0fr', opacity: 0, overflow: 'clip' },
+      { gridTemplateRows: '1fr', opacity: 1, overflow: 'clip' },
+    ], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+  }, [rows.length]);
   const keys = useRef({ next: 0, rows: [] as number[] }).current;
   while (keys.rows.length < rows.length) keys.rows.push(keys.next++);
   const update = (next: typeof rows) => onChange({
@@ -473,7 +485,7 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
   });
   const change = (index: number, row: typeof rows[number]) => update(rows.map((item, i) => i === index ? row : item));
   return (
-    <ul className="tf-diary-emotions">
+    <ul className="tf-diary-emotions" ref={listRef}>
       {rows.map((row, index) => {
         const label = `Эмоция ${index + 1}`;
         const key = keys.rows[index];
@@ -481,24 +493,28 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
         const emotion = row.text.trim();
         return (
           <li key={key}>
-            <DiaryAnswer id={id} label={named(scope, label)} value={row.text} limit={MAX_TEXT}
-              placeholder={field.placeholder} descriptionId={descriptionId} rows={2}
-              onChange={(text) => change(index, { ...row, text })}
-              rating={
-                <div className="tf-diary-emotions__rating">
-                  <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
-                    onChange={(score) => change(index, { ...row, score })}
-                    label={named(scope, emotion ? `Оценка: ${emotion}` : `Оценка эмоции ${index + 1}`)}
-                    min={1} top={10} step={1} text={(score) => `${score}/10`} />
-                  {rows.length > 1 && (
-                    <RemoveButton label={`Удалить: ${label}`} filled={Boolean(emotion) || row.score !== null}
-                      onClick={() => {
-                        keys.rows.splice(index, 1);
-                        update(rows.filter((_, i) => i !== index));
-                      }} />
-                  )}
-                </div>
-              } />
+            <div className="tf-diary-emotions__row">
+              <DiaryAnswer id={id} label={named(scope, label)} value={row.text} limit={MAX_TEXT}
+                placeholder={field.placeholder} descriptionId={descriptionId} rows={2}
+                onChange={(text) => change(index, { ...row, text })}
+                rating={
+                  <div className="tf-diary-emotions__rating">
+                    <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
+                      onChange={(score) => change(index, { ...row, score })}
+                      label={named(scope, emotion ? `Оценка: ${emotion}` : `Оценка эмоции ${index + 1}`)}
+                      min={1} top={10} step={1} text={(score) => `${score}/10`} />
+                    <div className="tf-diary-emotions__remove">
+                      {rows.length > 1 && (
+                        <RemoveButton label={`Удалить: ${label}`} filled={Boolean(emotion) || row.score !== null}
+                          onClick={() => {
+                            keys.rows.splice(index, 1);
+                            update(rows.filter((_, i) => i !== index));
+                          }} />
+                      )}
+                    </div>
+                  </div>
+                } />
+            </div>
           </li>
         );
       })}
@@ -557,11 +573,13 @@ function EntryPanel({ field, instructions, letter, example, rest = [], entry, sc
   const label = field.label ?? 'Ваш ответ';
   const list = field.kind === 'list' && field.rating && onChange ? listOf(field, entry) : undefined;
   return (
-    <DiaryPanel title={label} instructions={paragraphs} letter={letter} example={example} footer={field.kind === 'list' && list && list.length < field.max && onChange && (
-      <button type="button" className="profile__add" onClick={() => onChange({
-        ...entry,
-        list: { ...entry.list, [field.id]: [...list, ''] },
-      })}>{field.addLabel}</button>
+    <DiaryPanel title={label} instructions={paragraphs} letter={letter} example={example} footer={field.kind === 'list' && list && onChange && (
+      <Collapse className="tf-entry-panel__footer" open={list.length < field.max}>
+        <button type="button" className="profile__add" disabled={list.length >= field.max} onClick={() => onChange({
+          ...entry,
+          list: { ...entry.list, [field.id]: [...list, ''] },
+        })}>{field.addLabel}</button>
+      </Collapse>
     )}>
       {(descriptionId) => <>
         {field.kind === 'text' ? (
