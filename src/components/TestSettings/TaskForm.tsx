@@ -439,7 +439,8 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false 
         const fields = group.fields.filter((inner) => !skip.includes(inner.id));
         const [first, ...rest] = fields;
         if (panels && (first?.kind === 'text' || first?.kind === 'list')) {
-          return <EntryPanel key={first.id} field={first} instructions={group.instructions} rest={rest} entry={entry} scope={title} onChange={onChange} />;
+          return <EntryPanel key={first.id} field={first} instructions={group.instructions} letter={group.letter} example={group.example}
+            rest={rest} entry={entry} scope={title} onChange={onChange} />;
         }
         return (
           <div key={g} className="tf-group">
@@ -454,11 +455,12 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false 
   );
 }
 
-function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
+function DiaryEmotions({ field, entry, scope, descriptionId, actionsFirst, onChange }: {
   field: ListField;
   entry: TaskValues;
   scope?: string;
   descriptionId?: string;
+  actionsFirst?: boolean;
   onChange: (next: TaskValues) => void;
 }) {
   const fieldId = useId();
@@ -481,7 +483,7 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
         return (
           <li key={key}>
             <DiaryAnswer id={id} label={named(scope, label)} value={row.text} limit={MAX_TEXT}
-              placeholder={field.placeholder} descriptionId={descriptionId}
+              placeholder={field.placeholder} descriptionId={descriptionId} actionsFirst={actionsFirst}
               onChange={(text) => change(index, { ...row, text })}
               rating={
                 <div className="tf-diary-emotions__rating">
@@ -505,26 +507,32 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
   );
 }
 
-function DiaryPanel({ title, instructions, optional, children, footer, className }: {
+function DiaryPanel({ title, instructions, letter, example, optional, children, footer, className }: {
   title: string;
   instructions?: string[];
+  letter?: string;
+  example?: string;
   optional?: boolean;
   children: (descriptionId?: string) => ReactNode;
   footer?: ReactNode;
   className?: string;
 }) {
   const headingId = useId();
-  const descriptionId = instructions?.length ? `${headingId}-hint` : undefined;
+  const descriptionId = instructions?.length || example ? `${headingId}-hint` : undefined;
   return (
-    <section className={className ? `tf-entry-panel ${className}` : 'tf-entry-panel'} aria-labelledby={headingId}>
+    <section className={className ? `tf-entry-panel ${className}` : 'tf-entry-panel'} data-letter={letter} aria-labelledby={headingId}>
       <header className="tf-entry-panel__head">
-        <h2 className="tf-entry-panel__title" id={headingId}>{typo(title)}</h2>
+        <h2 className="tf-entry-panel__title" id={headingId}>
+          {letter && <span className="tf-entry-panel__letter" aria-hidden="true">{letter}</span>}
+          {typo(title)}
+        </h2>
         {optional && <span className="blank-card__badge">Необязательно</span>}
       </header>
       <div className="tf-entry-panel__body ts-message">
         {descriptionId && (
           <div className="tf-ask tf-entry-panel__description" id={descriptionId}>
             {instructions?.map((paragraph) => <p className="tf-hint" key={paragraph}>{typo(paragraph)}</p>)}
+            {example && <p className="tf-entry-panel__example"><strong>Пример:</strong> {typo(example)}</p>}
           </div>
         )}
         {children(descriptionId)}
@@ -534,9 +542,11 @@ function DiaryPanel({ title, instructions, optional, children, footer, className
   );
 }
 
-function EntryPanel({ field, instructions, rest = [], entry, scope, onChange }: {
+function EntryPanel({ field, instructions, letter, example, rest = [], entry, scope, onChange }: {
   field: Extract<TaskField, { kind: 'text' | 'list' }>;
   instructions?: string[];
+  letter?: string;
+  example?: string;
   rest?: TaskField[];
   entry: TaskValues;
   scope?: string;
@@ -547,7 +557,7 @@ function EntryPanel({ field, instructions, rest = [], entry, scope, onChange }: 
   const label = field.label ?? 'Ваш ответ';
   const list = field.kind === 'list' && field.rating && onChange ? listOf(field, entry) : undefined;
   return (
-    <DiaryPanel title={label} instructions={paragraphs} footer={field.kind === 'list' && list && list.length < field.max && onChange && (
+    <DiaryPanel title={label} instructions={paragraphs} letter={letter} example={example} footer={field.kind === 'list' && list && list.length < field.max && onChange && (
       <button type="button" className="profile__add" onClick={() => onChange({
         ...entry,
         list: { ...entry.list, [field.id]: [...list, ''] },
@@ -557,11 +567,11 @@ function EntryPanel({ field, instructions, rest = [], entry, scope, onChange }: 
         {field.kind === 'text' ? (
           onChange ? (
             <DiaryAnswer id={inputId} label={named(scope, label)} value={entry.text[field.id] ?? ''} limit={MAX_TEXT}
-              placeholder="Ваш ответ" descriptionId={descriptionId}
+              placeholder="Ваш ответ" descriptionId={descriptionId} actionsFirst={Boolean(letter)}
               onChange={(text) => onChange({ ...entry, text: { ...entry.text, [field.id]: text } })} />
           ) : <Answer text={entry.text[field.id]} />
         ) : field.kind === 'list' && list && onChange ? (
-          <DiaryEmotions field={field} entry={entry} scope={scope} descriptionId={descriptionId} onChange={onChange} />
+          <DiaryEmotions field={field} entry={entry} scope={scope} descriptionId={descriptionId} actionsFirst={Boolean(letter)} onChange={onChange} />
         ) : <FieldBody field={field} number={0} values={entry} scope={scope} onChange={onChange} />}
         {rest.map((inner) => (
           <FieldBody key={inner.id} field={inner} number={0} values={entry} scope={scope} onChange={onChange} />

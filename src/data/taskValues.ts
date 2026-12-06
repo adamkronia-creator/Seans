@@ -31,6 +31,8 @@ export type EntriesField = Extract<TaskField, { kind: 'entries' }>;
 export interface EntryGroup {
   title?: string;
   instructions?: string[];
+  letter?: string;
+  example?: string;
   fields: TaskField[];
 }
 
