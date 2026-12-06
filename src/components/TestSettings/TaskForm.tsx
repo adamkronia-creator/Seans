@@ -48,12 +48,12 @@ const colorOf = (i: number) => PIE_COLORS[i % PIE_COLORS.length];
 // ——— Мелочи ———
 
 /** Вопрос и пояснение под ним: сверху поля. Без вопроса остаётся одно пояснение */
-function Ask({ label, hint }: { label?: string; hint?: string }) {
+function Ask({ label, hint, hintId }: { label?: string; hint?: string; hintId?: string }) {
   if (!label && !hint) return null;
   return (
     <div className="tf-ask">
       {label && <p className="tf-prompt">{typo(label)}</p>}
-      {hint && <p className="tf-hint">{typo(hint)}</p>}
+      {hint && <p className="tf-hint" id={hintId}>{typo(hint)}</p>}
     </div>
   );
 }
@@ -608,9 +608,11 @@ interface FieldProps {
   onChange?: (next: TaskValues) => void;
   /** Запись, в которой лежит поле («Запись 2»): входит в подпись поля для программы чтения */
   scope?: string;
+  outlined?: boolean;
 }
 
-function FieldBody({ field, number, values, onChange, scope }: FieldProps) {
+function FieldBody({ field, number, values, onChange, scope, outlined }: FieldProps) {
+  const inputId = useId();
   const text = values.text[field.id] ?? '';
   const setText = (value: string) => onChange?.({ ...values, text: { ...values.text, [field.id]: value } });
 
@@ -656,6 +658,21 @@ function FieldBody({ field, number, values, onChange, scope }: FieldProps) {
       );
     }
     case 'text': {
+      if (outlined) {
+        const label = field.label ?? 'Ваш ответ';
+        const hintId = field.hint ? `${inputId}-hint` : undefined;
+        return (
+          <div className="tf-q">
+            <div className="tf-entry-panel__description">
+              <Ask label={label} hint={field.hint} hintId={hintId} />
+            </div>
+            {onChange ? (
+              <DiaryAnswer id={inputId} label={named(scope, label)} descriptionId={hintId}
+                value={text} limit={MAX_TEXT} placeholder={field.placeholder ?? 'Ваш ответ'} rows={2} onChange={setText} />
+            ) : <Answer text={text} />}
+          </div>
+        );
+      }
       if (!onChange) {
         return (
           <div className="tf-q">
@@ -740,20 +757,34 @@ function FieldBody({ field, number, values, onChange, scope }: FieldProps) {
 }
 
 /** Раздел бланка: карточка с заголовком, пояснением и полями. Если в нём записи, поля лежат на плитках, и поле карточки 12 */
-function TaskSectionCard({ section, values, onChange }: { section: TaskSection; values: TaskValues; onChange?: (next: TaskValues) => void }) {
-  let sentence = 0;
+function TaskSectionCard({ section, values, onChange, outlined }: {
+  section: TaskSection;
+  values: TaskValues;
+  onChange?: (next: TaskValues) => void;
+  outlined?: boolean;
+}) {
   const [first] = section.fields;
   if (onChange && section.fields.length === 1 && first.kind === 'entries' && first.layout === 'panels') {
     return <div className="tf-entry-flow"><Entries field={first} values={values} onChange={onChange} /></div>;
+  }
+  let sentence = 0;
+  const fields = section.fields.map((field) => (
+    <FieldBody key={field.id} field={field} number={field.kind === 'sentence' ? ++sentence : 0}
+      values={values} onChange={onChange} outlined={outlined} />
+  ));
+  if (outlined) {
+    return (
+      <FormPanel title={section.title} diary instructions={section.hint?.split('\n\n')}>
+        {() => <div className="tf-body tf-body--outlined">{fields}</div>}
+      </FormPanel>
+    );
   }
   const tiles = section.fields.some((f) => f.kind === 'entries');
   return (
     <CollapseCard title={section.title}>
       <div className={`tf-body${tiles ? ' tf-body--tiles' : ''}`}>
         {section.hint && <p className="tf-hint tf-intro">{typo(section.hint)}</p>}
-        {section.fields.map((field) => (
-          <FieldBody key={field.id} field={field} number={field.kind === 'sentence' ? ++sentence : 0} values={values} onChange={onChange} />
-        ))}
+        {fields}
       </div>
     </CollapseCard>
   );
@@ -888,6 +919,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
   const ids = (only ?? '').split('+');
   const panelLayout = Boolean(data.blank.layout);
   const outlined = data.blank.layout === 'outlined';
+  const separateTextPanels = panelLayout && sections.every((section) => section.fields.every((field) => field.kind === 'text'));
   const commentId = useId();
   const stateScale = (descriptionId?: string) => (
     <StateScale labels={data.blank.state} value={values.state} descriptionId={descriptionId}
@@ -906,12 +938,12 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           return <LateCard key={section.id} field={entries} late={data.blank.late ?? []} values={values} onChange={onChange} />;
         }
         if (only && only !== 'form' && !ids.includes(section.id)) return null;
-        if (panelLayout && section.fields.every((field) => field.kind === 'text')) {
+        if (separateTextPanels && section.fields.every((field) => field.kind === 'text')) {
           return section.fields.map((field) => (
             <EntryPanel key={field.id} field={field} entry={values} outlined={outlined} onChange={onChange} />
           ));
         }
-        return <TaskSectionCard key={section.id} section={section} values={values} onChange={onChange} />;
+        return <TaskSectionCard key={section.id} section={section} values={values} onChange={onChange} outlined={outlined && !entries} />;
       })}
       {options.comment && (!only || ids.includes('comment')) && (panelLayout ? (
         <FormPanel title="Комментарий" diary={outlined}

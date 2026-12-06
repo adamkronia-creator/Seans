@@ -22,6 +22,16 @@
   padding: var(--card-pad);
 }
 
+.tf-body--outlined {
+  gap: var(--space-4);
+  padding: 0;
+}
+
+.tf-body--outlined > .tf-q + .tf-q {
+  padding-block-start: var(--space-4);
+  border-block-start: var(--hairline) solid var(--divider);
+}
+
 /* Вопрос: вопрос, пояснение и поле через 12 */
 .tf-q {
   display: flex;
