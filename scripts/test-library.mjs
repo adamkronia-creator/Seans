@@ -22,6 +22,7 @@ const built = esbuild.buildSync({
       export * from './src/data/libraryMeta';
       export * from './src/data/libraryQuery';
       export { TASKS } from './src/data/taskContent';
+      export { hasTaskSettings } from './src/data/taskValues';
       export { findClientResult } from './src/data/clientResults';
       export { readClientData, itemsWithStatus, historyEvents } from './src/data/clientStore';
     `,
@@ -176,7 +177,7 @@ test('фильтры: пункты строятся из данных, лишн�
   const k = Object.fromEntries(tasks.facets.map((x) => [x.id, x.options.map((o) => o.id)]));
   // У всех заданий один возраст — такой фильтр ничего не различает и не показывается
   assert.ok(!('age' in k));
-  assert.deepEqual(k.approach, ['cbt', 'act', 'schema', 'psychodynamic']);
+  assert.deepEqual(k.approach, ['cbt', 'act', 'schema', 'psychodynamic', 'cft']);
 });
 
 test('счётчики фильтров совпадают с выдачей', () => {
@@ -285,13 +286,14 @@ test('сведения о тестах: у каждого есть област�
 });
 
 test('сведения о заданиях совпадают с настройками заданий (taskContent)', () => {
-  const approachOf = { КПТ: 'cbt', ACT: 'act', 'Схема-терапия': 'schema', 'Психодинамический подход': 'psychodynamic' };
+  const approachOf = { КПТ: 'cbt', ACT: 'act', 'Схема-терапия': 'schema', 'Психодинамический подход': 'psychodynamic', CFT: 'cft' };
   assert.equal(Object.keys(TASKS).length, TASK_LIBRARY.length);
   for (const item of TASK_LIBRARY) {
     const t = TASKS[item.id];
     const d = describe('task', item);
     const where = item.id;
     const meta = TASK_META[item.id];
+    assert.ok(lib.hasTaskSettings(where), `${where}: задание должно открываться из библиотеки и чата`);
     assert.ok(meta, `${where}: нет записи в TASK_META`);
     assert.equal(meta.duration, t.duration, `${where}: время`);
     assert.equal(meta.ageFrom, parseAge(t.age), `${where}: возраст`);
@@ -443,11 +445,16 @@ test('неразрывные пробелы: предлоги, частицы, �
 
 test('карточка задания в чате: подход и краткое описание у каждого задания', () => {
   const { TASK_LIBRARY, TASKS, taskApproachName, typo } = lib;
-  const names = new Set(['Когнитивно-поведенческая терапия', 'Терапия принятия и ответственности', 'Схема-терапия', 'Психодинамический подход']);
-  const labelOf = { 'Когнитивно-поведенческая терапия': 'КПТ', 'Терапия принятия и ответственности': 'ACT', 'Схема-терапия': 'Схема-терапия', 'Психодинамический подход': 'Психодинамический подход' };
+  const labelOf = {
+    'Когнитивно-поведенческая терапия': 'КПТ',
+    'Терапия принятия и ответственности': 'ACT',
+    'Схема-терапия': 'Схема-терапия',
+    'Психодинамический подход': 'Психодинамический подход',
+    'Терапия, сфокусированная на сострадании': 'CFT',
+  };
   for (const item of TASK_LIBRARY) {
     const approach = taskApproachName(item.id);
-    assert.ok(names.has(approach), `${item.id}: подход «${approach}» не из списка`);
+    assert.ok(Object.hasOwn(labelOf, approach), `${item.id}: подход «${approach}» не из списка`);
     assert.ok(TASKS[item.id].approaches.includes(labelOf[approach]), `${item.id}: подход карточки не совпадает с подходами в настройках задания`);
     const blurb = item.blurb;
     assert.ok(blurb, `${item.id}: нет краткого описания`);

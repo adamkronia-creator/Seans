@@ -41,6 +41,12 @@ import shouldCover from '../assets/tasks/covers/should.webp';
 import choiceCover from '../assets/tasks/covers/choice.webp';
 import phraseCover from '../assets/tasks/covers/phrase.webp';
 import secretCover from '../assets/tasks/covers/secret.webp';
+import compassionIcon from '../assets/tasks/self-compassion.webp';
+import refusalIcon from '../assets/tasks/assertive-no.webp';
+import experimentIcon from '../assets/tasks/good-enough.webp';
+import compassionCover from '../assets/tasks/covers/self-compassion.webp';
+import refusalCover from '../assets/tasks/covers/assertive-no.webp';
+import experimentCover from '../assets/tasks/covers/good-enough.webp';
 
 export type TestCategory = 'training' | 'svo';
 export type TaskCategory = 'practice' | 'hospital';
@@ -143,6 +149,9 @@ export const TASK_LIBRARY: LibraryTask[] = [
   { id: 'choice', title: 'Выбор без правильного ответа', description: 'Для дистанцирования от мнений', catalogDescription: 'Выявление желаний и мотивации с помощью отказа от долженствований и категоричной оценки', blurb: 'Три решения, которые вы хотели бы принять в ближайший месяц. Помогает отделить собственные желания от чужих мнений.', catalogCover: choiceCover, icon: choiceIcon, tint: '#E6E6FA', categories: ['practice'] },
   { id: 'phrase', title: 'Фраза, которую я запомнил', description: 'Для анализа материалов из детства', catalogDescription: 'Выявление материала из детского периода и анализ ассоциаций', blurb: 'Фраза значимого взрослого из детства и то, что вы чувствуете, вспоминая её. Помогает увидеть, как она влияет на вас сейчас.', catalogCover: phraseCover, icon: phraseIcon, tint: '#FFE4C4', categories: ['practice'] },
   { id: 'secret', title: 'Если никто не узнает', description: 'Для выявления желаний', catalogDescription: 'Выявление желаний и мотивации с помощью отказа от внешней оценки', blurb: 'Что бы вы сделали за неделю, если бы никто не узнал о вашем решении. Помогает выявить настоящие желания.', catalogCover: secretCover, icon: secretIcon, tint: '#E6EDF8', categories: ['practice'] },
+  { id: 'self-compassion', title: 'Письмо себе с сочувствием', description: 'Практика самосострадания', catalogDescription: 'Короткое письмо себе после трудной ситуации. Помогает заметить самокритику и найти слова или действия, которые могут поддержать.', blurb: 'Опишите трудную ситуацию, напишите себе несколько слов поддержки и выберите один посильный шаг после письма.', catalogCover: compassionCover, icon: compassionIcon, tint: '#F3D0B9', categories: ['practice'] },
+  { id: 'assertive-no', title: 'Спокойный отказ', description: 'Для тренировки ассертивного общения', catalogDescription: 'Репетиция уважительного отказа в повседневной ситуации. Помогает обозначить свою границу и спокойно повторить её.', blurb: 'Выберите обычную просьбу, сформулируйте уважительный отказ и подготовьте ответ на случай, если вас попросят снова.', catalogCover: refusalCover, icon: refusalIcon, tint: '#CCDCE4', categories: ['practice'] },
+  { id: 'good-enough', title: 'Достаточно хорошо', description: 'Для проверки перфекционистских правил', catalogDescription: 'Поведенческий эксперимент: выберите строгое правило, попробуйте смягчить его в небольшой ситуации и сравните прогноз с фактами.', blurb: 'Проверьте строгое правило на небольшом деле, сравните ожидаемый и наблюдаемый результат и сформулируйте новый вывод.', catalogCover: experimentCover, icon: experimentIcon, tint: '#DECDAC', categories: ['practice'] },
 ];
 
 const taskFavorites = createFavorites(['pie', 'activation', 'worry', 'should', 'secret']);

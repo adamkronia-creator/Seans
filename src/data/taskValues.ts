@@ -201,7 +201,10 @@ const volumeText = (data: TaskSettingsData, form?: string): string => {
 export const formText = (data: TaskSettingsData, form: string): string => (data.formCount ? volumeText(data, form) : form);
 
 /** Задания, у которых есть экран настройки, бланк и выполнение (остальные пока только в списке) */
-const TASKS_WITH_SETTINGS = ['should', 'choice', 'phrase', 'secret', 'pie', 'smer', 'worry', 'activation', 'evidence'];
+const TASKS_WITH_SETTINGS = [
+  'should', 'choice', 'phrase', 'secret', 'pie', 'smer', 'worry', 'activation', 'evidence',
+  'self-compassion', 'assertive-no', 'good-enough',
+];
 export const hasTaskSettings = (taskId: string): boolean => TASKS_WITH_SETTINGS.includes(taskId);
 
 // ——— Заполненный бланк ———

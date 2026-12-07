@@ -51,6 +51,8 @@ const TASK_DOMAINS: Option[] = [
   { id: 'guilt', label: 'Вина и ответственность', concepts: ['guilt'] },
   { id: 'thoughts', label: 'Мысли и убеждения', concepts: ['thoughts'] },
   { id: 'values', label: 'Ценности и желания', concepts: ['values'] },
+  { id: 'selfcompassion', label: 'Самокритика и поддержка' },
+  { id: 'communication', label: 'Общение и границы' },
 ];
 
 const APPROACHES: Option[] = [
@@ -58,6 +60,7 @@ const APPROACHES: Option[] = [
   { id: 'act', label: 'ACT' },
   { id: 'schema', label: 'Схема-терапия' },
   { id: 'psychodynamic', label: 'Психодинамика' },
+  { id: 'cft', label: 'CFT' },
 ];
 
 const TEST_RESULTS: Option[] = [
@@ -216,6 +219,33 @@ export const TASK_META: Record<string, TaskMeta> = {
     ageFrom: 16,
     aliases: ['Если бы никто не узнал', 'Тайные желания', 'Свобода выбора'],
   },
+  'self-compassion': {
+    domains: ['selfcompassion'],
+    approaches: ['cft'],
+    shape: 'short',
+    minutes: [8, 12],
+    duration: '8–12 мин',
+    ageFrom: 16,
+    aliases: ['Самосострадание', 'Сочувственное письмо', 'Письмо поддержки', 'Самокритика'],
+  },
+  'assertive-no': {
+    domains: ['communication'],
+    approaches: ['cbt'],
+    shape: 'steps',
+    minutes: [5, 10],
+    duration: '5–10 мин',
+    ageFrom: 16,
+    aliases: ['Как сказать нет', 'Уверенный отказ', 'Ассертивность', 'Личные границы'],
+  },
+  'good-enough': {
+    domains: ['thoughts'],
+    approaches: ['cbt'],
+    shape: 'steps',
+    minutes: [10, 15],
+    duration: '10–15 мин',
+    ageFrom: 16,
+    aliases: ['Поведенческий эксперимент', 'Перфекционизм', 'Проверка прогноза', 'Завышенные стандарты'],
+  },
 };
 
 /** Полные названия подходов для карточки задания в чате (в фильтрах они короче: КПТ, ACT) */
@@ -224,6 +254,7 @@ const APPROACH_NAMES: Record<string, string> = {
   act: 'Терапия принятия и ответственности',
   schema: 'Схема-терапия',
   psychodynamic: 'Психодинамический подход',
+  cft: 'Терапия, сфокусированная на сострадании',
 };
 
 /** Основной подход задания: первый в его сведениях */
