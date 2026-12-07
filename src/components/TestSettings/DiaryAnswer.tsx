@@ -27,12 +27,13 @@ interface DiaryAnswerProps {
   value: string;
   limit: number;
   rating?: ReactNode;
+  showTools?: boolean;
   endAction?: ReactNode;
   rows?: number;
   onChange: (value: string) => void;
 }
 
-export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, endAction, rows = 1, onChange }: DiaryAnswerProps) {
+export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, showTools = !rating, endAction, rows = 1, onChange }: DiaryAnswerProps) {
   const input = useRef<HTMLTextAreaElement>(null);
   const recognition = useRef<Recognition | null>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -119,7 +120,7 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
           onChange(next);
         }} />
       <div className="ts-message__foot tf-diary-answer__tools">
-        {rating ?? (
+        {showTools ? (
           <>
             <span className="ts-message__count">{value.length} / {limit}</span>
             <button type="button" className="ts-message__mic" aria-label={listening ? 'Остановить диктовку' : 'Надиктовать ответ'}
@@ -134,9 +135,10 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
               <IconEmoji aria-hidden="true" />
             </button>
           </>
-        )}
+        ) : rating}
         {endAction}
       </div>
+      {showTools && rating && <div className="ts-message__foot tf-diary-answer__tools">{rating}</div>}
       {(listening || notice) && <p className="tf-hint tf-diary-answer__notice" role="status">{notice || 'Идёт диктовка'}</p>}
       {emojiOpen && (
         <Frame title="Добавить эмодзи" hideHeading onClose={() => {

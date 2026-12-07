@@ -415,10 +415,13 @@
 
 /* ——— Доли ответственности ——— */
 
-.tf-factors {
+.tf-pie-summary {
+  --tf-on: color-mix(in srgb, var(--action-primary) 16%, transparent);
+
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  margin-block-start: var(--space-4);
 }
 
 .tf-dot {
@@ -543,12 +546,6 @@
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-medium);
-}
-
-.tf-legend__own .tf-legend__name,
-.tf-legend__own .tf-legend__value {
-  color: var(--text-link);
-  font-weight: var(--font-weight-semibold);
 }
 
 /* ——— Выбор: плитки с кружком (один) и чипсы (несколько) ——— */

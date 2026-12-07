@@ -262,6 +262,19 @@ function useDiaryRows(count: number) {
 const emptyFactor = (): PieFactor => ({ name: '', percent: 0 });
 const factorRows = (list: PieFactor[]) => list.length ? list : [emptyFactor()];
 
+function PieSummary({ list, ownLabel }: { list: PieFactor[]; ownLabel: string }) {
+  return (
+    <div className="tf-pie-summary">
+      <PieChart factors={list} ownLabel={ownLabel} />
+      <div className="tf-own">
+        <span className="tf-dot tf-dot--own" />
+        <span className="tf-own__label">{ownLabel}</span>
+        <strong className="tf-own__value">{ownShare(list)}%</strong>
+      </div>
+    </div>
+  );
+}
+
 /** Кольцо долей и поля в стиле дневника, с ползунком цвета соответствующего сегмента. */
 function Factors({ field, list, onChange, descriptionId }: {
   field: Extract<TaskField, { kind: 'factors' }>;
@@ -272,70 +285,53 @@ function Factors({ field, list, onChange, descriptionId }: {
   const fieldId = useId();
   const rows = factorRows(list);
   const { listRef, keys } = useDiaryRows(rows.length);
-  const own = ownShare(list);
 
   if (!onChange) {
-    return (
-      <div className="tf-factors">
-        <PieChart factors={list} ownLabel={field.ownLabel} />
-        <ul className="tf-legend">
-          {list.map((f, i) => (
-            <li key={i}>
-              <span className="tf-dot" style={{ background: colorOf(i) }} />
-              <span className="tf-legend__name">{f.name}</span>
-              <span className="tf-legend__value">{f.percent}%</span>
-            </li>
-          ))}
-          <li className="tf-legend__own">
-            <span className="tf-dot tf-dot--own" />
-            <span className="tf-legend__name">{field.ownLabel}</span>
-            <span className="tf-legend__value">{own}%</span>
+    return list.length ? (
+      <ul className="tf-legend">
+        {list.map((factor, i) => (
+          <li key={i}>
+            <span className="tf-dot" style={{ background: colorOf(i) }} />
+            <span className="tf-legend__name">{factor.name}</span>
+            <span className="tf-legend__value">{factor.percent}%</span>
           </li>
-        </ul>
-      </div>
-    );
+        ))}
+      </ul>
+    ) : null;
   }
 
   const patch = (index: number, change: Partial<PieFactor>) => onChange(rows.map((factor, i) => (i === index ? { ...factor, ...change } : factor)));
   return (
-    <div className="tf-factors">
-      <PieChart factors={rows} ownLabel={field.ownLabel} />
-      <ul className="tf-diary-emotions" ref={listRef}>
-        {rows.map((factor, i) => {
-          const key = keys.rows[i];
-          const others = rows.reduce((sum, item, j) => (j === i ? sum : sum + item.percent), 0);
-          return (
-            <li key={key}>
-              <div className="tf-diary-emotions__row">
-                <DiaryAnswer id={`${fieldId}-${key}`} label={`Фактор ${i + 1}`} value={factor.name} limit={80}
-                  placeholder={field.namePlaceholder} descriptionId={descriptionId}
-                  onChange={(name) => patch(i, { name })}
-                  rating={
-                    <div className="tf-diary-emotions__rating">
-                      <PercentSlider value={factor.percent} max={100 - others} label={`Доля фактора ${i + 1}`}
-                        tone={colorOf(i)} onChange={(percent) => patch(i, { percent })} />
-                      <div className="tf-diary-emotions__remove">
-                        {rows.length > 1 && (
-                          <RemoveButton label={`Удалить фактор ${i + 1}`} filled={Boolean(factor.name.trim() || factor.percent > 0)}
-                            onClick={() => {
-                              keys.rows.splice(i, 1);
-                              onChange(rows.filter((_, j) => j !== i));
-                            }} />
-                        )}
-                      </div>
+    <ul className="tf-diary-emotions" ref={listRef}>
+      {rows.map((factor, i) => {
+        const key = keys.rows[i];
+        const others = rows.reduce((sum, item, j) => (j === i ? sum : sum + item.percent), 0);
+        return (
+          <li key={key}>
+            <div className="tf-diary-emotions__row">
+              <DiaryAnswer id={`${fieldId}-${key}`} label={`Фактор ${i + 1}`} value={factor.name} limit={80}
+                placeholder={field.namePlaceholder} descriptionId={descriptionId} rows={2} showTools
+                onChange={(name) => patch(i, { name })}
+                rating={
+                  <div className="tf-diary-emotions__rating">
+                    <PercentSlider value={factor.percent} max={100 - others} label={`Доля фактора ${i + 1}`}
+                      tone={colorOf(i)} onChange={(percent) => patch(i, { percent })} />
+                    <div className="tf-diary-emotions__remove">
+                      {rows.length > 1 && (
+                        <RemoveButton label={`Удалить фактор ${i + 1}`} filled={Boolean(factor.name.trim() || factor.percent > 0)}
+                          onClick={() => {
+                            keys.rows.splice(i, 1);
+                            onChange(rows.filter((_, j) => j !== i));
+                          }} />
+                      )}
                     </div>
-                  } />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="tf-own">
-        <span className="tf-dot tf-dot--own" />
-        <span className="tf-own__label">{field.ownLabel}</span>
-        <strong className="tf-own__value">{own}%</strong>
-      </div>
-    </div>
+                  </div>
+                } />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -599,7 +595,9 @@ function EntryPanel({ field, section, instructions, letter, example, outlined = 
   } : undefined;
   return (
     <FormPanel title={section?.title ?? label} instructions={paragraphs} diary={outlined} letter={letter} callout={section?.callout}
-      example={example ?? (field.kind === 'text' ? field.example : undefined)} footer={addRow && (
+      example={example ?? (field.kind === 'text' ? field.example : undefined)}
+      beforeDivider={field.kind === 'factors' && <PieSummary list={entry.factors[field.id] ?? []} ownLabel={field.ownLabel} />}
+      footer={addRow && (
       <Collapse className="tf-entry-panel__footer" open={addRow.open}>
         <button type="button" className="profile__add" disabled={!addRow.open} onClick={addRow.add}>{addRow.label}</button>
       </Collapse>
