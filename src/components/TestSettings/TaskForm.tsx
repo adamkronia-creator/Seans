@@ -6,7 +6,7 @@ import { AutoTextarea } from '../EditSheet/AutoTextarea';
 import { DiaryAnswer } from './DiaryAnswer';
 import { ConfirmSheet } from './PassParts';
 import { IconTaskState } from './TaskIcons';
-import { typo } from '../../utils/typography';
+import { taskProse } from '../../utils/typography';
 import { CollapseCard, RegulationPanel } from './TestBlank';
 import { FormPanel } from './FormPanel';
 import {
@@ -53,8 +53,8 @@ function Ask({ label, hint, hintId }: { label?: string; hint?: string; hintId?: 
   if (!label && !hint) return null;
   return (
     <div className="tf-ask">
-      {label && <p className="tf-prompt">{typo(label)}</p>}
-      {hint && <p className="tf-hint" id={hintId}>{typo(hint)}</p>}
+      {label && <p className="tf-prompt">{taskProse(label)}</p>}
+      {hint && <p className="tf-hint" id={hintId}>{taskProse(hint)}</p>}
     </div>
   );
 }
@@ -105,8 +105,8 @@ function AnswerField({ value, onChange, label, example, hint, rows = 1, max = MA
   return (
     <div className="tf-answer-field">
       <div className="tf-ask">
-        <label htmlFor={id} className="tf-prompt">{typo(label)}</label>
-        {hint && <p className="tf-hint" id={`${id}-hint`}>{typo(hint)}</p>}
+        <label htmlFor={id} className="tf-prompt">{taskProse(label)}</label>
+        {hint && <p className="tf-hint" id={`${id}-hint`}>{taskProse(hint)}</p>}
       </div>
       <div className={`tf-box${end ? ' tf-box--end' : ''}`}>
         <AutoTextarea id={id} className="tf-box__input" rows={rows} maxLength={max} value={value}
@@ -809,7 +809,7 @@ function TaskSectionCard({ section, values, onChange, outlined }: {
   return (
     <CollapseCard title={section.title}>
       <div className={`tf-body${tiles ? ' tf-body--tiles' : ''}`}>
-        {section.hint && <p className="tf-hint tf-intro">{typo(section.hint)}</p>}
+        {section.hint && <p className="tf-hint tf-intro">{taskProse(section.hint)}</p>}
         {fields}
       </div>
     </CollapseCard>
@@ -882,7 +882,7 @@ function EntryPage({
   return (
     <CollapseCard title={title} badge={remove}>
       <div className="tf-body">
-        {section.hint && <p className="tf-hint tf-intro">{typo(section.hint)}</p>}
+        {section.hint && <p className="tf-hint tf-intro">{taskProse(section.hint)}</p>}
         {groups}
         {add}
       </div>
@@ -953,7 +953,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
   );
   return (
     <>
-      {rules && <RegulationPanel rules={data.blank.rules(form)} />}
+      {rules && <RegulationPanel task rules={data.blank.rules(form)} />}
       {sections.map((section) => {
         const entries = section.fields.find((f): f is EntriesField => f.kind === 'entries');
         const each = entries && ids.map((id) => new RegExp(`^each:${section.id}:(\\d+)$`).exec(id)).find(Boolean);

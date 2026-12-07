@@ -141,9 +141,9 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
           <TaskDone record={record} limit={client?.permanent?.limit} />
         ) : step === 'rules' ? (
           client ? (
-            <ClientIntro message={client.message} rules={rules} facts={taskFacts(data, client.deadline, client.permanent)} />
+            <ClientIntro task message={client.message} rules={rules} facts={taskFacts(data, client.deadline, client.permanent)} />
           ) : (
-            <RegulationPanel rules={rules} />
+            <RegulationPanel task rules={rules} />
           )
         ) : (
           <TaskForm data={data} form={blankForm} options={options} only={step} onEntryStep={(sectionId, index) => goTo(`each:${sectionId}:${index}`)} values={run.values} onChange={(next) => editTaskRun(runKey, () => next, step)} />

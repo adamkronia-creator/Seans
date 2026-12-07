@@ -29,14 +29,19 @@ const COMPOUND_MAX = 12;
 const RANGE = /(\d)–(?=\d)/g;
 
 /** Текст с неразрывными пробелами; повторный вызов ничего не меняет */
-export function typo(text: string): string {
+export function typo(text: string, bindShortWords = true): string {
   let out = text;
   // Два прохода: слово, стоящее сразу за коротким («и в парке»), в первом проходе осталось без своего «начала»
-  for (let pass = 0; pass < 2; pass++) out = out.replace(SHORT, `$1$2${NBSP}`);
+  if (bindShortWords) {
+    for (let pass = 0; pass < 2; pass++) out = out.replace(SHORT, `$1$2${NBSP}`);
+    out = out.replace(PARTICLE, `${NBSP}$1`);
+  }
   return out
-    .replace(PARTICLE, `${NBSP}$1`)
     .replace(DASH, `${NBSP}—`)
     .replace(NUMBER, `$1${NBSP}`)
     .replace(COMPOUND, (word) => (word.length <= COMPOUND_MAX ? word.split('-').join(`-${WORD_JOINER}`) : word))
     .replace(RANGE, `$1–${WORD_JOINER}`);
 }
+
+/** В заданиях разрешаем перенос после коротких слов, чтобы не образовывались длинные цепочки. */
+export const taskProse = (text: string): string => typo(text, false);

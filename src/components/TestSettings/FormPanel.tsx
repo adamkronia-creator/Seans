@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { typo } from '../../utils/typography';
+import { taskProse, typo } from '../../utils/typography';
 import './FormPanel.css';
 
 export const REGULATION_TITLE = 'Регламент выполнения';
@@ -32,8 +32,8 @@ export function FormPanel({ title, instructions, letter, diary = Boolean(letter)
       <div className="tf-entry-panel__body ts-message">
         {descriptionId && (
           <div className="tf-entry-panel__description" id={descriptionId}>
-            {instructions?.map((paragraph) => <p className="tf-hint" key={paragraph}>{typo(paragraph)}</p>)}
-            {example && <p className="tf-entry-panel__example"><strong>Пример:</strong> {typo(example)}</p>}
+            {instructions?.map((paragraph) => <p className="tf-hint" key={paragraph}>{taskProse(paragraph)}</p>)}
+            {example && <p className="tf-entry-panel__example"><strong>Пример:</strong> {taskProse(example)}</p>}
           </div>
         )}
         {children(descriptionId)}

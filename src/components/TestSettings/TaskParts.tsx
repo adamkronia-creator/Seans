@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { typo } from '../../utils/typography';
+import { taskProse } from '../../utils/typography';
 
 /** Строка списка: «• текст» (маркер) или «1. текст» (номер) */
 const BULLET = /^•\s+/;
@@ -16,13 +16,13 @@ function blocks(paragraph: string, lead?: string, first = false): ReactNode[] {
     while (i < lines.length && (BULLET.test(lines[i]) ? 'bullet' : NUMBER.test(lines[i]) ? 'number' : 'text') === kind) i++;
     const chunk = lines.slice(start, i);
     if (kind === 'text') {
-      const text = typo(chunk.join('\n'));
+      const text = taskProse(chunk.join('\n'));
       out.push(
         <p key={start}>
-          {first && start === 0 && lead && text.startsWith(typo(lead)) ? (
+          {first && start === 0 && lead && text.startsWith(taskProse(lead)) ? (
             <>
-              <strong>{typo(lead)}</strong>
-              {text.slice(typo(lead).length)}
+              <strong>{taskProse(lead)}</strong>
+              {text.slice(taskProse(lead).length)}
             </>
           ) : (
             text
@@ -30,7 +30,7 @@ function blocks(paragraph: string, lead?: string, first = false): ReactNode[] {
         </p>,
       );
     } else {
-      const items = chunk.map((line) => typo(line.replace(kind === 'bullet' ? BULLET : NUMBER, '')));
+      const items = chunk.map((line) => taskProse(line.replace(kind === 'bullet' ? BULLET : NUMBER, '')));
       const List = kind === 'bullet' ? 'ul' : 'ol';
       out.push(
         <List key={start} className={`ts-card__list ts-card__list--hang${kind === 'number' ? ' ts-card__list--num' : ''}`}>
@@ -52,7 +52,7 @@ export function Paragraphs({ text, lead }: { text: string; lead?: string }) {
   return (
     <>
       {text.split('\n\n').map((paragraph, i) => (
-        <div key={i} className="ts-card__paragraph">
+        <div key={i} className="ts-card__paragraph task-prose">
           {blocks(paragraph, lead, i === 0)}
         </div>
       ))}

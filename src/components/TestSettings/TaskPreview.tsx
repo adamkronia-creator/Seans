@@ -59,7 +59,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
           {finished ? (
             <TaskDone record={permanent ? 1 : undefined} limit={permanent?.limit} />
           ) : step === 'rules' ? (
-            <ClientIntro message={message} rules={data.blank.rules(blankForm)} facts={taskFacts(data, deadline, permanent)} />
+            <ClientIntro task message={message} rules={data.blank.rules(blankForm)} facts={taskFacts(data, deadline, permanent)} />
           ) : (
             <TaskForm data={data} form={blankForm} options={options} only={step} values={values} onChange={setValues}
               onEntryStep={(sectionId, index) => setStep(`each:${sectionId}:${index}`)} />

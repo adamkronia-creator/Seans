@@ -108,6 +108,13 @@
   font: var(--type-body);
 }
 
+:is(.blank-rules, .ts-card__paragraph).task-prose p,
+.ts-card__paragraph.task-prose .ts-card__list li,
+.tf-entry-panel__example {
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
+}
+
 .tf-entry-panel__example {
   margin: 0;
   padding: var(--space-2) var(--space-3);

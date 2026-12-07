@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { journalDays, TASK_DEADLINES, type PermanentRule, type TaskSettingsData } from '../../data/taskValues';
-import { typo } from '../../utils/typography';
+import { taskProse, typo } from '../../utils/typography';
 import { FormPanel } from './FormPanel';
 import { RegulationPanel } from './TestBlank';
 import './ClientParts.css';
@@ -107,7 +107,7 @@ export function AllQuestionsLink({ onClick }: { onClick: () => void }) {
 }
 
 /** Первый экран клиента: сообщение специалиста, инструкция и сведения перед началом, каждое своим блоком */
-export function ClientIntro({ message, rules, facts, onOpenAll }: { message: string; rules: string[]; facts: ClientFact[]; /** Ссылка «Все вопросы» в заголовке инструкции, как у вопроса */ onOpenAll?: () => void }) {
+export function ClientIntro({ message, rules, facts, onOpenAll, task = false }: { message: string; rules: string[]; facts: ClientFact[]; task?: boolean; /** Ссылка «Все вопросы» в заголовке инструкции, как у вопроса */ onOpenAll?: () => void }) {
   const paragraphs = message
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -117,13 +117,13 @@ export function ClientIntro({ message, rules, facts, onOpenAll }: { message: str
       {paragraphs.length > 0 && (
         <FormPanel title="Сообщение специалиста" diary>
           {() => (
-            <div className="blank-rules">
-              {paragraphs.map((p) => <p key={p}>{typo(p)}</p>)}
+            <div className={task ? 'blank-rules task-prose' : 'blank-rules'}>
+              {paragraphs.map((p) => <p key={p}>{task ? taskProse(p) : typo(p)}</p>)}
             </div>
           )}
         </FormPanel>
       )}
-      <RegulationPanel rules={rules} action={onOpenAll ? <AllQuestionsLink onClick={onOpenAll} /> : undefined} />
+      <RegulationPanel rules={rules} task={task} action={onOpenAll ? <AllQuestionsLink onClick={onOpenAll} /> : undefined} />
       <FormPanel title="Параметры" diary>
         {() => (
           <ul className="tp__facts">

@@ -1,6 +1,6 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import type { TestBlankData } from '../../data/testBlank';
-import { typo } from '../../utils/typography';
+import { taskProse, typo } from '../../utils/typography';
 import { FormPanel, REGULATION_TITLE } from './FormPanel';
 import './TestBlank.css';
 
@@ -34,25 +34,25 @@ interface BlankFill {
 }
 
 /** Варианты ответов в правилах («Совсем нет») набраны курсивом */
-function ruleText(rule: string) {
-  return typo(rule).split(/(«[^»]*»)/).map((part, i) => (part.startsWith('«') ? <em key={i}>{part}</em> : part));
+function ruleText(rule: string, task: boolean) {
+  return (task ? taskProse(rule) : typo(rule)).split(/(«[^»]*»)/).map((part, i) => (part.startsWith('«') ? <em key={i}>{part}</em> : part));
 }
 
 /** Инструкция бланка: обычные абзацы без номеров и лишних отступов */
-export function BlankRules({ rules }: { rules: string[] }) {
+export function BlankRules({ rules, task = false }: { rules: string[]; task?: boolean }) {
   return (
-    <div className="blank-rules">
+    <div className={task ? 'blank-rules task-prose' : 'blank-rules'}>
       {rules.map((rule) => (
-        <p key={rule}>{ruleText(rule)}</p>
+        <p key={rule}>{ruleText(rule, task)}</p>
       ))}
     </div>
   );
 }
 
-export function RegulationPanel({ rules, action }: { rules: string[]; action?: ReactNode }) {
+export function RegulationPanel({ rules, action, task }: { rules: string[]; action?: ReactNode; task?: boolean }) {
   return (
     <FormPanel title={REGULATION_TITLE} id="blank-rules" diary action={action}>
-      {() => <BlankRules rules={rules} />}
+      {() => <BlankRules rules={rules} task={task} />}
     </FormPanel>
   );
 }
