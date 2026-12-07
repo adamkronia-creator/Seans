@@ -88,7 +88,6 @@
 .tf-entry-panel__description {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   padding-bottom: var(--space-3);
   box-shadow: inset 0 calc(-1 * var(--hairline)) 0 var(--divider);
 }
@@ -112,6 +111,14 @@
   background: var(--bg-subtle);
   color: var(--text-secondary);
   font: var(--type-caption);
+}
+
+.tf-entry-panel__description > .tf-hint + .tf-hint {
+  margin-block-start: var(--space-2);
+}
+
+.tf-entry-panel__description > .tf-hint + .tf-entry-panel__example {
+  margin-block-start: var(--space-3);
 }
 
 .tf-entry-panel__example strong {
