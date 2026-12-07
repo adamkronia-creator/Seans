@@ -4,7 +4,7 @@ import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, setTaskRunS
 import { JOURNAL_FORM, progressOf, type PermanentRule, type TaskSettingsData } from '../../data/taskValues';
 import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
-import { ConfirmSheet, FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, taskSteps, unfilledText, type TaskStep } from './PassParts';
+import { ConfirmSheet, FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, entryStep, taskSteps, unfilledText, type TaskStep } from './PassParts';
 import { TaskForm } from './TaskForm';
 import { RegulationPanel } from './TestBlank';
 import { REGULATION_TITLE } from './FormPanel';
@@ -57,7 +57,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   const [current, setStep] = useState<TaskStep>(() => {
     if (!run.step) return started ? steps[1] : 'rules';
     const savedStep = run.step;
-    return steps.includes(savedStep) ? savedStep : steps.find((step) => step.split('+')[0] === savedStep.split('+')[0]) ?? steps[1];
+    return steps.includes(savedStep) ? savedStep : steps.find((step) => step.split('+')[0] === savedStep.split('+')[0] || step.startsWith(`${savedStep}:`)) ?? steps[1];
   });
   const step = steps.includes(current) ? current : steps[1];
   const at = steps.indexOf(step);
@@ -146,7 +146,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
             <RegulationPanel task rules={rules} />
           )
         ) : (
-          <TaskForm data={data} form={blankForm} options={options} only={step} onEntryStep={(sectionId, index) => goTo(`each:${sectionId}:${index}`)} values={run.values} onChange={(next) => editTaskRun(runKey, () => next, step)} />
+          <TaskForm data={data} form={blankForm} options={options} only={step} onEntryStep={(sectionId, index, group) => goTo(entryStep(sectionId, index, group))} values={run.values} onChange={(next) => editTaskRun(runKey, () => next, step)} />
         )}
       </div>
 

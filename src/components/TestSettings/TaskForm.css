@@ -511,7 +511,7 @@
   line-height: var(--line-height-2xl);
 }
 
-.tf-pie__center span {
+.tf-pie__center > span {
   color: var(--text-secondary);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
@@ -863,6 +863,59 @@
 
 .tf-diary-answer .ts-message__input {
   font: var(--type-body);
+}
+
+.tf-diary-answer .ts-message__input[wrap='off'] {
+  white-space: pre;
+}
+
+.tf-rolling-value {
+  position: relative;
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+.tf-rolling-value[data-roll='up'] {
+  --roll-offset: 100%;
+}
+
+.tf-rolling-value[data-roll='down'] {
+  --roll-offset: -100%;
+}
+
+.tf-rolling-value__new {
+  display: block;
+}
+
+.tf-rolling-value__old {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.tf-rolling-value__old::before {
+  content: attr(data-previous);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tf-rolling-value[data-roll] .tf-rolling-value__new {
+    animation: tf-roll-in 180ms var(--ease-ios);
+  }
+
+  .tf-rolling-value[data-roll] .tf-rolling-value__old {
+    visibility: visible;
+    animation: tf-roll-out 180ms var(--ease-ios) forwards;
+  }
+}
+
+@keyframes tf-roll-in {
+  from { transform: translateY(var(--roll-offset)); }
+}
+
+@keyframes tf-roll-out {
+  to { transform: translateY(calc(-1 * var(--roll-offset))); }
 }
 
 .ts-message__foot.tf-diary-answer__tools {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { LibraryTask } from '../../data/library';
 import { JOURNAL_FORM, emptyValues, progressOf, type PermanentRule, type TaskSettingsData, type TaskValues } from '../../data/taskValues';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
-import { FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, taskSteps } from './PassParts';
+import { FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, entryStep, taskSteps } from './PassParts';
 import { TaskForm } from './TaskForm';
 import { TestHeader } from './TestHeader';
 import { usePassSwipe } from './usePassSwipe';
@@ -62,7 +62,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
             <ClientIntro task message={message} rules={data.blank.rules(blankForm)} facts={taskFacts(data, deadline, permanent)} />
           ) : (
             <TaskForm data={data} form={blankForm} options={options} only={step} values={values} onChange={setValues}
-              onEntryStep={(sectionId, index) => setStep(`each:${sectionId}:${index}`)} />
+              onEntryStep={(sectionId, index, group) => setStep(entryStep(sectionId, index, group))} />
           )}
         </div>
         <div className="test-settings__cta test-pass__cta tp__footer">

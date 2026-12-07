@@ -139,6 +139,8 @@ export const unfilledText = (done: number, total: number) => `Заполнено
 
 /** Страницы выполнения задания: инструкция, поля, затем комментарий и «Как вы себя чувствуете?», если они включены в настройках */
 export type TaskStep = string;
+export const entryStep = (sectionId: string, index: number, group?: number): TaskStep =>
+  group === undefined ? `each:${sectionId}:${index}` : `each:${sectionId}:${index}:${group}`;
 /**
  * Страницы: 'rules', затем 'form' (всё сразу, комментарий отдельно) или группы из `pages` (через «+»), затем 'state'.
  * 'each:<раздел>' — по странице на каждую запись раздела ('each:worries:2'), поэтому страниц столько, сколько записей.
@@ -150,7 +152,10 @@ export const taskSteps = (options: { comment: boolean; state: boolean }, pages: 
         const each = /^each:(.+)$/.exec(group[0]);
         if (each) {
           const field = sections.find((section) => section.id === each[1])?.fields.find((f): f is EntriesField => f.kind === 'entries');
-          return Array.from({ length: field ? entriesOf(field, values).length : 1 }, (_, i) => `${group[0]}:${i}`);
+          return Array.from({ length: field ? entriesOf(field, values).length : 1 }, (_, i) => i)
+            .flatMap((i) => field?.stepByGroup
+              ? field.groups.map((_, g) => entryStep(each[1], i, g))
+              : [entryStep(each[1], i)]);
         }
         const ids = group.filter((id) => id !== 'comment' || options.comment).join('+');
         return ids ? [ids] : [];
@@ -162,10 +167,14 @@ export const taskSteps = (options: { comment: boolean; state: boolean }, pages: 
 function stepTitle(step: TaskStep, sections: TaskSection[], stateTitle?: string) {
   if (step === 'rules') return REGULATION_TITLE;
   if (step === 'form') return sections.length === 1 ? sections[0].title : 'Основные вопросы';
-  const [first, sectionId, index] = step.split(':');
+  const [first, sectionId, index, group] = step.split(':');
   if (first === 'each') {
     const field = sections.find(({ id }) => id === sectionId)?.fields.find((item): item is EntriesField => item.kind === 'entries');
-    return `${field?.title ?? 'Запись'} ${Number(index) + 1}`;
+    const record = `${field?.title ?? 'Запись'} ${Number(index) + 1}`;
+    const item = field?.groups[Number(group)];
+    const start = item?.fields[0];
+    const title = item?.title ?? (start && 'label' in start ? start.label : undefined);
+    return title ? `${record} · ${title}` : record;
   }
   if (first === 'late') return 'После разбора';
   if (first === 'comment') return 'Комментарий';

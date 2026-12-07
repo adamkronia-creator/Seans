@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { IconPlus, IconTestChevronDown } from '../icons';
 import IconTrash from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
 import { Collapse } from '../Collapse/Collapse';
@@ -59,17 +60,41 @@ function Ask({ label, hint, hintId }: { label?: string; hint?: string; hintId?: 
   );
 }
 
-/** Пустую строку удаляем сразу. Ответы требуют подтверждения. */
+/** Ответы требуют подтверждения. После удаления список плавно освобождает место. */
 function RemoveButton({ label, onClick, filled }: { label: string; onClick: () => void; filled: boolean }) {
   const [confirm, setConfirm] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const remove = () => {
+    const row = button.current?.closest('li');
+    const list = row?.parentElement;
+    if (!list || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onClick();
+      return;
+    }
+    const before = list.getBoundingClientRect().height;
+    const positions = Array.from(list.children, (item) => [item, item.getBoundingClientRect().top] as const);
+    list.getAnimations().find((animation) => animation.id === 'task-remove-row')?.cancel();
+    flushSync(onClick);
+    if (!list.isConnected) return;
+    const after = list.getBoundingClientRect().height;
+    const timing = { duration: 200, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' };
+    if (before > after) {
+      list.animate([{ height: `${before}px` }, { height: `${after}px` }], { ...timing, id: 'task-remove-row' });
+    }
+    for (const [item, top] of positions) {
+      if (item === row || item.parentElement !== list) continue;
+      const offset = top - item.getBoundingClientRect().top;
+      if (offset > 0) item.animate([{ translate: `0 ${offset}px` }, { translate: 'none' }], timing);
+    }
+  };
   return (
     <>
-      <button type="button" className="tf-remove" aria-label={label} onClick={() => filled ? setConfirm(true) : onClick()}>
+      <button type="button" className="tf-remove" ref={button} aria-label={label} onClick={() => filled ? setConfirm(true) : remove()}>
         <IconTrash aria-hidden="true" />
       </button>
       {confirm && (
         <ConfirmSheet title="Удалить заполненный ответ?" text="Введённые в этом блоке данные будут удалены." confirm="Удалить"
-          onClose={() => setConfirm(false)} onConfirm={() => { setConfirm(false); onClick(); }} />
+          onClose={() => setConfirm(false)} onConfirm={() => { setConfirm(false); remove(); }} />
       )}
     </>
   );
@@ -126,6 +151,19 @@ function Answer({ text }: { text?: string }) {
  * Ползунок оценки на плитке: дорожка, справа число. `top` — верхний край шкалы, `cap` — выше чего поднять бегунок нельзя;
  * пока оценку не выбрали, бегунок пустое кольцо, а вместо числа тире. `ends` — подписи краёв под дорожкой.
  */
+function RollingValue({ value, format }: { value?: number; format: (value: number) => string }) {
+  const prior = useRef(value);
+  const previous = prior.current;
+  useLayoutEffect(() => { prior.current = value; }, [value]);
+  const changed = previous !== undefined && value !== undefined && previous !== value;
+  return (
+    <span className="tf-rolling-value" key={value} data-roll={changed ? (value > previous ? 'up' : 'down') : undefined}>
+      {changed && <span className="tf-rolling-value__old" data-previous={format(previous)} aria-hidden="true" />}
+      <span className="tf-rolling-value__new">{value === undefined ? '—' : format(value)}</span>
+    </span>
+  );
+}
+
 function Slider({
   value,
   onChange,
@@ -173,7 +211,7 @@ function Slider({
           if (e.key === 'Home' && value === undefined) onChange(min);
         }}
       />
-      <output className="tf-slider__value">{value === undefined ? '—' : text(shown)}</output>
+      <output className="tf-slider__value"><RollingValue value={value === undefined ? undefined : shown} format={text} /></output>
       {ends && (
         <div className="tf-slider__ends" aria-hidden="true">
           <span>{ends[0]}</span>
@@ -231,7 +269,7 @@ function PieChart({ factors, ownLabel }: { factors: PieFactor[]; ownLabel: strin
           })}
         </svg>
         <div className="tf-pie__center" aria-hidden="true">
-          <strong>{own}%</strong>
+          <strong><RollingValue value={own} format={(value) => `${value}%`} /></strong>
           <span>{ownLabel}</span>
         </div>
       </div>
@@ -269,7 +307,7 @@ function PieSummary({ list, ownLabel }: { list: PieFactor[]; ownLabel: string })
       <div className="tf-own">
         <span className="tf-dot tf-dot--own" />
         <span className="tf-own__label">{ownLabel}</span>
-        <strong className="tf-own__value">{ownShare(list)}%</strong>
+        <strong className="tf-own__value"><RollingValue value={ownShare(list)} format={(value) => `${value}%`} /></strong>
       </div>
     </div>
   );
@@ -309,8 +347,8 @@ function Factors({ field, list, onChange, descriptionId }: {
         return (
           <li key={key}>
             <div className="tf-diary-emotions__row">
-              <DiaryAnswer id={`${fieldId}-${key}`} label={`Фактор ${i + 1}`} value={factor.name} limit={80}
-                placeholder={field.namePlaceholder} descriptionId={descriptionId} rows={2} showTools
+              <DiaryAnswer id={`${fieldId}-${key}`} label={`Фактор ${i + 1}`} value={factor.name} limit={400}
+                placeholder={field.namePlaceholder} descriptionId={descriptionId} singleLine showTools
                 onChange={(name) => patch(i, { name })}
                 rating={
                   <div className="tf-diary-emotions__rating">
@@ -478,17 +516,19 @@ function Entries({ field, values, onChange }: { field: EntriesField; values: Tas
 }
 
 /** Группы полей одной записи; поля из `skip` не показаны (их вынесли на последнюю страницу) */
-function EntryGroups({ field, entry, title, skip = [], onChange, panels = false }: {
+function EntryGroups({ field, entry, title, skip = [], onChange, panels = false, groupIndex }: {
   field: EntriesField;
   entry: TaskValues;
   title: string;
   skip?: string[];
   onChange?: (next: TaskValues) => void;
   panels?: boolean;
+  groupIndex?: number;
 }) {
   return (
     <>
       {field.groups.map((group, g) => {
+        if (groupIndex !== undefined && groupIndex !== g) return null;
         const fields = group.fields.filter((inner) => !skip.includes(inner.id));
         const [first, ...rest] = fields;
         if (panels && (first?.kind === 'text' || first?.kind === 'list')) {
@@ -864,6 +904,7 @@ function EntryPage({
   field,
   late,
   index,
+  groupIndex,
   values,
   onChange,
   onStep,
@@ -872,9 +913,10 @@ function EntryPage({
   field: EntriesField;
   late: string[];
   index: number;
+  groupIndex?: number;
   values: TaskValues;
   onChange: (next: TaskValues) => void;
-  onStep?: (sectionId: string, index: number) => void;
+  onStep?: (sectionId: string, index: number, groupIndex?: number) => void;
 }) {
   const list = entriesOf(field, values);
   const entry = list[Math.min(index, list.length - 1)];
@@ -888,20 +930,20 @@ function EntryPage({
       filled={entryFilled(field, entry)}
       onClick={() => {
         set(list.filter((_, j) => j !== at));
-        onStep?.(section.id, Math.min(at, list.length - 2));
+        onStep?.(section.id, Math.min(at, list.length - 2), field.stepByGroup ? 0 : undefined);
       }}
     />
   );
   const groups = (
-    <EntryGroups field={field} entry={entry} title={title} skip={late} panels={panels}
+    <EntryGroups field={field} entry={entry} title={title} skip={late} panels={panels} groupIndex={groupIndex}
       onChange={(next) => set(list.map((e, j) => (j === at ? next : e)))} />
   );
-  const add = list.length < field.max && (
+  const add = list.length < field.max && (groupIndex === undefined || groupIndex === field.groups.length - 1) && (
     <AddButton
       label={field.addLabel}
       onClick={() => {
         set([...list, emptyValues()]);
-        onStep?.(section.id, list.length);
+        onStep?.(section.id, list.length, field.stepByGroup ? 0 : undefined);
       }}
     />
   );
@@ -978,7 +1020,7 @@ interface TaskFormProps {
   /** При выполнении бланк идёт страницами: сами поля, комментарий и состояние по отдельности. Без значения показано всё сразу */
   only?: string;
   /** Страница записи добавила или убрала запись: открыть запись с этим номером */
-  onEntryStep?: (sectionId: string, index: number) => void;
+  onEntryStep?: (sectionId: string, index: number, groupIndex?: number) => void;
 }
 
 /** Бланк задания целиком: инструкция (по желанию), разделы с полями, комментарий и шкала состояния, если они включены */
@@ -998,9 +1040,10 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
       {rules && <RegulationPanel task rules={data.blank.rules(form)} />}
       {sections.map((section) => {
         const entries = section.fields.find((f): f is EntriesField => f.kind === 'entries');
-        const each = entries && ids.map((id) => new RegExp(`^each:${section.id}:(\\d+)$`).exec(id)).find(Boolean);
+        const each = entries && ids.map((id) => new RegExp(`^each:${section.id}:(\\d+)(?::(\\d+))?$`).exec(id)).find(Boolean);
         if (entries && each && onChange) {
-          return <EntryPage key={section.id} section={section} field={entries} late={data.blank.late ?? []} index={Number(each[1])} values={values} onChange={onChange} onStep={onEntryStep} />;
+          return <EntryPage key={section.id} section={section} field={entries} late={data.blank.late ?? []} index={Number(each[1])}
+            groupIndex={each[2] === undefined ? undefined : Number(each[2])} values={values} onChange={onChange} onStep={onEntryStep} />;
         }
         if (entries && ids.includes(`late:${section.id}`)) {
           return <LateCard key={section.id} field={entries} late={data.blank.late ?? []} values={values} onChange={onChange} />;

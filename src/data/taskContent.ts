@@ -153,20 +153,27 @@ const CHOICE: TaskSettingsData = {
     ],
     sections: () => [
       {
-        id: 'decisions',
-        title: 'Три решения',
-        fields: [
-          text('d1', 'Начало', {
-            instructions: [
-              'Напишите три решения, которые вы хотели бы принять в ближайшее время, без деления на правильные или неправильные.',
-              'Что бы вы хотели решить или изменить?',
-            ],
-          }),
-          text('d2', 'Продолжение', { instructions: ['Что ещё для вас важно?'] }),
-          text('d3', 'Завершение', { instructions: ['Что бы вы хотели выбрать для себя?'] }),
-        ],
+        id: 'd1',
+        title: 'Начало',
+        fields: [text('d1', 'Начало', {
+          instructions: [
+            'Напишите три решения, которые вы хотели бы принять в ближайшее время, без деления на правильные или неправильные.',
+            'Что бы вы хотели решить или изменить?',
+          ],
+        })],
+      },
+      {
+        id: 'd2',
+        title: 'Продолжение',
+        fields: [text('d2', 'Продолжение', { instructions: ['Что ещё для вас важно?'] })],
+      },
+      {
+        id: 'd3',
+        title: 'Завершение',
+        fields: [text('d3', 'Завершение', { instructions: ['Что бы вы хотели выбрать для себя?'] })],
       },
     ],
+    pages: [['d1'], ['d2'], ['d3'], ['comment']],
     state: STATE,
     commentHint: REFLECTION_COMMENT_HINT,
   },
@@ -243,6 +250,7 @@ const PHRASE: TaskSettingsData = {
         ],
       },
     ],
+    pages: [['phrase'], ['associations'], ['comment']],
     state: STATE,
     commentHint: REFLECTION_COMMENT_HINT,
   },
@@ -487,6 +495,7 @@ const smerSections = (form: string): TaskSection[] => [
         count: countOf(form),
         max: form === JOURNAL_FORM ? 1 : MAX_ENTRIES,
         layout: 'panels',
+        stepByGroup: true,
         groups: [
           {
             letter: 'С',
