@@ -18,6 +18,7 @@ import {
   listOf,
   ownShare,
   starterOf,
+  tenPointRating,
   type ChoiceField,
   type EntriesField,
   type ListField,
@@ -136,6 +137,7 @@ function Slider({
   text,
   ends,
   tone,
+  descriptionId,
 }: {
   value: number | undefined;
   onChange: (v: number) => void;
@@ -148,6 +150,7 @@ function Slider({
   ends?: [string, string];
   /** Цвет заливки дорожки, если не акцентный: у доли «пирога» — цвет её куска */
   tone?: string;
+  descriptionId?: string;
 }) {
   const shown = Math.max(min, Math.min(value ?? min, cap));
   return (
@@ -160,6 +163,7 @@ function Slider({
         step={step}
         value={shown}
         aria-label={label}
+        aria-describedby={descriptionId}
         aria-valuetext={value === undefined ? 'Не выбрано' : text(shown)}
         style={{ '--fill': ((shown - min) / (top - min)) * 100 } as CSSProperties}
         onChange={(e) => onChange(Math.min(Number(e.target.value), cap))}
@@ -302,13 +306,19 @@ function Option({ name, checked, onSelect, children }: { name: string; checked: 
 }
 
 /** Выбор из вариантов: один — плитки с кружком, несколько — чипсы; в просмотре показан только выбранный */
-function Choice({ field, picked, onChange, scope }: { field: ChoiceField; picked: number[]; onChange?: (next: number[]) => void; scope?: string }) {
+function Choice({ field, picked, onChange, scope, descriptionId }: {
+  field: ChoiceField;
+  picked: number[];
+  onChange?: (next: number[]) => void;
+  scope?: string;
+  descriptionId?: string;
+}) {
   const group = useId();
   const label = named(scope, field.label);
   if (!onChange) {
     if (picked.length === 0) return <p className="tf-empty">Не заполнено</p>;
     return field.multiple ? (
-      <ul className="tf-chips" aria-label={label}>
+      <ul className="tf-chips" aria-label={label} aria-describedby={descriptionId}>
         {picked.map((i) => (
           <li key={i} className="tf-chip tf-chip--static">
             {field.options[i]}
@@ -321,7 +331,7 @@ function Choice({ field, picked, onChange, scope }: { field: ChoiceField; picked
   }
   if (field.multiple) {
     return (
-      <ul className="tf-chips" aria-label={label}>
+      <ul className="tf-chips" aria-label={label} aria-describedby={descriptionId}>
         {field.options.map((option, i) => {
           const on = picked.includes(i);
           return (
@@ -341,7 +351,7 @@ function Choice({ field, picked, onChange, scope }: { field: ChoiceField; picked
     );
   }
   return (
-    <ul className="tf-options" role="radiogroup" aria-label={label}>
+    <ul className="tf-options" role="radiogroup" aria-label={label} aria-describedby={descriptionId}>
       {field.options.map((option, i) => (
         <li key={option}>
           <Option name={group} checked={picked[0] === i} onSelect={() => onChange([i])}>
@@ -457,7 +467,7 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false 
   );
 }
 
-function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
+function DiaryList({ field, entry, scope, descriptionId, onChange }: {
   field: ListField;
   entry: TaskValues;
   scope?: string;
@@ -482,13 +492,13 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
   const update = (next: typeof rows) => onChange({
     ...entry,
     list: { ...entry.list, [field.id]: next.map(({ text }) => text) },
-    listRatings: { ...entry.listRatings, [field.id]: next.map(({ score }) => score) },
+    ...(field.rating && { listRatings: { ...entry.listRatings, [field.id]: next.map(({ score }) => score) } }),
   });
   const change = (index: number, row: typeof rows[number]) => update(rows.map((item, i) => i === index ? row : item));
   return (
-    <ul className="tf-diary-emotions" ref={listRef}>
+    <ul className="tf-diary-emotions" data-facts={!field.rating || undefined} ref={listRef}>
       {rows.map((row, index) => {
-        const label = `Эмоция ${index + 1}`;
+        const label = `${field.item ?? 'Эмоция'} ${index + 1}`;
         const key = keys.rows[index];
         const id = `${fieldId}-${key}`;
         const emotion = row.text.trim();
@@ -500,10 +510,10 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
                 onChange={(text) => change(index, { ...row, text })}
                 rating={
                   <div className="tf-diary-emotions__rating">
-                    <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
+                    {field.rating && <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
                       onChange={(score) => change(index, { ...row, score })}
                       label={named(scope, emotion ? `Оценка: ${emotion}` : `Оценка эмоции ${index + 1}`)}
-                      min={1} top={10} step={1} text={(score) => `${score}/10`} />
+                      min={1} top={10} step={1} text={(score) => `${score}/10`} />}
                     <div className="tf-diary-emotions__remove">
                       {rows.length > 1 && (
                         <RemoveButton label={`Удалить: ${label}`} filled={Boolean(emotion) || row.score !== null}
@@ -523,8 +533,9 @@ function DiaryEmotions({ field, entry, scope, descriptionId, onChange }: {
   );
 }
 
-function EntryPanel({ field, instructions, letter, example, outlined = Boolean(letter), rest = [], entry, scope, onChange }: {
-  field: Extract<TaskField, { kind: 'text' | 'list' }>;
+function EntryPanel({ field, section, instructions, letter, example, outlined = Boolean(letter), rest = [], entry, scope, onChange }: {
+  field: TaskField;
+  section?: TaskSection;
   instructions?: string[];
   letter?: string;
   example?: string;
@@ -535,11 +546,12 @@ function EntryPanel({ field, instructions, letter, example, outlined = Boolean(l
   onChange?: (next: TaskValues) => void;
 }) {
   const inputId = useId();
-  const paragraphs = instructions ?? (field.kind === 'text' ? field.instructions : undefined) ?? field.hint?.split('\n\n');
-  const label = field.label ?? 'Ваш ответ';
-  const list = field.kind === 'list' && field.rating && onChange ? listOf(field, entry) : undefined;
+  const paragraphs = section?.instructions ?? instructions ?? (field.kind === 'text' ? field.instructions : undefined)
+    ?? ('hint' in field ? field.hint?.split('\n\n') : undefined);
+  const label = 'label' in field ? field.label ?? 'Ваш ответ' : 'Ваш ответ';
+  const list = field.kind === 'list' && (field.rating || section) && onChange ? listOf(field, entry) : undefined;
   return (
-    <FormPanel title={label} instructions={paragraphs} diary={outlined} letter={letter}
+    <FormPanel title={section?.title ?? label} instructions={paragraphs} diary={outlined} letter={letter}
       example={example ?? (field.kind === 'text' ? field.example : undefined)} footer={field.kind === 'list' && list && onChange && (
       <Collapse className="tf-entry-panel__footer" open={list.length < field.max}>
         <button type="button" className="profile__add" disabled={list.length >= field.max} onClick={() => onChange({
@@ -556,8 +568,8 @@ function EntryPanel({ field, instructions, letter, example, outlined = Boolean(l
               onChange={(text) => onChange({ ...entry, text: { ...entry.text, [field.id]: text } })} />
           ) : <Answer text={entry.text[field.id]} />
         ) : field.kind === 'list' && list && onChange ? (
-          <DiaryEmotions field={field} entry={entry} scope={scope} descriptionId={descriptionId} onChange={onChange} />
-        ) : <FieldBody field={field} number={0} values={entry} scope={scope} onChange={onChange} />}
+          <DiaryList field={field} entry={entry} scope={scope} descriptionId={descriptionId} onChange={onChange} />
+        ) : <FieldBody field={field} number={0} values={entry} scope={scope} onChange={onChange} panel={Boolean(section)} descriptionId={descriptionId} />}
         {rest.map((inner) => (
           <FieldBody key={inner.id} field={inner} number={0} values={entry} scope={scope} onChange={onChange} />
         ))}
@@ -609,9 +621,11 @@ interface FieldProps {
   /** Запись, в которой лежит поле («Запись 2»): входит в подпись поля для программы чтения */
   scope?: string;
   outlined?: boolean;
+  panel?: boolean;
+  descriptionId?: string;
 }
 
-function FieldBody({ field, number, values, onChange, scope, outlined }: FieldProps) {
+function FieldBody({ field, number, values, onChange, scope, outlined, panel, descriptionId }: FieldProps) {
   const inputId = useId();
   const text = values.text[field.id] ?? '';
   const setText = (value: string) => onChange?.({ ...values, text: { ...values.text, [field.id]: value } });
@@ -687,11 +701,22 @@ function FieldBody({ field, number, values, onChange, scope, outlined }: FieldPr
     }
     case 'percent': {
       const value = values.percent[field.id];
+      const setPercent = (percent: number) => onChange?.({ ...values, percent: { ...values.percent, [field.id]: percent } });
+      if (field.display === 'ten-point') {
+        const score = value === undefined ? undefined : tenPointRating(value);
+        const format = (rating: number) => `${rating}/10`;
+        return onChange ? (
+          <div className="tf-diary-rating">
+            <Slider min={1} top={10} step={1} value={score} label={field.label} descriptionId={descriptionId}
+              text={format} onChange={(next) => setPercent(next * 10)} />
+          </div>
+        ) : score === undefined ? <p className="tf-empty">Не заполнено</p> : <p className="task-answer">{format(score)}</p>;
+      }
       return (
         <div className="tf-q">
           <Ask label={field.label} hint={field.hint} />
           {onChange ? (
-            <PercentSlider value={value} label={named(scope, field.label)} onChange={(v) => onChange({ ...values, percent: { ...values.percent, [field.id]: v } })} />
+            <PercentSlider value={value} label={named(scope, field.label)} onChange={setPercent} />
           ) : value === undefined ? (
             <p className="tf-empty">Не заполнено</p>
           ) : (
@@ -735,8 +760,9 @@ function FieldBody({ field, number, values, onChange, scope, outlined }: FieldPr
     case 'choice':
       return (
         <div className="tf-q">
-          <Ask label={field.label} hint={field.hint} />
-          <Choice field={field} picked={values.choice[field.id] ?? []} scope={scope} onChange={onChange && ((next) => onChange({ ...values, choice: { ...values.choice, [field.id]: next } }))} />
+          {!panel && <Ask label={field.label} hint={field.hint} />}
+          <Choice field={field} picked={values.choice[field.id] ?? []} scope={scope} descriptionId={descriptionId}
+            onChange={onChange && ((next) => onChange({ ...values, choice: { ...values.choice, [field.id]: next } }))} />
         </div>
       );
     case 'list': {
@@ -744,7 +770,7 @@ function FieldBody({ field, number, values, onChange, scope, outlined }: FieldPr
       const legacyRating = field.rating && values.percent[field.rating.legacyPercentId];
       return (
         <div className="tf-q">
-          {(!onChange || field.item || rows.length > 1) && <Ask label={field.label} hint={field.hint} />}
+          {!panel && (!onChange || field.item || rows.length > 1) && <Ask label={field.label} hint={field.hint} />}
           <List field={field} rows={rows} scope={scope} ratings={values.listRatings?.[field.id]}
             onChange={onChange && ((next) => onChange({ ...values, list: { ...values.list, [field.id]: next } }))} />
           {!onChange && legacyRating !== undefined && <p className="task-answer">Сила эмоции: {legacyRating}%</p>}
@@ -938,6 +964,10 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           return <LateCard key={section.id} field={entries} late={data.blank.late ?? []} values={values} onChange={onChange} />;
         }
         if (only && only !== 'form' && !ids.includes(section.id)) return null;
+        if (section.layout === 'entry') {
+          return <EntryPanel key={section.id} section={section} field={section.fields[0]}
+            entry={values} outlined={outlined} onChange={onChange} />;
+        }
         if (separateTextPanels && section.fields.every((field) => field.kind === 'text')) {
           return section.fields.map((field) => (
             <EntryPanel key={field.id} field={field} entry={values} outlined={outlined} onChange={onChange} />

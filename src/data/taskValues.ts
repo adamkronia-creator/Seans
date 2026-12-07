@@ -11,7 +11,7 @@ export type TaskField =
   /** Свободный текст */
   | { kind: 'text'; id: string; label?: string; hint?: string; instructions?: string[]; example?: string; placeholder?: string; rows?: number }
   /** Оценка в процентах ползунком */
-  | { kind: 'percent'; id: string; label: string; hint?: string }
+  | { kind: 'percent'; id: string; label: string; hint?: string; display?: 'ten-point' }
   /** Доли ответственности: у каждого фактора название и процент, остаток до 100 — доля самого клиента */
   | { kind: 'factors'; id: string; label: string; hint?: string; addLabel: string; namePlaceholder: string; ownLabel: string }
   /** Оценка от 0 до 10 ползунком (настроение, удовольствие, значимость); под ползунком подписи краёв */
@@ -42,6 +42,9 @@ export interface TaskSection {
   title: string;
   /** Пояснение под заголовком, перед полями */
   hint?: string;
+  instructions?: string[];
+  /** Одиночное поле в панели дневника. */
+  layout?: 'entry';
   fields: TaskField[];
 }
 
@@ -209,6 +212,8 @@ export const fullValues = (partial?: Partial<TaskValues>): TaskValues => ({ ...e
 
 /** Доля самого клиента: то, что осталось до 100 после всех остальных */
 export const ownShare = (factors: PieFactor[] = []): number => Math.max(0, 100 - factors.reduce((sum, f) => sum + f.percent, 0));
+
+export const tenPointRating = (percent: number): number => Math.max(1, Math.min(10, Math.round(percent / 10)));
 
 /** Начало предложения, выбранное для поля */
 export const starterOf = (field: Extract<TaskField, { kind: 'sentence' }>, values: TaskValues): number => values.starter[field.id] ?? field.defaultStarter;

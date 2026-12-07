@@ -54,7 +54,11 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   const started = run.startedAt !== undefined;
   // Если что-то уже написано (вышли и вернулись), открываем бланк, а не инструкцию
   const steps = taskSteps(options, data.blank.pages, sections, run.values);
-  const [current, setStep] = useState<TaskStep>(() => run.step ?? (started ? steps[1] : 'rules'));
+  const [current, setStep] = useState<TaskStep>(() => {
+    if (!run.step) return started ? steps[1] : 'rules';
+    const savedStep = run.step;
+    return steps.includes(savedStep) ? savedStep : steps.find((step) => step.split('+')[0] === savedStep.split('+')[0]) ?? steps[1];
+  });
   const step = steps.includes(current) ? current : steps[1];
   const at = steps.indexOf(step);
   const lastStep = at === steps.length - 1;

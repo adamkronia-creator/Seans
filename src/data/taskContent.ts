@@ -1,4 +1,4 @@
-import { JOURNAL_FORM, fullValues, plural, valuesFilled, type TaskField, type TaskSection, type TaskSettingsData, type TaskSummaryRow, type TaskValues } from './taskValues';
+import { JOURNAL_FORM, fullValues, plural, tenPointRating, valuesFilled, type TaskField, type TaskSection, type TaskSettingsData, type TaskSummaryRow, type TaskValues } from './taskValues';
 
 /** Сообщение клиенту по умолчанию, одно для всех заданий */
 const TASK_MESSAGE = 'Отправляю вам психологическое задание. Пройдите его в ближайшее время — это поможет нам быстрее достичь терапевтического эффекта :)';
@@ -915,41 +915,59 @@ const DISTORTIONS = [
 const evidenceSections = (): TaskSection[] => [
   {
     id: 'thought',
-    title: 'Мысль на скамье подсудимых',
-    fields: [
-      text('thought', 'Какая мысль вас беспокоит?', { hint: 'Мысль, которая пришла сама и вызвала тяжёлое чувство', placeholder: 'Например: «Я всё делаю неправильно»', rows: 2 }),
-      text('situation', 'В какой ситуации она появилась?', { placeholder: 'Опишите коротко', rows: 2 }),
-      { kind: 'percent', id: 'before', label: 'Насколько вы верите в эту мысль?', hint: 'Оцените сразу, не раздумывая долго' },
-    ],
+    title: 'Мысль на рассмотрении',
+    instructions: ['Какая мысль вас беспокоит? Это может быть тревожная или тяжелая мысль, которая вызывает сложные переживания.'],
+    layout: 'entry',
+    fields: [text('thought', 'Мысль на рассмотрении', { example: '«Я все делаю неправильно», «Я недостаточно хорош/а», «Я обязательно не справлюсь».' })],
+  },
+  {
+    id: 'situation',
+    title: 'Обстоятельства появления',
+    instructions: ['Когда и как появилась мысль, которая вас беспокоит? Что произошло? Был ли повод?'],
+    layout: 'entry',
+    fields: [text('situation', 'Обстоятельства появления', { example: 'Мысль появилась недавно, когда я не смог справиться с поставленной задачей. Она и ранее была, но теперь я понимаю, что…' })],
+  },
+  {
+    id: 'before',
+    title: 'Первичная оценка',
+    instructions: ['Насколько написанная мысль вам кажется правдивой? Оцените, не размышляя долго.'],
+    layout: 'entry',
+    fields: [{ kind: 'percent', id: 'before', label: 'Первичная оценка', display: 'ten-point' }],
   },
   {
     id: 'for',
-    title: 'Обвинитель: доказательства «за»',
-    hint: 'Принимаются только факты: то, что произошло на самом деле и что можно проверить',
-    fields: [{ kind: 'list', id: 'for', label: 'Что подтверждает мысль?', item: 'Факт', placeholder: 'Факт, который подтверждает мысль', addLabel: 'Добавить доказательство', count: 2, max: 6 }],
+    title: 'Доказательства «За»:',
+    instructions: ['Что подтверждает мысль? Принимаются только факты: то, что произошло на самом деле и что можно проверить.'],
+    layout: 'entry',
+    fields: [{ kind: 'list', id: 'for', label: 'Доказательства «За»', item: 'Факт', placeholder: 'Ваш ответ', addLabel: 'Добавить факт', count: 1, max: 6 }],
   },
   {
     id: 'against',
-    title: 'Защитник: доказательства «против»',
-    hint: 'Факты, которые противоречат мысли или не подтверждают её. Если трудно, представьте, что так думает близкий человек: что бы вы ему сказали?',
-    fields: [{ kind: 'list', id: 'against', label: 'Что противоречит мысли?', item: 'Факт', placeholder: 'Факт, который противоречит мысли', addLabel: 'Добавить доказательство', count: 2, max: 6 }],
+    title: 'Доказательства «Против»:',
+    instructions: ['Что опровергает мысль? Принимаются только факты, которые противоречат или подтверждают, что мысль не состоятельна.'],
+    layout: 'entry',
+    fields: [{ kind: 'list', id: 'against', label: 'Доказательства «Против»', item: 'Факт', placeholder: 'Ваш ответ', addLabel: 'Добавить факт', count: 1, max: 6 }],
   },
   {
     id: 'verdict',
-    title: 'Приговор судьи',
-    fields: [
-      { kind: 'choice', id: 'distortions', label: 'Какие ошибки мышления вы замечаете в этой мысли?', hint: 'Отметьте всё, что подходит, или пропустите вопрос', options: DISTORTIONS, multiple: true },
-      text('verdict', 'Как можно сформулировать мысль точнее и справедливее?', {
-        hint: 'Учтите факты обеих сторон. Мысль не обязана быть приятной: она должна быть точной',
-        placeholder: 'Запишите свой вывод',
-        rows: 3,
-      }),
-    ],
+    title: 'Вердикт',
+    instructions: ['Какие ошибки мышления вы замечаете в описанной мысли? Отметьте все, что подходит.'],
+    layout: 'entry',
+    fields: [{ kind: 'choice', id: 'distortions', label: 'Ошибки мышления', options: DISTORTIONS, multiple: true }],
+  },
+  {
+    id: 'correction',
+    title: 'Корректность',
+    instructions: ['Как можно изменить мысль, чтобы она была точнее и справедливее? Мысль не обязана быть приятной, главное — точность.'],
+    layout: 'entry',
+    fields: [text('verdict', 'Корректность')],
   },
   {
     id: 'after',
-    title: 'Уверенность в мысли после суда',
-    fields: [{ kind: 'percent', id: 'after', label: 'Насколько вы верите в исходную мысль теперь?', hint: 'Сравните с первой оценкой и оцените ещё раз' }],
+    title: 'Итоговая оценка',
+    instructions: ['Насколько теперь вы верите в мысль, которая была написана изначально? Сравните с первой оценкой и оцените ещё раз.'],
+    layout: 'entry',
+    fields: [{ kind: 'percent', id: 'after', label: 'Итоговая оценка', display: 'ten-point' }],
   },
 ];
 
@@ -990,15 +1008,15 @@ const EVIDENCE: TaskSettingsData = {
       'В конце вы — судья. Если знаете, какие ошибки мышления есть в этой мысли, отметьте их. Затем взвесьте оба списка и сформулируйте более точную мысль, которая учитывает факты обеих сторон. Она не обязана быть приятной — главное, чтобы она была справедливой. В заключение ещё раз оцените, насколько вы верите в исходную мысль.',
     ],
     sections: evidenceSections,
-    pages: [['thought'], ['for'], ['against'], ['verdict'], ['after', 'comment']],
+    pages: [['thought', 'situation', 'before'], ['for'], ['against'], ['verdict', 'correction'], ['after', 'comment']],
     state: STATE,
     commentHint: 'Что вы заметили, пока проводили «суд»? Что было сложнее всего?',
   },
   summary: (values) => {
     const rows: TaskSummaryRow[] = [];
     const { before, after } = values.percent;
-    if (before !== undefined) rows.push({ label: 'Уверенность в мысли до', value: `${before}%` });
-    if (after !== undefined) rows.push({ label: 'Уверенность в мысли после', value: `${after}%` });
+    if (before !== undefined) rows.push({ label: 'Уверенность в мысли до', value: `${tenPointRating(before)}/10` });
+    if (after !== undefined) rows.push({ label: 'Уверенность в мысли после', value: `${tenPointRating(after)}/10` });
     const filled = (id: string) => (values.list[id] ?? []).filter((line) => line.trim() !== '').length;
     if (filled('for') + filled('against') > 0) rows.push({ label: 'Доказательств «за» и «против»', value: `${filled('for')} и ${filled('against')}` });
     const marked = values.choice.distortions?.length ?? 0;
@@ -1029,7 +1047,7 @@ const EVIDENCE: TaskSettingsData = {
       },
     },
     notes: [
-      'Уверенность в мысли снизилась с 85% до 30%, хотя часть доказательств «за» осталась: вывод стал точнее, а не приятнее.',
+      'Уверенность в мысли снизилась с 9/10 до 3/10, хотя часть доказательств «за» осталась: вывод стал точнее, а не приятнее.',
       'Доказательства «за» — факты, а не оценки; факты «против» найти труднее, и это стоит обсудить.',
       'Отмеченные ошибки мышления (чёрно-белое мышление, сверхобобщение, мысленный фильтр) полезно разобрать на других примерах, например из «Дневника СМЭР».',
     ],

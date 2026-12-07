@@ -994,6 +994,14 @@
   min-width: 0;
 }
 
+.tf-diary-emotions[data-facts] .tf-diary-emotions__rating {
+  justify-content: flex-end;
+}
+
+.tf-diary-emotions[data-facts] .tf-diary-answer__tools:not(:has(.tf-remove)) {
+  display: none;
+}
+
 .ts-message__foot.tf-diary-answer__tools:has(> .tf-diary-emotions__rating) {
   --emotion-action-size: var(--space-8);
   gap: var(--space-1);
@@ -1040,7 +1048,12 @@
   }
 }
 
-.task-form-page .tf-diary-emotions .tf-slider {
+.tf-diary-rating {
+  --tf-track: color-mix(in srgb, var(--text-primary) 18%, transparent);
+  column-gap: var(--space-1);
+}
+
+:is(.task-form-page .tf-diary-emotions, .tf-diary-rating) .tf-slider {
   flex: 1;
   min-width: 0;
   column-gap: inherit;
@@ -1049,14 +1062,14 @@
   box-shadow: none;
 }
 
-.tf-diary-emotions .tf-slider__range {
+:is(.tf-diary-emotions, .tf-diary-rating) .tf-slider__range {
   --thumb: var(--space-5);
   --track: var(--space-1);
 
   height: var(--size-touch);
 }
 
-.tf-diary-emotions .tf-slider__value {
+:is(.tf-diary-emotions, .tf-diary-rating) .tf-slider__value {
   width: var(--space-10);
   min-width: var(--space-10);
   font-size: var(--font-size-sm);
