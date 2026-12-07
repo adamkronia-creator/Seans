@@ -1,7 +1,7 @@
 /* Общие поля, шкалы и карточки для бланка, прохождения, предпросмотра и результата. */
 
 /* Общие подложки полей и действий бланка. */
-:is(.tf-body, .tf-entry-flow) {
+:is(.tf-body, .tf-entry-flow, .tf-q--panel) {
   --tf-line: var(--field-line, color-mix(in srgb, var(--text-secondary) 55%, transparent));
   --tf-tile: color-mix(in srgb, var(--text-primary) 6%, transparent);
   --tf-tile-strong: color-mix(in srgb, var(--text-primary) 12%, transparent);

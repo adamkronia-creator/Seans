@@ -185,8 +185,16 @@ function Slider({
 }
 
 /** Ползунок процентов (0–100, шаг 5) */
-function PercentSlider({ value, onChange, label, max = 100, tone }: { value: number | undefined; onChange: (v: number) => void; label: string; max?: number; tone?: string }) {
-  return <Slider value={value} onChange={onChange} label={label} top={100} step={5} cap={max} text={(v) => `${v}%`} tone={tone} />;
+function PercentSlider({ value, onChange, label, max = 100, tone, descriptionId }: {
+  value: number | undefined;
+  onChange: (v: number) => void;
+  label: string;
+  max?: number;
+  tone?: string;
+  descriptionId?: string;
+}) {
+  return <Slider value={value} onChange={onChange} label={label} descriptionId={descriptionId}
+    top={100} step={5} cap={max} text={(v) => `${v}%`} tone={tone} />;
 }
 
 /** Кольцо долей: доли факторов своими цветами, остаток — доля самого клиента акцентным */
@@ -717,10 +725,10 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
         ) : score === undefined ? <p className="tf-empty">Не заполнено</p> : <p className="task-answer">{format(score)}</p>;
       }
       return (
-        <div className="tf-q">
-          <Ask label={field.label} hint={field.hint} />
+        <div className={panel ? 'tf-q tf-q--panel' : 'tf-q'}>
+          {!panel && <Ask label={field.label} hint={field.hint} />}
           {onChange ? (
-            <PercentSlider value={value} label={named(scope, field.label)} onChange={setPercent} />
+            <PercentSlider value={value} label={named(scope, field.label)} descriptionId={descriptionId} onChange={setPercent} />
           ) : value === undefined ? (
             <p className="tf-empty">Не заполнено</p>
           ) : (
@@ -732,8 +740,8 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
     case 'factors': {
       const list = values.factors[field.id] ?? [];
       return (
-        <div className="tf-q">
-          <Ask label={field.label} hint={field.hint} />
+        <div className={panel ? 'tf-q tf-q--panel' : 'tf-q'}>
+          {!panel && <Ask label={field.label} hint={field.hint} />}
           <Factors field={field} list={list} onChange={onChange && ((next) => onChange({ ...values, factors: { ...values.factors, [field.id]: next } }))} />
         </div>
       );
