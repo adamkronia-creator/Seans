@@ -502,29 +502,33 @@ function DiaryList({ field, entry, scope, descriptionId, onChange }: {
         const key = keys.rows[index];
         const id = `${fieldId}-${key}`;
         const emotion = row.text.trim();
+        const remove = (
+          <div className="tf-diary-emotions__remove">
+            {rows.length > 1 && (
+              <RemoveButton label={`Удалить: ${label}`} filled={Boolean(emotion) || row.score !== null}
+                onClick={() => {
+                  keys.rows.splice(index, 1);
+                  update(rows.filter((_, i) => i !== index));
+                }} />
+            )}
+          </div>
+        );
         return (
           <li key={key}>
             <div className="tf-diary-emotions__row">
               <DiaryAnswer id={id} label={named(scope, label)} value={row.text} limit={MAX_TEXT}
-                placeholder={field.placeholder} descriptionId={descriptionId}
+                placeholder={field.placeholder} descriptionId={descriptionId} rows={field.rating ? 1 : 2}
                 onChange={(text) => change(index, { ...row, text })}
-                rating={
+                endAction={field.rating ? undefined : remove}
+                rating={field.rating && (
                   <div className="tf-diary-emotions__rating">
-                    {field.rating && <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
+                    <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
                       onChange={(score) => change(index, { ...row, score })}
                       label={named(scope, emotion ? `Оценка: ${emotion}` : `Оценка эмоции ${index + 1}`)}
-                      min={1} top={10} step={1} text={(score) => `${score}/10`} />}
-                    <div className="tf-diary-emotions__remove">
-                      {rows.length > 1 && (
-                        <RemoveButton label={`Удалить: ${label}`} filled={Boolean(emotion) || row.score !== null}
-                          onClick={() => {
-                            keys.rows.splice(index, 1);
-                            update(rows.filter((_, i) => i !== index));
-                          }} />
-                      )}
-                    </div>
+                      min={1} top={10} step={1} text={(score) => `${score}/10`} />
+                    {remove}
                   </div>
-                } />
+                )} />
             </div>
           </li>
         );
@@ -551,7 +555,7 @@ function EntryPanel({ field, section, instructions, letter, example, outlined = 
   const label = 'label' in field ? field.label ?? 'Ваш ответ' : 'Ваш ответ';
   const list = field.kind === 'list' && (field.rating || section) && onChange ? listOf(field, entry) : undefined;
   return (
-    <FormPanel title={section?.title ?? label} instructions={paragraphs} diary={outlined} letter={letter}
+    <FormPanel title={section?.title ?? label} instructions={paragraphs} diary={outlined} letter={letter} callout={section?.callout}
       example={example ?? (field.kind === 'text' ? field.example : undefined)} footer={field.kind === 'list' && list && onChange && (
       <Collapse className="tf-entry-panel__footer" open={list.length < field.max}>
         <button type="button" className="profile__add" disabled={list.length >= field.max} onClick={() => onChange({

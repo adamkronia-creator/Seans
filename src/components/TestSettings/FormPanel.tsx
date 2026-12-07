@@ -4,12 +4,13 @@ import './FormPanel.css';
 
 export const REGULATION_TITLE = 'Регламент выполнения';
 
-export function FormPanel({ title, instructions, letter, diary = Boolean(letter), example, optional, action, children, footer, className, id }: {
+export function FormPanel({ title, instructions, letter, diary = Boolean(letter), example, callout, optional, action, children, footer, className, id }: {
   title: string;
   instructions?: string[];
   letter?: string;
   diary?: boolean;
   example?: string;
+  callout?: string;
   optional?: boolean;
   action?: ReactNode;
   children: (descriptionId?: string) => ReactNode;
@@ -18,7 +19,7 @@ export function FormPanel({ title, instructions, letter, diary = Boolean(letter)
   id?: string;
 }) {
   const headingId = useId();
-  const descriptionId = instructions?.length || example ? `${headingId}-hint` : undefined;
+  const descriptionId = instructions?.length || example || callout ? `${headingId}-hint` : undefined;
   return (
     <section id={id} className={className ? `tf-entry-panel ${className}` : 'tf-entry-panel'} data-diary={diary || undefined} aria-labelledby={headingId}>
       <header className="tf-entry-panel__head">
@@ -34,6 +35,7 @@ export function FormPanel({ title, instructions, letter, diary = Boolean(letter)
           <div className="tf-entry-panel__description" id={descriptionId}>
             {instructions?.map((paragraph) => <p className="tf-hint" key={paragraph}>{taskProse(paragraph)}</p>)}
             {example && <p className="tf-entry-panel__example"><strong>Пример:</strong> {taskProse(example)}</p>}
+            {callout && <p className="tf-entry-panel__example">{taskProse(callout)}</p>}
           </div>
         )}
         {children(descriptionId)}

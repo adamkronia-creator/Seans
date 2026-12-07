@@ -27,11 +27,12 @@ interface DiaryAnswerProps {
   value: string;
   limit: number;
   rating?: ReactNode;
+  endAction?: ReactNode;
   rows?: number;
   onChange: (value: string) => void;
 }
 
-export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, rows = 1, onChange }: DiaryAnswerProps) {
+export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, endAction, rows = 1, onChange }: DiaryAnswerProps) {
   const input = useRef<HTMLTextAreaElement>(null);
   const recognition = useRef<Recognition | null>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -134,6 +135,7 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
             </button>
           </>
         )}
+        {endAction}
       </div>
       {(listening || notice) && <p className="tf-hint tf-diary-answer__notice" role="status">{notice || 'Идёт диктовка'}</p>}
       {emojiOpen && (

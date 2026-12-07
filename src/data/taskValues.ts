@@ -43,6 +43,7 @@ export interface TaskSection {
   /** Пояснение под заголовком, перед полями */
   hint?: string;
   instructions?: string[];
+  callout?: string;
   /** Одиночное поле в панели дневника. */
   layout?: 'entry';
   fields: TaskField[];

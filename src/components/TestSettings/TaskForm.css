@@ -994,12 +994,8 @@
   min-width: 0;
 }
 
-.tf-diary-emotions[data-facts] .tf-diary-emotions__rating {
-  justify-content: flex-end;
-}
-
-.tf-diary-emotions[data-facts] .tf-diary-answer__tools:not(:has(.tf-remove)) {
-  display: none;
+.tf-diary-emotions[data-facts] .tf-diary-answer__tools {
+  --emotion-action-size: var(--size-control);
 }
 
 .ts-message__foot.tf-diary-answer__tools:has(> .tf-diary-emotions__rating) {
