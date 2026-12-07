@@ -242,8 +242,36 @@ function PieChart({ factors, ownLabel }: { factors: PieFactor[]; ownLabel: strin
 /** Подпись для программы чтения: у полей записи впереди номер записи, иначе у трёх записей были бы три одинаковых «Ситуация» */
 const named = (scope: string | undefined, label: string) => (scope ? `${scope}: ${label}` : label);
 
-/** Доли ответственности: кольцо, под ним факторы (название на рамке, ползунок цветом куска), доля клиента — остаток до 100 */
-function Factors({ field, list, onChange }: { field: Extract<TaskField, { kind: 'factors' }>; list: PieFactor[]; onChange?: (next: PieFactor[]) => void }) {
+function useDiaryRows(count: number) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const previousCount = useRef(count);
+  useLayoutEffect(() => {
+    const added = count > previousCount.current;
+    previousCount.current = count;
+    if (!added || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    listRef.current?.lastElementChild?.animate([
+      { gridTemplateRows: '0fr', opacity: 0, overflow: 'clip' },
+      { gridTemplateRows: '1fr', opacity: 1, overflow: 'clip' },
+    ], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+  }, [count]);
+  const keys = useRef({ next: 0, rows: [] as number[] }).current;
+  while (keys.rows.length < count) keys.rows.push(keys.next++);
+  return { listRef, keys };
+}
+
+const emptyFactor = (): PieFactor => ({ name: '', percent: 0 });
+const factorRows = (list: PieFactor[]) => list.length ? list : [emptyFactor()];
+
+/** Кольцо долей и поля в стиле дневника, с ползунком цвета соответствующего сегмента. */
+function Factors({ field, list, onChange, descriptionId }: {
+  field: Extract<TaskField, { kind: 'factors' }>;
+  list: PieFactor[];
+  onChange?: (next: PieFactor[]) => void;
+  descriptionId?: string;
+}) {
+  const fieldId = useId();
+  const rows = factorRows(list);
+  const { listRef, keys } = useDiaryRows(rows.length);
   const own = ownShare(list);
 
   if (!onChange) {
@@ -268,31 +296,40 @@ function Factors({ field, list, onChange }: { field: Extract<TaskField, { kind: 
     );
   }
 
-  // Пока ничего не добавлено, показана одна пустая строка: можно сразу писать
-  const rows = list.length > 0 ? list : [{ name: '', percent: 0 }];
-  const patch = (index: number, change: Partial<PieFactor>) => onChange(rows.map((f, i) => (i === index ? { ...f, ...change } : f)));
+  const patch = (index: number, change: Partial<PieFactor>) => onChange(rows.map((factor, i) => (i === index ? { ...factor, ...change } : factor)));
   return (
     <div className="tf-factors">
       <PieChart factors={rows} ownLabel={field.ownLabel} />
-      <ul className="tf-factor-list">
-        {rows.map((f, i) => {
-          const others = rows.reduce((sum, x, j) => (j === i ? sum : sum + x.percent), 0);
+      <ul className="tf-diary-emotions" ref={listRef}>
+        {rows.map((factor, i) => {
+          const key = keys.rows[i];
+          const others = rows.reduce((sum, item, j) => (j === i ? sum : sum + item.percent), 0);
           return (
-            <li key={i} className="tf-factor">
-              <AnswerField
-                value={f.name}
-                max={80}
-                label={`Фактор ${i + 1}`}
-                example={field.namePlaceholder}
-                onChange={(name) => patch(i, { name })}
-                end={rows.length > 1 ? <RemoveButton label={`Удалить фактор ${i + 1}`} filled={Boolean(f.name.trim() || f.percent > 0)} onClick={() => onChange(rows.filter((_, j) => j !== i))} /> : undefined}
-              />
-              <PercentSlider value={f.percent} max={100 - others} label={`Доля фактора ${i + 1}`} tone={colorOf(i)} onChange={(percent) => patch(i, { percent })} />
+            <li key={key}>
+              <div className="tf-diary-emotions__row">
+                <DiaryAnswer id={`${fieldId}-${key}`} label={`Фактор ${i + 1}`} value={factor.name} limit={80}
+                  placeholder={field.namePlaceholder} descriptionId={descriptionId}
+                  onChange={(name) => patch(i, { name })}
+                  rating={
+                    <div className="tf-diary-emotions__rating">
+                      <PercentSlider value={factor.percent} max={100 - others} label={`Доля фактора ${i + 1}`}
+                        tone={colorOf(i)} onChange={(percent) => patch(i, { percent })} />
+                      <div className="tf-diary-emotions__remove">
+                        {rows.length > 1 && (
+                          <RemoveButton label={`Удалить фактор ${i + 1}`} filled={Boolean(factor.name.trim() || factor.percent > 0)}
+                            onClick={() => {
+                              keys.rows.splice(i, 1);
+                              onChange(rows.filter((_, j) => j !== i));
+                            }} />
+                        )}
+                      </div>
+                    </div>
+                  } />
+              </div>
             </li>
           );
         })}
       </ul>
-      {rows.length < MAX_FACTORS && <AddButton label={field.addLabel} onClick={() => onChange([...rows, { name: '', percent: 0 }])} />}
       <div className="tf-own">
         <span className="tf-dot tf-dot--own" />
         <span className="tf-own__label">{field.ownLabel}</span>
@@ -484,19 +521,7 @@ function DiaryList({ field, entry, scope, descriptionId, onChange }: {
 }) {
   const fieldId = useId();
   const rows = listOf(field, entry).map((text, index) => ({ text, score: entry.listRatings?.[field.id]?.[index] ?? null }));
-  const listRef = useRef<HTMLUListElement>(null);
-  const previousCount = useRef(rows.length);
-  useLayoutEffect(() => {
-    const added = rows.length > previousCount.current;
-    previousCount.current = rows.length;
-    if (!added || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    listRef.current?.lastElementChild?.animate([
-      { gridTemplateRows: '0fr', opacity: 0, overflow: 'clip' },
-      { gridTemplateRows: '1fr', opacity: 1, overflow: 'clip' },
-    ], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
-  }, [rows.length]);
-  const keys = useRef({ next: 0, rows: [] as number[] }).current;
-  while (keys.rows.length < rows.length) keys.rows.push(keys.next++);
+  const { listRef, keys } = useDiaryRows(rows.length);
   const update = (next: typeof rows) => onChange({
     ...entry,
     list: { ...entry.list, [field.id]: next.map(({ text }) => text) },
@@ -562,14 +587,21 @@ function EntryPanel({ field, section, instructions, letter, example, outlined = 
     ?? ('hint' in field ? field.hint?.split('\n\n') : undefined);
   const label = 'label' in field ? field.label ?? 'Ваш ответ' : 'Ваш ответ';
   const list = field.kind === 'list' && (field.rating || section) && onChange ? listOf(field, entry) : undefined;
+  const factors = field.kind === 'factors' && onChange ? factorRows(entry.factors[field.id] ?? []) : undefined;
+  const addRow = field.kind === 'list' && list && onChange ? {
+    open: list.length < field.max,
+    label: field.addLabel,
+    add: () => onChange({ ...entry, list: { ...entry.list, [field.id]: [...list, ''] } }),
+  } : field.kind === 'factors' && factors && onChange ? {
+    open: factors.length < MAX_FACTORS,
+    label: field.addLabel,
+    add: () => onChange({ ...entry, factors: { ...entry.factors, [field.id]: [...factors, emptyFactor()] } }),
+  } : undefined;
   return (
     <FormPanel title={section?.title ?? label} instructions={paragraphs} diary={outlined} letter={letter} callout={section?.callout}
-      example={example ?? (field.kind === 'text' ? field.example : undefined)} footer={field.kind === 'list' && list && onChange && (
-      <Collapse className="tf-entry-panel__footer" open={list.length < field.max}>
-        <button type="button" className="profile__add" disabled={list.length >= field.max} onClick={() => onChange({
-          ...entry,
-          list: { ...entry.list, [field.id]: [...list, ''] },
-        })}>{field.addLabel}</button>
+      example={example ?? (field.kind === 'text' ? field.example : undefined)} footer={addRow && (
+      <Collapse className="tf-entry-panel__footer" open={addRow.open}>
+        <button type="button" className="profile__add" disabled={!addRow.open} onClick={addRow.add}>{addRow.label}</button>
       </Collapse>
     )}>
       {(descriptionId) => <>
@@ -725,7 +757,7 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
         ) : score === undefined ? <p className="tf-empty">Не заполнено</p> : <p className="task-answer">{format(score)}</p>;
       }
       return (
-        <div className={panel ? 'tf-q tf-q--panel' : 'tf-q'}>
+        <div className={panel ? 'tf-q tf-diary-rating' : 'tf-q'}>
           {!panel && <Ask label={field.label} hint={field.hint} />}
           {onChange ? (
             <PercentSlider value={value} label={named(scope, field.label)} descriptionId={descriptionId} onChange={setPercent} />
@@ -742,7 +774,7 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
       return (
         <div className={panel ? 'tf-q tf-q--panel' : 'tf-q'}>
           {!panel && <Ask label={field.label} hint={field.hint} />}
-          <Factors field={field} list={list} onChange={onChange && ((next) => onChange({ ...values, factors: { ...values.factors, [field.id]: next } }))} />
+          <Factors field={field} list={list} descriptionId={descriptionId} onChange={onChange && ((next) => onChange({ ...values, factors: { ...values.factors, [field.id]: next } }))} />
         </div>
       );
     }

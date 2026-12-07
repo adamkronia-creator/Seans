@@ -421,22 +421,6 @@
   gap: var(--space-4);
 }
 
-.tf-factor-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Фактор: название на рамке и под ним ползунок цветом его куска, через 8 */
-.tf-factor {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
 .tf-dot {
   flex-shrink: 0;
   width: var(--size-dot);
