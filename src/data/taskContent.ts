@@ -410,7 +410,7 @@ const PIE: TaskSettingsData = {
             id: 'factors',
             label: 'Что повлияло на событие?',
             addLabel: 'Добавить фактор',
-            namePlaceholder: 'Например: другой человек или обстоятельство',
+            namePlaceholder: 'Ваш ответ',
             ownLabel: 'Моя доля',
           },
         ],

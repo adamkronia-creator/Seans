@@ -865,10 +865,6 @@
   font: var(--type-body);
 }
 
-.tf-diary-answer .ts-message__input[wrap='off'] {
-  white-space: pre;
-}
-
 .tf-rolling-value {
   position: relative;
   display: inline-block;

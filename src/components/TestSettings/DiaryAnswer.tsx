@@ -30,14 +30,10 @@ interface DiaryAnswerProps {
   showTools?: boolean;
   endAction?: ReactNode;
   rows?: number;
-  singleLine?: boolean;
   onChange: (value: string) => void;
 }
 
-const oneLine = (text: string) => text.replace(/\r?\n/g, ' ');
-
-export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, showTools = !rating, endAction, rows = 1, singleLine, onChange }: DiaryAnswerProps) {
-  const shown = singleLine ? oneLine(value) : value;
+export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, showTools = !rating, endAction, rows = 1, onChange }: DiaryAnswerProps) {
   const input = useRef<HTMLTextAreaElement>(null);
   const recognition = useRef<Recognition | null>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -49,10 +45,9 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
     const { selectionStart: start, selectionEnd: end } = area;
     const before = area.value.slice(0, start);
     const after = area.value.slice(end);
-    const phrase = singleLine ? oneLine(text) : text;
     const fragment = spoken
-      ? `${before && /\S$/.test(before) ? ' ' : ''}${phrase}${/^\S/.test(after) ? ' ' : ''}`
-      : phrase;
+      ? `${before && /\S$/.test(before) ? ' ' : ''}${text}${/^\S/.test(after) ? ' ' : ''}`
+      : text;
     let remaining = limit - before.length - after.length;
     let inserted = '';
     for (const character of fragment) {
@@ -119,14 +114,10 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
   return (
     <div className="tf-diary-answer">
       <label htmlFor={id} className="visually-hidden">{label}</label>
-      <AutoTextarea id={id} inputRef={input} rows={rows} className="ts-message__input" value={shown} maxLength={limit}
-        wrap={singleLine ? 'off' : undefined}
-        onKeyDown={singleLine ? (event) => {
-          if (event.key === 'Enter' && !event.nativeEvent.isComposing) event.preventDefault();
-        } : undefined}
+      <AutoTextarea id={id} inputRef={input} rows={rows} className="ts-message__input" value={value} maxLength={limit}
         placeholder={placeholder} aria-describedby={descriptionId} onChange={(next) => {
           setNotice('');
-          onChange(singleLine ? oneLine(next) : next);
+          onChange(next);
         }} />
       <div className="ts-message__foot tf-diary-answer__tools">
         {showTools ? (

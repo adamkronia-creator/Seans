@@ -348,7 +348,7 @@ function Factors({ field, list, onChange, descriptionId }: {
           <li key={key}>
             <div className="tf-diary-emotions__row">
               <DiaryAnswer id={`${fieldId}-${key}`} label={`Фактор ${i + 1}`} value={factor.name} limit={400}
-                placeholder={field.namePlaceholder} descriptionId={descriptionId} singleLine showTools
+                placeholder={field.namePlaceholder} descriptionId={descriptionId} showTools
                 onChange={(name) => patch(i, { name })}
                 rating={
                   <div className="tf-diary-emotions__rating">
