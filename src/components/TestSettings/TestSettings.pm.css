@@ -189,13 +189,14 @@
 }
 
 [data-pm] .test-settings--controls-header[data-task='evidence'] .task-pass-header {
-  --task-header-tint: 60%;
+  --task-header-tint: 55%;
   --controls-fill: color-mix(in srgb, var(--bg-bar) var(--task-header-tint), transparent);
-  --controls-blur: blur(var(--space-4)) saturate(1.5);
+  --controls-blur: blur(var(--space-3)) saturate(1.5);
+  outline: none;
 }
 
 :root[data-ink='light'] [data-pm] .test-settings--controls-header[data-task='evidence'] .task-pass-header {
-  --task-header-tint: 55%;
+  --task-header-tint: 50%;
 }
 
 [data-pm] .test-settings--controls-header .task-pass-header::before {
