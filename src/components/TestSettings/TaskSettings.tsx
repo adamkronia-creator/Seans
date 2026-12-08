@@ -248,7 +248,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
 
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
-    <section className={`test-settings${locked ? ' test-settings--sent' : ''}`}>
+    <section className={`test-settings${locked ? ' test-settings--sent' : ''}${diarySettings ? ' test-settings--controls-header' : ''}`}>
       {diarySettings && view !== 'pass' ? (
         <TaskPassHeader title={task.title} onBack={view === 'settings' ? onBack : stepBack}
           trailing={<TaskFavorite task={task} />} />

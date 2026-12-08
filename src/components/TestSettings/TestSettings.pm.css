@@ -176,10 +176,16 @@
   pointer-events: none;
 }
 
-[data-pm] .test-settings__header:not(.task-pass-header):has(+ .ts-settings-chips)::before {
+[data-pm] .test-settings__header:not(.task-pass-header):has(+ .ts-settings-chips)::before,
+[data-pm] .test-settings--controls-header .task-pass-header::before {
   background: var(--controls-fill);
   -webkit-backdrop-filter: var(--controls-blur);
   backdrop-filter: var(--controls-blur);
+}
+
+[data-pm] .test-settings--controls-header .task-pass-header::before {
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
 }
 
 [data-pm] .test-settings__peer {
