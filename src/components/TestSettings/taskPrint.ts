@@ -71,11 +71,11 @@ function makeWorksheet(title: string, data: TaskSettingsData, form: string, opti
   text('title', title);
   text('heading', 'Регламент выполнения');
   data.blank.rules(form, 'print').forEach((value) => text('body', value));
-  for (const section of data.blank.sections(form)) {
+  for (const section of data.blank.sections(form, 'print')) {
     text('heading', section.title);
     text('body', section.hint);
     section.instructions?.forEach((value) => text('body', value));
-    text('example', section.callout);
+    section.callout?.split('\n\n').forEach((value) => text('example', value));
     section.fields.forEach((value) => field(value, section.title));
   }
   if (options.comment) {
