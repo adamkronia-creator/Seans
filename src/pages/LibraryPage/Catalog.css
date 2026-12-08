@@ -220,40 +220,8 @@
 }
 
 [data-pm] .catalog-library .lib-card__favorite {
-  --favorite-badge-size: var(--space-8);
-  --favorite-target-size: var(--size-touch);
-  --favorite-icon-size: var(--space-5);
   position: absolute;
   z-index: 1;
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-  width: var(--favorite-target-size);
-  height: var(--favorite-target-size);
-  border-radius: var(--radius-full);
-  color: var(--palette-white);
-}
-
-.lib-card__favorite::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: var(--favorite-badge-size);
-  height: var(--favorite-badge-size);
-  margin: auto;
-  border-radius: inherit;
-  background: linear-gradient(135deg, var(--palette-mix-blossom), var(--palette-pink));
-  content: '';
-}
-
-[data-pm] .catalog-library .lib-card > .lib-card__favorite[aria-pressed='true']:not(:focus-visible) {
-  outline-offset: calc((var(--favorite-badge-size) - var(--favorite-target-size)) / 2 - var(--active-ring-width));
-}
-
-.lib-card__favorite svg {
-  width: var(--favorite-icon-size);
-  height: var(--favorite-icon-size);
-  translate: 0 1px; /* grid:ok — оптическое выравнивание */
 }
 
 [data-pm] .catalog-library .lib-card--favorite-on-avatar .lib-card__favorite {
@@ -297,10 +265,4 @@
 
 [data-pm] .catalog-library .library-page__list--cards .lib-card--selected .lib-card__favorite {
   inset-inline-end: var(--size-touch);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .lib-card--fav-new .lib-card__favorite svg {
-    animation: pop-in 0.36s var(--ease-spring) backwards;
-  }
 }

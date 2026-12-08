@@ -2,8 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useLongPress } from '../../utils/useLongPress';
 import { useJustOn } from '../../utils/useJustOn';
 import { IconHeartRed } from '../icons';
-import IconHeart from '../../assets/icons/solar/heart.svg?react';
-import IconHeartBold from '../../assets/icons/solar/heart-bold.svg?react';
+import { FavoriteButton } from './FavoriteButton';
 import { Highlight } from '../LibraryFilters/Highlight';
 import type { LibraryItem } from '../../data/library';
 import '../TestCard/TestCard.css';
@@ -38,7 +37,7 @@ interface LibraryCardProps {
 export function LibraryCard({ test, cover, coverBadge, description, favorite, favoriteOnAvatar, onFavoriteChange, selecting, onClick, facts, why, marks, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
   const { handlers, swallow } = useLongPress(onLongPress ? () => onLongPress(test) : undefined);
   // Отметили избранным или закрепили, пока строка на экране: значок выскакивает с пружинкой
-  const newFav = useJustOn(favorite);
+  const newFav = useJustOn(favorite && !onFavoriteChange);
   const newPin = useJustOn(pinned);
   return (
     <li className={`lib-card${favorite && !onFavoriteChange ? ' lib-card--fav' : ''}${favoriteOnAvatar ? ' lib-card--favorite-on-avatar' : ''}${selected ? ' lib-card--selected' : ''}${newFav ? ' lib-card--fav-new' : ''}${newPin ? ' lib-card--pin-new' : ''}`} data-item={test.id}>
@@ -71,10 +70,7 @@ export function LibraryCard({ test, cover, coverBadge, description, favorite, fa
         </span>
       </button>
       {onFavoriteChange ? (
-        <button type="button" className="lib-card__favorite" aria-label={`Избранное — ${test.title}`}
-          aria-pressed={favorite} disabled={selecting} onClick={() => onFavoriteChange(!favorite)}>
-          {favorite ? <IconHeartBold aria-hidden="true" /> : <IconHeart aria-hidden="true" />}
-        </button>
+        <FavoriteButton title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />
       ) : favorite && <span className="lib-card__heart" aria-hidden="true"><IconHeartRed /></span>}
     </li>
   );

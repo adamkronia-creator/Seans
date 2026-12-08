@@ -15,6 +15,8 @@ import { SettingsTabs } from './SettingsTabs';
 import { SettingsMaterials } from './SettingsMaterials';
 import { HelpContext } from '../OptionHelp/HelpScenes';
 import { TestHeader } from './TestHeader';
+import { TaskPassHeader } from './PassParts';
+import { FavoriteButton } from '../LibraryCard/FavoriteButton';
 import { TaskForm } from './TaskForm';
 import { TaskDownloadSheet } from './TaskDownloadSheet';
 import { DiaryAnswer } from './DiaryAnswer';
@@ -25,7 +27,7 @@ import { TaskPreview } from './TaskPreview';
 import { TaskResult } from './TaskResult';
 import { sendMessage } from '../../data/chatStore';
 import { logStep } from '../../data/clientStore';
-import type { LibraryTask } from '../../data/library';
+import { toggleTaskFavorite, useTaskFavorites, type LibraryTask } from '../../data/library';
 import type { Message } from '../../data/messages';
 import {
   emptyValues,
@@ -106,6 +108,11 @@ function ExampleView({ task, form, options }: { task: LibraryTask; form: string;
       }
     />
   );
+}
+
+function TaskFavorite({ task }: { task: LibraryTask }) {
+  const favorite = useTaskFavorites().has(task.id);
+  return <FavoriteButton title={task.title} favorite={favorite} onToggle={() => toggleTaskFavorite(task.id)} />;
 }
 
 interface TaskSettingsProps {
@@ -242,7 +249,10 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
     <section className={`test-settings${locked ? ' test-settings--sent' : ''}`}>
-      {!compactPass && <TestHeader
+      {diarySettings && view !== 'pass' ? (
+        <TaskPassHeader title={task.title} onBack={view === 'settings' ? onBack : stepBack}
+          trailing={<TaskFavorite task={task} />} />
+      ) : !compactPass && <TestHeader
         test={task}
         kind="task"
         client={live ? {} : undefined}

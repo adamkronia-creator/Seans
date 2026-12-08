@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { entriesOf, plural, type EntriesField, type TaskSection, type TaskValues } from '../../data/taskValues';
 import IconSteps from '../../assets/icons/solar/list-ordered.svg?react';
 import IconBackStep from '../../assets/icons/solar/alt-arrow-left.svg?react';
@@ -109,10 +109,11 @@ function PassProgress({ at, total }: { at: number; total: number }) {
   );
 }
 
-export function TaskPassHeader({ title, onBack, progress }: {
+export function TaskPassHeader({ title, onBack, progress, trailing }: {
   title: string;
   onBack: () => void;
   progress?: { at: number; total: number; onSteps: () => void };
+  trailing?: ReactNode;
 }) {
   return (
     <header className="test-settings__header task-pass-header">
@@ -120,7 +121,7 @@ export function TaskPassHeader({ title, onBack, progress }: {
         <IconBackStep aria-hidden="true" />
       </button>
       <h1 className="test-settings__name task-pass-header__title">{title}</h1>
-      {progress && (
+      {progress ? (
         <>
           <button type="button" className="task-pass-header__action task-pass-header__steps" aria-haspopup="dialog"
             aria-label={`Все шаги. ${progress.at === 0 ? `${REGULATION_TITLE}. Шагов: ${progress.total}` : `Шаг ${progress.at} из ${progress.total}`}`}
@@ -129,7 +130,7 @@ export function TaskPassHeader({ title, onBack, progress }: {
           </button>
           <PassProgress at={progress.at} total={progress.total} />
         </>
-      )}
+      ) : trailing}
     </header>
   );
 }

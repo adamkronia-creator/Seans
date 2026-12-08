@@ -176,7 +176,7 @@
   pointer-events: none;
 }
 
-[data-pm] .test-settings__header:has(+ .ts-settings-chips)::before {
+[data-pm] .test-settings__header:not(.task-pass-header):has(+ .ts-settings-chips)::before {
   background: var(--controls-fill);
   -webkit-backdrop-filter: var(--controls-blur);
   backdrop-filter: var(--controls-blur);

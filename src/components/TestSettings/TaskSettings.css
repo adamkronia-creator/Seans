@@ -76,3 +76,8 @@
   width: var(--size-icon);
   height: var(--size-icon);
 }
+
+.task-pass-header > .lib-card__favorite {
+  grid-column: 3;
+  justify-self: end;
+}
