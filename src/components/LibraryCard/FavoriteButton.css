@@ -2,6 +2,7 @@
   --favorite-badge-size: var(--space-8);
   --favorite-target-size: var(--size-touch);
   --favorite-icon-size: var(--space-5);
+  --controls-outline-offset: calc((var(--favorite-badge-size) - var(--favorite-target-size)) / 2 - var(--active-ring-width));
   display: grid;
   place-items: center;
   isolation: isolate;
@@ -21,10 +22,6 @@
   border-radius: inherit;
   background: linear-gradient(135deg, var(--palette-mix-blossom), var(--palette-pink));
   content: '';
-}
-
-.lib-card__favorite[aria-pressed='true']:not(:focus-visible) {
-  outline-offset: calc((var(--favorite-badge-size) - var(--favorite-target-size)) / 2 - var(--active-ring-width));
 }
 
 .lib-card__favorite svg {
