@@ -319,14 +319,24 @@
 
 /* Симметричные боковые колонки удерживают название точно в центре шапки. */
 [data-pm] .test-settings__header.task-pass-header {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: var(--safe-top) var(--page-gutter) 0;
+}
+
+.task-pass-header__row {
   display: grid;
   grid-template-columns: minmax(var(--size-touch), 1fr) minmax(0, max-content) minmax(var(--size-touch), 1fr);
+  align-items: center;
   gap: var(--space-1);
-  padding: calc(var(--safe-top) + var(--space-1)) var(--page-gutter) var(--space-2);
+  min-height: calc(var(--size-touch) + var(--space-3));
+  padding-block: var(--space-1);
 }
 
 [data-pm] .tp__phone .test-settings__header.task-pass-header {
-  padding-block-start: var(--space-1);
+  min-height: 0;
+  padding-block-start: 0;
 }
 
 .task-pass-header__action {
@@ -346,7 +356,6 @@
 
 .task-pass-header__back {
   justify-self: start;
-  margin-inline-start: calc((var(--size-touch) - var(--size-icon-sm)) / -2);
   font-size: var(--size-icon-sm);
 }
 
@@ -359,15 +368,18 @@
   white-space: normal;
 }
 
-.task-pass-header__steps {
+.task-pass-header__trailing {
   justify-self: end;
+}
+
+.task-pass-header__steps {
   font: var(--type-label);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .task-pass-header .pass-strip__bar {
-  grid-column: 1 / -1;
+  margin-bottom: var(--space-1);
 }
 
 .task-pass-header .pass-strip__seg {

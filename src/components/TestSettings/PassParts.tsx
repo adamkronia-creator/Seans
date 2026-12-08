@@ -117,20 +117,22 @@ export function TaskPassHeader({ title, onBack, progress, trailing }: {
 }) {
   return (
     <header className="test-settings__header task-pass-header">
-      <button type="button" className="task-pass-header__action task-pass-header__back" aria-label="Назад" onClick={onBack}>
-        <IconBackStep aria-hidden="true" />
-      </button>
-      <h1 className="test-settings__name task-pass-header__title">{title}</h1>
-      {progress ? (
-        <>
-          <button type="button" className="task-pass-header__action task-pass-header__steps" aria-haspopup="dialog"
-            aria-label={`Все шаги. ${progress.at === 0 ? `${REGULATION_TITLE}. Шагов: ${progress.total}` : `Шаг ${progress.at} из ${progress.total}`}`}
-            onClick={progress.onSteps}>
-            {progress.at} / {progress.total}
-          </button>
-          <PassProgress at={progress.at} total={progress.total} />
-        </>
-      ) : trailing}
+      <div className="task-pass-header__row">
+        <button type="button" className="task-pass-header__action task-pass-header__back" aria-label="Назад" onClick={onBack}>
+          <IconBackStep aria-hidden="true" />
+        </button>
+        <h1 className="test-settings__name task-pass-header__title">{title}</h1>
+        <div className="task-pass-header__trailing">
+          {progress ? (
+            <button type="button" className="task-pass-header__action task-pass-header__steps" aria-haspopup="dialog"
+              aria-label={`Все шаги. ${progress.at === 0 ? `${REGULATION_TITLE}. Шагов: ${progress.total}` : `Шаг ${progress.at} из ${progress.total}`}`}
+              onClick={progress.onSteps}>
+              {progress.at} / {progress.total}
+            </button>
+          ) : trailing}
+        </div>
+      </div>
+      {progress && <PassProgress at={progress.at} total={progress.total} />}
     </header>
   );
 }

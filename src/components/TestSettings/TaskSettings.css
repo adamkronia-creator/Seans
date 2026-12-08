@@ -77,7 +77,6 @@
   height: var(--size-icon);
 }
 
-.task-pass-header > .lib-card__favorite {
-  grid-column: 3;
-  justify-self: end;
+.task-pass-header__trailing .lib-card__favorite svg {
+  translate: none;
 }

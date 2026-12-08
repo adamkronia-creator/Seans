@@ -3,6 +3,7 @@
   --favorite-target-size: var(--size-touch);
   --favorite-icon-size: var(--space-5);
   --controls-outline-offset: calc((var(--favorite-badge-size) - var(--favorite-target-size)) / 2 - var(--active-ring-width));
+  position: relative;
   display: grid;
   place-items: center;
   isolation: isolate;
