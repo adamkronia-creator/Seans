@@ -68,7 +68,7 @@ test('номер результата записи: «<чат>-<задание>-
 test('у Максима дневник СМЭР постоянный: в «Постоянных» с числом записей, записи — среди завершённых', () => {
   const permanent = tasksBy('permanent');
   // «Назначенное» задание (Поиск доказательств) стоит там же: назначенное и постоянное — одно и то же
-  assert.deepEqual(permanent.map((t) => [t.id, t.description]), [['evidence', 'Для мыслей автоматического характера'], ['smer', 'Записей: 2 из 10']]);
+  assert.deepEqual(permanent.map((t) => [t.id, t.description]), [['evidence', 'Проверка беспокоящей мысли'], ['smer', 'Записей: 2 из 10']]);
   const done = tasksBy('done');
   // Новые сверху: запись 2, запись 1, затем прежние задания
   assert.deepEqual(done.slice(0, 2).map((t) => [t.id, t.description]), [['smer-r2', 'Запись 2'], ['smer-r1', 'Запись 1']]);
