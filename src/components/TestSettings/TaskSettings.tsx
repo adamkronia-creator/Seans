@@ -184,8 +184,8 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   useSwipeBack('.test-settings', !resultId && (view === 'settings' || view === 'blank' || view === 'example'), () => (view === 'settings' ? onBack() : openView('settings')));
 
   if (!data) return null;
-  const diarySettings = task.id === 'evidence';
-  const options = { comment, state, ...(diarySettings ? { examples } : {}) };
+  const outlinedSettings = task.id === 'evidence' || task.id === 'pie';
+  const options = { comment, state, ...(outlinedSettings ? { examples } : {}) };
   const formLabel = data.formLabel ?? 'Форма бланка';
 
   // Настройки журнала передаются вместе с карточкой назначения.
@@ -259,8 +259,8 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
 
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
-    <section ref={diarySettings ? screenRef : undefined} className={`test-settings${locked ? ' test-settings--sent' : ''}${diarySettings ? ' test-settings--controls-header' : ''}`}>
-      {diarySettings && view !== 'pass' ? (
+    <section ref={outlinedSettings ? screenRef : undefined} className={`test-settings${locked ? ' test-settings--sent' : ''}${outlinedSettings ? ' test-settings--controls-header' : ''}`}>
+      {outlinedSettings && view !== 'pass' ? (
         <TaskPassHeader title={task.title} onBack={view === 'settings' ? onBack : stepBack}
           trailing={<TaskFavorite task={task} />} />
       ) : !compactPass && <TestHeader
@@ -307,7 +307,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
             onBack={onBack}
             setup={
               <>
-                <TaskSettingsPanel title={diarySettings ? 'Прохождение' : 'Выполнение'} diary={diarySettings}>
+                <TaskSettingsPanel title={outlinedSettings ? 'Прохождение' : 'Выполнение'} diary={outlinedSettings}>
                   <ul className="ts-rows">
                     <TaskScheduleFields schedule={schedule} diary={Boolean(data.formCount)} disabled={locked} active={settingsTab === 0}
                       onChange={(patch) => setSchedule((current) => ({ ...current, ...patch }))} />
@@ -325,7 +325,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                         onChange={setForm}
                       />
                     )}
-                    {diarySettings && (
+                    {outlinedSettings && (
                       <Row Icon={IconRowForm} label="Добавить примеры">
                         <Switch checked={examples} disabled={locked} onChange={setExamples} label="Добавить примеры" />
                       </Row>
@@ -333,7 +333,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                   </ul>
                 </TaskSettingsPanel>
 
-                <TaskSettingsPanel title="Завершение" diary={diarySettings}>
+                <TaskSettingsPanel title="Завершение" diary={outlinedSettings}>
                   <ul className="ts-rows">
                     <Row Icon={IconRowComment} label="Комментарий клиента">
                       <Switch checked={comment} disabled={locked} onChange={setComment} label="Комментарий клиента" />
@@ -344,7 +344,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                   </ul>
                 </TaskSettingsPanel>
 
-                {diarySettings ? (
+                {outlinedSettings ? (
                   <FormPanel title="Сообщение для клиента" className="task-settings__message" diary
                     action={<Switch checked={messageOn} disabled={locked} onChange={setMessageOn} label="Сообщение для клиента" />}>
                     {() => (
@@ -376,9 +376,9 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
             }
             description={
               <>
-                <TaskSettingsPanel title="Общая информация" diary={diarySettings}>
+                <TaskSettingsPanel title="Общая информация" diary={outlinedSettings}>
                   <ul className="ts-rows ts-info-rows">
-                    {!diarySettings && (
+                    {!outlinedSettings && (
                       <Row Icon={IconRowVolume} label={data.volume.label} value={data.formCount ? assignmentForm : data.volume.value} />
                     )}
                     <Row Icon={IconRowTime} label="Время выполнения" value={data.duration} />
@@ -386,12 +386,12 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                   </ul>
                 </TaskSettingsPanel>
 
-                <TaskSettingsPanel title="Описание задания" diary={diarySettings}>
-                  <div className={diarySettings ? 'task-settings__prose' : 'ts-desc'}>
+                <TaskSettingsPanel title="Описание задания" diary={outlinedSettings}>
+                  <div className={outlinedSettings ? 'task-settings__prose' : 'ts-desc'}>
                     <Paragraphs text={data.intro} lead={data.lead} />
                   </div>
                 </TaskSettingsPanel>
-                {diarySettings && (
+                {outlinedSettings && (
                   <FormPanel title="Цель задания" diary>
                     {() => <div className="task-settings__prose"><Paragraphs text={data.goal} /></div>}
                   </FormPanel>
@@ -401,13 +401,13 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
             materials={
               <>
                 <SettingsMaterials
-                  className={diarySettings ? 'task-settings__materials' : undefined}
+                  className={outlinedSettings ? 'task-settings__materials' : undefined}
                   blankLabel="Бланк задания"
                   exampleLabel="Пример выполнения"
                   onBlank={() => openView('blank')}
                   onExample={() => openView('example')}
                 />
-                {!diarySettings && (
+                {!outlinedSettings && (
                   <CollapseCard title="Интерпретация задания">
                     <ul className="ts-rows">
                       <li className="ts-row ts-row--top">
