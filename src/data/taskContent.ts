@@ -1,7 +1,7 @@
 import { JOURNAL_FORM, fullValues, plural, tenPointRating, valuesFilled, type TaskField, type TaskSection, type TaskSettingsData, type TaskSummaryRow, type TaskValues } from './taskValues';
 
 /** Сообщение клиенту по умолчанию, одно для всех заданий */
-const TASK_MESSAGE = 'Отправляю вам задание. Когда будет удобно, откройте инструкцию и выполните шаги в своём темпе. Если появятся вопросы, можете написать мне.';
+const TASK_MESSAGE = 'Отправляю вам психологическое задание. Пройдите его в ближайшее время — это поможет нам быстрее достичь терапевтического эффекта 😉';
 
 /*
  * Тексты заданий: описание, цель, анализ материалов, подходы, инструкция клиенту, бланк и пример выполнения.
