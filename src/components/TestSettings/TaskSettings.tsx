@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { IconTestMic } from '../icons';
 import { Switch } from '../Switch/Switch';
+import { Collapse } from '../Collapse/Collapse';
 import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { Toast } from '../Toast/Toast';
 import { SELF_ID } from './TestActions';
@@ -222,6 +223,20 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
     onExit: onBack,
   } : undefined;
 
+  const messageEditor = (
+    <>
+      <MessageField value={message} readOnly={locked} onChange={setMessage} limit={TASK_MESSAGE_LIMIT} />
+      <div className="ts-message__foot">
+        <span className="ts-message__count">
+          {message.length} / {TASK_MESSAGE_LIMIT}
+        </span>
+        <button type="button" disabled={locked} className="ts-message__mic" aria-label="Надиктовать сообщение">
+          <IconTestMic />
+        </button>
+      </div>
+    </>
+  );
+
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
     <section className={`test-settings${locked ? ' test-settings--sent' : ''}`}>
@@ -306,28 +321,31 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                   </ul>
                 </TaskSettingsPanel>
 
-                <section className="ts-card ts-message-card">
-                  <ul className="ts-rows">
-                    <Row Icon={IconRowMessage} label="Сообщение для клиента">
-                      <Switch checked={messageOn} disabled={locked} onChange={setMessageOn} label="Сообщение для клиента" />
-                    </Row>
-                  </ul>
-                  <div className={`blank-card__collapse${messageOn ? ' blank-card__collapse--open' : ''}`} aria-hidden={!messageOn}>
-                    <div className="blank-card__inner">
-                      <div className="blank-card__body ts-message">
-                        <MessageField value={message} readOnly={locked} onChange={setMessage} limit={TASK_MESSAGE_LIMIT} />
-                        <div className="ts-message__foot">
-                          <span className="ts-message__count">
-                            {message.length} / {TASK_MESSAGE_LIMIT}
-                          </span>
-                          <button type="button" disabled={locked} className="ts-message__mic" aria-label="Надиктовать сообщение">
-                            <IconTestMic />
-                          </button>
+                {diarySettings ? (
+                  <FormPanel title="Сообщение для клиента" className="task-settings__message" diary
+                    action={<Switch checked={messageOn} disabled={locked} onChange={setMessageOn} label="Сообщение для клиента" />}>
+                    {() => (
+                      <Collapse open={messageOn}>
+                        <div className="task-settings__message-field">{messageEditor}</div>
+                      </Collapse>
+                    )}
+                  </FormPanel>
+                ) : (
+                  <section className="ts-card ts-message-card">
+                    <ul className="ts-rows">
+                      <Row Icon={IconRowMessage} label="Сообщение для клиента">
+                        <Switch checked={messageOn} disabled={locked} onChange={setMessageOn} label="Сообщение для клиента" />
+                      </Row>
+                    </ul>
+                    <div className={`blank-card__collapse${messageOn ? ' blank-card__collapse--open' : ''}`} aria-hidden={!messageOn}>
+                      <div className="blank-card__inner">
+                        <div className="blank-card__body ts-message">
+                          {messageEditor}
                         </div>
                       </div>
                     </div>
-                  </div>
-                </section>
+                  </section>
+                )}
               </>
             }
             description={

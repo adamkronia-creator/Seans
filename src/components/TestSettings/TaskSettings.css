@@ -17,7 +17,7 @@
 }
 
 [data-pm] .task-settings__panel .ts-rows {
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 [data-pm] .task-settings__panel .ts-rows > .ts-row {
@@ -36,4 +36,18 @@
 .task-settings__prose {
   color: var(--text-primary);
   font: var(--type-body);
+}
+
+.task-settings__message[data-diary] > .tf-entry-panel__head {
+  align-items: center;
+  padding: var(--diary-pad);
+}
+
+.task-settings__message[data-diary] > .tf-entry-panel__body {
+  padding: 0;
+}
+
+.task-settings__message-field {
+  padding: var(--diary-pad);
+  border-block-start: var(--hairline) solid var(--divider);
 }
