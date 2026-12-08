@@ -16,6 +16,7 @@ import { SettingsMaterials } from './SettingsMaterials';
 import { HelpContext } from '../OptionHelp/HelpScenes';
 import { TestHeader } from './TestHeader';
 import { TaskForm } from './TaskForm';
+import { DiaryAnswer } from './DiaryAnswer';
 import { Paragraphs } from './TaskParts';
 import { TaskPass } from './TaskPass';
 import { TaskScheduleFields } from './TaskScheduleFields';
@@ -326,7 +327,10 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                     action={<Switch checked={messageOn} disabled={locked} onChange={setMessageOn} label="Сообщение для клиента" />}>
                     {() => (
                       <Collapse open={messageOn}>
-                        <div className="task-settings__message-field">{messageEditor}</div>
+                        <div className="task-settings__message-field">
+                          <DiaryAnswer id="ts-message" label="Сообщение для клиента" placeholder="Напишите сообщение"
+                            value={message} limit={TASK_MESSAGE_LIMIT} rows={2} readOnly={locked || !messageOn} onChange={setMessage} />
+                        </div>
                       </Collapse>
                     )}
                   </FormPanel>

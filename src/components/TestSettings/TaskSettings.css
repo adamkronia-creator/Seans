@@ -27,10 +27,19 @@
   background: none;
 }
 
+[data-pm] .ts-settings-page .ts-materials.task-settings__materials {
+  border: var(--hairline) solid var(--divider);
+  box-shadow: none;
+}
+
 [data-pm] .ts-materials.task-settings__materials .ts-row--link {
   min-height: 0;
   gap: var(--space-3);
   padding: var(--space-4);
+}
+
+[data-pm] .ts-materials.task-settings__materials .ts-row__chevron {
+  color: var(--text-link);
 }
 
 .task-settings__prose {

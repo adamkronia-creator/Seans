@@ -30,10 +30,11 @@ interface DiaryAnswerProps {
   showTools?: boolean;
   endAction?: ReactNode;
   rows?: number;
+  readOnly?: boolean;
   onChange: (value: string) => void;
 }
 
-export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, showTools = !rating, endAction, rows = 1, onChange }: DiaryAnswerProps) {
+export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, showTools = !rating, endAction, rows = 1, readOnly = false, onChange }: DiaryAnswerProps) {
   const input = useRef<HTMLTextAreaElement>(null);
   const recognition = useRef<Recognition | null>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -41,7 +42,7 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
   const [notice, setNotice] = useState('');
   const insert = (text: string, spoken = false) => {
     const area = input.current;
-    if (!area || !text) return;
+    if (!area || !text || readOnly) return;
     const { selectionStart: start, selectionEnd: end } = area;
     const before = area.value.slice(0, start);
     const after = area.value.slice(end);
@@ -77,6 +78,10 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
     session.onend = session.onerror = session.onresult = null;
     session.abort();
   }, []);
+
+  useEffect(() => {
+    if (readOnly) recognition.current?.abort();
+  }, [readOnly]);
 
   const toggleMic = () => {
     if (recognition.current) {
@@ -114,7 +119,7 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
   return (
     <div className="tf-diary-answer">
       <label htmlFor={id} className="visually-hidden">{label}</label>
-      <AutoTextarea id={id} inputRef={input} rows={rows} className="ts-message__input" value={value} maxLength={limit}
+      <AutoTextarea id={id} inputRef={input} rows={rows} className="ts-message__input" value={value} maxLength={limit} readOnly={readOnly}
         placeholder={placeholder} aria-describedby={descriptionId} onChange={(next) => {
           setNotice('');
           onChange(next);
@@ -123,11 +128,11 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
         {showTools ? (
           <>
             <span className="ts-message__count">{value.length} / {limit}</span>
-            <button type="button" className="ts-message__mic" aria-label={listening ? 'Остановить диктовку' : 'Надиктовать ответ'}
+            <button type="button" className="ts-message__mic" disabled={readOnly} aria-label={listening ? 'Остановить диктовку' : 'Надиктовать ответ'}
               aria-pressed={listening} onClick={toggleMic}>
               <IconTestMic aria-hidden="true" />
             </button>
-            <button type="button" className="ts-message__mic" aria-label="Добавить эмодзи" aria-haspopup="dialog"
+            <button type="button" className="ts-message__mic" disabled={readOnly} aria-label="Добавить эмодзи" aria-haspopup="dialog"
               aria-expanded={emojiOpen} onClick={() => {
                 input.current?.blur();
                 setEmojiOpen(true);
