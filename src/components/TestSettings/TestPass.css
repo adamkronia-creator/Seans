@@ -356,6 +356,7 @@
 
 .task-pass-header__back {
   justify-self: start;
+  margin-inline-start: calc((var(--size-touch) - var(--size-icon-sm)) / -2);
   font-size: var(--size-icon-sm);
 }
 
