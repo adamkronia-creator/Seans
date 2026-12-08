@@ -177,18 +177,37 @@
 }
 
 [data-pm] .test-settings__header:not(.task-pass-header):has(+ .ts-settings-chips)::before,
-[data-pm] .test-settings--controls-header .task-pass-header::before {
+[data-pm] .test-settings--controls-header .task-pass-header {
   background: var(--controls-fill);
   -webkit-backdrop-filter: var(--controls-blur);
   backdrop-filter: var(--controls-blur);
 }
 
-[data-pm] .test-settings--controls-header .task-pass-header::before {
-  inset-block-start: var(--safe-top);
-  inset-inline: var(--chip-capsule-inset);
-  border-radius: var(--radius-full);
+[data-pm] .test-settings--controls-header .task-pass-header {
   outline: var(--controls-outline);
   outline-offset: var(--controls-outline-offset);
+}
+
+[data-pm] .test-settings--controls-header .task-pass-header::before {
+  content: none;
+}
+
+/* Прокрутка начинается за шапкой. Отступ внутри сохраняет положение первой карточки. */
+[data-pm] .test-settings--controls-header > .ts-settings-tabs {
+  margin-block-start: calc(-1 * (var(--settings-chips-space) + var(--task-header-overlap, 0px)));
+}
+
+[data-pm] .test-settings--controls-header .test-settings__scroll.ts-settings-page {
+  --settings-content-start: calc(var(--settings-chips-space) + var(--task-header-overlap, 0px) + var(--header-content-gap));
+}
+
+[data-pm] .test-settings--controls-header > :is(.scroll-host, .task-pass__content) {
+  margin-block-start: calc(-1 * var(--task-header-overlap, 0px));
+}
+
+[data-pm] .test-settings--controls-header .task-form-page {
+  padding-block-start: calc(var(--band-gap) + var(--task-header-overlap, 0px));
+  scroll-padding-block-start: calc(var(--band-gap) + var(--task-header-overlap, 0px));
 }
 
 [data-pm] .test-settings__peer {

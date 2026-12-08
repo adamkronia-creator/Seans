@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { IconTestMic } from '../icons';
 import { Switch } from '../Switch/Switch';
 import { Collapse } from '../Collapse/Collapse';
@@ -157,6 +157,17 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   const toastTimer = useRef<number>();
   const [settingsTab, setSettingsTab] = useState(0);
   const [stripSlot, setStripSlot] = useState<HTMLDivElement | null>(null);
+  const screenRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const screen = screenRef.current;
+    const header = screen?.querySelector<HTMLElement>(':scope > .task-pass-header');
+    if (!screen || !header) return;
+    const measure = () => screen.style.setProperty('--task-header-overlap', `${header.offsetHeight}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [view, resultId]);
 
   const notify = (text: string) => {
     setToast(text);
@@ -248,7 +259,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
 
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
-    <section className={`test-settings${locked ? ' test-settings--sent' : ''}${diarySettings ? ' test-settings--controls-header' : ''}`}>
+    <section ref={diarySettings ? screenRef : undefined} className={`test-settings${locked ? ' test-settings--sent' : ''}${diarySettings ? ' test-settings--controls-header' : ''}`}>
       {diarySettings && view !== 'pass' ? (
         <TaskPassHeader title={task.title} onBack={view === 'settings' ? onBack : stepBack}
           trailing={<TaskFavorite task={task} />} />
