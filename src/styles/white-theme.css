@@ -67,7 +67,7 @@
 }
 
 :root[data-bg='white'] [data-pm] :is(.chats-header, .chats-header__top)::before,
-:root[data-bg='white'] [data-pm] .test-settings__header {
+:root[data-bg='white'] [data-pm] .test-settings__header:not(:where(.test-settings--controls-header[data-task='evidence'] .task-pass-header)) {
   box-shadow: 0 var(--hairline) 0 var(--border-subtle);
 }
 
