@@ -357,6 +357,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
             materials={
               <>
                 <SettingsMaterials
+                  className={diarySettings ? 'task-settings__materials' : undefined}
                   blankLabel="Бланк задания"
                   exampleLabel="Пример выполнения"
                   onBlank={() => openView('blank')}

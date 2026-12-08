@@ -12,12 +12,25 @@
   gap: var(--space-2);
 }
 
-[data-pm] .task-settings__panel .ts-rows > .ts-row {
-  padding-inline: 0;
+[data-pm] .task-settings__panel[data-diary] > .tf-entry-panel__body {
+  padding: var(--diary-pad);
 }
 
-[data-pm] .task-settings__panel .ts-row + .ts-row::before {
-  inset-inline-start: 0;
+[data-pm] .task-settings__panel .ts-rows {
+  gap: var(--space-3);
+}
+
+[data-pm] .task-settings__panel .ts-rows > .ts-row {
+  min-height: 0;
+  gap: var(--space-3);
+  padding: 0;
+  background: none;
+}
+
+[data-pm] .ts-materials.task-settings__materials .ts-row--link {
+  min-height: 0;
+  gap: var(--space-3);
+  padding: var(--space-4);
 }
 
 .task-settings__prose {

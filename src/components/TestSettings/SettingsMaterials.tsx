@@ -23,11 +23,12 @@ export function SettingsLinkRow({ Icon, label, hint, onOpen }: {
   );
 }
 
-export function SettingsMaterials({ blankLabel, exampleLabel, onBlank, onExample }: {
+export function SettingsMaterials({ blankLabel, exampleLabel, onBlank, onExample, className }: {
   blankLabel: string;
   exampleLabel: string;
   onBlank?: () => void;
   onExample?: () => void;
+  className?: string;
 }) {
   if (!onBlank && !onExample) return null;
   const materials = [
@@ -35,7 +36,7 @@ export function SettingsMaterials({ blankLabel, exampleLabel, onBlank, onExample
     { label: exampleLabel, open: onExample, Icon: IconMaterialExample },
   ];
   return (
-    <ul className="ts-card ts-materials">
+    <ul className={className ? `ts-card ts-materials ${className}` : 'ts-card ts-materials'}>
       {materials.map(({ label, open, Icon }) => open && (
         <SettingsLinkRow key={label} Icon={Icon} label={label} onOpen={open} />
       ))}
