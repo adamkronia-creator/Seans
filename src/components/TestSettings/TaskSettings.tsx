@@ -184,7 +184,8 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   useSwipeBack('.test-settings', !resultId && (view === 'settings' || view === 'blank' || view === 'example'), () => (view === 'settings' ? onBack() : openView('settings')));
 
   if (!data) return null;
-  const outlinedSettings = task.id === 'evidence' || task.id === 'pie';
+  const controlsHeader = task.id === 'pie';
+  const outlinedSettings = task.id === 'evidence' || controlsHeader;
   const options = { comment, state, ...(outlinedSettings ? { examples } : {}) };
   const formLabel = data.formLabel ?? 'Форма бланка';
 
@@ -259,7 +260,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
 
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
-    <section ref={outlinedSettings ? screenRef : undefined} data-task={task.id} className={`test-settings${locked ? ' test-settings--sent' : ''}${outlinedSettings ? ' test-settings--controls-header' : ''}`}>
+    <section ref={controlsHeader ? screenRef : undefined} className={`test-settings${locked ? ' test-settings--sent' : ''}${controlsHeader ? ' test-settings--controls-header' : ''}`}>
       {outlinedSettings && view !== 'pass' ? (
         <TaskPassHeader title={task.title} onBack={view === 'settings' ? onBack : stepBack}
           trailing={<TaskFavorite task={task} />} />
