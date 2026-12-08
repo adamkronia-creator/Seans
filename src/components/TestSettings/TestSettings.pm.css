@@ -184,6 +184,9 @@
 }
 
 [data-pm] .test-settings--controls-header .task-pass-header::before {
+  inset-block-start: var(--safe-top);
+  inset-inline: var(--chip-capsule-inset);
+  border-radius: var(--radius-full);
   outline: var(--controls-outline);
   outline-offset: var(--controls-outline-offset);
 }
