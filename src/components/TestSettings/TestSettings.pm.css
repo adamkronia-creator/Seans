@@ -189,7 +189,13 @@
 }
 
 [data-pm] .test-settings--controls-header[data-task='evidence'] .task-pass-header {
-  --controls-blur: blur(var(--space-1));
+  --task-header-tint: 85%;
+  --controls-fill: color-mix(in srgb, var(--bg-bar) var(--task-header-tint), transparent);
+  --controls-blur: blur(var(--space-6)) saturate(1.5);
+}
+
+:root[data-ink='light'] [data-pm] .test-settings--controls-header[data-task='evidence'] .task-pass-header {
+  --task-header-tint: 70%;
 }
 
 [data-pm] .test-settings--controls-header .task-pass-header::before {
