@@ -570,7 +570,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       {locked ? (
         <div className="ts-watermark" aria-hidden="true" />
       ) : (
-        <div className="test-settings__cta">
+        <div className="test-settings__cta test-settings__cta--capsule">
           <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost" onClick={() => setSheet('preview')}>
             Предпросмотр
           </button>

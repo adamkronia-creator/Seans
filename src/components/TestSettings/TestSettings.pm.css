@@ -568,6 +568,10 @@
   width: auto;
 }
 
+[data-pm] :is(.test-settings__cta--capsule, .task-pass__buttons--capsule) > :is(.test-settings__cta-button, .test-pass__back) {
+  border-radius: var(--radius-pill);
+}
+
 [data-pm] .test-settings__cta .test-settings__cta-button.test-settings__cta-button--ghost {
   background: var(--glass-solid);
   color: var(--text-primary);

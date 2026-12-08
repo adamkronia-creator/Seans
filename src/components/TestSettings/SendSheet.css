@@ -20,8 +20,13 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: none;
   overscroll-behavior: contain;
   padding-inline: var(--sheet-gutter);
+}
+
+.send-sheet__recipients::-webkit-scrollbar {
+  display: none;
 }
 
 .send-list {

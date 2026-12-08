@@ -416,7 +416,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
           {locked ? (
             <div className="ts-watermark ts-watermark--task" aria-hidden="true" />
           ) : (
-            <div className="test-settings__cta">
+            <div className="test-settings__cta test-settings__cta--capsule">
               <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost" onClick={() => setSheet('preview')}>
                 Предпросмотр
               </button>
