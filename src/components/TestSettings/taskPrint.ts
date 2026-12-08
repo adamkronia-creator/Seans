@@ -1,0 +1,171 @@
+import type { Content } from 'pdfmake/interfaces';
+import type { TaskField, TaskFormOptions, TaskSettingsData } from '../../data/taskValues';
+
+export type TaskFileFormat = 'docx' | 'pdf';
+
+type PrintItem =
+  | { kind: 'title' | 'heading' | 'prompt' | 'body' | 'example' | 'option'; text: string }
+  | { kind: 'lines'; count: number };
+
+function makeWorksheet(title: string, data: TaskSettingsData, form: string, options: TaskFormOptions) {
+  const items: PrintItem[] = [];
+  const text = (kind: Exclude<PrintItem, { kind: 'lines' }>['kind'], value?: string) => {
+    if (value) items.push({ kind, text: value });
+  };
+  const lines = (count: number) => items.push({ kind: 'lines', count });
+  const choices = (values: string[]) => values.forEach((value) => text('option', `[   ]  ${value}`));
+  const example = (value?: string) => {
+    if (value && options.examples !== false) text('example', `Пример: ${value}`);
+  };
+
+  function field(entry: TaskField, parentTitle?: string) {
+    if ('label' in entry && entry.label !== parentTitle) text('prompt', entry.label);
+    if ('hint' in entry) text('body', entry.hint);
+    switch (entry.kind) {
+      case 'text':
+        entry.instructions?.forEach((value) => text('body', value));
+        example(entry.example);
+        lines(Math.max(2, entry.rows ?? 3));
+        break;
+      case 'sentence':
+        text('body', `Начало на выбор: ${entry.starters.join(' / ')}`);
+        lines(2);
+        break;
+      case 'percent':
+        text('option', entry.display === 'ten-point' ? 'Оценка от 1 до 10: ______ из 10' : 'Оценка от 0 до 100%: ______ %');
+        break;
+      case 'scale':
+        text('option', `Оценка: ______ из 10       0 — ${entry.low}, 10 — ${entry.high}`);
+        break;
+      case 'choice':
+        text('body', entry.multiple ? 'Отметьте все подходящие варианты.' : 'Отметьте один вариант.');
+        choices(entry.options);
+        break;
+      case 'list':
+        for (let index = 0; index < Math.min(entry.max, Math.max(entry.count, 3)); index++) {
+          text('prompt', `${entry.item ?? entry.label} ${index + 1}`.trim());
+          lines(2);
+          if (entry.rating) text('option', 'Сила эмоции: ______ из 10');
+        }
+        break;
+      case 'factors':
+        for (let index = 1; index <= 4; index++) {
+          text('option', `Фактор ${index}: ___________________________________________    ______ %`);
+        }
+        text('option', `${entry.ownLabel}: ______ %  (100% минус сумма долей факторов)`);
+        break;
+      case 'entries':
+        for (let index = 1; index <= entry.count; index++) {
+          text('heading', `${entry.title} ${index}`);
+          for (const group of entry.groups) {
+            text('prompt', group.title);
+            group.instructions?.forEach((value) => text('body', value));
+            example(group.example);
+            group.fields.forEach((value) => field(value, group.title));
+          }
+        }
+        break;
+    }
+  }
+
+  text('title', title);
+  text('heading', 'Регламент выполнения');
+  data.blank.rules(form, 'print').forEach((value) => text('body', value));
+  for (const section of data.blank.sections(form)) {
+    text('heading', section.title);
+    text('body', section.hint);
+    section.instructions?.forEach((value) => text('body', value));
+    text('example', section.callout);
+    section.fields.forEach((value) => field(value, section.title));
+  }
+  if (options.comment) {
+    text('heading', 'Комментарий');
+    text('body', data.blank.commentHint);
+    lines(3);
+  }
+  if (options.state) {
+    text('heading', data.blank.stateTitle ?? 'Как вы себя чувствуете?');
+    text('body', data.blank.stateHint ?? 'Отметьте, как вы себя чувствуете после задания.');
+    choices(data.blank.state);
+  }
+  return items;
+}
+
+async function makePdf(title: string, items: PrintItem[]): Promise<Blob> {
+  const [{ default: pdfMake }, { default: fonts }] = await Promise.all([
+    import('pdfmake/build/pdfmake'),
+    import('pdfmake/build/vfs_fonts'),
+  ]);
+  const content: Content[] = items.map((item) => item.kind === 'lines' ? {
+    unbreakable: true,
+    margin: [0, 0, 0, 8],
+    canvas: Array.from({ length: item.count }, (_, index) => {
+      const y = (index + 1) * 21;
+      return { type: 'line', x1: 0, y1: y, x2: 499, y2: y, lineWidth: 0.6, lineColor: '#949494' };
+    }),
+  } : {
+    text: item.text,
+    style: item.kind,
+    headlineLevel: ['title', 'heading', 'prompt'].includes(item.kind) ? 1 : undefined,
+  });
+  const pdf = pdfMake.createPdf({
+    info: { title },
+    pageSize: 'A4',
+    pageMargins: [48, 48, 48, 48],
+    defaultStyle: { fontSize: 11, lineHeight: 1.15 },
+    styles: {
+      title: { bold: true, fontSize: 21, margin: [0, 0, 0, 12] },
+      heading: { bold: true, fontSize: 14, margin: [0, 12, 0, 6] },
+      prompt: { bold: true, margin: [0, 6, 0, 4] },
+      body: { margin: [0, 0, 0, 5] },
+      example: { italics: true, margin: [0, 0, 0, 5] },
+      option: { margin: [0, 3, 0, 3] },
+    },
+    pageBreakBefore: (node, following) => node.headlineLevel === 1 && following.length === 0,
+    content,
+  }, undefined, undefined, fonts);
+  return new Promise((resolve) => pdf.getBlob(resolve));
+}
+
+async function makeDocx(title: string, items: PrintItem[]): Promise<Blob> {
+  const { BorderStyle, Document, HeadingLevel, Packer, Paragraph, TextRun } = await import('docx');
+  const answerBorder = { style: BorderStyle.SINGLE, size: 4, color: "949494", space: 1 };
+  const children = items.flatMap((item) => {
+    if (item.kind === 'lines') {
+      return Array.from({ length: item.count }, () => new Paragraph({
+        border: { bottom: answerBorder, between: answerBorder },
+        spacing: { before: 0, after: 100 },
+        children: [new TextRun(' ')],
+      }));
+    }
+    const heading = item.kind === 'heading' ? HeadingLevel.HEADING_1 : item.kind === 'title' ? HeadingLevel.TITLE : undefined;
+    return new Paragraph({
+      heading,
+      keepNext: Boolean(heading) || item.kind === 'prompt',
+      spacing: { before: heading ? 180 : 0, after: 100 },
+      children: [new TextRun({ text: item.text, bold: Boolean(heading) || item.kind === 'prompt', italics: item.kind === 'example', color: '171717' })],
+    });
+  });
+  return Packer.toBlob(new Document({
+    title,
+    styles: { default: { document: { run: { font: 'Arial', size: 22 } } } },
+    sections: [{
+      properties: { page: { size: { width: '210mm', height: '297mm' }, margin: { top: 960, right: 960, bottom: 960, left: 960 } } },
+      children,
+    }],
+  }));
+}
+
+export async function downloadTask(format: TaskFileFormat, title: string, data: TaskSettingsData, form: string, options: TaskFormOptions) {
+  const items = makeWorksheet(title, data, form, options);
+  const blob = await (format === 'docx' ? makeDocx(title, items) : makePdf(title, items));
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${title.replace(/[<>:"/\\|?*]/g, '-').replace(/[. ]+$/, '') || 'Задание'}.${format}`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Браузер может начать чтение файла после обработки нажатия.
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}

@@ -60,3 +60,19 @@
   padding: var(--diary-pad);
   border-block-start: var(--hairline) solid var(--divider);
 }
+
+[data-pm] .test-settings__cta.task-settings__cta:not(.test-pass__cta) {
+  gap: var(--space-2);
+}
+
+[data-pm] .task-settings__cta:not(.test-pass__cta) .task-settings__download {
+  display: grid;
+  flex: 0 0 var(--size-touch);
+  place-items: center;
+  padding: 0;
+}
+
+.task-settings__download svg {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}

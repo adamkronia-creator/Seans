@@ -30,19 +30,31 @@ export function useExitAnimation(ref: RefObject<HTMLElement>, where: 'body' | 'p
     if (!node) return;
     const parent = node.parentNode;
     return () => {
+      if (reducedMotion() || node.hasAttribute('data-no-exit')) return;
+      // Снимаем состояние до удаления узла: после этого вложенные порталы и прокрутка теряются.
+      const ghost = node.cloneNode(true) as HTMLElement;
+      copyFieldValues(node, ghost);
+      const scrollOffsets = [node, ...node.querySelectorAll<HTMLElement>('*')].flatMap((element, index) => {
+        const { scrollLeft, scrollTop } = element;
+        return scrollLeft || scrollTop ? [{ index, scrollLeft, scrollTop }] : [];
+      });
       // Узел убирают из документа сразу после этой очистки; в режиме разработки React размонтирует «понарошку»,
       // и тогда узел остаётся на месте, копия не нужна
       queueMicrotask(() => {
-        if (node.isConnected || reducedMotion() || node.hasAttribute('data-no-exit')) return;
+        if (node.isConnected) return;
         const host = where === 'body' ? document.body : parent;
         if (!host?.isConnected) return;
-        const ghost = node.cloneNode(true) as HTMLElement;
-        copyFieldValues(node, ghost);
         ghost.classList.add('is-leaving');
         ghost.setAttribute('aria-hidden', 'true');
         ghost.inert = true;
         const remove = () => ghost.remove();
         host.appendChild(ghost);
+        if (scrollOffsets.length) {
+          const elements = [ghost, ...ghost.querySelectorAll<HTMLElement>('*')];
+          for (const { index, scrollLeft, scrollTop } of scrollOffsets) {
+            elements[index].scrollTo({ left: scrollLeft, top: scrollTop, behavior: 'instant' });
+          }
+        }
         // Копия уходит, когда доиграла каждая анимация внутри неё (у окна двигаются и затемнение, и сама панель)
         const playing = ghost.getAnimations({ subtree: true });
         if (playing.length === 0) return remove();

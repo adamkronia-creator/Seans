@@ -72,6 +72,8 @@ export function useSheetDrag(overlay: RefObject<HTMLElement>, onClose: () => voi
     const finish = (d: Drag, now: number, cancelled: boolean) => {
       const velocity = cancelled ? 0 : d.tracker.velocity(now); // пикселей в миллисекунду
       const closing = !cancelled && swipeCommits(d.offset, velocity);
+      // При закрытии пружина уже уводит окно с экрана.
+      if (closing) root.setAttribute('data-no-exit', '');
       if (reducedMotion()) {
         if (closing) close.current();
         else clean(d);
@@ -85,7 +87,6 @@ export function useSheetDrag(overlay: RefObject<HTMLElement>, onClose: () => voi
         onFrame: (offset) => apply(d, offset),
         onDone: () => {
           stopSpring = null;
-          // Окно закрывается уже за краем экрана; копия для анимации ухода (useExitAnimation) появится на том же месте
           if (closing) close.current();
           else clean(d);
         },

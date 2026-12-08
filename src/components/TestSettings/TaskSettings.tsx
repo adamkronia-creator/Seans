@@ -16,6 +16,7 @@ import { SettingsMaterials } from './SettingsMaterials';
 import { HelpContext } from '../OptionHelp/HelpScenes';
 import { TestHeader } from './TestHeader';
 import { TaskForm } from './TaskForm';
+import { TaskDownloadSheet } from './TaskDownloadSheet';
 import { DiaryAnswer } from './DiaryAnswer';
 import { Paragraphs } from './TaskParts';
 import { TaskPass } from './TaskPass';
@@ -141,7 +142,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   });
   const [messageOn, setMessageOn] = useState(so ? so.note !== '' : true);
   const [message, setMessage] = useState(so ? so.note : (data?.message ?? ''));
-  const [sheet, setSheet] = useState<'preview' | 'send' | null>(null);
+  const [sheet, setSheet] = useState<'preview' | 'send' | 'download' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [view, setView] = useState<View>(incoming && data ? 'pass' : 'settings');
   // Результат только что выполненного задания: открывается вместо настроек, «назад» возвращает к ним
@@ -416,12 +417,19 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
           {locked ? (
             <div className="ts-watermark ts-watermark--task" aria-hidden="true" />
           ) : (
-            <div className="test-settings__cta test-settings__cta--capsule">
+            <div className="test-settings__cta test-settings__cta--capsule task-settings__cta">
               <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost" onClick={() => setSheet('preview')}>
                 Предпросмотр
               </button>
               <button type="button" className="test-settings__cta-button" onClick={() => setSheet('send')}>
                 Использовать
+              </button>
+              <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost task-settings__download"
+                aria-label="Скачать задание" aria-haspopup="dialog" onClick={() => setSheet('download')}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+                  <path d="M7 3v6h9V3M7 21v-8h10v8M13 5v2" />
+                </svg>
               </button>
             </div>
           )}
@@ -434,6 +442,10 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
         <PreviewSheet title={task.title} onClose={() => setSheet(null)}>
           <TaskPreview task={task} data={data} form={assignmentForm} options={options} deadline={deadline} message={note} permanent={rule} onClose={() => setSheet(null)} />
         </PreviewSheet>
+      )}
+      {sheet === 'download' && (
+        <TaskDownloadSheet title={task.title} data={data} form={data.formCount && rule ? JOURNAL_FORM : form}
+          options={options} onClose={() => setSheet(null)} />
       )}
       {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver} onCopy={copyUrl} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {
         setSheet(null);

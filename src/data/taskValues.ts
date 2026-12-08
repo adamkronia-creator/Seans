@@ -57,7 +57,7 @@ export interface TaskFormOptions {
 
 export interface TaskBlankData {
   /** Инструкция клиенту: абзацы; у заданий с формами начала фраз зависят от формы */
-  rules: (form: string) => string[];
+  rules: (form: string, medium?: 'print') => string[];
   /** Разделы бланка; у задания с формами формулировки зависят от формы («Я должен» / «Я должна») */
   sections: (form: string) => TaskSection[];
   /** Отдельные панели для ответов и завершения. Вариант с обводкой также использует компактную навигацию. */
