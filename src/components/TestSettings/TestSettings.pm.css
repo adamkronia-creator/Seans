@@ -188,6 +188,10 @@
   outline-offset: var(--controls-outline-offset);
 }
 
+[data-pm] .test-settings--controls-header[data-task='evidence'] .task-pass-header {
+  --controls-blur: blur(var(--space-4));
+}
+
 [data-pm] .test-settings--controls-header .task-pass-header::before {
   content: none;
 }

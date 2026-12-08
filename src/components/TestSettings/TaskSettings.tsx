@@ -259,7 +259,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
 
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
-    <section ref={outlinedSettings ? screenRef : undefined} className={`test-settings${locked ? ' test-settings--sent' : ''}${outlinedSettings ? ' test-settings--controls-header' : ''}`}>
+    <section ref={outlinedSettings ? screenRef : undefined} data-task={task.id} className={`test-settings${locked ? ' test-settings--sent' : ''}${outlinedSettings ? ' test-settings--controls-header' : ''}`}>
       {outlinedSettings && view !== 'pass' ? (
         <TaskPassHeader title={task.title} onBack={view === 'settings' ? onBack : stepBack}
           trailing={<TaskFavorite task={task} />} />
