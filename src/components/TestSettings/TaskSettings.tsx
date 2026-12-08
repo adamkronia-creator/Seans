@@ -351,14 +351,16 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                         </div>
                       </div>
                     </li>
-                    <li className="ts-row ts-row--top">
-                      <div className="ts-scale">
-                        <p className="ts-scale__title">Анализ материалов:</p>
-                        <div className="task-pad task-pad--inline">
-                          <Paragraphs text={data.analysis} />
+                    {data.analysis && (
+                      <li className="ts-row ts-row--top">
+                        <div className="ts-scale">
+                          <p className="ts-scale__title">Анализ материалов:</p>
+                          <div className="task-pad task-pad--inline">
+                            <Paragraphs text={data.analysis} />
+                          </div>
                         </div>
-                      </div>
-                    </li>
+                      </li>
+                    )}
                   </ul>
                 </CollapseCard>
               </>

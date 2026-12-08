@@ -368,7 +368,7 @@ function taskStrings(id, t) {
   };
   for (const key of ['lead', 'goal', 'formLabel', 'formHint']) add(key, t[key]);
   t.intro.split('\n').forEach((line, i) => add(`intro[${i}]`, line));
-  t.analysis.split('\n').forEach((line, i) => add(`analysis[${i}]`, line));
+  t.analysis?.split('\n').forEach((line, i) => add(`analysis[${i}]`, line));
   add('volume', t.volume.label);
   add('commentHint', t.blank.commentHint);
   t.blank.state.forEach((v, i) => add(`state[${i}]`, v));
