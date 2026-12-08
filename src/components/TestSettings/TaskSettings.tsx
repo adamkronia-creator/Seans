@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { IconTestMic } from '../icons';
 import { Switch } from '../Switch/Switch';
 import { ScrollHost } from '../ScrollHost/ScrollHost';
@@ -7,6 +7,7 @@ import { SELF_ID } from './TestActions';
 import { PreviewSheet, SendSheet } from './SendSheet';
 import { copyText } from '../../utils/clipboard';
 import { CollapseCard } from './TestBlank';
+import { FormPanel } from './FormPanel';
 import { formatTestForm } from './FormMenu';
 import { MessageField, Row, SettingChoice } from './TestSettings';
 import { SettingsTabs } from './SettingsTabs';
@@ -33,6 +34,7 @@ import {
   TASK_MESSAGE_LIMIT,
   taskSettings,
   type PermanentRule,
+  type TaskFormOptions,
   type TaskValues,
 } from '../../data/taskSettings';
 import { useBackHandler } from '../../utils/backHandler';
@@ -60,8 +62,14 @@ const STATUS: Record<View, string> = {
   pass: 'Выполнение задания',
 };
 
+function TaskSettingsPanel({ title, diary, children }: { title: string; diary: boolean; children: ReactNode }) {
+  return diary
+    ? <FormPanel title={title} className="task-settings__panel" diary>{() => children}</FormPanel>
+    : <CollapseCard title={title}>{children}</CollapseCard>;
+}
+
 /** Бланк задания, как его увидит клиент: можно печатать, но написанное нигде не сохраняется */
-function BlankView({ task, form, options }: { task: LibraryTask; form: string; options: { comment: boolean; state: boolean } }) {
+function BlankView({ task, form, options }: { task: LibraryTask; form: string; options: TaskFormOptions }) {
   const data = taskSettings(task);
   const [values, setValues] = useState<TaskValues>(emptyValues);
   if (!data) return null;
@@ -69,7 +77,7 @@ function BlankView({ task, form, options }: { task: LibraryTask; form: string; o
 }
 
 /** Пример выполнения: заполненный бланк и что можно отметить при разборе */
-function ExampleView({ task, form, options }: { task: LibraryTask; form: string; options: { comment: boolean; state: boolean } }) {
+function ExampleView({ task, form, options }: { task: LibraryTask; form: string; options: TaskFormOptions }) {
   const data = taskSettings(task);
   if (!data) return null;
   return (
@@ -120,6 +128,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   const [form, setForm] = useState(so?.form || data?.defaultForm || data?.forms?.[0] || '');
   const [comment, setComment] = useState(so?.comment ?? true);
   const [state, setState] = useState(so?.state ?? true);
+  const [examples, setExamples] = useState(so?.examples ?? true);
   // У разового задания сохраняем исходный срок, если он пришёл с сообщением.
   const deadline = so?.deadline ?? TASK_DEADLINES[0];
   // Правила назначения: постоянное задание и сколько записей всего (0 — без ограничения)
@@ -154,7 +163,8 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   useSwipeBack('.test-settings', !resultId && (view === 'settings' || view === 'blank' || view === 'example'), () => (view === 'settings' ? onBack() : openView('settings')));
 
   if (!data) return null;
-  const options = { comment, state };
+  const diarySettings = task.id === 'evidence';
+  const options = { comment, state, ...(diarySettings ? { examples } : {}) };
   const formLabel = data.formLabel ?? 'Форма бланка';
 
   // Настройки журнала передаются вместе с карточкой назначения.
@@ -177,8 +187,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
       ...(id === SELF_ID ? { toSelf: true } : {}),
       taskOptions: {
         ...(data.forms ? { form: assignmentForm, ...(data.formLabel ? { formLabel: data.formLabel } : {}) } : {}),
-        comment,
-        state,
+        ...options,
         deadline: rule ? TASK_DEADLINES[0] : deadline,
         remind: false,
         note,
@@ -249,7 +258,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
         </ScrollHost>
       ) : view === 'example' ? (
         <ScrollHost className="test-settings__scroll task-form-page" key="example">
-          <ExampleView task={task} form={assignmentForm} options={options} />
+          <ExampleView task={task} form={assignmentForm} options={{ comment, state }} />
         </ScrollHost>
       ) : (
         <>
@@ -260,7 +269,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
             onBack={onBack}
             setup={
               <>
-                <CollapseCard title="Выполнение">
+                <TaskSettingsPanel title={diarySettings ? 'Прохождение' : 'Выполнение'} diary={diarySettings}>
                   <ul className="ts-rows">
                     <TaskScheduleFields schedule={schedule} diary={Boolean(data.formCount)} disabled={locked} active={settingsTab === 0}
                       onChange={(patch) => setSchedule((current) => ({ ...current, ...patch }))} />
@@ -278,10 +287,15 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                         onChange={setForm}
                       />
                     )}
+                    {diarySettings && (
+                      <Row Icon={IconRowForm} label="Добавить примеры">
+                        <Switch checked={examples} disabled={locked} onChange={setExamples} label="Добавить примеры" />
+                      </Row>
+                    )}
                   </ul>
-                </CollapseCard>
+                </TaskSettingsPanel>
 
-                <CollapseCard title="Завершение">
+                <TaskSettingsPanel title="Завершение" diary={diarySettings}>
                   <ul className="ts-rows">
                     <Row Icon={IconRowComment} label="Комментарий клиента">
                       <Switch checked={comment} disabled={locked} onChange={setComment} label="Комментарий клиента" />
@@ -290,7 +304,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                       <Switch checked={state} disabled={locked} onChange={setState} label="Оценить состояние" />
                     </Row>
                   </ul>
-                </CollapseCard>
+                </TaskSettingsPanel>
 
                 <section className="ts-card ts-message-card">
                   <ul className="ts-rows">
@@ -318,19 +332,26 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
             }
             description={
               <>
-                <CollapseCard title="Общая информация">
+                <TaskSettingsPanel title="Общая информация" diary={diarySettings}>
                   <ul className="ts-rows ts-info-rows">
-                    <Row Icon={IconRowVolume} label={data.volume.label} value={data.formCount ? assignmentForm : data.volume.value} />
+                    {!diarySettings && (
+                      <Row Icon={IconRowVolume} label={data.volume.label} value={data.formCount ? assignmentForm : data.volume.value} />
+                    )}
                     <Row Icon={IconRowTime} label="Время выполнения" value={data.duration} />
                     <Row Icon={IconRowAge} label="Возраст" value={data.age} />
                   </ul>
-                </CollapseCard>
+                </TaskSettingsPanel>
 
-                <CollapseCard title="Описание задания">
-                  <div className="ts-desc">
+                <TaskSettingsPanel title="Описание задания" diary={diarySettings}>
+                  <div className={diarySettings ? 'task-settings__prose' : 'ts-desc'}>
                     <Paragraphs text={data.intro} lead={data.lead} />
                   </div>
-                </CollapseCard>
+                </TaskSettingsPanel>
+                {diarySettings && (
+                  <FormPanel title="Цель задания" diary>
+                    {() => <div className="task-settings__prose"><Paragraphs text={data.goal} /></div>}
+                  </FormPanel>
+                )}
               </>
             }
             materials={
@@ -341,28 +362,30 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                   onBlank={() => openView('blank')}
                   onExample={() => openView('example')}
                 />
-                <CollapseCard title="Интерпретация задания">
-                  <ul className="ts-rows">
-                    <li className="ts-row ts-row--top">
-                      <div className="ts-scale">
-                        <p className="ts-scale__title">Цель задания:</p>
-                        <div className="task-pad task-pad--inline">
-                          <Paragraphs text={data.goal} />
-                        </div>
-                      </div>
-                    </li>
-                    {data.analysis && (
+                {!diarySettings && (
+                  <CollapseCard title="Интерпретация задания">
+                    <ul className="ts-rows">
                       <li className="ts-row ts-row--top">
                         <div className="ts-scale">
-                          <p className="ts-scale__title">Анализ материалов:</p>
+                          <p className="ts-scale__title">Цель задания:</p>
                           <div className="task-pad task-pad--inline">
-                            <Paragraphs text={data.analysis} />
+                            <Paragraphs text={data.goal} />
                           </div>
                         </div>
                       </li>
-                    )}
-                  </ul>
-                </CollapseCard>
+                      {data.analysis && (
+                        <li className="ts-row ts-row--top">
+                          <div className="ts-scale">
+                            <p className="ts-scale__title">Анализ материалов:</p>
+                            <div className="task-pad task-pad--inline">
+                              <Paragraphs text={data.analysis} />
+                            </div>
+                          </div>
+                        </li>
+                      )}
+                    </ul>
+                  </CollapseCard>
+                )}
               </>
             }
           />

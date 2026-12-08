@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { LibraryTask } from '../../data/library';
-import { JOURNAL_FORM, emptyValues, progressOf, type PermanentRule, type TaskSettingsData, type TaskValues } from '../../data/taskValues';
+import { JOURNAL_FORM, emptyValues, progressOf, type PermanentRule, type TaskFormOptions, type TaskSettingsData, type TaskValues } from '../../data/taskValues';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
 import { FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, entryStep, taskSteps } from './PassParts';
 import { TaskForm } from './TaskForm';
@@ -12,7 +12,7 @@ interface TaskPreviewProps {
   task: LibraryTask;
   data: TaskSettingsData;
   form: string;
-  options: { comment: boolean; state: boolean };
+  options: TaskFormOptions;
   deadline: string;
   message: string;
   permanent?: PermanentRule;

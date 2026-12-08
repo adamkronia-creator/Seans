@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, setTaskRunStep, useTaskRun } from '../../data/selfTask';
-import { JOURNAL_FORM, progressOf, type PermanentRule, type TaskSettingsData } from '../../data/taskValues';
+import { JOURNAL_FORM, progressOf, type PermanentRule, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
 import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
 import { ConfirmSheet, FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, entryStep, taskSteps, unfilledText, type TaskStep } from './PassParts';
@@ -31,7 +31,7 @@ interface TaskPassProps {
   /** Форма бланка выбрана заранее в настройках задания: при выполнении её не спрашивают */
   form: string;
   /** Что включено в настройках: комментарий и оценка состояния */
-  options: { comment: boolean; state: boolean };
+  options: TaskFormOptions;
   /** Задание выполнено и сохранено: номер результата (у клиента не вызывается: он остаётся на экране «Спасибо») */
   onDone?: (resultId: string) => void;
   client?: TaskClient;

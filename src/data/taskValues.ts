@@ -49,6 +49,12 @@ export interface TaskSection {
   fields: TaskField[];
 }
 
+export interface TaskFormOptions {
+  comment: boolean;
+  state: boolean;
+  examples?: boolean;
+}
+
 export interface TaskBlankData {
   /** Инструкция клиенту: абзацы; у заданий с формами начала фраз зависят от формы */
   rules: (form: string) => string[];

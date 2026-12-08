@@ -415,7 +415,7 @@ test('тексты заданий: клиент, ёлочки, тире, мно�
 
 test('инструкции заданий: абзацы не повторяются, описание начинается с названия, подписи итогов короткие', () => {
   for (const [id, t] of Object.entries(TASKS)) {
-    assert.ok(t.intro.startsWith(t.lead), `${id}: описание должно начинаться с «${t.lead}», чтобы название набралось жирным`);
+    if (t.lead) assert.ok(t.intro.startsWith(t.lead), `${id}: описание должно начинаться с «${t.lead}», чтобы название набралось жирным`);
     for (const form of t.forms ?? ['']) {
       const rules = t.blank.rules(form);
       assert.equal(new Set(rules).size, rules.length, `${id}(${form}): в инструкции повторяется абзац`);

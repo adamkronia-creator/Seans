@@ -27,6 +27,7 @@ import {
   type TaskField,
   type TaskSection,
   type TaskSettingsData,
+  type TaskFormOptions,
   type TaskValues,
 } from '../../data/taskValues';
 import './TaskForm.css';
@@ -606,12 +607,13 @@ function DiaryList({ field, entry, scope, descriptionId, onChange }: {
   );
 }
 
-function EntryPanel({ field, section, instructions, letter, example, outlined = Boolean(letter), rest = [], entry, scope, onChange }: {
+function EntryPanel({ field, section, instructions, letter, example, showExamples = true, outlined = Boolean(letter), rest = [], entry, scope, onChange }: {
   field: TaskField;
   section?: TaskSection;
   instructions?: string[];
   letter?: string;
   example?: string;
+  showExamples?: boolean;
   outlined?: boolean;
   rest?: TaskField[];
   entry: TaskValues;
@@ -635,7 +637,7 @@ function EntryPanel({ field, section, instructions, letter, example, outlined = 
   } : undefined;
   return (
     <FormPanel title={section?.title ?? label} instructions={paragraphs} diary={outlined} letter={letter} callout={section?.callout}
-      example={example ?? (field.kind === 'text' ? field.example : undefined)}
+      example={showExamples ? example ?? (field.kind === 'text' ? field.example : undefined) : undefined}
       beforeDivider={field.kind === 'factors' && <PieSummary list={entry.factors[field.id] ?? []} ownLabel={field.ownLabel} />}
       footer={addRow && (
       <Collapse className="tf-entry-panel__footer" open={addRow.open}>
@@ -1009,7 +1011,7 @@ interface TaskFormProps {
   data: TaskSettingsData;
   form: string;
   /** Что включено в настройках: от этого зависит, что есть в бланке */
-  options: { comment: boolean; state: boolean };
+  options: TaskFormOptions;
   values: TaskValues;
   /** Без обработчика бланк показан только для просмотра */
   onChange?: (next: TaskValues) => void;
@@ -1051,7 +1053,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         if (only && only !== 'form' && !ids.includes(section.id)) return null;
         if (section.layout === 'entry') {
           return <EntryPanel key={section.id} section={section} field={section.fields[0]}
-            entry={values} outlined={outlined} onChange={onChange} />;
+            entry={values} outlined={outlined} showExamples={options.examples} onChange={onChange} />;
         }
         if (separateTextPanels && section.fields.every((field) => field.kind === 'text')) {
           return section.fields.map((field) => (
