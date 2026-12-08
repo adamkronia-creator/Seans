@@ -193,6 +193,7 @@
   --controls-fill: color-mix(in srgb, var(--bg-bar) var(--task-header-tint), transparent);
   --controls-blur: blur(var(--space-3)) saturate(1.5);
   outline: none;
+  box-shadow: none;
 }
 
 :root[data-ink='light'] [data-pm] .test-settings--controls-header[data-task='evidence'] .task-pass-header {
