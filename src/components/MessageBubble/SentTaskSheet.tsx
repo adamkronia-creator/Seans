@@ -1,6 +1,6 @@
 import type { Message, SentTaskOptions } from '../../data/messages';
 import type { LibraryTask } from '../../data/library';
-import { limitText, TASK_DEADLINES } from '../../data/taskValues';
+import { limitText, taskFormLabel, TASK_DEADLINES } from '../../data/taskValues';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
 import './SentTestSheet.css';
@@ -35,7 +35,7 @@ export function SentTaskSheet({ message, task, onClose }: SentTaskSheetProps) {
 
   // Порядок и подписи те же, что на экране «Настройка задания»
   const rows: Row[] = [
-    ...(options.form ? [{ label: options.formLabel ?? 'Форма бланка', value: options.form }] : []),
+    ...(options.form ? [{ label: options.formLabel ?? 'Форма бланка', value: taskFormLabel(options.form) }] : []),
     ...(message.task === 'evidence' ? [{ label: 'Примеры в бланке', ...onOff(options.examples ?? true) }] : []),
     { label: 'Комментарий клиента', ...onOff(options.comment) },
     { label: 'Оценка состояния', ...onOff(options.state) },

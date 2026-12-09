@@ -9,7 +9,6 @@ import { PreviewSheet, SendSheet } from './SendSheet';
 import { copyText } from '../../utils/clipboard';
 import { CollapseCard } from './TestBlank';
 import { FormPanel } from './FormPanel';
-import { formatTestForm } from './FormMenu';
 import { MessageField, Row, SettingChoice } from './TestSettings';
 import { SettingsTabs } from './SettingsTabs';
 import { SettingsMaterials } from './SettingsMaterials';
@@ -319,7 +318,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                         value={form}
                         options={data.forms.map((value) => ({
                           value,
-                          label: data.formCount ? formText(data, value) : formatTestForm(value),
+                          label: formText(data, value),
                         }))}
                         disabled={locked}
                         active={settingsTab === 0}

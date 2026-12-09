@@ -679,7 +679,7 @@ function StateScale({ labels, value, onChange, descriptionId }: {
   }
   return (
     <ul className="blank-answers" role="radiogroup"
-      aria-label="Как вы себя чувствуете" aria-describedby={descriptionId}>
+      aria-label="Оценка состояния" aria-describedby={descriptionId}>
       {labels.map((label, i) => (
         <li key={label}>
           <label className="blank-answer">
@@ -1087,8 +1087,9 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           instructions={[data.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.']}
           optional={Boolean(onChange)}>{stateScale}</FormPanel>
       ) : (
-        <CollapseCard title="Как вы себя чувствуете?" badge={onChange && <span className="blank-card__badge">Необязательно</span>}>
+        <CollapseCard title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} badge={onChange && <span className="blank-card__badge">Необязательно</span>}>
           <div className="tf-body">
+            {data.blank.stateHint && <p className="tf-hint">{taskProse(data.blank.stateHint)}</p>}
             {stateScale()}
           </div>
         </CollapseCard>

@@ -203,8 +203,12 @@ const volumeText = (data: TaskSettingsData, form?: string): string => {
   return `${n} ${plural(n, data.volume.unit)}`;
 };
 
-/** Выбранная форма бланка словами: «Женская» или, если форма — число записей, «3 записи» */
-export const formText = (data: TaskSettingsData, form: string): string => (data.formCount ? volumeText(data, form) : form);
+const TASK_FORM_LABELS: Record<string, string> = { Мужская: 'Я должен', Женская: 'Я должна' };
+
+export const taskFormLabel = (form: string): string => TASK_FORM_LABELS[form] ?? form;
+
+/** Выбранная форма бланка словами: «Я должна» или, если форма — число записей, «3 записи» */
+export const formText = (data: TaskSettingsData, form: string): string => (data.formCount ? volumeText(data, form) : taskFormLabel(form));
 
 /** Задания, у которых есть экран настройки, бланк и выполнение (остальные пока только в списке) */
 const TASKS_WITH_SETTINGS = [

@@ -413,6 +413,25 @@ test('тексты заданий: клиент, ёлочки, тире, мно�
   assert.ok(checked > 600, 'строк подозрительно мало: проверка перестала читать тексты');
 });
 
+test('тексты обновлённых заданий обходятся без буквы «у»', () => {
+  for (const item of TASK_LIBRARY) {
+    if (item.id === 'evidence' || item.id === 'pie') continue;
+    const data = TASKS[item.id];
+    for (const text of [item.title, item.description, item.catalogDescription, item.blurb, data.message, data.blank.stateHint, data.blank.stateTitle, ...data.approaches]) {
+      assert.doesNotMatch(text ?? '', /у/i, item.id);
+    }
+    for (const { where, text } of taskStrings(item.id, data)) assert.doesNotMatch(text, /у/i, where);
+    const forms = data.formCount ? [...data.forms, 'journal'] : data.forms ?? [''];
+    for (const form of forms) {
+      assert.doesNotMatch(JSON.stringify(data.blank.sections(form)), /у/i, item.id);
+      assert.doesNotMatch(data.blank.rules(form, 'print').join('\n'), /у/i, item.id);
+    }
+  }
+  assert.ok(findTasks('Фраза, которую я запомнил').includes('phrase'));
+  assert.ok(findTasks('Если никто не узнает').includes('secret'));
+  assert.ok(findTasks('Письмо себе с сочувствием').includes('self-compassion'));
+});
+
 test('инструкции заданий: абзацы не повторяются, описание начинается с названия, подписи итогов короткие', () => {
   for (const [id, t] of Object.entries(TASKS)) {
     if (t.lead) assert.ok(t.intro.startsWith(t.lead), `${id}: описание должно начинаться с «${t.lead}», чтобы название набралось жирным`);

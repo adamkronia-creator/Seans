@@ -208,7 +208,7 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [5, 10],
     duration: '5–10 мин',
     ageFrom: 16,
-    aliases: ['Детские фразы', 'Родительские послания', 'Ранние убеждения'],
+    aliases: ['Фраза, которую я запомнил', 'Детские фразы', 'Родительские послания', 'Ранние убеждения'],
   },
   secret: {
     domains: ['values'],
@@ -217,7 +217,7 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [3, 5],
     duration: '3–5 мин',
     ageFrom: 16,
-    aliases: ['Если бы никто не узнал', 'Тайные желания', 'Свобода выбора'],
+    aliases: ['Если никто не узнает', 'Если бы никто не узнал', 'Тайные желания', 'Свобода выбора'],
   },
   'self-compassion': {
     domains: ['selfcompassion'],
@@ -226,7 +226,7 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [8, 12],
     duration: '8–12 мин',
     ageFrom: 16,
-    aliases: ['Самосострадание', 'Сочувственное письмо', 'Письмо поддержки', 'Самокритика'],
+    aliases: ['Письмо себе с сочувствием', 'Самосострадание', 'Сочувственное письмо', 'Письмо поддержки', 'Самокритика'],
   },
   'assertive-no': {
     domains: ['communication'],

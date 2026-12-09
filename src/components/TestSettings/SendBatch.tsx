@@ -213,8 +213,8 @@ function TaskFields({ item, o, onChange }: { item: LibraryItem; o: TaskOpts; onC
       <CollapseCard title="Особенности задания">
         <ul className="ts-rows">
           {data.forms && (!data.formCount || !o.permanent) && (
-            <Row label={formLabel} info value={data.forms.length === 1 ? data.forms[0] : undefined}>
-              {data.forms.length > 1 && <FormMenu forms={data.forms} value={o.form} title={formLabel} hint={data.formHint} format={data.formCount ? (v) => formText(data, v) : undefined} onChange={(form) => onChange({ form })} />}
+            <Row label={formLabel} info value={data.forms.length === 1 ? formText(data, data.forms[0]) : undefined}>
+              {data.forms.length > 1 && <FormMenu forms={data.forms} value={o.form} title={formLabel} hint={data.formHint} format={(form) => formText(data, form)} onChange={(form) => onChange({ form })} />}
             </Row>
           )}
           <Row label="Комментарий клиента" help="comment">
