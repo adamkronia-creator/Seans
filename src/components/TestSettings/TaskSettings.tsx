@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { IconTestMic } from '../icons';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Switch } from '../Switch/Switch';
 import { Collapse } from '../Collapse/Collapse';
 import { ScrollHost } from '../ScrollHost/ScrollHost';
@@ -7,13 +6,11 @@ import { Toast } from '../Toast/Toast';
 import { SELF_ID } from './TestActions';
 import { PreviewSheet, SendSheet } from './SendSheet';
 import { copyText } from '../../utils/clipboard';
-import { CollapseCard } from './TestBlank';
 import { FormPanel } from './FormPanel';
-import { MessageField, Row, SettingChoice } from './TestSettings';
+import { Row, SettingChoice } from './TestSettings';
 import { SettingsTabs } from './SettingsTabs';
 import { SettingsMaterials } from './SettingsMaterials';
 import { HelpContext } from '../OptionHelp/HelpScenes';
-import { TestHeader } from './TestHeader';
 import { TaskPassHeader } from './PassParts';
 import { FavoriteButton } from '../LibraryCard/FavoriteButton';
 import { TaskForm } from './TaskForm';
@@ -53,23 +50,13 @@ import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
 import IconRowVolume from '../../assets/icons/solar/checklist-minimalistic.svg?react';
 import IconRowComment from '../../assets/icons/solar/chat-round.svg?react';
 import IconRowState from '../../assets/icons/solar/smile-circle.svg?react';
-import IconRowMessage from '../../assets/icons/solar/chat-round-dots.svg?react';
 import './TaskSettings.css';
 
 /** Что показано под шапкой: настройки, бланк, пример выполнения или выполнение самому */
 type View = 'settings' | 'blank' | 'example' | 'pass';
 
-const STATUS: Record<View, string> = {
-  settings: 'Настройка задания',
-  blank: 'Бланк задания',
-  example: 'Пример выполнения',
-  pass: 'Выполнение задания',
-};
-
-function TaskSettingsPanel({ title, diary, children }: { title: string; diary: boolean; children: ReactNode }) {
-  return diary
-    ? <FormPanel title={title} className="task-settings__panel" diary>{() => children}</FormPanel>
-    : <CollapseCard title={title}>{children}</CollapseCard>;
+function TaskSettingsPanel({ title, children }: { title: string; children: ReactNode }) {
+  return <FormPanel title={title} className="task-settings__panel" diary>{() => children}</FormPanel>;
 }
 
 /** Бланк задания, как его увидит клиент: можно печатать, но написанное нигде не сохраняется */
@@ -91,7 +78,7 @@ function ExampleView({ task, form, options }: { task: LibraryTask; form: string;
       options={options}
       values={exampleValues(data, form)}
       after={
-        <CollapseCard title="Что можно отметить">
+        <TaskSettingsPanel title="Что можно отметить">
           <div className="task-pad">
             <ul className="ts-scale__list task-notes">
               {data.example.notes.map((note) => (
@@ -103,7 +90,7 @@ function ExampleView({ task, form, options }: { task: LibraryTask; form: string;
             </ul>
             <p className="task-hint">Пример учебный: выводы по реальному заданию делайте вместе с клиентом</p>
           </div>
-        </CollapseCard>
+        </TaskSettingsPanel>
       }
     />
   );
@@ -155,19 +142,6 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   const [resultId, setResultId] = useState<string | null>(null);
   const toastTimer = useRef<number>();
   const [settingsTab, setSettingsTab] = useState(0);
-  const [stripSlot, setStripSlot] = useState<HTMLDivElement | null>(null);
-  const screenRef = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const screen = screenRef.current;
-    const header = screen?.querySelector<HTMLElement>(':scope > .task-pass-header');
-    if (!screen || !header) return;
-    const measure = () => screen.style.setProperty('--task-header-overlap', `${header.offsetHeight}px`);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(header);
-    return () => observer.disconnect();
-  }, [view, resultId]);
-
   const notify = (text: string) => {
     setToast(text);
     window.clearTimeout(toastTimer.current);
@@ -183,9 +157,11 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   useSwipeBack('.test-settings', !resultId && (view === 'settings' || view === 'blank' || view === 'example'), () => (view === 'settings' ? onBack() : openView('settings')));
 
   if (!data) return null;
-  const controlsHeader = task.id === 'pie';
-  const outlinedSettings = task.id === 'evidence' || controlsHeader;
-  const options = { comment, state, ...(outlinedSettings ? { examples } : {}) };
+  const hasExamples = data.blank.sections(form).some(({ fields }) => fields.some((field) =>
+    (field.kind === 'text' && Boolean(field.example)) ||
+    (field.kind === 'entries' && field.groups.some((group) => Boolean(group.example)))
+  ));
+  const options = { comment, state, ...(hasExamples ? { examples } : {}) };
   const formLabel = data.formLabel ?? 'Форма бланка';
 
   // Настройки журнала передаются вместе с карточкой назначения.
@@ -231,9 +207,6 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
     );
   }
 
-  // Задание, отправленное себе, открыто как у клиента: тот же интерфейс, только без «избранного» в шапке, с сообщением специалиста и «Спасибо» в конце
-  const live = Boolean(incoming) && view === 'pass';
-  const compactPass = data.blank.layout === 'outlined' && view === 'pass';
   const client = incoming ? {
     message: so?.note ?? '',
     deadline,
@@ -243,39 +216,17 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
     onExit: onBack,
   } : undefined;
 
-  const messageEditor = (
-    <>
-      <MessageField value={message} readOnly={locked} onChange={setMessage} limit={TASK_MESSAGE_LIMIT} />
-      <div className="ts-message__foot">
-        <span className="ts-message__count">
-          {message.length} / {TASK_MESSAGE_LIMIT}
-        </span>
-        <button type="button" disabled={locked} className="ts-message__mic" aria-label="Надиктовать сообщение">
-          <IconTestMic />
-        </button>
-      </div>
-    </>
-  );
-
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
-    <section ref={controlsHeader ? screenRef : undefined} data-task={task.id} className={`test-settings${locked ? ' test-settings--sent' : ''}${controlsHeader ? ' test-settings--controls-header' : ''}`}>
-      {outlinedSettings && view !== 'pass' ? (
+    <section className={`test-settings test-settings--task${locked ? ' test-settings--sent' : ''}`}>
+      {view !== 'pass' && (
         <TaskPassHeader title={task.title} onBack={view === 'settings' ? onBack : stepBack}
           trailing={<TaskFavorite task={task} />} />
-      ) : !compactPass && <TestHeader
-        test={task}
-        kind="task"
-        client={live ? {} : undefined}
-        status={client?.assignment ? 'Запись задания' : live ? 'Задание от вашего специалиста' : locked && view === 'settings' ? 'Отправленное задание' : STATUS[view]}
-        onBack={view === 'settings' ? onBack : stepBack}
-        slotRef={view === 'pass' ? setStripSlot : undefined}
-      />}
+      )}
 
       {view === 'pass' ? (
         <TaskPass
-          header={compactPass ? { title: task.title, onBack: stepBack } : undefined}
-          stripHost={stripSlot}
+          header={{ title: task.title, onBack: stepBack }}
           taskId={task.id}
           data={data}
           form={form}
@@ -307,7 +258,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
             onBack={onBack}
             setup={
               <>
-                <TaskSettingsPanel title={outlinedSettings ? 'Прохождение' : 'Выполнение'} diary={outlinedSettings}>
+                <TaskSettingsPanel title="Прохождение">
                   <ul className="ts-rows">
                     <TaskScheduleFields schedule={schedule} diary={Boolean(data.formCount)} disabled={locked} active={settingsTab === 0}
                       onChange={(patch) => setSchedule((current) => ({ ...current, ...patch }))} />
@@ -325,7 +276,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                         onChange={setForm}
                       />
                     )}
-                    {outlinedSettings && (
+                    {hasExamples && (
                       <Row Icon={IconRowForm} label="Добавить примеры">
                         <Switch checked={examples} disabled={locked} onChange={setExamples} label="Добавить примеры" />
                       </Row>
@@ -333,7 +284,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                   </ul>
                 </TaskSettingsPanel>
 
-                <TaskSettingsPanel title="Завершение" diary={outlinedSettings}>
+                <TaskSettingsPanel title="Завершение">
                   <ul className="ts-rows">
                     <Row Icon={IconRowComment} label="Комментарий клиента">
                       <Switch checked={comment} disabled={locked} onChange={setComment} label="Комментарий клиента" />
@@ -344,41 +295,24 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                   </ul>
                 </TaskSettingsPanel>
 
-                {outlinedSettings ? (
-                  <FormPanel title="Сообщение для клиента" className="task-settings__message" diary
-                    action={<Switch checked={messageOn} disabled={locked} onChange={setMessageOn} label="Сообщение для клиента" />}>
-                    {() => (
-                      <Collapse open={messageOn}>
-                        <div className="task-settings__message-field">
-                          <DiaryAnswer id="ts-message" label="Сообщение для клиента" placeholder="Напишите сообщение"
-                            value={message} limit={TASK_MESSAGE_LIMIT} rows={2} readOnly={locked || !messageOn} onChange={setMessage} />
-                        </div>
-                      </Collapse>
-                    )}
-                  </FormPanel>
-                ) : (
-                  <section className="ts-card ts-message-card">
-                    <ul className="ts-rows">
-                      <Row Icon={IconRowMessage} label="Сообщение для клиента">
-                        <Switch checked={messageOn} disabled={locked} onChange={setMessageOn} label="Сообщение для клиента" />
-                      </Row>
-                    </ul>
-                    <div className={`blank-card__collapse${messageOn ? ' blank-card__collapse--open' : ''}`} aria-hidden={!messageOn}>
-                      <div className="blank-card__inner">
-                        <div className="blank-card__body ts-message">
-                          {messageEditor}
-                        </div>
+                <FormPanel title="Сообщение для клиента" className="task-settings__message" diary
+                  action={<Switch checked={messageOn} disabled={locked} onChange={setMessageOn} label="Сообщение для клиента" />}>
+                  {() => (
+                    <Collapse open={messageOn}>
+                      <div className="task-settings__message-field">
+                        <DiaryAnswer id="ts-message" label="Сообщение для клиента" placeholder="Напишите сообщение"
+                          value={message} limit={TASK_MESSAGE_LIMIT} rows={2} readOnly={locked || !messageOn} onChange={setMessage} />
                       </div>
-                    </div>
-                  </section>
-                )}
+                    </Collapse>
+                  )}
+                </FormPanel>
               </>
             }
             description={
               <>
-                <TaskSettingsPanel title="Общая информация" diary={outlinedSettings}>
+                <TaskSettingsPanel title="Общая информация">
                   <ul className="ts-rows ts-info-rows">
-                    {!outlinedSettings && (
+                    {task.id !== 'evidence' && task.id !== 'pie' && (
                       <Row Icon={IconRowVolume} label={data.volume.label} value={data.formCount ? assignmentForm : data.volume.value} />
                     )}
                     <Row Icon={IconRowTime} label="Время выполнения" value={data.duration} />
@@ -386,52 +320,29 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                   </ul>
                 </TaskSettingsPanel>
 
-                <TaskSettingsPanel title="Описание задания" diary={outlinedSettings}>
-                  <div className={outlinedSettings ? 'task-settings__prose' : 'ts-desc'}>
+                <TaskSettingsPanel title="Описание задания">
+                  <div className="task-settings__prose">
                     <Paragraphs text={data.intro} lead={data.lead} />
                   </div>
                 </TaskSettingsPanel>
-                {outlinedSettings && (
-                  <FormPanel title="Цель задания" diary>
-                    {() => <div className="task-settings__prose"><Paragraphs text={data.goal} /></div>}
-                  </FormPanel>
+                <TaskSettingsPanel title="Цель задания">
+                  <div className="task-settings__prose"><Paragraphs text={data.goal} /></div>
+                </TaskSettingsPanel>
+                {data.analysis && (
+                  <TaskSettingsPanel title="Анализ материалов">
+                    <div className="task-settings__prose"><Paragraphs text={data.analysis} /></div>
+                  </TaskSettingsPanel>
                 )}
               </>
             }
             materials={
-              <>
-                <SettingsMaterials
-                  className={outlinedSettings ? 'task-settings__materials' : undefined}
-                  blankLabel="Бланк задания"
-                  exampleLabel="Пример выполнения"
-                  onBlank={() => openView('blank')}
-                  onExample={() => openView('example')}
-                />
-                {!outlinedSettings && (
-                  <CollapseCard title="Интерпретация задания">
-                    <ul className="ts-rows">
-                      <li className="ts-row ts-row--top">
-                        <div className="ts-scale">
-                          <p className="ts-scale__title">Цель задания:</p>
-                          <div className="task-pad task-pad--inline">
-                            <Paragraphs text={data.goal} />
-                          </div>
-                        </div>
-                      </li>
-                      {data.analysis && (
-                        <li className="ts-row ts-row--top">
-                          <div className="ts-scale">
-                            <p className="ts-scale__title">Анализ материалов:</p>
-                            <div className="task-pad task-pad--inline">
-                              <Paragraphs text={data.analysis} />
-                            </div>
-                          </div>
-                        </li>
-                      )}
-                    </ul>
-                  </CollapseCard>
-                )}
-              </>
+              <SettingsMaterials
+                className="task-settings__materials"
+                blankLabel="Бланк задания"
+                exampleLabel="Пример выполнения"
+                onBlank={() => openView('blank')}
+                onExample={() => openView('example')}
+              />
             }
           />
 

@@ -36,7 +36,7 @@ export function SentTaskSheet({ message, task, onClose }: SentTaskSheetProps) {
   // Порядок и подписи те же, что на экране «Настройка задания»
   const rows: Row[] = [
     ...(options.form ? [{ label: options.formLabel ?? 'Форма бланка', value: taskFormLabel(options.form) }] : []),
-    ...(message.task === 'evidence' ? [{ label: 'Примеры в бланке', ...onOff(options.examples ?? true) }] : []),
+    ...(options.examples !== undefined || message.task === 'evidence' ? [{ label: 'Примеры в бланке', ...onOff(options.examples ?? true) }] : []),
     { label: 'Комментарий клиента', ...onOff(options.comment) },
     { label: 'Оценка состояния', ...onOff(options.state) },
     { label: 'Постоянное задание', ...onOff(Boolean(permanent)) },

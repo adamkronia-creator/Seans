@@ -73,6 +73,7 @@ const SHOULD: TaskSettingsData = {
   forms: [MALE, FEMALE],
   message: TASK_MESSAGE,
   blank: {
+    layout: 'outlined',
     rules: (form, medium) => [
       `Вам предлагается закончить десять предложений. Начала фраз: «${form === FEMALE ? 'Я должна' : 'Я должен'}…», «От меня ожидают…» и «Мне нельзя…».`,
       medium === 'print'
@@ -701,6 +702,7 @@ const WORRY: TaskSettingsData = {
   age: '16+',
   message: TASK_MESSAGE,
   blank: {
+    layout: 'outlined',
     rules: (form, medium) => {
       const n = countOf(form);
       return [
@@ -829,6 +831,7 @@ const ACTIVATION: TaskSettingsData = {
   age: '16+',
   message: TASK_MESSAGE,
   blank: {
+    layout: 'outlined',
     rules: (form, medium) => {
       const n = countOf(form);
       return [

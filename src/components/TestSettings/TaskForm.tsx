@@ -488,7 +488,7 @@ function List({ field, rows, onChange, scope, ratings }: { field: ListField; row
  * Записи: страницы дневника, дела плана, беспокойства. У каждой те же поля, разложенные по группам («До дела», «После дела»), запись — плитка.
  * Лишнюю запись можно убрать (одна остаётся), добавить — до предела. В просмотре пустые записи не показаны.
  */
-function Entries({ field, values, onChange }: { field: EntriesField; values: TaskValues; onChange?: (next: TaskValues) => void }) {
+function Entries({ field, values, onChange, showExamples }: { field: EntriesField; values: TaskValues; onChange?: (next: TaskValues) => void; showExamples?: boolean }) {
   const list = entriesOf(field, values);
   const shown = onChange ? list : filledEntries(field, values);
   const panels = field.layout === 'panels' && Boolean(onChange);
@@ -505,7 +505,7 @@ function Entries({ field, values, onChange }: { field: EntriesField; values: Tas
                 <h5 className="tf-entry__title">{title}</h5>
                 {onChange && list.length > 1 && <RemoveButton label={`Удалить: ${title}`} filled={entryFilled(field, entry)} onClick={() => set(list.filter((_, j) => j !== i))} />}
               </div>
-              <EntryGroups field={field} entry={entry} title={title} panels={panels}
+              <EntryGroups field={field} entry={entry} title={title} panels={panels} showExamples={showExamples}
                 onChange={onChange && ((next) => set(list.map((e, j) => (j === i ? next : e))))} />
             </li>
           );
@@ -517,13 +517,14 @@ function Entries({ field, values, onChange }: { field: EntriesField; values: Tas
 }
 
 /** Группы полей одной записи; поля из `skip` не показаны (их вынесли на последнюю страницу) */
-function EntryGroups({ field, entry, title, skip = [], onChange, panels = false, groupIndex }: {
+function EntryGroups({ field, entry, title, skip = [], onChange, panels = false, groupIndex, showExamples }: {
   field: EntriesField;
   entry: TaskValues;
   title: string;
   skip?: string[];
   onChange?: (next: TaskValues) => void;
   panels?: boolean;
+  showExamples?: boolean;
   groupIndex?: number;
 }) {
   return (
@@ -533,7 +534,7 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false,
         const fields = group.fields.filter((inner) => !skip.includes(inner.id));
         const [first, ...rest] = fields;
         if (panels && (first?.kind === 'text' || first?.kind === 'list')) {
-          return <EntryPanel key={first.id} field={first} instructions={group.instructions} letter={group.letter} example={group.example}
+          return <EntryPanel key={first.id} field={first} instructions={group.instructions} letter={group.letter} example={group.example} showExamples={showExamples}
             rest={rest} entry={entry} scope={title} onChange={onChange} />;
         }
         return (
@@ -867,15 +868,16 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
 }
 
 /** Раздел бланка: карточка с заголовком, пояснением и полями. Если в нём записи, поля лежат на плитках, и поле карточки 12 */
-function TaskSectionCard({ section, values, onChange, outlined }: {
+function TaskSectionCard({ section, values, onChange, outlined, showExamples }: {
   section: TaskSection;
   values: TaskValues;
   onChange?: (next: TaskValues) => void;
   outlined?: boolean;
+  showExamples?: boolean;
 }) {
   const [first] = section.fields;
   if (onChange && section.fields.length === 1 && first.kind === 'entries' && first.layout === 'panels') {
-    return <div className="tf-entry-flow"><Entries field={first} values={values} onChange={onChange} /></div>;
+    return <div className="tf-entry-flow"><Entries field={first} values={values} onChange={onChange} showExamples={showExamples} /></div>;
   }
   let sentence = 0;
   const fields = section.fields.map((field) => (
@@ -910,6 +912,7 @@ function EntryPage({
   values,
   onChange,
   onStep,
+  showExamples,
 }: {
   section: TaskSection;
   field: EntriesField;
@@ -918,6 +921,7 @@ function EntryPage({
   groupIndex?: number;
   values: TaskValues;
   onChange: (next: TaskValues) => void;
+  showExamples?: boolean;
   onStep?: (sectionId: string, index: number, groupIndex?: number) => void;
 }) {
   const list = entriesOf(field, values);
@@ -937,7 +941,7 @@ function EntryPage({
     />
   );
   const groups = (
-    <EntryGroups field={field} entry={entry} title={title} skip={late} panels={panels} groupIndex={groupIndex}
+    <EntryGroups field={field} entry={entry} title={title} skip={late} panels={panels} groupIndex={groupIndex} showExamples={showExamples}
       onChange={(next) => set(list.map((e, j) => (j === at ? next : e)))} />
   );
   const add = list.length < field.max && (groupIndex === undefined || groupIndex === field.groups.length - 1) && (
@@ -966,13 +970,9 @@ function EntryPage({
   }
 
   return (
-    <CollapseCard title={title} badge={remove}>
-      <div className="tf-body">
-        {section.hint && <p className="tf-hint tf-intro">{taskProse(section.hint)}</p>}
-        {groups}
-        {add}
-      </div>
-    </CollapseCard>
+    <FormPanel title={title} diary action={remove} instructions={section.hint?.split('\n\n')}>
+      {() => <div className="tf-body tf-body--outlined">{groups}{add}</div>}
+    </FormPanel>
   );
 }
 
@@ -983,8 +983,8 @@ function LateCard({ field, late, values, onChange }: { field: EntriesField; late
   const lateFields = entryFields(field).filter((inner) => late.includes(inner.id));
   const first = entryFields(field).find((inner) => inner.kind === 'text');
   return (
-    <CollapseCard title="После разбора">
-      <div className="tf-body tf-body--tiles">
+    <FormPanel title="После разбора" diary>
+      {() => <div className="tf-body tf-body--outlined tf-body--tiles">
         <ol className="tf-entries">
           {list.map((entry, i) => {
             const title = `${field.title} ${i + 1}`;
@@ -1002,8 +1002,8 @@ function LateCard({ field, late, values, onChange }: { field: EntriesField; late
             );
           })}
         </ol>
-      </div>
-    </CollapseCard>
+      </div>}
+    </FormPanel>
   );
 }
 
@@ -1045,7 +1045,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         const each = entries && ids.map((id) => new RegExp(`^each:${section.id}:(\\d+)(?::(\\d+))?$`).exec(id)).find(Boolean);
         if (entries && each && onChange) {
           return <EntryPage key={section.id} section={section} field={entries} late={data.blank.late ?? []} index={Number(each[1])}
-            groupIndex={each[2] === undefined ? undefined : Number(each[2])} values={values} onChange={onChange} onStep={onEntryStep} />;
+            groupIndex={each[2] === undefined ? undefined : Number(each[2])} values={values} onChange={onChange} onStep={onEntryStep} showExamples={options.examples} />;
         }
         if (entries && ids.includes(`late:${section.id}`)) {
           return <LateCard key={section.id} field={entries} late={data.blank.late ?? []} values={values} onChange={onChange} />;
@@ -1057,10 +1057,10 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         }
         if (separateTextPanels && section.fields.every((field) => field.kind === 'text')) {
           return section.fields.map((field) => (
-            <EntryPanel key={field.id} field={field} entry={values} outlined={outlined} onChange={onChange} />
+            <EntryPanel key={field.id} field={field} entry={values} outlined={outlined} showExamples={options.examples} onChange={onChange} />
           ));
         }
-        return <TaskSectionCard key={section.id} section={section} values={values} onChange={onChange} outlined={outlined && !entries} />;
+        return <TaskSectionCard key={section.id} section={section} values={values} onChange={onChange} outlined={outlined} showExamples={options.examples} />;
       })}
       {options.comment && (!only || ids.includes('comment')) && (panelLayout ? (
         <FormPanel title="Комментарий" diary={outlined}
