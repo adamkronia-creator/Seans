@@ -21,7 +21,7 @@ import { TaskSettings } from './components/TestSettings/TaskSettingsLazy';
 import { TestSettings } from './components/TestSettings/TestSettingsLazy';
 import { getChat } from './data/chatStore';
 import { getFolder, type FolderScope } from './data/folders';
-import { LIBRARY, TASK_LIBRARY } from './data/library';
+import { findLibraryTask, LIBRARY } from './data/library';
 import { FAVORITES_CHAT } from './data/selfTest';
 import { ArchivePage } from './pages/ArchivePage/ArchivePage';
 import { MessagesPage } from './pages/MessagesPage/MessagesPage';
@@ -222,7 +222,7 @@ export default function App() {
       const [, chatId, kind, id, contact] = chatRoute;
       if (getChat(chatId)) {
         const test = kind === 'tests' ? LIBRARY.find((t) => t.id === id) : undefined;
-        const task = kind === 'tasks' ? TASK_LIBRARY.find((t) => t.id === id) : undefined;
+        const task = kind === 'tasks' ? findLibraryTask(id) : undefined;
         if (contact === 'tabs') {
           return {
             key: `chat/${chatId}/tabs`,
@@ -391,7 +391,7 @@ export default function App() {
       }
       // /tasks/<задание>: настройка задания из раздела «Задания»
       const taskId = path.match(/^\/tasks\/([^/]+)/)?.[1];
-      const task = taskId ? TASK_LIBRARY.find((t) => t.id === taskId) : undefined;
+      const task = taskId ? findLibraryTask(taskId) : undefined;
       return task ? page(`tasks/${task.id}`, <TaskSettings task={task} onBack={() => goBack('/')} />, at, true) : page('tasks', <TasksPage />, at, true);
     }
     if (/^\/profile\/photos(?:\/(?:albums|stories))?\/?$/.test(path)) {

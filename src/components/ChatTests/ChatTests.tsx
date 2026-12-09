@@ -10,7 +10,7 @@ import { findClientResult } from '../../data/clientResults';
 import { findClientTaskResult } from '../../data/clientTaskResults';
 import { CLIENT_CHAT, itemsWithStatus, useClientData } from '../../data/clientStore';
 import { clientResultId } from '../../data/resultLinks';
-import { LIBRARY, TASK_LIBRARY } from '../../data/library';
+import { findLibraryTask, LIBRARY } from '../../data/library';
 import { taskApproachLabel } from '../../data/libraryMeta';
 import { useTaskResult, useTaskResults } from '../../data/selfTask';
 import { useMessages } from '../../data/chatStore';
@@ -50,7 +50,7 @@ const TASK_SECTIONS: SectionConfig[] = [
 
 const introParagraph = (intro?: string) => intro?.split('\n\n', 1)[0].trim();
 
-const taskDescription = (taskId: string | undefined) => TASK_LIBRARY.find((t) => t.id === taskId)?.description;
+const taskDescription = (taskId: string | undefined) => findLibraryTask(taskId)?.description;
 
 /** Выполненное задание: дата берётся из результата (у записи постоянного задания добавлен её номер) */
 function DoneTaskRow({ item, onOpen }: { item: PsyTest; onOpen: (id: string) => void }) {
@@ -227,7 +227,7 @@ function useTaskAssignments(chatId: string) {
   const groups = useMessages(chatId);
   const ownResults = useTaskResults();
   return taskAssignments(groups).flatMap((message) => {
-    const task = TASK_LIBRARY.find((item) => item.id === message.task);
+    const task = findLibraryTask(message.task);
     if (!task) return [];
     const count = message.toSelf ? ownResults.filter((item) => item.assignment === message.id).length : assignmentMessages(groups, message.id).length;
     const status = journalStatus(message, count);
@@ -284,7 +284,7 @@ export function ChatTasks({
         const done = item.status === 'done';
         const result = done ? findClientTaskResult(clientResultId(CLIENT_CHAT, item.id)) : undefined;
         const taskId = item.record?.taskId ?? item.id;
-        const task = TASK_LIBRARY.find((task) => task.id === taskId);
+        const task = findLibraryTask(taskId);
         const details = item.record ? `Запись № ${item.record.number}` : item.records && item.description;
         return (
           <ChatActivityCard
@@ -314,7 +314,7 @@ export function SelfTasks({ chatId, onOpen }: { chatId: string; onOpen: (resultI
   const results = useTaskResults();
   const assignments = useTaskAssignments(chatId);
   const items = results.flatMap<PsyTest>((r) => {
-    const task = TASK_LIBRARY.find((t) => t.id === r.taskId);
+    const task = findLibraryTask(r.taskId);
     // id карточки — id результата: по нему открывается экран результата
     return task
       ? [{ id: r.id, title: task.title, description: r.record ? `Запись ${r.record}` : task.description, date: r.date, status: 'done', icon: task.icon, tint: task.tint }]
@@ -328,7 +328,7 @@ export function SelfTasks({ chatId, onOpen }: { chatId: string; onOpen: (resultI
           const assignment = assignments.find((entry) => entry.item.id === item.id);
           if (assignment) return <AssignmentCard key={item.id} entry={assignment} chatId={chatId} />;
           const result = results.find((entry) => entry.id === item.id);
-          const task = TASK_LIBRARY.find((entry) => entry.id === result?.taskId);
+          const task = findLibraryTask(result?.taskId);
           return <ChatActivityCard key={item.id} item={item} kind="task" cover={task?.catalogCover}
             details={result?.record ? `Запись №${result.record}` : undefined} onOpen={() => onOpen(item.id)} />;
         }} />

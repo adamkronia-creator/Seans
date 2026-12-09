@@ -9,7 +9,7 @@ import { copyText } from '../../utils/clipboard';
 import { FormPanel } from './FormPanel';
 import { Row, SettingChoice } from './TestSettings';
 import { SettingsTabs } from './SettingsTabs';
-import { SettingsMaterials } from './SettingsMaterials';
+import { SettingsLinkRow, SettingsMaterials } from './SettingsMaterials';
 import { HelpContext } from '../OptionHelp/HelpScenes';
 import { TaskPassHeader } from './PassParts';
 import { FavoriteButton } from '../LibraryCard/FavoriteButton';
@@ -21,11 +21,14 @@ import { TaskPass } from './TaskPass';
 import { TaskScheduleFields } from './TaskScheduleFields';
 import { TaskPreview } from './TaskPreview';
 import { TaskResult } from './TaskResult';
+import { TaskVariantEditor } from './TaskVariantEditor';
 import { sendMessage } from '../../data/chatStore';
 import { logStep } from '../../data/clientStore';
 import { toggleTaskFavorite, useTaskFavorites, type LibraryTask } from '../../data/library';
 import type { Message } from '../../data/messages';
+import { getTaskVariant } from '../../data/taskVariants';
 import {
+  createTaskVariantDraft,
   emptyValues,
   exampleValues,
   formText,
@@ -50,6 +53,7 @@ import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
 import IconRowVolume from '../../assets/icons/solar/checklist-minimalistic.svg?react';
 import IconRowComment from '../../assets/icons/solar/chat-round.svg?react';
 import IconRowState from '../../assets/icons/solar/smile-circle.svg?react';
+import IconCreateVariant from '../../assets/icons/solar/clipboard-add.svg?react';
 import './TaskSettings.css';
 
 /** Что показано под шапкой: настройки, бланк, пример выполнения или выполнение самому */
@@ -135,7 +139,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   });
   const [messageOn, setMessageOn] = useState(so ? so.note !== '' : true);
   const [message, setMessage] = useState(so ? so.note : (data?.message ?? ''));
-  const [sheet, setSheet] = useState<'preview' | 'send' | 'download' | null>(null);
+  const [sheet, setSheet] = useState<'preview' | 'send' | 'download' | 'variant' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [view, setView] = useState<View>(incoming && data ? 'pass' : 'settings');
   // Результат только что выполненного задания: открывается вместо настроек, «назад» возвращает к ним
@@ -157,7 +161,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   useSwipeBack('.test-settings', !resultId && (view === 'settings' || view === 'blank' || view === 'example'), () => (view === 'settings' ? onBack() : openView('settings')));
 
   if (!data) return null;
-  const hasExamples = data.blank.sections(form).some(({ fields }) => fields.some((field) =>
+  const hasExamples = data.blank.sections(form).some(({ example, fields }) => Boolean(example) || fields.some((field) =>
     (field.kind === 'text' && Boolean(field.example)) ||
     (field.kind === 'entries' && field.groups.some((group) => Boolean(group.example)))
   ));
@@ -342,7 +346,9 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
                 exampleLabel="Пример выполнения"
                 onBlank={() => openView('blank')}
                 onExample={() => openView('example')}
-              />
+              >
+                <SettingsLinkRow Icon={IconCreateVariant} label="Создать свой вариант" onOpen={() => setSheet('variant')} />
+              </SettingsMaterials>
             }
           />
 
@@ -379,7 +385,14 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
         <TaskDownloadSheet title={task.title} data={data} form={data.formCount && rule ? JOURNAL_FORM : form}
           options={options} onClose={() => setSheet(null)} />
       )}
-      {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver} onCopy={copyUrl} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {
+      {sheet === 'variant' && (
+        <TaskVariantEditor initial={createTaskVariantDraft(task, data, form)} onClose={() => setSheet(null)} onSaved={(id) => {
+          setSheet(null);
+          navigate(chatId ? `/chat/${chatId}/tasks/${id}` : `/tasks/${id}`);
+        }} />
+      )}
+      {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver} onCopy={copyUrl}
+        localOnly={Boolean(getTaskVariant(task.id))} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {
         setSheet(null);
         if (!rule) return openView('pass');
         const id = deliver(SELF_ID);

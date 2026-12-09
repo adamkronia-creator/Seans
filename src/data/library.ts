@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { getTaskVariants, subscribeTaskVariants } from './taskVariants';
 import smolIcon from '../assets/tests/smol.webp';
 import bhsIcon from '../assets/tests/bhs.webp';
 import sqIcon from '../assets/tests/sq.webp';
@@ -153,6 +154,30 @@ export const TASK_LIBRARY: LibraryTask[] = [
   { id: 'assertive-no', title: 'Спокойный отказ', description: 'Репетиция спокойного отказа', catalogDescription: 'Развитие навыка отказа и обозначения личной границы', blurb: 'Подберите спокойный ответ на запрос. Предложите вариант ответа, если собеседник спросит снова.', catalogCover: refusalCover, icon: refusalIcon, tint: '#CCDCE4', categories: ['practice'] },
   { id: 'good-enough', title: 'Достаточно хорошо', description: 'Проверка строгого правила', catalogDescription: 'Проверка перфекционистских ожиданий с помощью поведенческого эксперимента', blurb: 'Запишите прогноз, измените одно действие и сравните ожидание с тем, что произошло.', catalogCover: experimentCover, icon: experimentIcon, tint: '#DECDAC', categories: ['practice'] },
 ];
+
+let taskVariantsSnapshot: ReturnType<typeof getTaskVariants> | undefined;
+let taskLibrarySnapshot = TASK_LIBRARY;
+
+export function getTaskLibrary(): LibraryTask[] {
+  const variants = getTaskVariants();
+  if (variants === taskVariantsSnapshot) return taskLibrarySnapshot;
+  taskVariantsSnapshot = variants;
+  taskLibrarySnapshot = variants.flatMap<LibraryTask>((variant) => {
+    const source = TASK_LIBRARY.find((item) => item.id === variant.baseId);
+    return source ? [{
+      ...source,
+      id: variant.id,
+      title: variant.title,
+      description: variant.cardDescription || variant.description,
+      catalogDescription: variant.cardDescription || variant.description,
+      blurb: variant.cardDescription || variant.description,
+    }] : [];
+  }).concat(TASK_LIBRARY);
+  return taskLibrarySnapshot;
+}
+
+export const useTaskLibrary = () => useSyncExternalStore(subscribeTaskVariants, getTaskLibrary, getTaskLibrary);
+export const findLibraryTask = (id: string | undefined) => getTaskLibrary().find((item) => item.id === id);
 
 const taskFavorites = createFavorites(['pie', 'activation', 'worry', 'should', 'secret']);
 export const useTaskFavorites = taskFavorites.use;

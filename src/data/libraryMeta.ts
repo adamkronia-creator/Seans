@@ -1,6 +1,7 @@
 import type { LibraryItem, LibraryTest } from './library';
 import { testSettings } from './testSettings';
 import { topicsOf } from './topics';
+import { getTaskVariant } from './taskVariants';
 
 /*
  * Сведения о тестах и заданиях для поиска и фильтров: что материал оценивает, как долго длится, какой у него результат.
@@ -259,12 +260,12 @@ const APPROACH_NAMES: Record<string, string> = {
 
 /** Основной подход задания: первый в его сведениях */
 export function taskApproachName(id: string): string | undefined {
-  const first = TASK_META[id]?.approaches[0];
+  const first = TASK_META[getTaskVariant(id)?.baseId ?? id]?.approaches[0];
   return first ? APPROACH_NAMES[first] : undefined;
 }
 
 export function taskApproachLabel(id: string): string | undefined {
-  return APPROACHES.find((approach) => approach.id === TASK_META[id]?.approaches[0])?.label;
+  return APPROACHES.find((approach) => approach.id === TASK_META[getTaskVariant(id)?.baseId ?? id]?.approaches[0])?.label;
 }
 
 // ——— Сведения о материале ———
@@ -330,7 +331,8 @@ function describeTest(item: LibraryItem): Described {
 }
 
 function describeTask(item: LibraryItem): Described {
-  const meta = TASK_META[item.id];
+  const sourceId = getTaskVariant(item.id)?.baseId;
+  const meta = TASK_META[sourceId ?? item.id];
   if (!meta) {
     return { facets: { domain: [], approach: [], shape: [], time: [], age: [] }, line: [], aliases: [], topics: topicsOf(item.id), scales: [], domains: [], approaches: [], concepts: [] };
   }
@@ -340,8 +342,8 @@ function describeTask(item: LibraryItem): Described {
     facets: { domain: meta.domains, approach: meta.approaches, shape: [meta.shape], time: timeOf(meta.minutes), age: [String(meta.ageFrom)] },
     line: [],
     minutes: meta.minutes,
-    aliases: meta.aliases,
-    topics: topicsOf(item.id),
+    aliases: sourceId ? [] : meta.aliases,
+    topics: topicsOf(sourceId ?? item.id),
     scales: [],
     domains: labelOf(TASK_DOMAINS, meta.domains),
     approaches,

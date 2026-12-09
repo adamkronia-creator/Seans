@@ -39,7 +39,7 @@ import { ForwardSheet } from '../../components/ForwardSheet/ForwardSheet';
 import { EMOJI_GROUPS } from '../../data/emojiSet';
 import { addNote, addSection, cancelPermanent, deleteItems, deleteNotes, deleteSections, itemsWithStatus, useClientData } from '../../data/clientStore';
 import type { Message } from '../../data/messages';
-import { LIBRARY, TASK_LIBRARY } from '../../data/library';
+import { findLibraryTask, LIBRARY } from '../../data/library';
 import { findClientTaskResult } from '../../data/clientTaskResults';
 import { clientResultId, clientResultPath } from '../../data/resultLinks';
 import { hasTaskSettings } from '../../data/taskValues';
@@ -812,7 +812,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
                     }}
                     query={q}
                     activeMatch={m.id === activeId}
-                    test={m.test ? LIBRARY.find((t) => t.id === m.test) : m.task ? TASK_LIBRARY.find((t) => t.id === m.task) : undefined}
+                    test={m.test ? LIBRARY.find((t) => t.id === m.test) : m.task ? findLibraryTask(m.task) : undefined}
                     selecting={selecting}
                     selected={Boolean(selected?.includes(m.id))}
                     onSelect={(message) => !message.service && setSelected([message.id])}
@@ -1178,7 +1178,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
           onClose={() => setForwarding(null)}
           onSend={(ids) => {
             forwarding.forEach((m) => {
-              const title = m.test ? LIBRARY.find((t) => t.id === m.test)?.title : m.task ? TASK_LIBRARY.find((t) => t.id === m.task)?.title : undefined;
+              const title = m.test ? LIBRARY.find((t) => t.id === m.test)?.title : m.task ? findLibraryTask(m.task)?.title : undefined;
               forwardMessage(ids, m, kind === 'channel' ? chat.name : m.from === 'me' ? 'Вы' : kind === 'group' && m.author ? nameOf(m.author) : chat.name.split(' ')[0], title);
             });
             setForwarding(null);
@@ -1227,7 +1227,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
 
       {settingsOf &&
         (settingsOf.task ? (
-          <SentTaskSheet message={settingsOf} task={TASK_LIBRARY.find((t) => t.id === settingsOf.task)} onClose={() => setSettingsOf(null)} />
+          <SentTaskSheet message={settingsOf} task={findLibraryTask(settingsOf.task)} onClose={() => setSettingsOf(null)} />
         ) : (
           <SentTestSheet message={settingsOf} test={LIBRARY.find((t) => t.id === settingsOf.test)} onClose={() => setSettingsOf(null)} />
         ))}

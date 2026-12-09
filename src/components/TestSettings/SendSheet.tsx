@@ -44,6 +44,7 @@ interface SendSheetProps {
   onDeliver: (chatId: string) => void;
   /** Скопировать ссылку */
   onCopy: (url: string) => void;
+  localOnly?: boolean;
   /** Пройти самому: окно закрывается, открывается прохождение */
   onPass?: () => void;
   passLabel?: string;
@@ -55,7 +56,7 @@ interface SendSheetProps {
  * надпись меняется на «Отменить»; когда обводка заполнилась, отправка идёт, под именем «Отправлено», а кнопка становится «Открыть чат».
  * Закрытое окно отменяет незавершённую отправку. Нижние действия остаются за пределами прокрутки списка.
  */
-export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass, passLabel = 'Пройти', onClose }: SendSheetProps) {
+export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, localOnly, onPass, passLabel = 'Пройти', onClose }: SendSheetProps) {
   useSheet(onClose);
   const myAvatar = useAvatarSrc();
   const chats = useChats();
@@ -188,12 +189,14 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass,
         </div>
         <SwipePager key={folderKey} className="send-sheet__pager" onPosition={onPosition} index={index} pages={pages} onIndexChange={(tab) => setFolder(sections[tab].id)} />
         <div className="send-tools">
-          <button type="button" className="send-tools__item" onClick={() => onCopy(url)}>
-            <span className="send-tools__disc">
-              <CopyIcon />
-            </span>
-            Скопировать
-          </button>
+          {!localOnly && (
+            <button type="button" className="send-tools__item" onClick={() => onCopy(url)}>
+              <span className="send-tools__disc">
+                <CopyIcon />
+              </span>
+              Скопировать
+            </button>
+          )}
           {onPass && (
             <button type="button" className="send-tools__item" onClick={onPass}>
               <span className="send-tools__disc send-tools__disc--accent">
@@ -202,12 +205,14 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, onPass,
               {passLabel}
             </button>
           )}
-          <button type="button" className="send-tools__item" onClick={share}>
-            <span className="send-tools__disc">
-              <IconShareLine />
-            </span>
-            Поделиться через…
-          </button>
+          {!localOnly && (
+            <button type="button" className="send-tools__item" onClick={share}>
+              <span className="send-tools__disc">
+                <IconShareLine />
+              </span>
+              Поделиться через…
+            </button>
+          )}
         </div>
       </div>
     </SheetOverlay>

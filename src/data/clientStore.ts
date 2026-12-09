@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { CASE_SECTIONS, textToBlocks, textToParagraphs, type CaseSection } from './case';
 import { CASE_NOTES, type CaseNote } from './notes';
-import { LIBRARY, TASK_LIBRARY } from './library';
+import { findLibraryTask, getTaskLibrary, LIBRARY } from './library';
 import type { PsyTest } from './tests';
 import type { AppEvent } from './events';
 import { findClientTaskResult } from './clientTaskResults';
@@ -407,11 +407,11 @@ export type HistoryEvent =
 export type HistoryFilter = 'all' | 'session' | 'test' | 'task' | 'note';
 
 // Каталог тестов и заданий — библиотеки приложения; статус и дата берутся из журнала клиента
-const catalog = (kind: 'test' | 'task') => (kind === 'test' ? LIBRARY : TASK_LIBRARY);
+const catalog = (kind: 'test' | 'task') => (kind === 'test' ? LIBRARY : getTaskLibrary());
 const itemName = (kind: 'test' | 'task', ref: string) =>
   kind === 'test'
     ? (TEST_META[ref]?.name ?? (({ abbr, title }) => abbr ?? title)(LIBRARY.find((x) => x.id === ref)!))
-    : TASK_LIBRARY.find((x) => x.id === ref)!.title;
+    : (findLibraryTask(ref)?.title ?? 'Задание');
 
 function activityText({ kind, ref, state, permanent, record }: ItemActivity): string {
   if (kind === 'test') {

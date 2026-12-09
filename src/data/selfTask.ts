@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { getMessages, receiveMessage } from './chatStore';
 import { findClientTaskResult } from './clientTaskResults';
-import { TASK_LIBRARY } from './library';
+import { findLibraryTask } from './library';
 import { FAVORITES_CHAT, formatDuration } from './selfTest';
 import { emptyValues, type TaskValues } from './taskValues';
 import { journalStatus, readTaskStorage, writeTaskStorage } from './taskJournal';
@@ -128,7 +128,7 @@ function runInfo(startedAt: number, finishedAt: number): TaskInfo {
   };
 }
 
-const titleOf = (taskId: string) => TASK_LIBRARY.find((t) => t.id === taskId)?.title ?? 'Задание';
+const titleOf = (taskId: string) => findLibraryTask(taskId)?.title ?? 'Задание';
 
 /**
  * Сохранить выполненное задание вместе с написанным: бланк сохраняется всегда. В «Избранное» приходит сообщение с кнопкой

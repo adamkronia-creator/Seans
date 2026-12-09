@@ -4,6 +4,8 @@
  * тексты не попадают в основной файл приложения, а чат, «Избранное» и вкладка «Задания» берут нужное отсюда.
  */
 
+import { getTaskVariant } from './taskVariants';
+
 /** Одно поле бланка */
 export type TaskField =
   /** Предложение: начало на выбор («Я должен…») и продолжение, которое пишет клиент */
@@ -44,6 +46,7 @@ export interface TaskSection {
   hint?: string;
   instructions?: string[];
   callout?: string;
+  example?: string;
   /** Одиночное поле в панели дневника. */
   layout?: 'entry';
   fields: TaskField[];
@@ -215,7 +218,7 @@ const TASKS_WITH_SETTINGS = [
   'should', 'choice', 'phrase', 'secret', 'pie', 'smer', 'worry', 'activation', 'evidence',
   'self-compassion', 'assertive-no', 'good-enough',
 ];
-export const hasTaskSettings = (taskId: string): boolean => TASKS_WITH_SETTINGS.includes(taskId);
+export const hasTaskSettings = (taskId: string): boolean => TASKS_WITH_SETTINGS.includes(taskId) || Boolean(getTaskVariant(taskId));
 
 // ——— Заполненный бланк ———
 

@@ -7,7 +7,7 @@ import { TestSettings } from '../../components/TestSettings/TestSettingsLazy';
 import type { LibraryTask, LibraryTest } from '../../data/library';
 import { isTaskResultId, useAssignmentRecords } from '../../data/selfTask';
 import { useMessages } from '../../data/chatStore';
-import { LIBRARY, TASK_LIBRARY } from '../../data/library';
+import { findLibraryTask, LIBRARY } from '../../data/library';
 import { goBack } from '../../router';
 import { journalStatus } from '../../data/taskJournal';
 import { TaskJournal } from '../../components/TestSettings/TaskJournal';
@@ -47,7 +47,7 @@ export function ChatSentTestScreen({ chatId, messageId, onAppTabChange, activeTa
   const groups = useMessages(chatId);
   const message = groups.flatMap((g) => g.messages).find((m) => m.id === messageId);
   const test = message?.test ? LIBRARY.find((t) => t.id === message.test) : undefined;
-  const task = message?.task ? TASK_LIBRARY.find((t) => t.id === message.task) : undefined;
+  const task = message?.task ? findLibraryTask(message.task) : undefined;
   const incomingTask = message?.toSelf && !message.taskOptions?.permanent;
   const onBack = () => goBack(activeTab === 'tasks' ? `/tasks/journal/${messageId}` : `/chat/${chatId}`);
   return (
@@ -67,7 +67,7 @@ export function ChatSentTestScreen({ chatId, messageId, onAppTabChange, activeTa
 export function ChatJournalScreen({ chatId, messageId, entry, onAppTabChange, activeTab = 'messages' }: ChatSentTestScreenProps & { entry: boolean }) {
   const groups = useMessages(chatId);
   const message = groups.flatMap((group) => group.messages).find((item) => item.id === messageId);
-  const task = TASK_LIBRARY.find((item) => item.id === message?.task);
+  const task = findLibraryTask(message?.task);
   const count = useAssignmentRecords(message?.toSelf ? messageId : '');
   const routeBase = activeTab === 'tasks' ? '/tasks' : `/chat/${chatId}`;
   const onBack = () => goBack(entry ? `${routeBase}/journal/${messageId}` : activeTab === 'tasks' ? '/tasks/' : routeBase);

@@ -5,7 +5,7 @@ import IconGallery from '../../assets/icons/solar/gallery.svg?react';
 import IconFile from '../../assets/icons/solar/file.svg?react';
 import IconTest from '../../assets/icons/solar/clipboard-list.svg?react';
 import IconTask from '../../assets/icons/solar/checklist-minimalistic.svg?react';
-import { LIBRARY, TASK_LIBRARY, type LibraryItem } from '../../data/library';
+import { LIBRARY, useTaskLibrary, type LibraryItem } from '../../data/library';
 import { hasTaskSettings } from '../../data/taskValues';
 import { useProfile } from '../../data/profile';
 import { IconCamera } from '../Profile/ProfileIcons';
@@ -84,7 +84,8 @@ export function AttachSheet({ onGallery, onFile, onCamera, onPhoto, onTest, onTa
   }
 
   const isTest = view === 'test';
-  const items: LibraryItem[] = isTest ? LIBRARY : TASK_LIBRARY.filter((t) => hasTaskSettings(t.id));
+  const tasks = useTaskLibrary();
+  const items: LibraryItem[] = isTest ? LIBRARY : tasks.filter((t) => hasTaskSettings(t.id));
   const q = query.trim().toLowerCase();
   const shown = q ? items.filter((i) => `${i.title} ${i.abbr ?? ''}`.toLowerCase().includes(q)) : items;
   const pick = (id: string) => {

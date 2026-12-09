@@ -534,12 +534,20 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false,
         const fields = group.fields.filter((inner) => !skip.includes(inner.id));
         const [first, ...rest] = fields;
         if (panels && (first?.kind === 'text' || first?.kind === 'list')) {
-          return <EntryPanel key={first.id} field={first} instructions={group.instructions} letter={group.letter} example={group.example} showExamples={showExamples}
+          return <EntryPanel key={first.id} title={group.title} field={first} instructions={group.instructions} letter={group.letter} example={group.example} showExamples={showExamples}
             rest={rest} entry={entry} scope={title} onChange={onChange} />;
         }
         return (
           <div key={g} className="tf-group">
             {group.title && <p className="tf-group__title">{group.title}</p>}
+            {(Boolean(group.instructions?.length) || (group.example && showExamples !== false)) && (
+              <div className="tf-entry-panel__description">
+                {group.instructions?.map((paragraph, index) => <p className="tf-hint" key={index}>{taskProse(paragraph)}</p>)}
+                {group.example && showExamples !== false && (
+                  <p className="tf-entry-panel__example"><strong>Пример:</strong> {taskProse(group.example)}</p>
+                )}
+              </div>
+            )}
             {fields.map((inner) => (
               <FieldBody key={inner.id} field={inner} number={0} values={entry} scope={title} onChange={onChange} />
             ))}
@@ -608,7 +616,8 @@ function DiaryList({ field, entry, scope, descriptionId, onChange }: {
   );
 }
 
-function EntryPanel({ field, section, instructions, letter, example, showExamples = true, outlined = Boolean(letter), rest = [], entry, scope, onChange }: {
+function EntryPanel({ title, field, section, instructions, letter, example, showExamples = true, outlined = Boolean(letter), rest = [], entry, scope, onChange }: {
+  title?: string;
   field: TaskField;
   section?: TaskSection;
   instructions?: string[];
@@ -637,8 +646,8 @@ function EntryPanel({ field, section, instructions, letter, example, showExample
     add: () => onChange({ ...entry, factors: { ...entry.factors, [field.id]: [...factors, emptyFactor()] } }),
   } : undefined;
   return (
-    <FormPanel title={section?.title ?? label} instructions={paragraphs} diary={outlined} letter={letter} callout={section?.callout}
-      example={showExamples ? example ?? (field.kind === 'text' ? field.example : undefined) : undefined}
+    <FormPanel title={section?.title ?? title ?? label} instructions={paragraphs} diary={outlined} letter={letter} callout={section?.callout}
+      example={showExamples ? section?.example ?? example ?? (field.kind === 'text' ? field.example : undefined) : undefined}
       beforeDivider={field.kind === 'factors' && <PieSummary list={entry.factors[field.id] ?? []} ownLabel={field.ownLabel} />}
       footer={addRow && (
       <Collapse className="tf-entry-panel__footer" open={addRow.open}>
@@ -822,8 +831,8 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
     case 'scale': {
       const value = values.scale[field.id];
       return (
-        <div className="tf-q">
-          <Ask label={field.label} hint={field.hint} />
+        <div className={panel ? 'tf-q tf-q--panel' : 'tf-q'}>
+          {!panel && <Ask label={field.label} hint={field.hint} />}
           {onChange ? (
             <Slider
               value={value}
@@ -832,6 +841,7 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
               text={String}
               ends={[field.low, field.high]}
               label={named(scope, field.label)}
+              descriptionId={descriptionId}
               onChange={(v) => onChange({ ...values, scale: { ...values.scale, [field.id]: v } })}
             />
           ) : value === undefined ? (
@@ -886,7 +896,8 @@ function TaskSectionCard({ section, values, onChange, outlined, showExamples }: 
   ));
   if (outlined) {
     return (
-      <FormPanel title={section.title} diary instructions={section.hint?.split('\n\n')}>
+      <FormPanel title={section.title} diary instructions={section.instructions ?? section.hint?.split('\n\n')}
+        example={showExamples === false ? undefined : section.example}>
         {() => <div className="tf-body tf-body--outlined">{fields}</div>}
       </FormPanel>
     );
@@ -1051,6 +1062,14 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           return <LateCard key={section.id} field={entries} late={data.blank.late ?? []} values={values} onChange={onChange} />;
         }
         if (only && only !== 'form' && !ids.includes(section.id)) return null;
+        if (section.fields.length === 0) {
+          return (
+            <FormPanel key={section.id} title={section.title} diary className="tf-entry-panel--information"
+              instructions={section.instructions} example={options.examples === false ? undefined : section.example}>
+              {() => null}
+            </FormPanel>
+          );
+        }
         if (section.layout === 'entry') {
           return <EntryPanel key={section.id} section={section} field={section.fields[0]}
             entry={values} outlined={outlined} showExamples={options.examples} onChange={onChange} />;

@@ -75,6 +75,7 @@ function makeWorksheet(title: string, data: TaskSettingsData, form: string, opti
     text('heading', section.title);
     text('body', section.hint);
     section.instructions?.forEach((value) => text('body', value));
+    example(section.example);
     section.callout?.split('\n\n').forEach((value) => text('example', value));
     section.fields.forEach((value) => field(value, section.title));
   }

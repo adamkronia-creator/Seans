@@ -110,10 +110,11 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
     timer.current = window.setTimeout(() => setToast(null), 3000);
   };
   const tryFinish = () => {
-    if (done === 0) {
+    if (total > 0 && done === 0) {
       notify('Заполните хотя бы одно поле');
       return;
     }
+    if (total === 0 && client?.assignment && !started) editTaskRun(runKey, (values) => values, step);
     if (done < total) setSheet('finish');
     else finish();
   };

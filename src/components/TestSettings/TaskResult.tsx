@@ -1,7 +1,7 @@
 import { EmptyState } from '../EmptyState/EmptyState';
 import { IconBack, IconSearch } from '../icons';
 import { findClientTaskResult } from '../../data/clientTaskResults';
-import { TASK_LIBRARY } from '../../data/library';
+import { findLibraryTask } from '../../data/library';
 import { useTaskResult } from '../../data/selfTask';
 import { formText, progressOf, taskSettings } from '../../data/taskSettings';
 import { SmerResult } from './SmerResult';
@@ -26,7 +26,7 @@ interface TaskResultProps {
 export function TaskResult({ resultId, onBack }: TaskResultProps) {
   const own = useTaskResult(resultId);
   const result = own ?? findClientTaskResult(resultId);
-  const task = result && TASK_LIBRARY.find((t) => t.id === result.taskId);
+  const task = result && findLibraryTask(result.taskId);
   const data = task && taskSettings(task);
 
   if (!result || !task || !data) {

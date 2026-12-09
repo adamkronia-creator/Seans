@@ -144,3 +144,8 @@
 .tf-entry-panel__example strong {
   color: var(--text-primary);
 }
+
+.tf-entry-panel--information[data-diary] .tf-entry-panel__description {
+  padding-block-end: 0;
+  border-block-end: 0;
+}

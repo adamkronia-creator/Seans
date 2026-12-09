@@ -31,7 +31,7 @@ import {
   type Folder,
   type FolderScope,
 } from '../../data/folders';
-import { LIBRARY, TASK_LIBRARY } from '../../data/library';
+import { getTaskLibrary, LIBRARY } from '../../data/library';
 import { goBack } from '../../router';
 import { useSwipeBack } from '../../utils/swipeBack';
 import './FolderPage.css';
@@ -94,7 +94,7 @@ function entriesOf(scope: FolderScope): Entry[] {
       visual: <Avatar src={chat.avatar} size={VISUAL} />,
     }));
   }
-  return (scope === 'tests' ? LIBRARY : TASK_LIBRARY).map((item) => ({
+  return (scope === 'tests' ? LIBRARY : getTaskLibrary()).map((item) => ({
     id: item.id,
     title: item.title,
     note: item.description,
