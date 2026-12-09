@@ -65,6 +65,15 @@
   gap: var(--space-2);
 }
 
+[data-pm] .test-settings__cta.task-settings__cta > .test-settings__cta-button {
+  box-shadow: none;
+}
+
+[data-pm] .task-settings__cta > .test-settings__cta-button:not(:focus-visible) {
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+}
+
 [data-pm] .task-settings__cta:not(.test-pass__cta) .task-settings__download {
   display: grid;
   flex: 0 0 var(--size-touch);

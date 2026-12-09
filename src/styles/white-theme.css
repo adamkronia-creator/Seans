@@ -89,7 +89,7 @@
   outline: none;
 }
 
-:root[data-bg='white'] button:is(.test-settings__cta .test-settings__cta-button, .sheet__button--primary, .messages__fab, .ph__fab):not(:focus-visible) {
+:root[data-bg='white'] button:is(.test-settings__cta:not(:where(.task-settings__cta)) .test-settings__cta-button, .sheet__button--primary, .messages__fab, .ph__fab):not(:focus-visible) {
   box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 12%, transparent);
 }
 
