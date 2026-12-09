@@ -109,20 +109,20 @@ function PassProgress({ at, total }: { at: number; total: number }) {
   );
 }
 
-export function TaskPassHeader({ title, onBack, progress, trailing, wideTrailing }: {
+export function TaskPassHeader({ title, onBack, progress, trailing, actionsOnly }: {
   title: string;
   onBack: () => void;
   progress?: { at: number; total: number; onSteps: () => void };
   trailing?: ReactNode;
-  wideTrailing?: boolean;
+  actionsOnly?: boolean;
 }) {
   return (
     <header className="test-settings__header task-pass-header">
-      <div className="task-pass-header__row" data-wide-trailing={wideTrailing || undefined}>
+      <div className="task-pass-header__row" data-actions-only={actionsOnly || undefined}>
         <button type="button" className="task-pass-header__action task-pass-header__back" aria-label="Назад" onClick={onBack}>
           <IconBackStep aria-hidden="true" />
         </button>
-        <h1 className="test-settings__name task-pass-header__title">{title}</h1>
+        <h1 className={actionsOnly ? 'visually-hidden' : 'test-settings__name task-pass-header__title'}>{title}</h1>
         <div className="task-pass-header__trailing">
           {progress ? (
             <button type="button" className="task-pass-header__action task-pass-header__steps" aria-haspopup="dialog"

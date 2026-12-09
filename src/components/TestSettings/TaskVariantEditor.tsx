@@ -1,72 +1,75 @@
 import { useId, useState, type FormEvent } from 'react';
-import { Frame } from '../Frame/Frame';
+import { AutoTextarea } from '../EditSheet/AutoTextarea';
+import { FormPanel } from './FormPanel';
+import IconClose from '../../assets/icons/solar/close.svg?react';
+import IconCheck from '../../assets/icons/solar/check.svg?react';
 import './TaskVariantEditor.css';
 
 export interface VariantEditorField {
   key: string;
   label: string;
   value: string;
-  required?: boolean;
-  multiline?: boolean;
 }
 
-export function TaskVariantEditor({ title, fields, onSave, onClose, inline }: {
+export function TaskVariantEditor({ title, fields, onSave, onClose }: {
   title: string;
   fields: VariantEditorField[];
   onSave: (values: Record<string, string>) => boolean;
   onClose: () => void;
-  inline?: boolean;
 }) {
-  const formId = useId();
-  const [values, setValues] = useState<Record<string, string>>({});
+  const name = useId();
+  const [values, setValues] = useState(() => Object.fromEntries(fields.map(({ key, value }) => [key, value])));
   const [error, setError] = useState('');
+  function update(key: string, value: string) {
+    setValues((current) => ({ ...current, [key]: value }));
+    setError('');
+  }
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const clean = Object.fromEntries(fields.map(({ key, value }) => [key, (values[key] ?? value).trim()]));
-    if (fields.some(({ key, required }) => required && !clean[key])) {
-      setError('Заполните обязательные поля.');
+    const clean = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, value.trim()]));
+    if (!clean.title) {
+      setError('Введите название блока');
     } else if (onSave(clean)) {
       onClose();
     } else {
-      setError('Не удалось сохранить изменения в браузере.');
+      setError('Не удалось сохранить изменения');
     }
   }
 
-  const buttons = (
-    <>
-      <button type="button" className="sheet__button" onClick={onClose}>Отмена</button>
-      <button type="submit" className="sheet__button sheet__button--primary" form={formId}>Сохранить</button>
-    </>
-  );
-  const form = (
-      <form className="task-variant__fields" id={formId} onSubmit={save} onKeyDown={(event) => {
-        if (inline && event.key === 'Escape') { event.preventDefault(); onClose(); }
-      }}>
-        {fields.map(({ key, label, value, multiline, required }) => {
-          const props = {
-            value: values[key] ?? value,
-            required,
-            autoFocus: inline && key === (fields[1]?.key === 'description' ? 'description' : fields[0]?.key),
-            onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-              setValues((current) => ({ ...current, [key]: event.target.value }));
-              setError('');
-            },
-          };
-          return (
-            <label key={key} className="task-variant__field">
-              <span>{label}</span>
-              {multiline ? <textarea rows={3} {...props} /> : <input type="text" {...props} />}
+  return (
+    <form className="task-variant__block task-variant__editing" aria-label={title} onSubmit={save} onKeyDown={(event) => {
+      if (event.key === 'Escape') { event.preventDefault(); onClose(); }
+    }}>
+      <FormPanel title={title} diary
+        titleContent={<input className="task-variant__title-input" value={values.title} required autoFocus
+          aria-label="Название блока" placeholder="Название блока" onChange={(event) => update('title', event.target.value)} />}
+        action={
+          <div className="task-variant__controls" style={{ '--variant-control-count': 2 } as React.CSSProperties}>
+            <div className="task-variant__control-layer task-variant__control-layer--visible">
+              <button type="button" className="composer__emoji" aria-label="Отменить правку блока" onClick={onClose}><IconClose aria-hidden="true" /></button>
+              <button type="submit" className="composer__emoji task-variant__save" aria-label="Сохранить блок"><IconCheck aria-hidden="true" /></button>
+            </div>
+          </div>
+        }>
+        {() => (
+          <>
+            <AutoTextarea rows={1} aria-label="Описание" placeholder="Описание" className="task-variant__text-input"
+              value={values.description} onChange={(value) => update('description', value)} />
+            <label htmlFor={`${name}-example`} className="tf-entry-panel__example task-variant__example-edit">
+              <strong>Пример:</strong>
+              <AutoTextarea id={`${name}-example`} rows={1} aria-label="Пример" placeholder="Добавить пример" className="task-variant__text-input"
+                value={values.example} onChange={(value) => update('example', value)} />
             </label>
-          );
-        })}
-        {error && <p className="task-variant__error" role="alert">{error}</p>}
-      </form>
+            {fields.filter(({ key }) => key === 'low' || key === 'high').map(({ key, label }) => (
+              <label className="task-variant__scale-field" key={key}>
+                <span>{label}</span>
+                <input value={values[key]} onChange={(event) => update(key, event.target.value)} />
+              </label>
+            ))}
+            {error && <p className="tf-hint" role="alert">{error}</p>}
+          </>
+        )}
+      </FormPanel>
+    </form>
   );
-  return inline ? (
-    <section className="task-variant__inline" aria-labelledby={`${formId}-title`}>
-      <h2 id={`${formId}-title`}>{title}</h2>
-      {form}
-      <div className="task-variant__add">{buttons}</div>
-    </section>
-  ) : <Frame title={title} onClose={onClose} footer={buttons}>{form}</Frame>;
 }

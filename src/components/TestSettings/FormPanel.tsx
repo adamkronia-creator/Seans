@@ -4,8 +4,9 @@ import './FormPanel.css';
 
 export const REGULATION_TITLE = 'Регламент выполнения';
 
-export function FormPanel({ title, instructions, letter, diary = Boolean(letter), example, callout, beforeDivider, optional, action, children, footer, className, id }: {
+export function FormPanel({ title, instructions, letter, diary = Boolean(letter), example, callout, beforeDivider, optional, action, children, footer, className, id, titleContent }: {
   title: string;
+  titleContent?: ReactNode;
   instructions?: string[];
   letter?: string;
   diary?: boolean;
@@ -26,7 +27,7 @@ export function FormPanel({ title, instructions, letter, diary = Boolean(letter)
       <header className="tf-entry-panel__head">
         <h2 className="tf-entry-panel__title" id={headingId}>
           {letter && <span className="tf-entry-panel__letter" aria-hidden="true">{letter}</span>}
-          {typo(title)}
+          {titleContent ?? <span className="tf-entry-panel__title-text">{typo(title)}</span>}
         </h2>
         {action}
         {optional && <span className="blank-card__badge">Необязательно</span>}

@@ -334,8 +334,19 @@
   padding-block: var(--space-1);
 }
 
-.task-pass-header__row[data-wide-trailing] {
+.task-pass-header__row[data-actions-only] {
   grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.task-pass-header__row[data-actions-only] > .task-pass-header__trailing {
+  grid-column: 3;
+}
+
+.task-pass-header__row[data-actions-only] > .task-pass-header__back {
+  width: var(--size-control);
+  height: var(--size-control);
+  min-width: 0;
+  min-height: 0;
 }
 
 [data-pm] .tp__phone .test-settings__header.task-pass-header {
