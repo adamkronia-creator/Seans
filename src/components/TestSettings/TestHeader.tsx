@@ -53,7 +53,7 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, slotRe
       {!client && (
         <button
           type="button"
-          className={`test-settings__button${favorite ? '' : ' test-settings__button--muted'}${pop && favorite ? ' is-pop' : ''}`}
+          className={`test-settings__button${kind === 'task' ? ' test-settings__button--task-favorite' : ''}${favorite ? '' : ' test-settings__button--muted'}${pop && favorite ? ' is-pop' : ''}`}
           aria-label={favorite ? 'Убрать из избранного' : 'Добавить в избранное'}
           aria-pressed={favorite}
           onAnimationEnd={() => setPop(false)}

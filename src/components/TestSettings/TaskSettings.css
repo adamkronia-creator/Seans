@@ -80,7 +80,3 @@
 .task-pass-header__trailing .lib-card__favorite {
   margin-inline-end: calc((var(--favorite-badge-size) - var(--favorite-target-size)) / 2);
 }
-
-.task-pass-header__trailing .lib-card__favorite svg {
-  translate: none;
-}
