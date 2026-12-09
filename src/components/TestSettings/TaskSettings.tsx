@@ -11,7 +11,7 @@ import { Row, SettingChoice } from './TestSettings';
 import { SettingsTabs } from './SettingsTabs';
 import { SettingsLinkRow, SettingsMaterials } from './SettingsMaterials';
 import { HelpContext } from '../OptionHelp/HelpScenes';
-import { TaskPassHeader } from './PassParts';
+import { ConfirmSheet, TaskPassHeader } from './PassParts';
 import { FavoriteButton } from '../LibraryCard/FavoriteButton';
 import { TaskForm } from './TaskForm';
 import { TaskDownloadSheet } from './TaskDownloadSheet';
@@ -21,13 +21,15 @@ import { TaskPass } from './TaskPass';
 import { TaskScheduleFields } from './TaskScheduleFields';
 import { TaskPreview } from './TaskPreview';
 import { TaskResult } from './TaskResult';
-import { TaskVariantEditor } from './TaskVariantEditor';
-import { IconCaseEdit } from '../icons';
+import { TaskVariantBlank } from './TaskVariantBlank';
+import { useVariantHistory } from './useVariantHistory';
+import { IconFmtUndo, IconFmtRedo } from '../icons';
+import IconVariantDelete from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
 import { sendMessage } from '../../data/chatStore';
 import { logStep } from '../../data/clientStore';
 import { findLibraryTask, toggleTaskFavorite, useTaskFavorites, type LibraryTask } from '../../data/library';
 import type { Message } from '../../data/messages';
-import { saveTaskVariant, useTaskVariants } from '../../data/taskVariants';
+import { removeTaskVariant, saveTaskVariant, useTaskVariants } from '../../data/taskVariants';
 import {
   emptyValues,
   exampleValues,
@@ -45,7 +47,7 @@ import {
 import { useBackHandler } from '../../utils/backHandler';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { transition } from '../../utils/transition';
-import { navigate } from '../../router';
+import { goBackBy, navigate } from '../../router';
 import './TestSettings.css';
 import './TestSettings.pm.css';
 import IconRowTime from '../../assets/icons/solar/clock-circle.svg?react';
@@ -130,7 +132,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const data = taskSettings(task);
   const so = (incoming ?? sent)?.taskOptions;
   const locked = Boolean(sent);
-  const variantBlank = Boolean(variant && !sent && !incoming);
+  const variantBlank = Boolean(variant && !variant.deleted && !sent && !incoming);
   const homeView = variantBlank ? 'blank' : 'settings';
   const [form, setForm] = useState(so?.form || data?.defaultForm || data?.forms?.[0] || '');
   const [comment, setComment] = useState(so?.comment ?? true);
@@ -146,7 +148,8 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   });
   const [messageOn, setMessageOn] = useState(so ? so.note !== '' : true);
   const [message, setMessage] = useState(so ? so.note : (data?.message ?? ''));
-  const [sheet, setSheet] = useState<'preview' | 'send' | 'download' | 'variant' | null>(null);
+  const [sheet, setSheet] = useState<'preview' | 'send' | 'download' | 'delete-variant' | null>(null);
+  const [removedFrom, setRemovedFrom] = useState<string>();
   const [toast, setToast] = useState<string | null>(null);
   const [view, setView] = useState<View>(incoming && data ? 'pass' : homeView);
   // Результат только что выполненного задания: открывается вместо настроек, «назад» возвращает к ним
@@ -159,6 +162,9 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     toastTimer.current = window.setTimeout(() => setToast(null), 2600);
   };
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+  useEffect(() => {
+    if (removedFrom) goBackBy(1, removedFrom);
+  }, [removedFrom]);
 
   // Бланк, пример, выполнение и предпросмотр открываются как следующий экран: выезжают справа, «назад» возвращает к настройкам
   const openView = (next: View) => transition(() => setView(next), next === homeView ? 'back' : 'forward');
@@ -167,8 +173,11 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   // Свайп вправо на настройках, бланке и примере — тот же «назад», что стрелка в шапке
   useSwipeBack('.test-settings', !resultId && sheet === null && view !== 'pass', stepBack);
 
+  const blankForm = data?.formCount && schedule.permanent ? JOURNAL_FORM : form;
+  const draft = variant && data ? taskVariantDraft(task, data, blankForm) : undefined;
+  const history = useVariantHistory(variant, draft, () => notify('Не удалось сохранить изменения'));
   if (!data) return null;
-  const taskVariants = variants.filter(({ baseId }) => baseId === task.id);
+  const taskVariants = variants.filter(({ baseId, deleted }) => baseId === task.id && !deleted);
   const openVariant = (id: string) => navigate(chatId ? `/chat/${chatId}/tasks/${id}` : `/tasks/${id}`);
   const createVariant = () => {
     const draft = taskVariantDraft(task, data, form);
@@ -186,7 +195,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     (field.kind === 'text' && Boolean(field.example)) ||
     (field.kind === 'entries' && field.groups.some((group) => Boolean(group.example)))
   ));
-  const options = { comment, state, ...(hasExamples ? { examples } : {}) };
+  const options = { comment, state, ...(hasExamples || variantBlank ? { examples } : {}) };
   const formLabel = data.formLabel ?? 'Форма бланка';
 
   // Настройки журнала передаются вместе с карточкой назначения.
@@ -245,11 +254,12 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
     <section className={`test-settings test-settings--task${locked ? ' test-settings--sent' : ''}`}>
       {view !== 'pass' && (
-        <TaskPassHeader title={task.title} onBack={stepBack} trailing={variantBlank ? (
-          <button type="button" className="task-pass-header__action task-settings__edit-variant" aria-label="Редактировать вариант"
-            aria-haspopup="dialog" onClick={() => setSheet('variant')}>
-            <IconCaseEdit aria-hidden="true" />
-          </button>
+        <TaskPassHeader title={task.title} onBack={stepBack} wideTrailing={variantBlank} trailing={variantBlank ? (
+          <div className="task-settings__variant-actions" role="group" aria-label="Действия с вариантом">
+            <button type="button" className="task-pass-header__action" aria-label="Отменить изменение" disabled={!history.canUndo} onClick={history.undo}><IconFmtUndo aria-hidden="true" /></button>
+            <button type="button" className="task-pass-header__action" aria-label="Вернуть изменение" disabled={!history.canRedo} onClick={history.redo}><IconFmtRedo aria-hidden="true" /></button>
+            <button type="button" className="task-pass-header__action" aria-label="Удалить вариант" aria-haspopup="dialog" onClick={() => setSheet('delete-variant')}><IconVariantDelete aria-hidden="true" /></button>
+          </div>
         ) : <TaskFavorite task={task} />} />
       )}
 
@@ -272,7 +282,9 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
         />
       ) : view === 'blank' ? (
         <ScrollHost className="test-settings__scroll task-form-page" key="blank">
-          <BlankView task={task} form={data.formCount && rule ? JOURNAL_FORM : form} options={options} />
+          {variantBlank && draft ? (
+            <TaskVariantBlank draft={draft} data={data} form={blankForm} options={options} commit={history.commit} />
+          ) : <BlankView task={task} form={blankForm} options={options} />}
         </ScrollHost>
       ) : view === 'example' ? (
         <ScrollHost className="test-settings__scroll task-form-page" key="example">
@@ -417,8 +429,18 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
         <TaskDownloadSheet title={task.title} data={data} form={data.formCount && rule ? JOURNAL_FORM : form}
           options={options} onClose={() => setSheet(null)} />
       )}
-      {sheet === 'variant' && variant && (
-        <TaskVariantEditor variantId={variant.id} initial={taskVariantDraft(task, data, form)} onClose={() => setSheet(null)} />
+      {sheet === 'delete-variant' && variant && (
+        <ConfirmSheet title="Удалить вариант задания?" text={`«${task.title}» исчезнет из материалов задания.`}
+          confirm="Удалить" onClose={() => setSheet(null)} onConfirm={() => {
+            try {
+              removeTaskVariant(variant);
+            } catch {
+              notify('Не удалось удалить вариант');
+              return;
+            }
+            setSheet(null);
+            setRemovedFrom(chatId ? `/chat/${chatId}/tasks/${variant.baseId}` : `/tasks/${variant.baseId}`);
+          }} />
       )}
       {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver} onCopy={copyUrl}
         localOnly={Boolean(variant)} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {

@@ -69,22 +69,27 @@ function makeWorksheet(title: string, data: TaskSettingsData, form: string, opti
   }
 
   text('title', title);
-  text('heading', 'Регламент выполнения');
-  data.blank.rules(form, 'print').forEach((value) => text('body', value));
+  if (!data.blank.variantLayout) {
+    text('heading', 'Регламент выполнения');
+    data.blank.rules(form, 'print').forEach((value) => text('body', value));
+  }
   for (const section of data.blank.sections(form, 'print')) {
+    if ((section.layout === 'comment' && !options.comment) || (section.layout === 'state' && !options.state)) continue;
     text('heading', section.title);
     text('body', section.hint);
     section.instructions?.forEach((value) => text('body', value));
     example(section.example);
     section.callout?.split('\n\n').forEach((value) => text('example', value));
-    section.fields.forEach((value) => field(value, section.title));
+    if (section.layout === 'comment') lines(3);
+    else if (section.layout === 'state' || section.layout === 'mood') choices(data.blank.state);
+    else section.fields.forEach((value) => field(value, section.title));
   }
-  if (options.comment) {
+  if (!data.blank.variantLayout && options.comment) {
     text('heading', 'Комментарий');
     text('body', data.blank.commentHint);
     lines(3);
   }
-  if (options.state) {
+  if (!data.blank.variantLayout && options.state) {
     text('heading', data.blank.stateTitle ?? 'Как вы себя чувствуете?');
     text('body', data.blank.stateHint ?? 'Отметьте, как вы себя чувствуете после задания.');
     choices(data.blank.state);

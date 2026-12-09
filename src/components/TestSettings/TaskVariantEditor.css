@@ -1,84 +1,20 @@
-.task-variant,
-.task-variant__group,
-.task-variant__actions {
+.task-variant__fields {
   display: grid;
   gap: var(--space-3);
 }
 
-.task-variant__actions {
-  flex: 1;
-  min-width: 0;
-  gap: var(--space-2);
-}
-
-.task-variant__group {
-  min-width: 0;
-  margin: 0;
-  padding: var(--space-3);
-  border: var(--hairline) solid var(--divider);
-  border-radius: var(--radius-md);
-}
-
-.task-variant__group legend {
-  overflow-wrap: anywhere;
-}
-
-.task-variant__panel {
+.task-variant__inline {
   display: grid;
-  min-width: 0;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: var(--hairline) solid var(--divider);
+  border: var(--hairline) solid var(--text-link);
   border-radius: var(--radius-lg);
   background: var(--glass-card);
 }
 
-.task-variant h3 {
+.task-variant__inline h2 {
   margin: 0;
   font: var(--type-headline);
-  overflow-wrap: anywhere;
-}
-
-.task-variant__head,
-.task-variant__order,
-.task-variant__ends,
-.task-variant__buttons {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.task-variant__head {
-  justify-content: space-between;
-}
-
-.task-variant__buttons {
-  flex-wrap: wrap;
-}
-
-.task-variant__buttons button,
-.task-variant__ends > * {
-  flex: 1;
-  min-width: 0;
-}
-
-.task-variant__order {
-  flex: none;
-  gap: var(--space-1);
-}
-
-.task-variant__order button {
-  display: grid;
-  place-items: center;
-  width: var(--space-8);
-  height: var(--size-touch);
-  border-radius: var(--radius-pill);
-  color: var(--text-link);
-  font-size: var(--size-icon-sm);
-}
-
-.task-variant__order button:disabled {
-  opacity: .35;
 }
 
 .task-variant__field {
@@ -115,4 +51,92 @@
   margin: 0;
   color: var(--text-primary);
   font: var(--type-body);
+}
+
+.task-variant__block {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-lg);
+}
+
+.task-variant__block[data-selected] {
+  outline: var(--hairline) solid var(--text-link);
+  background: var(--glass-card);
+}
+
+.task-variant__edit {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  color: var(--text-icon);
+}
+
+.task-variant__edit,
+.task-variant__tools button {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  padding: 0;
+  border-radius: var(--radius-full);
+  font-size: var(--size-icon-sm);
+}
+
+.task-variant__block:not([data-selected]) > .task-variant__panel-body > .tf-entry-panel > .tf-entry-panel__head {
+  padding-inline-end: calc(var(--size-touch) + var(--space-3));
+  min-height: calc(var(--size-touch) + var(--space-2));
+}
+
+.task-variant__tools {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  padding-inline: var(--space-2);
+  color: var(--text-link);
+}
+
+.task-variant__tools button:disabled,
+.task-settings__variant-actions button:disabled {
+  opacity: .35;
+}
+
+.task-variant__details {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.task-variant__details > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-2);
+  font: var(--type-body);
+}
+
+.task-variant__details dd {
+  margin: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.task-variant__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.task-variant__add button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--size-touch);
+  padding-inline: var(--space-2);
+  border: var(--hairline) solid var(--divider);
+  border-radius: var(--radius-pill);
+  background: var(--glass-card);
+  color: var(--text-link);
+  font: var(--type-label);
 }

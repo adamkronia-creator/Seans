@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, setTaskRunStep, useTaskRun } from '../../data/selfTask';
-import { JOURNAL_FORM, progressOf, type PermanentRule, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
+import { JOURNAL_FORM, progressOf, TASK_DEADLINES, type PermanentRule, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
 import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
 import { ConfirmSheet, FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, entryStep, taskSteps, unfilledText, type TaskStep } from './PassParts';
@@ -53,7 +53,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   const { done, total } = progressOf(sections, run.values);
   const started = run.startedAt !== undefined;
   // Если что-то уже написано (вышли и вернулись), открываем бланк, а не инструкцию
-  const steps = taskSteps(options, data.blank.pages, sections, run.values);
+  const steps = taskSteps(options, data.blank.pages, sections, run.values, data.blank.variantLayout);
   const [current, setStep] = useState<TaskStep>(() => {
     if (!run.step) return started ? steps[1] : 'rules';
     const savedStep = run.step;
@@ -141,10 +141,11 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
         {finished ? (
           <TaskDone record={record} limit={client?.permanent?.limit} />
         ) : step === 'rules' ? (
-          client ? (
-            <ClientIntro task message={client.message} rules={rules} facts={taskFacts(data, client.deadline, client.permanent)} />
+          client || rules.length === 0 ? (
+            <ClientIntro task message={client?.message ?? ''} rules={rules} rulesTitle={data.blank.rulesTitle}
+              facts={taskFacts(data, client?.deadline ?? TASK_DEADLINES[0], client?.permanent)} />
           ) : (
-            <RegulationPanel task rules={rules} />
+            <RegulationPanel task rules={rules} title={data.blank.rulesTitle} />
           )
         ) : (
           <TaskForm data={data} form={blankForm} options={options} only={step} onEntryStep={(sectionId, index, group) => goTo(entryStep(sectionId, index, group))} values={run.values} onChange={(next) => editTaskRun(runKey, () => next, step)} />

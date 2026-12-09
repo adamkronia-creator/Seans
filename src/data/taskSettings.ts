@@ -1,7 +1,7 @@
 import type { LibraryItem } from './library';
 import { TASKS } from './taskContent';
-import { getTaskVariant, type TaskVariantBlock, type TaskVariantDraft } from './taskVariants';
-import type { EntryGroup, TaskSection, TaskSettingsData } from './taskValues';
+import { getTaskVariant, type TaskVariantBlock, type TaskVariantDraft, type TaskVariantPrompt } from './taskVariants';
+import type { EntryGroup, TaskField, TaskSection, TaskSettingsData } from './taskValues';
 
 /*
  * Поиск настроек задания: описание, бланк, пример выполнения. Подключает тексты заданий (taskContent.ts),
@@ -20,7 +20,7 @@ function sectionText(section: TaskSection) {
   };
 }
 
-function groupText(group: EntryGroup) {
+function groupText(group: EntryGroup): TaskVariantPrompt {
   const field = group.fields[0];
   return {
     title: group.title ?? (field && 'label' in field ? field.label : undefined) ?? 'Запись',
@@ -31,69 +31,99 @@ function groupText(group: EntryGroup) {
 
 const paragraphs = (value: string) => value ? value.split(/\n\s*\n/) : [];
 
+const specialBlocks = (draft: TaskVariantDraft, base: TaskSettingsData, form: string): TaskVariantBlock[] => [
+  { id: 'variant-rules', kind: 'rules', title: 'Регламент выполнения', description: draft.rulesEdited ? draft.rules : base.blank.rules(form).join('\n\n'), example: '', edited: draft.rulesEdited ? { description: true } : undefined },
+  ...draft.blocks,
+  { id: 'comment', kind: 'comment', title: 'Комментарий', description: base.blank.commentHint, example: '' },
+  { id: 'state', kind: 'state', title: base.blank.stateTitle ?? 'Как вы себя чувствуете?', description: base.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.', example: '' },
+];
+
 export function taskVariantDraft(task: Pick<LibraryItem, 'title' | 'id' | 'description' | 'catalogDescription'>, data: TaskSettingsData, form: string): TaskVariantDraft {
-  const original = getTaskVariant(task.id);
-  const sections = data.blank.sections(form);
-  const rules = data.blank.rules(form).join('\n\n');
-  if (original) {
-    return {
-      baseId: original.baseId,
-      title: original.title,
-      cardDescription: original.cardDescription,
-      description: original.description,
-      goal: original.goal,
-      rules,
-      rulesEdited: original.rulesEdited,
-      blocks: original.blocks.map((block) => {
-        const section = sections.find(({ id }) => id === block.id);
-        if (!section || block.kind !== 'original') return block;
-        const entries = section.fields.find((field) => field.kind === 'entries');
-        return {
-          ...block,
-          title: section.title,
-          ...sectionText(section),
-          groups: entries?.groups.map((group, index) => ({ ...groupText(group), edited: block.groups?.[index]?.edited })),
-        };
-      }),
-    };
-  }
-  return {
+  const saved = getTaskVariant(task.id);
+  const base = (saved && TASKS[saved.baseId]) ?? data;
+  const original = base.blank.sections(form);
+  const draft: TaskVariantDraft = saved ?? {
     baseId: task.id,
     title: `${task.title} — мой вариант`,
     cardDescription: task.catalogDescription ?? task.description,
     description: data.intro,
     goal: data.goal,
-    rules,
-    blocks: sections.map((section) => ({
-      id: section.id,
-      kind: 'original',
-      title: section.title,
-      ...sectionText(section),
-      groups: section.fields.find((field) => field.kind === 'entries')?.groups.map(groupText),
-    })),
+    rules: data.blank.rules(form).join('\n\n'),
+    blocks: original.map((section) => ({ id: section.id, kind: 'original', title: section.title, ...sectionText(section) })),
+  };
+
+  return {
+    ...draft,
+    ordered: true,
+    duration: draft.duration ?? base.duration,
+    age: draft.age ?? base.age,
+    blocks: (draft.ordered ? draft.blocks : specialBlocks(draft, base, form)).map((block) => {
+      const section = original.find(({ id }) => id === (block.sourceId ?? block.id));
+      if (!section || block.kind !== 'original') return block;
+      const entries = section.fields.find((field) => field.kind === 'entries');
+      const text = sectionText(section);
+      const groups = block.groups ?? entries?.groups.map(groupText);
+      return {
+        ...block,
+        title: block.edited?.title ? block.title : section.title,
+        description: block.edited?.description ? block.description : text.description,
+        example: block.edited?.example ? block.example : text.example,
+        groups: groups?.map((group, index) => {
+          const sourceIndex = group.sourceIndex ?? index;
+          const source = entries?.groups[sourceIndex];
+          if (!source) return { ...group, sourceIndex };
+          const prompt = groupText(source);
+          return {
+            ...group,
+            sourceIndex,
+            title: group.edited?.title ? group.title : prompt.title,
+            description: group.edited?.description ? group.description : prompt.description,
+            example: group.edited?.example ? group.example : prompt.example,
+          };
+        }),
+      };
+    }),
   };
 }
 
-function variantSection(block: TaskVariantBlock, original?: TaskSection): TaskSection {
+function copyField(field: TaskField, prefix: string): TaskField {
+  const id = `${prefix}-${field.id}`;
+  if (field.kind === 'entries') {
+    // Поля записи уже изолированы по ID записи.
+    return { ...field, id };
+  }
+  if (field.kind === 'list' && field.rating) {
+    return { ...field, id, rating: { legacyPercentId: `${prefix}-${field.rating.legacyPercentId}` } };
+  }
+  return { ...field, id };
+}
+
+function variantSection(block: TaskVariantBlock, state: string[], original?: TaskSection): TaskSection {
   const instructions = paragraphs(block.description);
   const example = block.example || undefined;
   if (original) {
-    if (!block.edited && !block.groups?.some((group) => group.edited)) return original;
+    if (!block.sourceId && !block.edited && !block.groups) return original;
     const [field] = original.fields;
     const singleText = original.fields.length === 1 && field.kind === 'text';
     const fields = original.fields.map((entry) => {
       if (entry.kind === 'entries' && block.groups) {
         return {
           ...entry,
-          groups: entry.groups.map((group, index) => {
-            const prompt = block.groups?.[index];
-            if (!prompt?.edited) return group;
+          groups: block.groups.flatMap((prompt, index) => {
+            const group = entry.groups[prompt.sourceIndex ?? index];
+            if (!group) return [];
+            const edited = prompt.edited;
+            const fields = prompt.copyId ? group.fields.map((item) => copyField(item, prompt.copyId!)) : group.fields;
             return {
               ...group,
-              ...(prompt.edited.title ? { title: prompt.title } : {}),
-              ...(prompt.edited.description ? { instructions: paragraphs(prompt.description) } : {}),
-              ...(prompt.edited.example ? { example: prompt.example } : {}),
-              fields: group.fields.map((item) => item.kind === 'text' && prompt.edited?.example ? { ...item, example: undefined } : item),
+              ...(edited?.title ? { title: prompt.title } : {}),
+              ...(edited?.description ? { instructions: paragraphs(prompt.description) } : {}),
+              ...(edited?.example ? { example: prompt.example } : {}),
+              fields: fields.map((item) => item.kind === 'text' ? {
+                ...item,
+                ...(edited?.description ? { hint: undefined, instructions: undefined } : {}),
+                ...(edited?.example ? { example: undefined } : {}),
+              } : item),
             };
           }),
         };
@@ -109,24 +139,22 @@ function variantSection(block: TaskVariantBlock, original?: TaskSection): TaskSe
     });
     return {
       ...original,
+      id: block.id,
       ...(block.edited?.title ? { title: block.title } : {}),
       ...(block.edited?.description ? { instructions, hint: undefined } : {}),
       ...(block.edited?.example ? { example: block.example, callout: undefined } : {}),
-      layout: singleText ? 'entry' : original.layout,
-      fields,
+      layout: singleText && block.edited ? 'entry' : original.layout,
+      fields: block.sourceId ? fields.map((item) => copyField(item, block.id)) : fields,
     };
   }
 
-  return {
-    id: block.id,
-    title: block.title,
-    instructions,
-    example,
-    layout: block.kind === 'info' ? undefined : 'entry',
-    fields: block.kind === 'info' ? [] : block.kind === 'scale'
-      ? [{ kind: 'scale', id: block.id, label: block.title, low: block.low || '0', high: block.high || '10' }]
-      : [{ kind: 'text', id: block.id, label: block.title }],
-  };
+  const kind = block.kind;
+  const layout = kind === 'rules' || kind === 'comment' || kind === 'state' || kind === 'mood' ? kind : undefined;
+  const fields: TaskField[] = [];
+  if (block.kind === 'scale') fields.push({ kind: 'scale', id: block.id, label: block.title, low: block.low || '0', high: block.high || '10' });
+  if (block.kind === 'text') fields.push({ kind: 'text', id: block.id, label: block.title });
+  if (block.kind === 'mood') fields.push({ kind: 'choice', id: block.id, label: block.title, options: state });
+  return { id: block.id, title: block.title, instructions, example, layout: layout ?? (fields.length ? 'entry' : undefined), fields };
 }
 
 /** Настройки исходного задания или сохранённой копии. */
@@ -135,34 +163,46 @@ export function taskSettings(task: Pick<LibraryItem, 'id'>): TaskSettingsData | 
   if (!variant) return TASKS[task.id];
   const base = TASKS[variant.baseId];
   if (!base) return undefined;
-  const retained = new Set(variant.blocks.filter((block) => block.kind === 'original').map((block) => block.id));
-  const tailPages = (base.blank.pages ?? [])
-    .filter((page) => page.some((step) => step === 'comment' || step.startsWith('late:')))
-    .map((page) => page.filter((step) => step === 'comment' || retained.has(step.slice('late:'.length))))
-    .filter((page) => page.length);
-  if (!tailPages.some((page) => page.includes('comment'))) tailPages.push(['comment']);
+  const blocks = variant.ordered ? variant.blocks : specialBlocks(variant, base, base.defaultForm ?? '');
+  const firstRules = blocks[0]?.kind === 'rules' ? blocks[0] : undefined;
+  const entrySteps = new Set(base.blank.pages?.flat().filter((step) => step.startsWith('each:')).map((step) => step.slice(5)));
+  const lateSteps = new Set(base.blank.pages?.flat().filter((step) => step.startsWith('late:')).map((step) => step.slice(5)));
+  const stateBlock = blocks.find((block) => block.kind === 'state');
 
   return {
     ...base,
     lead: undefined,
     intro: variant.description,
     goal: variant.goal,
-    volume: base.formCount ? base.volume : { label: 'Количество блоков', value: String(variant.blocks.length), unit: ['блок', 'блока', 'блоков'] },
+    duration: variant.duration ?? base.duration,
+    age: variant.age ?? base.age,
+    volume: base.formCount ? base.volume : { label: 'Количество блоков', value: String(blocks.length), unit: ['блок', 'блока', 'блоков'] },
     blank: {
       ...base.blank,
-      rules: variant.rulesEdited ? () => paragraphs(variant.rules) : base.blank.rules,
+      variantLayout: true,
+      rulesTitle: firstRules?.title,
+      stateTitle: stateBlock?.title ?? base.blank.stateTitle,
+      rules: (form, medium) => {
+        if (!firstRules) return [];
+        const rules = firstRules.edited?.description ? paragraphs(firstRules.description) : base.blank.rules(form, medium);
+        return firstRules.example ? [...rules, `Пример: ${firstRules.example}`] : rules;
+      },
       sections: (form, medium) => {
         const original = base.blank.sections(form, medium);
-        return variant.blocks.flatMap((block) => {
-          const section = original.find((entry) => entry.id === block.id);
-          return block.kind !== 'original' || section ? [variantSection(block, section)] : [];
+        const ordered = variant.ordered ? blocks : specialBlocks(variant, base, form);
+        return ordered.flatMap((block) => {
+          const source = original.find((entry) => entry.id === (block.sourceId ?? block.id));
+          const current = block.kind === 'rules' && !block.edited?.description
+            ? { ...block, description: variant.rulesEdited ? variant.rules : base.blank.rules(form, medium).join('\n\n') }
+            : block;
+          return block.kind !== 'original' || source ? [variantSection(current, base.blank.state, source)] : [];
         });
       },
       pages: [
-        ...variant.blocks.map((block) => [
-          base.blank.pages?.some(([step]) => step === `each:${block.id}`) ? `each:${block.id}` : block.id,
+        ...blocks.filter((block) => block !== firstRules).map((block) => [
+          entrySteps.has(block.sourceId ?? block.id) ? `each:${block.id}` : block.id,
         ]),
-        ...tailPages,
+        ...blocks.filter((block) => lateSteps.has(block.sourceId ?? block.id)).map(({ id }) => [`late:${id}`]),
       ],
     },
   };

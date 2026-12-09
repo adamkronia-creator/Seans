@@ -48,7 +48,7 @@ export interface TaskSection {
   callout?: string;
   example?: string;
   /** Одиночное поле в панели дневника. */
-  layout?: 'entry';
+  layout?: 'entry' | 'rules' | 'comment' | 'state' | 'mood';
   fields: TaskField[];
 }
 
@@ -75,6 +75,9 @@ export interface TaskBlankData {
   pages?: string[][];
   /** Поля записей, которые при выполнении вынесены на последнюю страницу ('late:<раздел>') и остаются в записи; в результате и примере всё как обычно */
   late?: string[];
+  /** Порядок блоков в варианте включает комментарий и оценку состояния. */
+  variantLayout?: boolean;
+  rulesTitle?: string;
 }
 
 export interface PieFactor {

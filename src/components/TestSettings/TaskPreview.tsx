@@ -26,7 +26,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
   const [values, setValues] = useState<TaskValues>(emptyValues);
   const [choosing, setChoosing] = useState(false);
   const sections = data.blank.sections(blankForm);
-  const steps = taskSteps(options, data.blank.pages, sections, values);
+  const steps = taskSteps(options, data.blank.pages, sections, values, data.blank.variantLayout);
   const step = steps.includes(current) ? current : steps[1];
   const at = steps.indexOf(step);
   const [finished, setFinished] = useState(false);
@@ -59,7 +59,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
           {finished ? (
             <TaskDone record={permanent ? 1 : undefined} limit={permanent?.limit} />
           ) : step === 'rules' ? (
-            <ClientIntro task message={message} rules={data.blank.rules(blankForm)} facts={taskFacts(data, deadline, permanent)} />
+            <ClientIntro task message={message} rules={data.blank.rules(blankForm)} rulesTitle={data.blank.rulesTitle} facts={taskFacts(data, deadline, permanent)} />
           ) : (
             <TaskForm data={data} form={blankForm} options={options} only={step} values={values} onChange={setValues}
               onEntryStep={(sectionId, index, group) => setStep(entryStep(sectionId, index, group))} />

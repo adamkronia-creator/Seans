@@ -107,7 +107,7 @@ export function AllQuestionsLink({ onClick }: { onClick: () => void }) {
 }
 
 /** Первый экран клиента: сообщение специалиста, инструкция и сведения перед началом, каждое своим блоком */
-export function ClientIntro({ message, rules, facts, onOpenAll, task = false }: { message: string; rules: string[]; facts: ClientFact[]; task?: boolean; /** Ссылка «Все вопросы» в заголовке инструкции, как у вопроса */ onOpenAll?: () => void }) {
+export function ClientIntro({ message, rules, rulesTitle, facts, onOpenAll, task = false }: { message: string; rules: string[]; rulesTitle?: string; facts: ClientFact[]; task?: boolean; /** Ссылка «Все вопросы» в заголовке инструкции, как у вопроса */ onOpenAll?: () => void }) {
   const paragraphs = message
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -123,7 +123,9 @@ export function ClientIntro({ message, rules, facts, onOpenAll, task = false }: 
           )}
         </FormPanel>
       )}
-      <RegulationPanel rules={rules} task={task} action={onOpenAll ? <AllQuestionsLink onClick={onOpenAll} /> : undefined} />
+      {(!task || rules.length > 0) && (
+        <RegulationPanel rules={rules} task={task} title={rulesTitle} action={onOpenAll ? <AllQuestionsLink onClick={onOpenAll} /> : undefined} />
+      )}
       <FormPanel title="Параметры" diary>
         {() => (
           <ul className="tp__facts">

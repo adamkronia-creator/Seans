@@ -5,11 +5,14 @@ export interface TaskVariantPrompt {
   description: string;
   example: string;
   edited?: Partial<Record<'title' | 'description' | 'example', true>>;
+  sourceIndex?: number;
+  copyId?: string;
 }
 
 export interface TaskVariantBlock extends TaskVariantPrompt {
   id: string;
-  kind: 'original' | 'info' | 'text' | 'scale';
+  kind: 'original' | 'info' | 'text' | 'scale' | 'rules' | 'comment' | 'state' | 'mood';
+  sourceId?: string;
   low?: string;
   high?: string;
   groups?: TaskVariantPrompt[];
@@ -23,12 +26,17 @@ export interface TaskVariantDraft {
   goal: string;
   rules: string;
   rulesEdited?: boolean;
+  ordered?: boolean;
+  duration?: string;
+  age?: string;
   blocks: TaskVariantBlock[];
 }
 
 export interface TaskVariant extends TaskVariantDraft {
   id: string;
   createdAt: number;
+  revision?: string;
+  deleted?: boolean;
 }
 
 const STORAGE_PREFIX = 'seans-task-variant:';
@@ -76,14 +84,22 @@ if (typeof window !== 'undefined') {
 
 export function saveTaskVariant(draft: TaskVariantDraft, variantId?: string): TaskVariant {
   const saved = variantId ? getTaskVariant(variantId) : undefined;
-  if (variantId && !saved) throw new Error('Вариант задания не найден');
+  if (variantId && (!saved || saved.deleted)) throw new Error('Вариант задания не найден');
   const variant = {
     ...draft,
     id: saved?.id ?? `variant-${crypto.randomUUID()}`,
     createdAt: saved?.createdAt ?? Date.now(),
+    revision: crypto.randomUUID(),
     baseId: saved?.baseId ?? draft.baseId,
   };
   localStorage.setItem(STORAGE_PREFIX + variant.id, JSON.stringify(variant));
   publish(readVariants());
   return variant;
+}
+
+export function removeTaskVariant(variant: TaskVariant) {
+  const removed = { ...variant, deleted: true };
+  // Сохраняем бланк для уже выданных назначений и результатов.
+  localStorage.setItem(STORAGE_PREFIX + variant.id, JSON.stringify(removed));
+  publish(readVariants());
 }

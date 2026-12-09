@@ -49,9 +49,9 @@ export function BlankRules({ rules, task = false }: { rules: string[]; task?: bo
   );
 }
 
-export function RegulationPanel({ rules, action, task }: { rules: string[]; action?: ReactNode; task?: boolean }) {
+export function RegulationPanel({ rules, action, task, title = REGULATION_TITLE }: { rules: string[]; action?: ReactNode; task?: boolean; title?: string }) {
   return (
-    <FormPanel title={REGULATION_TITLE} id="blank-rules" diary action={action}>
+    <FormPanel title={title} id="blank-rules" diary action={action}>
       {() => <BlankRules rules={rules} task={task} />}
     </FormPanel>
   );

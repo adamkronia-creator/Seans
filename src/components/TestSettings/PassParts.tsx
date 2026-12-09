@@ -109,15 +109,16 @@ function PassProgress({ at, total }: { at: number; total: number }) {
   );
 }
 
-export function TaskPassHeader({ title, onBack, progress, trailing }: {
+export function TaskPassHeader({ title, onBack, progress, trailing, wideTrailing }: {
   title: string;
   onBack: () => void;
   progress?: { at: number; total: number; onSteps: () => void };
   trailing?: ReactNode;
+  wideTrailing?: boolean;
 }) {
   return (
     <header className="test-settings__header task-pass-header">
-      <div className="task-pass-header__row">
+      <div className="task-pass-header__row" data-wide-trailing={wideTrailing || undefined}>
         <button type="button" className="task-pass-header__action task-pass-header__back" aria-label="Назад" onClick={onBack}>
           <IconBackStep aria-hidden="true" />
         </button>
@@ -148,7 +149,7 @@ export const entryStep = (sectionId: string, index: number, group?: number): Tas
  * Страницы: 'rules', затем 'form' (всё сразу, комментарий отдельно) или группы из `pages` (через «+»), затем 'state'.
  * 'each:<раздел>' — по странице на каждую запись раздела ('each:worries:2'), поэтому страниц столько, сколько записей.
  */
-export const taskSteps = (options: { comment: boolean; state: boolean }, pages: string[][] | undefined, sections: TaskSection[], values: TaskValues): TaskStep[] => [
+export const taskSteps = (options: { comment: boolean; state: boolean }, pages: string[][] | undefined, sections: TaskSection[], values: TaskValues, variantLayout?: boolean): TaskStep[] => [
   'rules',
   ...(pages
     ? pages.flatMap((group) => {
@@ -160,11 +161,11 @@ export const taskSteps = (options: { comment: boolean; state: boolean }, pages: 
               ? field.groups.map((_, g) => entryStep(each[1], i, g))
               : [entryStep(each[1], i)]);
         }
-        const ids = group.filter((id) => id !== 'comment' || options.comment).join('+');
+        const ids = group.filter((id) => (id !== 'comment' || options.comment) && (id !== 'state' || options.state)).join('+');
         return ids ? [ids] : [];
       })
     : ['form', ...(options.comment ? ['comment'] : [])]),
-  ...(options.state ? ['state'] : []),
+  ...(!variantLayout && options.state ? ['state'] : []),
 ];
 
 function stepTitle(step: TaskStep, sections: TaskSection[], stateTitle?: string) {
@@ -180,7 +181,7 @@ function stepTitle(step: TaskStep, sections: TaskSection[], stateTitle?: string)
     return title ? `${record} · ${title}` : record;
   }
   if (first === 'late') return 'После разбора';
-  if (first === 'comment') return 'Комментарий';
+  if (first === 'comment') return sections.find(({ layout }) => layout === 'comment')?.title ?? 'Комментарий';
   if (first === 'state') return stateTitle ?? 'Самочувствие';
   return sections.find(({ id }) => id === first)?.title ?? 'Вопросы задания';
 }

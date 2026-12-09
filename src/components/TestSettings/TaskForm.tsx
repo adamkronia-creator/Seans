@@ -488,7 +488,9 @@ function List({ field, rows, onChange, scope, ratings }: { field: ListField; row
  * Записи: страницы дневника, дела плана, беспокойства. У каждой те же поля, разложенные по группам («До дела», «После дела»), запись — плитка.
  * Лишнюю запись можно убрать (одна остаётся), добавить — до предела. В просмотре пустые записи не показаны.
  */
-function Entries({ field, values, onChange, showExamples }: { field: EntriesField; values: TaskValues; onChange?: (next: TaskValues) => void; showExamples?: boolean }) {
+export type TaskBlockDecorator = (id: string, title: string, panel: ReactNode, group?: number) => ReactNode;
+
+function Entries({ field, values, onChange, showExamples, decorateGroup }: { field: EntriesField; values: TaskValues; onChange?: (next: TaskValues) => void; showExamples?: boolean; decorateGroup?: (index: number, title: string, panel: ReactNode) => ReactNode }) {
   const list = entriesOf(field, values);
   const shown = onChange ? list : filledEntries(field, values);
   const panels = field.layout === 'panels' && Boolean(onChange);
@@ -505,7 +507,7 @@ function Entries({ field, values, onChange, showExamples }: { field: EntriesFiel
                 <h5 className="tf-entry__title">{title}</h5>
                 {onChange && list.length > 1 && <RemoveButton label={`Удалить: ${title}`} filled={entryFilled(field, entry)} onClick={() => set(list.filter((_, j) => j !== i))} />}
               </div>
-              <EntryGroups field={field} entry={entry} title={title} panels={panels} showExamples={showExamples}
+              <EntryGroups field={field} entry={entry} title={title} panels={panels} showExamples={showExamples} decorateGroup={decorateGroup}
                 onChange={onChange && ((next) => set(list.map((e, j) => (j === i ? next : e))))} />
             </li>
           );
@@ -517,7 +519,7 @@ function Entries({ field, values, onChange, showExamples }: { field: EntriesFiel
 }
 
 /** Группы полей одной записи; поля из `skip` не показаны (их вынесли на последнюю страницу) */
-function EntryGroups({ field, entry, title, skip = [], onChange, panels = false, groupIndex, showExamples }: {
+function EntryGroups({ field, entry, title, skip = [], onChange, panels = false, groupIndex, showExamples, decorateGroup }: {
   field: EntriesField;
   entry: TaskValues;
   title: string;
@@ -526,6 +528,7 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false,
   panels?: boolean;
   showExamples?: boolean;
   groupIndex?: number;
+  decorateGroup?: (index: number, title: string, panel: ReactNode) => ReactNode;
 }) {
   return (
     <>
@@ -533,13 +536,15 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false,
         if (groupIndex !== undefined && groupIndex !== g) return null;
         const fields = group.fields.filter((inner) => !skip.includes(inner.id));
         const [first, ...rest] = fields;
+        const groupTitle = group.title ?? (first && 'label' in first ? first.label : undefined) ?? 'Запись';
         if (panels && (first?.kind === 'text' || first?.kind === 'list')) {
-          return <EntryPanel key={first.id} title={group.title} field={first} instructions={group.instructions} letter={group.letter} example={group.example} showExamples={showExamples}
+          const panel = <EntryPanel key={first.id} title={group.title} field={first} instructions={group.instructions} letter={group.letter} example={group.example} showExamples={showExamples}
             rest={rest} entry={entry} scope={title} onChange={onChange} />;
+          return decorateGroup ? decorateGroup(g, groupTitle, panel) : panel;
         }
-        return (
+        const body = (
           <div key={g} className="tf-group">
-            {group.title && <p className="tf-group__title">{group.title}</p>}
+            {group.title && !decorateGroup && <p className="tf-group__title">{group.title}</p>}
             {(Boolean(group.instructions?.length) || (group.example && showExamples !== false)) && (
               <div className="tf-entry-panel__description">
                 {group.instructions?.map((paragraph, index) => <p className="tf-hint" key={index}>{taskProse(paragraph)}</p>)}
@@ -553,6 +558,8 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false,
             ))}
           </div>
         );
+        return decorateGroup ? decorateGroup(g, groupTitle,
+          <FormPanel title={groupTitle} diary>{() => body}</FormPanel>) : body;
       })}
     </>
   );
@@ -878,19 +885,23 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
 }
 
 /** Раздел бланка: карточка с заголовком, пояснением и полями. Если в нём записи, поля лежат на плитках, и поле карточки 12 */
-function TaskSectionCard({ section, values, onChange, outlined, showExamples }: {
+function TaskSectionCard({ section, values, onChange, outlined, showExamples, decorate }: {
   section: TaskSection;
   values: TaskValues;
   onChange?: (next: TaskValues) => void;
   outlined?: boolean;
   showExamples?: boolean;
+  decorate?: TaskBlockDecorator;
 }) {
   const [first] = section.fields;
-  if (onChange && section.fields.length === 1 && first.kind === 'entries' && first.layout === 'panels') {
+  if (!decorate && onChange && section.fields.length === 1 && first.kind === 'entries' && first.layout === 'panels') {
     return <div className="tf-entry-flow"><Entries field={first} values={values} onChange={onChange} showExamples={showExamples} /></div>;
   }
   let sentence = 0;
-  const fields = section.fields.map((field) => (
+  const fields = section.fields.map((field) => field.kind === 'entries' && decorate ? (
+    <Entries key={field.id} field={field} values={values} onChange={onChange} showExamples={showExamples}
+      decorateGroup={(index, title, panel) => decorate(section.id, title, panel, index)} />
+  ) : (
     <FieldBody key={field.id} field={field} number={field.kind === 'sentence' ? ++sentence : 0}
       values={values} onChange={onChange} outlined={outlined} />
   ));
@@ -1034,10 +1045,11 @@ interface TaskFormProps {
   only?: string;
   /** Страница записи добавила или убрала запись: открыть запись с этим номером */
   onEntryStep?: (sectionId: string, index: number, groupIndex?: number) => void;
+  decorate?: TaskBlockDecorator;
 }
 
 /** Бланк задания целиком: инструкция (по желанию), разделы с полями, комментарий и шкала состояния, если они включены */
-export function TaskForm({ data, form, options, values, onChange, rules = false, after, only, onEntryStep }: TaskFormProps) {
+export function TaskForm({ data, form, options, values, onChange, rules = false, after, only, onEntryStep, decorate }: TaskFormProps) {
   const sections = data.blank.sections(form);
   const ids = (only ?? '').split('+');
   const panelLayout = Boolean(data.blank.layout);
@@ -1050,7 +1062,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
   );
   return (
     <>
-      {rules && <RegulationPanel task rules={data.blank.rules(form)} />}
+      {rules && !data.blank.variantLayout && <RegulationPanel task rules={data.blank.rules(form)} />}
       {sections.map((section) => {
         const entries = section.fields.find((f): f is EntriesField => f.kind === 'entries');
         const each = entries && ids.map((id) => new RegExp(`^each:${section.id}:(\\d+)(?::(\\d+))?$`).exec(id)).find(Boolean);
@@ -1062,26 +1074,51 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           return <LateCard key={section.id} field={entries} late={data.blank.late ?? []} values={values} onChange={onChange} />;
         }
         if (only && only !== 'form' && !ids.includes(section.id)) return null;
-        if (section.fields.length === 0) {
-          return (
+        if (section.layout === 'rules' && !rules && !only) return null;
+        let panel: ReactNode;
+        if (section.layout === 'comment') {
+          if (!options.comment) return null;
+          panel = (
+            <FormPanel key={section.id} title={section.title} diary={outlined} instructions={section.instructions}
+              example={options.examples === false ? undefined : section.example} optional={Boolean(onChange)}>
+              {(descriptionId) => onChange ? (
+                <DiaryAnswer id={commentId} label="Ваш комментарий" placeholder="Ваш ответ" descriptionId={descriptionId}
+                  rows={outlined ? 2 : 1} limit={MAX_TEXT} value={values.comment} onChange={(comment) => onChange({ ...values, comment })} />
+              ) : <Answer text={values.comment} />}
+            </FormPanel>
+          );
+        } else if (section.layout === 'state' || section.layout === 'mood') {
+          if (section.layout === 'state' && !options.state) return null;
+          panel = (
+            <FormPanel key={section.id} className="tf-entry-panel--state" title={section.title} diary={outlined} instructions={section.instructions}
+              example={options.examples === false ? undefined : section.example} optional={section.layout === 'state' && Boolean(onChange)}>
+              {(descriptionId) => section.layout === 'state' ? stateScale(descriptionId) : (
+                <StateScale labels={data.blank.state} value={values.choice[section.id]?.[0]} descriptionId={descriptionId}
+                  onChange={onChange && ((value) => onChange({ ...values, choice: { ...values.choice, [section.id]: [value] } }))} />
+              )}
+            </FormPanel>
+          );
+        } else if (section.fields.length === 0) {
+          panel = (
             <FormPanel key={section.id} title={section.title} diary className="tf-entry-panel--information"
               instructions={section.instructions} example={options.examples === false ? undefined : section.example}>
               {() => null}
             </FormPanel>
           );
-        }
-        if (section.layout === 'entry') {
-          return <EntryPanel key={section.id} section={section} field={section.fields[0]}
+        } else if (section.layout === 'entry') {
+          panel = <EntryPanel key={section.id} section={section} field={section.fields[0]}
             entry={values} outlined={outlined} showExamples={options.examples} onChange={onChange} />;
-        }
-        if (separateTextPanels && section.fields.every((field) => field.kind === 'text')) {
+        } else if (!decorate && separateTextPanels && section.fields.every((field) => field.kind === 'text')) {
           return section.fields.map((field) => (
             <EntryPanel key={field.id} field={field} entry={values} outlined={outlined} showExamples={options.examples} onChange={onChange} />
           ));
+        } else {
+          panel = <TaskSectionCard key={section.id} section={section} values={values} onChange={onChange} outlined={outlined}
+            showExamples={options.examples} decorate={decorate} />;
         }
-        return <TaskSectionCard key={section.id} section={section} values={values} onChange={onChange} outlined={outlined} showExamples={options.examples} />;
+        return decorate ? decorate(section.id, section.title, panel) : panel;
       })}
-      {options.comment && (!only || ids.includes('comment')) && (panelLayout ? (
+      {!data.blank.variantLayout && options.comment && (!only || ids.includes('comment')) && (panelLayout ? (
         <FormPanel title="Комментарий" diary={outlined}
           instructions={[data.blank.commentHint.replace(/[^.!?…]$/, '$&.')]} optional={Boolean(onChange)}>
           {(descriptionId) => onChange ? (
@@ -1101,7 +1138,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           </div>
         </CollapseCard>
       ))}
-      {options.state && (!only || ids.includes('state')) && (panelLayout ? (
+      {!data.blank.variantLayout && options.state && (!only || ids.includes('state')) && (panelLayout ? (
         <FormPanel className="tf-entry-panel--state" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} diary={outlined}
           instructions={[data.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.']}
           optional={Boolean(onChange)}>{stateScale}</FormPanel>
