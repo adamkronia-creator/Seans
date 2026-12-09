@@ -98,3 +98,10 @@
 .task-pass-header__trailing .lib-card__favorite {
   margin-inline-end: calc((var(--favorite-badge-size) - var(--favorite-target-size)) / 2);
 }
+
+.task-pass-header__action.task-settings__edit-variant {
+  border-radius: var(--radius-full);
+  color: var(--text-icon);
+  font-size: var(--size-icon-sm);
+  margin-inline-end: calc((var(--size-touch) - var(--size-icon-sm)) / -2);
+}

@@ -31,14 +31,14 @@ function groupText(group: EntryGroup) {
 
 const paragraphs = (value: string) => value ? value.split(/\n\s*\n/) : [];
 
-export function createTaskVariantDraft(task: Pick<LibraryItem, 'title' | 'id' | 'description' | 'catalogDescription'>, data: TaskSettingsData, form: string): TaskVariantDraft {
+export function taskVariantDraft(task: Pick<LibraryItem, 'title' | 'id' | 'description' | 'catalogDescription'>, data: TaskSettingsData, form: string): TaskVariantDraft {
   const original = getTaskVariant(task.id);
   const sections = data.blank.sections(form);
   const rules = data.blank.rules(form).join('\n\n');
   if (original) {
     return {
       baseId: original.baseId,
-      title: `${original.title} — копия`,
+      title: original.title,
       cardDescription: original.cardDescription,
       description: original.description,
       goal: original.goal,

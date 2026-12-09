@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+
 export interface TaskVariantPrompt {
   title: string;
   description: string;
@@ -52,12 +54,14 @@ function readVariants(): TaskVariant[] {
 
 let variants = readVariants();
 
-export const getTaskVariants = () => variants;
+const getTaskVariants = () => variants;
 export const getTaskVariant = (id: string) => variants.find((variant) => variant.id === id);
-export function subscribeTaskVariants(listener: () => void) {
+function subscribeTaskVariants(listener: () => void) {
   listeners.add(listener);
   return () => { listeners.delete(listener); };
 }
+
+export const useTaskVariants = () => useSyncExternalStore(subscribeTaskVariants, getTaskVariants, getTaskVariants);
 
 function publish(next: TaskVariant[]) {
   variants = next;
@@ -70,8 +74,15 @@ if (typeof window !== 'undefined') {
   });
 }
 
-export function saveTaskVariant(draft: TaskVariantDraft): TaskVariant {
-  const variant = { ...draft, id: `variant-${crypto.randomUUID()}`, createdAt: Date.now() };
+export function saveTaskVariant(draft: TaskVariantDraft, variantId?: string): TaskVariant {
+  const saved = variantId ? getTaskVariant(variantId) : undefined;
+  if (variantId && !saved) throw new Error('Вариант задания не найден');
+  const variant = {
+    ...draft,
+    id: saved?.id ?? `variant-${crypto.randomUUID()}`,
+    createdAt: saved?.createdAt ?? Date.now(),
+    baseId: saved?.baseId ?? draft.baseId,
+  };
   localStorage.setItem(STORAGE_PREFIX + variant.id, JSON.stringify(variant));
   publish(readVariants());
   return variant;

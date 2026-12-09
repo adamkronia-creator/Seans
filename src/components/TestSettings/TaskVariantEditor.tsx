@@ -46,12 +46,12 @@ function cleanPrompt<T extends TaskVariantPrompt>(prompt: T): T {
 }
 
 interface TaskVariantEditorProps {
+  variantId: string;
   initial: TaskVariantDraft;
   onClose: () => void;
-  onSaved: (id: string) => void;
 }
 
-export function TaskVariantEditor({ initial, onClose, onSaved }: TaskVariantEditorProps) {
+export function TaskVariantEditor({ variantId, initial, onClose }: TaskVariantEditorProps) {
   const formId = useId();
   const initialDraft = useRef(initial);
   const [draft, setDraft] = useState(initial);
@@ -120,18 +120,17 @@ export function TaskVariantEditor({ initial, onClose, onSaved }: TaskVariantEdit
         high: block.high?.trim(),
       })),
     };
-    let variant;
     try {
-      variant = saveTaskVariant(clean);
+      saveTaskVariant(clean, variantId);
     } catch {
       setError('Не удалось сохранить вариант в браузере. Попробуйте ещё раз.');
       return;
     }
-    onSaved(variant.id);
+    onClose();
   }
 
   return (
-    <Frame title="Свой вариант задания" subtitle="Сохраняется в библиотеке на этом устройстве" onClose={close}
+    <Frame title="Редактирование варианта" subtitle="Изменения сохраняются в этом браузере" onClose={close}
       footer={
         <div className="task-variant__actions">
           {error && <p className="task-variant__error" role="alert">{error}</p>}
@@ -150,7 +149,7 @@ export function TaskVariantEditor({ initial, onClose, onSaved }: TaskVariantEdit
         <section className="task-variant__panel" aria-labelledby={`${formId}-details`}>
           <h3 id={`${formId}-details`}>Задание</h3>
           <TextField label="Название задания" value={draft.title} required onChange={(title) => update({ title })} />
-          <TextField label="Описание карточки" value={draft.cardDescription} onChange={(cardDescription) => update({ cardDescription })} multiline />
+          <TextField label="Описание для карточки в чате" value={draft.cardDescription} onChange={(cardDescription) => update({ cardDescription })} multiline />
           <TextField label="Описание задания" value={draft.description} onChange={(description) => update({ description })} multiline />
           <TextField label="Цель задания" value={draft.goal} onChange={(goal) => update({ goal })} multiline />
           <TextField label="Регламент выполнения" value={draft.rules} onChange={(rules) => update({ rules, rulesEdited: true })} multiline />

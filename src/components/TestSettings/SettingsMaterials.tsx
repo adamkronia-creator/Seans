@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode, SVGProps } from 'react';
+import type { ComponentType, SVGProps } from 'react';
 import IconMaterialBlank from '../../assets/icons/solar/clipboard-text.svg?react';
 import IconMaterialExample from '../../assets/icons/solar/chart-square.svg?react';
 import IconMaterialChevron from '../../assets/icons/solar/alt-arrow-right.svg?react';
@@ -23,15 +23,14 @@ export function SettingsLinkRow({ Icon, label, hint, onOpen }: {
   );
 }
 
-export function SettingsMaterials({ blankLabel, exampleLabel, onBlank, onExample, className, children }: {
+export function SettingsMaterials({ blankLabel, exampleLabel, onBlank, onExample, className }: {
   blankLabel: string;
   exampleLabel: string;
   onBlank?: () => void;
   onExample?: () => void;
   className?: string;
-  children?: ReactNode;
 }) {
-  if (!onBlank && !onExample && !children) return null;
+  if (!onBlank && !onExample) return null;
   const materials = [
     { label: blankLabel, open: onBlank, Icon: IconMaterialBlank },
     { label: exampleLabel, open: onExample, Icon: IconMaterialExample },
@@ -41,7 +40,6 @@ export function SettingsMaterials({ blankLabel, exampleLabel, onBlank, onExample
       {materials.map(({ label, open, Icon }) => open && (
         <SettingsLinkRow key={label} Icon={Icon} label={label} onOpen={open} />
       ))}
-      {children}
     </ul>
   );
 }

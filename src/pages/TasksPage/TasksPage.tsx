@@ -1,4 +1,4 @@
-import { setTaskFavorites, setTaskPinned, useTaskLibrary, useTaskFavorites, useTaskPinned } from '../../data/library';
+import { setTaskFavorites, setTaskPinned, TASK_LIBRARY, useTaskFavorites, useTaskPinned } from '../../data/library';
 import { hasTaskSettings } from '../../data/taskValues';
 import { navigate } from '../../router';
 import { LibraryPage } from '../LibraryPage/LibraryPage';
@@ -11,7 +11,7 @@ export function TasksPage() {
       chatLike
       title="Практика"
       searchPlaceholder="Поиск по заданиям"
-      items={useTaskLibrary()}
+      items={TASK_LIBRARY}
       favorites={useTaskFavorites()}
       pinned={useTaskPinned()}
       onSetFavorites={setTaskFavorites}

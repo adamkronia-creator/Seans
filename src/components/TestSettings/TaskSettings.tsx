@@ -22,13 +22,13 @@ import { TaskScheduleFields } from './TaskScheduleFields';
 import { TaskPreview } from './TaskPreview';
 import { TaskResult } from './TaskResult';
 import { TaskVariantEditor } from './TaskVariantEditor';
+import { IconCaseEdit } from '../icons';
 import { sendMessage } from '../../data/chatStore';
 import { logStep } from '../../data/clientStore';
-import { toggleTaskFavorite, useTaskFavorites, type LibraryTask } from '../../data/library';
+import { findLibraryTask, toggleTaskFavorite, useTaskFavorites, type LibraryTask } from '../../data/library';
 import type { Message } from '../../data/messages';
-import { getTaskVariant } from '../../data/taskVariants';
+import { saveTaskVariant, useTaskVariants } from '../../data/taskVariants';
 import {
-  createTaskVariantDraft,
   emptyValues,
   exampleValues,
   formText,
@@ -37,6 +37,7 @@ import {
   TASK_DEADLINES,
   TASK_MESSAGE_LIMIT,
   taskSettings,
+  taskVariantDraft,
   type PermanentRule,
   type TaskFormOptions,
   type TaskValues,
@@ -54,6 +55,7 @@ import IconRowVolume from '../../assets/icons/solar/checklist-minimalistic.svg?r
 import IconRowComment from '../../assets/icons/solar/chat-round.svg?react';
 import IconRowState from '../../assets/icons/solar/smile-circle.svg?react';
 import IconCreateVariant from '../../assets/icons/solar/clipboard-add.svg?react';
+import IconVariantBlank from '../../assets/icons/solar/clipboard-text.svg?react';
 import './TaskSettings.css';
 
 /** Что показано под шапкой: настройки, бланк, пример выполнения или выполнение самому */
@@ -121,10 +123,15 @@ interface TaskSettingsProps {
  * (постоянное задание с числом записей, а у обычного срок и напоминание), сообщение клиенту
  * и кнопка «Пройти или отправить» над нижней панелью.
  */
-export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSettingsProps) {
+export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack }: TaskSettingsProps) {
+  const variants = useTaskVariants();
+  const variant = variants.find(({ id }) => id === sourceTask.id);
+  const task = variant ? findLibraryTask(variant.id) ?? sourceTask : sourceTask;
   const data = taskSettings(task);
   const so = (incoming ?? sent)?.taskOptions;
   const locked = Boolean(sent);
+  const variantBlank = Boolean(variant && !sent && !incoming);
+  const homeView = variantBlank ? 'blank' : 'settings';
   const [form, setForm] = useState(so?.form || data?.defaultForm || data?.forms?.[0] || '');
   const [comment, setComment] = useState(so?.comment ?? true);
   const [state, setState] = useState(so?.state ?? true);
@@ -141,7 +148,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   const [message, setMessage] = useState(so ? so.note : (data?.message ?? ''));
   const [sheet, setSheet] = useState<'preview' | 'send' | 'download' | 'variant' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [view, setView] = useState<View>(incoming && data ? 'pass' : 'settings');
+  const [view, setView] = useState<View>(incoming && data ? 'pass' : homeView);
   // Результат только что выполненного задания: открывается вместо настроек, «назад» возвращает к ним
   const [resultId, setResultId] = useState<string | null>(null);
   const toastTimer = useRef<number>();
@@ -154,13 +161,27 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   // Бланк, пример, выполнение и предпросмотр открываются как следующий экран: выезжают справа, «назад» возвращает к настройкам
-  const openView = (next: View) => transition(() => setView(next), next === 'settings' ? 'back' : 'forward');
-  const stepBack = () => (incoming && view === 'pass' ? onBack() : openView('settings'));
-  useBackHandler(Boolean(resultId) || view !== 'settings', () => (resultId ? transition(() => setResultId(null), 'back') : stepBack()));
+  const openView = (next: View) => transition(() => setView(next), next === homeView ? 'back' : 'forward');
+  const stepBack = () => (view === homeView || (incoming && view === 'pass') ? onBack() : openView(homeView));
+  useBackHandler(Boolean(resultId) || view !== homeView, () => (resultId ? transition(() => setResultId(null), 'back') : stepBack()));
   // Свайп вправо на настройках, бланке и примере — тот же «назад», что стрелка в шапке
-  useSwipeBack('.test-settings', !resultId && (view === 'settings' || view === 'blank' || view === 'example'), () => (view === 'settings' ? onBack() : openView('settings')));
+  useSwipeBack('.test-settings', !resultId && sheet === null && view !== 'pass', stepBack);
 
   if (!data) return null;
+  const taskVariants = variants.filter(({ baseId }) => baseId === task.id);
+  const openVariant = (id: string) => navigate(chatId ? `/chat/${chatId}/tasks/${id}` : `/tasks/${id}`);
+  const createVariant = () => {
+    const draft = taskVariantDraft(task, data, form);
+    const defaultTitle = draft.title;
+    const names = new Set(taskVariants.map(({ title }) => title));
+    for (let number = 2; names.has(draft.title); number++) draft.title = `${defaultTitle} ${number}`;
+    try {
+      openVariant(saveTaskVariant(draft).id);
+    } catch {
+      notify('Не удалось создать вариант задания');
+    }
+  };
+  const showActions = !locked && view === homeView;
   const hasExamples = data.blank.sections(form).some(({ example, fields }) => Boolean(example) || fields.some((field) =>
     (field.kind === 'text' && Boolean(field.example)) ||
     (field.kind === 'entries' && field.groups.some((group) => Boolean(group.example)))
@@ -224,8 +245,12 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
     <section className={`test-settings test-settings--task${locked ? ' test-settings--sent' : ''}`}>
       {view !== 'pass' && (
-        <TaskPassHeader title={task.title} onBack={view === 'settings' ? onBack : stepBack}
-          trailing={<TaskFavorite task={task} />} />
+        <TaskPassHeader title={task.title} onBack={stepBack} trailing={variantBlank ? (
+          <button type="button" className="task-pass-header__action task-settings__edit-variant" aria-label="Редактировать вариант"
+            aria-haspopup="dialog" onClick={() => setSheet('variant')}>
+            <IconCaseEdit aria-hidden="true" />
+          </button>
+        ) : <TaskFavorite task={task} />} />
       )}
 
       {view === 'pass' ? (
@@ -239,7 +264,7 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
           onDone={(id) => {
             // Результат открывается сразу; его копия лежит в «Избранное» → «Задания», в чате — сообщение с кнопкой
             transition(() => {
-              setView('settings');
+              setView(homeView);
               setResultId(id);
               notify('Результат задания сохранён в избранном');
             }, 'forward');
@@ -340,41 +365,48 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
               </>
             }
             materials={
-              <SettingsMaterials
-                className="task-settings__materials"
-                blankLabel="Бланк задания"
-                exampleLabel="Пример выполнения"
-                onBlank={() => openView('blank')}
-                onExample={() => openView('example')}
-              >
-                <SettingsLinkRow Icon={IconCreateVariant} label="Создать свой вариант" onOpen={() => setSheet('variant')} />
-              </SettingsMaterials>
+              <>
+                <SettingsMaterials
+                  className="task-settings__materials"
+                  blankLabel="Бланк задания"
+                  exampleLabel="Пример выполнения"
+                  onBlank={() => openView('blank')}
+                  onExample={() => openView('example')}
+                />
+                {!variant && (
+                  <ul className="ts-card ts-materials task-settings__materials" aria-label="Варианты задания">
+                    {taskVariants.map(({ id, title }) => (
+                      <SettingsLinkRow key={id} Icon={IconVariantBlank} label={title} onOpen={() => openVariant(id)} />
+                    ))}
+                    <SettingsLinkRow Icon={IconCreateVariant} label="Создать свой вариант" onOpen={createVariant} />
+                  </ul>
+                )}
+              </>
             }
           />
 
-          {locked ? (
-            <div className="ts-watermark ts-watermark--task" aria-hidden="true" />
-          ) : (
-            <div className="test-settings__cta test-settings__cta--capsule task-settings__cta">
-              <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost" onClick={() => setSheet('preview')}>
-                Предпросмотр
-              </button>
-              <button type="button" className="test-settings__cta-button" onClick={() => setSheet('send')}>
-                Использовать
-              </button>
-              <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost task-settings__download"
-                aria-label="Скачать задание" aria-haspopup="dialog" onClick={() => setSheet('download')}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
-                  <path d="M7 3v6h9V3M7 21v-8h10v8M13 5v2" />
-                </svg>
-              </button>
-            </div>
-          )}
+          {locked && <div className="ts-watermark ts-watermark--task" aria-hidden="true" />}
         </>
       )}
+      {showActions && (
+        <div className="test-settings__cta test-settings__cta--capsule task-settings__cta">
+          <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost" onClick={() => setSheet('preview')}>
+            Предпросмотр
+          </button>
+          <button type="button" className="test-settings__cta-button" onClick={() => setSheet('send')}>
+            Использовать
+          </button>
+          <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost task-settings__download"
+            aria-label="Скачать задание" aria-haspopup="dialog" onClick={() => setSheet('download')}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
+              <path d="M7 3v6h9V3M7 21v-8h10v8M13 5v2" />
+            </svg>
+          </button>
+        </div>
+      )}
 
-      {toast && <Toast text={toast} className={view === 'settings' ? 'test-settings__toast--cta' : undefined} />}
+      {toast && <Toast text={toast} className={showActions ? 'test-settings__toast--cta' : undefined} />}
 
       {sheet === 'preview' && (
         <PreviewSheet title={task.title} onClose={() => setSheet(null)}>
@@ -385,14 +417,11 @@ export function TaskSettings({ task, chatId, sent, incoming, onBack }: TaskSetti
         <TaskDownloadSheet title={task.title} data={data} form={data.formCount && rule ? JOURNAL_FORM : form}
           options={options} onClose={() => setSheet(null)} />
       )}
-      {sheet === 'variant' && (
-        <TaskVariantEditor initial={createTaskVariantDraft(task, data, form)} onClose={() => setSheet(null)} onSaved={(id) => {
-          setSheet(null);
-          navigate(chatId ? `/chat/${chatId}/tasks/${id}` : `/tasks/${id}`);
-        }} />
+      {sheet === 'variant' && variant && (
+        <TaskVariantEditor variantId={variant.id} initial={taskVariantDraft(task, data, form)} onClose={() => setSheet(null)} />
       )}
       {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver} onCopy={copyUrl}
-        localOnly={Boolean(getTaskVariant(task.id))} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {
+        localOnly={Boolean(variant)} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {
         setSheet(null);
         if (!rule) return openView('pass');
         const id = deliver(SELF_ID);
