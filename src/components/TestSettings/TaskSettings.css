@@ -13,7 +13,12 @@
 }
 
 [data-pm] .task-settings__panel[data-diary] > .tf-entry-panel__body {
-  padding: var(--diary-pad);
+  padding: var(--space-3) var(--diary-pad) var(--diary-pad);
+}
+
+.task-settings__panel > .tf-entry-panel__body > .task-pad {
+  gap: var(--space-2);
+  padding: 0;
 }
 
 [data-pm] .task-settings__panel .ts-rows {
@@ -45,6 +50,10 @@
 .task-settings__prose {
   color: var(--text-primary);
   font: var(--type-body);
+}
+
+.task-settings__prose > .ts-card__paragraph + .ts-card__paragraph {
+  margin-block-start: var(--space-2);
 }
 
 .task-settings__message[data-diary] > .tf-entry-panel__head {

@@ -129,6 +129,14 @@
   margin-block-start: var(--space-2);
 }
 
+.tf-entry-panel__example > p {
+  margin: 0;
+}
+
+.tf-entry-panel__example > p + p {
+  margin-block-start: var(--space-2);
+}
+
 .tf-entry-panel__description > .tf-hint + .tf-entry-panel__example {
   margin-block-start: var(--space-3);
 }
