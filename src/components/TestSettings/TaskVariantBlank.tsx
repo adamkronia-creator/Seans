@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, cloneElement, type CSSProperties, type ReactNode } from 'react';
 import { IconCaseEdit, IconPlus } from '../icons';
 import IconTitle from '../../assets/icons/solar/document-text.svg?react';
 import IconTime from '../../assets/icons/solar/clock-circle.svg?react';
@@ -204,7 +204,7 @@ export function TaskVariantBlank({ draft, data, form, options, commit }: {
     const active = matches(target);
     const key = group === undefined ? id : block?.groups?.[group]?.copyId ?? block?.groups?.[group]?.sourceIndex ?? group;
     if (editing?.id === id && editing.group === group && blockEditor) {
-      return <div key={key}>{blockEditor}</div>;
+      return cloneElement(blockEditor, { key, renderPanel });
     }
     const tabIndex = active ? undefined : -1;
     return (

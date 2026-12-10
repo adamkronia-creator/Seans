@@ -88,7 +88,6 @@
 }
 
 .task-variant__title-input,
-.task-variant__text-input,
 .task-variant__scale-field input,
 .task-variant__parameter :is(input, textarea) {
   display: block;
@@ -103,7 +102,6 @@
   caret-color: var(--action-primary);
 }
 
-.task-variant__text-input,
 .task-variant__parameter textarea {
   resize: none;
   overflow: hidden;
@@ -113,9 +111,21 @@
   outline: none;
 }
 
-.task-variant__example-edit {
-  display: flex;
-  gap: var(--space-1);
+.task-variant__description-edit > :is(p, div) {
+  margin: 0;
+}
+
+.task-variant__description-edit > :is(p, div) + :is(p, div) {
+  margin-block-start: var(--space-2);
+}
+
+.task-variant__editing [contenteditable]:focus-visible {
+  outline: none;
+}
+
+.task-variant__editing [data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-secondary);
 }
 
 .task-variant__scale-field {

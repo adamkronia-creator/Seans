@@ -2,11 +2,18 @@ import { useId, type ReactNode } from 'react';
 import { taskProse, typo } from '../../utils/typography';
 import './FormPanel.css';
 
+export interface PanelTextEditor {
+  title: ReactNode;
+  description: ReactNode;
+  example: (callout: boolean) => ReactNode;
+  fields?: ReactNode;
+}
+
 export const REGULATION_TITLE = 'Регламент выполнения';
 
-export function FormPanel({ title, instructions, letter, diary = Boolean(letter), example, callout, beforeDivider, optional, action, children, footer, className, id, titleContent }: {
+export function FormPanel({ title, instructions, letter, diary = Boolean(letter), example, callout, beforeDivider, optional, action, children, footer, className, id, textEditor }: {
   title: string;
-  titleContent?: ReactNode;
+  textEditor?: PanelTextEditor;
   instructions?: string[];
   letter?: string;
   diary?: boolean;
@@ -21,13 +28,13 @@ export function FormPanel({ title, instructions, letter, diary = Boolean(letter)
   id?: string;
 }) {
   const headingId = useId();
-  const descriptionId = instructions?.length || example || callout ? `${headingId}-hint` : undefined;
+  const descriptionId = textEditor || instructions?.length || example || callout ? `${headingId}-hint` : undefined;
   return (
     <section id={id} className={className ? `tf-entry-panel ${className}` : 'tf-entry-panel'} data-diary={diary || undefined} aria-labelledby={headingId}>
       <header className="tf-entry-panel__head">
         <h2 className="tf-entry-panel__title" id={headingId}>
           {letter && <span className="tf-entry-panel__letter" aria-hidden="true">{letter}</span>}
-          {titleContent ?? <span className="tf-entry-panel__title-text">{typo(title)}</span>}
+          {textEditor?.title ?? <span className="tf-entry-panel__title-text">{typo(title)}</span>}
         </h2>
         {action}
         {optional && <span className="blank-card__badge">Необязательно</span>}
@@ -35,17 +42,27 @@ export function FormPanel({ title, instructions, letter, diary = Boolean(letter)
       <div className="tf-entry-panel__body ts-message">
         {(descriptionId || beforeDivider) && (
           <div className="tf-entry-panel__description" id={descriptionId}>
-            {instructions?.map((paragraph) => <p className="tf-hint" key={paragraph}>{taskProse(paragraph)}</p>)}
-            {example && <p className="tf-entry-panel__example"><strong>Пример:</strong> {taskProse(example)}</p>}
-            {callout && (
-              <div className="tf-entry-panel__example">
-                {callout.split('\n\n').map((paragraph) => <p key={paragraph}>{taskProse(paragraph)}</p>)}
-              </div>
+            {textEditor ? (
+              <>
+                {textEditor.description}
+                {textEditor.example(Boolean(callout && !example))}
+              </>
+            ) : (
+              <>
+                {instructions?.map((paragraph, index) => <p className="tf-hint" key={index}>{taskProse(paragraph)}</p>)}
+                {example && <p className="tf-entry-panel__example"><strong>Пример:</strong> {taskProse(example)}</p>}
+                {callout && (
+                  <div className="tf-entry-panel__example">
+                    {callout.split('\n\n').map((paragraph, index) => <p key={index}>{taskProse(paragraph)}</p>)}
+                  </div>
+                )}
+              </>
             )}
             {beforeDivider}
           </div>
         )}
         {children(descriptionId)}
+        {textEditor?.fields}
       </div>
       {footer}
     </section>
