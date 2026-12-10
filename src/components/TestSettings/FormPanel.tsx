@@ -11,7 +11,7 @@ export interface PanelTextEditor {
 
 export const REGULATION_TITLE = 'Регламент выполнения';
 
-export function FormPanel({ title, instructions, letter, diary = Boolean(letter), example, callout, beforeDivider, optional, action, children, footer, className, id, textEditor }: {
+export function FormPanel({ title, instructions, letter, diary = Boolean(letter), example, callout, beforeDivider, action, children, footer, className, id, textEditor }: {
   title: string;
   textEditor?: PanelTextEditor;
   instructions?: string[];
@@ -20,7 +20,6 @@ export function FormPanel({ title, instructions, letter, diary = Boolean(letter)
   example?: string;
   callout?: string;
   beforeDivider?: ReactNode;
-  optional?: boolean;
   action?: ReactNode;
   children: (descriptionId?: string) => ReactNode;
   footer?: ReactNode;
@@ -37,7 +36,6 @@ export function FormPanel({ title, instructions, letter, diary = Boolean(letter)
           {textEditor?.title ?? <span className="tf-entry-panel__title-text">{typo(title)}</span>}
         </h2>
         {action}
-        {optional && <span className="blank-card__badge">Необязательно</span>}
       </header>
       <div className="tf-entry-panel__body ts-message">
         {(descriptionId || beforeDivider) && (

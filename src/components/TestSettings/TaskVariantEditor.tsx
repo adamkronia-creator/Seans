@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type FormEvent, type MouseEvent } from 'react';
 import { plainText } from '../../utils/plainText';
 import { taskProse, typo } from '../../utils/typography';
 import { Collapse } from '../Collapse/Collapse';
@@ -19,6 +19,15 @@ const paragraphs = (value: string) => value ? value.split(/\n\s*\n/) : [];
 const plain = (value: string) => value.replace(/\u00a0/g, ' ').replace(/\u2060/g, '').trim();
 const line = (node: HTMLElement) => plain(node.innerText.replace(/\s*\n\s*/g, ' '));
 const readParagraphs = (node: HTMLElement) => plain(node.innerText.replace(/\n(?:[ \t]*\n)*/g, '\n\n'));
+
+function focusExample(event: MouseEvent<HTMLElement>) {
+  const field = event.currentTarget;
+  if (event.button === 0 && document.activeElement !== field) {
+    // У длинного примера фокусируем поле без прокрутки к его началу.
+    // Обычное действие нажатия ставит курсор под пальцем.
+    field.focus({ preventScroll: true });
+  }
+}
 
 // Обычный contenteditable создаёт новый элемент абзаца. В режиме plaintext-only
 // Chromium вставляет простой перенос внутри текущего абзаца.
@@ -111,14 +120,14 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel 
       <Collapse open={!closing} className={`task-variant__example-slot${initial.example ? '' : ' task-variant__example-slot--new'}`}>
         {callout ? (
           <div {...prose} className="tf-entry-panel__example" ref={(element) => { exampleRef.current = element; }}
-            aria-label="Пример" data-placeholder="Добавить пример" onInput={() => edit('example')}>
+            aria-label="Пример" data-placeholder="Добавить пример" onMouseDown={focusExample} onInput={() => edit('example')}>
             {paragraphs(initial.example).map((text, index) => <p key={index}>{taskProse(text)}</p>)}
           </div>
         ) : (
           <div className="tf-entry-panel__example">
             <strong>Пример:</strong>{' '}
             <span {...editable} ref={(element) => { exampleRef.current = element; }}
-              aria-label="Пример" data-placeholder="Добавить пример" onInput={() => edit('example')}>
+              aria-label="Пример" data-placeholder="Добавить пример" onMouseDown={focusExample} onInput={() => edit('example')}>
               {taskProse(initial.example)}
             </span>
           </div>

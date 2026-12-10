@@ -104,12 +104,12 @@
   gap: var(--space-2);
 }
 
-[data-pm] .task-settings__variant-actions > .chats-header__action {
+[data-pm] .task-pass-header__row[data-actions-only] .chats-header__action {
   border: 0;
   transition: opacity var(--dur-quick) ease;
 }
 
-[data-pm] .task-settings__variant-actions > .chats-header__action:not(:focus-visible) {
+[data-pm] .task-pass-header__row[data-actions-only] .chats-header__action:not(:focus-visible) {
   outline: none;
 }
 
@@ -118,7 +118,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-pm] .task-settings__variant-actions > .chats-header__action {
+  [data-pm] .task-pass-header__row[data-actions-only] .chats-header__action {
     transition: none;
   }
 }

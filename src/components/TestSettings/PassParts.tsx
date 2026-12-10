@@ -119,7 +119,7 @@ export function TaskPassHeader({ title, onBack, progress, trailing, actionsOnly 
   return (
     <header className="test-settings__header task-pass-header">
       <div className="task-pass-header__row" data-actions-only={actionsOnly || undefined}>
-        <button type="button" className="task-pass-header__action task-pass-header__back" aria-label="Назад" onClick={onBack}>
+        <button type="button" className={actionsOnly ? 'chats-header__action' : 'task-pass-header__action task-pass-header__back'} aria-label="Назад" onClick={onBack}>
           <IconBackStep aria-hidden="true" />
         </button>
         <h1 className={actionsOnly ? 'visually-hidden' : 'test-settings__name task-pass-header__title'}>{title}</h1>

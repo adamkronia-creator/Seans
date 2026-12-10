@@ -28,10 +28,6 @@
   order: 1;
 }
 
-.task-variant__block[data-selected] > .tf-entry-panel > .tf-entry-panel__head > .blank-card__badge {
-  display: none;
-}
-
 .task-variant__controls {
   position: relative;
   flex: none;
@@ -133,6 +129,10 @@
 
 .task-variant__description-edit + .task-variant__example-slot .tf-entry-panel__example {
   margin-block-start: var(--space-3);
+}
+
+.task-variant__example-slot > .collapse__inner {
+  overflow: clip;
 }
 
 .task-variant__editing .tf-entry-panel__description {

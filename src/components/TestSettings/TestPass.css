@@ -342,13 +342,6 @@
   grid-column: 3;
 }
 
-.task-pass-header__row[data-actions-only] > .task-pass-header__back {
-  width: var(--size-control);
-  height: var(--size-control);
-  min-width: 0;
-  min-height: 0;
-}
-
 [data-pm] .tp__phone .test-settings__header.task-pass-header {
   min-height: 0;
   padding-block-start: 0;

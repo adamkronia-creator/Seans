@@ -1087,7 +1087,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           if (!options.comment) return null;
           panel = (action, textEditor) => (
             <FormPanel key={section.id} action={action} textEditor={textEditor} title={section.title} diary={outlined} instructions={section.instructions}
-              example={options.examples === false ? undefined : section.example} optional={Boolean(onChange)}>
+              example={options.examples === false ? undefined : section.example}>
               {(descriptionId) => onChange ? (
                 <DiaryAnswer id={commentId} label="Ваш комментарий" placeholder="Ваш ответ" descriptionId={descriptionId}
                   rows={outlined ? 2 : 1} limit={MAX_TEXT} value={values.comment} onChange={(comment) => onChange({ ...values, comment })} />
@@ -1098,7 +1098,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           if (section.layout === 'state' && !options.state) return null;
           panel = (action, textEditor) => (
             <FormPanel key={section.id} action={action} textEditor={textEditor} className="tf-entry-panel--state" title={section.title} diary={outlined} instructions={section.instructions}
-              example={options.examples === false ? undefined : section.example} optional={section.layout === 'state' && Boolean(onChange)}>
+              example={options.examples === false ? undefined : section.example}>
               {(descriptionId) => section.layout === 'state' ? stateScale(descriptionId) : (
                 <StateScale labels={data.blank.state} value={values.choice[section.id]?.[0]} descriptionId={descriptionId}
                   onChange={onChange && ((value) => onChange({ ...values, choice: { ...values.choice, [section.id]: [value] } }))} />
@@ -1127,14 +1127,14 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
       })}
       {!data.blank.variantLayout && options.comment && (!only || ids.includes('comment')) && (panelLayout ? (
         <FormPanel title="Комментарий" diary={outlined}
-          instructions={[data.blank.commentHint.replace(/[^.!?…]$/, '$&.')]} optional={Boolean(onChange)}>
+          instructions={[data.blank.commentHint.replace(/[^.!?…]$/, '$&.')]}>
           {(descriptionId) => onChange ? (
             <DiaryAnswer id={commentId} label="Ваш комментарий" placeholder="Ваш ответ" descriptionId={descriptionId}
               rows={outlined ? 2 : 1} limit={MAX_TEXT} value={values.comment} onChange={(comment) => onChange({ ...values, comment })} />
           ) : <Answer text={values.comment} />}
         </FormPanel>
       ) : (
-        <CollapseCard title="Комментарий" badge={onChange && <span className="blank-card__badge">Необязательно</span>}>
+        <CollapseCard title="Комментарий">
           <div className="tf-body">
             {onChange ? (
               <AnswerField value={values.comment} onChange={(comment) => onChange({ ...values, comment })} label="Ваш комментарий"
@@ -1147,10 +1147,9 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
       ))}
       {!data.blank.variantLayout && options.state && (!only || ids.includes('state')) && (panelLayout ? (
         <FormPanel className="tf-entry-panel--state" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} diary={outlined}
-          instructions={[data.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.']}
-          optional={Boolean(onChange)}>{stateScale}</FormPanel>
+          instructions={[data.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.']}>{stateScale}</FormPanel>
       ) : (
-        <CollapseCard title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} badge={onChange && <span className="blank-card__badge">Необязательно</span>}>
+        <CollapseCard title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'}>
           <div className="tf-body">
             {data.blank.stateHint && <p className="tf-hint">{taskProse(data.blank.stateHint)}</p>}
             {stateScale()}

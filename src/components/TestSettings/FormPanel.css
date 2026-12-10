@@ -41,10 +41,6 @@
   padding: var(--diary-pad) var(--diary-pad) 0;
 }
 
-.tf-entry-panel[data-diary] .blank-card__badge {
-  margin-inline-start: auto;
-}
-
 .tf-entry-panel__title {
   margin: 0;
   color: var(--text-primary);
