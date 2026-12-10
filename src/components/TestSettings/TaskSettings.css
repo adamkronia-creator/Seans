@@ -101,29 +101,19 @@
 
 .task-settings__variant-actions {
   display: flex;
+  gap: var(--space-2);
 }
 
-.task-settings__history-action {
-  flex: none;
-  width: 0;
-  opacity: 0;
-  transform: translateX(var(--space-1));
-  visibility: hidden;
-  pointer-events: none;
-  transition: width var(--dur-quick) ease, opacity var(--dur-quick) ease, transform var(--dur-quick) ease, visibility 0s var(--dur-quick);
+.task-settings__variant-actions > button {
+  transition: opacity var(--dur-quick) ease;
 }
 
-.task-settings__history-action[data-visible] {
-  width: var(--size-control);
-  opacity: 1;
-  transform: none;
-  visibility: visible;
-  pointer-events: auto;
-  transition-delay: 0s;
+.task-settings__variant-actions > button:disabled {
+  opacity: .4;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .task-settings__history-action {
+  .task-settings__variant-actions > button {
     transition: none;
   }
 }

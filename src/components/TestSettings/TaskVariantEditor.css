@@ -35,9 +35,22 @@
 .task-variant__controls {
   position: relative;
   flex: none;
-  inline-size: calc(var(--variant-control-count) * var(--size-control));
+  inline-size: calc(var(--variant-control-count, 0) * var(--size-control) + var(--variant-pencil-width, 0px));
   block-size: 0;
   transition: inline-size var(--dur-quick) ease;
+}
+
+.task-variant__block:not([data-selected], .task-variant__editing) .task-variant__controls:has(> .task-variant__pencil) {
+  --variant-pencil-width: var(--size-control-sm);
+}
+
+.task-variant__pencil.task-variant__control-layer {
+  inset-block-start: calc((var(--line-height-name) - var(--size-control-sm)) / 2);
+}
+
+.task-variant__pencil .case-card__edit {
+  position: relative;
+  inset: auto;
 }
 
 .task-variant__control-layer {
@@ -138,19 +151,10 @@
   font: var(--type-body);
 }
 
-.task-variant__parameter :is(input, textarea):focus-visible {
+.task-variant__parameter textarea {
+  overflow-wrap: anywhere;
   outline: none;
-  box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border-focus);
-}
-
-.task-variant__extra summary {
-  color: var(--text-link);
-  font: var(--type-label);
-  cursor: pointer;
-}
-
-.task-variant__extra > .task-variant__details {
-  padding-block-start: var(--space-3);
+  box-shadow: none;
 }
 
 .task-variant__add {

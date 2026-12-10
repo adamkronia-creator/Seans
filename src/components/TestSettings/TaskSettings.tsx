@@ -256,13 +256,9 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
       {view !== 'pass' && (
         <TaskPassHeader title={task.title} onBack={stepBack} actionsOnly={variantBlank} trailing={variantBlank ? (
           <div className="task-settings__variant-actions" role="group" aria-label="Действия с вариантом">
-            <span className="task-settings__history-action" data-visible={history.canUndo || undefined} aria-hidden={!history.canUndo || undefined}>
-              <button type="button" className="reply-bar__close" aria-label="Отменить изменение" disabled={!history.canUndo} onClick={history.undo}><IconFmtUndo aria-hidden="true" /></button>
-            </span>
-            <span className="task-settings__history-action" data-visible={history.canRedo || undefined} aria-hidden={!history.canRedo || undefined}>
-              <button type="button" className="reply-bar__close" aria-label="Вернуть изменение" disabled={!history.canRedo} onClick={history.redo}><IconFmtRedo aria-hidden="true" /></button>
-            </span>
-            <button type="button" className="reply-bar__close" aria-label="Удалить вариант" aria-haspopup="dialog" onClick={() => setSheet('delete-variant')}><IconVariantDelete aria-hidden="true" /></button>
+            <button type="button" className="chats-header__action" aria-label="Отменить изменение" disabled={!history.canUndo} onClick={history.undo}><IconFmtUndo aria-hidden="true" /></button>
+            <button type="button" className="chats-header__action" aria-label="Вернуть изменение" disabled={!history.canRedo} onClick={history.redo}><IconFmtRedo aria-hidden="true" /></button>
+            <button type="button" className="chats-header__action" aria-label="Удалить вариант" aria-haspopup="dialog" onClick={() => setSheet('delete-variant')}><IconVariantDelete aria-hidden="true" /></button>
           </div>
         ) : <TaskFavorite task={task} />} />
       )}

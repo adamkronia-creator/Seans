@@ -9,6 +9,7 @@ import IconCopy from '../../assets/icons/solar/copy.svg?react';
 import IconTrash from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
 import { useLongPress } from '../../utils/useLongPress';
 import { useDoubleActivate } from '../../utils/useDoubleActivate';
+import { plainText } from '../../utils/plainText';
 import type { TaskVariantBlock, TaskVariantDraft, TaskVariantPrompt } from '../../data/taskVariants';
 import { emptyValues, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
 import { FormPanel } from './FormPanel';
@@ -42,9 +43,9 @@ function EditablePanel({ title, renderPanel, onEdit, onSelect, tools, selected }
   const owns = (target: EventTarget | null, root: HTMLElement) =>
     target instanceof Element && target.closest('.task-variant__block') === root && !interactive(target);
   const action = (
-    <div className="task-variant__controls" style={{ '--variant-control-count': selected ? 4 : 1 } as CSSProperties}>
-      <div className={`task-variant__control-layer${selected ? '' : ' task-variant__control-layer--visible'}`} aria-hidden={selected || undefined}>
-        <button type="button" className="composer__emoji" aria-label={`Редактировать: ${title}`}
+    <div className="task-variant__controls" style={{ '--variant-control-count': selected ? 4 : undefined } as CSSProperties}>
+      <div className={`task-variant__control-layer task-variant__pencil${selected ? '' : ' task-variant__control-layer--visible'}`} aria-hidden={selected || undefined}>
+        <button type="button" className="case-card__edit" aria-label={`Редактировать: ${title}`}
           tabIndex={selected ? -1 : undefined} aria-keyshortcuts="Shift+F10" onClick={onEdit}
           onKeyDown={(event) => {
             if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
@@ -83,39 +84,32 @@ function EditablePanel({ title, renderPanel, onEdit, onSelect, tools, selected }
   );
 }
 
-function ParameterRow({ label, value, icon, multiline, onSave }: {
+function ParameterRow({ label, value, icon, onSave }: {
   label: string;
   value: string;
   icon: ReactNode;
-  multiline?: boolean;
   onSave: (value: string) => boolean;
 }) {
   const [draft, setDraft] = useState<string>();
   const finish = (current: string) => {
     const next = current.trim();
-    if (next !== value && (next || multiline) && !onSave(next)) return;
+    if (next !== value && next && !onSave(next)) return;
     setDraft(undefined);
   };
   return (
     <label className="task-variant__parameter">
       <span className="profile__field-icon" aria-hidden="true">{icon}</span>
       <span className="task-variant__parameter-text">
-        {multiline ? (
-          <AutoTextarea rows={1} aria-label={label} value={draft ?? value} onChange={setDraft}
-            onBlur={(event) => finish(event.currentTarget.value)} />
-        ) : (
-          <input aria-label={label} value={draft ?? value} onChange={(event) => setDraft(event.currentTarget.value)}
-            onBlur={(event) => finish(event.currentTarget.value)} onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
-                event.preventDefault();
-                event.currentTarget.blur();
-              }
-              if (event.key === 'Escape') {
-                event.currentTarget.value = value;
-                event.currentTarget.blur();
-              }
-            }} />
-        )}
+        <AutoTextarea {...plainText} rows={1} aria-label={label} spellCheck={false} autoCorrect="off" enterKeyHint="done"
+          value={draft ?? value} onChange={(text) => setDraft(text.replace(/[\r\n]+/g, ' '))}
+          onBlur={(event) => finish(event.currentTarget.value)} onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === 'Enter' || event.key === 'Escape') {
+              event.preventDefault();
+              if (event.key === 'Escape') event.currentTarget.value = value;
+              event.currentTarget.blur();
+            }
+          }} />
         <span className="profile__field-label">{label}</span>
       </span>
     </label>
@@ -241,11 +235,6 @@ export function TaskVariantBlank({ draft, data, form, options, commit }: {
     { key: 'duration', label: 'Время выполнения', value: draft.duration ?? data.duration, icon: <IconTime /> },
     { key: 'age', label: 'Возраст', value: draft.age ?? data.age, icon: <IconAge /> },
   ] as const;
-  const extraDetails = [
-    { key: 'cardDescription', label: 'Описание для карточки в чате', value: draft.cardDescription },
-    { key: 'description', label: 'Описание задания', value: draft.description },
-    { key: 'goal', label: 'Цель задания', value: draft.goal },
-  ] as const;
   const block = editing ? pendingBlock ?? locate(editing) : undefined;
   const group = editing?.group;
   const prompt = group === undefined ? block : block?.groups?.[group];
@@ -274,19 +263,10 @@ export function TaskVariantBlank({ draft, data, form, options, commit }: {
     <>
       <FormPanel title="Параметры задания" diary className="task-variant__parameters">
         {() => (
-          <>
-            <div className="task-variant__details">
-              {details.map(({ key, ...row }) =>
-                <ParameterRow key={key} {...row} onSave={(value) => commit({ ...draft, [key]: value })} />)}
-            </div>
-            <details className="task-variant__extra">
-              <summary>Описание и цель</summary>
-              <div className="task-variant__details">
-                {extraDetails.map(({ key, ...row }) =>
-                  <ParameterRow key={key} {...row} icon={<IconTitle />} multiline onSave={(value) => commit({ ...draft, [key]: value })} />)}
-              </div>
-            </details>
-          </>
+          <div className="task-variant__details">
+            {details.map(({ key, ...row }) =>
+              <ParameterRow key={key} {...row} onSave={(value) => commit({ ...draft, [key]: value })} />)}
+          </div>
         )}
       </FormPanel>
       <TaskForm data={data} form={form} options={options} values={values} onChange={setValues} rules decorate={decorate} />
