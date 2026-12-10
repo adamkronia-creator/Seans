@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { importTaskVariantLink } from '../../data/taskVariantLinks';
-import { goBack, replace } from '../../router';
+import { replace } from '../../router';
 import IconLink from '../../assets/icons/solar/link.svg?react';
 import { Chip } from '../Chip/Chip';
 import { EmptyState } from '../EmptyState/EmptyState';
@@ -22,7 +22,7 @@ export function SharedTaskVariantScreen({ token }: { token: string }) {
   return (
     <section className="test-settings">
       <EmptyState icon={<IconLink />} title="Не удалось открыть вариант задания" text="Проверьте, что ссылка скопирована полностью.">
-        <Chip active onClick={() => goBack('/')}>К заданиям</Chip>
+        <Chip active onClick={() => replace('/tasks/')}>К заданиям</Chip>
       </EmptyState>
     </section>
   );
