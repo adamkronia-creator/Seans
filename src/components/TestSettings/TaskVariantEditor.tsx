@@ -14,8 +14,7 @@ export interface VariantEditorField {
   value: string;
 }
 
-const keyboard = { ...plainText, spellCheck: false, autoCorrect: 'off' } as const;
-const editable = { ...keyboard, contentEditable: 'plaintext-only', suppressContentEditableWarning: true, role: 'textbox', 'aria-multiline': true } as const;
+const editable = { ...plainText, spellCheck: false, autoCorrect: 'off', contentEditable: 'plaintext-only', suppressContentEditableWarning: true, role: 'textbox', 'aria-multiline': true } as const;
 const paragraphs = (value: string) => value ? value.split(/\n\s*\n/) : [];
 const plain = (value: string) => value.replace(/\u00a0/g, ' ').replace(/\u2060/g, '').trim();
 
@@ -28,7 +27,7 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel 
 }) {
   const [initial] = useState(() => Object.fromEntries(fields.map(({ key, value }) => [key, value])));
   const [error, setError] = useState('');
-  const titleRef = useRef<HTMLInputElement>(null);
+  const titleRef = useRef<HTMLSpanElement>(null);
   const descriptionRef = useRef<HTMLDivElement>(null);
   const exampleRef = useRef<HTMLElement | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -47,11 +46,13 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = { ...initial };
-    if (changed.current.has('title')) values.title = plain(titleRef.current?.value ?? '');
+    if (changed.current.has('title') && titleRef.current) values.title = plain(domToText(titleRef.current, ' ').replace(/\n+/g, ' '));
     if (changed.current.has('description') && descriptionRef.current) values.description = plain(domToText(descriptionRef.current));
     if (changed.current.has('example') && exampleRef.current) values.example = plain(domToText(exampleRef.current, '\n'));
-    for (const input of formRef.current?.querySelectorAll<HTMLInputElement>('input[data-scale-end]') ?? []) {
-      if (input.dataset.scaleEnd) values[input.dataset.scaleEnd] = input.value.trim();
+    for (const field of formRef.current?.querySelectorAll<HTMLElement>('[data-scale-end]') ?? []) {
+      if (field.dataset.scaleEnd && changed.current.has(field.dataset.scaleEnd)) {
+        values[field.dataset.scaleEnd] = plain(domToText(field, ' ').replace(/\n+/g, ' '));
+      }
     }
     if (!values.title) setError('Введите название блока');
     else if (onSave(values)) onClose();
@@ -59,8 +60,12 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel 
   }
 
   const textEditor: PanelTextEditor = {
-    title: <input {...keyboard} ref={titleRef} className="task-variant__title-input" defaultValue={typo(initial.title)}
-      aria-label="Название блока" placeholder="Название блока" onChange={() => edit('title')} />,
+    title: (
+      <span {...editable} ref={titleRef} className="task-variant__title-input" aria-multiline={false}
+        aria-label="Название блока" data-placeholder="Название блока" onInput={() => edit('title')}>
+        {typo(initial.title)}
+      </span>
+    ),
     description: (
       <div {...editable} className="tf-hint task-variant__description-edit" ref={descriptionRef}
         aria-label="Описание" data-placeholder="Описание" onInput={() => edit('description')}>
@@ -84,10 +89,11 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel 
     fields: (
       <>
         {fields.filter(({ key }) => key === 'low' || key === 'high').map(({ key, label }) => (
-          <label className="task-variant__scale-field" key={key}>
+          <div className="task-variant__scale-field" key={key}>
             <span>{label}</span>
-            <input {...keyboard} defaultValue={initial[key]} data-scale-end={key} />
-          </label>
+            <span {...editable} aria-multiline={false} aria-label={label} data-scale-end={key}
+              onInput={() => edit(key)}>{initial[key]}</span>
+          </div>
         ))}
         {error && <p className="tf-hint" role="alert">{error}</p>}
       </>
@@ -103,7 +109,12 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel 
   );
   return (
     <form ref={formRef} className="task-variant__block task-variant__editing" aria-label={title} onSubmit={save} onKeyDown={(event) => {
-      if (event.key === 'Escape' && !event.nativeEvent.isComposing) { event.preventDefault(); onClose(); }
+      if (event.nativeEvent.isComposing) return;
+      if (event.key === 'Escape') { event.preventDefault(); onClose(); }
+      if (event.key === 'Enter' && (event.target as HTMLElement).getAttribute('aria-multiline') === 'false') {
+        event.preventDefault();
+        event.currentTarget.requestSubmit();
+      }
     }}>
       {renderPanel ? renderPanel(action, textEditor) : <FormPanel title={title} diary action={action} textEditor={textEditor}>{() => null}</FormPanel>}
     </form>

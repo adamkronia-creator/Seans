@@ -88,7 +88,7 @@
 }
 
 .task-variant__title-input,
-.task-variant__scale-field input,
+.task-variant__scale-field [contenteditable],
 .task-variant__parameter :is(input, textarea) {
   display: block;
   width: 100%;
@@ -100,6 +100,16 @@
   color: inherit;
   font: inherit;
   caret-color: var(--action-primary);
+}
+
+.task-variant__title-input,
+.task-variant__scale-field [contenteditable] {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.task-variant__scale-field [contenteditable] {
+  min-height: var(--line-height-md);
 }
 
 .task-variant__parameter textarea {
@@ -135,7 +145,7 @@
   font: var(--type-meta);
 }
 
-.task-variant__scale-field input {
+.task-variant__scale-field [contenteditable] {
   color: var(--text-primary);
   font: var(--type-body);
 }
