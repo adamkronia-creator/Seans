@@ -229,3 +229,15 @@
     transition: none;
   }
 }
+
+.task-variant__block-list {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: var(--band-gap);
+}
+
+:is(.tf-entry, .tf-entry-flow) > .task-variant__block-list {
+  position: relative;
+  gap: inherit;
+}

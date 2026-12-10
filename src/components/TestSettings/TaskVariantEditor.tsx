@@ -43,7 +43,8 @@ const prose = {
   },
 } as const;
 
-export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel }: {
+export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel, motionId }: {
+  motionId?: string;
   title: string;
   fields: VariantEditorField[];
   onSave: (values: Record<string, string>) => boolean;
@@ -156,7 +157,7 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel 
     </div>
   );
   return (
-    <form ref={formRef} className="task-variant__block task-variant__editing" aria-label={title} onSubmit={save} onKeyDown={(event) => {
+    <form ref={formRef} data-variant-block={motionId} className="task-variant__block task-variant__editing" aria-label={title} onSubmit={save} onKeyDown={(event) => {
       if (event.nativeEvent.isComposing) return;
       if (event.key === 'Escape') { event.preventDefault(); close(initial.example); }
       if (event.target === descriptionRef.current || event.target === exampleRef.current) {

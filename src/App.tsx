@@ -17,6 +17,7 @@ import { StoryArchive } from './pages/PhotosPage/StoryArchive';
 import { ProfilePage } from './pages/ProfilePage/ProfilePage';
 import { TasksPage } from './pages/TasksPage/TasksPage';
 import { TestsPage } from './pages/TestsPage/TestsPage';
+import { SharedTaskVariantScreen } from './components/TestSettings/SharedTaskVariantScreen';
 import { TaskSettings } from './components/TestSettings/TaskSettingsLazy';
 import { TestSettings } from './components/TestSettings/TestSettingsLazy';
 import { getChat } from './data/chatStore';
@@ -379,6 +380,8 @@ export default function App() {
     if (at === 'tasks') {
       const folder = folderScreen(path, 'tasks');
       if (folder) return folder;
+      const sharedRoute = /^\/tasks\/shared\/([^/]+)$/.exec(path);
+      if (sharedRoute) return page(path, <SharedTaskVariantScreen token={sharedRoute[1]} />, at, true);
       const journalRoute = /^\/tasks\/(journal|entry|sent|result)\/([^/]+)$/.exec(path);
       if (journalRoute) {
         const [, kind, id] = journalRoute;

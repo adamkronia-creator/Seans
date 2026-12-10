@@ -15,6 +15,7 @@ import { emptyValues, type TaskFormOptions, type TaskSettingsData } from '../../
 import { FormPanel } from './FormPanel';
 import { AutoTextarea } from '../EditSheet/AutoTextarea';
 import { TaskForm, type TaskBlockDecorator } from './TaskForm';
+import { TaskVariantMotionList } from './TaskVariantMotionList';
 import { TaskVariantEditor, type VariantEditorField } from './TaskVariantEditor';
 
 type Target = { id: string; group?: number };
@@ -29,7 +30,8 @@ const NEW_BLOCKS = [
 const interactive = (target: EventTarget | null) =>
   target instanceof Element && Boolean(target.closest('button, a, input, textarea, select, [contenteditable]'));
 
-function EditablePanel({ title, renderPanel, onEdit, onSelect, tools, selected }: {
+function EditablePanel({ title, renderPanel, onEdit, onSelect, tools, selected, motionId }: {
+  motionId: string;
   title: string;
   renderPanel: (action: ReactNode) => ReactNode;
   onEdit: () => void;
@@ -63,7 +65,7 @@ function EditablePanel({ title, renderPanel, onEdit, onSelect, tools, selected }
     </div>
   );
   return (
-    <div className="task-variant__block" data-selected={selected || undefined}
+    <div className="task-variant__block" data-variant-block={motionId} data-selected={selected || undefined}
       onPointerDown={(event) => {
         if (owns(event.target, event.currentTarget)) press?.onPointerDown(event);
       }}
@@ -204,11 +206,11 @@ export function TaskVariantBlank({ draft, data, form, options, commit }: {
     const active = matches(target);
     const key = group === undefined ? id : block?.groups?.[group]?.copyId ?? block?.groups?.[group]?.sourceIndex ?? group;
     if (editing?.id === id && editing.group === group && blockEditor) {
-      return cloneElement(blockEditor, { key, renderPanel });
+      return cloneElement(blockEditor, { key, renderPanel, motionId: String(key) });
     }
     const tabIndex = active ? undefined : -1;
     return (
-      <EditablePanel key={key} renderPanel={renderPanel} title={title} onEdit={() => startEdit(target)}
+      <EditablePanel key={key} motionId={String(key)} renderPanel={renderPanel} title={title} onEdit={() => startEdit(target)}
         onSelect={() => setSelected(active ? undefined : target)} selected={active}
         tools={
           <>
@@ -269,7 +271,9 @@ export function TaskVariantBlank({ draft, data, form, options, commit }: {
           </div>
         )}
       </FormPanel>
-      <TaskForm data={data} form={form} options={options} values={values} onChange={setValues} rules decorate={decorate} />
+      <TaskVariantMotionList>
+        <TaskForm data={data} form={form} options={options} values={values} onChange={setValues} rules decorate={decorate} />
+      </TaskVariantMotionList>
       <div className="task-variant__add" role="group" aria-label="Добавить блок">
         {NEW_BLOCKS.map((type) => (
           <button key={type.kind} type="button" onClick={() => addBlock(type)}><IconPlus aria-hidden="true" />{type.label}</button>

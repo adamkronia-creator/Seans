@@ -122,3 +122,12 @@
     transition: none;
   }
 }
+
+.task-settings__variant-list {
+  position: relative;
+}
+
+.task-settings__variant-list [aria-haspopup="menu"] {
+  -webkit-touch-callout: none;
+  user-select: none;
+}

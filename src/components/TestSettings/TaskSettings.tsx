@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Switch } from '../Switch/Switch';
 import { Collapse } from '../Collapse/Collapse';
 import { ScrollHost } from '../ScrollHost/ScrollHost';
+import { ChipMenu } from '../FolderMenu/ChipMenu';
 import { Toast } from '../Toast/Toast';
 import { SELF_ID } from './TestActions';
 import { PreviewSheet, SendSheet } from './SendSheet';
@@ -24,12 +25,14 @@ import { TaskResult } from './TaskResult';
 import { TaskVariantBlank } from './TaskVariantBlank';
 import { useVariantHistory } from './useVariantHistory';
 import { IconFmtUndo, IconFmtRedo } from '../icons';
+import IconVariantCopy from '../../assets/icons/solar/copy.svg?react';
 import IconVariantDelete from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
 import { sendMessage } from '../../data/chatStore';
 import { logStep } from '../../data/clientStore';
 import { findLibraryTask, toggleTaskFavorite, useTaskFavorites, type LibraryTask } from '../../data/library';
+import { taskVariantShareUrl } from '../../data/taskVariantLinks';
 import type { Message } from '../../data/messages';
-import { removeTaskVariant, saveTaskVariant, useTaskVariants } from '../../data/taskVariants';
+import { getTaskVariant, removeTaskVariant, saveTaskVariant, useTaskVariants, type TaskVariant } from '../../data/taskVariants';
 import {
   emptyValues,
   exampleValues,
@@ -45,6 +48,7 @@ import {
   type TaskValues,
 } from '../../data/taskSettings';
 import { useBackHandler } from '../../utils/backHandler';
+import { useListMotion } from '../../utils/listMotion';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { transition } from '../../utils/transition';
 import { goBackBy, navigate } from '../../router';
@@ -149,6 +153,20 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const [messageOn, setMessageOn] = useState(so ? so.note !== '' : true);
   const [message, setMessage] = useState(so ? so.note : (data?.message ?? ''));
   const [sheet, setSheet] = useState<'preview' | 'send' | 'download' | 'delete-variant' | null>(null);
+  const [variantMenu, setVariantMenu] = useState<{ item: TaskVariant; opener: HTMLElement; anchor: DOMRect }>();
+  const [deleteTarget, setDeleteTarget] = useState<TaskVariant>();
+  const variantRows = useRef<HTMLUListElement>(null);
+  useListMotion(variantRows, { leave: true, animateViewChange: true });
+  const [shared, setShared] = useState<{ variant: TaskVariant; url?: string }>();
+  useEffect(() => {
+    if (sheet !== 'send' || !variant) return;
+    let active = true;
+    void taskVariantShareUrl(variant).then(
+      (url) => { if (active) setShared({ variant, url }); },
+      () => { if (active) setShared({ variant }); },
+    );
+    return () => { active = false; };
+  }, [sheet, variant]);
   const [removedFrom, setRemovedFrom] = useState<string>();
   const [toast, setToast] = useState<string | null>(null);
   const [view, setView] = useState<View>(incoming && data ? 'pass' : homeView);
@@ -171,7 +189,8 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const stepBack = () => (view === homeView || (incoming && view === 'pass') ? onBack() : openView(homeView));
   useBackHandler(Boolean(resultId) || view !== homeView, () => (resultId ? transition(() => setResultId(null), 'back') : stepBack()));
   // Свайп вправо на настройках, бланке и примере — тот же «назад», что стрелка в шапке
-  useSwipeBack('.test-settings', !resultId && sheet === null && view !== 'pass', stepBack);
+  useBackHandler(Boolean(variantMenu), () => setVariantMenu(undefined));
+  useSwipeBack('.test-settings', !resultId && sheet === null && !variantMenu && view !== 'pass', stepBack);
 
   const blankForm = data?.formCount && schedule.permanent ? JOURNAL_FORM : form;
   const draft = variant && data ? taskVariantDraft(task, data, blankForm) : undefined;
@@ -179,16 +198,33 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   if (!data) return null;
   const taskVariants = variants.filter(({ baseId, deleted }) => baseId === task.id && !deleted);
   const openVariant = (id: string) => navigate(chatId ? `/chat/${chatId}/tasks/${id}` : `/tasks/${id}`);
+  const availableTitle = (title: string) => {
+    const names = new Set(taskVariants.map((item) => item.title));
+    let name = title;
+    for (let number = 2; names.has(name); number++) name = `${title} ${number}`;
+    return name;
+  };
   const createVariant = () => {
     const draft = taskVariantDraft(task, data, form);
-    const defaultTitle = draft.title;
-    const names = new Set(taskVariants.map(({ title }) => title));
-    for (let number = 2; names.has(draft.title); number++) draft.title = `${defaultTitle} ${number}`;
+    draft.title = availableTitle(draft.title);
     try {
       openVariant(saveTaskVariant(draft).id);
     } catch {
       notify('Не удалось создать вариант задания');
     }
+  };
+  const copyVariant = (id: string) => {
+    try {
+      const current = getTaskVariant(id);
+      if (!current || current.deleted) throw new Error('Вариант задания не найден');
+      saveTaskVariant({ ...current, title: availableTitle(`${current.title} — копия`) });
+    } catch {
+      notify('Не удалось скопировать вариант задания');
+    }
+  };
+  const askDeleteVariant = (item: TaskVariant) => {
+    setDeleteTarget(item);
+    setSheet('delete-variant');
   };
   const showActions = !locked && view === homeView;
   const hasExamples = data.blank.sections(form).some(({ example, fields }) => Boolean(example) || fields.some((field) =>
@@ -229,7 +265,9 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     if (messageId && id === 'maxim') logStep('task', task.id, 'sent', rule ? { permanent: rule, assignment: messageId } : undefined);
     return messageId;
   };
-  const taskUrl = `${window.location.href.split('#')[0]}#/tasks/${task.id}`;
+  const taskUrl = variant
+    ? shared?.variant === variant ? shared.url : undefined
+    : `${window.location.href.split('#')[0]}#/tasks/${task.id}`;
   const copyUrl = (url: string) => void copyText(url).then((ok) => notify(ok ? 'Ссылка скопирована' : 'Не удалось скопировать'));
 
   if (resultId) {
@@ -258,7 +296,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           <div className="task-settings__variant-actions" role="group" aria-label="Действия с вариантом">
             <button type="button" className="chats-header__action" aria-label="Отменить изменение" disabled={!history.canUndo} onClick={history.undo}><IconFmtUndo aria-hidden="true" /></button>
             <button type="button" className="chats-header__action" aria-label="Вернуть изменение" disabled={!history.canRedo} onClick={history.redo}><IconFmtRedo aria-hidden="true" /></button>
-            <button type="button" className="chats-header__action" aria-label="Удалить вариант" aria-haspopup="dialog" onClick={() => setSheet('delete-variant')}><IconVariantDelete aria-hidden="true" /></button>
+            <button type="button" className="chats-header__action" aria-label="Удалить вариант" aria-haspopup="dialog" onClick={() => variant && askDeleteVariant(variant)}><IconVariantDelete aria-hidden="true" /></button>
           </div>
         ) : <TaskFavorite task={task} />} />
       )}
@@ -386,11 +424,13 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
                   onExample={() => openView('example')}
                 />
                 {!variant && (
-                  <ul className="ts-card ts-materials task-settings__materials" aria-label="Варианты задания">
-                    {taskVariants.map(({ id, title }) => (
-                      <SettingsLinkRow key={id} Icon={IconVariantBlank} label={title} onOpen={() => openVariant(id)} />
+                  <ul ref={variantRows} className="ts-card ts-materials task-settings__materials task-settings__variant-list" aria-label="Варианты задания">
+                    {taskVariants.map((item) => (
+                      <SettingsLinkRow key={item.id} rowId={item.id} Icon={IconVariantBlank} label={item.title}
+                        onOpen={() => openVariant(item.id)}
+                        onMenu={(opener) => setVariantMenu({ item, opener, anchor: opener.getBoundingClientRect() })} />
                     ))}
-                    <SettingsLinkRow Icon={IconCreateVariant} label="Создать свой вариант" onOpen={createVariant} />
+                    <SettingsLinkRow Icon={IconCreateVariant} label="Создать свой вариант" onOpen={createVariant} moveWithRows />
                   </ul>
                 )}
               </>
@@ -429,21 +469,34 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
         <TaskDownloadSheet title={task.title} data={data} form={data.formCount && rule ? JOURNAL_FORM : form}
           options={options} onClose={() => setSheet(null)} />
       )}
-      {sheet === 'delete-variant' && variant && (
-        <ConfirmSheet title="Удалить вариант задания?" text={`«${task.title}» исчезнет из материалов задания.`}
+      {variantMenu && (
+        <ChipMenu label="Действия с вариантом задания" anchor={variantMenu.anchor} opener={variantMenu.opener}
+          onClose={() => setVariantMenu(undefined)}
+          items={[
+            { key: 'copy', label: 'Скопировать', Icon: IconVariantCopy, run: () => {
+              variantMenu.opener.focus({ preventScroll: true });
+              copyVariant(variantMenu.item.id);
+            } },
+            { key: 'delete', label: 'Удалить', Icon: IconVariantDelete, danger: true, run: () => askDeleteVariant(variantMenu.item) },
+          ]} />
+      )}
+      {sheet === 'delete-variant' && deleteTarget && (
+        <ConfirmSheet title="Удалить вариант задания?" text={`«${deleteTarget.title}» исчезнет из материалов задания.`}
           confirm="Удалить" onClose={() => setSheet(null)} onConfirm={() => {
             try {
-              removeTaskVariant(variant);
+              removeTaskVariant(deleteTarget);
             } catch {
               notify('Не удалось удалить вариант');
               return;
             }
             setSheet(null);
-            setRemovedFrom(chatId ? `/chat/${chatId}/tasks/${variant.baseId}` : `/tasks/${variant.baseId}`);
+            if (variant?.id === deleteTarget.id) {
+              setRemovedFrom(chatId ? `/chat/${chatId}/tasks/${variant.baseId}` : `/tasks/${variant.baseId}`);
+            }
           }} />
       )}
       {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver} onCopy={copyUrl}
-        localOnly={Boolean(variant)} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {
+        linkError={Boolean(variant && shared?.variant === variant && !shared.url)} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {
         setSheet(null);
         if (!rule) return openView('pass');
         const id = deliver(SELF_ID);

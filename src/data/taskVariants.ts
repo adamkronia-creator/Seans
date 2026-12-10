@@ -98,8 +98,17 @@ export function saveTaskVariant(draft: TaskVariantDraft, variantId?: string): Ta
 }
 
 export function removeTaskVariant(variant: TaskVariant) {
-  const removed = { ...variant, deleted: true };
+  const saved = getTaskVariant(variant.id);
+  if (!saved || saved.deleted) return;
+  const removed = { ...saved, deleted: true };
   // Сохраняем бланк для уже выданных назначений и результатов.
   localStorage.setItem(STORAGE_PREFIX + variant.id, JSON.stringify(removed));
   publish(readVariants());
+}
+
+export function saveSharedTaskVariant(draft: TaskVariantDraft, id: string, revision: string): TaskVariant {
+  const variant = { ...draft, id, revision, createdAt: Date.now() };
+  localStorage.setItem(STORAGE_PREFIX + id, JSON.stringify(variant));
+  publish(readVariants());
+  return variant;
 }

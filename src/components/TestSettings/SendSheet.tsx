@@ -5,7 +5,6 @@ import { useFolderSections, useFolders } from '../../data/folders';
 import { canWrite, getGroup } from '../../data/groups';
 import { useAvatarSrc } from '../../data/profile';
 import { roleOf } from '../../data/roles';
-import { copyText } from '../../utils/clipboard';
 import { navigate } from '../../router';
 import { CopyIcon } from '../CopyIcon/CopyIcon';
 import { IconShareLine } from '../GroupUi/GroupIcons';
@@ -35,7 +34,7 @@ interface SendSheetProps {
   /** Что отправляем: «тест» или «задание» (для подписей) */
   noun: string;
   /** Ссылка на тест или задание: её копируют и отправляют через системное «Поделиться» */
-  url: string;
+  url?: string;
   /** Название — для системного «Поделиться» */
   title: string;
   /** Чат, из которого открыты настройки: его строка идёт первой */
@@ -44,7 +43,7 @@ interface SendSheetProps {
   onDeliver: (chatId: string) => void;
   /** Скопировать ссылку */
   onCopy: (url: string) => void;
-  localOnly?: boolean;
+  linkError?: boolean;
   /** Пройти самому: окно закрывается, открывается прохождение */
   onPass?: () => void;
   passLabel?: string;
@@ -56,7 +55,7 @@ interface SendSheetProps {
  * надпись меняется на «Отменить»; когда обводка заполнилась, отправка идёт, под именем «Отправлено», а кнопка становится «Открыть чат».
  * Закрытое окно отменяет незавершённую отправку. Нижние действия остаются за пределами прокрутки списка.
  */
-export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, localOnly, onPass, passLabel = 'Пройти', onClose }: SendSheetProps) {
+export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkError, onPass, passLabel = 'Пройти', onClose }: SendSheetProps) {
   useSheet(onClose);
   const myAvatar = useAvatarSrc();
   const chats = useChats();
@@ -109,8 +108,14 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, localOn
     set(id, 'idle');
   };
   const share = () => {
-    if (typeof navigator.share === 'function') void navigator.share({ title, url }).catch(() => undefined);
-    else void copyText(url).then(() => onCopy(url));
+    if (!url) return;
+    if (typeof navigator.share === 'function') {
+      void navigator.share({ title, url }).catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) onCopy(url);
+      });
+    } else {
+      onCopy(url);
+    }
   };
 
   const action = (id: string): ReactNode => {
@@ -188,31 +193,22 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, localOn
           </div>
         </div>
         <SwipePager key={folderKey} className="send-sheet__pager" onPosition={onPosition} index={index} pages={pages} onIndexChange={(tab) => setFolder(sections[tab].id)} />
+        {linkError && <p className="task-hint send-tools__error" role="status">Не удалось подготовить ссылку на вариант</p>}
         <div className="send-tools">
-          {!localOnly && (
-            <button type="button" className="send-tools__item" onClick={() => onCopy(url)}>
-              <span className="send-tools__disc">
-                <CopyIcon />
-              </span>
-              Скопировать
-            </button>
-          )}
+          <button type="button" className="send-tools__item" disabled={!url} onClick={() => url && onCopy(url)}>
+            <span className="send-tools__disc"><CopyIcon /></span>
+            Скопировать ссылку
+          </button>
           {onPass && (
             <button type="button" className="send-tools__item" onClick={onPass}>
-              <span className="send-tools__disc send-tools__disc--accent">
-                <IconPass />
-              </span>
+              <span className="send-tools__disc send-tools__disc--accent"><IconPass /></span>
               {passLabel}
             </button>
           )}
-          {!localOnly && (
-            <button type="button" className="send-tools__item" onClick={share}>
-              <span className="send-tools__disc">
-                <IconShareLine />
-              </span>
-              Поделиться через…
-            </button>
-          )}
+          <button type="button" className="send-tools__item" disabled={!url} onClick={share}>
+            <span className="send-tools__disc"><IconShareLine /></span>
+            Поделиться через…
+          </button>
         </div>
       </div>
     </SheetOverlay>

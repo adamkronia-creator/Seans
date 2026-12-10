@@ -83,6 +83,7 @@ export function useListMotion(ref: RefObject<HTMLElement>, { attr = 'data-row', 
           const ghost = snap.el.cloneNode(true) as HTMLElement;
           ghost.removeAttribute(attr);
           ghost.removeAttribute('id');
+          ghost.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
           ghost.classList.add('row-ghost');
           if (horizontal) ghost.classList.add('row-ghost--horizontal');
           ghost.dataset.motionGhost = id;

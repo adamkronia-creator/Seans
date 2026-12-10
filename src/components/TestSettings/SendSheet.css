@@ -177,3 +177,12 @@
   flex-shrink: 0;
   background: var(--sheet-tile);
 }
+
+.send-tools__error {
+  margin: 0;
+  text-align: center;
+}
+
+.send-tools__item:disabled {
+  opacity: 0.5;
+}

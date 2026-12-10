@@ -9,6 +9,7 @@ import { ConfirmSheet } from './PassParts';
 import { IconTaskState } from './TaskIcons';
 import { taskProse } from '../../utils/typography';
 import { CollapseCard, RegulationPanel } from './TestBlank';
+import { TaskVariantMotionList } from './TaskVariantMotionList';
 import { FormPanel, type PanelTextEditor } from './FormPanel';
 import {
   emptyValues,
@@ -503,14 +504,17 @@ function Entries({ field, values, onChange, showExamples, decorateGroup }: { fie
       <ol className="tf-entries">
         {shown.map((entry, i) => {
           const title = `${field.title} ${i + 1}`;
+          const groups = (
+            <EntryGroups field={field} entry={entry} title={title} panels={panels} showExamples={showExamples} decorateGroup={decorateGroup}
+              onChange={onChange && ((next) => set(list.map((e, j) => (j === i ? next : e))))} />
+          );
           return (
             <li key={i} className={panels ? 'tf-entry-flow' : 'tf-entry'}>
               <div className={panels ? 'tf-entry-flow__header' : 'tf-entry__head'}>
                 <h5 className="tf-entry__title">{title}</h5>
                 {onChange && list.length > 1 && <RemoveButton label={`Удалить: ${title}`} filled={entryFilled(field, entry)} onClick={() => set(list.filter((_, j) => j !== i))} />}
               </div>
-              <EntryGroups field={field} entry={entry} title={title} panels={panels} showExamples={showExamples} decorateGroup={decorateGroup}
-                onChange={onChange && ((next) => set(list.map((e, j) => (j === i ? next : e))))} />
+              {decorateGroup ? <TaskVariantMotionList>{groups}</TaskVariantMotionList> : groups}
             </li>
           );
         })}
