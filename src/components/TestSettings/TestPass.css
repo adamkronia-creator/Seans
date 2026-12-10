@@ -334,8 +334,15 @@
   padding-block: var(--space-1);
 }
 
+[data-pm] .test-settings__header.task-pass-header:has(> .task-pass-header__row[data-variant-editor]) {
+  padding: var(--header-top) var(--page-gutter) var(--header-bottom);
+}
+
 .task-pass-header__row[data-variant-editor] {
   grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--header-gap);
+  min-height: 0;
+  padding-block: 0;
 }
 
 .task-pass-header__row[data-variant-editor] > .task-pass-header__trailing {

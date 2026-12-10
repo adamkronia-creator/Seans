@@ -7,6 +7,7 @@ import { Frame } from '../Frame/Frame';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
 import { REGULATION_TITLE } from './FormPanel';
+import { TestSettingsBack } from './TestHeader';
 import '../EditSheet/EditSheet.css';
 import './TestPass.css';
 
@@ -119,9 +120,11 @@ export function TaskPassHeader({ title, onBack, progress, trailing, variantEdito
   return (
     <header className="test-settings__header task-pass-header">
       <div className="task-pass-header__row" data-variant-editor={variantEditor || undefined}>
-        <button type="button" className={variantEditor ? 'chats-header__action' : 'task-pass-header__action task-pass-header__back'} aria-label="Назад" onClick={onBack}>
-          <IconBackStep aria-hidden="true" />
-        </button>
+        {variantEditor ? <TestSettingsBack onBack={onBack} /> : (
+          <button type="button" className="task-pass-header__action task-pass-header__back" aria-label="Назад" onClick={onBack}>
+            <IconBackStep aria-hidden="true" />
+          </button>
+        )}
         <h1 className="test-settings__name task-pass-header__title">{title}</h1>
         <div className="task-pass-header__trailing">
           {progress ? (

@@ -56,7 +56,7 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel,
 }) {
   const [initial] = useState(() => Object.fromEntries(fields.map(({ key, value }) => [key, value])));
   const [error, setError] = useState('');
-  const [closing, setClosing] = useState(false);
+  const [closing, setClosing] = useState<{ exampleOpen: boolean; renderPanel: RenderTaskPanel }>();
   const [repeat, setRepeat] = useState(repeatAnswers);
   const titleRef = useRef<HTMLSpanElement>(null);
   const descriptionRef = useRef<HTMLDivElement>(null);
@@ -73,17 +73,21 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel,
     if (!closing) return;
     let active = true;
     const frame = requestAnimationFrame(() => {
-      const box = formRef.current?.querySelector('.task-variant__example-slot');
-      void box?.getBoundingClientRect();
-      const animations = box?.getAnimations() ?? [];
+      const slots = formRef.current?.querySelectorAll('.task-variant__example-slot, .task-variant__answers-slot') ?? [];
+      const animations = Array.from(slots).flatMap((slot) => {
+        void slot.getBoundingClientRect();
+        return slot.getAnimations();
+      });
       void Promise.allSettled(animations.map(({ finished }) => finished)).then(() => { if (active) onClose(); });
     });
     return () => { active = false; cancelAnimationFrame(frame); };
   }, [closing, onClose]);
 
   function close(example: string) {
-    if (example) onClose();
-    else setClosing(true);
+    if (closing) return;
+    if (example && repeatAnswers === undefined) onClose();
+    // Сохраняем прежний вид панели до конца анимации, даже если изменился тип поля ответа.
+    else setClosing({ exampleOpen: Boolean(example), renderPanel });
   }
 
   function edit(key: string) {
@@ -122,7 +126,7 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel,
       </div>
     ),
     example: (callout) => (
-      <Collapse open={!closing} className={`task-variant__example-slot${initial.example ? '' : ' task-variant__example-slot--new'}`}>
+      <Collapse open={closing?.exampleOpen ?? true} className={`task-variant__example-slot${initial.example ? '' : ' task-variant__example-slot--new'}`}>
         {callout ? (
           <div {...prose} className="tf-entry-panel__example" ref={(element) => { exampleRef.current = element; }}
             aria-label="Пример" data-placeholder="Добавить пример" onMouseDown={focusExample} onInput={() => edit('example')}>
@@ -149,10 +153,12 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel,
           </div>
         ))}
         {repeatAnswers !== undefined && (
-          <div className="task-variant__answers">
-            <span>Несколько вариантов ответа</span>
-            <Switch checked={Boolean(repeat)} label="Несколько вариантов ответа" onChange={setRepeat} />
-          </div>
+          <Collapse open={!closing} className="task-variant__answers-slot">
+            <div className="task-variant__answers">
+              <span>Несколько вариантов ответа</span>
+              <Switch checked={Boolean(repeat)} label="Несколько вариантов ответа" disabled={Boolean(closing)} onChange={setRepeat} />
+            </div>
+          </Collapse>
         )}
         {error && <p className="tf-hint" role="alert">{error}</p>}
       </>
@@ -161,8 +167,8 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel,
   const action = (
     <div className="task-variant__controls" style={{ '--variant-control-count': 2 } as React.CSSProperties}>
       <div className="task-variant__control-layer task-variant__control-layer--visible">
-        <button type="button" disabled={closing} className="composer__emoji" aria-label="Отменить правку блока" onClick={() => close(initial.example)}><IconClose aria-hidden="true" /></button>
-        <button type="submit" disabled={closing} className="composer__emoji task-variant__save" aria-label="Сохранить блок"><IconCheck aria-hidden="true" /></button>
+        <button type="button" disabled={Boolean(closing)} className="composer__emoji" aria-label="Отменить правку блока" onClick={() => close(initial.example)}><IconClose aria-hidden="true" /></button>
+        <button type="submit" disabled={Boolean(closing)} className="composer__emoji task-variant__save" aria-label="Сохранить блок"><IconCheck aria-hidden="true" /></button>
       </div>
     </div>
   );
@@ -178,7 +184,7 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel,
         event.currentTarget.requestSubmit();
       }
     }}>
-      {renderPanel(action, textEditor)}
+      {(closing?.renderPanel ?? renderPanel)(action, textEditor)}
     </form>
   );
 }

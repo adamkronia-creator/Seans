@@ -25,6 +25,14 @@ interface TestHeaderProps {
   /** Предпросмотр в окне без панели: «Отмена» (крестик) стоит напротив «Назад» */
 }
 
+export function TestSettingsBack({ onBack }: { onBack?: () => void }) {
+  return (
+    <button type="button" className="test-settings__button" aria-label="Назад" disabled={!onBack} onClick={onBack}>
+      <IconBack />
+    </button>
+  );
+}
+
 /** Шапка экранов теста — как шапка открытого чата: назад, аватарка теста, название, раздел и сердечко «в избранное» на месте поиска и настроек */
 export function TestHeader({ test, kind = 'test', status, onBack, client, slotRef }: TestHeaderProps) {
   const testFavorites = useFavorites();
@@ -36,9 +44,7 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, slotRe
   const [pop, setPop] = useState(false);
   return (
     <header className="test-settings__header">
-      <button type="button" className="test-settings__button" aria-label="Назад" disabled={!onBack} onClick={onBack}>
-        <IconBack />
-      </button>
+      <TestSettingsBack onBack={onBack} />
       <div className="test-settings__peer">
         {!hidden && (
           <span className="test-settings__avatar">

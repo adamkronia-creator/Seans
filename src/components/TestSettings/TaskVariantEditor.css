@@ -140,7 +140,7 @@
 }
 
 @starting-style {
-  .task-variant__example-slot--new.collapse--open {
+  :is(.task-variant__example-slot--new, .task-variant__answers-slot).collapse--open {
     grid-template-rows: 0fr;
     opacity: 0;
   }
