@@ -104,8 +104,13 @@
   gap: var(--space-2);
 }
 
-.task-settings__variant-actions > button {
+[data-pm] .task-settings__variant-actions > .chats-header__action {
+  border: 0;
   transition: opacity var(--dur-quick) ease;
+}
+
+[data-pm] .task-settings__variant-actions > .chats-header__action:not(:focus-visible) {
+  outline: none;
 }
 
 .task-settings__variant-actions > button:disabled {
@@ -113,7 +118,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .task-settings__variant-actions > button {
+  [data-pm] .task-settings__variant-actions > .chats-header__action {
     transition: none;
   }
 }

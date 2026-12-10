@@ -129,6 +129,21 @@
   margin-block-start: var(--space-2);
 }
 
+.task-variant__description-edit + .task-variant__example-slot .tf-entry-panel__example {
+  margin-block-start: var(--space-3);
+}
+
+.task-variant__editing .tf-entry-panel__description {
+  transition: padding-block-end var(--collapse-time) var(--collapse-ease);
+}
+
+@starting-style {
+  .task-variant__example-slot--new.collapse--open {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
 .task-variant__editing [contenteditable]:focus-visible {
   outline: none;
 }
@@ -207,7 +222,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .task-variant__controls,
-  .task-variant__control-layer {
+  .task-variant__control-layer,
+  .task-variant__editing .tf-entry-panel__description {
     transition: none;
   }
 }
