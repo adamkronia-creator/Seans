@@ -11,6 +11,7 @@ type RecordValue = Record<string, unknown>;
 const isRecord = (value: unknown): value is RecordValue =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const isText = (value: unknown): value is string => typeof value === 'string';
+const isFlag = (value: unknown) => typeof value === 'boolean';
 const isId = (value: unknown) => isText(value) && ID.test(value) && !(value in Object.prototype);
 const optional = (value: unknown, check: (value: unknown) => boolean) => value === undefined || check(value);
 const validPrompt = (value: unknown): value is RecordValue =>
@@ -18,13 +19,25 @@ const validPrompt = (value: unknown): value is RecordValue =>
   optional(value.edited, (edited) => isRecord(edited) &&
     Object.keys(edited).every((key) => ['title', 'description', 'example'].includes(key) && edited[key] === true)) &&
   optional(value.sourceIndex, (index) => typeof index === 'number' && Number.isSafeInteger(index) && index >= 0) &&
-  optional(value.copyId, isId);
+  optional(value.copyId, isId) &&
+  optional(value.answers, (answers) => Array.isArray(answers) && answers.length >= 2 &&
+    answers.every((answer) => isText(answer) && answer.trim() === answer && answer.length > 0) &&
+    new Set(answers).size === answers.length);
+
+function validSettings(value: unknown): boolean {
+  return isRecord(value) && optional(value.form, isText) &&
+    ['examples', 'comment', 'state'].every((key) => optional(value[key], isFlag)) &&
+    optional(value.schedule, (schedule) => isRecord(schedule) && isFlag(schedule.permanent) &&
+      [schedule.limit, schedule.days].every((number) =>
+        typeof number === 'number' && Number.isSafeInteger(number) && number >= 0));
+}
 
 function validDraft(value: unknown): value is TaskVariantDraft {
   if (!isRecord(value) || !TASK_LIBRARY.some(({ id }) => id === value.baseId)) return false;
   if (!['title', 'cardDescription', 'description', 'goal', 'rules'].every((key) => isText(value[key]))) return false;
   if (!['duration', 'age'].every((key) => optional(value[key], isText))) return false;
-  if (!['ordered', 'rulesEdited'].every((key) => optional(value[key], (flag) => typeof flag === 'boolean'))) return false;
+  if (!['ordered', 'rulesEdited'].every((key) => optional(value[key], isFlag))) return false;
+  if (!optional(value.settings, validSettings)) return false;
   if (!Array.isArray(value.blocks) || !value.blocks.length) return false;
   return new Set(value.blocks.map((block: unknown) => isRecord(block) ? block.id : undefined)).size === value.blocks.length &&
     value.blocks.every((block: unknown) => validPrompt(block) && isId(block.id) &&
@@ -62,8 +75,8 @@ async function inflate(bytes: Uint8Array): Promise<Uint8Array> {
 }
 
 function snapshot(variant: TaskVariantDraft): TaskVariantDraft {
-  const { baseId, title, cardDescription, description, goal, rules, rulesEdited, ordered, duration, age, blocks } = variant;
-  return { baseId, title, cardDescription, description, goal, rules, rulesEdited, ordered, duration, age, blocks };
+  const { baseId, title, cardDescription, description, goal, rules, rulesEdited, ordered, duration, age, settings, blocks } = variant;
+  return { baseId, title, cardDescription, description, goal, rules, rulesEdited, ordered, duration, age, settings, blocks };
 }
 
 /** Ссылка хранит только бланк. Ответы, получатели и сообщения остаются в исходном браузере. */

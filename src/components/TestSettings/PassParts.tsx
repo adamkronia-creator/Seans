@@ -109,20 +109,20 @@ function PassProgress({ at, total }: { at: number; total: number }) {
   );
 }
 
-export function TaskPassHeader({ title, onBack, progress, trailing, actionsOnly }: {
+export function TaskPassHeader({ title, onBack, progress, trailing, variantEditor }: {
   title: string;
   onBack: () => void;
   progress?: { at: number; total: number; onSteps: () => void };
   trailing?: ReactNode;
-  actionsOnly?: boolean;
+  variantEditor?: boolean;
 }) {
   return (
     <header className="test-settings__header task-pass-header">
-      <div className="task-pass-header__row" data-actions-only={actionsOnly || undefined}>
-        <button type="button" className={actionsOnly ? 'chats-header__action' : 'task-pass-header__action task-pass-header__back'} aria-label="Назад" onClick={onBack}>
+      <div className="task-pass-header__row" data-variant-editor={variantEditor || undefined}>
+        <button type="button" className={variantEditor ? 'chats-header__action' : 'task-pass-header__action task-pass-header__back'} aria-label="Назад" onClick={onBack}>
           <IconBackStep aria-hidden="true" />
         </button>
-        <h1 className={actionsOnly ? 'visually-hidden' : 'test-settings__name task-pass-header__title'}>{title}</h1>
+        <h1 className="test-settings__name task-pass-header__title">{title}</h1>
         <div className="task-pass-header__trailing">
           {progress ? (
             <button type="button" className="task-pass-header__action task-pass-header__steps" aria-haspopup="dialog"

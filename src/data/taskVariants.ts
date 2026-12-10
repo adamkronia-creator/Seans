@@ -7,6 +7,7 @@ export interface TaskVariantPrompt {
   edited?: Partial<Record<'title' | 'description' | 'example', true>>;
   sourceIndex?: number;
   copyId?: string;
+  answers?: string[];
 }
 
 export interface TaskVariantBlock extends TaskVariantPrompt {
@@ -17,6 +18,14 @@ export interface TaskVariantBlock extends TaskVariantPrompt {
   low?: string;
   high?: string;
   groups?: TaskVariantPrompt[];
+}
+
+export interface TaskVariantSettings {
+  form?: string;
+  examples?: boolean;
+  comment?: boolean;
+  state?: boolean;
+  schedule?: { permanent: boolean; limit: number; days: number };
 }
 
 export interface TaskVariantDraft {
@@ -30,6 +39,7 @@ export interface TaskVariantDraft {
   ordered?: boolean;
   duration?: string;
   age?: string;
+  settings?: TaskVariantSettings;
   blocks: TaskVariantBlock[];
 }
 

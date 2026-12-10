@@ -32,7 +32,7 @@ import { logStep } from '../../data/clientStore';
 import { findLibraryTask, toggleTaskFavorite, useTaskFavorites, type LibraryTask } from '../../data/library';
 import { taskVariantShareUrl } from '../../data/taskVariantLinks';
 import type { Message } from '../../data/messages';
-import { getTaskVariant, removeTaskVariant, saveTaskVariant, useTaskVariants, type TaskVariant } from '../../data/taskVariants';
+import { getTaskVariant, removeTaskVariant, saveTaskVariant, useTaskVariants, type TaskVariant, type TaskVariantSettings } from '../../data/taskVariants';
 import {
   emptyValues,
   exampleValues,
@@ -138,18 +138,24 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const locked = Boolean(sent);
   const variantBlank = Boolean(variant && !variant.deleted && !sent && !incoming);
   const homeView = variantBlank ? 'blank' : 'settings';
-  const [form, setForm] = useState(so?.form || data?.defaultForm || data?.forms?.[0] || '');
-  const [comment, setComment] = useState(so?.comment ?? true);
-  const [state, setState] = useState(so?.state ?? true);
-  const [examples, setExamples] = useState(so?.examples ?? true);
+  const [selectedForm, setForm] = useState(so?.form || data?.defaultForm || data?.forms?.[0] || '');
+  const [selectedComment, setComment] = useState(so?.comment ?? true);
+  const [selectedState, setState] = useState(so?.state ?? true);
+  const [selectedExamples, setExamples] = useState(so?.examples ?? true);
+  const savedSettings = variantBlank ? variant?.settings : undefined;
+  const form = savedSettings?.form ?? selectedForm;
+  const comment = savedSettings?.comment ?? selectedComment;
+  const state = savedSettings?.state ?? selectedState;
+  const examples = savedSettings?.examples ?? selectedExamples;
   // У разового задания сохраняем исходный срок, если он пришёл с сообщением.
   const deadline = so?.deadline ?? TASK_DEADLINES[0];
   // Правила назначения: постоянное задание и сколько записей всего (0 — без ограничения)
-  const [schedule, setSchedule] = useState({
+  const [selectedSchedule, setSchedule] = useState({
     permanent: so ? Boolean(so.permanent) : Boolean(data?.formCount),
     limit: so?.permanent?.limit ?? 0,
     days: so ? so.permanent?.days ?? 0 : data?.formCount ? 7 : 0,
   });
+  const schedule = savedSettings?.schedule ?? selectedSchedule;
   const [messageOn, setMessageOn] = useState(so ? so.note !== '' : true);
   const [message, setMessage] = useState(so ? so.note : (data?.message ?? ''));
   const [sheet, setSheet] = useState<'preview' | 'send' | 'download' | 'delete-variant' | null>(null);
@@ -207,6 +213,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const createVariant = () => {
     const draft = taskVariantDraft(task, data, form);
     draft.title = availableTitle(draft.title);
+    draft.settings = { form, examples, comment, state, schedule };
     try {
       openVariant(saveTaskVariant(draft).id);
     } catch {
@@ -233,6 +240,9 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   ));
   const options = { comment, state, ...(hasExamples || variantBlank ? { examples } : {}) };
   const formLabel = data.formLabel ?? 'Форма бланка';
+  const saveSettings = (patch: TaskVariantSettings) => {
+    if (draft) history.commit({ ...draft, settings: { ...draft.settings, ...patch } });
+  };
 
   // Настройки журнала передаются вместе с карточкой назначения.
   const rule: PermanentRule | undefined = schedule.permanent ? {
@@ -288,11 +298,55 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     onExit: onBack,
   } : undefined;
 
+  const settingsPanels = (
+    <>
+      <TaskSettingsPanel title="Прохождение">
+        <ul className="ts-rows">
+          <TaskScheduleFields schedule={schedule} diary={Boolean(data.formCount)} disabled={locked} active={variantBlank || settingsTab === 0}
+            onChange={(patch) => {
+              if (variantBlank) saveSettings({ schedule: { ...schedule, ...patch } });
+              else setSchedule((current) => ({ ...current, ...patch }));
+            }} />
+          {data.forms && (!data.formCount || !schedule.permanent) && (
+            <SettingChoice
+              Icon={IconRowForm}
+              label={formLabel}
+              value={form}
+              options={data.forms.map((value) => ({
+                value,
+                label: formText(data, value),
+              }))}
+              disabled={locked}
+              active={variantBlank || settingsTab === 0}
+              onChange={variantBlank ? (form) => saveSettings({ form }) : setForm}
+            />
+          )}
+          {(variantBlank || hasExamples) && (
+            <Row Icon={IconRowForm} label="Добавить примеры">
+              <Switch checked={examples} disabled={locked} onChange={variantBlank ? (examples) => saveSettings({ examples }) : setExamples} label="Добавить примеры" />
+            </Row>
+          )}
+        </ul>
+      </TaskSettingsPanel>
+
+      <TaskSettingsPanel title="Завершение">
+        <ul className="ts-rows">
+          <Row Icon={IconRowComment} label="Комментарий клиента">
+            <Switch checked={comment} disabled={locked} onChange={variantBlank ? (comment) => saveSettings({ comment }) : setComment} label="Комментарий клиента" />
+          </Row>
+          <Row Icon={IconRowState} label="Оценить состояние">
+            <Switch checked={state} disabled={locked} onChange={variantBlank ? (state) => saveSettings({ state }) : setState} label="Оценить состояние" />
+          </Row>
+        </ul>
+      </TaskSettingsPanel>
+    </>
+  );
+
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
     <section className={`test-settings test-settings--task${locked ? ' test-settings--sent' : ''}`}>
       {view !== 'pass' && (
-        <TaskPassHeader title={task.title} onBack={stepBack} actionsOnly={variantBlank} trailing={variantBlank ? (
+        <TaskPassHeader title={task.title} onBack={stepBack} variantEditor={variantBlank} trailing={variantBlank ? (
           <div className="task-settings__variant-actions" role="group" aria-label="Действия с вариантом">
             <button type="button" className="chats-header__action" aria-label="Отменить изменение" disabled={!history.canUndo} onClick={history.undo}><IconFmtUndo aria-hidden="true" /></button>
             <button type="button" className="chats-header__action" aria-label="Вернуть изменение" disabled={!history.canRedo} onClick={history.redo}><IconFmtRedo aria-hidden="true" /></button>
@@ -321,7 +375,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
       ) : view === 'blank' ? (
         <ScrollHost className="test-settings__scroll task-form-page" key="blank">
           {variantBlank && draft ? (
-            <TaskVariantBlank draft={draft} data={data} form={blankForm} options={options} commit={history.commit} />
+            <TaskVariantBlank draft={draft} data={data} form={blankForm} options={options} settings={settingsPanels} commit={history.commit} />
           ) : <BlankView task={task} form={blankForm} options={options} />}
         </ScrollHost>
       ) : view === 'example' ? (
@@ -337,42 +391,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
             onBack={onBack}
             setup={
               <>
-                <TaskSettingsPanel title="Прохождение">
-                  <ul className="ts-rows">
-                    <TaskScheduleFields schedule={schedule} diary={Boolean(data.formCount)} disabled={locked} active={settingsTab === 0}
-                      onChange={(patch) => setSchedule((current) => ({ ...current, ...patch }))} />
-                    {data.forms && (!data.formCount || !schedule.permanent) && (
-                      <SettingChoice
-                        Icon={IconRowForm}
-                        label={formLabel}
-                        value={form}
-                        options={data.forms.map((value) => ({
-                          value,
-                          label: formText(data, value),
-                        }))}
-                        disabled={locked}
-                        active={settingsTab === 0}
-                        onChange={setForm}
-                      />
-                    )}
-                    {hasExamples && (
-                      <Row Icon={IconRowForm} label="Добавить примеры">
-                        <Switch checked={examples} disabled={locked} onChange={setExamples} label="Добавить примеры" />
-                      </Row>
-                    )}
-                  </ul>
-                </TaskSettingsPanel>
-
-                <TaskSettingsPanel title="Завершение">
-                  <ul className="ts-rows">
-                    <Row Icon={IconRowComment} label="Комментарий клиента">
-                      <Switch checked={comment} disabled={locked} onChange={setComment} label="Комментарий клиента" />
-                    </Row>
-                    <Row Icon={IconRowState} label="Оценить состояние">
-                      <Switch checked={state} disabled={locked} onChange={setState} label="Оценить состояние" />
-                    </Row>
-                  </ul>
-                </TaskSettingsPanel>
+                {settingsPanels}
 
                 <FormPanel title="Сообщение для клиента" className="task-settings__message" diary
                   action={<Switch checked={messageOn} disabled={locked} onChange={setMessageOn} label="Сообщение для клиента" />}>

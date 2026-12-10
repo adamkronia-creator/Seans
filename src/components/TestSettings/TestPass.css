@@ -334,11 +334,11 @@
   padding-block: var(--space-1);
 }
 
-.task-pass-header__row[data-actions-only] {
+.task-pass-header__row[data-variant-editor] {
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
 
-.task-pass-header__row[data-actions-only] > .task-pass-header__trailing {
+.task-pass-header__row[data-variant-editor] > .task-pass-header__trailing {
   grid-column: 3;
 }
 
@@ -369,12 +369,16 @@
 }
 
 [data-pm] .task-pass-header .task-pass-header__title {
+  display: -webkit-box;
   grid-column: 2;
+  min-width: 0;
   font-size: var(--font-size-md);
   line-height: var(--space-5);
   text-align: center;
-  text-wrap: balance;
+  overflow-wrap: anywhere;
   white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .task-pass-header__trailing {

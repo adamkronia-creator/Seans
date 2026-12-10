@@ -98,11 +98,16 @@ function copyField(field: TaskField, prefix: string): TaskField {
   return { ...field, id };
 }
 
+function questionField(field: Extract<TaskField, { kind: 'text' }>, answers: string[] | undefined): TaskField {
+  if (!answers?.length) return field;
+  return { kind: 'choice', id: field.id, label: field.label ?? 'Выберите ответы', options: answers, multiple: true };
+}
+
 export function variantSection(block: TaskVariantBlock, state: string[], original?: TaskSection): TaskSection {
   const instructions = paragraphs(block.description);
   const example = block.example || undefined;
   if (original) {
-    if (!block.sourceId && !block.edited && !block.groups) return original;
+    if (!block.sourceId && !block.edited && !block.groups && !block.answers) return original;
     const [field] = original.fields;
     const singleText = original.fields.length === 1 && field.kind === 'text';
     const fields = original.fields.map((entry) => {
@@ -114,36 +119,42 @@ export function variantSection(block: TaskVariantBlock, state: string[], origina
             if (!group) return [];
             const edited = prompt.edited;
             const fields = prompt.copyId ? group.fields.map((item) => copyField(item, prompt.copyId!)) : group.fields;
+            const [first] = group.fields;
+            const sourceField = first?.kind === 'text' ? first : undefined;
+            const answers = fields.length === 1 && sourceField ? prompt.answers : undefined;
             return {
               ...group,
               ...(edited?.title ? { title: prompt.title } : {}),
-              ...(edited?.description ? { instructions: paragraphs(prompt.description) } : {}),
-              ...(edited?.example ? { example: prompt.example } : {}),
-              fields: fields.map((item) => item.kind === 'text' ? {
+              ...(edited?.description ? { instructions: paragraphs(prompt.description) } :
+                answers ? { instructions: group.instructions ?? sourceField?.instructions ?? sourceField?.hint?.split('\n\n') } : {}),
+              ...(edited?.example ? { example: prompt.example } : answers ? { example: group.example ?? sourceField?.example } : {}),
+              fields: fields.map((item) => item.kind === 'text' ? questionField({
                 ...item,
                 ...(edited?.description ? { hint: undefined, instructions: undefined } : {}),
                 ...(edited?.example ? { example: undefined } : {}),
-              } : item),
+              }, answers) : item),
             };
           }),
         };
       }
       if (!singleText || entry.kind !== 'text') return entry;
-      return {
+      return questionField({
         ...entry,
         label: block.edited?.title ? block.title : entry.label,
         instructions: block.edited?.description ? undefined : entry.instructions,
         hint: block.edited?.description ? undefined : entry.hint,
         example: block.edited?.example ? undefined : entry.example,
-      };
+      }, block.answers);
     });
     return {
       ...original,
       id: block.id,
       ...(block.edited?.title ? { title: block.title } : {}),
-      ...(block.edited?.description ? { instructions, hint: undefined } : {}),
-      ...(block.edited?.example ? { example: block.example, callout: undefined } : {}),
-      layout: singleText && block.edited ? 'entry' : original.layout,
+      ...(block.edited?.description ? { instructions, hint: undefined } :
+        singleText && block.answers ? { instructions: original.instructions ?? field.instructions ?? (original.hint ?? field.hint)?.split('\n\n') } : {}),
+      ...(block.edited?.example ? { example: block.example, callout: undefined } :
+        singleText && block.answers ? { example: original.example ?? field.example } : {}),
+      layout: singleText && (block.edited || block.answers) ? 'entry' : original.layout,
       fields: block.sourceId ? fields.map((item) => copyField(item, block.id)) : fields,
     };
   }
@@ -152,7 +163,7 @@ export function variantSection(block: TaskVariantBlock, state: string[], origina
   const layout = kind === 'rules' || kind === 'comment' || kind === 'state' || kind === 'mood' ? kind : undefined;
   const fields: TaskField[] = [];
   if (block.kind === 'scale') fields.push({ kind: 'scale', id: block.id, label: block.title, min: block.min, low: block.low, high: block.high });
-  if (block.kind === 'text') fields.push({ kind: 'text', id: block.id, label: block.title });
+  if (block.kind === 'text') fields.push(questionField({ kind: 'text', id: block.id, label: block.title }, block.answers));
   if (block.kind === 'mood') fields.push({ kind: 'choice', id: block.id, label: block.title, options: state });
   return { id: block.id, title: block.title, instructions, example, layout: layout ?? (fields.length ? 'entry' : undefined), fields };
 }

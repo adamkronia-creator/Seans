@@ -491,8 +491,8 @@ function List({ field, rows, onChange, scope, ratings }: { field: ListField; row
  * Лишнюю запись можно убрать (одна остаётся), добавить — до предела. В просмотре пустые записи не показаны.
  */
 export type RenderTaskPanel = (action?: ReactNode, textEditor?: PanelTextEditor) => ReactNode;
-export type TaskBlockDecorator = (id: string, title: string, renderPanel: RenderTaskPanel, group?: number) => ReactNode;
-type DecorateGroup = (index: number, title: string, renderPanel: RenderTaskPanel) => ReactNode;
+export type TaskBlockDecorator = (id: string, title: string, renderPanel: RenderTaskPanel, group?: number, question?: boolean) => ReactNode;
+type DecorateGroup = (index: number, title: string, renderPanel: RenderTaskPanel, question?: boolean) => ReactNode;
 
 function Entries({ field, values, onChange, showExamples, decorateGroup }: { field: EntriesField; values: TaskValues; onChange?: (next: TaskValues) => void; showExamples?: boolean; decorateGroup?: DecorateGroup }) {
   const list = entriesOf(field, values);
@@ -547,7 +547,7 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false,
         if (panels && (first?.kind === 'text' || first?.kind === 'list')) {
           const panel: RenderTaskPanel = (action, textEditor) => <EntryPanel textEditor={textEditor} key={first.id} action={action} title={group.title} field={first} instructions={group.instructions} letter={group.letter} example={group.example} showExamples={showExamples}
             rest={rest} entry={entry} scope={title} onChange={onChange} />;
-          return decorateGroup ? decorateGroup(g, groupTitle, panel) : panel();
+          return decorateGroup ? decorateGroup(g, groupTitle, panel, fields.length === 1 && first.kind === 'text') : panel();
         }
         const body = (
           <div key={g} className="tf-group">
@@ -567,7 +567,8 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false,
         );
         return decorateGroup ? decorateGroup(g, groupTitle,
           (action, textEditor) => <FormPanel title={groupTitle} diary action={action} textEditor={textEditor}
-            instructions={group.instructions} example={showExamples === false ? undefined : group.example}>{() => body}</FormPanel>) : body;
+            instructions={group.instructions} example={showExamples === false ? undefined : group.example}>{() => body}</FormPanel>,
+          fields.length === 1 && first?.kind === 'text') : body;
       })}
     </>
   );
@@ -913,7 +914,7 @@ function TaskSectionCard({ section, values, onChange, outlined, showExamples, de
   let sentence = 0;
   const fields = section.fields.map((field) => field.kind === 'entries' && decorate ? (
     <Entries key={field.id} field={field} values={values} onChange={onChange} showExamples={showExamples}
-      decorateGroup={(index, title, panel) => decorate(section.id, title, panel, index)} />
+      decorateGroup={(index, title, panel, question) => decorate(section.id, title, panel, index, question)} />
   ) : (
     <FieldBody key={field.id} field={field} number={field.kind === 'sentence' ? ++sentence : 0}
       values={values} onChange={onChange} outlined={outlined} />
@@ -1129,7 +1130,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           panel = (action, textEditor) => <TaskSectionCard textEditor={textEditor} key={section.id} action={action} section={section} values={values} onChange={onChange} outlined={outlined}
             showExamples={options.examples} decorate={decorate} />;
         }
-        return decorate ? decorate(section.id, section.title, panel) : panel();
+        return decorate ? decorate(section.id, section.title, panel, undefined, section.fields.length === 1 && section.fields[0].kind === 'text') : panel();
       })}
       {!data.blank.variantLayout && options.comment && (!only || ids.includes('comment')) && (panelLayout ? (
         <FormPanel title="Комментарий" diary={outlined}

@@ -146,12 +146,13 @@ function copyBlock(block: TaskVariantBlock): TaskVariantBlock {
   return { ...block, id, ...(block.kind === 'original' ? { sourceId: block.sourceId ?? block.id } : {}) };
 }
 
-export function TaskVariantBlank({ draft, data, form, options, commit }: {
+export function TaskVariantBlank({ draft, data, form, options, commit, settings }: {
   draft: TaskVariantDraft;
   data: TaskSettingsData;
   form: string;
   options: TaskFormOptions;
   commit: (draft: TaskVariantDraft) => boolean;
+  settings: ReactNode;
 }) {
   const [values, setValues] = useState(emptyValues);
   const [selected, setSelected] = useState<Target>();
@@ -199,7 +200,7 @@ export function TaskVariantBlank({ draft, data, form, options, commit }: {
     }
   }
 
-  const decorate: TaskBlockDecorator = (id, title, renderPanel, group) => {
+  const decorate: TaskBlockDecorator = (id, title, renderPanel, group, question) => {
     const block = locate({ id });
     const target = { id, group };
     const index = group ?? draft.blocks.findIndex((item) => item.id === id);
@@ -209,6 +210,7 @@ export function TaskVariantBlank({ draft, data, form, options, commit }: {
     if (editing?.id === id && editing.group === group && prompt) {
       return <TaskVariantEditor key={key} renderPanel={renderPanel} motionId={String(key)}
         title={pendingBlock ? 'Новый блок' : 'Редактирование блока'} isNew={Boolean(pendingBlock)}
+        answerChoices={question || prompt.answers ? prompt.answers ?? [] : undefined}
         fields={[
           ...promptFields(prompt),
           ...(editingBlock?.kind === 'scale' ? [
@@ -251,11 +253,12 @@ export function TaskVariantBlank({ draft, data, form, options, commit }: {
   const prompt = group === undefined ? editingBlock : editingBlock?.groups?.[group];
   const closeEditor = () => { setEditing(undefined); setPendingBlock(undefined); };
 
-  function saveBlock(fields: Record<string, string>) {
+  function saveBlock(fields: Record<string, string>, answers?: string[]) {
     if (!editingBlock || !prompt) return false;
+    const update = <T extends TaskVariantPrompt>(item: T): T => ({ ...updatePrompt(item, fields), answers });
     const updated = group === undefined
-      ? { ...updatePrompt(editingBlock, fields), ...(editingBlock.kind === 'scale' ? { low: fields.low, high: fields.high } : {}) }
-      : { ...editingBlock, groups: editingBlock.groups?.map((item, index) => index === group ? updatePrompt(item, fields) : item) };
+      ? { ...update(editingBlock), ...(editingBlock.kind === 'scale' ? { low: fields.low, high: fields.high } : {}) }
+      : { ...editingBlock, groups: editingBlock.groups?.map((item, index) => index === group ? update(item) : item) };
     return commit({
       ...draft,
       blocks: pendingBlock ? [...draft.blocks, updated] : draft.blocks.map((item) => item === editingBlock ? updated : item),
@@ -284,6 +287,8 @@ export function TaskVariantBlank({ draft, data, form, options, commit }: {
           </div>
         )}
       </FormPanel>
+      {settings}
+      <hr className="task-variant__divider" />
       <TaskVariantMotionList>
         <TaskForm data={previewData} form={form} options={options} values={values} onChange={setValues} rules decorate={decorate} />
       </TaskVariantMotionList>
