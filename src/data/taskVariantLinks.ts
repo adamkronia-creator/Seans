@@ -20,6 +20,7 @@ const validPrompt = (value: unknown): value is RecordValue =>
     Object.keys(edited).every((key) => ['title', 'description', 'example'].includes(key) && edited[key] === true)) &&
   optional(value.sourceIndex, (index) => typeof index === 'number' && Number.isSafeInteger(index) && index >= 0) &&
   optional(value.copyId, isId) &&
+  optional(value.repeatAnswers, isFlag) &&
   optional(value.answers, (answers) => Array.isArray(answers) && answers.length >= 2 &&
     answers.every((answer) => isText(answer) && answer.trim() === answer && answer.length > 0) &&
     new Set(answers).size === answers.length);

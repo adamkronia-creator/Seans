@@ -3,9 +3,6 @@ import { plainText } from '../../utils/plainText';
 import { taskProse, typo } from '../../utils/typography';
 import { Collapse } from '../Collapse/Collapse';
 import { Switch } from '../Switch/Switch';
-import { AutoTextarea } from '../EditSheet/AutoTextarea';
-import { IconPlus } from '../icons';
-import IconTrash from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
 import type { PanelTextEditor } from './FormPanel';
 import type { RenderTaskPanel } from './TaskForm';
 import IconClose from '../../assets/icons/solar/close.svg?react';
@@ -47,23 +44,20 @@ const prose = {
   },
 } as const;
 
-export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel, motionId, isNew, answerChoices }: {
+export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel, motionId, isNew, repeatAnswers }: {
   motionId: string;
   isNew: boolean;
   title: string;
   fields: VariantEditorField[];
-  answerChoices?: string[];
-  onSave: (values: Record<string, string>, answers?: string[]) => boolean;
+  repeatAnswers?: boolean;
+  onSave: (values: Record<string, string>, repeatAnswers?: boolean) => boolean;
   onClose: () => void;
   renderPanel: RenderTaskPanel;
 }) {
   const [initial] = useState(() => Object.fromEntries(fields.map(({ key, value }) => [key, value])));
   const [error, setError] = useState('');
   const [closing, setClosing] = useState(false);
-  const [choiceOn, setChoiceOn] = useState(Boolean(answerChoices?.length));
-  const [choices, setChoices] = useState(() => (answerChoices?.length ? answerChoices : ['', ''])
-    .map((text, id) => ({ id, text })));
-  const nextChoiceId = useRef(choices.length);
+  const [repeat, setRepeat] = useState(repeatAnswers);
   const titleRef = useRef<HTMLSpanElement>(null);
   const descriptionRef = useRef<HTMLDivElement>(null);
   const exampleRef = useRef<HTMLElement | null>(null);
@@ -109,11 +103,8 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel,
         values[field.dataset.scaleEnd] = line(field);
       }
     }
-    const answers = choiceOn ? choices.map(({ text }) => text.trim()).filter(Boolean) : undefined;
     if (!values.title) setError('Введите название блока');
-    else if (answers && new Set(answers).size < 2) setError('Добавьте хотя бы два разных варианта ответа');
-    else if (answers && new Set(answers).size !== answers.length) setError('Уберите повторяющиеся варианты ответа');
-    else if (onSave(values, answers)) close(values.example);
+    else if (onSave(values, repeat)) close(values.example);
     else setError('Не удалось сохранить изменения');
   }
 
@@ -157,38 +148,10 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel,
               onInput={() => edit(key)}>{initial[key]}</span>
           </div>
         ))}
-        {answerChoices && (
+        {repeatAnswers !== undefined && (
           <div className="task-variant__answers">
-            <div className="task-variant__answers-heading">
-              <span>Несколько вариантов ответа</span>
-              <Switch checked={choiceOn} label="Несколько вариантов ответа" onChange={(on) => {
-                setChoiceOn(on);
-                setError('');
-              }} />
-            </div>
-            {choiceOn && (
-              <>
-                {choices.map(({ id, text }, index) => (
-                  <div key={id} className="task-variant__answer-row">
-                    <AutoTextarea {...plainText} aria-label={`Вариант ответа ${index + 1}`}
-                      placeholder={`Вариант ответа ${index + 1}`} rows={1} value={text} onChange={(value) => {
-                        const text = value.replace(/\s*\n\s*/g, ' ');
-                        setChoices((current) => current.map((choice) => choice.id === id ? { id, text } : choice));
-                        setError('');
-                      }} />
-                    <button type="button" className="composer__emoji" aria-label={`Удалить вариант ответа ${index + 1}`}
-                      disabled={choices.length <= 2} onClick={() => {
-                        setChoices((current) => current.filter((choice) => choice.id !== id));
-                        setError('');
-                      }}><IconTrash aria-hidden="true" /></button>
-                  </div>
-                ))}
-                <button type="button" className="task-variant__add-answer" onClick={() => {
-                  const id = nextChoiceId.current++;
-                  setChoices((current) => [...current, { id, text: '' }]);
-                }}><IconPlus aria-hidden="true" />Добавить вариант ответа</button>
-              </>
-            )}
+            <span>Несколько вариантов ответа</span>
+            <Switch checked={Boolean(repeat)} label="Несколько вариантов ответа" onChange={setRepeat} />
           </div>
         )}
         {error && <p className="tf-hint" role="alert">{error}</p>}

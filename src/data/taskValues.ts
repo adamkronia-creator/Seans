@@ -6,12 +6,16 @@
 
 import { getTaskVariant } from './taskVariants';
 
+interface QuestionResponse {
+  legacyChoices?: string[];
+}
+
 /** Одно поле бланка */
 export type TaskField =
   /** Предложение: начало на выбор («Я должен…») и продолжение, которое пишет клиент */
   | { kind: 'sentence'; id: string; starters: string[]; defaultStarter: number }
   /** Свободный текст */
-  | { kind: 'text'; id: string; label?: string; hint?: string; instructions?: string[]; example?: string; placeholder?: string; rows?: number }
+  | { kind: 'text'; id: string; label?: string; hint?: string; instructions?: string[]; example?: string; placeholder?: string; rows?: number; response?: QuestionResponse }
   /** Оценка в процентах ползунком */
   | { kind: 'percent'; id: string; label: string; hint?: string; display?: 'ten-point' }
   /** Доли ответственности: у каждого фактора название и процент, остаток до 100 — доля самого клиента */
@@ -21,7 +25,7 @@ export type TaskField =
   /** Выбор из вариантов: один (список) или несколько (чипсы) */
   | { kind: 'choice'; id: string; label: string; hint?: string; options: string[]; multiple?: boolean }
   /** Список коротких строк, который клиент пополняет: доказательства «за» и «против». Сначала показано `count` строк, добавить можно до `max`; `item` — подпись строки на рамке («Факт» → «Факт 1»), без неё берётся короткое название списка */
-  | { kind: 'list'; id: string; label: string; item?: string; hint?: string; placeholder: string; addLabel: string; count: number; max: number; rating?: { legacyPercentId: string } }
+  | { kind: 'list'; id: string; label: string; item?: string; hint?: string; placeholder: string; addLabel: string; count: number; max: number; rating?: { legacyPercentId: string }; response?: QuestionResponse }
   /** Повторяющаяся запись из нескольких полей (запись дневника, дело плана, беспокойство): сначала показано `count` записей, добавить можно до `max` */
   | { kind: 'entries'; id: string; title: string; addLabel: string; count: number; max: number; groups: EntryGroup[]; layout?: 'panels'; stepByGroup?: boolean };
 
@@ -29,6 +33,7 @@ export const TASK_SCALE_LOW = 'Совсем нет';
 export const TASK_SCALE_HIGH = 'Максимальная оценка';
 
 export type ChoiceField = Extract<TaskField, { kind: 'choice' }>;
+export type TextField = Extract<TaskField, { kind: 'text' }>;
 export type ListField = Extract<TaskField, { kind: 'list' }>;
 export type EntriesField = Extract<TaskField, { kind: 'entries' }>;
 
@@ -244,8 +249,32 @@ export const starterOf = (field: Extract<TaskField, { kind: 'sentence' }>, value
 /** Записи поля: написанные или, пока ничего не тронули, нужное число пустых */
 export const entriesOf = (field: EntriesField, values: TaskValues): TaskValues[] => values.entries[field.id] ?? Array.from({ length: field.count }, emptyValues);
 
+/** Текстовые ответы вопроса, в том числе из сохранённых прохождений до смены формата. */
+function responseLines(field: TextField | ListField, values: TaskValues): string[] | undefined {
+  if (!field.response) return undefined;
+  const written = values.list[field.id];
+  if (written) return written;
+  const text = values.text[field.id];
+  if (text !== undefined) return [text];
+  const choices = field.response.legacyChoices;
+  return choices && values.choice[field.id]?.flatMap((index) => choices[index] === undefined ? [] : [choices[index]]);
+}
+
+export const textAnswerOf = (field: TextField, values: TaskValues): string =>
+  responseLines(field, values)?.join('\n\n') ?? values.text[field.id] ?? '';
+
+export function withTextAnswer(field: TextField, values: TaskValues, text: string): TaskValues {
+  // У вопроса одно хранилище для обоих режимов, поэтому переключение не возвращает старый черновик.
+  return field.response
+    ? { ...values, list: { ...values.list, [field.id]: [text] } }
+    : { ...values, text: { ...values.text, [field.id]: text } };
+}
+
 /** Строки списка: написанные или нужное число пустых */
-export const listOf = (field: ListField, values: TaskValues): string[] => values.list[field.id] ?? Array.from({ length: field.count }, () => '');
+export const listOf = (field: ListField, values: TaskValues): string[] => {
+  const rows = responseLines(field, values) ?? values.list[field.id];
+  return rows && (!field.response || rows.length) ? rows : Array.from({ length: field.count }, () => '');
+};
 
 /** Поля одной записи: из всех групп подряд */
 export const entryFields = (field: EntriesField): TaskField[] => field.groups.flatMap((g) => g.fields);
@@ -256,8 +285,9 @@ const fieldsOf = (sections: TaskSection[]): TaskField[] => sections.flatMap((s) 
 function isFilled(field: TaskField, values: TaskValues): boolean {
   switch (field.kind) {
     case 'sentence':
-    case 'text':
       return (values.text[field.id] ?? '').trim() !== '';
+    case 'text':
+      return textAnswerOf(field, values).trim() !== '';
     case 'percent':
       return values.percent[field.id] !== undefined;
     case 'factors':
@@ -267,7 +297,7 @@ function isFilled(field: TaskField, values: TaskValues): boolean {
     case 'choice':
       return (values.choice[field.id] ?? []).length > 0;
     case 'list':
-      return (values.list[field.id] ?? []).some((line) => line.trim() !== '') ||
+      return listOf(field, values).some((line) => line.trim() !== '') ||
         (field.rating !== undefined && (
           values.percent[field.rating.legacyPercentId] !== undefined ||
           (values.listRatings?.[field.id] ?? []).some((score) => score != null)

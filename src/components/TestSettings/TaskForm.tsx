@@ -21,6 +21,8 @@ import {
   ownShare,
   starterOf,
   tenPointRating,
+  textAnswerOf,
+  withTextAnswer,
   TASK_SCALE_LOW,
   TASK_SCALE_HIGH,
   type ChoiceField,
@@ -491,6 +493,11 @@ function List({ field, rows, onChange, scope, ratings }: { field: ListField; row
  * Лишнюю запись можно убрать (одна остаётся), добавить — до предела. В просмотре пустые записи не показаны.
  */
 export type RenderTaskPanel = (action?: ReactNode, textEditor?: PanelTextEditor) => ReactNode;
+function isQuestion(fields: TaskField[]): boolean {
+  const [field] = fields;
+  return fields.length === 1 && (field.kind === 'text' || (field.kind === 'list' && Boolean(field.response)));
+}
+
 export type TaskBlockDecorator = (id: string, title: string, renderPanel: RenderTaskPanel, group?: number, question?: boolean) => ReactNode;
 type DecorateGroup = (index: number, title: string, renderPanel: RenderTaskPanel, question?: boolean) => ReactNode;
 
@@ -547,7 +554,7 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false,
         if (panels && (first?.kind === 'text' || first?.kind === 'list')) {
           const panel: RenderTaskPanel = (action, textEditor) => <EntryPanel textEditor={textEditor} key={first.id} action={action} title={group.title} field={first} instructions={group.instructions} letter={group.letter} example={group.example} showExamples={showExamples}
             rest={rest} entry={entry} scope={title} onChange={onChange} />;
-          return decorateGroup ? decorateGroup(g, groupTitle, panel, fields.length === 1 && first.kind === 'text') : panel();
+          return decorateGroup ? decorateGroup(g, groupTitle, panel, isQuestion(fields)) : panel();
         }
         const body = (
           <div key={g} className="tf-group">
@@ -568,7 +575,7 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false,
         return decorateGroup ? decorateGroup(g, groupTitle,
           (action, textEditor) => <FormPanel title={groupTitle} diary action={action} textEditor={textEditor}
             instructions={group.instructions} example={showExamples === false ? undefined : group.example}>{() => body}</FormPanel>,
-          fields.length === 1 && first?.kind === 'text') : body;
+          isQuestion(fields)) : body;
       })}
     </>
   );
@@ -652,7 +659,7 @@ function EntryPanel({ title, field, section, instructions, letter, example, show
   const paragraphs = section?.instructions ?? instructions ?? (field.kind === 'text' ? field.instructions : undefined)
     ?? ('hint' in field ? field.hint?.split('\n\n') : undefined);
   const label = 'label' in field ? field.label ?? 'Ваш ответ' : 'Ваш ответ';
-  const list = field.kind === 'list' && (field.rating || section) && onChange ? listOf(field, entry) : undefined;
+  const list = field.kind === 'list' && (field.rating || field.response || section) && onChange ? listOf(field, entry) : undefined;
   const factors = field.kind === 'factors' && onChange ? factorRows(entry.factors[field.id] ?? []) : undefined;
   const addRow = field.kind === 'list' && list && onChange ? {
     open: list.length < field.max,
@@ -675,10 +682,10 @@ function EntryPanel({ title, field, section, instructions, letter, example, show
       {(descriptionId) => <>
         {field.kind === 'text' ? (
           onChange ? (
-            <DiaryAnswer id={inputId} label={named(scope, label)} value={entry.text[field.id] ?? ''} limit={MAX_TEXT}
+            <DiaryAnswer id={inputId} label={named(scope, label)} value={textAnswerOf(field, entry)} limit={MAX_TEXT}
               placeholder="Ваш ответ" descriptionId={descriptionId} rows={outlined ? 2 : 1}
-              onChange={(text) => onChange({ ...entry, text: { ...entry.text, [field.id]: text } })} />
-          ) : <Answer text={entry.text[field.id]} />
+              onChange={(text) => onChange(withTextAnswer(field, entry, text))} />
+          ) : <Answer text={textAnswerOf(field, entry)} />
         ) : field.kind === 'list' && list && onChange ? (
           <DiaryList field={field} entry={entry} scope={scope} descriptionId={descriptionId} onChange={onChange} />
         ) : <FieldBody field={field} number={0} values={entry} scope={scope} onChange={onChange} panel={Boolean(section)} descriptionId={descriptionId} />}
@@ -739,8 +746,10 @@ interface FieldProps {
 
 function FieldBody({ field, number, values, onChange, scope, outlined, panel, descriptionId }: FieldProps) {
   const inputId = useId();
-  const text = values.text[field.id] ?? '';
-  const setText = (value: string) => onChange?.({ ...values, text: { ...values.text, [field.id]: value } });
+  const text = field.kind === 'text' ? textAnswerOf(field, values) : values.text[field.id] ?? '';
+  const setText = (value: string) => onChange?.(field.kind === 'text'
+    ? withTextAnswer(field, values, value)
+    : { ...values, text: { ...values.text, [field.id]: value } });
 
   switch (field.kind) {
     case 'sentence': {
@@ -1130,7 +1139,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           panel = (action, textEditor) => <TaskSectionCard textEditor={textEditor} key={section.id} action={action} section={section} values={values} onChange={onChange} outlined={outlined}
             showExamples={options.examples} decorate={decorate} />;
         }
-        return decorate ? decorate(section.id, section.title, panel, undefined, section.fields.length === 1 && section.fields[0].kind === 'text') : panel();
+        return decorate ? decorate(section.id, section.title, panel, undefined, isQuestion(section.fields)) : panel();
       })}
       {!data.blank.variantLayout && options.comment && (!only || ids.includes('comment')) && (panelLayout ? (
         <FormPanel title="Комментарий" diary={outlined}

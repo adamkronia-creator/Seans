@@ -51,7 +51,7 @@ import { useBackHandler } from '../../utils/backHandler';
 import { useListMotion } from '../../utils/listMotion';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { transition } from '../../utils/transition';
-import { goBackBy, navigate } from '../../router';
+import { navigate } from '../../router';
 import './TestSettings.css';
 import './TestSettings.pm.css';
 import IconRowTime from '../../assets/icons/solar/clock-circle.svg?react';
@@ -173,7 +173,6 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     );
     return () => { active = false; };
   }, [sheet, variant]);
-  const [removedFrom, setRemovedFrom] = useState<string>();
   const [toast, setToast] = useState<string | null>(null);
   const [view, setView] = useState<View>(incoming && data ? 'pass' : homeView);
   // Результат только что выполненного задания: открывается вместо настроек, «назад» возвращает к ним
@@ -186,9 +185,6 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     toastTimer.current = window.setTimeout(() => setToast(null), 2600);
   };
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
-  useEffect(() => {
-    if (removedFrom) goBackBy(1, removedFrom);
-  }, [removedFrom]);
 
   // Бланк, пример, выполнение и предпросмотр открываются как следующий экран: выезжают справа, «назад» возвращает к настройкам
   const openView = (next: View) => transition(() => setView(next), next === homeView ? 'back' : 'forward');
@@ -350,7 +346,6 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           <div className="task-settings__variant-actions" role="group" aria-label="Действия с вариантом">
             <button type="button" className="chats-header__action" aria-label="Отменить изменение" disabled={!history.canUndo} onClick={history.undo}><IconFmtUndo aria-hidden="true" /></button>
             <button type="button" className="chats-header__action" aria-label="Вернуть изменение" disabled={!history.canRedo} onClick={history.redo}><IconFmtRedo aria-hidden="true" /></button>
-            <button type="button" className="chats-header__action" aria-label="Удалить вариант" aria-haspopup="dialog" onClick={() => variant && askDeleteVariant(variant)}><IconVariantDelete aria-hidden="true" /></button>
           </div>
         ) : <TaskFavorite task={task} />} />
       )}
@@ -509,9 +504,6 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
               return;
             }
             setSheet(null);
-            if (variant?.id === deleteTarget.id) {
-              setRemovedFrom(chatId ? `/chat/${chatId}/tasks/${variant.baseId}` : `/tasks/${variant.baseId}`);
-            }
           }} />
       )}
       {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver} onCopy={copyUrl}

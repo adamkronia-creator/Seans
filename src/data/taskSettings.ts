@@ -1,6 +1,6 @@
 import type { LibraryItem } from './library';
 import { TASKS } from './taskContent';
-import { getTaskVariant, type TaskVariantBlock, type TaskVariantDraft, type TaskVariantPrompt } from './taskVariants';
+import { getTaskVariant, hasRepeatAnswers, type TaskVariantBlock, type TaskVariantDraft, type TaskVariantPrompt } from './taskVariants';
 import type { EntryGroup, TaskField, TaskSection, TaskSettingsData } from './taskValues';
 
 /*
@@ -98,16 +98,28 @@ function copyField(field: TaskField, prefix: string): TaskField {
   return { ...field, id };
 }
 
-function questionField(field: Extract<TaskField, { kind: 'text' }>, answers: string[] | undefined): TaskField {
-  if (!answers?.length) return field;
-  return { kind: 'choice', id: field.id, label: field.label ?? 'Выберите ответы', options: answers, multiple: true };
+function questionField(field: Extract<TaskField, { kind: 'text' }>, prompt: TaskVariantPrompt): TaskField {
+  if (prompt.repeatAnswers === undefined && !prompt.answers?.length) return field;
+  const response = { legacyChoices: prompt.answers };
+  if (!hasRepeatAnswers(prompt)) return { ...field, response };
+  return {
+    kind: 'list',
+    id: field.id,
+    label: field.label ?? 'Ответ',
+    item: 'Ответ',
+    placeholder: field.placeholder ?? 'Ваш ответ',
+    addLabel: 'Добавить ответ',
+    count: 1,
+    max: Infinity,
+    response,
+  };
 }
 
 export function variantSection(block: TaskVariantBlock, state: string[], original?: TaskSection): TaskSection {
   const instructions = paragraphs(block.description);
   const example = block.example || undefined;
   if (original) {
-    if (!block.sourceId && !block.edited && !block.groups && !block.answers) return original;
+    if (!block.sourceId && !block.edited && !block.groups && !block.answers && block.repeatAnswers === undefined) return original;
     const [field] = original.fields;
     const singleText = original.fields.length === 1 && field.kind === 'text';
     const fields = original.fields.map((entry) => {
@@ -121,18 +133,22 @@ export function variantSection(block: TaskVariantBlock, state: string[], origina
             const fields = prompt.copyId ? group.fields.map((item) => copyField(item, prompt.copyId!)) : group.fields;
             const [first] = group.fields;
             const sourceField = first?.kind === 'text' ? first : undefined;
-            const answers = fields.length === 1 && sourceField ? prompt.answers : undefined;
+            const repeat = fields.length === 1 && sourceField && hasRepeatAnswers(prompt);
             return {
               ...group,
               ...(edited?.title ? { title: prompt.title } : {}),
               ...(edited?.description ? { instructions: paragraphs(prompt.description) } :
-                answers ? { instructions: group.instructions ?? sourceField?.instructions ?? sourceField?.hint?.split('\n\n') } : {}),
-              ...(edited?.example ? { example: prompt.example } : answers ? { example: group.example ?? sourceField?.example } : {}),
-              fields: fields.map((item) => item.kind === 'text' ? questionField({
-                ...item,
-                ...(edited?.description ? { hint: undefined, instructions: undefined } : {}),
-                ...(edited?.example ? { example: undefined } : {}),
-              }, answers) : item),
+                repeat ? { instructions: group.instructions ?? sourceField?.instructions ?? sourceField?.hint?.split('\n\n') } : {}),
+              ...(edited?.example ? { example: prompt.example } : repeat ? { example: group.example ?? sourceField?.example } : {}),
+              fields: fields.map((item) => {
+                if (item.kind !== 'text') return item;
+                const text = {
+                  ...item,
+                  ...(edited?.description ? { hint: undefined, instructions: undefined } : {}),
+                  ...(edited?.example ? { example: undefined } : {}),
+                };
+                return fields.length === 1 ? questionField(text, prompt) : text;
+              }),
             };
           }),
         };
@@ -144,17 +160,17 @@ export function variantSection(block: TaskVariantBlock, state: string[], origina
         instructions: block.edited?.description ? undefined : entry.instructions,
         hint: block.edited?.description ? undefined : entry.hint,
         example: block.edited?.example ? undefined : entry.example,
-      }, block.answers);
+      }, block);
     });
     return {
       ...original,
       id: block.id,
       ...(block.edited?.title ? { title: block.title } : {}),
       ...(block.edited?.description ? { instructions, hint: undefined } :
-        singleText && block.answers ? { instructions: original.instructions ?? field.instructions ?? (original.hint ?? field.hint)?.split('\n\n') } : {}),
+        singleText && hasRepeatAnswers(block) ? { instructions: original.instructions ?? field.instructions ?? (original.hint ?? field.hint)?.split('\n\n') } : {}),
       ...(block.edited?.example ? { example: block.example, callout: undefined } :
-        singleText && block.answers ? { example: original.example ?? field.example } : {}),
-      layout: singleText && (block.edited || block.answers) ? 'entry' : original.layout,
+        singleText && hasRepeatAnswers(block) ? { example: original.example ?? field.example } : {}),
+      layout: singleText && (block.edited || hasRepeatAnswers(block)) ? 'entry' : original.layout,
       fields: block.sourceId ? fields.map((item) => copyField(item, block.id)) : fields,
     };
   }
@@ -163,7 +179,7 @@ export function variantSection(block: TaskVariantBlock, state: string[], origina
   const layout = kind === 'rules' || kind === 'comment' || kind === 'state' || kind === 'mood' ? kind : undefined;
   const fields: TaskField[] = [];
   if (block.kind === 'scale') fields.push({ kind: 'scale', id: block.id, label: block.title, min: block.min, low: block.low, high: block.high });
-  if (block.kind === 'text') fields.push(questionField({ kind: 'text', id: block.id, label: block.title }, block.answers));
+  if (block.kind === 'text') fields.push(questionField({ kind: 'text', id: block.id, label: block.title }, block));
   if (block.kind === 'mood') fields.push({ kind: 'choice', id: block.id, label: block.title, options: state });
   return { id: block.id, title: block.title, instructions, example, layout: layout ?? (fields.length ? 'entry' : undefined), fields };
 }

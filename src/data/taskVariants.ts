@@ -7,8 +7,12 @@ export interface TaskVariantPrompt {
   edited?: Partial<Record<'title' | 'description' | 'example', true>>;
   sourceIndex?: number;
   copyId?: string;
+  repeatAnswers?: boolean;
+  /** Подписи выбранных ответов в сохранённых прохождениях прежних вариантов. */
   answers?: string[];
 }
+
+export const hasRepeatAnswers = (prompt: TaskVariantPrompt): boolean => prompt.repeatAnswers ?? Boolean(prompt.answers?.length);
 
 export interface TaskVariantBlock extends TaskVariantPrompt {
   id: string;

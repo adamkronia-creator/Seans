@@ -10,7 +10,7 @@ import IconTrash from '../../assets/icons/solar/trash-bin-minimalistic.svg?react
 import { useLongPress } from '../../utils/useLongPress';
 import { useDoubleActivate } from '../../utils/useDoubleActivate';
 import { plainText } from '../../utils/plainText';
-import type { TaskVariantBlock, TaskVariantDraft, TaskVariantPrompt } from '../../data/taskVariants';
+import { hasRepeatAnswers, type TaskVariantBlock, type TaskVariantDraft, type TaskVariantPrompt } from '../../data/taskVariants';
 import { variantSection } from '../../data/taskSettings';
 import { emptyValues, TASK_SCALE_LOW, TASK_SCALE_HIGH, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
 import { FormPanel } from './FormPanel';
@@ -210,7 +210,7 @@ export function TaskVariantBlank({ draft, data, form, options, commit, settings 
     if (editing?.id === id && editing.group === group && prompt) {
       return <TaskVariantEditor key={key} renderPanel={renderPanel} motionId={String(key)}
         title={pendingBlock ? 'Новый блок' : 'Редактирование блока'} isNew={Boolean(pendingBlock)}
-        answerChoices={question || prompt.answers ? prompt.answers ?? [] : undefined}
+        repeatAnswers={question ? hasRepeatAnswers(prompt) : undefined}
         fields={[
           ...promptFields(prompt),
           ...(editingBlock?.kind === 'scale' ? [
@@ -253,9 +253,13 @@ export function TaskVariantBlank({ draft, data, form, options, commit, settings 
   const prompt = group === undefined ? editingBlock : editingBlock?.groups?.[group];
   const closeEditor = () => { setEditing(undefined); setPendingBlock(undefined); };
 
-  function saveBlock(fields: Record<string, string>, answers?: string[]) {
+  function saveBlock(fields: Record<string, string>, repeatAnswers?: boolean) {
     if (!editingBlock || !prompt) return false;
-    const update = <T extends TaskVariantPrompt>(item: T): T => ({ ...updatePrompt(item, fields), answers });
+    const update = <T extends TaskVariantPrompt>(item: T): T => {
+      const updated = updatePrompt(item, fields);
+      return repeatAnswers === undefined || repeatAnswers === hasRepeatAnswers(item)
+        ? updated : { ...updated, repeatAnswers };
+    };
     const updated = group === undefined
       ? { ...update(editingBlock), ...(editingBlock.kind === 'scale' ? { low: fields.low, high: fields.high } : {}) }
       : { ...editingBlock, groups: editingBlock.groups?.map((item, index) => index === group ? update(item) : item) };
