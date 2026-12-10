@@ -98,7 +98,7 @@ function copyField(field: TaskField, prefix: string): TaskField {
   return { ...field, id };
 }
 
-function variantSection(block: TaskVariantBlock, state: string[], original?: TaskSection): TaskSection {
+export function variantSection(block: TaskVariantBlock, state: string[], original?: TaskSection): TaskSection {
   const instructions = paragraphs(block.description);
   const example = block.example || undefined;
   if (original) {
@@ -151,7 +151,7 @@ function variantSection(block: TaskVariantBlock, state: string[], original?: Tas
   const kind = block.kind;
   const layout = kind === 'rules' || kind === 'comment' || kind === 'state' || kind === 'mood' ? kind : undefined;
   const fields: TaskField[] = [];
-  if (block.kind === 'scale') fields.push({ kind: 'scale', id: block.id, label: block.title, low: block.low || '0', high: block.high || '10' });
+  if (block.kind === 'scale') fields.push({ kind: 'scale', id: block.id, label: block.title, min: block.min, low: block.low, high: block.high });
   if (block.kind === 'text') fields.push({ kind: 'text', id: block.id, label: block.title });
   if (block.kind === 'mood') fields.push({ kind: 'choice', id: block.id, label: block.title, options: state });
   return { id: block.id, title: block.title, instructions, example, layout: layout ?? (fields.length ? 'entry' : undefined), fields };

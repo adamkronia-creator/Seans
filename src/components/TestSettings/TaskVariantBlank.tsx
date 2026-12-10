@@ -1,4 +1,4 @@
-import { useState, cloneElement, type CSSProperties, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { IconCaseEdit, IconPlus } from '../icons';
 import IconTitle from '../../assets/icons/solar/document-text.svg?react';
 import IconTime from '../../assets/icons/solar/clock-circle.svg?react';
@@ -11,7 +11,8 @@ import { useLongPress } from '../../utils/useLongPress';
 import { useDoubleActivate } from '../../utils/useDoubleActivate';
 import { plainText } from '../../utils/plainText';
 import type { TaskVariantBlock, TaskVariantDraft, TaskVariantPrompt } from '../../data/taskVariants';
-import { emptyValues, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
+import { variantSection } from '../../data/taskSettings';
+import { emptyValues, TASK_SCALE_LOW, TASK_SCALE_HIGH, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
 import { FormPanel } from './FormPanel';
 import { AutoTextarea } from '../EditSheet/AutoTextarea';
 import { TaskForm, type TaskBlockDecorator } from './TaskForm';
@@ -205,8 +206,16 @@ export function TaskVariantBlank({ draft, data, form, options, commit }: {
     const count = group === undefined ? draft.blocks.length : block?.groups?.length ?? 0;
     const active = matches(target);
     const key = group === undefined ? id : block?.groups?.[group]?.copyId ?? block?.groups?.[group]?.sourceIndex ?? group;
-    if (editing?.id === id && editing.group === group && blockEditor) {
-      return cloneElement(blockEditor, { key, renderPanel, motionId: String(key) });
+    if (editing?.id === id && editing.group === group && prompt) {
+      return <TaskVariantEditor key={key} renderPanel={renderPanel} motionId={String(key)}
+        title={pendingBlock ? 'Новый блок' : 'Редактирование блока'} isNew={Boolean(pendingBlock)}
+        fields={[
+          ...promptFields(prompt),
+          ...(editingBlock?.kind === 'scale' ? [
+            { key: 'low', label: `Подпись к ${editingBlock.min ?? 0}`, value: editingBlock.low || TASK_SCALE_LOW },
+            { key: 'high', label: 'Подпись к 10', value: editingBlock.high || TASK_SCALE_HIGH },
+          ] : []),
+        ]} onClose={closeEditor} onSave={saveBlock} />;
     }
     const tabIndex = active ? undefined : -1;
     return (
@@ -226,7 +235,7 @@ export function TaskVariantBlank({ draft, data, form, options, commit }: {
   function addBlock({ kind, title }: (typeof NEW_BLOCKS)[number]) {
     const block: TaskVariantBlock = {
       id: `block-${crypto.randomUUID()}`, kind, title, description: '', example: '',
-      ...(kind === 'scale' ? { low: 'Совсем нет', high: 'Максимальная оценка' } : {}),
+      ...(kind === 'scale' ? { min: 1 } : {}),
     };
     startEdit({ id: block.id });
     setPendingBlock(block);
@@ -237,29 +246,33 @@ export function TaskVariantBlank({ draft, data, form, options, commit }: {
     { key: 'duration', label: 'Время выполнения', value: draft.duration ?? data.duration, icon: <IconTime /> },
     { key: 'age', label: 'Возраст', value: draft.age ?? data.age, icon: <IconAge /> },
   ] as const;
-  const block = editing ? pendingBlock ?? locate(editing) : undefined;
+  const editingBlock = editing ? pendingBlock ?? locate(editing) : undefined;
   const group = editing?.group;
-  const prompt = group === undefined ? block : block?.groups?.[group];
+  const prompt = group === undefined ? editingBlock : editingBlock?.groups?.[group];
   const closeEditor = () => { setEditing(undefined); setPendingBlock(undefined); };
 
   function saveBlock(fields: Record<string, string>) {
-    if (!block || !prompt) return false;
+    if (!editingBlock || !prompt) return false;
     const updated = group === undefined
-      ? { ...updatePrompt(block, fields), ...(block.kind === 'scale' ? { low: fields.low, high: fields.high } : {}) }
-      : { ...block, groups: block.groups?.map((item, index) => index === group ? updatePrompt(item, fields) : item) };
-    return commit({ ...draft, blocks: pendingBlock ? [...draft.blocks, updated] : draft.blocks.map((item) => item === block ? updated : item) });
+      ? { ...updatePrompt(editingBlock, fields), ...(editingBlock.kind === 'scale' ? { low: fields.low, high: fields.high } : {}) }
+      : { ...editingBlock, groups: editingBlock.groups?.map((item, index) => index === group ? updatePrompt(item, fields) : item) };
+    return commit({
+      ...draft,
+      blocks: pendingBlock ? [...draft.blocks, updated] : draft.blocks.map((item) => item === editingBlock ? updated : item),
+    });
   }
 
-  const blockEditor = prompt && (
-    <TaskVariantEditor title={pendingBlock ? 'Новый блок' : 'Редактирование блока'} onClose={closeEditor}
-      fields={[
-        ...promptFields(prompt),
-        ...(block?.kind === 'scale' ? [
-          { key: 'low', label: 'Подпись к 0', value: block.low ?? '' },
-          { key: 'high', label: 'Подпись к 10', value: block.high ?? '' },
-        ] : []),
-      ]} onSave={saveBlock} />
-  );
+  const previewData = pendingBlock ? {
+    ...data,
+    blank: {
+      ...data.blank,
+      sections: (form: string) => {
+        const sections = data.blank.sections(form);
+        return sections.some(({ id }) => id === pendingBlock.id)
+          ? sections : [...sections, variantSection(pendingBlock, data.blank.state)];
+      },
+    },
+  } : data;
 
   return (
     <>
@@ -272,14 +285,13 @@ export function TaskVariantBlank({ draft, data, form, options, commit }: {
         )}
       </FormPanel>
       <TaskVariantMotionList>
-        <TaskForm data={data} form={form} options={options} values={values} onChange={setValues} rules decorate={decorate} />
+        <TaskForm data={previewData} form={form} options={options} values={values} onChange={setValues} rules decorate={decorate} />
       </TaskVariantMotionList>
       <div className="task-variant__add" role="group" aria-label="Добавить блок">
         {NEW_BLOCKS.map((type) => (
           <button key={type.kind} type="button" onClick={() => addBlock(type)}><IconPlus aria-hidden="true" />{type.label}</button>
         ))}
       </div>
-      {pendingBlock && blockEditor}
     </>
   );
 }

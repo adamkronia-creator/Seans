@@ -21,6 +21,8 @@ import {
   ownShare,
   starterOf,
   tenPointRating,
+  TASK_SCALE_LOW,
+  TASK_SCALE_HIGH,
   type ChoiceField,
   type EntriesField,
   type ListField,
@@ -175,7 +177,7 @@ function Slider({
   step,
   cap = top,
   text,
-  ends,
+  ends = [TASK_SCALE_LOW, TASK_SCALE_HIGH],
   tone,
   descriptionId,
 }: {
@@ -192,6 +194,7 @@ function Slider({
   tone?: string;
   descriptionId?: string;
 }) {
+  const endsId = useId();
   const shown = Math.max(min, Math.min(value ?? min, cap));
   return (
     <div className={`tf-slider${value === undefined ? ' tf-slider--unset' : ''}`} style={tone ? ({ '--tone': tone } as CSSProperties) : undefined}>
@@ -203,7 +206,7 @@ function Slider({
         step={step}
         value={shown}
         aria-label={label}
-        aria-describedby={descriptionId}
+        aria-describedby={descriptionId ? `${descriptionId} ${endsId}` : endsId}
         aria-valuetext={value === undefined ? 'Не выбрано' : text(shown)}
         style={{ '--fill': ((shown - min) / (top - min)) * 100 } as CSSProperties}
         onChange={(e) => onChange(Math.min(Number(e.target.value), cap))}
@@ -214,12 +217,10 @@ function Slider({
         }}
       />
       <output className="tf-slider__value"><RollingValue value={value === undefined ? undefined : shown} format={text} /></output>
-      {ends && (
-        <div className="tf-slider__ends" aria-hidden="true">
-          <span>{ends[0]}</span>
-          <span>{ends[1]}</span>
-        </div>
-      )}
+      <div className="tf-slider__ends" id={endsId}>
+        <span>{ends[0]}</span>
+        <span>{ends[1]}</span>
+      </div>
     </div>
   );
 }
@@ -817,7 +818,7 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
         const format = (rating: number) => `${rating}/10`;
         return onChange ? (
           <div className="tf-diary-rating">
-            <Slider min={1} top={10} step={1} value={score} label={field.label} descriptionId={descriptionId}
+            <Slider min={1} top={10} step={1} value={score} label={named(scope, field.label)} descriptionId={descriptionId}
               text={format} onChange={(next) => setPercent(next * 10)} />
           </div>
         ) : score === undefined ? <p className="tf-empty">Не заполнено</p> : <p className="task-answer">{format(score)}</p>;
@@ -847,15 +848,16 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
     case 'scale': {
       const value = values.scale[field.id];
       return (
-        <div className={panel ? 'tf-q tf-q--panel' : 'tf-q'}>
+        <div className={panel ? 'tf-q tf-diary-rating' : 'tf-q'}>
           {!panel && <Ask label={field.label} hint={field.hint} />}
           {onChange ? (
             <Slider
               value={value}
+              min={field.min}
               top={10}
               step={1}
-              text={String}
-              ends={[field.low, field.high]}
+              text={(score) => `${score}/10`}
+              ends={[field.low || TASK_SCALE_LOW, field.high || TASK_SCALE_HIGH]}
               label={named(scope, field.label)}
               descriptionId={descriptionId}
               onChange={(v) => onChange({ ...values, scale: { ...values.scale, [field.id]: v } })}

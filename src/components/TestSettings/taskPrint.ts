@@ -1,5 +1,5 @@
 import type { Content } from 'pdfmake/interfaces';
-import type { TaskField, TaskFormOptions, TaskSettingsData } from '../../data/taskValues';
+import { TASK_SCALE_LOW, TASK_SCALE_HIGH, type TaskField, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
 
 export type TaskFileFormat = 'docx' | 'pdf';
 
@@ -18,6 +18,9 @@ function makeWorksheet(title: string, data: TaskSettingsData, form: string, opti
     if (value && options.examples !== false) text('example', `Пример: ${value}`);
   };
 
+  const scaleEnds = (min: string, max: string, low = TASK_SCALE_LOW, high = TASK_SCALE_HIGH) =>
+    text('option', `${min} — ${low}, ${max} — ${high}`);
+
   function field(entry: TaskField, parentTitle?: string) {
     if ('label' in entry && entry.label !== parentTitle) text('prompt', entry.label);
     if ('hint' in entry) text('body', entry.hint);
@@ -33,9 +36,12 @@ function makeWorksheet(title: string, data: TaskSettingsData, form: string, opti
         break;
       case 'percent':
         text('option', entry.display === 'ten-point' ? 'Оценка от 1 до 10: ______ из 10' : 'Оценка от 0 до 100%: ______ %');
+        if (entry.display === 'ten-point') scaleEnds('1', '10');
+        else scaleEnds('0%', '100%');
         break;
       case 'scale':
-        text('option', `Оценка: ______ из 10       0 — ${entry.low}, 10 — ${entry.high}`);
+        text('option', 'Оценка: ______ из 10');
+        scaleEnds(String(entry.min ?? 0), '10', entry.low || undefined, entry.high || undefined);
         break;
       case 'choice':
         text('body', entry.multiple ? 'Отметьте все подходящие варианты.' : 'Отметьте один вариант.');
@@ -45,13 +51,17 @@ function makeWorksheet(title: string, data: TaskSettingsData, form: string, opti
         for (let index = 0; index < Math.min(entry.max, Math.max(entry.count, 3)); index++) {
           text('prompt', `${entry.item ?? entry.label} ${index + 1}`.trim());
           lines(2);
-          if (entry.rating) text('option', 'Сила эмоции: ______ из 10');
+          if (entry.rating) {
+            text('option', 'Сила эмоции: ______ из 10');
+            scaleEnds('1', '10');
+          }
         }
         break;
       case 'factors':
         for (let index = 1; index <= 4; index++) {
           text('option', `Фактор ${index}: ___________________________________________    ______ %`);
         }
+        scaleEnds('0%', '100%');
         text('option', `${entry.ownLabel}: ______ %  (100% минус сумма долей факторов)`);
         break;
       case 'entries':

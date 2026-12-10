@@ -277,11 +277,11 @@
   cursor: pointer;
 }
 
-/* ——— Ползунок на плитке: дорожка и число; у шкалы 0–10 под дорожкой подписи краёв ——— */
+/* ——— Ползунок на плитке: дорожка и число; под дорожкой подписи краёв ——— */
 
 .tf-slider {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   column-gap: var(--space-3);
   align-items: center;
   padding: var(--space-1) var(--space-4);
@@ -406,6 +406,7 @@
 /* Подписи концов делят строку пополам и переносятся ровно; правая прижата к краю, под концом дорожки */
 .tf-slider__ends > span {
   min-width: 0;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 

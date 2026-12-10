@@ -248,8 +248,14 @@
   pointer-events: auto;
 }
 
-[data-pm] .test-settings__scroll:has(+ .test-settings__cta:not(.test-pass__cta)) {
+[data-pm] .test-settings__scroll:has(+ .test-settings__cta:not(.test-pass__cta)),
+[data-pm] .scroll-host:has(+ .test-settings__cta:not(.test-pass__cta)) > .test-settings__scroll {
   padding-bottom: var(--scroll-bottom-actions);
+  scroll-padding-bottom: var(--scroll-bottom-actions);
+}
+
+[data-pm] .scroll-host:has(+ .test-settings__cta:not(.test-pass__cta)) {
+  --page-bottom: var(--scroll-bottom-actions);
 }
 
 /* Благодарность после теста: без рамки и заливки карточки; значок с галочкой — как круги «Архивы» и «Избранное», но зелёный */

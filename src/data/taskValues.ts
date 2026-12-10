@@ -16,14 +16,17 @@ export type TaskField =
   | { kind: 'percent'; id: string; label: string; hint?: string; display?: 'ten-point' }
   /** Доли ответственности: у каждого фактора название и процент, остаток до 100 — доля самого клиента */
   | { kind: 'factors'; id: string; label: string; hint?: string; addLabel: string; namePlaceholder: string; ownLabel: string }
-  /** Оценка от 0 до 10 ползунком (настроение, удовольствие, значимость); под ползунком подписи краёв */
-  | { kind: 'scale'; id: string; label: string; hint?: string; low: string; high: string }
+  /** Оценка до 10 ползунком, с указанием нижней границы и подписей при необходимости */
+  | { kind: 'scale'; id: string; label: string; hint?: string; min?: 1; low?: string; high?: string }
   /** Выбор из вариантов: один (список) или несколько (чипсы) */
   | { kind: 'choice'; id: string; label: string; hint?: string; options: string[]; multiple?: boolean }
   /** Список коротких строк, который клиент пополняет: доказательства «за» и «против». Сначала показано `count` строк, добавить можно до `max`; `item` — подпись строки на рамке («Факт» → «Факт 1»), без неё берётся короткое название списка */
   | { kind: 'list'; id: string; label: string; item?: string; hint?: string; placeholder: string; addLabel: string; count: number; max: number; rating?: { legacyPercentId: string } }
   /** Повторяющаяся запись из нескольких полей (запись дневника, дело плана, беспокойство): сначала показано `count` записей, добавить можно до `max` */
   | { kind: 'entries'; id: string; title: string; addLabel: string; count: number; max: number; groups: EntryGroup[]; layout?: 'panels'; stepByGroup?: boolean };
+
+export const TASK_SCALE_LOW = 'Совсем нет';
+export const TASK_SCALE_HIGH = 'Максимальная оценка';
 
 export type ChoiceField = Extract<TaskField, { kind: 'choice' }>;
 export type ListField = Extract<TaskField, { kind: 'list' }>;

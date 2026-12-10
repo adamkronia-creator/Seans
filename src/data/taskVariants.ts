@@ -13,6 +13,7 @@ export interface TaskVariantBlock extends TaskVariantPrompt {
   id: string;
   kind: 'original' | 'info' | 'text' | 'scale' | 'rules' | 'comment' | 'state' | 'mood';
   sourceId?: string;
+  min?: 1;
   low?: string;
   high?: string;
   groups?: TaskVariantPrompt[];

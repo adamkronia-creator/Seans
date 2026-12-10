@@ -756,8 +756,6 @@ const WORRY: TaskSettingsData = {
 
 // ——— 8. Поведенческая активация ———
 
-const MOOD_LOW = '0 — очень плохое';
-const MOOD_HIGH = '10 — отличное';
 
 const activationSections = (form: string): TaskSection[] => [
   {
@@ -778,15 +776,15 @@ const activationSections = (form: string): TaskSection[] => [
             fields: [
               text('what', 'Что вы сделаете?', { hint: 'Например, пройтись после обеда или позвонить знакомой', placeholder: 'Опишите дело', rows: 2 }),
               text('when', 'Когда вы это сделаете?', { placeholder: 'Например, во вторник после обеда', rows: 1 }),
-              { kind: 'scale', id: 'moodBefore', label: 'Настроение перед делом', low: MOOD_LOW, high: MOOD_HIGH },
+              { kind: 'scale', id: 'moodBefore', label: 'Настроение перед делом' },
             ],
           },
           {
             title: 'После дела',
             fields: [
-              { kind: 'scale', id: 'moodAfter', label: 'Настроение после дела', low: MOOD_LOW, high: MOOD_HIGH },
-              { kind: 'scale', id: 'pleasure', label: 'Насколько приятно', hint: 'Насколько приятным было само занятие?', low: '0 — совсем неприятно', high: '10 — очень приятно' },
-              { kind: 'scale', id: 'importance', label: 'Значимость', hint: 'Насколько важным это занятие было для вас?', low: '0 — совсем неважно', high: '10 — очень важно' },
+              { kind: 'scale', id: 'moodAfter', label: 'Настроение после дела' },
+              { kind: 'scale', id: 'pleasure', label: 'Насколько приятно', hint: 'Насколько приятным было само занятие?' },
+              { kind: 'scale', id: 'importance', label: 'Значимость', hint: 'Насколько важным это занятие было для вас?' },
             ],
           },
         ],

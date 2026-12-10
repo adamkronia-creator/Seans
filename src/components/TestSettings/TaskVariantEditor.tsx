@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type
 import { plainText } from '../../utils/plainText';
 import { taskProse, typo } from '../../utils/typography';
 import { Collapse } from '../Collapse/Collapse';
-import { FormPanel, type PanelTextEditor } from './FormPanel';
+import type { PanelTextEditor } from './FormPanel';
 import type { RenderTaskPanel } from './TaskForm';
 import IconClose from '../../assets/icons/solar/close.svg?react';
 import IconCheck from '../../assets/icons/solar/check.svg?react';
@@ -43,13 +43,14 @@ const prose = {
   },
 } as const;
 
-export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel, motionId }: {
-  motionId?: string;
+export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel, motionId, isNew }: {
+  motionId: string;
+  isNew: boolean;
   title: string;
   fields: VariantEditorField[];
   onSave: (values: Record<string, string>) => boolean;
   onClose: () => void;
-  renderPanel?: RenderTaskPanel;
+  renderPanel: RenderTaskPanel;
 }) {
   const [initial] = useState(() => Object.fromEntries(fields.map(({ key, value }) => [key, value])));
   const [error, setError] = useState('');
@@ -61,7 +62,7 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel,
   const changed = useRef(new Set<string>());
 
   useLayoutEffect(() => {
-    titleRef.current?.focus({ preventScroll: Boolean(renderPanel) });
+    titleRef.current?.focus({ preventScroll: !isNew });
     // Фокусируем только при открытии блока, в том числе при добавлении нового.
   }, []);
 
@@ -168,7 +169,7 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel,
         event.currentTarget.requestSubmit();
       }
     }}>
-      {renderPanel ? renderPanel(action, textEditor) : <FormPanel title={title} diary action={action} textEditor={textEditor}>{() => null}</FormPanel>}
+      {renderPanel(action, textEditor)}
     </form>
   );
 }

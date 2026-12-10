@@ -29,7 +29,7 @@ function validDraft(value: unknown): value is TaskVariantDraft {
   return new Set(value.blocks.map((block: unknown) => isRecord(block) ? block.id : undefined)).size === value.blocks.length &&
     value.blocks.every((block: unknown) => validPrompt(block) && isId(block.id) &&
       isText(block.kind) && BLOCK_KINDS.includes(block.kind) && optional(block.sourceId, isId) &&
-      optional(block.low, isText) && optional(block.high, isText) &&
+      optional(block.min, (min) => min === 1) && optional(block.low, isText) && optional(block.high, isText) &&
       optional(block.groups, (groups) => Array.isArray(groups) && groups.every(validPrompt)));
 }
 
