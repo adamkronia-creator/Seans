@@ -71,6 +71,7 @@
 [data-pm] .catalog-cards > li .test-card__title {
   color: var(--text-primary);
   font: var(--type-list-title);
+  font-size: var(--font-size-name);
   letter-spacing: 0;
 }
 

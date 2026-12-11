@@ -1,6 +1,12 @@
 /* Экран настройки задания: поверх стилей экрана теста (TestSettings.css) только то, чего у теста нет.
    Поля бланка и ползунки лежат в TaskForm.css: они же нужны в прохождении и результате */
 
+.test-settings--task {
+  --task-option-inset: var(--space-3);
+  --task-option-icon: var(--size-icon-lg);
+  --task-option-divider-gap: var(--space-2);
+}
+
 .task-notes {
   gap: var(--space-2);
   overflow-wrap: anywhere;
@@ -16,20 +22,49 @@
   padding: var(--space-3) var(--diary-pad) var(--diary-pad);
 }
 
+[data-pm] .task-settings__panel[data-diary] > .tf-entry-panel__body:has(> .ts-rows) {
+  padding-inline: 0;
+}
+
 .task-settings__panel > .tf-entry-panel__body > .task-pad {
   gap: var(--space-2);
   padding: 0;
 }
 
 [data-pm] .task-settings__panel .ts-rows {
-  gap: var(--space-4);
+  row-gap: calc(var(--task-option-divider-gap) * 2 + var(--hairline));
 }
 
-[data-pm] .task-settings__panel .ts-rows > .ts-row {
+[data-pm] :is(.task-settings__panel .ts-rows > .ts-row, .ts-materials.task-settings__materials .ts-row--link) {
   min-height: 0;
-  gap: var(--space-3);
-  padding: 0;
+  gap: var(--task-option-inset);
+  padding: 0 var(--task-option-inset);
   background: none;
+}
+
+[data-pm] :is(.task-settings__panel, .ts-materials.task-settings__materials) .ts-row__icon {
+  width: var(--task-option-icon);
+  height: var(--task-option-icon);
+}
+
+[data-pm] .task-settings__panel .ts-row__label {
+  color: var(--text-primary);
+}
+
+[data-pm] :is(.task-settings__panel .ts-row__label, .ts-materials.task-settings__materials .ts-row__link) {
+  font: var(--type-list-title);
+}
+
+[data-pm] :is(.task-settings__panel .ts-row + .ts-row, .ts-materials.task-settings__materials > li + li > .ts-row)::before {
+  content: '';
+  position: absolute;
+  display: block;
+  inset: auto;
+  inset-block-start: calc(-1 * (var(--task-option-divider-gap) + var(--hairline)));
+  inset-inline: calc(var(--task-option-inset) * 2 + var(--task-option-icon)) 0;
+  block-size: var(--hairline);
+  background: var(--divider);
+  pointer-events: none;
 }
 
 [data-pm] .ts-settings-page .ts-materials.task-settings__materials {
@@ -37,10 +72,23 @@
   box-shadow: none;
 }
 
+[data-pm] .test-settings--task .ts-card.ts-materials.task-settings__materials {
+  display: grid;
+  row-gap: var(--hairline);
+  padding-block: var(--task-option-divider-gap);
+}
+
 [data-pm] .ts-materials.task-settings__materials .ts-row--link {
-  min-height: 0;
-  gap: var(--space-3);
-  padding: var(--space-4);
+  padding-block: var(--task-option-divider-gap);
+}
+
+[data-pm] .ts-materials.task-settings__materials > li + li > .ts-row::before {
+  inset-block-start: calc(-1 * var(--hairline));
+}
+
+[data-pm] .ts-materials.task-settings__materials .ts-row__link {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 [data-pm] .ts-materials.task-settings__materials .ts-row__chevron {
