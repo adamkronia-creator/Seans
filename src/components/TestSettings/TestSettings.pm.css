@@ -716,10 +716,6 @@
   backdrop-filter: none;
 }
 
-[data-pm] .sheet.sheet--bare > .sheet__close {
-  inset-block-start: calc((var(--space-4) + var(--sheet-handle-area)) / -2);
-}
-
 [data-pm] .sheet.sheet--bare > .sheet__body {
   display: flex;
   flex: 1;

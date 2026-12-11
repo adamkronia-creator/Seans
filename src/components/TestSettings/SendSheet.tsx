@@ -210,23 +210,25 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
             })}
           </div>
         </div>
-        <SwipePager key={folderKey} className="send-sheet__pager" onPosition={onPosition} index={index} pages={pages} onIndexChange={(tab) => setFolder(sections[tab].id)} />
-        {linkError && <p className="task-hint send-tools__error" role="status">Не удалось подготовить ссылку на вариант</p>}
-        <div className="send-tools">
-          <button type="button" className="send-tools__item" disabled={!url} onClick={() => url && onCopy(url)}>
-            <span className="send-tools__disc"><CopyIcon /></span>
-            Скопировать ссылку
-          </button>
-          {onPass && (
-            <button type="button" className="send-tools__item" onClick={onPass}>
-              <span className="send-tools__disc send-tools__disc--accent"><IconPass /></span>
-              {passLabel}
+        <div className="send-sheet__content">
+          <SwipePager key={folderKey} className="send-sheet__pager" onPosition={onPosition} index={index} pages={pages} onIndexChange={(tab) => setFolder(sections[tab].id)} />
+          {linkError && <p className="task-hint send-tools__error" role="status">Не удалось подготовить ссылку на вариант</p>}
+          <div className="send-tools">
+            <button type="button" className="send-tools__item" disabled={!url} onClick={() => url && onCopy(url)}>
+              <span className="send-tools__disc"><CopyIcon /></span>
+              Скопировать ссылку
             </button>
-          )}
-          <button type="button" className="send-tools__item" disabled={!url} onClick={share}>
-            <span className="send-tools__disc"><IconShareLine /></span>
-            Поделиться через…
-          </button>
+            {onPass && (
+              <button type="button" className="send-tools__item" onClick={onPass}>
+                <span className="send-tools__disc send-tools__disc--accent"><IconPass /></span>
+                {passLabel}
+              </button>
+            )}
+            <button type="button" className="send-tools__item" disabled={!url} onClick={share}>
+              <span className="send-tools__disc"><IconShareLine /></span>
+              Поделиться через…
+            </button>
+          </div>
         </div>
       </div>
     </SheetOverlay>

@@ -5,6 +5,23 @@
 .sheet.send-sheet {
   --sheet-max-h: calc(100dvh - var(--sheet-top) - var(--sheet-inset) - var(--safe-bottom));
   block-size: var(--sheet-max-h);
+  background: none;
+}
+
+.sheet-overlay > .sheet.send-sheet:has(> .sheet__close) {
+  padding-block-start: 0;
+}
+
+[data-pm] .sheet:is(.sheet--bare, .send-sheet) > .sheet__close {
+  inset-block-start: calc((var(--space-4) + var(--sheet-handle-area)) / -2);
+}
+
+.send-sheet__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+  border-radius: var(--sheet-radius);
 }
 
 .send-sheet__filters {
@@ -146,7 +163,7 @@
   flex: none;
   justify-content: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--sheet-gutter) var(--sheet-gutter);
+  padding: var(--space-4) var(--sheet-gutter);
 }
 
 .send-tools__item {
@@ -171,6 +188,11 @@
   background: var(--sheet-tile-strong);
   color: var(--text-link);
   font-size: var(--size-icon-lg);
+}
+
+[data-pm] .send-tools__disc:not(.send-tools__disc--accent) {
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
 }
 
 .send-tools__disc--accent {
