@@ -28,12 +28,17 @@
   display: grid;
   flex: none;
   gap: var(--controls-gap);
-  padding: 0 var(--sheet-gutter) var(--controls-gap);
+  padding-block-end: var(--controls-gap);
+}
+
+.send-sheet__search {
+  padding: var(--space-2) var(--sheet-gutter);
+  border-radius: var(--sheet-radius);
 }
 
 [data-pm] .screen-header__chips.send-sheet__folders {
   min-width: 0;
-  margin: 0;
+  margin-inline: var(--sheet-gutter);
   padding: 0;
   border: var(--chip-capsule-pad) solid transparent;
 }
