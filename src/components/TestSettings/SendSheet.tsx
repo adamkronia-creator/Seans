@@ -144,7 +144,7 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
           onClose();
           navigate(`/chat/${id}`);
         }}>
-          Открыть чат
+          <span className="send-row__open-label">Открыть чат</span>
         </button>
       );
     }
