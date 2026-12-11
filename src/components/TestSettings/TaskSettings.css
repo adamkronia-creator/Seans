@@ -26,7 +26,7 @@
   padding: var(--task-option-inset) 0;
 }
 
-[data-pm] :is(.task-settings__panel, .task-settings__message) .tf-entry-panel__title {
+[data-pm] :is(.task-settings__panel:has(.ts-rows, .task-settings__prose), .task-settings__message) .tf-entry-panel__title {
   font: var(--type-list-title);
 }
 
