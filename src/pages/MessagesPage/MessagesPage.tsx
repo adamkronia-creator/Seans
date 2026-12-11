@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { markRead, useChats } from '../../data/chatStore';
 import { countText, isMember, useAllGroups } from '../../data/groups';
 import { SearchField } from '../../components/SearchField/SearchField';
-import { useFloatingSearch } from '../../utils/floatingRow';
+import { useFloatingChips } from '../../utils/floatingRow';
 import { ChatItem } from '../../components/ChatItem/ChatItem';
 import { useListMotion } from '../../utils/listMotion';
 import { Toast } from '../../components/Toast/Toast';
@@ -246,13 +246,13 @@ export function MessagesPage() {
   }, []);
 
   const index = Math.max(0, filters.indexOf(filter));
-  const { search: floatingSearch, collapsed: searchCollapsed, sync: syncSearch } = useFloatingSearch(root);
+  const syncChips = useFloatingChips(root);
   useLayoutEffect(() => {
-    syncSearch(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .messages__list') ?? null);
-  }, [index, order, query, selecting, syncSearch]);
+    syncChips(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .messages__list') ?? null);
+  }, [index, order, query, selecting, syncChips]);
   const onListScroll = (event: UIEvent<HTMLElement>) => {
     const list = event.target;
-    if (list instanceof HTMLElement && list.matches('.messages__list:not([inert] *)')) syncSearch(list);
+    if (list instanceof HTMLElement && list.matches('.messages__list:not([inert] *)')) syncChips(list);
   };
   const openStory = useCallback((startId: string, anchor: HTMLElement) => {
     if (!screen || !storyAuthors.has(startId)) return;
@@ -352,7 +352,7 @@ export function MessagesPage() {
           onOpen: ownStory ? (anchor) => openStory('me', anchor) : undefined,
         }}
         inlineSearch={
-          <div className="floating-search" ref={floatingSearch} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
+          <div className="floating-search">
             <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"
               inputRef={searchInput} onClear={() => setQuery('')}
               onFocus={() => setSearching(true)}

@@ -45,7 +45,7 @@ import {
 import { clearFilters, clearHistory, forgetQuery, readLibraryView, rememberQuery, setFilters, setQuery, toggleOption, useLibraryView } from '../../data/libraryView';
 import { plural } from '../../data/taskValues';
 import { centerChips } from '../../utils/centerChips';
-import { useFloatingSearch } from '../../utils/floatingRow';
+import { useFloatingChips } from '../../utils/floatingRow';
 import { useListMotion } from '../../utils/listMotion';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
@@ -375,7 +375,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const resetKey = `${query}|${JSON.stringify(view.filters)}`;
 
   const index = Math.max(0, sections.indexOf(section));
-  const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll } = useFloatingSearch(root);
+  const syncCatalogScroll = useFloatingChips(root);
 
   const onCatalogScroll = (event: UIEvent<HTMLDivElement>) => {
     const page = event.target;
@@ -641,7 +641,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} />}
           onAvatarClick={() => switchTab('profile')}
           inlineSearch={
-            <div ref={catalogSearch} className="catalog-search floating-search" {...({ inert: searchCollapsed && !focused ? '' : undefined } as object)}>
+            <div className="catalog-search floating-search">
               <SearchField
                 value={view.query}
                 onChange={(value) => setQuery(kind, value)}
