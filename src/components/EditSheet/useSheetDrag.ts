@@ -84,7 +84,7 @@ export function useSheetDrag(overlay: RefObject<HTMLElement>, onClose: () => voi
         to: closing ? d.height : 0,
         velocity: velocity * 1000,
         rest: 0.4,
-        onFrame: (offset) => apply(d, offset),
+        onFrame: (offset) => apply(d, closing ? Math.min(d.height, Math.max(d.offset, offset)) : offset),
         onDone: () => {
           stopSpring = null;
           if (closing) close.current();
@@ -100,13 +100,15 @@ export function useSheetDrag(overlay: RefObject<HTMLElement>, onClose: () => voi
       const target = e.target instanceof Element ? e.target : null;
       if (!sheet || !target || !sheet.contains(target) || target.closest(NOT_FROM)) return;
       const touch = e.touches[0];
+      const top = sheet.getBoundingClientRect().top;
+      const handleTop = sheet.querySelector('.sheet__close')?.getBoundingClientRect().top ?? top;
       drag = {
         startX: touch.clientX,
         startY: touch.clientY,
         phase: 'armed',
         target,
         sheet,
-        height: Math.max(1, root.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top),
+        height: Math.max(1, root.getBoundingClientRect().bottom - Math.min(top, handleTop)),
         anchor: 0,
         offset: 0,
         tracker: new VelocityTracker(),

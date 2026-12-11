@@ -30,12 +30,12 @@
 }
 
 .send-sheet__search {
-  padding: var(--space-2) var(--sheet-gutter);
+  padding: var(--space-4) var(--sheet-gutter) 0;
 }
 
 [data-pm] .screen-header__chips.send-sheet__folders {
   min-width: 0;
-  margin-inline: var(--sheet-gutter);
+  margin: 0 var(--sheet-gutter);
   padding: 0;
   border: var(--chip-capsule-pad) solid transparent;
 }

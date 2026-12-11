@@ -182,6 +182,10 @@ html[data-transition='expand']::view-transition-new(app) {
 }
 
 @keyframes sheet-out {
+  from {
+    transform: var(--sheet-exit-start, none);
+  }
+
   to {
     transform: translateY(calc(100% + var(--sheet-inset, 0px) + var(--safe-bottom, 0px)));
   }

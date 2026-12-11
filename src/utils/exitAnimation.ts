@@ -34,6 +34,11 @@ export function useExitAnimation(ref: RefObject<HTMLElement>, where: 'body' | 'p
       // Снимаем состояние до удаления узла: после этого вложенные порталы и прокрутка теряются.
       const ghost = node.cloneNode(true) as HTMLElement;
       copyFieldValues(node, ghost);
+      const sheet = node.matches('.sheet-overlay') ? node.querySelector<HTMLElement>('.sheet') : null;
+      if (sheet) {
+        const transform = getComputedStyle(sheet).transform;
+        ghost.style.setProperty('--sheet-exit-start', transform);
+      }
       const scrollOffsets = [node, ...node.querySelectorAll<HTMLElement>('*')].flatMap((element, index) => {
         const { scrollLeft, scrollTop } = element;
         return scrollLeft || scrollTop ? [{ index, scrollLeft, scrollTop }] : [];
