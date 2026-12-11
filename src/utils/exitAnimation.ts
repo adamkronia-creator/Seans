@@ -38,10 +38,16 @@ export function useExitAnimation(ref: RefObject<HTMLElement>, where: 'body' | 'p
       if (sheet) {
         const { transform, height } = getComputedStyle(sheet);
         ghost.style.setProperty('--sheet-exit-start', transform);
-        // Во время движения клавиатуры inline-стиль хранит цель перехода, а не текущую геометрию.
-        ghost.style.bottom = getComputedStyle(node).bottom;
+        // Системная навигация может изменить высоту экрана уже во время выхода.
+        const { top, height: overlayHeight } = getComputedStyle(node);
+        ghost.style.top = top;
+        ghost.style.height = overlayHeight;
+        ghost.style.bottom = 'auto';
         const ghostSheet = ghost.querySelector<HTMLElement>('.sheet');
-        if (ghostSheet) ghostSheet.style.maxHeight = height;
+        if (ghostSheet) {
+          ghostSheet.style.blockSize = height;
+          ghostSheet.style.maxHeight = height;
+        }
       }
       const scrollOffsets = [node, ...node.querySelectorAll<HTMLElement>('*')].flatMap((element, index) => {
         const { scrollLeft, scrollTop } = element;
