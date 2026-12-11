@@ -183,11 +183,6 @@
   contain-intrinsic-size: auto 224px;
 }
 
-[data-pm] .library-page__list--cards > .lib-card .test-card__body {
-  gap: var(--space-2);
-  padding: var(--reading-pad);
-}
-
 [data-pm] .library-page__list--cards > .lib-card .test-card__title {
   display: -webkit-box;
   white-space: normal;
@@ -202,12 +197,7 @@
 }
 
 [data-pm] .library-page__list--cards > .lib-card .lib-card__facts {
-  margin-block-start: var(--field-gap);
   font: var(--type-caption);
-}
-
-.library-page__list--cards .lib-card__fact-list {
-  padding-block-start: 0;
 }
 
 .catalog-cards.library-page__list--cards .lib-card__abbr {

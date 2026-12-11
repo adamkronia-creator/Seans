@@ -66,8 +66,12 @@
 }
 
 [data-pm] .catalog-cards > li .test-card__body {
-  gap: var(--space-1);
+  gap: var(--space-3);
   padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.catalog-cards .lib-card__fact-list {
+  padding-block-start: 0;
 }
 
 [data-pm] .catalog-cards > li .test-card__title {
