@@ -152,7 +152,7 @@ html[data-transition='expand']::view-transition-new(app) {
   animation: sheet-in 0.36s var(--ease-ios) both;
 }
 
-/* При закрытии остаётся копия окна (utils/exitAnimation.ts): панель уезжает вниз, затемнение уходит */
+/* При закрытии панель уезжает вниз, затемнение уходит */
 .sheet-overlay.is-leaving {
   pointer-events: none;
   animation: overlay-out 0.24s ease-in both;

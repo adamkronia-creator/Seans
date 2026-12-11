@@ -43,6 +43,7 @@ export function SheetOverlay({ onClose, children }: { onClose: () => void; child
       else if (rect.bottom > bottomLimit) body.scrollTop += rect.bottom - bottomLimit;
     };
     const fit = () => {
+      if (el.classList.contains('is-leaving')) return;
       const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       el.style.bottom = covered > 80 ? `${covered}px` : '';
       // Окно парит в --sheet-inset от краёв (сверху тоже): высота видимой части минус отступы сверху и снизу

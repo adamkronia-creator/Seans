@@ -15,6 +15,7 @@ import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
 import { SwipePager } from '../SwipePager/SwipePager';
 import { useChipPill } from '../../utils/useChipPill';
+import { pinSheetForExit } from '../../utils/exitAnimation';
 import { normalize } from '../../utils/ruText';
 import { SELF_ID } from './TestActions';
 import './SendSheet.css';
@@ -56,8 +57,28 @@ interface SendSheetProps {
  * Закрытое окно отменяет незавершённую отправку. Нижние действия остаются за пределами прокрутки списка.
  */
 export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkError, onPass, passLabel = 'Пройти', onClose }: SendSheetProps) {
-  useSheet(onClose);
   const sheet = useRef<HTMLDivElement>(null);
+  const timers = useRef<Record<string, number>>({});
+  const dismiss = () => {
+    const panel = sheet.current;
+    const overlay = panel?.parentElement;
+    if (overlay?.classList.contains('is-leaving')) return;
+    Object.values(timers.current).forEach((timer) => window.clearTimeout(timer));
+    if (!panel || !overlay || overlay.hasAttribute('data-no-exit') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onClose();
+      return;
+    }
+
+    pinSheetForExit(overlay);
+    overlay.setAttribute('data-no-exit', '');
+    overlay.classList.add('is-leaving');
+    overlay.inert = true;
+    const animations = [...overlay.getAnimations(), ...panel.getAnimations()];
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+      if (overlay.isConnected) onClose();
+    });
+  };
+  useSheet(dismiss);
   useLayoutEffect(() => {
     const panel = sheet.current;
     const screen = document.querySelector('.screen[data-layer="top"]');
@@ -100,7 +121,6 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
   if (chatId) rows.sort((a, b) => Number(b.id === chatId) - Number(a.id === chatId));
   const [query, setQuery] = useState('');
   const [state, setState] = useState<Record<string, State>>({});
-  const timers = useRef<Record<string, number>>({});
   const deliver = useRef(onDeliver);
   deliver.current = onDeliver;
   useEffect(() => () => Object.values(timers.current).forEach((t) => window.clearTimeout(t)), []);
@@ -196,7 +216,7 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
   });
 
   return (
-    <SheetOverlay onClose={onClose}>
+    <SheetOverlay onClose={dismiss}>
       <div ref={sheet} className="sheet send-sheet" role="dialog" aria-modal="true" aria-label="Отправить">
         <div className="send-sheet__filters sheet-menu-search">
           <div className="send-sheet__search">

@@ -20,6 +20,21 @@ function copyFieldValues(from: HTMLElement, to: HTMLElement) {
   });
 }
 
+/** Фиксирует геометрию окна перед сменой анимации и изменением видимой области экрана. */
+export function pinSheetForExit(source: HTMLElement, target = source) {
+  const sheet = source.querySelector<HTMLElement>('.sheet');
+  const targetSheet = target.querySelector<HTMLElement>('.sheet');
+  if (!sheet || !targetSheet) return;
+  const { transform, height } = getComputedStyle(sheet);
+  const { top, height: overlayHeight } = getComputedStyle(source);
+  target.style.setProperty('--sheet-exit-start', transform);
+  target.style.top = top;
+  target.style.height = overlayHeight;
+  target.style.bottom = 'auto';
+  targetSheet.style.blockSize = height;
+  targetSheet.style.maxHeight = height;
+}
+
 /**
  * Оставить после размонтирования копию узла, пока играет его анимация выхода.
  * @param where куда поставить копию: в body (окна поверх экрана) или туда же, где был узел (подсказки внутри экрана)
@@ -34,21 +49,7 @@ export function useExitAnimation(ref: RefObject<HTMLElement>, where: 'body' | 'p
       // Снимаем состояние до удаления узла: после этого вложенные порталы и прокрутка теряются.
       const ghost = node.cloneNode(true) as HTMLElement;
       copyFieldValues(node, ghost);
-      const sheet = node.matches('.sheet-overlay') ? node.querySelector<HTMLElement>('.sheet') : null;
-      if (sheet) {
-        const { transform, height } = getComputedStyle(sheet);
-        ghost.style.setProperty('--sheet-exit-start', transform);
-        // Системная навигация может изменить высоту экрана уже во время выхода.
-        const { top, height: overlayHeight } = getComputedStyle(node);
-        ghost.style.top = top;
-        ghost.style.height = overlayHeight;
-        ghost.style.bottom = 'auto';
-        const ghostSheet = ghost.querySelector<HTMLElement>('.sheet');
-        if (ghostSheet) {
-          ghostSheet.style.blockSize = height;
-          ghostSheet.style.maxHeight = height;
-        }
-      }
+      if (node.matches('.sheet-overlay')) pinSheetForExit(node, ghost);
       const scrollOffsets = [node, ...node.querySelectorAll<HTMLElement>('*')].flatMap((element, index) => {
         const { scrollLeft, scrollTop } = element;
         return scrollLeft || scrollTop ? [{ index, scrollLeft, scrollTop }] : [];
