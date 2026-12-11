@@ -1,5 +1,10 @@
+.sheet-overlay:has(> .send-sheet) {
+  --sheet-inset: var(--space-4);
+}
+
 .sheet.send-sheet {
-  block-size: calc(var(--space-16) * 9);
+  --sheet-max-h: calc(100dvh - var(--sheet-top) - var(--sheet-inset) - var(--safe-bottom));
+  block-size: var(--sheet-max-h);
 }
 
 .send-sheet__filters {

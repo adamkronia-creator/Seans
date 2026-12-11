@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { getChat, useChat, useChats } from '../../data/chatStore';
 import { useFolderSections, useFolders } from '../../data/folders';
@@ -57,6 +57,24 @@ interface SendSheetProps {
  */
 export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkError, onPass, passLabel = 'Пройти', onClose }: SendSheetProps) {
   useSheet(onClose);
+  const sheet = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const panel = sheet.current;
+    const screen = document.querySelector('.screen[data-layer="top"]');
+    const chips = screen?.querySelector('.ts-settings-chips');
+    if (!panel || !chips) return;
+    const alignTop = () => panel.style.setProperty('--sheet-top', `${chips.getBoundingClientRect().top}px`);
+    const observer = new ResizeObserver(alignTop);
+    if (chips.parentElement) observer.observe(chips.parentElement);
+    if (chips.previousElementSibling) observer.observe(chips.previousElementSibling);
+    observer.observe(chips);
+    window.addEventListener('resize', alignTop);
+    alignTop();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', alignTop);
+    };
+  }, []);
   const myAvatar = useAvatarSrc();
   const chats = useChats();
   const origin = useChat(chatId ?? '');
@@ -179,7 +197,7 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
 
   return (
     <SheetOverlay onClose={onClose}>
-      <div className="sheet send-sheet" role="dialog" aria-modal="true" aria-label="Отправить">
+      <div ref={sheet} className="sheet send-sheet" role="dialog" aria-modal="true" aria-label="Отправить">
         <div className="send-sheet__filters sheet-menu-search">
           <SearchField value={query} onChange={setQuery} placeholder="Поиск чатов" onClear={() => setQuery('')} />
           <div className="screen-header__chips send-sheet__folders" role="group" aria-label="Папки чатов" ref={folderRow} data-hscroll>

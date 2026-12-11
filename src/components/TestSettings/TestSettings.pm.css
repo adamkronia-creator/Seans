@@ -703,16 +703,21 @@
   padding: calc(var(--space-4) + var(--safe-top)) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
 }
 
-[data-pm] .sheet.sheet--bare {
+.sheet-overlay[data-pm] > .sheet.sheet--bare {
   display: flex;
   flex-direction: column;
   height: 100%;
-  max-height: none;
-  padding: var(--sheet-handle-area) 0 0;
+  max-width: calc(480px - var(--space-4) * 2);
+  max-height: var(--sheet-max, none);
+  padding: 0;
   background: none;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+[data-pm] .sheet.sheet--bare > .sheet__close {
+  inset-block-start: calc((var(--space-4) + var(--sheet-handle-area)) / -2);
 }
 
 [data-pm] .sheet.sheet--bare > .sheet__body {
@@ -736,6 +741,7 @@
 /* Телефон целиком плотный: без размытия и прозрачности, чёрная рамка с тонким светлым кантом и без тени: размытая тень делала верх и низ мутными, в отличие от боков */
 [data-pm] .sheet--bare .tp__phone {
   flex: 1 1 0;
+  max-width: none;
   max-height: none;
   margin-top: 0;
   background: var(--color-bg-app);
