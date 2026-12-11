@@ -5,6 +5,7 @@
  * (TestCard.css), здесь она только перекрыта.
  */
 .lib-card {
+  --row-gap: var(--space-4);
   position: relative;
   background: var(--color-bg-row);
   /* За экраном браузер использует типичную высоту строки, затем запоминает измеренную. */
@@ -13,7 +14,6 @@
 }
 
 .lib-card .test-card {
-  --row-gap: var(--space-4);
   border-radius: 0;
   background: none;
 }

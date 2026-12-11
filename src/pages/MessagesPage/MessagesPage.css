@@ -209,6 +209,21 @@
   padding-top: 0;
 }
 
+/* Учитываем вертикальные поля строк, чтобы видимый край списка совпадал с краем карточек. */
+.messages--dialogs .messages__list {
+  padding-bottom: calc(var(--pm-bottom) - var(--row-pad-y));
+}
+
+.messages--dialogs .messages__list:has(> .messages__rows:first-child) {
+  --dialogs-list-top: calc(var(--pm-top) + var(--header-content-gap) - var(--row-pad-y));
+  padding-top: var(--dialogs-list-top);
+  scroll-padding-top: var(--dialogs-list-top);
+}
+
+.messages--dialogs .stories + .messages__rows {
+  padding-top: calc(var(--header-content-gap) - var(--row-pad-y));
+}
+
 /* Тонкий разделитель между «Избранным» и чатами: поля space-4, space-3 сверху, до аватара следующего чата тоже space-3 (space-1 и поле строки space-2) */
 .messages__divider {
   height: var(--hairline);

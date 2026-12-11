@@ -62,8 +62,8 @@
   --sheet-max-h: calc(100dvh - var(--sheet-top) - var(--sheet-inset) - var(--safe-bottom)); /* самая большая высота листа */
 }
 
-/* Линия между строками начинается у края аватара. По 8 px до и после неё дают поля соседних строк. */
-.library-page__list:not(.library-page__list--cards) > .lib-card {
+/* Линия между строками начинается под текстом. По 8 px до и после неё дают поля соседних строк. */
+.library-page__list:not(.library-page__list--cards) {
   --row-pad-y: var(--space-2);
 }
 
@@ -72,7 +72,7 @@
   content: '';
   display: block;
   block-size: var(--hairline);
-  margin-inline-start: calc(var(--row-pad-x) + var(--avatar-size, var(--size-avatar)));
+  margin-inline-start: calc(var(--row-pad-x) + var(--avatar-size, var(--size-avatar)) + var(--row-gap));
   background: var(--divider);
 }
 
