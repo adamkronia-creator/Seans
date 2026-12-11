@@ -66,8 +66,13 @@
 }
 
 [data-pm] .catalog-cards > li .test-card__body {
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+/* Между видимыми строками названия и описания уже есть запас из-за интерлиньяжа. */
+.catalog-cards .test-card__description + :is(.lib-card__facts, .lib-card__why) {
+  margin-block-start: var(--space-1);
 }
 
 .catalog-cards .lib-card__fact-list {
