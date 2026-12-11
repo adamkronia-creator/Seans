@@ -24,6 +24,7 @@
 }
 
 .sheet.send-sheet {
+  --send-folders-height: calc(var(--space-8) + var(--chip-capsule-pad) * 2);
   --sheet-max-h: calc(100dvh - var(--sheet-top) - var(--sheet-inset) - var(--safe-bottom));
   block-size: var(--sheet-max-h);
 }
@@ -41,13 +42,20 @@
   flex: 1;
   flex-direction: column;
   min-block-size: 0;
+  margin-block-start: calc(-1 * var(--send-folders-height));
 }
 
 .send-sheet__filters {
+  position: relative;
+  z-index: 1;
   display: grid;
   flex: none;
   gap: var(--controls-gap);
-  padding-block-end: var(--controls-gap);
+  pointer-events: none;
+}
+
+.send-sheet__filters > * {
+  pointer-events: auto;
 }
 
 .send-sheet__search {
@@ -56,6 +64,7 @@
 
 [data-pm] .screen-header__chips.send-sheet__folders {
   min-width: 0;
+  block-size: var(--send-folders-height);
   margin: 0 var(--sheet-gutter);
   padding: 0;
   border: var(--chip-capsule-pad) solid transparent;
@@ -68,6 +77,8 @@
   scrollbar-width: none;
   overscroll-behavior: contain;
   padding-inline: var(--sheet-gutter);
+  padding-block-start: calc(var(--send-folders-height) + var(--space-4));
+  scroll-padding-block-start: calc(var(--send-folders-height) + var(--space-4));
 }
 
 .send-sheet__recipients::-webkit-scrollbar {
