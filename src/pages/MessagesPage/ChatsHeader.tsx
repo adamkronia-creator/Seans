@@ -162,11 +162,11 @@ export function ChatsHeader({
               <IconArchiveMk />
             </button>
           )}
-          {aside ?? (!inlineSearch && (
+          {aside ?? (
             <button type="button" className="chats-header__action" aria-label="События" onClick={() => navigate('/events')}>
               <IconBellMk />
             </button>
-          ))}
+          )}
         </div>
       )}
       {!selection && inlineSearch}

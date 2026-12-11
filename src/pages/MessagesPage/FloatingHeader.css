@@ -6,6 +6,51 @@
   --floating-motion: 120ms ease-out;
 }
 
+[data-pm] :is(.catalog-library, .messages--dialogs) {
+  --floating-search-row: calc(var(--size-touch) + var(--floating-gap));
+  --floating-shift: var(--floating-search-offset, 0px);
+  --floating-search-fade: var(--floating-search-opacity, 1);
+  --floating-row: var(--floating-search-row);
+}
+
+[data-pm] :is(.catalog-library, .messages--dialogs):has(.floating-search:focus-within),
+[data-pm] :is(.catalog-library, .messages--dialogs)[data-selecting] {
+  --floating-shift: 0px;
+  --floating-search-fade: 1;
+}
+
+[data-pm] :is(.catalog-library, .messages--dialogs)[data-selecting] {
+  --floating-search-row: 0px;
+}
+
+.floating-search :is(.search-field, .suggest) {
+  pointer-events: auto;
+}
+
+.floating-search {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: var(--floating-inset);
+  z-index: 2;
+  height: var(--floating-search-row);
+  padding-block-start: var(--floating-gap);
+  overflow: clip;
+}
+
+.floating-search:has(.suggest) {
+  overflow: visible;
+}
+
+[data-pm] :is(.catalog-library, .messages--dialogs) .floating-search .search-field {
+  height: var(--size-touch);
+  gap: var(--space-4);
+  padding-inline-start: var(--space-4);
+  animation: none;
+  translate: 0 calc(-1 * var(--floating-shift));
+  opacity: var(--floating-search-fade);
+  transition: box-shadow var(--floating-motion);
+}
+
 /* Только верхняя строка лежит на затемнённом стекле. Капсула и сворачиваемый ряд выступают над списком. */
 :is(.catalog-library, .messages--dialogs) .chats-header {
   position: relative;
@@ -59,6 +104,11 @@
   background: var(--bg-field);
   -webkit-backdrop-filter: blur(var(--space-2));
   backdrop-filter: blur(var(--space-2));
+}
+
+/* В библиотеках и чатах положение капсулы следует за прокруткой без задержки. */
+[data-pm] :is(.catalog-library, .messages--dialogs) .screen-header__chips {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

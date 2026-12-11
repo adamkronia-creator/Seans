@@ -1,7 +1,9 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { markRead, useChats } from '../../data/chatStore';
 import { countText, isMember, useAllGroups } from '../../data/groups';
+import { SearchField } from '../../components/SearchField/SearchField';
+import { useFloatingSearch } from '../../utils/floatingRow';
 import { ChatItem } from '../../components/ChatItem/ChatItem';
 import { useListMotion } from '../../utils/listMotion';
 import { Toast } from '../../components/Toast/Toast';
@@ -120,14 +122,15 @@ export function MessagesPage() {
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
-  // Системная «назад» закрывает поиск, а не уводит с вкладки
+  const closeSearch = useCallback(() => {
+    searchInput.current?.blur();
+    setQuery('');
+    setSearching(false);
+  }, []);
+  // Системная «назад» закрывает поиск, а не уводит с вкладки.
   useEffect(() => {
-    if (!searching) return;
-    return guardBack(() => {
-      setQuery('');
-      setSearching(false);
-    });
-  }, [searching]);
+    if (searching) return guardBack(closeSearch);
+  }, [searching, closeSearch]);
   const [filter, setFilter] = useState<Filter>('all');
   // Пока страницы ведёт палец, чипс подсвечивает ту, что ближе к положению; отпустили — выбранный фильтр
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -243,6 +246,14 @@ export function MessagesPage() {
   }, []);
 
   const index = Math.max(0, filters.indexOf(filter));
+  const { search: floatingSearch, collapsed: searchCollapsed, sync: syncSearch } = useFloatingSearch(root);
+  useLayoutEffect(() => {
+    syncSearch(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .messages__list') ?? null);
+  }, [index, order, query, selecting, syncSearch]);
+  const onListScroll = (event: UIEvent<HTMLElement>) => {
+    const list = event.target;
+    if (list instanceof HTMLElement && list.matches('.messages__list:not([inert] *)')) syncSearch(list);
+  };
   const openStory = useCallback((startId: string, anchor: HTMLElement) => {
     if (!screen || !storyAuthors.has(startId)) return;
     const queue = (lists[index] ?? []).flatMap(({ id }) => {
@@ -328,9 +339,9 @@ export function MessagesPage() {
   }, [index, order, liveOrder, countsKey, searching]);
 
   return (
-    <section ref={setRoot} className="messages messages--dialogs" data-selecting={selecting ? '' : undefined} data-searching={searching ? '' : undefined}>
+    <section ref={setRoot} className="messages messages--dialogs" onScrollCapture={onListScroll} data-selecting={selecting ? '' : undefined} data-searching={searching ? '' : undefined}>
       <ChatsHeader
-        searching={searching}
+        searching={false}
         onSearching={setSearching}
         query={query}
         onQuery={setQuery}
@@ -340,7 +351,17 @@ export function MessagesPage() {
           seen: ownStory?.stories.every(({ id }) => isSeen(id)),
           onOpen: ownStory ? (anchor) => openStory('me', anchor) : undefined,
         }}
-        inputRef={searchInput}
+        inlineSearch={
+          <div className="floating-search" ref={floatingSearch} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
+            <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"
+              inputRef={searchInput} onClear={() => setQuery('')}
+              onFocus={() => setSearching(true)}
+              onBlur={() => { if (!query) setSearching(false); }}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') closeSearch();
+              }} />
+          </div>
+        }
         selection={sel.header(chats)}
         chips={
           <>

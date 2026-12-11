@@ -45,7 +45,7 @@ import {
 import { clearFilters, clearHistory, forgetQuery, readLibraryView, rememberQuery, setFilters, setQuery, toggleOption, useLibraryView } from '../../data/libraryView';
 import { plural } from '../../data/taskValues';
 import { centerChips } from '../../utils/centerChips';
-import { floatingRowProgress } from '../../utils/floatingRow';
+import { useFloatingSearch } from '../../utils/floatingRow';
 import { useListMotion } from '../../utils/listMotion';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
@@ -304,8 +304,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [sheet, setSheet] = useState<null | 'filters'>(null);
   const [focused, setFocused] = useState(false);
-  const [searchCollapsed, setSearchCollapsed] = useState(false);
-  const catalogSearch = useRef<HTMLDivElement>(null);
+
   const [toast, say] = useToast();
   const [searching, setSearching] = useState(() => readLibraryView(kind).query !== '');
   // Системная «назад» закрывает поиск, а не уводит с вкладки
@@ -376,15 +375,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const resetKey = `${query}|${JSON.stringify(view.filters)}`;
 
   const index = Math.max(0, sections.indexOf(section));
-  const syncCatalogScroll = useCallback((page: HTMLElement | null) => {
-    const search = catalogSearch.current;
-    if (!search) return;
-    const height = search.offsetHeight;
-    const { offset, opacity } = floatingRowProgress(height, page?.scrollTop ?? 0);
-    root.current?.style.setProperty('--catalog-search-offset', `${offset}px`);
-    root.current?.style.setProperty('--catalog-search-opacity', String(opacity));
-    setSearchCollapsed(offset >= height);
-  }, []);
+  const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll } = useFloatingSearch(root);
 
   const onCatalogScroll = (event: UIEvent<HTMLDivElement>) => {
     const page = event.target;
@@ -650,7 +641,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} />}
           onAvatarClick={() => switchTab('profile')}
           inlineSearch={
-            <div ref={catalogSearch} className="catalog-search" {...({ inert: searchCollapsed && !focused ? '' : undefined } as object)}>
+            <div ref={catalogSearch} className="catalog-search floating-search" {...({ inert: searchCollapsed && !focused ? '' : undefined } as object)}>
               <SearchField
                 value={view.query}
                 onChange={(value) => setQuery(kind, value)}

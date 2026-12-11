@@ -193,9 +193,7 @@
 [data-pm] .messages.messages--dialogs {
   --row-pad-y: var(--space-2);
   --row-h-2: calc(var(--size-avatar) + var(--row-pad-y) * 2);
-  --floating-chips-offset: 0px;
   --pm-top: var(--floating-controls-space);
-  --floating-row: 0px;
 }
 
 @media (max-width: 360px) {
@@ -224,7 +222,7 @@
 .messages--dialogs .messages__list {
   --dialogs-list-top: calc(var(--pm-top) + var(--header-content-gap) - var(--row-pad-y));
   padding-block: var(--dialogs-list-top) calc(var(--pm-bottom) - var(--row-pad-y));
-  scroll-padding-top: var(--dialogs-list-top);
+  scroll-padding-top: calc(var(--dialogs-list-top) - var(--floating-shift));
 }
 
 /* Тонкий разделитель между «Избранным» и чатами: поля space-4, space-3 сверху, до аватара следующего чата тоже space-3 (space-1 и поле строки space-2) */
