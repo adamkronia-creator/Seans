@@ -9,7 +9,11 @@ export function useFloatingSearch(root: RefObject<HTMLElement>) {
     if (!row) return;
     const height = row.offsetHeight;
     const offset = Math.min(height, Math.max(0, list?.scrollTop ?? 0));
-    root.current?.style.setProperty('--floating-search-offset', `${offset}px`);
+    const offsetValue = `${offset}px`;
+    const style = root.current?.style;
+    if (style && style.getPropertyValue('--floating-search-offset') !== offsetValue) {
+      style.setProperty('--floating-search-offset', offsetValue);
+    }
     row.toggleAttribute('data-scrolled', offset > 0);
     setCollapsed(height > 0 && offset >= height);
   }, [root]);
