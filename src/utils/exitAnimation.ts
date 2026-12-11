@@ -36,8 +36,12 @@ export function useExitAnimation(ref: RefObject<HTMLElement>, where: 'body' | 'p
       copyFieldValues(node, ghost);
       const sheet = node.matches('.sheet-overlay') ? node.querySelector<HTMLElement>('.sheet') : null;
       if (sheet) {
-        const transform = getComputedStyle(sheet).transform;
+        const { transform, height } = getComputedStyle(sheet);
         ghost.style.setProperty('--sheet-exit-start', transform);
+        // Во время движения клавиатуры inline-стиль хранит цель перехода, а не текущую геометрию.
+        ghost.style.bottom = getComputedStyle(node).bottom;
+        const ghostSheet = ghost.querySelector<HTMLElement>('.sheet');
+        if (ghostSheet) ghostSheet.style.maxHeight = height;
       }
       const scrollOffsets = [node, ...node.querySelectorAll<HTMLElement>('*')].flatMap((element, index) => {
         const { scrollLeft, scrollTop } = element;
