@@ -2,9 +2,9 @@
    Поля бланка и ползунки лежат в TaskForm.css: они же нужны в прохождении и результате */
 
 .test-settings--task {
-  --task-option-inset: var(--space-3);
+  --task-option-inset: var(--space-4);
   --task-option-icon: var(--size-icon-lg);
-  --task-option-divider-gap: var(--space-2);
+  --task-option-divider-gap: var(--space-3);
 }
 
 .task-notes {
@@ -23,7 +23,11 @@
 }
 
 [data-pm] .task-settings__panel[data-diary] > .tf-entry-panel__body:has(> .ts-rows) {
-  padding-inline: 0;
+  padding: var(--task-option-inset) 0;
+}
+
+[data-pm] :is(.task-settings__panel, .task-settings__message) .tf-entry-panel__title {
+  font: var(--type-list-title);
 }
 
 .task-settings__panel > .tf-entry-panel__body > .task-pad {
@@ -53,6 +57,7 @@
 
 [data-pm] :is(.task-settings__panel .ts-row__label, .ts-materials.task-settings__materials .ts-row__link) {
   font: var(--type-list-title);
+  font-weight: var(--font-weight-regular);
 }
 
 [data-pm] :is(.task-settings__panel .ts-row + .ts-row, .ts-materials.task-settings__materials > li + li > .ts-row)::before {
@@ -75,7 +80,7 @@
 [data-pm] .test-settings--task .ts-card.ts-materials.task-settings__materials {
   display: grid;
   row-gap: var(--hairline);
-  padding-block: var(--task-option-divider-gap);
+  padding-block: calc(var(--task-option-inset) - var(--task-option-divider-gap));
 }
 
 [data-pm] .ts-materials.task-settings__materials .ts-row--link {
