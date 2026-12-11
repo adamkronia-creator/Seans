@@ -53,6 +53,26 @@
   border-radius: var(--radius-full);
 }
 
+.chats-header__story {
+  position: relative;
+  flex: none;
+}
+
+.chats-header__story-plus {
+  position: absolute;
+  inset-inline-end: calc(-1 * var(--space-1));
+  inset-block-end: calc(-1 * var(--space-1));
+  display: grid;
+  place-items: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-full);
+  background: var(--accent-gradient);
+  box-shadow: 0 0 0 var(--hairline) var(--glass-solid);
+  color: var(--action-primary-text);
+  font-size: var(--size-icon-sm);
+}
+
 .chats-header__who {
   display: flex;
   flex: 1;
@@ -169,7 +189,7 @@
   }
 }
 
-/* Закреплённая капсула фильтров поверх списка, истории идут первой строкой списка. */
+/* Закреплённая капсула фильтров поверх списка чатов. */
 [data-pm] .messages.messages--dialogs {
   --row-pad-y: var(--space-2);
   --row-h-2: calc(var(--size-avatar) + var(--row-pad-y) * 2);
@@ -200,28 +220,11 @@
   display: none;
 }
 
-/* Между историями и диалогами оставляем небольшой зазор. */
-.messages__rows {
-  padding-top: var(--space-2);
-}
-
-.messages__list > .messages__rows:first-child {
-  padding-top: 0;
-}
-
 /* Учитываем вертикальные поля строк, чтобы видимый край списка совпадал с краем карточек. */
 .messages--dialogs .messages__list {
-  padding-bottom: calc(var(--pm-bottom) - var(--row-pad-y));
-}
-
-.messages--dialogs .messages__list:has(> .messages__rows:first-child) {
   --dialogs-list-top: calc(var(--pm-top) + var(--header-content-gap) - var(--row-pad-y));
-  padding-top: var(--dialogs-list-top);
+  padding-block: var(--dialogs-list-top) calc(var(--pm-bottom) - var(--row-pad-y));
   scroll-padding-top: var(--dialogs-list-top);
-}
-
-.messages--dialogs .stories + .messages__rows {
-  padding-top: calc(var(--header-content-gap) - var(--row-pad-y));
 }
 
 /* Тонкий разделитель между «Избранным» и чатами: поля space-4, space-3 сверху, до аватара следующего чата тоже space-3 (space-1 и поле строки space-2) */

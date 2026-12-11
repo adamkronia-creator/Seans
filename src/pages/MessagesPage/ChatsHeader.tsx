@@ -1,5 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode, type Ref } from 'react';
-import { IconArchiveMk, IconBellMk, IconSearchMk } from '../../components/ChatItem/ChatIcons';
+import { IconArchiveMk, IconBellMk, IconPlusMk, IconSearchMk } from '../../components/ChatItem/ChatIcons';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { useAvatarSrc } from '../../data/profile';
 import { navigate } from '../../router';
@@ -23,11 +23,12 @@ interface ChatsHeaderProps {
   /** Постоянное поле поиска под верхней строкой, например в каталоге тестов. */
   inlineSearch?: ReactNode;
   onAvatarClick?: () => void;
+  avatarStory?: { onAdd: () => void; seen?: boolean; onOpen?: (anchor: HTMLElement) => void };
   inputRef?: Ref<HTMLInputElement>;
   onFocus?: () => void;
   onBlur?: () => void;
   onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
-  /** Идёт выбор чатов: верхняя строка заменена этой (крестик, число, кнопки действий), истории свёрнуты */
+  /** Идёт выбор чатов: верхняя строка заменена этой (крестик, число, кнопки действий) */
   selection?: ReactNode;
 }
 
@@ -51,6 +52,7 @@ export function ChatsHeader({
   aside,
   inlineSearch,
   onAvatarClick,
+  avatarStory,
   inputRef,
   onFocus,
   onBlur,
@@ -83,6 +85,28 @@ export function ChatsHeader({
   const picture = avatar
     ? <img className="chats-header__avatar" src={avatar} alt="" />
     : <span className="chats-header__avatar" />;
+
+  const storyPlus = <IconPlusMk />;
+  const storyAvatar = avatarStory && (
+    <span className="chats-header__story">
+      {avatarStory.onOpen ? (
+        <>
+          <button type="button" className={`chats-header__avatar-button story-ring${avatarStory.seen ? ' story-ring--seen' : ''}`} aria-label="Ваши истории"
+            onClick={(event) => avatarStory.onOpen?.(event.currentTarget)}>
+            {picture}
+          </button>
+          <button type="button" className="chats-header__story-plus" aria-label="Добавить историю" onClick={avatarStory.onAdd}>
+            {storyPlus}
+          </button>
+        </>
+      ) : (
+        <button type="button" className="chats-header__avatar-button" aria-label="Добавить историю" onClick={avatarStory.onAdd}>
+          {picture}
+          <span className="chats-header__story-plus" aria-hidden="true">{storyPlus}</span>
+        </button>
+      )}
+    </span>
+  );
 
   const chipsRow = (
     <div ref={chipsRef} className="screen-header__chips" role="group" aria-label={chipsLabel}>
@@ -119,11 +143,11 @@ export function ChatsHeader({
         </div>
       ) : (
         <div key="main" className={`chats-header__top${back ? ' chats-header__top--back' : ''}`}>
-          {onAvatarClick ? (
+          {storyAvatar ?? (onAvatarClick ? (
             <button type="button" className="chats-header__avatar-button" aria-label="Открыть профиль" onClick={onAvatarClick}>
               {picture}
             </button>
-          ) : picture}
+          ) : picture)}
           <span className="chats-header__who">
             <span className="chats-header__name">{title}</span>
             <span className="chats-header__status">{status}</span>

@@ -1,12 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { addStory, isSeen, markSeen, STORY_BACKGROUNDS, useStoryAuthors, type StoryAuthor } from '../../data/stories';
-import type { Chat } from '../../data/chats';
+import { addStory, isSeen, markSeen, STORY_BACKGROUNDS, type StoryAuthor } from '../../data/stories';
 import { useAvatarSrc } from '../../data/profile';
 import { navigate } from '../../router';
 import { Avatar } from '../Avatar/Avatar';
 import { reducedMotion } from '../../utils/swipe';
-import { IconCloseMk, IconPlusMk } from '../ChatItem/ChatIcons';
+import { IconCloseMk } from '../ChatItem/ChatIcons';
 import { useStoryGestures } from './useStoryGestures';
 import './Stories.css';
 
@@ -14,74 +12,6 @@ import './Stories.css';
 const STORY_MS = 5000;
 
 const firstName = (name: string) => name.split(' ')[0];
-
-/**
- * Ряд в списке чатов: собеседники в порядке чатов, в «Все» первой идёт кнопка своих историй. У непросмотренных кольцо с градиентом и число
- * непросмотренных историй, у просмотренных кольцо серое. Нажатие открывает просмотр с этого человека.
- */
-export function StoriesRow({ root, chats, includeOwn }: { root: HTMLElement; chats: Chat[]; includeOwn: boolean }) {
-  const available = useStoryAuthors();
-  const authors = chats.flatMap((chat) => {
-    const author = available.find((item) => item.id === chat.id);
-    return author ? [author] : [];
-  });
-  const own = includeOwn && available.find((author) => author.id === 'me');
-  if (own) authors.unshift(own);
-  const me = useAvatarSrc();
-  const [viewing, setViewing] = useState<{ id: string; x: number; y: number } | null>(null);
-  const [composing, setComposing] = useState(false);
-
-  if (!authors.length) return null;
-
-  // Очередь просмотра: у кого есть истории (свои — первыми, если есть)
-  const queue = authors.filter((a) => a.stories.length > 0);
-  // Просмотр вырастает из круга, на который нажали: центр кольца относительно экрана, на котором лежит просмотр
-  const open = (id: string, ring: Element | null) => {
-    if (!queue.some((a) => a.id === id)) return;
-    const from = ring?.getBoundingClientRect();
-    const to = root.getBoundingClientRect();
-    setViewing({ id, x: from && to ? from.left + from.width / 2 - to.left : 0, y: from && to ? from.top + from.height / 2 - to.top : 0 });
-  };
-
-  return (
-    <div className="stories" role="group" aria-label="Истории" data-hscroll>
-      {authors.map((a) => {
-        const unseen = a.stories.filter((s) => !isSeen(s.id)).length;
-        const has = a.stories.length > 0;
-        const mine = a.id === 'me';
-        return (
-          <div key={a.id} className="stories__cell">
-            <button
-              type="button"
-              className="stories__item"
-              aria-label={mine ? (has ? 'Ваши истории' : 'Добавить историю') : `Истории: ${a.name}, непросмотренных ${unseen}`}
-              onClick={(e) => (has ? open(a.id, e.currentTarget.querySelector('.stories__ring')) : mine ? setComposing(true) : undefined)}
-            >
-              <span className={`stories__ring${has ? (unseen > 0 ? ' stories__ring--new' : ' stories__ring--seen') : ' stories__ring--empty'}`}>
-                {mine && !has ? (
-                  <span className="stories__add">
-                    <IconPlusMk />
-                  </span>
-                ) : (
-                  <Avatar src={mine ? me : a.avatar} />
-                )}
-              </span>
-              {!mine && unseen > 0 && <span className="stories__count">{unseen}</span>}
-              <span className="stories__label">{mine ? 'Вы' : firstName(a.name)}</span>
-            </button>
-            {mine && has && (
-              <button type="button" className="stories__plus" aria-label="Добавить историю" onClick={() => setComposing(true)}>
-                <IconPlusMk />
-              </button>
-            )}
-          </div>
-        );
-      })}
-      {viewing && createPortal(<StoryViewer queue={queue} startId={viewing.id} origin={viewing} onClose={() => setViewing(null)} />, root)}
-      {composing && createPortal(<StoryComposer onClose={() => setComposing(false)} onDone={() => setComposing(false)} />, root)}
-    </div>
-  );
-}
 
 /**
  * Просмотр историй на весь экран: полоски времени сверху, имя и «закрыть», текст на градиенте. Нажатие справа — дальше, слева — назад;

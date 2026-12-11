@@ -18,6 +18,25 @@
   text-align: left;
 }
 
+.chat-item__actions {
+  position: relative;
+}
+
+.chat-item__actions > .chat-item__button {
+  padding-inline-start: calc(var(--row-pad-x) + var(--avatar-size) + var(--row-gap));
+}
+
+.chat-item__actions > .chat-item__story {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--row-pad-x);
+  z-index: 1;
+  display: grid;
+  transform: translateY(-50%);
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
 /* Нажатие и наведение мышью: заливка bg-subtle на всю ширину, кольцо присутствия берёт тот же цвет */
 button.chat-item__button:active,
 button.chat-item__button[data-pressed] {

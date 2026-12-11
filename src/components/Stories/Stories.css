@@ -1,138 +1,22 @@
-/*
- * Истории: ряд в списке чатов и просмотр на весь экран. Размеры — токены сетки 4; вне сетки только линии 2 (кольцо, зазор, полоски).
- * Круг 64 = кольцо 2 + зазор 2 + аватар 56 + зазор 2 + кольцо 2; под ним подпись высотой space-4.
- */
-.stories {
-  --story-plus-offset: var(--space-10);
-  --story-plus-size: var(--space-5);
-  --story-plus-center: calc(var(--story-plus-offset) + var(--story-plus-size) / 2);
-  --story-plus-cutout: calc(var(--story-plus-size) / 2 + 2px); /* grid:ok — зазор вокруг плюса */
-  --story-avatar: calc(var(--space-12) + var(--space-2));
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  min-height: calc(var(--space-16) + var(--space-1) * 2 + var(--line-height-caption));
-  padding: var(--space-1) var(--space-4) 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.stories::-webkit-scrollbar {
-  display: none;
-}
-
-.stories__cell {
+.story-ring {
   position: relative;
-  display: flex;
-  flex-shrink: 0;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.stories__item {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  width: var(--space-16);
-}
-
-.stories__ring {
-  display: grid;
-  place-items: center;
-  width: var(--space-16);
-  height: var(--space-16);
-  padding: 2px; /* grid:ok — толщина кольца */
+  isolation: isolate;
   border-radius: var(--radius-full);
 }
 
-/* Зазор между кольцом и аватаром — цвет подложки */
-.stories__ring .avatar {
-  --avatar-size: var(--story-avatar);
-  box-shadow: 0 0 0 2px var(--glass-solid);
-  border-radius: var(--radius-full);
-}
-
-.stories__ring--new {
+.story-ring::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-1));
+  z-index: -1;
+  border-radius: inherit;
   background: var(--grad-chip-active);
+  mask-image: radial-gradient(closest-side, transparent calc(100% - var(--space-1) / 2), black calc(100% - var(--space-1) / 2));
 }
 
-.stories__ring--seen {
+.story-ring--seen::before {
   background: var(--text-icon);
-  opacity: 0.6;
-}
-
-.stories__ring--empty {
-  padding: 0;
-}
-
-/* «Вы» без историй: пунктирный круг с плюсом */
-.stories__add {
-  display: grid;
-  place-items: center;
-  width: var(--story-avatar);
-  height: var(--story-avatar);
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-full);
-  background: var(--glass) padding-box;
-  color: var(--text-icon);
-  font-size: var(--size-icon-lg);
-}
-
-/* Число непросмотренных историй: на окружности, справа сверху */
-.stories__count {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: grid;
-  place-items: center;
-  min-width: var(--size-badge);
-  height: var(--size-badge);
-  padding: 0 var(--space-1);
-  border-radius: var(--radius-full);
-  background: var(--accent-gradient);
-  box-shadow: 0 0 0 2px var(--glass-solid);
-  color: var(--action-primary-text);
-  font: var(--type-meta);
-  font-weight: 700;
-}
-
-.stories__label {
-  width: 100%;
-  overflow: hidden;
-  color: var(--text-secondary);
-  font: var(--type-caption);
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Вырез в аватаре и кольце пропускает фон во всех темах. */
-.stories__cell:has(> .stories__plus) .stories__ring {
-  mask-image: radial-gradient(circle at var(--story-plus-center) var(--story-plus-center), transparent var(--story-plus-cutout), #000 calc(var(--story-plus-cutout) + 0.5px));
-}
-
-/* Плюс на круге «Вы», когда свои истории уже есть */
-.stories__plus {
-  position: absolute;
-  top: var(--story-plus-offset);
-  left: var(--story-plus-offset);
-  display: grid;
-  place-items: center;
-  width: var(--story-plus-size);
-  height: var(--story-plus-size);
-  border-radius: var(--radius-full);
-  background: var(--accent-gradient);
-  color: var(--action-primary-text);
-  font-size: var(--size-icon-sm);
-}
-
-.stories__item:focus-visible,
-.stories__plus:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-  border-radius: var(--radius-md);
+  opacity: .6;
 }
 
 /* ——— Просмотр ———
