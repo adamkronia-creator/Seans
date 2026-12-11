@@ -55,7 +55,7 @@ button.chat-item__button[data-pressed] {
 
 .chat-list .chat-item__body {
   /* Имя и начало превью на одной высоте у всех строк. */
-  min-height: calc(var(--line-height-name) + var(--line-height-sm) * 2);
+  min-height: var(--list-text-height);
 }
 
 .chat-item__row {
@@ -76,11 +76,10 @@ button.chat-item__button[data-pressed] {
   min-width: 0;
 }
 
-/* Имя — headline; перекрывает ступень name из typography.css */
 .chat-item .chat-item__name {
   overflow: hidden;
   color: var(--text-primary);
-  font: var(--type-headline);
+  font: var(--type-list-title);
   letter-spacing: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -100,14 +99,10 @@ button.chat-item__button[data-pressed] {
   overflow: hidden;
   color: var(--text-secondary);
   display: -webkit-box;
-  font: var(--type-preview);
+  font: var(--type-list-preview);
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-}
-
-.messages--dialogs .chat-item .chat-item__preview {
-  font-size: var(--font-size-sm);
 }
 
 /* У «Избранного» отступы вокруг аватара задаёт список. */

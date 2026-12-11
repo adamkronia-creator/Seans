@@ -236,8 +236,17 @@
   box-shadow: 0 1px 3px color-mix(in srgb, var(--palette-pink) 45%, transparent);
 }
 
+[data-pm] .catalog-library .library-page__list:not(.library-page__list--cards) .test-card__body {
+  min-height: var(--list-text-height);
+}
+
 [data-pm] .catalog-library .library-page__list:not(.library-page__list--cards) .test-card__description {
-  font: var(--type-preview);
+  display: -webkit-box;
+  font: var(--type-list-preview);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 [data-pm] .catalog-library .library-page__list:not(.library-page__list--cards) .test-card__icon {

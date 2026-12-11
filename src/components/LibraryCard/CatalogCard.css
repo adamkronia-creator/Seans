@@ -70,7 +70,7 @@
 
 [data-pm] .catalog-cards > li .test-card__title {
   color: var(--text-primary);
-  font: var(--type-headline);
+  font: var(--type-list-title);
   letter-spacing: 0;
 }
 
