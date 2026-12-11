@@ -247,6 +247,7 @@
 
 [data-pm] .catalog-library .library-page__list:not(.library-page__list--cards) .test-card__description {
   display: -webkit-box;
+  margin-block-start: var(--list-title-gap);
   font: var(--type-list-preview);
   white-space: normal;
   overflow-wrap: anywhere;

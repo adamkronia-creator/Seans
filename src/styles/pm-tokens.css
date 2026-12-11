@@ -69,7 +69,9 @@
   --list-title-line-height: var(--space-5);
   --type-list-title: 500 var(--font-size-md)/var(--list-title-line-height) var(--font-list);
   --type-list-preview: 400 var(--font-size-sm)/var(--line-height-sm) var(--font-list);
-  --list-text-height: calc(var(--list-title-line-height) + var(--line-height-sm) * 2);
+  /* Оптическая поправка между заголовком и подписью из-за разницы в кегле. */
+  --list-title-gap: calc((var(--font-size-md) - var(--font-size-sm)) / 2);
+  --list-text-height: calc(var(--list-title-line-height) + var(--list-title-gap) + var(--line-height-sm) * 2);
 }
 
 /* Значения, которые у прежней системы были другими: только на экранах новой системы */

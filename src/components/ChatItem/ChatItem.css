@@ -71,6 +71,10 @@ button.chat-item__button[data-pressed] {
   min-height: var(--line-height-sm);
 }
 
+.chat-list .chat-item__row--bottom {
+  margin-block-start: var(--list-title-gap);
+}
+
 .chat-item__row--bottom .chat-item__preview {
   flex: 1;
   min-width: 0;
