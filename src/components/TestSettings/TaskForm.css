@@ -396,11 +396,19 @@
   grid-column: 1;
   gap: var(--space-3);
   justify-content: space-between;
-  padding-bottom: var(--space-3);
   margin-top: calc(var(--space-1) * -1);
   color: var(--text-secondary);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
+}
+
+.tf-slider:has(.tf-slider__ends) {
+  padding-block-end: var(--space-4);
+}
+
+/* Панель уже задаёт нижний отступ встроенной шкалы. */
+.tf-entry-panel .tf-diary-rating .tf-slider:has(.tf-slider__ends) {
+  padding-block-end: 0;
 }
 
 /* Подписи концов делят строку пополам и переносятся ровно; правая прижата к краю, под концом дорожки */
@@ -922,14 +930,17 @@
 .tf-diary-answer__tools > .ts-message__count {
   flex: none;
   white-space: nowrap;
-}
-
-.tf-entry-panel[data-diary] .tf-diary-answer__tools > .ts-message__count {
   align-self: flex-end;
   margin-inline-end: auto;
 }
 
-.tf-diary-answer__tools > .ts-message__mic {
+.tf-diary-answer__actions {
+  display: flex;
+  align-self: flex-end;
+}
+
+.tf-diary-answer__actions > .ts-message__mic {
+  font-size: var(--size-icon-lg);
   flex: none;
   align-items: center;
   justify-content: center;
@@ -940,16 +951,15 @@
   border-radius: var(--radius-full);
 }
 
-.tf-diary-answer__tools > .ts-message__mic:is([aria-pressed='true'], [aria-expanded='true']) {
+.tf-diary-answer__actions > .ts-message__mic:is([aria-pressed='true'], [aria-expanded='true']) {
   color: var(--text-link);
 }
 
-.tf-entry-panel[data-diary] .tf-diary-answer__tools > .ts-message__mic {
+.tf-entry-panel[data-diary] .tf-diary-answer__actions > .ts-message__mic {
   color: var(--text-icon);
-  font-size: var(--size-icon-lg);
 }
 
-.tf-entry-panel[data-diary] .tf-diary-answer__tools > .ts-message__mic:is([aria-pressed='true'], [aria-expanded='true']) {
+.tf-entry-panel[data-diary] .tf-diary-answer__actions > .ts-message__mic:is([aria-pressed='true'], [aria-expanded='true']) {
   color: var(--action-primary);
 }
 

@@ -2,6 +2,8 @@
   overflow: clip;
   border-radius: var(--radius-lg);
   background: var(--glass-card);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
 }
 
 [data-pm] .catalog-cards > li .test-card {

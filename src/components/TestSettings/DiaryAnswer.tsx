@@ -128,20 +128,24 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
         {showTools ? (
           <>
             <span className="ts-message__count">{value.length} / {limit}</span>
-            <button type="button" className="ts-message__mic" disabled={readOnly} aria-label={listening ? 'Остановить диктовку' : 'Надиктовать ответ'}
-              aria-pressed={listening} onClick={toggleMic}>
-              <IconTestMic aria-hidden="true" />
-            </button>
-            <button type="button" className="ts-message__mic" disabled={readOnly} aria-label="Добавить эмодзи" aria-haspopup="dialog"
-              aria-expanded={emojiOpen} onClick={() => {
-                input.current?.blur();
-                setEmojiOpen(true);
-              }}>
-              <IconEmoji aria-hidden="true" />
-            </button>
+            {endAction}
+            <div className="tf-diary-answer__actions">
+              <button type="button" className="ts-message__mic" disabled={readOnly} aria-label={listening ? 'Остановить диктовку' : 'Надиктовать ответ'}
+                aria-pressed={listening} onClick={toggleMic}>
+                <IconTestMic aria-hidden="true" />
+              </button>
+              <button type="button" className="ts-message__mic" disabled={readOnly} aria-label="Добавить эмодзи" aria-haspopup="dialog"
+                aria-expanded={emojiOpen} onClick={() => {
+                  input.current?.blur();
+                  setEmojiOpen(true);
+                }}>
+                <IconEmoji aria-hidden="true" />
+              </button>
+            </div>
           </>
-        ) : rating}
-        {endAction}
+        ) : (
+          <>{rating}{endAction}</>
+        )}
       </div>
       {showTools && rating && <div className="ts-message__foot tf-diary-answer__tools">{rating}</div>}
       {(listening || notice) && <p className="tf-hint tf-diary-answer__notice" role="status">{notice || 'Идёт диктовка'}</p>}

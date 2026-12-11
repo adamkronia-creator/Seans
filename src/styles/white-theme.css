@@ -98,6 +98,6 @@
   box-shadow: var(--glass-shadow-panel);
 }
 
-:root[data-bg='white'] [data-pm] :is(.catalog-cards > li, .test-settings__scroll :is(.blank-card, .ts-card)):where(:not(.task-settings__materials)) {
+:root[data-bg='white'] [data-pm] .test-settings__scroll :is(.blank-card, .ts-card):where(:not(.task-settings__materials)) {
   box-shadow: var(--glass-shadow-panel);
 }
