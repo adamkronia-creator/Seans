@@ -85,7 +85,7 @@ const ChatList = memo(function ChatList({
             unseen: author.stories.filter(({ id }) => !isSeen(id)).length,
             onOpen: (anchor: HTMLElement) => onOpenStory(chat.id, anchor),
           } : undefined;
-          return <ChatItem key={chat.id} chat={chat} story={story} onClick={onOpen} onLongPress={onMenu} selected={selected.includes(chat.id)} />;
+          return <ChatItem key={chat.id} chat={chat} story={story} hidePresence onClick={onOpen} onLongPress={onMenu} selected={selected.includes(chat.id)} />;
         })}
         {found.length > 0 && (
           <li className="messages__found" role="presentation">

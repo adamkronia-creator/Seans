@@ -942,8 +942,8 @@
 .tf-diary-answer__actions > .ts-message__mic {
   font-size: var(--size-icon-lg);
   flex: none;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-end;
+  justify-content: flex-end;
   width: var(--size-control);
   height: var(--size-control);
   margin: 0;

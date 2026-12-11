@@ -12,6 +12,7 @@ interface ChatItemProps {
   onLongPress?: (chat: Chat, row: HTMLElement) => void;
   /** Идёт выбор чатов: строка выбрана (галочка на аватаре и заливка) */
   selected?: boolean;
+  hidePresence?: boolean;
   story?: { unseen: number; onOpen: (anchor: HTMLElement) => void };
 }
 
@@ -19,7 +20,7 @@ interface ChatItemProps {
  * Строка списка чатов (ChatListItem системы мессенджера, раскладка как в Telegram): аватар с присутствием, имя и время,
  * превью и справа счётчик непрочитанных или значок закрепа. Размер аватара, поля и высота строки заданы токенами сетки 4 в ChatItem.css.
  */
-export function ChatItem({ chat, onClick, onLongPress, selected = false, story }: ChatItemProps) {
+export function ChatItem({ chat, onClick, onLongPress, selected = false, hidePresence = false, story }: ChatItemProps) {
   const pinned = chat.favorites === true;
   const cls = ['chat-item', chat.unread > 0 && 'chat-item--unread', pinned && 'chat-item--pinned', selected && 'chat-item--selected'].filter(Boolean).join(' ');
   const { handlers, swallow } = useLongPress(onLongPress ? (el) => onLongPress(chat, el) : undefined);
@@ -47,7 +48,7 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, story }
       </li>
     );
   }
-  const avatar = <Avatar src={chat.avatar} alt="" presence={chat.online ? 'online' : undefined} />;
+  const avatar = <Avatar src={chat.avatar} alt="" presence={!hidePresence && chat.online ? 'online' : undefined} />;
   const chatButton = (
     <button type="button" className="chat-item__button" onClick={(e) => !swallow(e) && onClick?.(chat)} {...handlers}>
       {!story && avatar}

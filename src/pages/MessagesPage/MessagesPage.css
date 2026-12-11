@@ -68,7 +68,7 @@
   height: var(--space-5);
   border-radius: var(--radius-full);
   background: var(--accent-gradient);
-  box-shadow: 0 0 0 var(--hairline) var(--glass-solid);
+  outline: 1px solid var(--glass-fill-header);
   color: var(--action-primary-text);
   font-size: var(--size-icon-sm);
 }
