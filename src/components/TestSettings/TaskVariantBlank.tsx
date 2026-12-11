@@ -100,9 +100,9 @@ function ParameterRow({ label, value, icon, onSave }: {
     setDraft(undefined);
   };
   return (
-    <label className="task-variant__parameter">
-      <span className="profile__field-icon" aria-hidden="true">{icon}</span>
-      <span className="task-variant__parameter-text">
+    <label className="ts-row task-variant__parameter">
+      <span className="profile__field-icon ts-row__icon" aria-hidden="true">{icon}</span>
+      <span className="ts-row__label task-variant__parameter-text">
         <AutoTextarea {...plainText} rows={1} aria-label={label} spellCheck={false} autoCorrect="off" enterKeyHint="done"
           value={draft ?? value} onChange={(text) => setDraft(text.replace(/[\r\n]+/g, ' '))}
           onBlur={(event) => finish(event.currentTarget.value)} onKeyDown={(event) => {
@@ -283,9 +283,9 @@ export function TaskVariantBlank({ draft, data, form, options, commit, settings 
 
   return (
     <>
-      <FormPanel title="Параметры задания" diary className="task-variant__parameters">
+      <FormPanel title="Параметры задания" diary className="task-settings__panel task-variant__parameters">
         {() => (
-          <div className="task-variant__details">
+          <div className="ts-rows">
             {details.map(({ key, ...row }) =>
               <ParameterRow key={key} {...row} onSave={(value) => commit({ ...draft, [key]: value })} />)}
           </div>

@@ -167,18 +167,6 @@
   font: var(--type-body);
 }
 
-.task-variant__details {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.task-variant__parameter {
-  display: flex;
-  align-items: center;
-  gap: var(--row-gap);
-  min-height: var(--size-touch);
-}
-
 .task-variant__parameter-text {
   display: grid;
   flex: 1;
