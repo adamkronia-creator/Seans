@@ -9,18 +9,12 @@
 [data-pm] :is(.catalog-library, .messages--dialogs) {
   --floating-search-row: calc(var(--size-touch) + var(--floating-gap));
   --floating-shift: var(--floating-search-offset, 0px);
-  --floating-search-fade: var(--floating-search-opacity, 1);
   --floating-row: var(--floating-search-row);
-}
-
-[data-pm] :is(.catalog-library, .messages--dialogs):has(.floating-search:focus-within),
-[data-pm] :is(.catalog-library, .messages--dialogs)[data-selecting] {
-  --floating-shift: 0px;
-  --floating-search-fade: 1;
 }
 
 [data-pm] :is(.catalog-library, .messages--dialogs)[data-selecting] {
   --floating-search-row: 0px;
+  --floating-shift: 0px;
 }
 
 .floating-search :is(.search-field, .suggest) {
@@ -37,7 +31,7 @@
   overflow: clip;
 }
 
-.floating-search:has(.suggest) {
+.floating-search:has(.suggest):not([data-scrolled]) {
   overflow: visible;
 }
 
@@ -47,7 +41,6 @@
   padding-inline-start: var(--space-4);
   animation: none;
   translate: 0 calc(-1 * var(--floating-shift));
-  opacity: var(--floating-search-fade);
   transition: box-shadow var(--floating-motion);
 }
 
@@ -106,7 +99,7 @@
   backdrop-filter: blur(var(--space-2));
 }
 
-/* В библиотеках и чатах положение капсулы следует за прокруткой без задержки. */
+/* Капсула движется вместе со списком, пока поиск не скроется под шапкой. */
 [data-pm] :is(.catalog-library, .messages--dialogs) .screen-header__chips {
   transition: none;
 }

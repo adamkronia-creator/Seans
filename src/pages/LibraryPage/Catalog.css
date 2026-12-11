@@ -11,6 +11,10 @@
   box-shadow: var(--glass-shadow-panel);
 }
 
+.catalog-search[data-scrolled] .suggest {
+  visibility: hidden;
+}
+
 .catalog-filter-chip > svg {
   flex: none;
   font-size: var(--size-icon-sm);
