@@ -73,7 +73,6 @@ const ChatList = memo(function ChatList({
       {storiesRoot && <StoriesRow root={storiesRoot} chats={chats} includeOwn={!folderId} />}
       <ul ref={rows} className="chat-list messages__rows">
         {favorites && <ChatItem chat={favorites} onClick={onOpen} />}
-        {favorites && others.length > 0 && <li className="messages__divider" role="separator" />}
         {others.map((chat) => (
           <ChatItem key={chat.id} chat={chat} onClick={onOpen} onLongPress={onMenu} selected={selected.includes(chat.id)} />
         ))}

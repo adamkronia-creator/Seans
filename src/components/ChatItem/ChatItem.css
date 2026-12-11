@@ -1,5 +1,5 @@
 /*
- * Строка списка чатов: до краёв экрана, без разделителей, вертикальные поля из --row-pad-y.
+ * Строка списка чатов: до краёв экрана, вертикальные поля из --row-pad-y.
  * Отступы и размеры — только токены сетки 4; поля и зазор строки общие с остальными списками (styles/layout.css).
  */
 .chat-item {
@@ -113,6 +113,10 @@ button.chat-item__button[data-pressed] {
   margin: calc(var(--row-pad-y) * -1) 0;
   padding: var(--row-pad-y) var(--row-pad-x);
   box-sizing: border-box;
+}
+
+.chat-list > .chat-item--compact .chat-item__button {
+  margin-block: 0;
 }
 
 .chat-item__chevron {

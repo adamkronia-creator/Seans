@@ -62,6 +62,20 @@
   --sheet-max-h: calc(100dvh - var(--sheet-top) - var(--sheet-inset) - var(--safe-bottom)); /* самая большая высота листа */
 }
 
+/* Линия между строками начинается у края аватара. По 8 px до и после неё дают поля соседних строк. */
+.library-page__list:not(.library-page__list--cards) > .lib-card {
+  --row-pad-y: var(--space-2);
+}
+
+.chat-list:is(.messages__rows, .archive__list) > .chat-item:has(+ .chat-item)::after,
+.library-page__list:not(.library-page__list--cards) > .lib-card:has(+ .lib-card)::after {
+  content: '';
+  display: block;
+  block-size: var(--hairline);
+  margin-inline-start: calc(var(--row-pad-x) + var(--avatar-size, var(--size-avatar)));
+  background: var(--divider);
+}
+
 /* Шапка вложенного экрана: «назад» слева, название, действия справа. Положение (absolute или в потоке) задаёт сам экран */
 [data-pm] :is(.fp__header, .pe__header, .events__header, .archive__bar, .test-settings__header) {
   align-items: center;
