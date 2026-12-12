@@ -405,3 +405,53 @@
   border: var(--hairline) solid var(--text-link);
   pointer-events: none;
 }
+
+.lib-card__open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: transparent;
+  border-radius: inherit;
+}
+
+.lib-task-favorite,
+.lib-task-preview {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--space-7);
+  height: var(--space-8);
+  margin-block: calc(-1 * var(--space-1));
+  color: var(--text-secondary);
+  background: transparent;
+}
+
+.lib-task-preview {
+  margin-inline-start: auto;
+}
+
+.lib-task-favorite:disabled {
+  pointer-events: none;
+}
+
+[data-pm] .catalog-library[data-tasks] .lib-card button.lib-task-favorite[aria-pressed=true]:not(:focus-visible) {
+  outline: none;
+}
+
+.lib-task-favorite[aria-pressed=true] {
+  color: var(--palette-pink);
+}
+
+.lib-task-variant {
+  flex: none;
+  color: var(--text-link);
+}
+
+.lib-task-variant,
+.lib-task-favorite svg,
+.lib-task-preview svg {
+  width: var(--space-5);
+  height: var(--space-5);
+}

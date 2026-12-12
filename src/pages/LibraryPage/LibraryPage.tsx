@@ -49,7 +49,11 @@ import { useFloatingSearch } from '../../utils/floatingRow';
 import { useListMotion } from '../../utils/listMotion';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
-import { taskSettings } from '../../data/taskSettings';
+import { findLibraryTask } from '../../data/library';
+import { useTaskVariants } from '../../data/taskVariants';
+import { PreviewSheet } from '../../components/TestSettings/SendSheet';
+import { TaskPreview } from '../../components/TestSettings/TaskPreview';
+import { TASK_DEADLINES, taskSettings } from '../../data/taskSettings';
 import { testCardDescription, testSettings } from '../../data/testSettings';
 import { ChatsHeader } from '../MessagesPage/ChatsHeader';
 import { useLibrarySelection } from './LibrarySelection';
@@ -147,6 +151,11 @@ interface ListProps {
 
 /** Страница пейджера: выбранные фильтры и пояснения над карточками, карточки или пустая выдача; у каждой страницы своя прокрутка */
 function LibraryList(p: ListProps) {
+  const variants = useTaskVariants();
+  const [previewId, setPreviewId] = useState<string>();
+  const preview = previewId ? findLibraryTask(previewId) : undefined;
+  const data = preview && taskSettings(preview);
+  const closePreview = () => setPreviewId(undefined);
   const { catalog, listing, ctx } = p;
   const scroller = useRef<HTMLDivElement>(null);
   const more = useRef<HTMLDivElement>(null);
@@ -227,7 +236,9 @@ function LibraryList(p: ListProps) {
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
             description={illustratedTests ? testCardDescription(id) : undefined}
             favorite={favorite}
-            favoriteOnAvatar={p.catalogLayout === 'list'}
+            favoriteOnAvatar={catalog.kind !== 'task' && p.catalogLayout === 'list'}
+            onPreview={catalog.kind === 'task' ? () => setPreviewId(id) : undefined}
+            hasVariant={catalog.kind === 'task' && variants.some((v) => !v.deleted && v.baseId === id)}
             onFavoriteChange={setFavorites ? (on) => setFavorites([id], on) : undefined}
             selecting={p.selecting}
             onClick={p.onOpen}
@@ -283,6 +294,13 @@ function LibraryList(p: ListProps) {
       {(ctx.scope.length > 0 || marked) && <ResultsBar tokens={p.tokens} onResetFilters={p.onResetFilters} notes={notes} />}
       {(total > 0 || p.catalogLayout) && cards}
       {empty}
+      {preview && data && (
+        <PreviewSheet title={preview.title} onClose={closePreview}>
+          <TaskPreview task={preview} data={data} form={data.formCount ? '1' : data.defaultForm || data.forms?.[0] || ''}
+            options={{ comment: true, state: true, examples: true }} deadline={TASK_DEADLINES[0]}
+            message={data.message ?? ''} permanent={data.formCount ? { days: 7 } : undefined} onClose={closePreview} />
+        </PreviewSheet>
+      )}
       {shown < total && <div ref={more} className="library-page__more" aria-hidden="true" />}
     </div>
   );
