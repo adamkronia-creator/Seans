@@ -1,3 +1,5 @@
+import Left from '../../assets/icons/solar/alt-arrow-left.svg?react';
+import Right from '../../assets/icons/solar/alt-arrow-right.svg?react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { onRemoveFolderAsk, startFolderEdit, stopFolderEdit, useFolderEditing } from '../../data/folderEdit';
 import { moveFolderSection, getFolderSections, getFolders } from '../../data/folders';
@@ -51,8 +53,14 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
   }, [editing]);
 
   const folder = menu ? folders.find((f) => f.id === menu.id) : undefined;
-  const reorder: ChipMenuItem[] =
-    getFolderSections(scope).length > 1 ? [{ key: 'order', label: 'Изменить порядок', Icon: IconReorder, run: () => startFolderEdit(scope) }] : [];
+  const order = getFolderSections(scope);
+  const reorder: ChipMenuItem[] = [];
+  if (menu && order.length > 1) {
+    const at = order.indexOf(menu.id);
+    if (at > 0) reorder.push({ key: 'left', label: 'Сдвинуть влево', Icon: Left, run: () => moveFolderSection(scope, menu.id, -1) });
+    if (at >= 0 && at < order.length - 1) reorder.push({ key: 'right', label: 'Сдвинуть вправо', Icon: Right, run: () => moveFolderSection(scope, menu.id, 1) });
+    reorder.push({ key: 'order', label: 'Изменить порядок', Icon: IconReorder, run: () => startFolderEdit(scope) });
+  }
 
   let items: ChipMenuItem[] = [];
   if (menu?.id === 'all') {

@@ -527,12 +527,15 @@ export function FolderPage({ scope, id }: FolderPageProps) {
           ))}
         </section>
 
-        <button type="button" className="fp__card fp__delete" onClick={() => setAsking(true)}>
+        {scope !== 'tasks' && <button type="button" className="fp__card fp__delete" onClick={() => setAsking(true)}>
           Удалить
-        </button>
+        </button>}
       </div>
 
       <div className="fp__footer">
+        {scope === 'tasks' && (
+          <button type="button" className="fp__delete" onClick={() => setAsking(true)}>Удалить</button>
+        )}
         <button type="button" className="fp__done" onClick={() => goBack('/')}>
           Готово
         </button>

@@ -836,6 +836,7 @@
 }
 
 [data-pm] .folder-picker .fp-pick__row {
+  min-height: 0;
   gap: var(--space-4);
   height: auto;
   padding: 0;
@@ -979,7 +980,6 @@
 }
 
 [data-pm] .fp[data-task-folders] .fp__card > .folder-tasks {
-  margin-top: calc(-1 * var(--hairline));
   padding-bottom: var(--space-2);
 }
 
@@ -999,4 +999,34 @@
 
 .sheet.folder-picker {
   --sheet-top: calc(var(--safe-top) + var(--size-touch) + var(--space-8));
+}
+
+[data-pm] .fp[data-task-folders] .fp__card[aria-labelledby="fp-selected"] {
+  gap: 0;
+  background: var(--glass-card);
+}
+
+[data-pm] .fp[data-task-folders] .fp__card[aria-labelledby="fp-selected"] > :is(#fp-selected, .fp__add, .folder-tasks) {
+  background: transparent;
+}
+
+[data-pm] .fp[data-task-folders] #fp-selected {
+  border-bottom: var(--hairline) solid var(--divider);
+}
+
+[data-pm] .fp[data-task-folders] .fp__footer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+[data-pm] .fp[data-task-folders] .fp__footer .fp__delete {
+  pointer-events: auto;
+  min-height: var(--size-touch);
+  border-radius: var(--radius-pill);
+  background: var(--glass-card);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+  font: var(--type-label);
+  font-weight: 600;
 }
