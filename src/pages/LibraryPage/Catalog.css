@@ -1,3 +1,22 @@
+[data-pm] .catalog-library .chats-header--compact-task {
+  border-block-end: var(--controls-outline);
+}
+
+[data-pm] .catalog-library .chats-header--compact-task > .task-pass-header__row {
+  display: grid;
+  height: auto;
+  padding: var(--space-1) var(--chip-capsule-inset);
+}
+
+.chats-header__task-profile .chats-header__avatar {
+  width: calc(var(--task-header-disc-size) - 2 * var(--hairline));
+  height: calc(var(--task-header-disc-size) - 2 * var(--hairline));
+}
+
+.catalog-layout-toggle {
+  inset-inline-end: var(--task-header-edge-shift);
+}
+
 .catalog-library .chats-header__belt {
   display: none;
 }

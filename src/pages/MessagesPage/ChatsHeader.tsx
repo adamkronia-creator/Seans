@@ -1,5 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { IconArchiveMk, IconBellMk, IconPlusMk, IconSearchMk } from '../../components/ChatItem/ChatIcons';
+import IconProfile from '../../assets/icons/solar/user-rounded.svg?react';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { useAvatarSrc } from '../../data/profile';
 import { navigate } from '../../router';
@@ -22,6 +23,7 @@ interface ChatsHeaderProps {
   aside?: ReactNode;
   /** Постоянное поле поиска под верхней строкой, например в каталоге тестов. */
   inlineSearch?: ReactNode;
+  compactTaskHeader?: boolean;
   onAvatarClick?: () => void;
   avatarStory?: { onAdd: () => void; seen?: boolean; onOpen?: (anchor: HTMLElement) => void };
   inputRef?: Ref<HTMLInputElement>;
@@ -51,6 +53,7 @@ export function ChatsHeader({
   chipsLabel = 'Фильтр диалогов',
   aside,
   inlineSearch,
+  compactTaskHeader = false,
   onAvatarClick,
   avatarStory,
   inputRef,
@@ -116,8 +119,8 @@ export function ChatsHeader({
   );
 
   return (
-    <header className="chats-header">
-      <h1 className="visually-hidden">{heading}</h1>
+    <header className={compactTaskHeader ? 'chats-header chats-header--compact-task task-pass-header' : 'chats-header'}>
+      {(!compactTaskHeader || selection || searching) && <h1 className="visually-hidden">{heading}</h1>}
       {selection ? (
         <div key="select" className="chats-header__top chats-header__top--select">
           {selection}
@@ -140,6 +143,15 @@ export function ChatsHeader({
           <button type="button" className="chats-header__cancel" onClick={close}>
             Отмена
           </button>
+        </div>
+      ) : compactTaskHeader ? (
+        <div key="main" className="chats-header__top task-pass-header__row">
+          <button type="button" className="task-pass-header__action task-header-disc task-header-disc--start chats-header__task-profile"
+            aria-label="Открыть профиль" onClick={onAvatarClick}>
+            {avatar ? picture : <IconProfile aria-hidden="true" />}
+          </button>
+          <h1 className="task-pass-header__title">{heading}</h1>
+          <div className="task-pass-header__trailing">{aside}</div>
         </div>
       ) : (
         <div key="main" className={`chats-header__top${back ? ' chats-header__top--back' : ''}`}>

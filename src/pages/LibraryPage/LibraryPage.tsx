@@ -58,6 +58,7 @@ import { normalize } from '../../utils/ruText';
 import './LibraryPage.css';
 import './LibraryPage.pm.css';
 import { CatalogLayoutSwitch, type CatalogLayout } from './CatalogLayoutSwitch';
+import '../../components/TestSettings/TaskHeader.css';
 import './Catalog.css';
 
 const TASK_FORMAT_ICONS = { diary: IconTaskDiary, steps: IconTaskSteps, short: IconTaskShort };
@@ -638,7 +639,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           placeholder={searchPlaceholder}
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}
-          aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} />}
+          compactTaskHeader={kind === 'task'}
+          aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} compact={kind === 'task'} />}
           onAvatarClick={() => switchTab('profile')}
           inlineSearch={
             <div ref={catalogSearch} className="catalog-search floating-search" {...({ inert: searchCollapsed && !focused ? '' : undefined } as object)}>
