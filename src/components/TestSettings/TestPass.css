@@ -322,7 +322,7 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0;
-  padding: var(--safe-top) var(--page-gutter) 0;
+  padding: var(--safe-top) var(--space-3) 0;
 }
 
 .task-pass-header__row {
@@ -335,7 +335,7 @@
 }
 
 [data-pm] .test-settings__header.task-pass-header:has(> .task-pass-header__row[data-variant-editor]) {
-  padding: var(--header-top) var(--page-gutter) var(--header-bottom);
+  padding: var(--header-top) var(--space-3) var(--header-bottom);
 }
 
 .task-pass-header__row[data-variant-editor] {
