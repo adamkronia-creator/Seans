@@ -42,11 +42,11 @@
 }
 
 [data-pm] .chats-header--compact-task .catalog-layout::before {
-  clip-path: circle(calc(var(--space-8) / 2));
   background: #fff;
 }
 
 .chats-header--compact-task .catalog-layout .segmented-control__item {
+  width: var(--space-8);
   height: var(--space-8);
   color: var(--text-secondary);
 }
