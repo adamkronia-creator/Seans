@@ -1,5 +1,5 @@
 import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Collapse } from '../../components/EditSheet/EditSheet';
@@ -32,8 +32,10 @@ import {
   type Folder,
   type FolderScope,
 } from '../../data/folders';
-import { LIBRARY, TASK_LIBRARY } from '../../data/library';
-import { goBack } from '../../router';
+import { LibraryCard } from '../../components/LibraryCard/LibraryCard';
+import { useTaskVariants } from '../../data/taskVariants';
+import { useTaskFavorites, useTaskPinned, toggleTaskFavorite, LIBRARY, TASK_LIBRARY } from '../../data/library';
+import { goBack, guardBack, navigate } from '../../router';
 import { useSwipeBack } from '../../utils/swipeBack';
 import './FolderPage.css';
 import { plainText } from '../../utils/plainText';
@@ -51,35 +53,117 @@ const ROLES: Record<ChatCategory, string> = { clients: 'Клиент', colleague
 const VISUAL = 48;
 
 /** Папка, текст и счётчик используют ту же палитру, что заметки и сведения. */
-function ColorCard({ label, value, onChange, compact }: { compact?: boolean; label: string; value: string | undefined; onChange: (color: string | undefined) => void }) {
-  const uid = useId();
+function ToneGrid({ label, value, onChange }: { label: string; value?: string; onChange: (color: string) => void }) {
+  return (
+    <div className="fp-tones" role="radiogroup" aria-label={label}>
+      {TONES.map((sw) => (
+        <button
+          key={sw.id}
+          type="button"
+          role="radio"
+          aria-checked={sw.swatch === value}
+          aria-label={sw.label}
+          className={`fp-tone${sw.swatch === value ? ' fp-tone--active' : ''}`}
+          data-monochrome={sw.id === 'white' || sw.id === 'black' || undefined}
+          style={{ '--swatch': sw.swatch } as CSSProperties}
+          onClick={() => onChange(sw.swatch)}
+        />
+      ))}
+    </div>
+  );
+}
+
+const paintLabels = { color: 'Цвет папки', ink: 'Цвет текста', badge: 'Цвет счётчика' };
+type Paint = keyof typeof paintLabels;
+
+function FolderPaint({ folder, onOpen }: { folder: Folder; onOpen: () => void }) {
+  const [active, setActive] = useState<Paint | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const opened = active !== null;
+  useEffect(() => {
+    if (!opened) return;
+    const close = () => setActive(null);
+    const outside = (e: PointerEvent) => { if (!root.current?.contains(e.target as Node)) close(); };
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    const release = guardBack(close);
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', escape);
+    return () => {
+      release();
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [opened]);
+  const defaults = {
+    color: 'var(--accent-gradient)',
+    ink: folder.color ? inkOn(folder.color) : 'var(--action-primary-text)',
+    badge: 'var(--color-accent-on)',
+  };
+  const apply = (value?: string) => {
+    if (active) setFolderPaint('tasks', folder.id, { [active]: value });
+    setActive(null);
+  };
+  return (
+    <div className="folder-paint" ref={root}>
+      <h2 className="fp__heading">Оформление папки</h2>
+      {(Object.keys(paintLabels) as Paint[]).map(key => (
+        <button type="button" className="folder-marker" key={key} aria-label={paintLabels[key]}
+          aria-expanded={key === active} onClick={() => {
+            onOpen();
+            setActive(key === active ? null : key);
+          }}>
+          <span style={{ background: folder[key] ?? defaults[key] }} />
+        </button>
+      ))}
+      {active && (
+        <div className="folder-palette" role="group" aria-label={paintLabels[active]}>
+          <div className="folder-palette__title">
+            {paintLabels[active]}
+            <button type="button" onClick={() => apply()}>По умолчанию</button>
+          </div>
+          <ToneGrid label={paintLabels[active]} value={folder[active]} onChange={apply} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FolderTasks({ folder }: { folder: Folder }) {
+  const favorites = useTaskFavorites();
+  const pinned = useTaskPinned();
+  const variants = useTaskVariants();
+  const tasks = TASK_LIBRARY.filter(t => folder.ids.includes(t.id))
+    .sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
+  return (
+    <div className="catalog-library folder-tasks">
+      <ul className="library-page__list">
+        {tasks.map(task => (
+          <LibraryCard key={task.id} test={task} task inlineFavorite favorite={favorites.has(task.id)}
+            onFavoriteChange={() => toggleTaskFavorite(task.id)} pinned={pinned.has(task.id)}
+            hasVariant={variants.some(v => !v.deleted && v.baseId === task.id)}
+            onClick={() => navigate(`/tasks/${task.id}`)}
+            trailing={<button type="button" className="fp__remove" aria-label={`Убрать «${task.title}» из папки`}
+              onClick={() => removeFromFolder('tasks', folder.id, task.id)}><IconClose /></button>} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ColorCard({ label, value, onChange }: { label: string; value: string | undefined; onChange: (color: string | undefined) => void }) {
   const last = useRef(value ?? TONES[0].swatch);
   if (value) last.current = value;
   const on = value !== undefined;
   return (
     <section className="fp__card fp-color" aria-label={label}>
       <div className="fp-color__row">
-        <span className="fp-color__label" id={`${uid}-l`}>
+        <span className="fp-color__label">
           {label}
         </span>
         <Switch checked={on} onChange={(next) => onChange(next ? last.current : undefined)} label={label} />
       </div>
-      <Collapse open={!compact || on}>
-        <div className="fp-tones" role="radiogroup" aria-labelledby={`${uid}-l`}>
-          {TONES.map((sw) => (
-            <button
-              key={sw.id}
-              type="button"
-              role="radio"
-              aria-checked={sw.swatch === value}
-              aria-label={sw.label}
-              className={`fp-tone${sw.swatch === value ? ' fp-tone--active' : ''}`}
-              data-monochrome={sw.id === 'white' || sw.id === 'black' || undefined}
-              style={{ '--swatch': sw.swatch } as CSSProperties}
-              onClick={() => onChange(sw.swatch)}
-            />
-          ))}
-        </div>
+      <Collapse open>
+        <ToneGrid label={label} value={value} onChange={onChange} />
       </Collapse>
     </section>
   );
@@ -289,9 +373,9 @@ export function FolderPage({ scope, id }: FolderPageProps) {
   );
   const colors = (
     <>
-      <ColorCard compact={scope === 'tasks'} label="Цвет папки" value={folder.color} onChange={(color) => setFolderPaint(scope, id, { color })} />
-      <ColorCard compact={scope === 'tasks'} label="Цвет текста" value={folder.ink} onChange={(ink) => setFolderPaint(scope, id, { ink })} />
-      <ColorCard compact={scope === 'tasks'} label="Цвет счётчика" value={folder.badge} onChange={(badge) => setFolderPaint(scope, id, { badge })} />
+      <ColorCard label="Цвет папки" value={folder.color} onChange={(color) => setFolderPaint(scope, id, { color })} />
+      <ColorCard label="Цвет текста" value={folder.ink} onChange={(ink) => setFolderPaint(scope, id, { ink })} />
+      <ColorCard label="Цвет счётчика" value={folder.badge} onChange={(badge) => setFolderPaint(scope, id, { badge })} />
     </>
   );
   return (
@@ -305,16 +389,19 @@ export function FolderPage({ scope, id }: FolderPageProps) {
           <h1 className="fp__title">{scope === 'tasks' && created ? 'Новая папка' : 'Настройка папки'}</h1>
           {scope === 'tasks' && <p className="fp__subtitle">Практика</p>}
         </div>
+        {scope === 'tasks' && preview}
       </header>
 
       <div className="fp__scroll">
-        <section className="fp__card" aria-label="Название папки">
+        <section className="fp__card fp-name" aria-label={scope === 'tasks' ? 'Оформление папки' : 'Название папки'}>
+          {scope === 'tasks' && <FolderPaint folder={folder} onOpen={() => setEmojiOpen(false)} />}
           <label className="fp__field">
-            <span className="fp__heading">Название папки</span>
+            {scope !== 'tasks' && <span className="fp__heading">Название папки</span>}
             <span className="fp__input-row">
               <LineInput
                 ref={field}
                 className="fp__input"
+                aria-label="Название папки"
                 value={name}
                 placeholder="Например, Практика"
                 {...plainText}
@@ -345,7 +432,6 @@ export function FolderPage({ scope, id }: FolderPageProps) {
               </button>
             </span>
           </label>
-          {scope === 'tasks' && <div className="folder-sample">{preview}</div>}
         </section>
 
         {scope !== 'tasks' && colors}
@@ -359,7 +445,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
             </span>
             {text.add}
           </button>
-          {selected.length > 0 && (
+          {selected.length > 0 && (scope === 'tasks' ? <FolderTasks folder={folder} /> : (
             <ul className="fp__list">
               {selected.map((entry) => (
                 <li key={entry.id} className="fp__row">
@@ -376,10 +462,9 @@ export function FolderPage({ scope, id }: FolderPageProps) {
                 </li>
               ))}
             </ul>
-          )}
+          ))}
         </section>
 
-        {scope === 'tasks' && colors}
         <button type="button" className="fp__card fp__delete" onClick={() => setAsking(true)}>
           Удалить
         </button>

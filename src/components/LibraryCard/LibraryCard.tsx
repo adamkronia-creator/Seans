@@ -31,6 +31,7 @@ interface LibraryCardProps {
   /** Закреплён: значок рядом с названием, в списке стоит выше остальных */
   pinned?: boolean;
   task?: boolean;
+  trailing?: ReactNode;
   /** Идёт выбор: строка выбрана (галочка на значке и заливка) */
   selected?: boolean;
   /** Долгое нажатие на строку включает выбор */
@@ -38,7 +39,7 @@ interface LibraryCardProps {
 }
 
 /** Строка теста или задания в библиотеке: вид как у чата в списке «Диалогов», сердечко отмечает избранное (см. LibraryCard.css) */
-export function LibraryCard({ test, inlineFavorite, hasVariant, cover, coverBadge, description, favorite, favoriteOnAvatar, onFavoriteChange, selecting, onClick, facts, why, marks, task, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
+export function LibraryCard({ test, trailing, inlineFavorite, hasVariant, cover, coverBadge, description, favorite, favoriteOnAvatar, onFavoriteChange, selecting, onClick, facts, why, marks, task, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
   const { handlers, swallow } = useLongPress(onLongPress ? () => onLongPress(test) : undefined);
   // Отметили избранным или закрепили, пока строка на экране: значок выскакивает с пружинкой
   const newFav = useJustOn(favorite && !onFavoriteChange);
@@ -88,6 +89,7 @@ export function LibraryCard({ test, inlineFavorite, hasVariant, cover, coverBadg
           {why && <span className="lib-card__why">{why}</span>}
         </span>
       </CardTag>
+      {trailing}
       {inlineFavorite ? null : onFavoriteChange ? (
         <FavoriteButton title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />
       ) : favorite && <span className="lib-card__heart" aria-hidden="true"><IconHeartRed /></span>}
