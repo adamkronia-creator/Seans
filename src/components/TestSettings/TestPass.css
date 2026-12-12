@@ -317,6 +317,11 @@
   color: var(--action-primary-text);
 }
 
+.task-pass-header {
+  --task-header-disc-size: var(--space-8);
+  --task-header-edge-shift: calc((var(--task-header-disc-size) - var(--size-touch)) / 2);
+}
+
 /* Симметричные боковые колонки удерживают название точно в центре шапки. */
 [data-pm] .test-settings__header.task-pass-header {
   flex-direction: column;
@@ -371,6 +376,7 @@
 
 .task-pass-header__back {
   position: relative;
+  inset-inline-start: var(--task-header-edge-shift);
   isolation: isolate;
   justify-self: start;
   border-radius: var(--radius-full);
@@ -382,8 +388,8 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  width: var(--space-8);
-  height: var(--space-8);
+  width: var(--task-header-disc-size);
+  height: var(--task-header-disc-size);
   margin: auto;
   border-radius: inherit;
   background: var(--glass-fill);
@@ -416,6 +422,11 @@
 
 .task-pass-header__trailing {
   justify-self: end;
+}
+
+.task-pass-header__trailing .lib-card__favorite {
+  --favorite-badge-size: var(--task-header-disc-size);
+  inset-inline-end: var(--task-header-edge-shift);
 }
 
 .task-pass-header__steps {
