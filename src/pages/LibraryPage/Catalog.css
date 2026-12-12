@@ -432,8 +432,8 @@
 }
 
 [data-pm] .catalog-library .lib-card__top .lib-card__favorite {
-  --favorite-icon-size: var(--space-5);
-  --favorite-target-size: var(--space-5);
+  --favorite-icon-size: var(--space-4);
+  --favorite-target-size: var(--space-4);
   position: relative;
   z-index: 2;
   flex: none;

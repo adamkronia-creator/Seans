@@ -51,7 +51,8 @@
 
 .task-heart.is-filled {
   background: linear-gradient(135deg, var(--palette-mix-blossom), var(--palette-pink));
-  mask-image: url('../../assets/icons/solar/heart-bold.svg');
+  /* Сохраняем внешний контур при заполнении сердца. */
+  mask-image: url('../../assets/icons/solar/heart.svg'), url('../../assets/icons/solar/heart-bold.svg');
 }
 
 .lib-card__favorite.is-plain {

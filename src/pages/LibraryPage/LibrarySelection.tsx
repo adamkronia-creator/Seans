@@ -137,7 +137,8 @@ export function useLibrarySelection(o: Options) {
           aria-label={allFav ? 'Убрать из избранного' : 'Добавить в избранное'}
           onClick={() => {
             o.onSetFavorites(ids, !allFav);
-            done(allFav ? `Убрано из избранного: ${count(n)}` : `Добавлено в избранное: ${count(n)}`);
+            const notify = task ? o.say : done;
+            notify(allFav ? `Убрано из избранного: ${count(n)}` : `Добавлено в избранное: ${count(n)}`);
           }}
         >
           {task ? <TaskHeart favorite={allFav} /> : allFav ? <IconHeartRed className="lib-sel__heart" /> : <IconHeartGray className="lib-sel__heart" />}
