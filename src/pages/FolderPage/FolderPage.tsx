@@ -1,3 +1,4 @@
+import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { Avatar } from '../../components/Avatar/Avatar';
@@ -50,7 +51,7 @@ const ROLES: Record<ChatCategory, string> = { clients: 'Клиент', colleague
 const VISUAL = 48;
 
 /** Папка, текст и счётчик используют ту же палитру, что заметки и сведения. */
-function ColorCard({ label, value, onChange }: { label: string; value: string | undefined; onChange: (color: string | undefined) => void }) {
+function ColorCard({ label, value, onChange, compact }: { compact?: boolean; label: string; value: string | undefined; onChange: (color: string | undefined) => void }) {
   const uid = useId();
   const last = useRef(value ?? TONES[0].swatch);
   if (value) last.current = value;
@@ -63,7 +64,7 @@ function ColorCard({ label, value, onChange }: { label: string; value: string | 
         </span>
         <Switch checked={on} onChange={(next) => onChange(next ? last.current : undefined)} label={label} />
       </div>
-      <Collapse open>
+      <Collapse open={!compact || on}>
         <div className="fp-tones" role="radiogroup" aria-labelledby={`${uid}-l`}>
           {TONES.map((sw) => (
             <button
@@ -97,7 +98,7 @@ function entriesOf(scope: FolderScope): Entry[] {
   return (scope === 'tests' ? LIBRARY : TASK_LIBRARY).map((item) => ({
     id: item.id,
     title: item.title,
-    note: item.description,
+    note: scope === 'tasks' ? item.catalogDescription ?? item.description : item.description,
     visual: (
       <span className="fp-icon" style={{ '--tint': item.tint } as CSSProperties}>
         <img src={item.icon} alt="" loading="lazy" decoding="async" />
@@ -133,6 +134,8 @@ interface PickProps {
  * Снять отметку тоже можно — так же, как убрать строку на самом экране. Применяется по «Готово».
  */
 function PickSheet({ scope, folder, entries, onClose }: PickProps) {
+  const [query, setQuery] = useState('');
+  const visible = entries.filter(e => (e.title + ' ' + e.note).toLowerCase().includes(query.trim().toLowerCase()));
   const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set(folder.ids));
   const text = TEXTS[scope];
 
@@ -168,9 +171,11 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
         </>
       }
     >
+      {scope === 'tasks' && <input className="folder-search" type="search" aria-label="Поиск по заданиям" placeholder="Поиск по заданиям" value={query} onChange={e => setQuery(e.target.value)} />}
       <section className="sheet__card">
+        {!visible.length && query && <p>Задания не найдены</p>}
         <ul className="fp-pick" aria-label={text.add}>
-          {entries.map((entry) => {
+          {visible.map((entry) => {
             const on = chosen.has(entry.id);
             return (
               <li key={entry.id}>
@@ -270,25 +275,35 @@ export function FolderPage({ scope, id }: FolderPageProps) {
     goBack('/');
   };
 
+  const preview = (
+    <span
+      className="fp__preview"
+      style={{ ...(folder.color && { '--preview-bg': folder.color }), '--preview-ink': folder.ink ?? (folder.color ? inkOn(folder.color) : undefined), ...(folder.badge && { '--badge-bg': folder.badge, '--badge-on': inkOn(folder.badge) }) } as CSSProperties}
+      data-paint-badge={folder.badge}
+      aria-hidden="true"
+    >
+      <span className="fp__preview-text">{folder.name}</span>
+      {/* Пример счётчика: 12 непрочитанных, чтобы цвет счётчика было видно сразу */}
+      <Badge count={scope === 'tasks' ? selected.length : 12} showZero variant="inverse" />
+    </span>
+  );
+  const colors = (
+    <>
+      <ColorCard compact={scope === 'tasks'} label="Цвет папки" value={folder.color} onChange={(color) => setFolderPaint(scope, id, { color })} />
+      <ColorCard compact={scope === 'tasks'} label="Цвет текста" value={folder.ink} onChange={(ink) => setFolderPaint(scope, id, { ink })} />
+      <ColorCard compact={scope === 'tasks'} label="Цвет счётчика" value={folder.badge} onChange={(badge) => setFolderPaint(scope, id, { badge })} />
+    </>
+  );
   return (
-    <section className="fp" data-emoji={emojiOpen ? '' : undefined}>
+    <section className="fp" data-task-folders={scope === 'tasks' || undefined} data-emoji={emojiOpen ? '' : undefined}>
       <header className="fp__header">
         <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
-          <IconBack />
+          {scope === 'tasks' ? <ArrowLeft /> : <IconBack />}
         </button>
-        {/* Как шапка открытого чата: «назад», затем чипс таким, каким он будет в ряду (цвета видно сразу), правее название и подпись */}
-        <span
-          className="fp__preview"
-          style={{ ...(folder.color && { '--preview-bg': folder.color }), '--preview-ink': folder.ink ?? (folder.color ? inkOn(folder.color) : undefined), ...(folder.badge && { '--badge-bg': folder.badge, '--badge-on': inkOn(folder.badge) }) } as CSSProperties}
-          data-paint-badge={folder.badge}
-          aria-hidden="true"
-        >
-          <span className="fp__preview-text">{folder.name}</span>
-          {/* Пример счётчика: 12 непрочитанных, чтобы цвет счётчика было видно сразу */}
-          <Badge count={12} variant="inverse" />
-        </span>
+        {scope !== 'tasks' && preview}
         <div className="fp__who">
-          <h1 className="fp__title">Настройка папки</h1>
+          <h1 className="fp__title">{scope === 'tasks' && created ? 'Новая папка' : 'Настройка папки'}</h1>
+          {scope === 'tasks' && <p className="fp__subtitle">Практика</p>}
         </div>
       </header>
 
@@ -330,12 +345,10 @@ export function FolderPage({ scope, id }: FolderPageProps) {
               </button>
             </span>
           </label>
+          {scope === 'tasks' && <div className="folder-sample">{preview}</div>}
         </section>
 
-        <ColorCard label="Цвет папки" value={folder.color} onChange={(color) => setFolderPaint(scope, id, { color })} />
-        <ColorCard label="Цвет текста" value={folder.ink} onChange={(ink) => setFolderPaint(scope, id, { ink })} />
-        <ColorCard label="Цвет счётчика" value={folder.badge} onChange={(badge) => setFolderPaint(scope, id, { badge })} />
-
+        {scope !== 'tasks' && colors}
         <section className="fp__card" aria-labelledby="fp-selected">
           <h2 id="fp-selected" className="fp__heading fp__heading--pad">
             {text.selected}
@@ -366,6 +379,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
           )}
         </section>
 
+        {scope === 'tasks' && colors}
         <button type="button" className="fp__card fp__delete" onClick={() => setAsking(true)}>
           Удалить
         </button>

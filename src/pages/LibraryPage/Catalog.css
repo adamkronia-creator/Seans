@@ -469,3 +469,23 @@
 [data-pm] .catalog-library[data-tasks] .chats-header__action.task-heart-action {
   background: transparent;
 }
+
+/* Solar Bold, тот же силуэт, что в меню выбора. */
+.task-pin {
+  display: block;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  background: linear-gradient(135deg, #c4a0ff, #7934e6);
+  mask: url('../../assets/icons/solar/pin-bold.svg') center / contain no-repeat;
+}
+
+.lib-card__pin.task-pin {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.catalog-cards .lib-card__pin.task-pin {
+  width: var(--space-5);
+  height: var(--space-5);
+  margin-inline-start: var(--space-1);
+}

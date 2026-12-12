@@ -1,3 +1,4 @@
+import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
 import { useRef, useState } from 'react';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { folderPath } from '../../components/FolderMenu/useFolderMenu';
@@ -22,7 +23,7 @@ export const foldersPath = '/folders';
 const TEXTS: Record<FolderScope, { title: string; all: string; lead: string }> = {
   chats: { title: 'Папки с чатами', all: 'Все чаты', lead: 'Вы можете создать папки с нужными чатами и переключаться между ними.' },
   tests: { title: 'Папки с тестами', all: 'Все тесты', lead: 'Вы можете создавать папки с выбранными тестами для комфортного поиска и навигации в библиотеке' },
-  tasks: { title: 'Папки с заданиями', all: 'Все задания', lead: 'Вы можете создать папки с нужными заданиями и переключаться между ними.' },
+  tasks: { title: 'Папки с заданиями', all: 'Все задания', lead: 'Объединяйте задания по темам и этапам терапии. Перетаскивайте папки за значок слева, чтобы изменить их порядок.' },
 };
 
 const ROW = 56;
@@ -104,20 +105,20 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
 
   const items: ChipMenuItem[] = menu
     ? [
-        { key: 'edit', label: 'Настроить', Icon: IconPencil, run: () => navigate(folderPath(menu.folder.id)) },
+        { key: 'edit', label: 'Настроить папку', Icon: IconPencil, run: () => navigate(folderPath(menu.folder.id)) },
         { key: 'delete', label: 'Удалить', Icon: IconTrash, danger: true, run: () => setAsking(menu.folder) },
       ]
     : [];
 
   return (
-    <section className="fp fs">
+    <section data-task-folders={scope === 'tasks' || undefined} className="fp fs">
       <header className="fp__header">
         <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
-          <IconBack />
+          {scope === 'tasks' ? <ArrowLeft /> : <IconBack />}
         </button>
         <div className="fp__who">
           <h1 className="fp__title">{text.title}</h1>
-          <p className="fp__subtitle">Настройка папок</p>
+          <p className="fp__subtitle">{scope === 'tasks' ? 'Практика' : 'Настройка папок'}</p>
         </div>
       </header>
       <div className="fp__scroll">
@@ -165,7 +166,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
         </Collapse>
 
         <section className="fp__card" aria-label={text.title}>
-          <h2 className="fp__heading fp__heading--pad">{text.title}</h2>
+          <h2 className="fp__heading fp__heading--pad">{scope === 'tasks' ? 'Порядок папок' : text.title}</h2>
           <ul ref={list} className="fs__list">
             {sections.map((id) => {
               const folder = folders.find((item) => item.id === id);
@@ -209,7 +210,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
                 <span className="fs-row__plus" aria-hidden="true">
                   <IconPlusLine />
                 </span>
-                Создать
+                Создать папку
               </button>
             </li>
           </ul>

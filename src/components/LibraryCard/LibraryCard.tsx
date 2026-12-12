@@ -30,6 +30,7 @@ interface LibraryCardProps {
   marks?: ReadonlySet<string> | null;
   /** Закреплён: значок рядом с названием, в списке стоит выше остальных */
   pinned?: boolean;
+  task?: boolean;
   /** Идёт выбор: строка выбрана (галочка на значке и заливка) */
   selected?: boolean;
   /** Долгое нажатие на строку включает выбор */
@@ -37,7 +38,7 @@ interface LibraryCardProps {
 }
 
 /** Строка теста или задания в библиотеке: вид как у чата в списке «Диалогов», сердечко отмечает избранное (см. LibraryCard.css) */
-export function LibraryCard({ test, inlineFavorite, hasVariant, cover, coverBadge, description, favorite, favoriteOnAvatar, onFavoriteChange, selecting, onClick, facts, why, marks, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
+export function LibraryCard({ test, inlineFavorite, hasVariant, cover, coverBadge, description, favorite, favoriteOnAvatar, onFavoriteChange, selecting, onClick, facts, why, marks, task, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
   const { handlers, swallow } = useLongPress(onLongPress ? () => onLongPress(test) : undefined);
   // Отметили избранным или закрепили, пока строка на экране: значок выскакивает с пружинкой
   const newFav = useJustOn(favorite && !onFavoriteChange);
@@ -74,11 +75,11 @@ export function LibraryCard({ test, inlineFavorite, hasVariant, cover, coverBadg
               <FavoriteButton plain title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />
             )}
             {hasVariant && <Variant className="lib-task-variant" role="img" aria-label="Есть свой вариант" />}
-            {pinned && (
+            {pinned && (task ? <span className="lib-card__pin task-pin" role="img" aria-label="Закреплено" /> : (
               <svg className="lib-card__pin" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Закреплён">
                 <path d="M9 3.5h6l-1 6 3 3.5H7l3-3.5-1-6zM12 13v7.5" />
               </svg>
-            )}
+            ))}
           </span>
           <span className="test-card__description">
             <Highlight text={description ?? test.catalogDescription ?? test.description} words={marks} />

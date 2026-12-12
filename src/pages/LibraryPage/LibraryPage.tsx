@@ -231,6 +231,7 @@ function LibraryList(p: ListProps) {
             description={illustratedTests ? testCardDescription(id) : undefined}
             favorite={favorite}
             favoriteOnAvatar={catalog.kind !== 'task' && p.catalogLayout === 'list'}
+            task={catalog.kind === 'task'}
             inlineFavorite={catalog.kind === 'task' && p.catalogLayout === 'list'}
             hasVariant={entry.d.facets.authorship?.includes('custom')}
             onFavoriteChange={setFavorites ? (on) => setFavorites([id], on) : undefined}

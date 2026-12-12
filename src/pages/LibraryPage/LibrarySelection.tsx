@@ -1,7 +1,6 @@
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { TaskHeart } from '../../components/LibraryCard/FavoriteButton';
 import IconPin from '../../assets/icons/solar/pin.svg?react';
-import IconPinFilled from '../../assets/icons/solar/pin-bold.svg?react';
 import IconAddFolder from '../../assets/icons/solar/add-folder.svg?react';
 import { SendSheet } from '../../components/TestSettings/SendSheet';
 import { Badge } from '../../components/Badge/Badge';
@@ -111,16 +110,6 @@ export function useLibrarySelection(o: Options) {
     const allFav = picked.every((p) => o.favorites.has(p.id));
     const allPinned = picked.every((p) => o.pinned.has(p.id));
     const task = o.kind === 'task';
-    const Pin = allPinned ? IconPinFilled : IconPin;
-    const folderItems: ChipMenuItem[] = folders.map((f) => ({
-      key: f.id,
-      label: f.name,
-      Icon: IconFolderPlus,
-      run: () => {
-        setFolderItems(o.scope, f.id, [...new Set([...f.ids, ...ids])]);
-        done(`Добавлено в папку «${f.name}»: ${count(n)}`);
-      },
-    }));
     return (
       <>
         <button type="button" className="chats-header__action" aria-label="Отменить выбор" onClick={clear}>
@@ -152,7 +141,7 @@ export function useLibrarySelection(o: Options) {
             done(allPinned ? `Откреплено: ${count(n)}` : `Закреплено: ${count(n)}`);
           }}
         >
-          {task ? <Pin /> : <IconPinned />}
+          {task ? (allPinned ? <span className="task-pin" aria-hidden="true" /> : <IconPin />) : <IconPinned />}
         </button>
         <button
           type="button"
@@ -163,6 +152,29 @@ export function useLibrarySelection(o: Options) {
         >
           {task ? <IconAddFolder /> : <IconFolderPlus />}
         </button>
+      </>
+    );
+  };
+
+  /** Кнопка «Отправить» над панелью разделов и окна отправки; живут рядом со страницей, а не в шапке */
+  const send = (): ReactNode => {
+    if (!selecting) return null;
+    const folderItems: ChipMenuItem[] = folders.map((f) => ({
+      key: f.id,
+      label: f.name,
+      Icon: IconFolderPlus,
+      run: () => {
+        setFolderItems(o.scope, f.id, [...new Set([...f.ids, ...ids])]);
+        done(`Добавлено в папку «${f.name}»: ${count(n)}`);
+      },
+    }));
+    const sendable = picked.filter(o.canSend);
+    const configure = (chosen: string[]) => {
+      setTo(chosen);
+      setStage('settings');
+    };
+    return (
+      <>
         {menu && (
           <ChipMenu
             anchor={menu.rect}
@@ -171,20 +183,6 @@ export function useLibrarySelection(o: Options) {
             onClose={() => setMenu(null)}
           />
         )}
-      </>
-    );
-  };
-
-  /** Кнопка «Отправить» над панелью разделов и окна отправки; живут рядом со страницей, а не в шапке */
-  const send = (): ReactNode => {
-    if (!selecting) return null;
-    const sendable = picked.filter(o.canSend);
-    const configure = (chosen: string[]) => {
-      setTo(chosen);
-      setStage('settings');
-    };
-    return (
-      <>
         <SendBar
           disabled={n === 0}
           label={n > 1 ? `Отправить (${n})` : 'Отправить'}

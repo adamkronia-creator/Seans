@@ -56,11 +56,11 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
 
   let items: ChipMenuItem[] = [];
   if (menu?.id === 'all') {
-    items = [{ key: 'edit', label: 'Настроить', Icon: IconFolderCog, run: () => navigate('/folders') }, { key: 'create', label: 'Создать', Icon: IconFolderPlus, run: () => navigate(folderPath(createFolder(scope))) }, ...reorder];
+    items = [{ key: 'edit', label: 'Настроить папки', Icon: IconFolderCog, run: () => navigate('/folders') }, { key: 'create', label: 'Создать папку', Icon: IconFolderPlus, run: () => navigate(folderPath(createFolder(scope))) }, ...reorder];
   } else if (folder) {
     items = [
       ...reorder,
-      { key: 'edit', label: 'Настроить', Icon: IconPencil, run: () => navigate(folderPath(folder.id)) },
+      { key: 'edit', label: 'Настроить папку', Icon: IconPencil, run: () => navigate(folderPath(folder.id)) },
       ...(scope === 'chats'
         ? [
             {
