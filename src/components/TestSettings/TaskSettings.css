@@ -149,10 +149,6 @@
   height: var(--size-icon);
 }
 
-.task-pass-header__trailing .lib-card__favorite {
-  margin-inline-end: calc((var(--favorite-badge-size) - var(--favorite-target-size)) / 2);
-}
-
 .task-settings__variant-actions {
   display: flex;
   align-items: center;

@@ -369,10 +369,11 @@
   opacity: 0.7;
 }
 
-.task-pass-header__back {
+.task-pass-header .chat__action.task-pass-header__back {
   justify-self: start;
-  margin-inline-start: calc((var(--size-touch) - var(--size-icon-sm)) / -2);
-  font-size: var(--size-icon-sm);
+  border: 0;
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
 
 [data-pm] .task-pass-header .task-pass-header__title {
