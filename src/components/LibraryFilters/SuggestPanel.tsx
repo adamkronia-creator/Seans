@@ -15,6 +15,7 @@ interface SuggestPanelProps {
   picks: QuickPick[];
   onHistory: (query: string) => void;
   onForget: (query: string) => void;
+  onCancel: () => void;
   onClearHistory: () => void;
   onPick: (pick: QuickPick) => void;
 }
@@ -24,7 +25,8 @@ interface SuggestPanelProps {
  * Касание по кнопке панели не отнимает у поля фокус (клавиатура остаётся, пока человек выбирает), а касание пустого места
  * закрывает панель: поле теряет фокус, и под ней снова виден список.
  */
-export function SuggestPanel({ history, picks, onHistory, onForget, onClearHistory, onPick }: SuggestPanelProps) {
+export function SuggestPanel({ history, picks, onHistory, onForget, onClearHistory, onCancel, onPick }: SuggestPanelProps) {
+  const cancel = <button type="button" className="suggest__clear" onClick={onCancel}>Отмена</button>;
   return (
     <div
       className="suggest"
@@ -36,9 +38,10 @@ export function SuggestPanel({ history, picks, onHistory, onForget, onClearHisto
         <section className="suggest__section" aria-label="Прошлые запросы">
           <div className="suggest__head">
             <h3 className="suggest__title">Прошлые запросы</h3>
-            <button type="button" className="suggest__clear" onClick={onClearHistory}>
+            <button type="button" className="suggest__clear suggest__history-clear" onClick={onClearHistory}>
               Очистить
             </button>
+            {cancel}
           </div>
           <ul className="suggest__list">
             {history.map((q) => (
@@ -59,6 +62,7 @@ export function SuggestPanel({ history, picks, onHistory, onForget, onClearHisto
         <section className="suggest__section" aria-label="Быстрый выбор">
           <div className="suggest__head">
             <h3 className="suggest__title">Быстрый выбор</h3>
+            {!history.length && cancel}
           </div>
           <div className="suggest__chips">
             {picks.map((p) => (

@@ -545,10 +545,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const filterButton = (
     <button
       type="button"
-      className={catalogDesign
-        ? 'chip chip--follow catalog-filter-chip catalog-filter-toggle'
+      className={catalogDesign ? 'catalog-filter-open'
         : `${chatLike ? 'chats-header__action' : 'screen-header__action'} library-page__tile${activeCount ? ' library-page__tile--on' : ''}`}
-      data-filtered={catalogDesign && activeCount > 0 ? '' : undefined}
       aria-label={activeCount ? `Фильтры: выбрано ${activeCount}` : 'Фильтры'}
       aria-haspopup="dialog"
       onClick={() => setSheet('filters')}
@@ -568,7 +566,16 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   );
   const chipNodes = (
     <>
-      {catalogDesign && filterButton}
+      {catalogDesign && (
+        <span className="chip chip--follow catalog-filter-chip catalog-filter-toggle" data-filtered={activeCount > 0 ? '' : undefined}>
+          {filterButton}
+          {activeCount > 0 && (
+            <button type="button" className="catalog-filter-reset" aria-label="Сбросить все фильтры" onClick={() => clearFilters(kind)}>
+              <IconClose />
+            </button>
+          )}
+        </span>
+      )}
       {catalogDesign && tokens.map((token) => (
         <button key={token.key} type="button" className="chip chip--follow catalog-filter-chip"
           data-filtered="" data-filter-key={token.key} aria-label={`Убрать фильтр: ${token.group} — ${token.label}`} onClick={token.onRemove}>
@@ -614,6 +621,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     <SuggestPanel
       history={view.history}
       picks={picks}
+      onCancel={() => input.current?.blur()}
       onHistory={(h) => {
         setQuery(kind, h);
         rememberQuery(kind, h);
