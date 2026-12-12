@@ -13,8 +13,24 @@
   height: calc(var(--task-header-disc-size) - 2 * var(--hairline));
 }
 
-.catalog-layout-toggle {
-  inset-inline-end: var(--task-header-edge-shift);
+.chats-header__task-heading {
+  grid-column: 2;
+  min-width: 0;
+  text-align: center;
+}
+
+.chats-header__task-heading .chats-header__status {
+  display: block;
+}
+
+[data-pm] .chats-header--compact-task .catalog-layout,
+[data-pm] .chats-header--compact-task :is(.catalog-layout, .chats-header__task-profile)::before {
+  outline: none;
+}
+
+.chats-header__task-profile svg {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
 }
 
 .catalog-library .chats-header__belt {

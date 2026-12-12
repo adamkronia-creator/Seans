@@ -1,24 +1,13 @@
 import type { CSSProperties } from 'react';
 import '../../styles/segmented-control.css';
-import { IconCardMk } from '../../components/ChatItem/ChatIcons';
 import IconList from '../../assets/icons/solar/list.svg?react';
 
 export type CatalogLayout = 'cards' | 'list';
 
-export function CatalogLayoutSwitch({ layout, onLayout, compact }: {
+export function CatalogLayoutSwitch({ layout, onLayout }: {
   layout: CatalogLayout;
   onLayout: (layout: CatalogLayout) => void;
-  compact?: boolean;
 }) {
-  if (compact) {
-    const next = layout === 'cards' ? 'list' : 'cards';
-    return (
-      <button type="button" className="task-pass-header__action task-header-disc catalog-layout-toggle"
-        aria-label={next === 'list' ? 'Список' : 'Карточки'} onClick={() => onLayout(next)}>
-        {next === 'list' ? <IconList aria-hidden="true" /> : <IconCardMk aria-hidden="true" />}
-      </button>
-    );
-  }
   return (
     <div
       className="segmented-control catalog-layout"

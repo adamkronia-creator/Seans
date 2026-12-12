@@ -150,7 +150,10 @@ export function ChatsHeader({
             aria-label="Открыть профиль" onClick={onAvatarClick}>
             {avatar ? picture : <IconProfile aria-hidden="true" />}
           </button>
-          <h1 className="task-pass-header__title">{heading}</h1>
+          <div className="chats-header__task-heading">
+            <h1 className="task-pass-header__title">{heading}</h1>
+            <span className="chats-header__status">{status}</span>
+          </div>
           <div className="task-pass-header__trailing">{aside}</div>
         </div>
       ) : (

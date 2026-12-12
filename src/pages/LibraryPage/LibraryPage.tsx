@@ -640,7 +640,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}
           compactTaskHeader={kind === 'task'}
-          aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} compact={kind === 'task'} />}
+          aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} />}
           onAvatarClick={() => switchTab('profile')}
           inlineSearch={
             <div ref={catalogSearch} className="catalog-search floating-search" {...({ inert: searchCollapsed && !focused ? '' : undefined } as object)}>
