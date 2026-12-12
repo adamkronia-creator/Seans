@@ -42,6 +42,7 @@
 }
 
 [data-pm] .chats-header--compact-task .catalog-layout::before {
+  clip-path: circle(calc(var(--space-8) / 2));
   background: #fff;
 }
 
