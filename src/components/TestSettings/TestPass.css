@@ -318,6 +318,7 @@
 }
 
 .task-pass-header .pass-strip__bar {
+  margin-inline: calc(var(--space-4) - var(--chip-capsule-inset));
   margin-bottom: var(--space-1);
 }
 

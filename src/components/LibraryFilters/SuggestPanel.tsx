@@ -1,3 +1,4 @@
+import { Badge } from '../Badge/Badge';
 import { IconClose } from '../ChatParts/ChatIcons';
 import { IconHistory } from './FilterIcons';
 import './LibraryFilters.css';
@@ -63,9 +64,7 @@ export function SuggestPanel({ history, picks, onHistory, onForget, onClearHisto
             {picks.map((p) => (
               <button key={`${p.facet}:${p.option}`} type="button" className="filter-chip filter-chip--card" aria-label={`${p.label}: ${p.count}`} onClick={() => onPick(p)}>
                 {p.label}
-                <span className="filter-chip__count" aria-hidden="true">
-                  {p.count}
-                </span>
+                <Badge count={p.count} variant="neutral" showZero />
               </button>
             ))}
           </div>

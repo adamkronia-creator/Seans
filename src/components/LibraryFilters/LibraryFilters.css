@@ -157,20 +157,12 @@
   opacity: 0.4;
 }
 
-.filter-chip__count {
-  color: var(--color-text-caption);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.filter-chip[aria-pressed='true'] .filter-chip__count {
-  color: inherit;
-  opacity: 0.75;
-}
-
 /* На фоне приложения (подсказки под полем) чипс белый, как карточка */
 .filter-chip--card {
+  max-width: 100%;
+  height: auto;
+  min-height: var(--space-8);
+  white-space: normal;
   background: var(--color-bg-panel);
 }
 

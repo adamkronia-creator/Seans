@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { entriesOf, plural, type EntriesField, type TaskSection, type TaskValues } from '../../data/taskValues';
 import IconSteps from '../../assets/icons/solar/list-ordered.svg?react';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import IconBackStep from '../../assets/icons/solar/alt-arrow-left.svg?react';
 import IconNextStep from '../../assets/icons/solar/alt-arrow-right.svg?react';
 import { Frame } from '../Frame/Frame';
@@ -125,7 +126,7 @@ export function TaskPassHeader({ task, onBack, progress, trailing, variantEditor
     <header className="test-settings__header task-pass-header">
       <div className="task-pass-header__row" data-variant-editor={variantEditor || undefined}>
         <button type="button" className="task-pass-header__action task-header-disc task-header-disc--start task-pass-header__back" aria-label="Назад" onClick={onBack}>
-          <IconBackStep aria-hidden="true" />
+          <IconBack aria-hidden="true" />
         </button>
         <span className="task-pass-header__avatar" style={{ backgroundColor: task.tint }}>
           <img src={task.icon} alt="" />

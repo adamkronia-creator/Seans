@@ -70,6 +70,8 @@
 }
 
 .catalog-library.messages .catalog-search .suggest {
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
   inset: calc(100% + var(--space-1)) 0 auto;
   max-height: 32dvh;
   padding: var(--space-3);
@@ -295,4 +297,17 @@
 
 [data-pm] .catalog-library .library-page__list--cards .lib-card--selected .lib-card__favorite {
   inset-inline-end: var(--size-touch);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-search .suggest {
+    animation: catalog-suggest-in var(--dur-base) var(--ease-ios);
+  }
+}
+
+@keyframes catalog-suggest-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-2)));
+  }
 }

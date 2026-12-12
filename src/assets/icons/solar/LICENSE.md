@@ -6,3 +6,5 @@
 Лицензия набора — Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ :
 использовать можно, в том числе в коммерческих целях, но нужно указать авторов. Код пакета — MIT.
 Файлы имени `*-bold.svg` — стиль Bold, остальные — Linear.
+
+arrow-left.svg — Solar Linear от 480 Design, источник https://github.com/iconify/icon-sets/blob/master/json/solar.json (arrow-left-linear).

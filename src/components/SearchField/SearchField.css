@@ -64,3 +64,25 @@
   color: var(--color-text-caption);
   font-size: 16px;
 }
+
+.search-field .search-field__clear {
+  color: var(--text-secondary, var(--color-text-secondary));
+}
+
+.search-field__clear svg {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.search-field .search-field__clear:disabled {
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.65);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .search-field .search-field__clear {
+    transition: opacity var(--dur-base) ease, transform var(--dur-base) var(--ease-ios), visibility var(--dur-base);
+  }
+}

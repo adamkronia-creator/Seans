@@ -21,7 +21,7 @@ export function SearchField({ value, onChange, placeholder, trailing, onClear, i
   const id = useId();
   const clearable = !!onClear && value !== '';
   return (
-    <div className={`search-field${trailing || clearable ? ' search-field--trailing' : ''}`}>
+    <div className={`search-field${trailing || onClear ? ' search-field--trailing' : ''}`}>
       <label htmlFor={id} className="search-field__icon">
         <IconSearch aria-hidden="true" />
         <span className="visually-hidden">{placeholder ?? 'Поиск'}</span>
@@ -44,11 +44,13 @@ export function SearchField({ value, onChange, placeholder, trailing, onClear, i
         data-1p-ignore="true"
         data-form-type="other"
       />
-      {clearable && (
+      {onClear && (
         // mousedown не отдаёт фокус кнопке: после очистки можно сразу печатать
         <button
           type="button"
           className="search-field__clear"
+          disabled={!clearable}
+          aria-hidden={!clearable}
           aria-label="Очистить запрос"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {

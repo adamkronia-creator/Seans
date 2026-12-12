@@ -557,7 +557,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       {catalogDesign && 'Фильтры'}
       {catalogDesign ? (
         <span className="catalog-filter-count" aria-hidden="true">
-          <span><Badge count={activeCount} showZero /></span>
+          <span><Badge count={activeCount} variant="inverse" showZero /></span>
         </span>
       ) : activeCount > 0 && (
         <span className="library-page__tile-badge">
