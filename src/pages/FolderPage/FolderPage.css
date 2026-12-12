@@ -964,6 +964,7 @@
 }
 
 .folder-picker .fp-pick {
+  padding-block-end: var(--space-4);
   grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: var(--space-4);
