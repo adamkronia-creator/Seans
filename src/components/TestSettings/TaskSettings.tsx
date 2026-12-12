@@ -1,3 +1,4 @@
+import { TASK_META } from '../../data/libraryMeta';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Switch } from '../Switch/Switch';
 import { Collapse } from '../Collapse/Collapse';
@@ -134,6 +135,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const variant = variants.find(({ id }) => id === sourceTask.id);
   const task = variant ? findLibraryTask(variant.id) ?? sourceTask : sourceTask;
   const data = taskSettings(task);
+  const phrases = TASK_META[task.id]?.phrases;
   const so = (incoming ?? sent)?.taskOptions;
   const locked = Boolean(sent);
   const variantBlank = Boolean(variant && !variant.deleted && !sent && !incoming);
@@ -424,6 +426,13 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
                 {data.analysis && (
                   <TaskSettingsPanel title="Анализ материалов">
                     <div className="task-settings__prose"><Paragraphs text={data.analysis} /></div>
+                  </TaskSettingsPanel>
+                )}
+                {phrases && phrases.length > 0 && (
+                  <TaskSettingsPanel title="Поисковые фразы">
+                    <ul className="task-search-phrases">
+                      {phrases.map((phrase) => <li key={phrase}>{phrase}</li>)}
+                    </ul>
                   </TaskSettingsPanel>
                 )}
               </>

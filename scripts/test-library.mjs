@@ -132,6 +132,17 @@ test('поиск: опечатки и неверная раскладка — т
   assert.equal(findTests('xyzzyq').length, 0);
 });
 
+test('каждая поисковая фраза из описания выводит своё задание первым', () => {
+  for (const { item, d } of tasks.entries) {
+    assert.ok(d.phrases?.length, item.id);
+    for (const phrase of d.phrases) {
+      assert.equal(findTasks(phrase)[0], item.id, phrase);
+    }
+  }
+  assert.equal(findTasks('«мне кажется что я не справлюсь»')[0], 'evidence');
+  assert.equal(findTasks('я все делаю неправильно')[0], 'evidence');
+});
+
 test('поиск: все слова должны найтись, иначе частично', () => {
   const full = tasks.index.search('тревога дневник');
   assert.equal(full.partial, false);

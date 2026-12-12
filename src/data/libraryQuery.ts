@@ -14,6 +14,7 @@ export const FIELDS: FieldSpec[] = [
   { id: 'abbr', label: 'Название', weight: 100, visible: true },
   { id: 'title', label: 'Название', weight: 80, visible: true },
   { id: 'alias', label: 'Также называется', weight: 70 },
+  { id: 'phrase', label: 'Поисковая фраза', weight: 55 },
   { id: 'domain', label: 'Область', weight: 60 },
   { id: 'topic', label: 'Тема', weight: 45 },
   { id: 'scale', label: 'Шкала', weight: 40 },
@@ -56,6 +57,7 @@ const docOf = ({ item, d }: Entry): IndexDoc => ({
     abbr: item.abbr ? [item.abbr] : [],
     title: [item.title],
     alias: d.aliases,
+    phrase: d.phrases ?? [],
     domain: d.domains,
     topic: d.topics,
     scale: d.scales,
@@ -63,7 +65,7 @@ const docOf = ({ item, d }: Entry): IndexDoc => ({
     description: [item.catalogDescription ?? item.description],
     format: d.format ? [d.format] : [],
   },
-  exact: [item.abbr, item.title, ...d.aliases].filter((s): s is string => !!s),
+  exact: [item.abbr, item.title, ...d.aliases, ...(d.phrases ?? [])].filter((s): s is string => !!s),
   concepts: d.concepts,
 });
 
