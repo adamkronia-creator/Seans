@@ -325,8 +325,24 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .catalog-search .suggest.is-leaving {
+    animation: catalog-suggest-out var(--dur-quick) ease-in forwards;
+    pointer-events: none;
+  }
+
   .catalog-search .suggest {
     animation: catalog-suggest-in var(--dur-base) var(--ease-ios);
+  }
+}
+
+@keyframes catalog-suggest-out {
+  from {
+    clip-path: inset(0 0 0 round var(--radius-lg));
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-2)));
+    clip-path: inset(0 0 100% round var(--radius-lg));
   }
 }
 
@@ -355,6 +371,7 @@
 }
 
 .catalog-library[data-tasks] .chats-header__count {
+  animation: none;
   margin: 0;
   min-width: 0;
 }
@@ -381,8 +398,8 @@
   outline-offset: calc(-1 * var(--hairline));
 }
 
-[data-pm] .catalog-library[data-tasks] .lib-card--selected .test-card {
-  background: var(--accent-gradient-soft);
+[data-pm] .catalog-library[data-tasks] .catalog-cards > .lib-card--selected .test-card {
+  background: none;
 }
 
 [data-pm] .catalog-library[data-tasks] .library-send__button {
@@ -414,44 +431,29 @@
   border-radius: inherit;
 }
 
-.lib-task-favorite,
-.lib-task-preview {
+[data-pm] .catalog-library .lib-card__top .lib-card__favorite {
+  --favorite-badge-size: var(--space-5);
+  --favorite-icon-size: var(--space-3);
+  --favorite-target-size: var(--space-5);
   position: relative;
   z-index: 2;
   flex: none;
-  display: grid;
-  place-items: center;
-  width: var(--space-7);
-  height: var(--space-8);
-  margin-block: calc(-1 * var(--space-1));
-  color: var(--text-secondary);
-  background: transparent;
 }
 
-.lib-task-preview {
-  margin-inline-start: auto;
+.lib-card__top .lib-card__favorite::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-1));
+  border-radius: inherit;
 }
 
-.lib-task-favorite:disabled {
+.lib-card__top .lib-card__favorite:disabled {
   pointer-events: none;
-}
-
-[data-pm] .catalog-library[data-tasks] .lib-card button.lib-task-favorite[aria-pressed=true]:not(:focus-visible) {
-  outline: none;
-}
-
-.lib-task-favorite[aria-pressed=true] {
-  color: var(--palette-pink);
 }
 
 .lib-task-variant {
   flex: none;
   color: var(--text-link);
-}
-
-.lib-task-variant,
-.lib-task-favorite svg,
-.lib-task-preview svg {
   width: var(--space-5);
   height: var(--space-5);
 }

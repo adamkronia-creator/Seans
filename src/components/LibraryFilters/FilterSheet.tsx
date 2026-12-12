@@ -46,10 +46,7 @@ export function FilterSheet({ catalog, view, scope, favorites, noun, onApply, on
         <div className="sheet__body">
           {catalog.facets.map((facet) => (
             <section key={facet.id} className="sheet__card filter-group" aria-label={facet.label}>
-              <h2 className="filter-group__title">{facet.label}</h2>
-              {facet.id === 'frequency' && (
-                <p className="filter-group__hint">Рекомендуемый режим. Его можно изменить при назначении.</p>
-              )}
+              <h2 className="filter-group__title">{facet.label}:</h2>
               <div className="filter-group__chips">
                 {facet.options.map((option) => {
                   const on = (draft[facet.id] ?? []).includes(option.id);

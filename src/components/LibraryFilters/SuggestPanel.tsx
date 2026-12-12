@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useExitAnimation } from '../../utils/exitAnimation';
+import { useRef, useState } from 'react';
 import { Badge } from '../Badge/Badge';
 import { IconClose } from '../ChatParts/ChatIcons';
 import { IconHistory } from './FilterIcons';
@@ -28,6 +29,8 @@ interface SuggestPanelProps {
  * закрывает панель: поле теряет фокус, и под ней снова виден список.
  */
 export function SuggestPanel({ grouped, history, picks, onHistory, onForget, onClearHistory, onCancel, onPick }: SuggestPanelProps) {
+  const panel = useRef<HTMLDivElement>(null);
+  useExitAnimation(panel, 'parent');
   const [expanded, setExpanded] = useState(false);
   const recent = grouped && !expanded ? history.slice(0, 3) : history;
   const historyTitle = grouped ? 'Недавние запросы' : 'Прошлые запросы';
@@ -39,7 +42,7 @@ export function SuggestPanel({ grouped, history, picks, onHistory, onForget, onC
   const cancel = <button type="button" className="suggest__clear" onClick={onCancel}>Отмена</button>;
   return (
     <div
-      className="suggest" data-grouped={grouped || undefined}
+      ref={panel} className="suggest" data-grouped={grouped || undefined}
       onMouseDown={(e) => {
         if ((e.target as HTMLElement).closest('button')) e.preventDefault();
       }}
@@ -47,7 +50,7 @@ export function SuggestPanel({ grouped, history, picks, onHistory, onForget, onC
       {history.length > 0 && (
         <section className="suggest__section" aria-label={historyTitle}>
           <div className="suggest__head">
-            <h3 className="suggest__title">{historyTitle}</h3>
+            <h3 className="suggest__title">{historyTitle}:</h3>
             {!grouped && clear}
             {cancel}
           </div>
@@ -75,7 +78,7 @@ export function SuggestPanel({ grouped, history, picks, onHistory, onForget, onC
       {groups.map(({ title, items }, index) => (
         <section className="suggest__section" key={title} aria-label={title}>
           <div className="suggest__head">
-            <h3 className="suggest__title">{title}</h3>
+            <h3 className="suggest__title">{title}:</h3>
             {!history.length && index === 0 && cancel}
           </div>
           <div className="suggest__chips">
