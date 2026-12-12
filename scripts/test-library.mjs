@@ -526,3 +526,26 @@ test('Дата отправки завершённого теста относи
   const [withoutSend] = itemsWithStatus({ ...data, activity }, 'test');
   assert.equal(withoutSend.sentDate, undefined);
 });
+
+test('быстрый выбор учитывает папку и активные фильтры', () => {
+  const journals = findTasks('', { frequency: ['journal'] });
+  assert.equal(journals.length, 3);
+  const picks = lib.taskQuickPicks(tasks, allTasks, {});
+  assert.equal(picks.find(p => p.option === 'journal').count, journals.length);
+  assert.equal(lib.taskQuickPicks(tasks, journals.slice(0, 1), {}).find(p => p.option === 'journal').count, 1);
+  const filtered = lib.taskQuickPicks(tasks, allTasks, { frequency: ['journal'] });
+  assert.ok(!filtered.some(p => p.option === 'journal'));
+  for (const p of filtered) {
+    assert.equal(p.count, findTasks('', { frequency: ['journal'], [p.facet]: [p.option] }).length);
+  }
+});
+
+test('авторство сочетается с параметрами задания и не меняет исходный каталог', () => {
+  const custom = lib.withTaskVariants(tasks, new Set(['evidence']));
+  const filters = { authorship: ['custom'], difficulty: ['advanced'], stage: ['work'],
+    place: ['session'], frequency: ['repeat'], goal: ['analysis'] };
+  assert.deepEqual(ids(custom, allTasks, view('', filters)), ['evidence']);
+  assert.deepEqual(findTasks('', { authorship: ['custom'] }), []);
+  assert.equal(ids(custom, allTasks, view('', { authorship: ['standard'] })).length, allTasks.length - 1);
+  assert.equal(lib.withTaskVariants(tests, new Set(allTests)), tests);
+});

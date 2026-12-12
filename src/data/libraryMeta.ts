@@ -98,6 +98,37 @@ export const FACETS: Record<Kind, FacetDef[]> = {
     { id: 'approach', label: 'Подход', options: APPROACHES },
     { id: 'shape', label: 'Формат', options: TASK_SHAPES },
     { id: 'time', label: 'Время выполнения', options: TIMES },
+    { id: 'difficulty', label: 'Сложность', options: [
+      { id: 'easy', label: 'Простое' },
+      { id: 'medium', label: 'Среднее' },
+      { id: 'advanced', label: 'Сложное' },
+    ] },
+    { id: 'stage', label: 'Этап терапии', options: [
+      { id: 'intro', label: 'Знакомство' },
+      { id: 'assessment', label: 'Диагностика' },
+      { id: 'work', label: 'Основная работа' },
+      { id: 'practice', label: 'Закрепление' },
+    ] },
+    { id: 'place', label: 'Место выполнения', options: [
+      { id: 'session', label: 'На сессии' },
+      { id: 'alone', label: 'Самостоятельно' },
+      { id: 'together', label: 'Со специалистом' },
+    ] },
+    { id: 'frequency', label: 'Периодичность', options: [
+      { id: 'once', label: 'Однократное' },
+      { id: 'repeat', label: 'Постоянное' },
+      { id: 'journal', label: 'Дневник' },
+    ] },
+    { id: 'goal', label: 'Цель', options: [
+      { id: 'awareness', label: 'Осознание' },
+      { id: 'analysis', label: 'Анализ' },
+      { id: 'change', label: 'Коррекция' },
+      { id: 'skills', label: 'Развитие навыков' },
+    ] },
+    { id: 'authorship', label: 'Авторство', options: [
+      { id: 'standard', label: 'Без своих вариантов' },
+      { id: 'custom', label: 'С моими вариантами' },
+    ] },
     { id: 'age', label: 'Возраст клиента', options: [], dynamic: true, labelOf: ageLabel },
   ],
 };
@@ -135,6 +166,11 @@ interface TaskMeta {
   /** Время так, как оно написано в настройках задания */
   duration: string;
   ageFrom: number;
+  difficulty: string;
+  stage: string[];
+  place: string[];
+  frequency: string;
+  goal: string[];
   phrases: string[];
   aliases: string[];
 }
@@ -147,6 +183,11 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [15, 20],
     duration: '15–20 мин',
     ageFrom: 16,
+    difficulty: 'advanced',
+    stage: ['work'],
+    place: ['session', 'together'],
+    frequency: 'repeat',
+    goal: ['analysis', 'change'],
     phrases: [
       'Я недостаточно хорош',
       'Я недостаточно хороша',
@@ -166,6 +207,11 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [10, 15],
     duration: '10–15 мин',
     ageFrom: 16,
+    difficulty: 'medium',
+    stage: ['work'],
+    place: ['session', 'together'],
+    frequency: 'once',
+    goal: ['analysis', 'change'],
     phrases: [
       'Виноват только я',
       'Во всём виновата я',
@@ -183,6 +229,11 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [15, 21],
     duration: '5–7 мин на запись',
     ageFrom: 16,
+    difficulty: 'medium',
+    stage: ['assessment', 'work'],
+    place: ['alone', 'together'],
+    frequency: 'journal',
+    goal: ['awareness', 'analysis'],
     phrases: [
       'Не понимаю, что я чувствую',
       'Почему я так реагирую',
@@ -200,6 +251,11 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [9, 15],
     duration: '3–5 мин на дело',
     ageFrom: 16,
+    difficulty: 'medium',
+    stage: ['work', 'practice'],
+    place: ['alone'],
+    frequency: 'journal',
+    goal: ['change', 'skills'],
     phrases: [
       'Нет сил',
       'Ничего не хочется',
@@ -219,6 +275,11 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [9, 15],
     duration: '3–5 мин на беспокойство',
     ageFrom: 16,
+    difficulty: 'medium',
+    stage: ['work', 'practice'],
+    place: ['alone'],
+    frequency: 'journal',
+    goal: ['skills'],
     phrases: [
       'А вдруг что-то случится',
       'Не могу перестать беспокоиться',
@@ -236,6 +297,11 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [5, 10],
     duration: '5–10 мин',
     ageFrom: 16,
+    difficulty: 'easy',
+    stage: ['assessment', 'work'],
+    place: ['session', 'alone'],
+    frequency: 'once',
+    goal: ['awareness', 'analysis'],
     phrases: [
       'Я должен всё успевать',
       'Я обязана быть идеальной',
@@ -253,6 +319,11 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [5, 10],
     duration: '5–10 мин',
     ageFrom: 16,
+    difficulty: 'easy',
+    stage: ['intro', 'work'],
+    place: ['session', 'alone'],
+    frequency: 'once',
+    goal: ['awareness'],
     phrases: [
       'Боюсь сделать неправильный выбор',
       'Не могу решиться',
@@ -270,6 +341,11 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [5, 10],
     duration: '5–10 мин',
     ageFrom: 16,
+    difficulty: 'medium',
+    stage: ['assessment', 'work'],
+    place: ['session', 'together'],
+    frequency: 'once',
+    goal: ['awareness', 'analysis'],
     phrases: [
       'В детстве мне говорили',
       'Голос родителей',
@@ -287,6 +363,11 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [3, 5],
     duration: '3–5 мин',
     ageFrom: 16,
+    difficulty: 'easy',
+    stage: ['intro', 'assessment'],
+    place: ['session', 'alone'],
+    frequency: 'once',
+    goal: ['awareness'],
     phrases: [
       'Что обо мне подумают',
       'Боюсь осуждения',
@@ -304,6 +385,11 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [8, 12],
     duration: '8–12 мин',
     ageFrom: 16,
+    difficulty: 'medium',
+    stage: ['work', 'practice'],
+    place: ['session', 'alone'],
+    frequency: 'repeat',
+    goal: ['change', 'skills'],
     phrases: [
       'Я слишком строг к себе',
       'Я постоянно себя ругаю',
@@ -321,6 +407,11 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [5, 10],
     duration: '5–10 мин',
     ageFrom: 16,
+    difficulty: 'medium',
+    stage: ['work', 'practice'],
+    place: ['session', 'alone', 'together'],
+    frequency: 'repeat',
+    goal: ['skills'],
     phrases: [
       'Не могу сказать нет',
       'Боюсь обидеть отказом',
@@ -338,6 +429,11 @@ export const TASK_META: Record<string, TaskMeta> = {
     minutes: [10, 15],
     duration: '10–15 мин',
     ageFrom: 16,
+    difficulty: 'advanced',
+    stage: ['work', 'practice'],
+    place: ['alone', 'together'],
+    frequency: 'repeat',
+    goal: ['change', 'skills'],
     phrases: [
       'Либо идеально, либо никак',
       'Боюсь ошибиться',
@@ -441,7 +537,11 @@ function describeTask(item: LibraryItem): Described {
   const approaches = labelOf(APPROACHES, meta.approaches);
   const shape = labelOf(TASK_SHAPES, [meta.shape])[0];
   return {
-    facets: { domain: meta.domains, approach: meta.approaches, shape: [meta.shape], time: timeOf(meta.minutes), age: [String(meta.ageFrom)] },
+    facets: {
+      domain: meta.domains, approach: meta.approaches, shape: [meta.shape], time: timeOf(meta.minutes), age: [String(meta.ageFrom)],
+      difficulty: [meta.difficulty], stage: meta.stage, place: meta.place, frequency: [meta.frequency], goal: meta.goal,
+      authorship: ['standard'],
+    },
     line: [],
     minutes: meta.minutes,
     phrases: sourceId ? [] : meta.phrases,

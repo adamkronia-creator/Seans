@@ -34,6 +34,8 @@ import {
   markedScope,
   NO_MARKS,
   quickPicks,
+  taskQuickPicks,
+  withTaskVariants,
   relaxations,
   type Catalog,
   type Listing,
@@ -151,7 +153,6 @@ interface ListProps {
 
 /** Страница пейджера: выбранные фильтры и пояснения над карточками, карточки или пустая выдача; у каждой страницы своя прокрутка */
 function LibraryList(p: ListProps) {
-  const variants = useTaskVariants();
   const [previewId, setPreviewId] = useState<string>();
   const preview = previewId ? findLibraryTask(previewId) : undefined;
   const data = preview && taskSettings(preview);
@@ -238,7 +239,7 @@ function LibraryList(p: ListProps) {
             favorite={favorite}
             favoriteOnAvatar={catalog.kind !== 'task' && p.catalogLayout === 'list'}
             onPreview={catalog.kind === 'task' ? () => setPreviewId(id) : undefined}
-            hasVariant={catalog.kind === 'task' && variants.some((v) => !v.deleted && v.baseId === id)}
+            hasVariant={entry.d.facets.authorship?.includes('custom')}
             onFavoriteChange={setFavorites ? (on) => setFavorites([id], on) : undefined}
             selecting={p.selecting}
             onClick={p.onOpen}
@@ -348,8 +349,9 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const catalogChips = useRef<HTMLDivElement>(null);
   useListMotion(catalogChips, { attr: 'data-filter-key', axis: 'x', enter: false, leave: true });
 
-  const catalog = useMemo(() => catalogOf(kind, items), [kind, items]);
-  const picks = useMemo<QuickPick[]>(() => quickPicks(catalog), [catalog]);
+  const variants = useTaskVariants();
+  const catalog = useMemo(() => withTaskVariants(catalogOf(kind, items),
+    new Set(variants.filter((v) => !v.deleted).map((v) => v.baseId))), [kind, items, variants]);
 
   const liveOrder = liveSections.join('|');
   /** Страницы пейджера привязаны к номерам, поэтому когда папки добавили, убрали или переставили, пейджер строится заново */
@@ -394,6 +396,9 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const resetKey = `${query}|${JSON.stringify(view.filters)}`;
 
   const index = Math.max(0, sections.indexOf(section));
+  const picks = useMemo<QuickPick[]>(() => kind === 'task'
+    ? taskQuickPicks(catalog, scopes[index], view.filters)
+    : quickPicks(catalog), [kind, catalog, scopes, index, view.filters]);
   const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll } = useFloatingSearch(root);
 
   const onCatalogScroll = (event: UIEvent<HTMLDivElement>) => {
@@ -637,6 +642,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
   const suggestions = showSuggest && (
     <SuggestPanel
+      grouped={kind === 'task'}
       history={view.history}
       picks={picks}
       onCancel={() => input.current?.blur()}

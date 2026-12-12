@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Badge } from '../Badge/Badge';
 import { IconClose } from '../ChatParts/ChatIcons';
 import { IconHistory } from './FilterIcons';
@@ -11,6 +12,7 @@ export interface QuickPick {
 }
 
 interface SuggestPanelProps {
+  grouped?: boolean;
   history: string[];
   picks: QuickPick[];
   onHistory: (query: string) => void;
@@ -25,26 +27,32 @@ interface SuggestPanelProps {
  * Касание по кнопке панели не отнимает у поля фокус (клавиатура остаётся, пока человек выбирает), а касание пустого места
  * закрывает панель: поле теряет фокус, и под ней снова виден список.
  */
-export function SuggestPanel({ history, picks, onHistory, onForget, onClearHistory, onCancel, onPick }: SuggestPanelProps) {
+export function SuggestPanel({ grouped, history, picks, onHistory, onForget, onClearHistory, onCancel, onPick }: SuggestPanelProps) {
+  const [expanded, setExpanded] = useState(false);
+  const recent = grouped && !expanded ? history.slice(0, 3) : history;
+  const historyTitle = grouped ? 'Недавние запросы' : 'Прошлые запросы';
+  const groups = (grouped ? [
+    { title: 'С чем работаем', items: picks.filter((p) => p.facet === 'domain') },
+    { title: 'Быстрые фильтры', items: picks.filter((p) => p.facet !== 'domain') },
+  ] : [{ title: 'Быстрый выбор', items: picks }]).filter((g) => g.items.length);
+  const clear = <button type="button" className="suggest__clear suggest__history-clear" onClick={onClearHistory}>Очистить</button>;
   const cancel = <button type="button" className="suggest__clear" onClick={onCancel}>Отмена</button>;
   return (
     <div
-      className="suggest"
+      className="suggest" data-grouped={grouped || undefined}
       onMouseDown={(e) => {
         if ((e.target as HTMLElement).closest('button')) e.preventDefault();
       }}
     >
       {history.length > 0 && (
-        <section className="suggest__section" aria-label="Прошлые запросы">
+        <section className="suggest__section" aria-label={historyTitle}>
           <div className="suggest__head">
-            <h3 className="suggest__title">Прошлые запросы</h3>
-            <button type="button" className="suggest__clear suggest__history-clear" onClick={onClearHistory}>
-              Очистить
-            </button>
+            <h3 className="suggest__title">{historyTitle}</h3>
+            {!grouped && clear}
             {cancel}
           </div>
           <ul className="suggest__list">
-            {history.map((q) => (
+            {recent.map((q) => (
               <li key={q} className="suggest__item">
                 <button type="button" className="suggest__row" onClick={() => onHistory(q)}>
                   <IconHistory className="suggest__icon" />
@@ -56,16 +64,22 @@ export function SuggestPanel({ history, picks, onHistory, onForget, onClearHisto
               </li>
             ))}
           </ul>
+          {grouped && <div className="suggest__head">
+            {recent.length < history.length && (
+              <button type="button" className="suggest__clear" onClick={() => setExpanded(true)}>Показать все запросы</button>
+            )}
+            {clear}
+          </div>}
         </section>
       )}
-      {picks.length > 0 && (
-        <section className="suggest__section" aria-label="Быстрый выбор">
+      {groups.map(({ title, items }, index) => (
+        <section className="suggest__section" key={title} aria-label={title}>
           <div className="suggest__head">
-            <h3 className="suggest__title">Быстрый выбор</h3>
-            {!history.length && cancel}
+            <h3 className="suggest__title">{title}</h3>
+            {!history.length && index === 0 && cancel}
           </div>
           <div className="suggest__chips">
-            {picks.map((p) => (
+            {items.map((p) => (
               <button key={`${p.facet}:${p.option}`} type="button" className="filter-chip filter-chip--card" aria-label={`${p.label}: ${p.count}`} onClick={() => onPick(p)}>
                 {p.label}
                 <Badge count={p.count} variant="neutral" showZero />
@@ -73,7 +87,7 @@ export function SuggestPanel({ history, picks, onHistory, onForget, onClearHisto
             ))}
           </div>
         </section>
-      )}
+      ))}
     </div>
   );
 }

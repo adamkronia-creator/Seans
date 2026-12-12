@@ -73,6 +73,11 @@ const docOf = ({ item, d }: Entry): IndexDoc => ({
 function resolveFacets(kind: Kind, entries: Entry[]): FacetDef[] {
   const out: FacetDef[] = [];
   for (const facet of FACETS[kind]) {
+    // Собственный вариант можно создать или удалить, пока библиотека открыта.
+    if (facet.id === 'authorship') {
+      out.push(facet);
+      continue;
+    }
     const present = new Set<string>();
     let missing = false;
     for (const e of entries) {
@@ -106,6 +111,16 @@ export function catalogOf(kind: Kind, items: LibraryItem[]): Catalog {
   };
   catalogs.set(items, catalog);
   return catalog;
+}
+
+export function withTaskVariants(catalog: Catalog, baseIds: ReadonlySet<string>): Catalog {
+  if (catalog.kind !== 'task' || !baseIds.size) return catalog;
+  const entries = catalog.entries.map((entry) => {
+    if (!baseIds.has(entry.item.id)) return entry;
+    const facets = { ...entry.d.facets, authorship: ['custom'] };
+    return { ...entry, d: { ...entry.d, facets } };
+  });
+  return { ...catalog, entries, byId: new Map(entries.map((entry) => [entry.item.id, entry])) };
 }
 
 // ——— Фильтры ———
@@ -304,4 +319,17 @@ export function quickPicks(catalog: Catalog, limit = 6): { facet: string; option
     .sort((a, b) => b.count - a.count || a.at - b.at)
     .slice(0, limit)
     .map(({ at: _at, ...pick }) => pick);
+}
+
+export function taskQuickPicks(catalog: Catalog, scope: string[], filters: Filters) {
+  const counts = facetCounts(catalog, { query: '', filters, sort: 'auto' }, scope);
+  const shortcuts = [
+    ['domain', 'guilt', 'Вина'], ['domain', 'anxiety', 'Тревога'],
+    ['domain', 'selfcompassion', 'Самокритика'], ['domain', 'mood', 'Апатия'],
+    ['time', 'fast', 'До 5 мин.'], ['frequency', 'journal', 'Дневники'], ['shape', 'steps', 'Пошаговые'],
+  ];
+  return shortcuts.flatMap(([facet, option, label]) => {
+    const count = counts[facet]?.[option] ?? 0;
+    return count && !filters[facet]?.includes(option) ? [{ facet, option, label, count }] : [];
+  });
 }
