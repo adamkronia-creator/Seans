@@ -1,38 +1,62 @@
 .task-pass-header {
-  --task-header-disc-size: var(--space-8);
+  --task-header-disc-size: var(--size-avatar-sm);
   --task-header-edge-shift: calc((var(--task-header-disc-size) - var(--size-touch)) / 2);
 }
 
-/* Симметричные боковые колонки удерживают название точно в центре шапки. */
 [data-pm] .test-settings__header.task-pass-header {
   flex-direction: column;
   align-items: stretch;
   gap: 0;
-  padding: var(--safe-top) var(--space-3) 0;
+  padding: var(--safe-top) var(--chip-capsule-inset) 0;
 }
 
 .task-pass-header__row {
   display: grid;
-  grid-template-columns: minmax(var(--size-touch), 1fr) minmax(0, max-content) minmax(var(--size-touch), 1fr);
+  grid-template-columns: var(--task-header-disc-size) var(--size-avatar-sm) minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-3);
   min-height: calc(var(--size-touch) + var(--space-3));
   padding-block: var(--space-1);
 }
 
-[data-pm] .test-settings__header.task-pass-header:has(> .task-pass-header__row[data-variant-editor]) {
-  padding: var(--header-top) var(--space-3) var(--header-bottom);
+.task-pass-header__avatar {
+  display: grid;
+  place-items: center;
+  width: var(--size-avatar-sm);
+  height: var(--size-avatar-sm);
+  border-radius: var(--radius-full);
+  overflow: hidden;
 }
 
-.task-pass-header__row[data-variant-editor] {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--header-gap);
-  min-height: 0;
-  padding-block: 0;
+.task-pass-header__avatar img {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
 }
 
-.task-pass-header__row[data-variant-editor] > .task-pass-header__trailing {
-  grid-column: 3;
+.task-pass-header__heading {
+  min-width: 0;
+}
+
+.task-pass-header__subtitle {
+  display: block;
+  color: var(--text-secondary);
+  font: var(--type-bar-status);
+}
+
+[data-pm] .task-pass-header :is(.task-pass-header__title, .task-pass-header__subtitle) {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  text-align: start;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+[data-pm] .task-pass-header__trailing button:not(:focus-visible) {
+  border: 0;
+  outline: none;
+  box-shadow: none;
 }
 
 [data-pm] .tp__phone .test-settings__header.task-pass-header {
@@ -72,8 +96,7 @@
   margin: auto;
   border-radius: inherit;
   background: var(--glass-fill);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
+
 }
 
 [data-pm] .task-header-disc::before {
@@ -82,8 +105,8 @@
 }
 
 .task-header-disc svg {
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
 }
 
 .task-header-disc--start {
@@ -92,8 +115,6 @@
 }
 
 [data-pm] .task-pass-header .task-pass-header__title {
-  display: -webkit-box;
-  grid-column: 2;
   min-width: 0;
   overflow: hidden;
   color: var(--text-primary);
@@ -101,11 +122,6 @@
   font-size: var(--font-size-md);
   line-height: var(--space-5);
   letter-spacing: 0;
-  text-align: center;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
 }
 
 .task-pass-header__trailing {
@@ -113,6 +129,7 @@
 }
 
 .task-pass-header__trailing .lib-card__favorite {
+  --favorite-icon-size: var(--size-icon-lg);
   --favorite-badge-size: var(--task-header-disc-size);
   inset-inline-end: var(--task-header-edge-shift);
 }

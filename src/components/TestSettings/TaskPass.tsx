@@ -1,3 +1,4 @@
+import type { LibraryTask } from '../../data/library';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, setTaskRunStep, useTaskRun } from '../../data/selfTask';
@@ -37,7 +38,7 @@ interface TaskPassProps {
   client?: TaskClient;
   /** Куда класть полосу шагов: место в шапке (null — шапка ещё не готова). Без значения полоса стоит под шапкой сама */
   stripHost?: HTMLElement | null;
-  header?: { title: string; onBack: () => void };
+  header?: { task: LibraryTask; onBack: () => void };
 }
 
 /**

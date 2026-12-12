@@ -7,7 +7,9 @@ import { Frame } from '../Frame/Frame';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
 import { REGULATION_TITLE } from './FormPanel';
-import { TestSettingsBack } from './TestHeader';
+import type { LibraryTask } from '../../data/library';
+import { taskApproachName } from '../../data/libraryMeta';
+import { getTaskVariant } from '../../data/taskVariants';
 import '../EditSheet/EditSheet.css';
 import './TestPass.css';
 import './TaskHeader.css';
@@ -111,22 +113,27 @@ function PassProgress({ at, total }: { at: number; total: number }) {
   );
 }
 
-export function TaskPassHeader({ title, onBack, progress, trailing, variantEditor }: {
-  title: string;
+export function TaskPassHeader({ task, onBack, progress, trailing, variantEditor }: {
+  task: LibraryTask;
   onBack: () => void;
   progress?: { at: number; total: number; onSteps: () => void };
   trailing?: ReactNode;
   variantEditor?: boolean;
 }) {
+  const subtitle = variantEditor || getTaskVariant(task.id) ? 'Свой вариант' : taskApproachName(task.id) ?? 'Задание';
   return (
     <header className="test-settings__header task-pass-header">
       <div className="task-pass-header__row" data-variant-editor={variantEditor || undefined}>
-        {variantEditor ? <TestSettingsBack onBack={onBack} /> : (
-          <button type="button" className="task-pass-header__action task-header-disc task-header-disc--start task-pass-header__back" aria-label="Назад" onClick={onBack}>
-            <IconBackStep aria-hidden="true" />
-          </button>
-        )}
-        <h1 className="test-settings__name task-pass-header__title">{title}</h1>
+        <button type="button" className="task-pass-header__action task-header-disc task-header-disc--start task-pass-header__back" aria-label="Назад" onClick={onBack}>
+          <IconBackStep aria-hidden="true" />
+        </button>
+        <span className="task-pass-header__avatar" style={{ backgroundColor: task.tint }}>
+          <img src={task.icon} alt="" />
+        </span>
+        <div className="task-pass-header__heading">
+          <h1 className="task-pass-header__title" title={task.title}>{task.title}</h1>
+          <span className="task-pass-header__subtitle" title={subtitle}>{subtitle}</span>
+        </div>
         <div className="task-pass-header__trailing">
           {progress ? (
             <button type="button" className="task-pass-header__action task-pass-header__steps" aria-haspopup="dialog"

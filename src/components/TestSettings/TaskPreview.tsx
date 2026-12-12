@@ -48,7 +48,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
           <span className="tp__notch" />
         </div>
         {compact ? (
-          <TaskPassHeader title={task.title} onBack={onClose} progress={finished ? undefined : stepProgress} />
+          <TaskPassHeader task={task} onBack={onClose} progress={finished ? undefined : stepProgress} />
         ) : (
           <>
             <TestHeader test={task} kind="task" client={{}} status="Предпросмотр задания" />
