@@ -121,7 +121,7 @@ export function TaskPassHeader({ title, onBack, progress, trailing, variantEdito
     <header className="test-settings__header task-pass-header">
       <div className="task-pass-header__row" data-variant-editor={variantEditor || undefined}>
         {variantEditor ? <TestSettingsBack onBack={onBack} /> : (
-          <button type="button" className="chat__action task-pass-header__back" aria-label="Назад" onClick={onBack}>
+          <button type="button" className="task-pass-header__action task-pass-header__back" aria-label="Назад" onClick={onBack}>
             <IconBackStep aria-hidden="true" />
           </button>
         )}
