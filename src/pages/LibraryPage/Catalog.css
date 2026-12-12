@@ -262,7 +262,7 @@
   left: auto;
 }
 
-[data-pm] .catalog-library .library-page__list--cards .lib-card--selected .lib-card__heart {
+[data-pm] .catalog-library:not([data-tasks]) .library-page__list--cards .lib-card--selected .lib-card__heart {
   right: var(--space-10);
 }
 
@@ -320,7 +320,7 @@
   box-shadow: 0 var(--hairline) var(--space-1) color-mix(in srgb, var(--palette-pink) 45%, transparent);
 }
 
-[data-pm] .catalog-library .library-page__list--cards .lib-card--selected .lib-card__favorite {
+[data-pm] .catalog-library:not([data-tasks]) .library-page__list--cards .lib-card--selected .lib-card__favorite {
   inset-inline-end: var(--size-touch);
 }
 
@@ -335,4 +335,73 @@
     opacity: 0;
     transform: translateY(calc(-1 * var(--space-2)));
   }
+}
+
+[data-pm] .catalog-library[data-tasks] .chats-header__top--select {
+  height: calc(var(--size-touch) + var(--space-3));
+  padding: var(--space-1) var(--chip-capsule-inset);
+  gap: var(--space-3);
+}
+
+[data-pm] .catalog-library[data-tasks] .chats-header__action:not(:focus-visible) {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+.catalog-library[data-tasks] .chats-header__action svg {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+}
+
+.catalog-library[data-tasks] .chats-header__count {
+  margin: 0;
+  min-width: 0;
+}
+
+.library-selection__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-list-title);
+  color: var(--text-primary);
+}
+
+[data-pm] .catalog-library[data-tasks] .lib-card__check {
+  display: none;
+}
+
+[data-pm] .catalog-library[data-tasks] .lib-card--selected .test-card__avatar {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+[data-pm] .catalog-library[data-tasks] .library-page__list:not(.catalog-cards) > .lib-card--selected {
+  outline: var(--hairline) solid var(--text-link);
+  outline-offset: calc(-1 * var(--hairline));
+}
+
+[data-pm] .catalog-library[data-tasks] .lib-card--selected .test-card {
+  background: var(--accent-gradient-soft);
+}
+
+[data-pm] .catalog-library[data-tasks] .library-send__button {
+  background: var(--accent-gradient);
+  border-radius: var(--radius-pill);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+  box-shadow: none;
+}
+
+[data-pm] .catalog-library[data-tasks] .lib-card--selected .test-card[aria-pressed]:not(:focus-visible) {
+  outline: none;
+}
+
+[data-pm] .catalog-library[data-tasks] .catalog-cards > .lib-card--selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: var(--hairline) solid var(--text-link);
+  pointer-events: none;
 }

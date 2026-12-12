@@ -41,7 +41,7 @@ export function LibraryCard({ test, cover, coverBadge, description, favorite, fa
   const newPin = useJustOn(pinned);
   return (
     <li className={`lib-card${favorite && !onFavoriteChange ? ' lib-card--fav' : ''}${favoriteOnAvatar ? ' lib-card--favorite-on-avatar' : ''}${selected ? ' lib-card--selected' : ''}${newFav ? ' lib-card--fav-new' : ''}${newPin ? ' lib-card--pin-new' : ''}`} data-item={test.id}>
-      <button type="button" className="test-card" aria-description={favorite ? 'В избранном' : undefined} onClick={(e) => !swallow(e) && onClick?.(test, e.currentTarget.closest('li') ?? e.currentTarget)} {...handlers}>
+      <button type="button" className="test-card" aria-pressed={selecting ? selected : undefined} aria-description={favorite ? 'В избранном' : undefined} onClick={(e) => !swallow(e) && onClick?.(test, e.currentTarget.closest('li') ?? e.currentTarget)} {...handlers}>
         <span className="test-card__avatar" style={{ '--tint': test.tint } as CSSProperties}>
           <img className={cover ? 'lib-card__cover' : 'test-card__icon'} src={cover ?? test.icon} alt="" loading="lazy" decoding="async" />
           {cover && coverBadge && <span className="lib-card__abbr">{coverBadge}</span>}

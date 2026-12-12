@@ -184,7 +184,7 @@ export function ChatsHeader({
           )}
         </div>
       )}
-      {!selection && inlineSearch}
+      {(!selection || compactTaskHeader) && inlineSearch}
       {chipsRow}
     </header>
   );

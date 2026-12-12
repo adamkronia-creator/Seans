@@ -17,6 +17,8 @@ import { SwipePager } from '../SwipePager/SwipePager';
 import { useChipPill } from '../../utils/useChipPill';
 import { pinSheetForExit } from '../../utils/exitAnimation';
 import { normalize } from '../../utils/ruText';
+import { Badge } from '../Badge/Badge';
+import { CHATS } from '../../data/chats';
 import { SELF_ID } from './TestActions';
 import './SendSheet.css';
 
@@ -31,7 +33,8 @@ export const SEND_MS = 3000;
 
 type State = 'idle' | 'sending' | 'sent';
 
-interface SendSheetProps {
+interface DeliveryProps {
+  batch?: never;
   /** Что отправляем: «тест» или «задание» (для подписей) */
   noun: string;
   /** Ссылка на тест или задание: её копируют и отправляют через системное «Поделиться» */
@@ -51,12 +54,23 @@ interface SendSheetProps {
   onClose: () => void;
 }
 
+type SendSheetProps = DeliveryProps | {
+  noun: string;
+  onClose: () => void;
+  batch: { initial: string[]; onContinue: (ids: string[]) => void };
+};
+
 /**
  * «Отправить»: получатели в виде строк «выбранных чатов» (фото, имя, роль), справа кнопка «Отправить». Нажатие запускает обводку кнопки,
  * надпись меняется на «Отменить»; когда обводка заполнилась, отправка идёт, под именем «Отправлено», а кнопка становится «Открыть чат».
  * Закрытое окно отменяет незавершённую отправку. Нижние действия остаются за пределами прокрутки списка.
  */
-export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkError, onPass, passLabel = 'Пройти', onClose }: SendSheetProps) {
+export function SendSheet(props: SendSheetProps) {
+  const { noun, batch, onClose } = props;
+  const isBatch = Boolean(batch);
+  const delivery = batch ? undefined : props;
+  const { url, title, chatId, onDeliver, onCopy, linkError, onPass, passLabel = 'Пройти' } = delivery ?? {};
+  const [picked, setPicked] = useState(batch?.initial ?? []);
   const sheet = useRef<HTMLDivElement>(null);
   const timers = useRef<Record<string, number>>({});
   const dismiss = () => {
@@ -82,7 +96,7 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
   useLayoutEffect(() => {
     const panel = sheet.current;
     const screen = document.querySelector('.screen[data-layer="top"]');
-    const chips = screen?.querySelector('.ts-settings-chips');
+    const chips = screen?.querySelector(isBatch ? '.catalog-library .screen-header__chips' : '.ts-settings-chips');
     if (!panel || !chips) return;
     const alignTop = () => panel.style.setProperty('--sheet-top', `${chips.getBoundingClientRect().top}px`);
     const observer = new ResizeObserver(alignTop);
@@ -95,17 +109,19 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
       observer.disconnect();
       window.removeEventListener('resize', alignTop);
     };
-  }, []);
+  }, [isBatch]);
   const myAvatar = useAvatarSrc();
   const chats = useChats();
   const origin = useChat(chatId ?? '');
   const folders = useFolders('chats');
   const sectionOrder = useFolderSections('chats');
   const [folder, setFolder] = useState('all');
+  const clients = batch ? CHATS.filter((c) => c.category === 'clients') : undefined;
   const sections = sectionOrder.flatMap<{ id: string; name: string; ids: readonly string[] | null; muted?: boolean; color?: string; ink?: string; badge?: string }>((id) => {
     if (id === 'all') return [{ id, name: 'Все', ids: null }];
     const section = folders.find((item) => item.id === id);
-    return section ? [section] : [];
+    if (!section || (clients && !clients.some((c) => section.ids.includes(c.id)) && !section.ids.includes(SELF_ID))) return [];
+    return [section];
   });
   const index = Math.max(0, sections.findIndex(({ id }) => id === folder));
   const folderKey = sections.map(({ id }) => id).join('|');
@@ -114,7 +130,7 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
   const candidates = origin && !chats.some(({ id }) => id === origin.id) ? [...chats, origin] : chats;
   const rows = [
     { id: SELF_ID, name: 'Себе', note: 'Избранное', avatar: myAvatar },
-    ...candidates
+    ...(clients ?? candidates)
       .filter((c) => !c.favorites && !c.blocked && (!c.archived || c.id === chatId) && canWrite(getGroup(c.id)))
       .map((c) => ({ id: c.id, name: c.name, note: roleOf(c), avatar: c.avatar })),
   ];
@@ -136,7 +152,7 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
         set(id, 'idle');
         return;
       }
-      deliver.current(id);
+      deliver.current?.(id);
       set(id, 'sent');
     }, SEND_MS);
   };
@@ -146,7 +162,7 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
     set(id, 'idle');
   };
   const share = () => {
-    if (!url) return;
+    if (!url || !onCopy) return;
     if (typeof navigator.share === 'function') {
       void navigator.share({ title, url }).catch((error: unknown) => {
         if (!(error instanceof DOMException && error.name === 'AbortError')) onCopy(url);
@@ -197,14 +213,25 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
           <ul className="send-list" aria-label={`Кому отправить ${noun}`}>
             {shown.map((r) => {
               const sent = state[r.id] === 'sent';
-              return (
-                <li key={r.id} className="send-row">
+              const content = (
+                <>
                   <Avatar src={r.avatar} alt="" size={48} />
                   <span className="send-row__text">
                     <span className="send-row__name">{r.name}</span>
                     <span className={`send-row__note${sent ? ' send-row__note--sent' : ''}`}>{sent ? 'Отправлено' : r.note}</span>
                   </span>
-                  {action(r.id)}
+                </>
+              );
+              const selected = picked.includes(r.id);
+              return (
+                <li key={r.id} className="send-row">
+                  {batch ? (
+                    <button type="button" className="send-row send-row__pick" aria-pressed={selected}
+                      onClick={() => setPicked((ids) => ids.includes(r.id) ? ids.filter((id) => id !== r.id) : [...ids, r.id])}>
+                      {content}
+                      <span className="send-row__choice" aria-hidden="true" />
+                    </button>
+                  ) : <>{content}{action(r.id)}</>}
                 </li>
               );
             })}
@@ -217,7 +244,7 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
 
   return (
     <SheetOverlay onClose={dismiss}>
-      <div ref={sheet} className="sheet send-sheet" role="dialog" aria-modal="true" aria-label="Отправить">
+      <div ref={sheet} className="sheet send-sheet" role="dialog" aria-modal="true" aria-label={batch ? 'Выберите получателей' : 'Отправить'}>
         <div className="send-sheet__filters sheet-menu-search">
           <div className="send-sheet__search">
             <SearchField value={query} onChange={setQuery} placeholder="Поиск чатов" onClear={() => setQuery('')} />
@@ -226,7 +253,7 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
             <span className="chips-pill" aria-hidden="true" />
             {sections.map(({ id, name, ids, muted, color, ink, badge }, tab) => {
               const members = ids && new Set(ids);
-              const count = chats.filter((chat) => !chat.archived && !chat.favorites && chat.unread > 0 && (!members || members.has(chat.id))).length;
+              const count = batch ? rows.filter((row) => !members || members.has(row.id)).length : chats.filter((chat) => !chat.archived && !chat.favorites && chat.unread > 0 && (!members || members.has(chat.id))).length;
               return <Chip key={id} follow tone="chat" active={tab === index} count={count} muted={muted}
                 paint={{ color, ink, badge }} onClick={() => setFolder(id)}>{name}</Chip>;
             })}
@@ -235,22 +262,31 @@ export function SendSheet({ noun, url, title, chatId, onDeliver, onCopy, linkErr
         <div className="send-sheet__content">
           <SwipePager key={folderKey} className="send-sheet__pager" onPosition={onPosition} index={index} pages={pages} onIndexChange={(tab) => setFolder(sections[tab].id)} />
           {linkError && <p className="task-hint send-tools__error" role="status">Не удалось подготовить ссылку на вариант</p>}
-          <div className="send-tools">
-            <button type="button" className="send-tools__item" disabled={!url} onClick={() => url && onCopy(url)}>
-              <span className="send-tools__disc"><CopyIcon /></span>
-              Скопировать ссылку
-            </button>
-            {onPass && (
-              <button type="button" className="send-tools__item" onClick={onPass}>
-                <span className="send-tools__disc send-tools__disc--accent"><IconPass /></span>
-                {passLabel}
+          {batch ? (
+            <div className="sheet__footer send-sheet__batch">
+              <button type="button" className="sheet__button" onClick={dismiss}>Отмена</button>
+              <button type="button" className="sheet__button sheet__button--primary" disabled={!picked.length} onClick={() => batch.onContinue(picked)}>
+                Далее <Badge count={picked.length} variant="inverse" showZero />
               </button>
-            )}
-            <button type="button" className="send-tools__item" disabled={!url} onClick={share}>
-              <span className="send-tools__disc"><IconShareLine /></span>
-              Поделиться через…
-            </button>
-          </div>
+            </div>
+          ) : (
+            <div className="send-tools">
+              <button type="button" className="send-tools__item" disabled={!url} onClick={() => url && onCopy?.(url)}>
+                <span className="send-tools__disc"><CopyIcon /></span>
+                Скопировать ссылку
+              </button>
+              {onPass && (
+                <button type="button" className="send-tools__item" onClick={onPass}>
+                  <span className="send-tools__disc send-tools__disc--accent"><IconPass /></span>
+                  {passLabel}
+                </button>
+              )}
+              <button type="button" className="send-tools__item" disabled={!url} onClick={share}>
+                <span className="send-tools__disc"><IconShareLine /></span>
+                Поделиться через…
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </SheetOverlay>

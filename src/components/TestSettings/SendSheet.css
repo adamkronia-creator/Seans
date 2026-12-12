@@ -44,6 +44,7 @@
 }
 
 .send-sheet__filters {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   flex: none;
   gap: var(--controls-gap);
@@ -234,4 +235,58 @@
 
 .send-tools__item:disabled {
   opacity: 0.5;
+}
+
+.send-row__pick {
+  width: 100%;
+  color: inherit;
+  text-align: start;
+}
+
+.send-row__choice {
+  flex: none;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  border: var(--hairline) solid var(--text-secondary);
+  border-radius: var(--radius-full);
+}
+
+.send-row__pick[aria-pressed='true'] .send-row__choice {
+  border: 0;
+  background: var(--accent-gradient);
+  display: grid;
+  place-items: center;
+}
+
+.send-row__pick[aria-pressed='true'] .send-row__choice::after {
+  content: '';
+  width: var(--space-2);
+  height: var(--space-3);
+  border: solid var(--action-primary-text);
+  border-width: 0 2px 2px 0;
+  transform: translateY(calc(-1 * var(--hairline))) rotate(45deg);
+}
+
+[data-pm] .send-sheet .send-sheet__batch {
+  padding-top: var(--space-4);
+}
+
+[data-pm] .send-sheet .send-sheet__batch .sheet__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-pill);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+  box-shadow: none;
+}
+
+[data-pm] .send-sheet .send-sheet__batch .sheet__button--primary {
+  background: var(--accent-gradient);
+}
+
+[data-pm] .send-sheet .send-list button.send-row__pick[aria-pressed]:not(:focus-visible) {
+  outline: none;
+  background: transparent;
 }
