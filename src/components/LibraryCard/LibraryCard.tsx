@@ -72,7 +72,7 @@ export function LibraryCard({ test, trailing, inlineFavorite, hasVariant, cover,
             <span className="test-card__title">
               <Highlight text={test.title} words={marks} />
             </span>
-            {inlineFavorite && onFavoriteChange && (
+            {inlineFavorite && favorite && onFavoriteChange && (
               <FavoriteButton plain title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />
             )}
             {hasVariant && <Variant className="lib-task-variant" role="img" aria-label="Есть свой вариант" />}

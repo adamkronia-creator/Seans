@@ -33,8 +33,15 @@ import {
   type FolderScope,
 } from '../../data/folders';
 import { LibraryCard } from '../../components/LibraryCard/LibraryCard';
-import { useTaskVariants } from '../../data/taskVariants';
-import { useTaskFavorites, useTaskPinned, toggleTaskFavorite, LIBRARY, TASK_LIBRARY } from '../../data/library';
+import { SearchField } from '../../components/SearchField/SearchField';
+import { Chip } from '../../components/Chip/Chip';
+import { SwipePager } from '../../components/SwipePager/SwipePager';
+import { SheetOverlay } from '../../components/EditSheet/SheetOverlay';
+import { useSheet } from '../../components/EditSheet/useSheet';
+import { useChipPill } from '../../utils/useChipPill';
+import { normalize } from '../../utils/ruText';
+import '../../components/TestSettings/SendSheet.css';
+import { useTaskFavorites, useTaskPinned, LIBRARY, TASK_LIBRARY } from '../../data/library';
 import { goBack, guardBack, navigate } from '../../router';
 import { useSwipeBack } from '../../utils/swipeBack';
 import './FolderPage.css';
@@ -129,18 +136,14 @@ function FolderPaint({ folder, onOpen }: { folder: Folder; onOpen: () => void })
 }
 
 function FolderTasks({ folder }: { folder: Folder }) {
-  const favorites = useTaskFavorites();
   const pinned = useTaskPinned();
-  const variants = useTaskVariants();
   const tasks = TASK_LIBRARY.filter(t => folder.ids.includes(t.id))
     .sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
   return (
     <div className="catalog-library folder-tasks">
       <ul className="library-page__list">
         {tasks.map(task => (
-          <LibraryCard key={task.id} test={task} task inlineFavorite favorite={favorites.has(task.id)}
-            onFavoriteChange={() => toggleTaskFavorite(task.id)} pinned={pinned.has(task.id)}
-            hasVariant={variants.some(v => !v.deleted && v.baseId === task.id)}
+          <LibraryCard key={task.id} test={task} task favorite={false}
             onClick={() => navigate(`/tasks/${task.id}`)}
             trailing={<button type="button" className="fp__remove" aria-label={`Убрать «${task.title}» из папки`}
               onClick={() => removeFromFolder('tasks', folder.id, task.id)}><IconClose /></button>} />
@@ -218,8 +221,6 @@ interface PickProps {
  * Снять отметку тоже можно — так же, как убрать строку на самом экране. Применяется по «Готово».
  */
 function PickSheet({ scope, folder, entries, onClose }: PickProps) {
-  const [query, setQuery] = useState('');
-  const visible = entries.filter(e => (e.title + ' ' + e.note).toLowerCase().includes(query.trim().toLowerCase()));
   const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set(folder.ids));
   const text = TEXTS[scope];
 
@@ -239,6 +240,29 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
     onClose();
   };
 
+  const rows = (items: Entry[]) => (
+    <ul className="fp-pick" aria-label={text.add}>
+      {items.map((entry) => {
+        const on = chosen.has(entry.id);
+        return (
+          <li key={entry.id}>
+            <button type="button" role="checkbox" aria-checked={on} className="fp-pick__row" onClick={() => toggle(entry.id)}>
+              <span className={`fp-pick__box${on ? ' fp-pick__box--on' : ''}`} aria-hidden="true">
+                <IconCheck />
+              </span>
+              {entry.visual}
+              <EntryText entry={entry} prefix="fp-pick" />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  if (scope === 'tasks') {
+    return <TaskPicker entries={entries} chosen={chosen} rows={rows} onClose={onClose} save={save} />;
+  }
+
   return (
     <Frame
       title={text.add}
@@ -255,27 +279,65 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
         </>
       }
     >
-      {scope === 'tasks' && <input className="folder-search" type="search" aria-label="Поиск по заданиям" placeholder="Поиск по заданиям" value={query} onChange={e => setQuery(e.target.value)} />}
       <section className="sheet__card">
-        {!visible.length && query && <p>Задания не найдены</p>}
-        <ul className="fp-pick" aria-label={text.add}>
-          {visible.map((entry) => {
-            const on = chosen.has(entry.id);
-            return (
-              <li key={entry.id}>
-                <button type="button" role="checkbox" aria-checked={on} className="fp-pick__row" onClick={() => toggle(entry.id)}>
-                  <span className={`fp-pick__box${on ? ' fp-pick__box--on' : ''}`} aria-hidden="true">
-                    <IconCheck />
-                  </span>
-                  {entry.visual}
-                  <EntryText entry={entry} prefix="fp-pick" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {rows(entries)}
       </section>
     </Frame>
+  );
+}
+
+function TaskPicker({ entries, chosen, rows, onClose, save }: {
+  entries: Entry[];
+  chosen: ReadonlySet<string>;
+  rows: (items: Entry[]) => ReactNode;
+  onClose: () => void;
+  save: () => void;
+}) {
+  useSheet(onClose);
+  const favorites = useTaskFavorites();
+  const [query, setQuery] = useState('');
+  const [index, setIndex] = useState(0);
+  const { row, onPosition } = useChipPill('folder-tasks');
+  const term = normalize(query);
+  const matches = entries.filter(e => normalize(e.title + ' ' + e.note).includes(term));
+  const groups = [
+    { name: 'Все', items: matches },
+    { name: 'Выбранные', items: matches.filter(e => chosen.has(e.id)) },
+    { name: 'Избранное', items: matches.filter(e => favorites.has(e.id)) },
+  ];
+  const pages = groups.map(({ name, items }) => ({
+    key: name,
+    node: (
+      <div className="send-sheet__recipients" data-sheet-scroll key={term}>
+        {items.length ? rows(items) : <p className="send-empty">{term ? 'Задания не найдены' : 'Здесь пока нет заданий'}</p>}
+      </div>
+    ),
+  }));
+  return (
+    <SheetOverlay onClose={onClose}>
+      <div className="sheet send-sheet folder-picker" role="dialog" aria-modal="true" aria-label="Добавить задания">
+        <div className="send-sheet__filters sheet-menu-search">
+          <div className="send-sheet__search">
+            <SearchField value={query} onChange={setQuery} placeholder="Поиск по заданиям" onClear={() => setQuery('')} />
+          </div>
+          <div className="screen-header__chips send-sheet__folders" ref={row} role="group" aria-label="Задания" data-hscroll>
+            <span className="chips-pill" aria-hidden="true" />
+            {groups.map(({ name, items }, tab) => (
+              <Chip key={name} follow tone="chat" active={tab === index} count={items.length} onClick={() => setIndex(tab)}>{name}</Chip>
+            ))}
+          </div>
+        </div>
+        <div className="send-sheet__content">
+          <SwipePager className="send-sheet__pager" pages={pages} index={index} onPosition={onPosition} onIndexChange={setIndex} />
+          <div className="sheet__footer send-sheet__batch">
+            <button type="button" className="sheet__button" onClick={onClose}>Отмена</button>
+            <button type="button" className="sheet__button sheet__button--primary" onClick={save}>
+              Готово <Badge count={chosen.size} showZero variant="inverse" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </SheetOverlay>
   );
 }
 
