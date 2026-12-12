@@ -85,15 +85,45 @@
 
 /* ——— Окно фильтров ——— */
 
-.filter-group {
-  padding: var(--space-3) var(--space-4);
+.sheet-overlay:has(> .filter-sheet) {
+  --sheet-inset: var(--space-4);
+}
+
+[data-pm] .sheet.filter-sheet:has(> .sheet__close) {
+  --sheet-top: calc(var(--safe-top) + var(--header-h) + var(--size-control) + var(--controls-gap));
+  --sheet-max-h: calc(100dvh - var(--sheet-top) - var(--sheet-inset) - var(--safe-bottom));
+  padding-block-start: 0;
+}
+
+[data-pm] .filter-sheet > .sheet__close {
+  inset-block-start: calc((var(--space-4) + var(--sheet-handle-area)) / -2);
+}
+
+[data-pm] .filter-sheet .sheet__body {
+  scrollbar-width: none;
+}
+
+[data-pm] .filter-sheet .sheet__card.filter-group {
+  padding: var(--space-4);
+  outline: var(--hairline) solid var(--divider);
+  outline-offset: calc(-1 * var(--hairline));
 }
 
 .filter-group__title {
-  margin: var(--heading-top) 0 calc(var(--heading-bottom) * -1);
-  padding: 0 var(--heading-inset);
-  color: var(--text-secondary, var(--color-text-secondary));
-  font: var(--type-label, 600 var(--font-size-label)/var(--line-height-label) var(--font-family));
+  margin: 0 0 var(--space-3);
+  color: var(--text-primary);
+  font: var(--type-list-title);
+}
+
+[data-pm] .filter-group__chips .chip {
+  max-width: 100%;
+  height: auto;
+  min-height: var(--space-8);
+  padding-block: var(--space-1);
+  font: var(--type-label);
+  white-space: normal;
+  text-align: start;
+  overflow-wrap: anywhere;
 }
 
 .filter-group__chips {
@@ -329,20 +359,24 @@
   font-weight: var(--font-weight-medium);
 }
 
-/* Окно фильтров: «Сбросить» по размеру подписи, остальное — итог: «Показать 12 тестов» не упирается в края на узком экране */
-.sheet__button.filter-sheet__reset {
-  flex: 0 0 auto;
-  padding: 0 var(--space-5);
+[data-pm] .sheet.filter-sheet .sheet__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+  box-shadow: none;
 }
 
-.sheet__button.filter-sheet__apply {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 0 var(--space-3);
-  white-space: nowrap;
+[data-pm] .sheet.filter-sheet .filter-sheet__apply {
+  background: var(--accent-gradient);
 }
 
-/* От заголовка окна до первой группы 16: верхний зазор первой подписи убран */
-[data-pm] .sheet .filter-group__title:first-child {
-  margin-top: 0;
+[data-pm] .filter-sheet__apply .badge {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  padding: 0;
 }

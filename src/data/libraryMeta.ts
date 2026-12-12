@@ -50,7 +50,7 @@ const TASK_DOMAINS: Option[] = [
   { id: 'anxiety', label: 'Тревога', concepts: ['anxiety'] },
   { id: 'mood', label: 'Депрессия и выгорание', concepts: ['depression', 'burnout', 'activity'] },
   { id: 'guilt', label: 'Вина и ответственность', concepts: ['guilt'] },
-  { id: 'thoughts', label: 'Мысли и убеждения', concepts: ['thoughts'] },
+  { id: 'thoughts', label: 'Автоматические мысли', concepts: ['thoughts'] },
   { id: 'values', label: 'Ценности и желания', concepts: ['values'] },
   { id: 'selfcompassion', label: 'Самокритика и поддержка' },
   { id: 'communication', label: 'Общение и границы' },
@@ -76,9 +76,9 @@ const TASK_SHAPES: Option[] = [
 ];
 
 const TIMES: Option[] = [
-  { id: 'fast', label: 'До 5 минут' },
-  { id: 'mid', label: '5–15 минут' },
-  { id: 'long', label: 'Больше 15 минут' },
+  { id: 'fast', label: 'До 5 мин.' },
+  { id: 'mid', label: '5-15 мин.' },
+  { id: 'long', label: 'Больше 15 мин.' },
 ];
 
 /** До 5 минут / до 15 / дольше: по верхней границе времени */

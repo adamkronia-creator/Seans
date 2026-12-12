@@ -1,4 +1,5 @@
-import { Fragment, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { Badge } from '../Badge/Badge';
 import { Chip } from '../Chip/Chip';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
@@ -41,44 +42,40 @@ export function FilterSheet({ catalog, view, scope, favorites, noun, onApply, on
 
   return (
     <SheetOverlay onClose={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label="Фильтры">
-        <div className="sheet__header">
-          <h2 className="sheet__heading">Фильтры</h2>
-        </div>
+      <div className="sheet filter-sheet" role="dialog" aria-modal="true" aria-label="Фильтры">
         <div className="sheet__body">
           {catalog.facets.map((facet) => (
-            <Fragment key={facet.id}>
-              <h3 className="filter-group__title">{facet.label}:</h3>
-              <section className="sheet__card filter-group" aria-label={facet.label}>
-                <div className="filter-group__chips">
-                  {facet.options.map((option) => {
-                    const on = (draft[facet.id] ?? []).includes(option.id);
-                    const count = counts[facet.id]?.[option.id] ?? 0;
-                    return (
-                      <Chip key={option.id} active={on} count={count} ariaLabel={`${option.label}: ${count}`} disabled={!on && count === 0} onClick={() => toggle(facet.id, option.id)}>
-                        {option.label}
-                      </Chip>
-                    );
-                  })}
-                </div>
-              </section>
-            </Fragment>
+            <section key={facet.id} className="sheet__card filter-group" aria-label={facet.label}>
+              <h2 className="filter-group__title">{facet.label}</h2>
+              <div className="filter-group__chips">
+                {facet.options.map((option) => {
+                  const on = (draft[facet.id] ?? []).includes(option.id);
+                  const count = counts[facet.id]?.[option.id] ?? 0;
+                  return (
+                    <Chip key={option.id} active={on} count={count} ariaLabel={`${option.label}: ${count}`} disabled={!on && count === 0} onClick={() => toggle(facet.id, option.id)}>
+                      {option.label}
+                    </Chip>
+                  );
+                })}
+              </div>
+            </section>
           ))}
         </div>
         <div className="sheet__footer">
-          <button type="button" className="sheet__button filter-sheet__reset" disabled={countFilters(draft) === 0} onClick={() => setDraft({})}>
+          <button type="button" className="sheet__button" disabled={countFilters(draft) === 0} onClick={() => setDraft({})}>
             Сбросить
           </button>
           <button
             type="button"
             className="sheet__button sheet__button--primary filter-sheet__apply"
+            aria-label={`Показать ${total} ${plural(total, noun)}`}
             disabled={total === 0}
             onClick={() => {
               onApply(draft);
               onClose();
             }}
           >
-            {total === 0 ? 'Ничего нет' : `Показать ${total} ${plural(total, noun)}`}
+            Показать <Badge count={total} variant="inverse" showZero />
           </button>
         </div>
       </div>
