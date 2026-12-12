@@ -376,6 +376,11 @@
   backdrop-filter: var(--glass-filter);
 }
 
+[data-pm] .task-pass-header__back:not(:focus-visible) {
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+}
+
 [data-pm] .task-pass-header .task-pass-header__title {
   display: -webkit-box;
   grid-column: 2;
