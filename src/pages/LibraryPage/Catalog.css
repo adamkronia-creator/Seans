@@ -432,8 +432,7 @@
 }
 
 [data-pm] .catalog-library .lib-card__top .lib-card__favorite {
-  --favorite-badge-size: var(--space-5);
-  --favorite-icon-size: var(--space-3);
+  --favorite-icon-size: var(--space-5);
   --favorite-target-size: var(--space-5);
   position: relative;
   z-index: 2;
@@ -456,4 +455,17 @@
   color: var(--text-link);
   width: var(--space-5);
   height: var(--space-5);
+}
+
+.catalog-cards .lib-task-variant {
+  margin-inline-start: var(--space-1);
+}
+
+.library-page__list:not(.catalog-cards) .lib-task-variant {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+[data-pm] .catalog-library[data-tasks] .chats-header__action.task-heart-action {
+  background: transparent;
 }

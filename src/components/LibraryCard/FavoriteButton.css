@@ -32,7 +32,28 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .lib-card__favorite.is-pop svg {
+  .lib-card__favorite.is-pop :is(svg, .task-heart) {
     animation: pop-in 0.36s var(--ease-spring) backwards;
   }
+}
+
+.lib-card__favorite.is-plain::before {
+  content: none;
+}
+
+.task-heart {
+  display: block;
+  width: var(--favorite-icon-size, var(--size-icon-lg));
+  height: var(--favorite-icon-size, var(--size-icon-lg));
+  background: var(--palette-black);
+  mask: url('../../assets/icons/solar/heart.svg') center / contain no-repeat;
+}
+
+.task-heart.is-filled {
+  background: linear-gradient(135deg, var(--palette-mix-blossom), var(--palette-pink));
+  mask-image: url('../../assets/icons/solar/heart-bold.svg');
+}
+
+.lib-card__favorite.is-plain {
+  --controls-outline: none;
 }

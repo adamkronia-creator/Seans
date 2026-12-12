@@ -1,6 +1,5 @@
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
-import IconHeart from '../../assets/icons/solar/heart.svg?react';
-import IconHeartFilled from '../../assets/icons/solar/heart-bold.svg?react';
+import { TaskHeart } from '../../components/LibraryCard/FavoriteButton';
 import IconPin from '../../assets/icons/solar/pin.svg?react';
 import IconPinFilled from '../../assets/icons/solar/pin-bold.svg?react';
 import IconAddFolder from '../../assets/icons/solar/add-folder.svg?react';
@@ -112,7 +111,6 @@ export function useLibrarySelection(o: Options) {
     const allFav = picked.every((p) => o.favorites.has(p.id));
     const allPinned = picked.every((p) => o.pinned.has(p.id));
     const task = o.kind === 'task';
-    const Heart = allFav ? IconHeartFilled : IconHeart;
     const Pin = allPinned ? IconPinFilled : IconPin;
     const folderItems: ChipMenuItem[] = folders.map((f) => ({
       key: f.id,
@@ -135,14 +133,14 @@ export function useLibrarySelection(o: Options) {
         </span>
         <button
           type="button"
-          className="chats-header__action"
+          className={task ? 'chats-header__action task-heart-action' : 'chats-header__action'}
           aria-label={allFav ? 'Убрать из избранного' : 'Добавить в избранное'}
           onClick={() => {
             o.onSetFavorites(ids, !allFav);
             done(allFav ? `Убрано из избранного: ${count(n)}` : `Добавлено в избранное: ${count(n)}`);
           }}
         >
-          {task ? <Heart /> : allFav ? <IconHeartRed className="lib-sel__heart" /> : <IconHeartGray className="lib-sel__heart" />}
+          {task ? <TaskHeart favorite={allFav} /> : allFav ? <IconHeartRed className="lib-sel__heart" /> : <IconHeartGray className="lib-sel__heart" />}
         </button>
         <button
           type="button"

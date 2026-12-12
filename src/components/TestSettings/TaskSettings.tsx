@@ -111,7 +111,7 @@ function ExampleView({ task, form, options }: { task: LibraryTask; form: string;
 
 function TaskFavorite({ task }: { task: LibraryTask }) {
   const favorite = useTaskFavorites().has(task.id);
-  return <FavoriteButton title={task.title} favorite={favorite} onToggle={() => toggleTaskFavorite(task.id)} />;
+  return <FavoriteButton plain title={task.title} favorite={favorite} onToggle={() => toggleTaskFavorite(task.id)} />;
 }
 
 interface TaskSettingsProps {
