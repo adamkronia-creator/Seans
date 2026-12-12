@@ -77,7 +77,12 @@
   padding: var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--glass-solid);
-  box-shadow: var(--glass-shadow-panel);
+  box-shadow: none;
+  scrollbar-width: none;
+}
+
+.catalog-search .suggest::-webkit-scrollbar {
+  display: none;
 }
 
 .catalog-search[data-scrolled] .suggest {
