@@ -682,36 +682,44 @@
 .bubble__reactions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
+  gap: var(--space-1);
+  margin-top: var(--space-1);
 }
 
-/* Реакция, как в Telegram: белая плашка — эмодзи и фото того, кто его поставил */
 .bubble__reaction {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1);
+  height: var(--space-7);
+  padding: 0 var(--space-1) 0 var(--space-2);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--palette-white) 94%, transparent);
-  color: color-mix(in srgb, var(--palette-black) 89%, var(--palette-white));
-  animation: pop-in 0.3s var(--ease-spring) backwards;
+  background: color-mix(in srgb, var(--text-link) 12%, transparent);
+  color: var(--text-link);
+  transition: background-color var(--dur-quick) ease, color var(--dur-quick) ease;
 }
 
-.bubble--in .bubble__reaction:not(.bubble__reaction--mine) {
-  background: color-mix(in srgb, var(--text-link) 14%, transparent);
-  color: var(--text-primary);
+.bubble__reaction--count {
+  padding-right: var(--space-2);
 }
 
-/* Эмодзи в квадрате 28 — как фото рядом, поэтому поля плашки со всех сторон равны 4 */
+.bubble__reaction--mine {
+  background: var(--color-accent);
+  color: var(--palette-white);
+}
+
+.bubble--out .bubble__reaction {
+  background: rgb(255 255 255 / 22%);
+  color: var(--palette-white);
+}
+
+.bubble--out .bubble__reaction--mine {
+  background: var(--palette-white);
+  color: var(--color-accent);
+}
+
 .bubble__reaction-emoji {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px; /* grid:ok — как фото в плашке */
-  height: 28px; /* grid:ok */
-  font-size: 20px; /* grid:ok — эмодзи в плашке */
-  line-height: 1;
+  font-size: 18px; /* grid:ok — глиф в строке 20 */
+  line-height: var(--space-5);
 }
 
 .bubble__reaction-faces {
@@ -720,15 +728,16 @@
 
 .bubble__reaction-faces img,
 .bubble__reaction-face--empty {
-  width: 28px; /* grid:ok — фото в плашке реакции */
-  height: 28px; /* grid:ok */
+  width: var(--space-5);
+  height: var(--space-5);
   border-radius: 50%;
   object-fit: cover;
-  background: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 52%, var(--palette-white)) 30%, transparent);
+  background: rgb(0 0 0 / 12%);
 }
 
 .bubble__reaction-faces > * + * {
-  margin-left: -8px; /* grid:ok — фото внахлёст */
+  margin-left: calc(-1 * var(--space-1));
+  box-shadow: 0 0 0 1px var(--palette-white);
 }
 
 /* Фото в сообщении: пузырь по размеру картинки, кайма 4, картинка с настоящими пропорциями */
@@ -788,7 +797,7 @@
 .bubble__meta--foot {
   position: static;
   margin-left: auto;
-  line-height: var(--line-height-tight);
+  line-height: var(--space-4);
 }
 
 /* Файл в сообщении */

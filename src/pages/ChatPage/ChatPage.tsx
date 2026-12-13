@@ -1,5 +1,6 @@
+import { useChatHistory } from './useChatHistory';
 import { chatDayLabel } from '../../data/groupFormat';
-import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { CrossBar, CrossMenuRow, CrossSheet } from '../../components/CrossPost/CrossPost';
@@ -420,7 +421,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const atBottom = useRef(true);
   const prevCount = useRef(0);
-  const [distance, setDistance] = useState(0);
+  const [showDown, setShowDown] = useState(false);
   const [unseen, setUnseen] = useState(0);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   // Сообщение группы или канала, которое правится в поле ввода
@@ -441,7 +442,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
   /** Плашка закрепа видна: есть закреплённые, открыты сообщения и поиск по чату закрыт */
   const pinShown = pins.length > 0 && section === 'messages' && !searchOpen;
   const [query, setQuery] = useState('');
-  const [activeIdx, setActiveIdx] = useState(0);
+  const [searchOffset, setSearchOffset] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [cardMenu, setCardMenu] = useState<{ id: string; rect: DOMRect; opener: HTMLButtonElement } | null>(null);
   const openCardMenu = useCallback((id: string, opener: HTMLButtonElement) => {
@@ -453,9 +454,11 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
   const searchAfterSwitch = useRef(false);
 
   const flat = useMemo(() => groups.flatMap((g) => g.messages), [groups]);
+  const { visible, loadOlder, scrollToMessage: jumpTo } = useChatHistory(chatId, groups, flat, listRef);
   const byId = useMemo(() => new Map(flat.map((m) => [m.id, m])), [flat]);
   const q = query.trim().toLowerCase();
   const matches = useMemo(() => (q ? flat.filter((m) => searchText(m).toLowerCase().includes(q)).map((m) => m.id) : []), [flat, q]);
+  const activeIdx = Math.max(0, matches.length - 1 - searchOffset);
   const activeId = matches[activeIdx];
 
   const scrollToBottom = (smooth = false) => {
@@ -504,7 +507,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
   }, [hasChat, chatId]);
 
   // Переписка открывается внизу, у последних сообщений. Уйдя в тест или результат, чат остаётся под ним как был
-  useEffect(() => {
+  useLayoutEffect(() => {
     scrollToBottom();
     atBottom.current = true;
     setUnseen(0);
@@ -536,6 +539,12 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
     setQuery('');
   }, [chatId, section]);
 
+  // Реакция меняет высоту пузыря. Если читали последние сообщения,
+  // оставляем их над полем ввода, не сдвигая историю при чтении выше.
+  useLayoutEffect(() => {
+    if (atBottom.current && flat.length === prevCount.current) scrollToBottom();
+  }, [flat]);
+
   // Новое сообщение: своё или когда читаешь последнее, лента едет вниз; иначе копится счётчик входящих
   const messageCount = flat.length;
   useEffect(() => {
@@ -557,26 +566,15 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
     if (!el) return;
     const d = el.scrollHeight - el.scrollTop - el.clientHeight;
     atBottom.current = d < 80;
-    setDistance(d);
+    setShowDown(d > 240);
+    loadOlder();
     if (d < 80) setUnseen(0);
   };
 
   // Поиск: новый запрос начинает с самого свежего совпадения, переход к совпадению прокручивает к нему
-  useEffect(() => setActiveIdx(Math.max(matches.length - 1, 0)), [q]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!activeId) return;
-    listRef.current?.querySelector(`[data-mid="${activeId}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (activeId) jumpTo(activeId, false);
   }, [activeId]);
-
-  const jumpTo = (id: string) => {
-    const el = listRef.current?.querySelector(`[data-mid="${id}"]`);
-    if (!el) return;
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    el.classList.remove('bubble--flash');
-    void (el as HTMLElement).offsetWidth;
-    el.classList.add('bubble--flash');
-    window.setTimeout(() => el.classList.remove('bubble--flash'), 1200);
-  };
 
   const showPin = () => {
     if (!pins.length) return;
@@ -826,7 +824,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
               }
             />
           )}
-          {groups.map((group) => (
+          {visible.map((group) => (
             <ul
               className={`chat__group${kind ? ` chat__group--${kind === 'group' ? 'grp' : 'chan'}` : ''}${selecting ? ' chat__group--selecting' : ''}`}
               key={group.label}
@@ -845,7 +843,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
                     replyTarget={m.replyTo ? byId.get(m.replyTo) : undefined}
                     peerName={chat.name.split(' ')[0]}
                     peerAvatar={chat.avatar}
-                    showMeta={!sameRun(m, next, kind) || Boolean(m.pinned)}
+                    lastInRun={!sameRun(m, next, kind) || Boolean(m.pinned)}
                     joinPrev={sameRun(prev, m, kind)}
                     chatKind={kind}
                     showAuthor={!sameRun(prev, m, kind)}
@@ -892,7 +890,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
         </div>
 
         {/* Кнопка всегда в разметке: появляется и прячется плавно (data-shown), скрытая не берёт фокус и касания */}
-        <button type="button" className="chat__down" data-shown={distance > 240 || unseen > 0 ? '' : undefined} aria-label="К последним сообщениям" onClick={() => scrollToBottom(true)}>
+        <button type="button" className="chat__down" data-shown={showDown || unseen > 0 ? '' : undefined} aria-label="К последним сообщениям" onClick={() => scrollToBottom(true)}>
           <IconChevronDown />
           {unseen > 0 && <span className="chat__down-badge">{unseen}</span>}
         </button>
@@ -1048,10 +1046,10 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
                 placeholder="Поиск по чату"
                 aria-label="Поиск по чату"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { setQuery(e.target.value); setSearchOffset(0); }}
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') closeSearch();
-                  if (e.key === 'Enter' && matches.length) setActiveIdx((i) => (e.shiftKey ? (i + 1) % matches.length : (i - 1 + matches.length) % matches.length));
+                  if (e.key === 'Enter' && matches.length) setSearchOffset((i) => (i + (e.shiftKey ? -1 : 1) + matches.length) % matches.length);
                 }}
               />
               <span className="chat__search-count">{q ? (matches.length ? `${activeIdx + 1} из ${matches.length}` : 'Нет') : ''}</span>
@@ -1061,7 +1059,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
               className="chat__action chat__action--small"
               aria-label="Предыдущее совпадение"
               disabled={!matches.length}
-              onClick={() => setActiveIdx((i) => (i - 1 + matches.length) % matches.length)}
+              onClick={() => setSearchOffset((i) => (i + 1) % matches.length)}
             >
               <IconChevronUp />
             </button>
@@ -1070,7 +1068,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
               className="chat__action chat__action--small"
               aria-label="Следующее совпадение"
               disabled={!matches.length}
-              onClick={() => setActiveIdx((i) => (i + 1) % matches.length)}
+              onClick={() => setSearchOffset((i) => (i - 1 + matches.length) % matches.length)}
             >
               <IconChevronDown />
             </button>

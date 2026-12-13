@@ -98,7 +98,7 @@ export function ChatCommentsPage({ chatId, postId }: { chatId: string; postId: s
         <div className="chat__feed">
           <div className="chat__messages" ref={list}>
             <ul className="chat__group chat__group--chan">
-              {post && <MessageBubble message={post} peerName={chat.name} peerAvatar={chat.avatar} showMeta joinPrev={false} chatKind="channel" onReply={() => {}} onReact={() => {}} onMenu={() => {}} onQuoteClick={() => {}} onOpenTest={() => {}} onOpenTask={() => {}} onTestSettings={() => {}} onOpenLink={() => {}} onOpenAuthor={() => {}} />}
+              {post && <MessageBubble message={post} peerName={chat.name} peerAvatar={chat.avatar} lastInRun joinPrev={false} chatKind="channel" onReply={() => {}} onReact={() => {}} onMenu={() => {}} onQuoteClick={() => {}} onOpenTest={() => {}} onOpenTask={() => {}} onTestSettings={() => {}} onOpenLink={() => {}} onOpenAuthor={() => {}} />}
             </ul>
             <ul className="chat__group chat__group--grp ccm__list">
               <li className="chat__day">

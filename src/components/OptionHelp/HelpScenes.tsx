@@ -150,7 +150,7 @@ function ChatScene({ test }: { test: LibraryTest }) {
                 key={m.id}
                 message={m}
                 peerName={chat.name.split(' ')[0]}
-                showMeta={messages[i + 1]?.from !== m.from}
+                lastInRun={messages[i + 1]?.from !== m.from}
                 joinPrev={messages[i - 1]?.from === m.from}
                 test={m.test ? test : undefined}
                 onReply={NOOP}

@@ -18,7 +18,7 @@
   transition: transform 0.18s ease;
 }
 
-/* Серия сообщений одного автора: время и «хвостик» только у последнего, стыки скруглены слабее, интервал 4 */
+/* Серия сообщений одного автора: «хвостик» только у последнего, стыки скруглены слабее, интервал 4 */
 .bubble--joined-prev {
   margin-top: calc(var(--space-1) * -1);
 }
@@ -62,8 +62,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  max-width: 100%;
   font: var(--type-meta);
   font-weight: 400;
+  font-family: var(--font-list);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -73,12 +75,7 @@
 }
 
 .bubble--out .bubble__meta {
-  color: color-mix(in srgb, var(--palette-white) 92%, transparent);
-}
-
-/* Галочки доставки на синем — белые */
-.bubble--out .bubble__ticks {
-  color: var(--action-primary-text);
+  color: color-mix(in srgb, var(--palette-white) 84%, transparent);
 }
 
 /* Невидимая копия времени плавает справа: места в последней строке нет — она опускается и добавляет 16, а не целую строку текста (24) */
@@ -493,7 +490,7 @@
 .bubble__views {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: calc(var(--space-1) / 2);
 }
 
 .bubble__views svg {
@@ -501,43 +498,15 @@
 }
 
 .bubble__sign {
-  max-width: 144px; /* grid:ok — не в процентах: процент от ширины самой подписи ломал расчёт, и время не доходило до края на 17 */
+  min-width: 0;
+  max-width: 144px; /* grid:ok — ограничение подписи канала */
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Реакция со счётчиком (группа и канал): эмодзи и число; ваша — акцентная */
-/* Селектор с двумя классами: общий padding 4 из ChatPage.css подключается позже и иначе съедал отступ справа от числа */
-.bubble__reaction.bubble__reaction--count {
-  gap: var(--space-1);
-  height: 32px; /* grid:ok — высота плашки реакции */
-  padding: 0 var(--space-3);
-}
-
-/* В плашке со счётчиком эмодзи без квадрата-подложки: 22 по высоте, 4 до числа, по бокам 12 — поля равны слева и справа */
-.bubble__reaction--count .bubble__reaction-emoji {
-  width: auto;
-  height: auto;
-  font-size: 22px; /* grid:ok — эмодзи крупнее числа */
-}
-
 .bubble__reaction-count {
   font: var(--type-label);
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-
-/* Два класса: общая плашка из ChatPage.css подключается позже и иначе перекрашивала бы и вашу реакцию в белый */
-.bubble__reaction.bubble__reaction--mine {
-  background: var(--accent-gradient);
-  color: var(--action-primary-text);
-}
-
-/* Ваша реакция включается и выключается сменой цвета, а не вспышкой */
-.bubble__reaction--count {
-  transition:
-    background-color var(--dur-quick, 0.16s) ease,
-    color var(--dur-quick, 0.16s) ease;
 }
 
 /* Фото автора — кнопка: открывает профиль человека */

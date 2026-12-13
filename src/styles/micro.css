@@ -147,7 +147,7 @@
 /* ---------- Новые сообщения ---------- */
 
 /* Новое сообщение в открытой переписке: ChatPage ставит data-live после первого показа, поэтому старые не мигают */
-.chat__messages[data-live] .chat__group > li:not(.chat__day) {
+.chat__messages[data-live] .chat__group:last-child > li:last-child:not(.chat__day) {
   animation: msg-in 0.24s var(--ease-ios) backwards;
 }
 
@@ -159,7 +159,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .chat__messages[data-live] .chat__group > li:not(.chat__day),
+  .chat__messages[data-live] .chat__group:last-child > li:last-child:not(.chat__day),
   .row-ghost,
   .empty-state {
     animation: none;

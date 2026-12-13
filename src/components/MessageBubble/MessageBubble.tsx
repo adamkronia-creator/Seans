@@ -34,8 +34,9 @@ function Status({ message }: { message: Message }) {
   return <IconReadTicks className="bubble__ticks" aria-hidden="true" />;
 }
 
-/** Счётчик просмотров поста: 214, 1,2 тыс. */
-const viewsText = (n: number) => (n < 1000 ? String(n) : `${(n / 1000).toFixed(n < 10000 ? 1 : 0).replace('.', ',')} тыс.`);
+// Компактные счётчики не вытесняют время даже в узком пузыре.
+const compactCount = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const countText = (n: number) => compactCount.format(n).replace('.', ',');
 
 /** Подпись под сообщением: просмотры и автор поста (канал), «изм.», закреп, время и статус доставки (кроме постов канала) */
 function Meta({ message, post }: { message: Message; post?: boolean }) {
@@ -43,9 +44,9 @@ function Meta({ message, post }: { message: Message; post?: boolean }) {
     <>
       {post && message.signature && <span className="bubble__sign">{message.signature}</span>}
       {message.views !== undefined && (
-        <span className="bubble__views">
+        <span className="bubble__views" aria-label={`Просмотры: ${message.views}`}>
           <IconEye aria-hidden="true" />
-          {viewsText(message.views)}
+          {countText(message.views)}
         </span>
       )}
       {message.edited && <span className="bubble__edited">изм.</span>}
@@ -131,7 +132,7 @@ function CountReaction({ emoji, n, mine, onToggle }: { emoji: string; n: number;
     >
       <span className="bubble__reaction-emoji">{emoji}</span>
       <span ref={digits} className="bubble__reaction-count">
-        {n}
+        {countText(n)}
       </span>
     </button>
   );
@@ -165,14 +166,17 @@ function Reaction({ message, peerAvatar, onReact, counted }: { message: Message;
         </span>
       </>
     );
-    return own ? (
-      <button key={emoji} type="button" className="bubble__reaction" aria-label={`Ваша реакция ${emoji}: снять`} onClick={() => onReact?.(message, null)}>
+    return (
+      <button
+        key={emoji}
+        type="button"
+        className={`bubble__reaction${own ? ' bubble__reaction--mine' : ''}`}
+        aria-pressed={own}
+        aria-label={own ? `Ваша реакция ${emoji}: снять` : `Добавить реакцию ${emoji}`}
+        onClick={() => onReact?.(message, own ? null : emoji)}
+      >
         {body}
       </button>
-    ) : (
-      <span key={emoji} className="bubble__reaction" aria-label={`Реакция собеседника ${emoji}`}>
-        {body}
-      </span>
     );
   };
   return (
@@ -193,8 +197,8 @@ interface MessageBubbleProps {
   peerName: string;
   /** Фото собеседника: на плашке его реакции */
   peerAvatar?: string;
-  /** Время и статус показываются только у последнего сообщения серии */
-  showMeta: boolean;
+  /** У последнего сообщения серии скругляется внешний угол */
+  lastInRun: boolean;
   joinPrev: boolean;
   query?: string;
   activeMatch?: boolean;
@@ -239,7 +243,7 @@ export function MessageBubble({
   replyTarget,
   peerName,
   peerAvatar,
-  showMeta,
+  lastInRun,
   joinPrev,
   query = '',
   activeMatch = false,
@@ -567,7 +571,7 @@ export function MessageBubble({
     return (
       <li
         {...common}
-        className={`bubble bubble--photo bubble--${out ? 'out' : 'in'}${joinPrev ? ' bubble--joined-prev' : ''}${showMeta ? ' bubble--last' : ''}${activeMatch ? ' bubble--match' : ''}`}
+        className={`bubble bubble--photo bubble--${out ? 'out' : 'in'}${joinPrev ? ' bubble--joined-prev' : ''}${lastInRun ? ' bubble--last' : ''}${activeMatch ? ' bubble--match' : ''}`}
       >
         {swipeHint}
         {authorFace}
@@ -592,7 +596,7 @@ export function MessageBubble({
   return (
     <li
       {...common}
-      className={`bubble bubble--${out ? 'out' : 'in'}${joinPrev ? ' bubble--joined-prev' : ''}${showMeta ? ' bubble--last' : ''}${activeMatch ? ' bubble--match' : ''}`}
+      className={`bubble bubble--${out ? 'out' : 'in'}${joinPrev ? ' bubble--joined-prev' : ''}${lastInRun ? ' bubble--last' : ''}${activeMatch ? ' bubble--match' : ''}`}
     >
       {swipeHint}
       {authorFace}
@@ -616,7 +620,7 @@ export function MessageBubble({
         </div>
       )}
       {commentsButton}
-      {showMeta && !hasReaction && !commentsOn && (
+      {!hasReaction && !commentsOn && (
         <>
           {/* Невидимая копия резервирует место под время в конце последней строки */}
           <span className="bubble__meta bubble__meta--ghost" aria-hidden="true">
