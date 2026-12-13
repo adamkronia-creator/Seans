@@ -131,7 +131,7 @@ export function useLibrarySelection(o: Options) {
           aria-label={allPinned ? 'Открепить' : 'Закрепить'}
           onClick={() => {
             o.onSetPinned(ids, !allPinned);
-            done(allPinned ? `Откреплено: ${count(n)}` : `Закреплено: ${count(n)}`);
+            o.say(allPinned ? `Откреплено: ${count(n)}` : `Закреплено: ${count(n)}`);
           }}
         >
           {allPinned ? <span className="task-pin" aria-hidden="true" /> : <IconPin />}

@@ -287,6 +287,8 @@
 }
 
 [data-pm] .catalog-library .library-page__list:not(.library-page__list--cards) .test-card__avatar {
+  width: var(--list-avatar-size);
+  height: var(--list-avatar-size);
   border: 0;
 }
 

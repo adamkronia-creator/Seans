@@ -65,7 +65,7 @@ button.chat-item__button[data-pressed] {
 }
 
 .chat-list .chat-item {
-  --avatar-size: calc(var(--space-12) + var(--space-2));
+  --avatar-size: var(--list-avatar-size);
   --row-gap: var(--space-4);
   --row-pad-y: var(--space-2);
   --presence-inset: calc(var(--space-1) + var(--presence-gap));
