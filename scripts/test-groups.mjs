@@ -17,6 +17,8 @@ const esbuild = require('esbuild');
 // Окружение браузера, которое трогают модули данных
 const timers = [];
 globalThis.window = {
+  addEventListener() {},
+  removeEventListener() {},
   location: { origin: 'https://seans.test', pathname: '/' },
   setTimeout: (fn) => {
     timers.push(fn);

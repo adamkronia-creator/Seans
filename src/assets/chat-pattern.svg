@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="spark" d="M0-6Q.7-.7 5 0Q.7.7 0 6Q-.7.7-5 0Q-.7-.7 0-6Z"/>
+    <path id="heart" d="M0 7C-19-4-5-12 0-5C5-12 19-4 0 7Z"/>
+    <path id="sprig" d="M-5 14Q0 3 2-4M-2 7Q0-3 13-3Q10 7-2 7ZM-1 3Q-11 0-9-10Q-1-8-1 3ZM2-4Q1-13 9-16Q11-8 2-4Z"/>
+    <path id="bloom" d="M0-5C-9-18-17-4-6-2C-20 1-10 14-4 5C-6 18 9 15 5 5C15 12 20-3 6-2C18-10 2-18 0-5ZM-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/>
+  </defs>
+
+  <g transform="translate(30 30) rotate(-17)">
+    <path d="M-14-6H9V1Q9 11-2 11Q-14 11-14 1ZM9-4Q20-6 15 2Q13 5 9 5M-14 14H11M-6-10Q-9-13-5-16M1-10Q-1-13 2-17"/>
+    <use href="#heart" transform="translate(-2 2) scale(.5)" stroke-width="2.8"/>
+  </g>
+  <use href="#spark" x="72" y="46"/>
+  <use href="#sprig" transform="translate(113 23) rotate(34)"/>
+  <g transform="translate(166 54) rotate(9)">
+    <path d="M-11 8a7 7 0 1 1 1-14a10 10 0 0 1 19 1a6.6 6.6 0 1 1 2 13ZM-7 13l-2 3M2 13l-2 3M11 13l-2 3"/>
+  </g>
+  <use href="#heart" transform="translate(214 17) rotate(18)"/>
+  <g transform="translate(278 35) rotate(-20)">
+    <path d="M-16-10Q-6-12 0-7Q6-12 16-10V11Q7 9 0 14Q-7 9-16 11ZM0-7V14M-12-5l7 1M-12 0l7 1M5-4l7-1M5 1l7-1"/>
+  </g>
+  <use href="#spark" x="334" y="24"/>
+  <use href="#bloom" transform="translate(320 87) rotate(-22)"/>
+  <path d="M237 87a14 14 0 1 0 16-17a12 12 0 0 1-16 17Z"/>
+  <use href="#spark" x="237" y="73"/>
+  <g transform="translate(88 98) rotate(14)">
+    <path d="M-9 10C-27-3-7-21 9-11C22-3 12 13-3 12L-11 17Z"/>
+    <path d="M-7-3v2M5-3v2M-5 4Q-1 8 3 4"/>
+  </g>
+  <use href="#spark" x="28" y="92"/>
+  <use href="#sprig" transform="translate(22 156) rotate(-48)"/>
+  <g transform="translate(146 136) rotate(-12)">
+    <path d="M-12-5h22v18h-22zM-7-5v-6a6 6 0 0 1 12 0v6M-1 2v4"/>
+  </g>
+  <use href="#spark" x="201" y="117"/>
+  <g transform="translate(276 151) rotate(16)">
+    <rect x="-16" y="-11" width="32" height="22" rx="4"/>
+    <path d="M-15-9L-4 0Q0 3 4 0L15-9M-15 9l9-8M15 9L6 1"/>
+  </g>
+  <use href="#spark" x="341" y="163"/>
+  <use href="#heart" transform="translate(84 175) rotate(-21)"/>
+  <g transform="translate(204 193) rotate(-13)">
+    <circle r="9"/>
+    <path d="M0-15v-4M0 15v4M15 0h4M-15 0h-4M11 11l3 3M-11 11l-3 3M11-11l3-3M-11-11l-3-3"/>
+  </g>
+  <use href="#sprig" transform="translate(306 225) rotate(10)"/>
+  <g transform="translate(50 233) rotate(-10)">
+    <path d="M-17-4L17-13L6 15L-3 4L-10 10V0ZM-10 0l27-13L-3 4"/>
+    <path d="M-18 9q-8 1-11 7" stroke-dasharray="3 4"/>
+  </g>
+  <use href="#bloom" transform="translate(125 223) rotate(22)"/>
+  <use href="#spark" x="252" y="239"/>
+  <g transform="translate(180 276) rotate(20)">
+    <path d="M-5 5v-17l18-5V1M-5-6l18-5M-5 5a5 4 0 1 0 0 1M13 1a5 4 0 1 0 0 1"/>
+  </g>
+  <use href="#spark" x="94" y="278"/>
+  <g transform="translate(26 311) rotate(-18)">
+    <path d="M0-15L5-6L15-5L8 3L9 14L0 9L-10 14L-8 3L-15-5L-5-6Z"/>
+  </g>
+  <g transform="translate(132 327) rotate(22)">
+    <path d="M-16 5L-5-10L4 5M-1-4L5-13L17 5ZM-13 11h20M12 11h2M-11-2l4 2l3-2l3 2"/>
+  </g>
+  <g transform="translate(246 307) rotate(-14)">
+    <path d="M-13 9Q-19 9-19 2V-10Q-19-16-12-16H6Q13-16 13-10V2Q13 9 6 9H1L-7 16V9Z"/>
+    <use href="#heart" transform="translate(-3 -3) scale(.7)" stroke-width="2"/>
+  </g>
+  <use href="#heart" transform="translate(332 289) rotate(12)"/>
+  <use href="#spark" x="189" y="339"/>
+  <use href="#bloom" transform="translate(304 338) rotate(16) scale(.8)"/>
+  <path stroke-width="3" stroke-dasharray=".1 8" d="M60 14h1M127 76h1M193 32h1M291 104h1M53 128h1M119 175h1M229 145h1M64 305h1M279 271h1M198 248h1M344 202h1M220 336h1M51 346h1M64 203h1M156 296h1"/>
+  <circle cx="13" cy="61" r="3"/><circle cx="158" cy="185" r="3"/><circle cx="345" cy="123" r="3"/>
+  <circle cx="137" cy="265" r="3"/><circle cx="75" cy="332" r="3"/><circle cx="252" cy="196" r="3"/>
+</svg>

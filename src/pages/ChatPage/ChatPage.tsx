@@ -3,7 +3,7 @@ import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { CrossBar, CrossMenuRow, CrossSheet } from '../../components/CrossPost/CrossPost';
 import { channelOf, countIn, useCommentsStore } from '../../data/comments';
-import { IconBackMk, IconBookmarkMk, IconMenuMk, IconSearchMk } from '../../components/ChatItem/ChatIcons';
+import { IconBookmarkMk, IconMenuMk, IconSearchMk } from '../../components/ChatItem/ChatIcons';
 import { IconBellLine, IconBellOffLine, IconHourglass, IconInfo, IconLeave, IconPenNew, IconUserPlus } from '../../components/GroupUi/GroupIcons';
 import { LeaveSheet } from '../../components/GroupUi/GroupSheets';
 import { Toast } from '../../components/Toast/Toast';
@@ -26,7 +26,7 @@ import { MessageInput } from '../../components/MessageInput/MessageInput';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { IconChevronDown, IconChevronUp, IconCopy, IconForward, IconReply, IconTrash } from '../../components/ChatParts/ChatIcons';
 import IconUnpermanent from '../../assets/icons/solar/close-circle.svg?react';
-import IconCloseMk from '../../assets/icons/solar/close.svg?react';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { deleteMessage, ensureContactChat, forwardMessage, markRead, sendMessage, setMessagePinned, setMessageReaction, setMutedMany, setOpenChat, updateMessage, useChat, useChats, useMessages, useTyping } from '../../data/chatStore';
 import type { PsyTest } from '../../data/tests';
@@ -73,6 +73,7 @@ const QUICK_REACTIONS = ['❤️', '👍', '👎', '🔥', '🥰', '👏', '😁
 /** Все реакции по стрелке: лица, жесты и символы из набора эмодзи */
 const MORE_REACTIONS = [...(EMOJI_GROUPS.find((g) => g.id === 'smileys')?.emojis ?? []), ...(EMOJI_GROUPS.find((g) => g.id === 'people')?.emojis ?? []).slice(0, 40), ...(EMOJI_GROUPS.find((g) => g.id === 'symbols')?.emojis ?? []).slice(0, 0)];
 const REACT_BAR_H = 48;
+const REACT_GRID_H = 240;
 const REACT_BAR_W = 328;
 const MENU_W = 196;
 const MENU_ITEM_H = 48;
@@ -83,8 +84,8 @@ const MENU_GAP_H = 16;
 /** Не ближе к краю ленты, чем поле страницы (--page-gutter), как у меню чипса */
 const MENU_EDGE = 16;
 
-/** Где можно ставить меню сообщения: вся лента, кроме полосы под шапкой (лента лежит под ней, и меню не должно закрывать название и кнопки) */
-function menuBounds(list: HTMLElement | null) {
+/** Область под шапкой, от которой отсчитываются позиции меню сообщения и закреплённой даты. */
+function feedBounds(list: HTMLElement | null) {
   if (!list) return undefined;
   const rect = list.getBoundingClientRect();
   const inset = parseFloat(getComputedStyle(list).paddingTop) || 0;
@@ -193,11 +194,13 @@ function MessageMenu({
   const barW = Math.min(expandable ? REACT_BAR_W : 16 + quick.length * 40, right - minLeft);
   const barLeft = Math.max(minLeft, Math.min(mine ? rect.right - barW : rect.left, right - barW));
   // Сверху вниз: панель реакций, под ней меню; весь столбик над сообщением или, если там тесно, под ним
-  const stack = barH + h;
   const topLimit = bounds?.top ?? 0;
+  const bottomLimit = (bounds?.bottom ?? window.innerHeight) - MENU_EDGE;
+  const available = Math.max(0, bottomLimit - topLimit);
+  const stack = Math.min(available, barH + h);
   const above = rect.top - stack - 8 >= topLimit;
-  const stackTop = above ? rect.top - stack - 8 : Math.min(rect.bottom + 8, window.innerHeight - stack - 8);
-  const barTop = stackTop;
+  const stackTop = above ? rect.top - stack - 8 : Math.min(rect.bottom + 8, bottomLimit - stack);
+  const barTop = more ? Math.max(topLimit, Math.min(stackTop, bottomLimit - REACT_GRID_H)) : stackTop;
   const top = stackTop + barH;
   // Меню вырастает от пузыря: над ним — от нижнего края, под ним — от верхнего; сторону задаёт автор сообщения
   const origin = `${above ? 'bottom' : 'top'} ${mine ? 'right' : 'left'}`;
@@ -212,7 +215,7 @@ function MessageMenu({
         className={`msg-react${more ? ' msg-react--more' : ''}`}
         role="group"
         aria-label="Реакции"
-        style={{ left: barLeft, top: barTop, width: barW, transformOrigin: origin }}
+        style={{ left: barLeft, top: barTop, width: barW, maxHeight: Math.min(REACT_GRID_H, available), transformOrigin: origin }}
         onClick={(e) => e.stopPropagation()}
       >
         {more ? (
@@ -242,7 +245,7 @@ function MessageMenu({
       </div>
       )}
       {!more && hasList && (
-        <ul className="msg-menu" role="menu" style={{ left, top, width: menuW, transformOrigin: origin }} onClick={(e) => e.stopPropagation()}>
+        <ul className="msg-menu" role="menu" style={{ left, top, width: menuW, maxHeight: bottomLimit - top, transformOrigin: origin }} onClick={(e) => e.stopPropagation()}>
           {statuses.length > 0 && (
             <>
               {statuses.map((c) => (
@@ -457,6 +460,44 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
     const feed = listRef.current;
     return feed ? installBubbleGradient(feed) : undefined;
   }, [hasChat]);
+
+  // После прокрутки прячем только прилипшую дату, чтобы она не закрывала сообщение.
+  // Положение проверяем один раз в покое, без измерений на каждом кадре.
+  useEffect(() => {
+    const feed = listRef.current;
+    if (!feed) return;
+    let timer: number;
+    let stuck: HTMLElement | undefined;
+    const reveal = () => {
+      stuck?.removeAttribute('data-faded');
+      stuck = undefined;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const edge = feedBounds(feed)?.top;
+        if (edge === undefined) return;
+        for (const day of feed.querySelectorAll<HTMLElement>('.chat__day')) {
+          const y = day.getBoundingClientRect().top;
+          if (y > edge + 1) break;
+          if (y < edge - 1) continue;
+          const group = day.parentElement;
+          if (group && group.getBoundingClientRect().top < y - 1) {
+            stuck = day;
+            day.setAttribute('data-faded', '');
+          }
+          break;
+        }
+      }, 1000);
+    };
+    feed.addEventListener('scroll', reveal, { passive: true });
+    const resize = new ResizeObserver(reveal);
+    resize.observe(feed);
+    return () => {
+      window.clearTimeout(timer);
+      feed.removeEventListener('scroll', reveal);
+      resize.disconnect();
+      stuck?.removeAttribute('data-faded');
+    };
+  }, [hasChat, chatId]);
 
   // Переписка открывается внизу, у последних сообщений. Уйдя в тест или результат, чат остаётся под ним как был
   useEffect(() => {
@@ -947,10 +988,10 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
         {selecting ? (
           <div key="select" className="chat__top chat__select">
             <button type="button" className="chat__action" aria-label="Отменить выбор" onClick={cancelSelect}>
-              <IconCloseMk />
+              <IconBack />
             </button>
             <h1 className="chat__select-title" aria-live="polite">
-              Выбрано <Badge count={cards ? (selected?.length ?? 0) : chosen.length} variant="select" />
+              Выбрано <Badge count={cards ? (selected?.length ?? 0) : chosen.length} />
             </h1>
             <div className="chat__select-actions">
               {listing ? (
@@ -986,6 +1027,9 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
           </div>
         ) : searchOpen && section === 'messages' ? (
           <div key="search" className="chat__top chat__search">
+            <button type="button" className="chat__action" aria-label="Закрыть поиск" onClick={closeSearch}>
+              <IconBack />
+            </button>
             <label className="chat__search-field">
               <IconSearchMk />
               <input
@@ -1021,14 +1065,11 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
             >
               <IconChevronDown />
             </button>
-            <button type="button" className="chat__cancel" onClick={closeSearch}>
-              Отмена
-            </button>
           </div>
         ) : (
           <div key="top" className="chat__top">
             <button type="button" className="chat__action" aria-label="Назад" onClick={() => goBack()}>
-              <IconBackMk />
+              <IconBack />
             </button>
             {/* Фото и имя открывают профиль собеседника (у «Избранного» профиля нет) */}
             {chat.favorites ? (
@@ -1152,7 +1193,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
         <MessageMenu
           message={menu.message}
           rect={menu.rect}
-          bounds={menuBounds(listRef.current)}
+          bounds={feedBounds(listRef.current)}
           perms={permsFor(menu.message)}
           mine={menu.message.from === 'me' && kind !== 'channel'}
           onClose={() => setMenu(null)}

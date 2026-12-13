@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
-import { IconBackMk } from '../../components/ChatItem/ChatIcons';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { Frame } from '../../components/Frame/Frame';
 import { Card, Hint, PersonAvatar, RadioDot, Row, usePersonName } from '../../components/GroupUi/GroupUi';
 import { MessageBubble } from '../../components/MessageBubble/MessageBubble';
@@ -82,7 +82,7 @@ export function ChatCommentsPage({ chatId, postId }: { chatId: string; postId: s
       <header className="chat__header">
         <div className="chat__top">
           <button type="button" className="chat__action" aria-label="Назад" onClick={back}>
-            <IconBackMk />
+            <IconBack />
           </button>
           <div className="chat__peer">
             <Avatar src={chat.avatar} alt="" />

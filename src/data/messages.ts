@@ -404,7 +404,7 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
           taskOptions: { comment: true, state: true, deadline: 'Без срока', remind: false, note: '', permanent: {} },
         },
         { id: '1', from: 'them', text: 'Доброго вечера!', time: '17:00' },
-        { id: '2', from: 'me', text: 'И вам доброго. Вы что-\nто хотели спросить?', time: '17:00' },
+        { id: '2', from: 'me', text: 'И вам доброго. Вы что-то хотели спросить?', time: '17:00' },
         { id: '3', from: 'them', text: 'Да :)', time: '17:00' },
         { id: '4', from: 'them', text: 'Завтрашний сеанс в силе?', time: '17:00' },
         { id: '5', from: 'me', text: 'Да, всё верно.', time: '17:00' },

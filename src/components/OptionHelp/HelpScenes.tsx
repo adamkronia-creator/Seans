@@ -12,7 +12,8 @@ import { TestBlank } from '../TestSettings/TestBlank';
 import { FormOptions, formatTestForm } from '../TestSettings/FormMenu';
 import { TaskForm } from '../TestSettings/TaskForm';
 import { Avatar } from '../Avatar/Avatar';
-import { IconBackMk, IconMenuMk } from '../ChatItem/ChatIcons';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
+import { IconMenuMk } from '../ChatItem/ChatIcons';
 import { MessageBubble } from '../MessageBubble/MessageBubble';
 import { MessageInput } from '../MessageInput/MessageInput';
 import { CHATS } from '../../data/chats';
@@ -123,7 +124,7 @@ function ChatScene({ test }: { test: LibraryTest }) {
       <header className="chat__header">
         <div className="chat__top">
           <span className="chat__action">
-            <IconBackMk />
+            <IconBack />
           </span>
           <span className="chat__peer">
             <Avatar src={chat.avatar} alt="" presence={chat.online ? 'online' : undefined} />

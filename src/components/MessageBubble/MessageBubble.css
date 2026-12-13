@@ -1,5 +1,5 @@
 /*
- * Пузыри чата на системе мессенджера: входящие — белое стекло с тонкой светлой рамкой, исходящие — синий градиент акцента с белым текстом.
+ * Пузыри чата на системе мессенджера: входящие — на светлой или тёмной подложке, исходящие — синий градиент акцента с белым текстом.
  * Текст — body 16/20, время — meta 12/16; поля 8 / 12, углы radius-lg, «хвостик» со стороны автора radius-xs. Размеры — токены сетки 4.
  */
 .bubble {
@@ -7,7 +7,7 @@
   max-width: 85%;
   padding: var(--space-2) var(--space-3);
   border: 0;
-  box-shadow: 0 var(--space-1) var(--space-2) color-mix(in srgb, var(--palette-black) 12%, transparent);
+  box-shadow: 0 1px var(--space-1) rgb(6 28 56 / 10%);
   border-radius: var(--radius-lg);
   font: var(--type-body);
   white-space: pre-wrap;
@@ -96,8 +96,7 @@
 
 .bubble__ticks {
   flex-shrink: 0;
-  font-size: var(--space-3); /* галочки 12×6 */
-  transform: translate(1.5px, -0.5px); /* оптическая поправка */
+  font-size: var(--space-4);
 }
 
 /* Подсветка в поиске по чату */
@@ -108,8 +107,8 @@
 }
 
 .bubble__mark--active {
-  background: var(--palette-yellow); /* Восход солнца */
-  color: var(--text-primary);
+  background: var(--palette-yellow);
+  color: var(--palette-black);
 }
 
 /* Короткая подсветка сообщения после перехода по цитате */
@@ -436,7 +435,7 @@
 .bubble-group.bubble-group--card {
   gap: 0;
   border-radius: var(--radius-lg);
-  box-shadow: 0 var(--space-1) var(--space-2) color-mix(in srgb, var(--palette-black) 12%, transparent);
+  box-shadow: 0 1px var(--space-1) rgb(6 28 56 / 10%);
 }
 
 .bubble-group--card.bubble-group--in {

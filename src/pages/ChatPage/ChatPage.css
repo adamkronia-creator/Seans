@@ -1,9 +1,4 @@
-/*
- * Открытый чат на системе мессенджера (data-pm), в стиле «Диалогов»: тот же градиентный фон, стеклянная шапка и стеклянные кнопки,
- * вместо чипсов разделов — боковая панель (ChatSideMenu). Размеры — токены сетки 4; вне сетки только рамка 1 px.
- * Шапка и поле ввода лежат поверх страниц, а сообщения (и содержимое вкладок) проезжают под ними размытыми.
- * Файл подключают и экраны настройки теста и результата (они лежат в том же .chat, но без data-pm): им нужен только каркас.
- */
+/* Каркас .chat общий с экранами тестов. Обои и стили переписки ограничены лентой сообщений. */
 .chat {
   display: flex;
   flex: 1;
@@ -20,8 +15,8 @@
 
 [data-pm] .chat {
   transition: --chat-pin var(--collapse-time) var(--collapse-ease);
-  /* Шапка: безопасная зона, space-4 до фото, фото (size-avatar-sm), space-3 до низа подложки, как у «Диалогов» без историй и чипсов */
-  --chat-top: calc(var(--header-h) + var(--chat-pin, 0px));
+  --chat-row: calc(var(--size-touch) + var(--space-3));
+  --chat-top: calc(var(--safe-top) + var(--chat-row) + var(--hairline) + var(--chat-pin, 0px));
   /* Плавающая нижняя капсула приложения: высота панели, отступ над безопасной зоной space-3 и запас space-4 под последней строкой */
   --chat-tabs: var(--scroll-bottom-tabbar);
   /* Подсказка стоит над капсулой */
@@ -36,12 +31,11 @@
   right: 0;
   left: 0;
   z-index: 3;
-  padding: var(--header-top) 0 var(--header-bottom);
+  padding-top: var(--safe-top);
+  border-block-end: var(--controls-outline);
   isolation: isolate;
 }
 
-/* Стеклянная подложка — отдельный слой позади с размытием, а не на самой шапке: предок с backdrop-filter стал бы «корнем фона»,
-   и стеклянные кнопки внутри видели бы сквозь него только саму шапку. Сообщения уходят под неё размытыми */
 .chat__header::before {
   content: '';
   position: absolute;
@@ -53,13 +47,12 @@
   pointer-events: none;
 }
 
-/* Те же размеры, что у шапки «Диалогов»: поля 16 слева и справа, зазор 12, фото 40 */
 .chat__top {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  height: var(--size-avatar-sm);
-  padding: 0 var(--space-4);
+  height: var(--chat-row);
+  padding: var(--space-1) var(--chip-capsule-inset);
 }
 
 /* Метка «в сети» на окружности фото 40: центр на дуге, 1,5 от краёв (для 48 в списке — 2,5) */
@@ -100,6 +93,8 @@
 .chat .chat__name {
   color: var(--text-primary);
   font: var(--type-bar-title);
+  font-size: var(--font-size-md);
+  line-height: var(--space-5);
 }
 
 .chat .chat__status {
@@ -111,7 +106,6 @@
   color: var(--text-link);
 }
 
-/* Стеклянные кнопки: «назад» на месте поиска «Диалогов», меню на месте оповещений */
 .chat__action {
   display: flex;
   flex-shrink: 0;
@@ -119,13 +113,16 @@
   justify-content: center;
   width: var(--size-control);
   height: var(--size-control);
-  border: 1px solid var(--glass-border);
+  border: 0;
   border-radius: var(--radius-full);
-  background: var(--glass-fill);
+  background: none;
   color: var(--icon-action, var(--text-primary));
   font-size: var(--size-icon-lg);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
+}
+
+.chat__action svg {
+  width: 1em;
+  height: 1em;
 }
 
 .chat__action:active {
@@ -148,13 +145,12 @@
   font-size: var(--size-icon);
 }
 
-.chat__action:focus-visible,
-.chat__cancel:focus-visible {
+.chat__action:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
 
-/* ——— Поиск по чату: поле вместо верхней строки, справа переходы между совпадениями и «Отмена» ——— */
+/* ——— Поиск по чату: слева выход из поиска, справа переходы между совпадениями ——— */
 .chat__search {
   gap: var(--space-2);
 }
@@ -167,17 +163,16 @@
   min-width: 0;
   height: var(--size-control);
   padding: 0 var(--space-3);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-md);
-  background: var(--glass-fill);
-  color: var(--text-icon);
+  border-radius: var(--radius-full);
+  background: var(--controls-fill);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+  color: var(--text-secondary);
   font-size: var(--size-icon);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
 }
 
 .chat__search-field:focus-within {
-  box-shadow: inset 0 0 0 2px var(--border-focus);
+  outline-color: var(--border-focus);
 }
 
 .chat__search-field > svg {
@@ -201,24 +196,11 @@
   opacity: 1;
 }
 
-.chat__search-input::-webkit-search-cancel-button {
-  display: none;
-}
-
 .chat__search-count {
   flex: none;
   color: var(--text-secondary);
   font: var(--type-caption);
   font-variant-numeric: tabular-nums;
-}
-
-.chat__cancel {
-  flex-shrink: 0;
-  height: var(--size-control);
-  /* Справа поля нет: текст «Отмена» стоит ровно в 16 от края экрана (их даёт строка шапки) */
-  padding: 0 0 0 var(--space-2);
-  color: var(--text-link);
-  font: var(--type-body);
 }
 
 /* ——— Лента: страница на весь экран, сообщения прижаты к низу и проезжают под шапкой и полем ввода ——— */
@@ -230,6 +212,61 @@
   min-height: 0;
 }
 
+/* Узор лежит под лентой и не перерисовывается при прокрутке. Свои фотографии оставляем без узора. */
+:root:not([data-bg='custom']) .chat__feed {
+  isolation: isolate;
+  --chat-pattern: rgb(57 116 163 / 16%);
+  --glass-bubble-in: #fff;
+  background:
+    radial-gradient(ellipse at 0% 40%, #d7f3ef, transparent 70%),
+    radial-gradient(ellipse at 100% 100%, #e8e3fc, transparent 70%),
+    #dcedff;
+}
+
+:root[data-ink='light']:not([data-bg='custom']) .chat__feed {
+  --chat-pattern: rgb(160 209 255 / 13%);
+  --glass-bubble-in: #2a4057;
+  --glass-strong: #263b51;
+  background:
+    radial-gradient(ellipse at 0% 40%, #123941, transparent 70%),
+    radial-gradient(ellipse at 100% 100%, #262448, transparent 70%),
+    #102138;
+}
+
+:root:not([data-bg='custom']) .chat__feed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--chat-pattern);
+  -webkit-mask: url('../../assets/chat-pattern.svg') center top repeat;
+  mask: url('../../assets/chat-pattern.svg') center top repeat;
+  pointer-events: none;
+}
+
+.chat__feed .empty-state {
+  flex: none;
+  align-self: center;
+  margin-block: auto;
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bubble-in);
+}
+
+.chat__feed + .composer-wrap .composer:not(.composer--bar) {
+  border-color: var(--border-subtle);
+  background: var(--glass-strong);
+  box-shadow: 0 var(--space-1) var(--space-4) rgb(6 28 56 / 10%);
+}
+
+.chat__feed + .composer-wrap .composer__input {
+  line-height: var(--space-6);
+}
+
+:root[data-ink='light']:not([data-bg='custom']) .chat__feed + .composer-wrap .composer:not(.composer--bar) {
+  background: rgb(35 54 74 / 96%);
+}
+
 .chat__messages {
   display: flex;
   flex: 1;
@@ -237,6 +274,12 @@
   min-height: 0;
   padding: var(--space-3) var(--space-4);
   overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+
+.chat__messages::-webkit-scrollbar {
+  display: none;
 }
 
 .chat__messages > :first-child {
@@ -309,6 +352,17 @@
   backdrop-filter: var(--glass-filter);
 }
 
+.chat__day[data-faded] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat__day {
+    transition: opacity var(--dur-quick) ease;
+  }
+}
+
 /* Кнопка «к последним сообщениям»: стеклянный круг над полем ввода */
 .chat__down {
   position: absolute;
@@ -322,8 +376,8 @@
   height: var(--size-control);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-full);
-  background: var(--glass-fill-panel);
-  color: var(--text-icon);
+  background: var(--glass-strong);
+  color: var(--text-link);
   font-size: var(--size-icon-lg);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
@@ -374,10 +428,14 @@
   position: fixed;
   inset: 0;
   z-index: 50;
+  background: rgb(0 0 0 / 20%);
 }
 
 .msg-menu {
   position: fixed;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
   margin: 0;
   padding: var(--space-1) 0;
   border: 1px solid var(--glass-border);
@@ -435,11 +493,16 @@
   cursor: pointer;
 }
 
-/* Отступ между группами пунктов: полоса 8 во всю ширину меню, как в Telegram */
+/* Сохраняем высоту групп, которую учитывает позиционирование обоих меню. */
+.chip-menu--chat .chip-menu__gap::before,
+.msg-menu__gap {
+  margin-inline: var(--row-pad-x);
+  background: linear-gradient(var(--divider), var(--divider)) center / 100% var(--hairline) no-repeat;
+}
+
 .msg-menu__gap {
   height: var(--space-2);
-  margin: var(--space-1) 0;
-  background: var(--glass);
+  margin-block: var(--space-1);
   list-style: none;
 }
 
@@ -470,7 +533,7 @@
   align-items: center;
   gap: var(--space-2);
   height: var(--space-10);
-  margin: var(--space-3) var(--space-4) 0;
+  margin: var(--space-1) var(--space-4) var(--space-2);
 }
 
 .chat__pin-main {
@@ -589,15 +652,16 @@
   font-size: var(--size-icon);
 }
 
-/* Раскрытый список: сетка 7 в ряд, видно пять рядов, дальше прокрутка */
+/* Число столбцов зависит от ширины экрана. */
 .msg-react--more {
   border-radius: var(--radius-lg);
+  overflow: hidden;
 }
 
 .msg-react__grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  max-height: 240px; /* grid:ok — пять рядов по 48 */
+  grid-template-columns: repeat(auto-fit, minmax(var(--size-control), 1fr));
+  max-height: inherit;
   margin: 0;
   padding: var(--space-2);
   overflow-y: auto;
@@ -627,6 +691,11 @@
   background: color-mix(in srgb, var(--palette-white) 94%, transparent);
   color: color-mix(in srgb, var(--palette-black) 89%, var(--palette-white));
   animation: pop-in 0.3s var(--ease-spring) backwards;
+}
+
+.bubble--in .bubble__reaction:not(.bubble__reaction--mine) {
+  background: color-mix(in srgb, var(--text-link) 14%, transparent);
+  color: var(--text-primary);
 }
 
 /* Эмодзи в квадрате 28 — как фото рядом, поэтому поля плашки со всех сторон равны 4 */
@@ -903,7 +972,7 @@
   }
 }
 
-/* Шапка выбора: крестик, «Выбрано N» и три действия */
+/* Шапка выбора: стрелка, «Выбрано N» и три действия */
 .chat__select-title {
   display: flex;
   flex: 1;
@@ -912,10 +981,21 @@
   min-width: 0;
   margin: 0;
   color: var(--text-primary);
-  font: var(--type-headline);
+  font: var(--type-list-title);
 }
 
 .chat__select-actions {
   display: flex;
   gap: var(--space-2);
+}
+
+@media (max-width: 360px) {
+  .chat__search-field > svg {
+    display: none;
+  }
+
+  .chat__top,
+  .chat__select-actions {
+    gap: var(--space-1);
+  }
 }

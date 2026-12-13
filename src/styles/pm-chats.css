@@ -40,10 +40,6 @@
   --grad-chip-active: var(--accent-gradient);
 }
 
-[data-pm] .chat__header::before {
-  box-shadow: 0 var(--hairline) 0 var(--border-subtle);
-}
-
 /* ——— Переходный слой: прежние имена переменных указывают на токены новой системы ———
    Так общие части, которых не касаются правила ниже (чипы, переключатели, строки листов), берут новую палитру сами. */
 [data-pm] {
@@ -116,7 +112,7 @@
   backdrop-filter: var(--controls-blur);
 }
 
-[data-pm] :is(.chat__top > .chat__action, .ct .ct__bar .fp__back, .profile :is(.profile__qr-btn, .profile__menu-btn, .profile__side-btn, .profile__card-button), .test-settings__button[aria-pressed], .scale-chip):not(:focus-visible),
+[data-pm] :is(.ct .ct__bar .fp__back, .profile :is(.profile__qr-btn, .profile__menu-btn, .profile__side-btn, .profile__card-button), .test-settings__button[aria-pressed], .scale-chip):not(:focus-visible),
 [data-pm] .catalog-layout,
 [data-pm] .catalog-layout::before,
 [data-pm] .chip-menu.chip-menu--chat {
