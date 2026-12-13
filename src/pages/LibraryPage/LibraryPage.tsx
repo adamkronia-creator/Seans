@@ -1,14 +1,11 @@
 import { guardBack } from '../../router';
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type UIEvent } from 'react';
-import { IconClock, IconClose } from '../../components/ChatParts/ChatIcons';
+import { IconClose } from '../../components/ChatParts/ChatIcons';
 import { Badge } from '../../components/Badge/Badge';
 import { Chip } from '../../components/Chip/Chip';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
-import { IconFavorites, IconScaleProfile, IconTabLibrary, IconTabTests, IconTotalScore } from '../../components/icons';
-import IconTaskDiary from '../../assets/icons/solar/notebook.svg?react';
-import IconTaskSteps from '../../assets/icons/solar/list-ordered.svg?react';
-import IconTaskShort from '../../assets/icons/solar/pen-new-round.svg?react';
-import IconQuestionCount from '../../assets/icons/solar/checklist-minimalistic.svg?react';
+import { IconFavorites, IconTabLibrary, IconTabTests } from '../../components/icons';
+import { MaterialFacts } from '../../components/LibraryCard/MaterialFacts';
 import { useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
 import { EmptyResults, type EmptyAction } from '../../components/LibraryFilters/EmptyResults';
 import { IconSliders } from '../../components/LibraryFilters/FilterIcons';
@@ -25,7 +22,7 @@ import { recentIds, useClientData } from '../../data/clientStore';
 import { useFolderEditing, useFrozenWhile } from '../../data/folderEdit';
 import { useFolderSections, useFolders } from '../../data/folders';
 import type { LibraryItem } from '../../data/library';
-import { TASK_META, taskApproachLabel, type Kind } from '../../data/libraryMeta';
+import { taskApproachLabel, type Kind } from '../../data/libraryMeta';
 import {
   catalogOf,
   countFilters,
@@ -53,7 +50,7 @@ import { followChips, placePill, type PositionVia } from '../../utils/followChip
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
 import { useTaskVariants } from '../../data/taskVariants';
 import { taskSettings } from '../../data/taskSettings';
-import { testCardDescription, testSettings } from '../../data/testSettings';
+import { testCardDescription } from '../../data/testSettings';
 import { ChatsHeader } from '../MessagesPage/ChatsHeader';
 import { useLibrarySelection } from './LibrarySelection';
 import '../MessagesPage/MessagesPage.css';
@@ -63,8 +60,6 @@ import './LibraryPage.pm.css';
 import { CatalogLayoutSwitch, type CatalogLayout } from './CatalogLayoutSwitch';
 import '../../components/TestSettings/TaskHeader.css';
 import './Catalog.css';
-
-const TASK_FORMAT_ICONS = { diary: IconTaskDiary, steps: IconTaskSteps, short: IconTaskShort };
 
 type Noun = [string, string, string];
 
@@ -197,29 +192,9 @@ function LibraryList(p: ListProps) {
         const entry = catalog.byId.get(id);
         if (!entry) return null;
         const hit = search?.hits.get(id);
-        const [min, max] = entry.d.minutes ?? [];
-        const taskMeta = catalog.kind === 'task' ? TASK_META[id] : undefined;
-        const duration = catalog.kind === 'task'
-          ? taskMeta?.duration
-          : min === undefined ? undefined : `${min === max ? min : `${min}–${max}`} мин`;
-        const questions = illustratedTests ? testSettings(entry.item).questions : undefined;
-        const ResultIcon = entry.d.facets.result?.includes('profile') ? IconScaleProfile : IconTotalScore;
-        const FormatIcon = taskMeta ? TASK_FORMAT_ICONS[taskMeta.shape] : ResultIcon;
-        const format = entry.d.format;
-        const facts = p.catalogLayout === 'cards' && (duration || questions !== undefined || format) ? (
-          <span className="lib-card__fact-list">
-            {duration && <span><IconClock aria-hidden="true" />{duration}</span>}
-            {' '}
-            {questions !== undefined && (
-              <span>
-                <IconQuestionCount aria-hidden="true" />
-                {questions} {plural(questions, ['вопрос', 'вопроса', 'вопросов'])}
-              </span>
-            )}
-            {' '}
-            {format && <span><FormatIcon aria-hidden="true" />{format}</span>}
-          </span>
-        ) : !p.catalogLayout ? entry.d.line.join(' · ') || undefined : undefined;
+        const facts = p.catalogLayout === 'cards'
+          ? <MaterialFacts kind={catalog.kind} item={entry.item} details={entry.d} />
+          : !p.catalogLayout ? entry.d.line.join(' · ') || undefined : undefined;
         const favorite = ctx.favorites.has(id);
         const why = hit ? (hit.via ? `Близко по смыслу: ${hit.via}` : hit.visible ? undefined : `${hit.fieldLabel}: ${hit.text}`) : undefined;
         return (

@@ -1,5 +1,6 @@
 import Check from '../../assets/icons/solar/check.svg?react';
-import Clipboard from '../../assets/icons/solar/clipboard-list.svg?react';
+import { MaterialFacts } from '../LibraryCard/MaterialFacts';
+import { taskApproachLabel } from '../../data/libraryMeta';
 import { requestPass } from '../../data/selfTest';
 import { BLIND_FALLBACK_TITLE } from '../../data/resultMode';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
@@ -441,7 +442,7 @@ export function MessageBubble({
     </span>
   );
 
-  // Карточка теста или задания: пузырь с аватаркой, названием и текстом, под ним кнопка той же ширины (как у ботов в Telegram)
+  // Карточка теста или задания: пузырь с иллюстрацией, параметрами и текстом, под ним кнопка той же ширины (как у ботов в Telegram)
   if (message.test || message.task) {
     const isTask = Boolean(message.task);
     const passed = message.testKind === 'passed';
@@ -450,28 +451,39 @@ export function MessageBubble({
     const settings = out && !passed && !message.toSelf;
     const clientTest = !isTask && !passed && !settings && (message.toSelf || message.testOptions);
     const { hiddenTest, title } = materialContent(message, test, settings);
+    const material = hiddenTest ? undefined : test;
+    const badge = material && (isTask ? taskApproachLabel(material.id) : material.abbr);
     const record = message.record ? `Запись № ${message.record}` : '';
     // Служебный текст результата показываем только для совпадений, которых нет в заголовке (например, «BDI»).
     const showMatch = query && !title.toLowerCase().includes(query) && !record.toLowerCase().includes(query) && message.text.toLowerCase().includes(query);
     const body = passed && test && !showMatch ? '' : message.text;
+    const inlineTime = passed && !body && !hasReaction;
     return (
       <li {...common} className={`bubble-group bubble-group--card bubble-group--${out ? 'out' : 'in'}`}>
         {swipeHint}
         <div className={`bubble bubble--${out ? 'out' : 'in'} bubble--last bubble--with-buttons bubble--tcard${body ? '' : ' bubble--tcard-bare'}${activeMatch ? ' bubble--match' : ''}`}>
-          <div className="tcard">
-            <span className="tcard__icon">
-              {test && !hiddenTest ? <img src={test.icon} alt="" loading="lazy" decoding="async" /> : <Clipboard aria-hidden="true" />}
-              {passed && (
-                <span className="tcard__done" role="img" aria-label={isTask ? 'Задание выполнено' : 'Тест пройден'}>
-                  <Check aria-hidden="true" />
-                </span>
-              )}
+          {material && (
+            <div className="tcard__cover">
+              <img src={material.catalogCover ?? material.icon} alt="" loading="lazy" decoding="async" draggable={false} />
+              {badge && <span className="tcard__badge">{badge}</span>}
+            </div>
+          )}
+          <span className="tcard__title">
+            <Highlighted text={title} query={query} active={activeMatch} />
+          </span>
+          {material && (
+            <>
+              <span className="tcard__description">{material.catalogDescription ?? material.description}</span>
+              <MaterialFacts kind={isTask ? 'task' : 'test'} item={material} />
+            </>
+          )}
+          {passed && (
+            <span className="tcard__done">
+              <Check aria-hidden="true" />
+              {record ? <Highlighted text={record} query={query} active={activeMatch} /> : isTask ? 'Задание выполнено' : 'Тест пройден'}
+              {inlineTime && <span className="bubble__meta"><Meta message={message} post={post} /></span>}
             </span>
-            <span className="tcard__title">
-              <Highlighted text={title} query={query} active={activeMatch} />
-              {record && <span className="tcard__record"><Highlighted text={record} query={query} active={activeMatch} /></span>}
-            </span>
-          </div>
+          )}
           {body && (
             <p className="tcard__body">
               <Highlighted text={body} query={query} active={activeMatch} />
@@ -482,14 +494,14 @@ export function MessageBubble({
               )}
             </p>
           )}
-          {message.reaction || message.theirReaction ? (
+          {hasReaction ? (
             <div className="bubble__foot bubble__foot--text">
               <Reaction message={message} peerAvatar={peerAvatar} onReact={onReact} counted={counted} />
               <span className="bubble__meta bubble__meta--foot">
                 <Meta message={message} post={post} />
               </span>
             </div>
-          ) : (
+          ) : !inlineTime && (
             <span className="bubble__meta">
               <Meta message={message} post={post} />
             </span>
