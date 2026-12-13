@@ -19,7 +19,7 @@ import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { ChatInfo, ChatNotes, noteText, sectionText } from '../../components/ChatCase/ChatCase';
 import { ChatTasks, ChatTests, SelfTasks, SelfTests } from '../../components/ChatTests/ChatTests';
 import { TabBar, type TabId } from '../../components/TabBar/TabBar';
-import { MessageBubble } from '../../components/MessageBubble/MessageBubble';
+import { materialContent, MessageBubble } from '../../components/MessageBubble/MessageBubble';
 import { SentTaskSheet } from '../../components/MessageBubble/SentTaskSheet';
 import { SentTestSheet } from '../../components/MessageBubble/SentTestSheet';
 import { MessageInput } from '../../components/MessageInput/MessageInput';
@@ -56,6 +56,16 @@ import './ChatPage.css';
 
 /** В «Избранном» нет истории взаимодействия: взаимодействовать не с кем */
 const FAVORITES_HIDDEN: SectionId[] = ['library'];
+
+function materialOf(m: Message) {
+  return m.test ? LIBRARY.find((t) => t.id === m.test) : m.task ? findLibraryTask(m.task) : undefined;
+}
+
+function searchText(m: Message) {
+  if (!m.test && !m.task) return m.text;
+  const { title } = materialContent(m, materialOf(m));
+  return [title, m.text, m.record ? `Запись № ${m.record}` : ''].join('\n');
+}
 
 /**
  * Сообщения одной серии: тот же автор (в группе — тот же участник), не карточка и не сообщение с кнопками, не служебная запись,
@@ -446,7 +456,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
   const flat = useMemo(() => groups.flatMap((g) => g.messages), [groups]);
   const byId = useMemo(() => new Map(flat.map((m) => [m.id, m])), [flat]);
   const q = query.trim().toLowerCase();
-  const matches = useMemo(() => (q ? flat.filter((m) => m.text.toLowerCase().includes(q)).map((m) => m.id) : []), [flat, q]);
+  const matches = useMemo(() => (q ? flat.filter((m) => searchText(m).toLowerCase().includes(q)).map((m) => m.id) : []), [flat, q]);
   const activeId = matches[activeIdx];
 
   const scrollToBottom = (smooth = false) => {
@@ -506,6 +516,11 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
     setUnseen(0);
     setReplyTo(null);
     setEditing(null);
+    // На узком экране загрузка шрифта может перенести название на следующую строку.
+    const feed = listRef.current;
+    void document.fonts.ready.then(() => {
+      if (feed === listRef.current && atBottom.current) scrollToBottom();
+    });
   }, [chatId]);
 
   // Открытый чат: входящие в нём сразу прочитаны (новое сообщение группы не копит счётчик, пока читаешь)
@@ -853,7 +868,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
                     }}
                     query={q}
                     activeMatch={m.id === activeId}
-                    test={m.test ? LIBRARY.find((t) => t.id === m.test) : m.task ? findLibraryTask(m.task) : undefined}
+                    test={materialOf(m)}
                     selecting={selecting}
                     selected={Boolean(selected?.includes(m.id))}
                     onSelect={(message) => !message.service && setSelected([message.id])}
@@ -1131,7 +1146,9 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
         </Collapse>
       </header>
 
-      <SwipePager index={index} pages={pages} onIndexChange={(i) => setSection(sections[i].id)} />
+      <div className="chat-wallpaper">
+        <SwipePager index={index} pages={pages} onIndexChange={(i) => setSection(sections[i].id)} />
+      </div>
       {(section === 'tests' || section === 'tasks' || section === 'library') && (
         <TabBar active="messages" onChange={onAppTabChange} />
       )}

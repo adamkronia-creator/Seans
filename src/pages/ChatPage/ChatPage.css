@@ -212,8 +212,16 @@
   min-height: 0;
 }
 
+.chat-wallpaper {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
 /* Узор лежит под лентой и не перерисовывается при прокрутке. Свои фотографии оставляем без узора. */
-:root:not([data-bg='custom']) .chat__feed {
+:root:not([data-bg='custom']) .chat-wallpaper {
   isolation: isolate;
   --chat-pattern: rgb(57 116 163 / 16%);
   --glass-bubble-in: #fff;
@@ -223,9 +231,10 @@
     #dcedff;
 }
 
-:root[data-ink='light']:not([data-bg='custom']) .chat__feed {
+:root[data-ink='light']:not([data-bg='custom']) .chat-wallpaper {
   --chat-pattern: rgb(160 209 255 / 13%);
   --glass-bubble-in: #2a4057;
+  --glass-card: var(--glass-bubble-in);
   --glass-strong: #263b51;
   background:
     radial-gradient(ellipse at 0% 40%, #123941, transparent 70%),
@@ -233,7 +242,7 @@
     #102138;
 }
 
-:root:not([data-bg='custom']) .chat__feed::before {
+:root:not([data-bg='custom']) .chat-wallpaper::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -244,7 +253,7 @@
   pointer-events: none;
 }
 
-.chat__feed .empty-state {
+.chat-wallpaper :is(.chat__feed, .case-page, .chat-tests) .empty-state {
   flex: none;
   align-self: center;
   margin-block: auto;
@@ -253,17 +262,17 @@
   background: var(--glass-bubble-in);
 }
 
-.chat__feed + .composer-wrap .composer:not(.composer--bar) {
+.chat-wallpaper .composer-wrap .composer:not(.composer--bar) {
   border-color: var(--border-subtle);
   background: var(--glass-strong);
   box-shadow: 0 var(--space-1) var(--space-4) rgb(6 28 56 / 10%);
 }
 
-.chat__feed + .composer-wrap .composer__input {
+.chat-wallpaper .composer-wrap .composer__input {
   line-height: var(--space-6);
 }
 
-:root[data-ink='light']:not([data-bg='custom']) .chat__feed + .composer-wrap .composer:not(.composer--bar) {
+:root[data-ink='light']:not([data-bg='custom']) .chat-wallpaper .composer-wrap .composer:not(.composer--bar) {
   background: rgb(35 54 74 / 96%);
 }
 
@@ -841,10 +850,6 @@
 
 .bubble--out .bubble__fwd {
   color: color-mix(in srgb, var(--palette-white) 85%, transparent);
-}
-
-.bubble--tcard-bare:has(.bubble__foot) {
-  padding-bottom: var(--space-2);
 }
 
 /* ——— Группы и каналы ——— */

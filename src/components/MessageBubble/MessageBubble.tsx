@@ -1,6 +1,6 @@
+import Check from '../../assets/icons/solar/check.svg?react';
+import Clipboard from '../../assets/icons/solar/clipboard-list.svg?react';
 import { requestPass } from '../../data/selfTest';
-import { useAssignmentRecords } from '../../data/selfTask';
-import { journalProgress, journalStatus } from '../../data/taskJournal';
 import { BLIND_FALLBACK_TITLE } from '../../data/resultMode';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { useAvatarSrc } from '../../data/profile';
@@ -10,8 +10,6 @@ import { authorColor } from '../../data/contacts';
 import { Avatar } from '../Avatar/Avatar';
 import { IconEye } from '../GroupUi/GroupIcons';
 import type { LibraryItem } from '../../data/library';
-import { taskApproachName } from '../../data/libraryMeta';
-import { typo } from '../../utils/typography';
 import { IconMessages, IconReadTicks, IconTestChevron } from '../icons';
 import { commentsWord } from '../../data/comments';
 import { IconClock, IconReply, IconTickSingle } from '../ChatParts/ChatIcons';
@@ -19,6 +17,14 @@ import { IconPinned } from '../FolderMenu/FolderIcons';
 import { reducedMotion } from '../../utils/swipe';
 import { IconDownload as IconDownloadFile } from '../Profile/ProfileIcons';
 import './MessageBubble.css';
+
+// Для поиска и карточки используем одно название, включая нейтральное название слепого теста.
+export function materialContent(message: Message, item?: LibraryItem, settings = message.from === 'me' && !message.toSelf) {
+  const passed = message.testKind === 'passed';
+  const hiddenTest = !message.task && !passed && !settings && message.testOptions?.blind;
+  const title = hiddenTest ? (message.testOptions?.blindTitle ?? BLIND_FALLBACK_TITLE) : (item?.title ?? (message.task ? 'Задание' : 'Тест'));
+  return { hiddenTest, title };
+}
 
 function Status({ message }: { message: Message }) {
   const s = message.status ?? 'read';
@@ -335,8 +341,6 @@ export function MessageBubble({
   );
   // Постоянное задание: клиенту ушло правило (сколько записей всего), а у отправленного себе считаются сделанные записи
   const permanent = message.task ? message.taskOptions?.permanent : undefined;
-  const selfRecords = useAssignmentRecords(message.toSelf && permanent ? message.id : '');
-  const assignmentStatus = permanent ? journalStatus(message, selfRecords) : '';
 
   const clearTimer = () => {
     if (gesture.current?.timer) window.clearTimeout(gesture.current.timer);
@@ -437,84 +441,47 @@ export function MessageBubble({
     </span>
   );
 
-  // Карточка теста или задания: пузырь с аватаркой, подписью, названием и текстом, под ним кнопка той же ширины (как у ботов в Telegram)
+  // Карточка теста или задания: пузырь с аватаркой, названием и текстом, под ним кнопка той же ширины (как у ботов в Telegram)
   if (message.test || message.task) {
     const isTask = Boolean(message.task);
     const passed = message.testKind === 'passed';
     const link = passed ? message.buttons?.[0] : undefined;
     // Тест или задание, которое прислали вы, клиенту уже ушло: пройти его тут нечего, кнопка показывает настройки, с какими оно отправлено
     const settings = out && !passed && !message.toSelf;
-    // Присланное задание (не выполненное) оформлено как результат Google
-    const googleCard = Boolean(isTask && !passed && test);
     const clientTest = !isTask && !passed && !settings && (message.toSelf || message.testOptions);
-    const hiddenTest = Boolean(clientTest && message.testOptions?.blind);
+    const { hiddenTest, title } = materialContent(message, test, settings);
+    const record = message.record ? `Запись № ${message.record}` : '';
+    // Служебный текст результата показываем только для совпадений, которых нет в заголовке (например, «BDI»).
+    const showMatch = query && !title.toLowerCase().includes(query) && !record.toLowerCase().includes(query) && message.text.toLowerCase().includes(query);
+    const body = passed && test && !showMatch ? '' : message.text;
     return (
       <li {...common} className={`bubble-group bubble-group--card bubble-group--${out ? 'out' : 'in'}`}>
         {swipeHint}
-        <div className={`bubble bubble--${out ? 'out' : 'in'} bubble--last bubble--with-buttons bubble--tcard${message.text ? '' : ' bubble--tcard-bare'}${activeMatch ? ' bubble--match' : ''}`}>
-          {googleCard && test ? (
-            // Присланное задание — как результат поиска Google: источник с аватаркой, название и краткое описание
-            <div className="gcard">
-              <div className="gcard__source">
-                <span className="gcard__avatar" style={{ background: test.tint }}>
-                  <img src={test.icon} alt="" loading="lazy" decoding="async" />
-                </span>
-                <span className="gcard__site">
-                  <span className="gcard__name">Психологические задания</span>
-                  <span className="gcard__approach">{taskApproachName(test.id) ?? 'Психологическая практика'}</span>
-                </span>
-              </div>
-              <span className="gcard__title">{test.title}</span>
-              {test.blurb && <span className="gcard__snippet">{typo(test.blurb)}</span>}
-              {permanent && (
-                <span className="gcard__note">
-                  {message.toSelf ? (assignmentStatus || journalProgress(message, selfRecords)) : permanent.limit ? `Всего записей: ${permanent.limit}` : 'Записей без ограничения'}
+        <div className={`bubble bubble--${out ? 'out' : 'in'} bubble--last bubble--with-buttons bubble--tcard${body ? '' : ' bubble--tcard-bare'}${activeMatch ? ' bubble--match' : ''}`}>
+          <div className="tcard">
+            <span className="tcard__icon">
+              {test && !hiddenTest ? <img src={test.icon} alt="" loading="lazy" decoding="async" /> : <Clipboard aria-hidden="true" />}
+              {passed && (
+                <span className="tcard__done" role="img" aria-label={isTask ? 'Задание выполнено' : 'Тест пройден'}>
+                  <Check aria-hidden="true" />
                 </span>
               )}
-            </div>
-          ) : (
-            <div className="tcard">
-              {test && !hiddenTest && (
-                <span className="tcard__icon" style={{ background: test.tint }}>
-                  <img src={test.icon} alt="" loading="lazy" decoding="async" />
-                </span>
-              )}
-              <span className="tcard__text">
-                <span className="tcard__label">
-                  {isTask
-                    ? passed
-                      ? message.record
-                        ? 'Запись задания'
-                        : 'Выполненное задание'
-                      : permanent
-                        ? 'Постоянное задание'
-                        : settings
-                          ? 'Отправленное задание'
-                          : 'Присланное задание'
-                    : passed
-                      ? 'Пройденный тест'
-                      : settings
-                        ? 'Отправленный тест'
-                        : 'Присланный тест'}
-                </span>
-                <span className="tcard__title">{hiddenTest ? (message.testOptions?.blindTitle ?? BLIND_FALLBACK_TITLE) : (test?.title ?? (isTask ? 'Задание' : 'Тест'))}</span>
-                {settings && message.testOptions?.blind && <span className="tcard__note">Слепой тест: клиент не видит название</span>}
-                {!passed && permanent && (
-                  <span className="tcard__note">
-                    {message.toSelf ? (assignmentStatus || journalProgress(message, selfRecords)) : permanent.limit ? `Всего записей: ${permanent.limit}` : 'Записей без ограничения'}
-                  </span>
-                )}
-              </span>
-            </div>
-          )}
-          {message.text ? (
+            </span>
+            <span className="tcard__title">
+              <Highlighted text={title} query={query} active={activeMatch} />
+              {record && <span className="tcard__record"><Highlighted text={record} query={query} active={activeMatch} /></span>}
+            </span>
+          </div>
+          {body && (
             <p className="tcard__body">
-              <Highlighted text={message.text} query={query} active={activeMatch} />
-              <span className="bubble__meta bubble__meta--ghost" aria-hidden="true">
-                <Meta message={message} post={post} />
-              </span>
+              <Highlighted text={body} query={query} active={activeMatch} />
+              {!hasReaction && (
+                <span className="bubble__meta bubble__meta--ghost" aria-hidden="true">
+                  <Meta message={message} post={post} />
+                </span>
+              )}
             </p>
-          ) : null}
+          )}
           {message.reaction || message.theirReaction ? (
             <div className="bubble__foot bubble__foot--text">
               <Reaction message={message} peerAvatar={peerAvatar} onReact={onReact} counted={counted} />
@@ -546,7 +513,7 @@ export function MessageBubble({
                 onOpenTest(message.test!);
               }}
             >
-              {permanent && onOpenJournal ? 'Открыть журнал' : settings ? (isTask ? 'Настройки задания' : 'Настройки теста') : passed ? 'Посмотреть' : 'Пройти'}
+              {permanent && onOpenJournal ? 'Открыть журнал' : settings ? (isTask ? 'Настройки задания' : 'Настройки теста') : passed ? (message.record ? 'Открыть запись' : 'Посмотреть результат') : 'Пройти'}
             </button>
           </li>
         </ul>

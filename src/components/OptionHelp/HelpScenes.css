@@ -74,10 +74,6 @@
   height: auto;
 }
 
-.hs__chat .tcard__text {
-  overflow: visible;
-}
-
 /* Макет клиента: тот же экран, что в приложении, — на обоях (их рисует .test-settings::before), без своей рамки телефона и «островка» */
 .hs__stage .tp--bare .tp__phone {
   background: transparent;

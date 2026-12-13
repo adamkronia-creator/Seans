@@ -1,6 +1,6 @@
 /*
  * Вкладки «Заметки» и «Сведения» в чате на системе мессенджера: страница прокручивается под шапкой и нижним полем ввода,
- * записи — карточки белого стекла (шапка с цветной плиткой раздела, текст или строки «подпись — значение»), между ними --block-gap (16).
+ * записи — карточки в стиле входящих сообщений (шапка с цветной плиткой раздела, текст или строки «подпись — значение»), между ними --block-gap (12).
  * Верхний и нижний отступы страницы задаёт ChatPage.css. Размеры — токены сетки 4.
  */
 .chat-case {
@@ -11,6 +11,8 @@
   padding-right: var(--space-4);
   padding-left: var(--space-4);
   overflow-y: auto;
+  scrollbar-width: none;
+  --block-gap: var(--space-3);
 }
 
 .chat-case > * {
@@ -51,12 +53,13 @@
   touch-action: manipulation;
 }
 
-/* Запись: карточка белого стекла. Шапка: плитка раздела, название, карандаш; поля 16 */
+/* Запись: фон и поля входящего сообщения */
 .case-card {
   overflow: hidden;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--glass-card);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs);
+  background: var(--glass-bubble-in);
+  box-shadow: 0 1px var(--space-1) rgb(6 28 56 / 10%);
+  overflow-wrap: anywhere;
   /* При переходе по оглавлению карточка встаёт с отступом от шапки */
   scroll-margin-top: var(--space-3);
 }
@@ -65,8 +68,8 @@
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
 }
 
 /* Плитка 32 цвета раздела (10% цвета, значок полным цветом); без цвета — без плитки, значок акцентный */
@@ -96,7 +99,8 @@
   flex: 1;
   min-width: 0;
   color: var(--text-primary);
-  font: var(--type-headline);
+  font: var(--type-list-title);
+  line-height: var(--space-6);
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }
@@ -117,8 +121,8 @@
   height: var(--size-control-sm);
   /* Всегда в верхнем правом углу шапки, на уровне первой строки названия (строка 24, кнопка 32); не занимает место в строке */
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
+  top: var(--space-1);
+  right: var(--space-1);
   border-radius: var(--radius-full);
   color: var(--text-icon);
   font-size: var(--size-icon-sm);
@@ -149,7 +153,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   margin: 0;
-  padding: var(--space-1) var(--space-4);
+  padding: var(--space-1) var(--space-3);
 }
 
 /* Подпись при нехватке места переносится, значение стоит целиком, пока не займёт больше 60% строки */
@@ -169,12 +173,12 @@
   text-align: right;
 }
 
-/* Текстовые разделы: поля 16, текст body, абзацы через 12, дата обновления справа */
+/* Текстовые разделы: поля 12, текст body, абзацы через 8, дата обновления справа */
 .case-card__body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: 0 var(--space-4) var(--space-4);
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-2);
 }
 
 /* Заметка: текст сразу под шапкой */
@@ -190,7 +194,7 @@
 
 .case-card__updated {
   color: var(--text-secondary);
-  font: var(--type-caption);
+  font: var(--type-meta);
   font-variant-numeric: tabular-nums;
   font-weight: 400;
   text-align: right;
@@ -248,8 +252,8 @@
 .case-card__pick {
   /* На месте карандаша 32: круг 24 стоит в его центре */
   position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
+  top: var(--space-2);
+  right: var(--space-2);
   box-sizing: border-box;
   width: var(--space-6);
   height: var(--space-6);

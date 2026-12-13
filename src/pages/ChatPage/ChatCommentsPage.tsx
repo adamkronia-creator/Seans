@@ -94,7 +94,7 @@ export function ChatCommentsPage({ chatId, postId }: { chatId: string; postId: s
         </div>
       </header>
 
-      <div className="swipe-pager__page ccm__page">
+      <div className="swipe-pager__page ccm__page chat-wallpaper">
         <div className="chat__feed">
           <div className="chat__messages" ref={list}>
             <ul className="chat__group chat__group--chan">

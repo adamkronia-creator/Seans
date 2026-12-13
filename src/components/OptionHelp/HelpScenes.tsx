@@ -138,7 +138,7 @@ function ChatScene({ test }: { test: LibraryTest }) {
           </span>
         </div>
       </header>
-      <div className="chat__feed">
+      <div className="chat__feed chat-wallpaper">
         <div className="chat__messages">
           <ul className="chat__group">
             <li className="chat__day">
