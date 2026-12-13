@@ -1,5 +1,6 @@
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { IconArchiveMk, IconBellMk, IconCloseMk } from '../../components/ChatItem/ChatIcons';
+import { IconArchiveMk, IconBellMk } from '../../components/ChatItem/ChatIcons';
 import { Badge } from '../../components/Badge/Badge';
 import { IconTrash } from '../../components/ChatParts/ChatIcons';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
@@ -119,10 +120,10 @@ export function useChatSelection(say: (text: string) => void) {
     return (
       <>
         <button type="button" className="chats-header__action" aria-label="Отменить выбор" onClick={clear}>
-          <IconCloseMk />
+          <IconBack />
         </button>
         <span className="chats-header__count" aria-live="polite" aria-label={`Выбрано: ${n}`}>
-          <Badge count={n} variant="select" />
+          <span className="library-selection__title">Выбрано<Badge count={n} /></span>
         </span>
         <button
           type="button"

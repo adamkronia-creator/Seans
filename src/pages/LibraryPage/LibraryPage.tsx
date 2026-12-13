@@ -646,17 +646,10 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     <section ref={root} className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
       {chatLike ? (
         <ChatsHeader
-          searching={false}
-          onSearching={setSearching}
-          query={view.query}
-          onQuery={(value) => setQuery(kind, value)}
-          title={title}
           status={kind === 'task' ? 'Ваши задания' : 'Ваши опросники'}
           heading={title}
-          placeholder={searchPlaceholder}
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}
-          catalogHeader
           aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} />}
           onAvatarClick={() => switchTab('profile')}
           inlineSearch={

@@ -4,7 +4,7 @@ import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
 import { IconArchive, IconUnarchive } from '../../components/FolderMenu/FolderIcons';
 import { IconSearchMk } from '../../components/ChatItem/ChatIcons';
-import { IconBack } from '../../components/icons';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
@@ -51,7 +51,7 @@ export function ArchivePage() {
 
   return (
     <section className="archive">
-      <header className="archive__bar">
+      <header className="archive__bar task-pass-header">
         {searching ? (
           <>
             <SearchField
@@ -72,7 +72,7 @@ export function ArchivePage() {
               <IconBack />
             </button>
             <div className="archive__who">
-              <h1 className="archive__title">Архивы</h1>
+              <h1 className="archive__title task-pass-header__title">Архивы</h1>
               <p className="archive__subtitle">{archived.length > 0 ? `${archived.length} ${plural(archived.length, ['чат', 'чата', 'чатов'])}` : 'Пока пусто'}</p>
             </div>
             <button type="button" className="archive__back" aria-label="Поиск" onClick={() => setSearching(true)}>

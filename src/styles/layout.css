@@ -84,7 +84,7 @@
 }
 
 /* Парящая шапка: прокручиваемое начинается под ней */
-[data-pm] :is(.fp, .events, .archive) {
+[data-pm] :is(.fp, .events) {
   --pm-top: var(--header-h);
 }
 

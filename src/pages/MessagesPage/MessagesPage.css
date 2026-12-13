@@ -73,23 +73,10 @@
   font-size: var(--size-icon-sm);
 }
 
-.chats-header__who {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.chats-header__name,
 .chats-header__status {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.chats-header__name {
-  color: var(--text-primary);
-  font: var(--type-bar-title);
 }
 
 .chats-header__status {
@@ -278,19 +265,15 @@
   }
 }
 
-/* Верхняя строка выбора: крестик, число, затем кнопки действий справа */
-.chats-header__top--select {
-  gap: var(--space-2);
-}
-
+/* Верхняя строка выбора: стрелка назад, число, затем кнопки действий справа */
 .chats-header__count {
   display: flex;
   flex: 1;
   align-items: center;
-  margin-left: var(--space-3);
+  min-width: 0;
 }
 
-/* Строка выбора выезжает сверху, обычная после неё проявляется; число при каждом изменении чуть всплывает */
+/* Строка выбора выезжает сверху, обычная после неё проявляется */
 .chats-header__top--select {
   animation: drop-in var(--dur-base) var(--ease-ios) backwards;
 }
@@ -299,14 +282,9 @@
   animation: fade-in var(--dur-base) ease-out backwards;
 }
 
-.chats-header__count {
-  animation: swap-in var(--dur-quick) ease-out backwards;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .chats-header__top--select,
-  .chats-header__top--back,
-  .chats-header__count {
+  .chats-header__top--back {
     animation: none;
   }
 }

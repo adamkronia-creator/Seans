@@ -341,11 +341,6 @@ export function MessagesPage() {
   return (
     <section ref={setRoot} className="messages messages--dialogs" onScrollCapture={onListScroll} data-selecting={selecting ? '' : undefined} data-searching={searching ? '' : undefined}>
       <ChatsHeader
-        searching={false}
-        onSearching={setSearching}
-        query={query}
-        onQuery={setQuery}
-        showArchive
         avatarStory={{
           onAdd: () => setStoryOverlay('compose'),
           seen: ownStory?.stories.every(({ id }) => isSeen(id)),

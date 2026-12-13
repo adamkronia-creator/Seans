@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useChats } from '../../data/chatStore';
 import { canWrite, getGroup } from '../../data/groups';
 import { guardBack } from '../../router';
 import { Badge } from '../Badge/Badge';
 import { ChatItem } from '../ChatItem/ChatItem';
-import { ChatsHeader } from '../../pages/MessagesPage/ChatsHeader';
+import { SearchField } from '../SearchField/SearchField';
 import '../../pages/MessagesPage/MessagesPage.css';
 import './ForwardSheet.css';
 
@@ -20,9 +20,11 @@ export function ForwardSheet({ onSend, onClose }: ForwardSheetProps) {
   // В канал, где вы только подписчик, и в группу, где писать запрещено, переслать нельзя
   const all = useChats().filter((c) => !c.archived && (!c.kind || canWrite(getGroup(c.id))));
   const [picked, setPicked] = useState<string[]>([]);
+  const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   // Системная «назад» и Escape закрывают окно, а не уводят с экрана под ним
   useEffect(() => {
+    search.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
     const release = guardBack(onClose);
@@ -40,7 +42,13 @@ export function ForwardSheet({ onSend, onClose }: ForwardSheetProps) {
   return createPortal(
     <div className="fwd-page" data-pm role="dialog" aria-modal="true" aria-label="Переслать">
       <section className="messages fwd-page__in">
-        <ChatsHeader searching onSearching={(on) => !on && onClose()} query={query} onQuery={setQuery} placeholder="Кому переслать" heading="Переслать" chips={null} />
+        <header className="chats-header">
+          <h1 className="visually-hidden">Переслать</h1>
+          <div className="chats-header__top">
+            <SearchField inputRef={search} value={query} onChange={setQuery} onClear={() => setQuery('')} placeholder="Кому переслать" />
+            <button type="button" className="chats-header__cancel" onClick={onClose}>Отмена</button>
+          </div>
+        </header>
         <div className="messages__list">
           <ul className="messages__rows">
             {favorites && <ChatItem chat={favorites} onClick={() => toggle(favorites.id)} selected={picked.includes(favorites.id)} />}

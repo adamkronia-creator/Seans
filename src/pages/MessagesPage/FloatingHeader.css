@@ -12,11 +12,6 @@
   --floating-row: var(--floating-search-row);
 }
 
-[data-pm] .messages--dialogs[data-selecting] {
-  --floating-search-row: 0px;
-  --floating-shift: 0px;
-}
-
 .floating-search :is(.search-field, .suggest) {
   pointer-events: auto;
 }
@@ -116,7 +111,7 @@
     scroll-timeline: --floating-list block;
   }
 
-  [data-pm] :is(.catalog-library, .messages--dialogs:not([data-selecting])) :is(.floating-search .search-field, .chats-header > .screen-header__chips) {
+  [data-pm] :is(.catalog-library, .messages--dialogs) :is(.floating-search .search-field, .chats-header > .screen-header__chips) {
     translate: none;
     animation: floating-row-scroll linear both;
     animation-timeline: --floating-list;
@@ -132,5 +127,101 @@
 @media (prefers-reduced-motion: reduce) {
   [data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) {
     --floating-motion: 0s linear;
+  }
+}
+
+[data-pm] .messages .chats-header--catalog {
+  border-block-end: var(--controls-outline);
+}
+
+[data-pm] .messages .chats-header--catalog > .task-pass-header__row {
+  display: grid;
+  grid-template-columns: var(--size-avatar-sm) minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  height: auto;
+  padding: var(--space-1) var(--chip-capsule-inset);
+}
+
+.chats-header--catalog {
+  --task-header-disc-size: var(--size-avatar-sm);
+}
+
+.chats-header__task-profile svg {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+}
+
+.chats-header__task-heading {
+  min-width: 0;
+}
+
+[data-pm] .chats-header__task-heading .task-pass-header__title,
+.chats-header__task-heading .chats-header__status {
+  text-align: start;
+}
+
+.chats-header__task-heading .chats-header__status {
+  display: block;
+}
+
+[data-pm] .messages .chats-header__top--select {
+  height: calc(var(--size-touch) + var(--space-3));
+  padding: var(--space-1) var(--chip-capsule-inset);
+  gap: var(--space-3);
+}
+
+[data-pm] .messages .chats-header__action:not(:focus-visible) {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+.messages .chats-header__action svg {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+}
+
+.library-selection__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-list-title);
+  color: var(--text-primary);
+}
+
+.chats-header__tools {
+  display: flex;
+  gap: var(--space-2);
+}
+
+[data-pm] .messages--dialogs .chats-header__action {
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* В чатах справа четыре действия, в библиотеке три. Сначала сокращаем промежутки. */
+@media (max-width: 380px) {
+  [data-pm] .messages--dialogs .chats-header__top--select {
+    gap: var(--space-1);
+  }
+}
+
+@media (max-width: 352px) {
+  [data-pm] .messages--dialogs .chats-header__top--select {
+    gap: 0;
+    justify-content: space-between;
+  }
+
+  .messages--dialogs .chats-header__top--select .chats-header__action {
+    width: var(--space-9);
+  }
+
+  .messages--dialogs .chats-header__count {
+    flex: none;
+  }
+
+  .messages--dialogs .library-selection__title {
+    gap: var(--space-1);
   }
 }
