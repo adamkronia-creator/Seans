@@ -148,7 +148,7 @@ export function ClientDone({
   children?: ReactNode;
 }) {
   return (
-    <section className={`blank-card tp__done${centered ? ' tp__done--center' : ''}`}>
+    <section className={`tp__done${centered ? ' blank-card tp__done--center' : ''}`}>
       <span className="tp__done-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
           <path d="M5 12.5l4.5 4.5L19 7.5" />

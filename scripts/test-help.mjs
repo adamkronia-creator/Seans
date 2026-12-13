@@ -14,7 +14,7 @@ const esbuild = require('esbuild');
 
 const built = esbuild.buildSync({
   stdin: {
-    contents: `export * from './src/data/optionHelp';`,
+    contents: `export * from './src/data/optionHelp'; export * from './src/data/resultMode';`,
     resolveDir: root,
     loader: 'ts',
   },
@@ -31,12 +31,12 @@ const built = esbuild.buildSync({
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seans-help-'));
 const file = path.join(dir, 'bundle.mjs');
 fs.writeFileSync(file, built.outputFiles.find((f) => f.path.endsWith('.js')).text);
-const { OPTION_HELP, HELP_SHOT } = await import(pathToFileURL(file).href);
+const { OPTION_HELP, HELP_SHOT, RESULT_MODES, completionOptions, needsCompletionText } = await import(pathToFileURL(file).href);
 fs.rmSync(dir, { recursive: true, force: true });
 
 const topics = Object.entries(OPTION_HELP);
 
-const SCENES = ['blind-off', 'blind-on', 'shuffle', 'blind-chat', 'form', 'blank-off', 'blank-on', 'blank-view', 'result-thanks', 'result-score', 'result-full', 'task-off', 'comment-on', 'comment-result', 'state-on', 'state-result'];
+const SCENES = ['blind-off', 'blind-on', 'shuffle', 'blind-chat', 'form', 'blank-off', 'blank-on', 'blank-view', 'result-thanks', 'result-score', 'result-full', 'result-custom', 'task-off', 'comment-on', 'comment-result', 'state-on', 'state-result'];
 // Макет задания «до включения» один на «Комментарий клиента» и «Оценить состояние»: у обеих подсказок первый кадр — задание без этой настройки
 const SHARED = ['task-off'];
 const BLOCK_SCENES = {
@@ -50,6 +50,7 @@ test('в подсказках к блокам есть макет для каж�
   for (const [id, help] of topics) {
     assert.ok(help.title.length > 0, `${id}: нет названия окна`);
     if (BLOCK_SCENES[id]) assert.deepEqual(help.slides.map((slide) => slide.scene), BLOCK_SCENES[id]);
+    else if (id === 'result') assert.deepEqual(help.slides.map(s => s.scene), RESULT_MODES.map(m => 'result-' + m.id));
     else assert.equal(help.slides.length, 3, `${id}: неверное число слайдов`);
     for (const slide of help.slides) {
       assert.ok(slide.alt.length > 10, `${id}: у слайда нет описания для экранных читалок`);
@@ -77,4 +78,15 @@ test('макеты известны и не повторяются; размер
     }
   }
   assert.deepEqual(HELP_SHOT, { width: 393, height: 480 });
+});
+
+test('сообщение после теста передаётся только для режима «Свой текст»', () => {
+  const draft = { result: 'custom', completionText: '  Спасибо!\nДо встречи.  ' };
+  assert.equal(needsCompletionText({ result: 'custom', completionText: '   ' }), true);
+  assert.equal(needsCompletionText(draft), false);
+  assert.deepEqual(completionOptions(draft), { result: 'custom', completionText: 'Спасибо!\nДо встречи.' });
+  for (const result of ['thanks', 'full', 'score']) {
+    assert.equal(needsCompletionText({ result }), false);
+    assert.deepEqual(completionOptions({ ...draft, result }), { result });
+  }
 });

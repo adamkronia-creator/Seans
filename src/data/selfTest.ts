@@ -1,3 +1,4 @@
+import type { SentTestOptions } from './messages';
 import { useSyncExternalStore } from 'react';
 import { receiveMessage } from './chatStore';
 import { scoreBdi, scoreBhs } from './beckScoring';
@@ -214,16 +215,9 @@ export function finishRun(testId: string, total: number, form: string, saveBlank
   return result;
 }
 
-/** Тест, отправленный себе: кнопка «Пройти» в чате открывает его так, как увидит клиент, с теми настройками, с какими он ушёл */
-interface PassRequest {
+/** Кнопка «Пройти» открывает тест с настройками из полученного сообщения. */
+interface PassRequest extends SentTestOptions {
   testId: string;
-  form: string;
-  saveBlank: boolean;
-  blind: boolean;
-  shuffle?: boolean;
-  /** Название слепого теста: то же, что в карточке в чате */
-  blindTitle?: string;
-  result: 'thanks' | 'score' | 'full';
   message: string;
 }
 let pendingPass: PassRequest | null = null;
@@ -232,8 +226,11 @@ export const requestPass = (request: PassRequest) => {
   // Клиент начинает с чистого листа: черновик собственного прохождения этого теста ему не показывают
   resetRun(request.testId);
 };
-export function takePass(testId: string) {
-  const request = pendingPass?.testId === testId ? pendingPass : null;
-  pendingPass = null;
-  return request;
+// Рендер может повториться. Сбрасываем запрос только после открытия экрана.
+export function getPendingPass(testId: string) {
+  return pendingPass?.testId === testId ? pendingPass : null;
+}
+
+export function consumePass(request: PassRequest) {
+  if (pendingPass === request) pendingPass = null;
 }

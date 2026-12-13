@@ -5,7 +5,7 @@ import { logStep } from '../../data/clientStore';
 import { conclusionFor } from '../../data/conclusions';
 import type { LibraryItem } from '../../data/library';
 import { SAVE_BLANK_LABEL } from '../../data/optionHelp';
-import { blindTitle, type ResultMode } from '../../data/resultMode';
+import { blindTitle, completionOptions, needsCompletionText, type Completion } from '../../data/resultMode';
 import { formText, permanentNote, TASK_DEADLINES, TASK_MESSAGE_LIMIT, taskSettings, type PermanentRule } from '../../data/taskSettings';
 import { MESSAGE_LIMIT, testSettings } from '../../data/testSettings';
 import { formHint } from '../../data/selfTest';
@@ -20,11 +20,10 @@ import { SELF_ID } from './TestActions';
 import './SendBatch.css';
 
 /** Настройки одного теста перед отправкой: те же, что на экране «Настройка теста» */
-interface TestOpts {
+interface TestOpts extends Completion {
   blind: boolean;
   shuffle: boolean;
   saveBlank: boolean;
-  result: ResultMode;
   form: string;
   messageOn: boolean;
   message: string;
@@ -81,7 +80,7 @@ export function SendBatchSheet({ kind, items, recipients, onBack, onSent }: Prop
             test: item.id,
             testKind: 'sent',
             ...(to === SELF_ID ? { toSelf: true } : {}),
-            testOptions: { blind: t.blind, ...(t.blind ? { blindTitle: blindTitle() } : {}), result: t.result, saveBlank: t.saveBlank, shuffle: t.shuffle, ...(data.forms ? { form: t.form } : {}) },
+            testOptions: { blind: t.blind, ...(t.blind ? { blindTitle: blindTitle() } : {}), ...completionOptions(t), saveBlank: t.saveBlank, shuffle: t.shuffle, ...(data.forms ? { form: t.form } : {}) },
           });
           if (to === 'maxim') logStep('test', item.id, 'sent');
         } else {
@@ -125,7 +124,7 @@ export function SendBatchSheet({ kind, items, recipients, onBack, onSent }: Prop
           <button type="button" className="sheet__button" onClick={onBack}>
             Назад
           </button>
-          <button type="button" className="sheet__button sheet__button--primary" disabled={sendable.length === 0} onClick={send}>
+          <button type="button" className="sheet__button sheet__button--primary" disabled={!sendable.length || Object.values(opts).some(o => 'result' in o && needsCompletionText(o))} onClick={send}>
             Отправить
           </button>
         </>
@@ -200,7 +199,8 @@ function TestFields({ item, o, onChange }: { item: LibraryItem; o: TestOpts; onC
           </Row>
         </ul>
       </CollapseCard>
-      {conclusionFor(item.id) && <ResultChoice name={`result-${item.id}`} value={o.result} onChange={(result) => onChange({ result })} />}
+      <ResultChoice value={o.result} text={o.completionText ?? ''} canScore={Boolean(conclusionFor(item.id))}
+        onChange={(result) => onChange({ result })} onText={(completionText) => onChange({ completionText })} />
       <MessageCard id={item.id} o={o} limit={MESSAGE_LIMIT} onChange={onChange} />
     </>
   );

@@ -1,11 +1,25 @@
-/** Что клиент увидит на экране сразу после прохождения теста */
-export type ResultMode = 'thanks' | 'score' | 'full';
+/** Что клиент увидит сразу после прохождения теста */
+export const RESULT_MODES = [
+  { id: 'thanks', title: 'Благодарность' },
+  { id: 'score', title: 'Только баллы' },
+  { id: 'full', title: 'Заключение' },
+  { id: 'custom', title: 'Свой текст' },
+] as const;
 
-export const RESULT_MODES: { id: ResultMode; title: string; value: string; /** Короткое название для кнопки */ short: string }[] = [
-  { id: 'thanks', title: 'Только благодарность', value: 'Только благодарность', short: 'Благодарность' },
-  { id: 'score', title: 'Только баллы', value: 'Только баллы', short: 'Баллы' },
-  { id: 'full', title: 'Полное заключение', value: 'Полное заключение', short: 'Заключение' },
-];
+export type ResultMode = typeof RESULT_MODES[number]['id'];
+
+export interface Completion {
+  result: ResultMode;
+  completionText?: string;
+}
+
+export const needsCompletionText = ({ result, completionText }: Completion) =>
+  result === 'custom' && !completionText?.trim();
+
+// Черновик скрытого поля остаётся у специалиста.
+export function completionOptions({ result, completionText }: Completion): Completion {
+  return result === 'custom' ? { result, completionText: completionText?.trim() } : { result };
+}
 
 /** Название слепого теста, когда номера нет (старые сообщения): ничего не говорит о методике */
 export const BLIND_FALLBACK_TITLE = 'Тест';

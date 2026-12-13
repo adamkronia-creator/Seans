@@ -1,13 +1,13 @@
 
 /**
- * Подсказки к настройкам теста («?» справа от названия): окно с каруселью из трёх живых макетов, под ними меняются подписи.
+ * Подсказки к настройкам теста («?» справа от названия): окно с каруселью живых макетов, под ними меняются подписи.
  * Макеты собираются из выбранного теста (components/OptionHelp/HelpScenes.tsx): его название, шкалы и бланк, а не снимки одного теста.
  */
 
 export type OptionHelpId = 'blind' | 'blank' | 'result' | 'comment' | 'state' | 'features' | 'testConclusion' | 'taskFeatures';
 
 /** Какой макет показан в слайде */
-export type HelpScene = 'blind-off' | 'blind-on' | 'shuffle' | 'blind-chat' | 'form' | 'blank-off' | 'blank-on' | 'blank-view' | 'result-thanks' | 'result-score' | 'result-full' | 'task-off' | 'comment-on' | 'comment-result' | 'state-on' | 'state-result';
+export type HelpScene = 'blind-off' | 'blind-on' | 'shuffle' | 'blind-chat' | 'form' | 'blank-off' | 'blank-on' | 'blank-view' | 'result-thanks' | 'result-score' | 'result-full' | 'result-custom' | 'task-off' | 'comment-on' | 'comment-result' | 'state-on' | 'state-result';
 
 export interface HelpSlide {
   scene: HelpScene;
@@ -87,7 +87,7 @@ export const OPTION_HELP: Record<OptionHelpId, OptionHelp> = {
       },
       {
         scene: 'result-score',
-        alt: 'Экран клиента после теста: под благодарностью баллы по трём шкалам',
+        alt: 'Экран клиента после теста: под благодарностью баллы по шкалам',
         title: 'Только баллы',
         text: 'Помимо благодарности, клиент видит шкалы и баллы. Расшифровки диапазонов баллов нет.',
       },
@@ -95,7 +95,13 @@ export const OPTION_HELP: Record<OptionHelpId, OptionHelp> = {
         scene: 'result-full',
         alt: 'Экран клиента после теста: баллы по шкалам с уровнями',
         title: 'Полное заключение',
-        text: 'Помимо шкал и баллов, появляется расшифровка диапазонов баллов с подписями «низкий, нормативный или высокий показатель».',
+        text: 'Клиент видит свои баллы и пояснения к результатам теста.',
+      },
+      {
+        scene: 'result-custom',
+        alt: 'Экран завершения теста с личным сообщением от специалиста',
+        title: 'Свой текст',
+        text: 'Напишите сообщение для клиента. Оно появится после последнего вопроса. Баллы и заключение останутся доступны только специалисту.',
       },
     ],
   },
@@ -135,7 +141,7 @@ export const OPTION_HELP: Record<OptionHelpId, OptionHelp> = {
         scene: 'result-full',
         alt: 'Экран клиента после теста: баллы по шкалам с уровнями',
         title: 'Окно завершения',
-        text: 'Выберите, что клиент увидит после теста. «Спасибо» покажет благодарность, «Баллы» — баллы по шкалам, а «Заключение» — баллы с пояснениями.',
+        text: 'Выберите, что увидит клиент после теста. Можно показать благодарность, только баллы, заключение с пояснениями или свой текст.',
       },
     ],
   },

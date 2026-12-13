@@ -642,6 +642,11 @@
   translate: 0 1px; /* grid:ok — оптическое выравнивание */
 }
 
+.test-settings__cta.task-settings__cta .test-settings__cta-button:disabled {
+  filter: grayscale(1);
+  cursor: default;
+}
+
 /* Отправленный тест: настройки только для просмотра, поверх них водяной знак */
 .test-settings--sent {
   position: relative;
@@ -649,7 +654,6 @@
 
 .test-settings--sent .switch,
 .test-settings--sent .form-menu,
-.test-settings--sent .result-choice__row,
 .test-settings--sent .ts-message__input {
   pointer-events: none;
 }

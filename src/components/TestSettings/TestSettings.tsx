@@ -22,14 +22,14 @@ import { SAVE_BLANK_LABEL, type OptionHelpId } from '../../data/optionHelp';
 import { TestBlank } from './TestBlank';
 import { TestConclusion } from './TestConclusion';
 import { formatTestForm } from './FormMenu';
-import { RESULT_MODES, blindTitle, type ResultMode } from '../../data/resultMode';
+import { completionOptions, needsCompletionText, blindTitle, type ResultMode } from '../../data/resultMode';
 import { TestHeader, type TestProgress } from './TestHeader';
 import { TestPreview } from './TestPreview';
 import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { TestPass } from './TestPass';
 import { TestResult } from './TestResult';
 import { conclusionFor } from '../../data/conclusions';
-import { formHint, takePass } from '../../data/selfTest';
+import { consumePass, formHint, getPendingPass } from '../../data/selfTest';
 import { Toast } from '../Toast/Toast';
 import { useBackHandler } from '../../utils/backHandler';
 import { useSwipeBack } from '../../utils/swipeBack';
@@ -38,7 +38,7 @@ import IconRowQuestions from '../../assets/icons/solar/checklist-minimalistic.sv
 import IconRowTime from '../../assets/icons/solar/clock-circle.svg?react';
 import IconRowAge from '../../assets/icons/solar/user.svg?react';
 import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
-import IconRowResult from '../../assets/icons/solar/eye.svg?react';
+import { ResultChoice } from './ResultChoice';
 import IconRowBlind from '../../assets/icons/solar/incognito.svg?react';
 import IconRowBlank from '../../assets/icons/solar/clipboard-check.svg?react';
 import IconRowShuffle from '../../assets/icons/solar/shuffle.svg?react';
@@ -53,7 +53,6 @@ type Svg = ComponentType<SVGProps<SVGSVGElement>>;
 /** Что показано под шапкой: настройки, бланк, пример заключения или прохождение теста */
 type View = 'settings' | 'blank' | 'conclusion' | 'pass';
 const CHOICE_CONFIRM_MS = 420;
-const COMPLETION_OPTIONS = RESULT_MODES.map(({ id, short }) => ({ value: id, label: id === 'thanks' ? 'Спасибо' : short }));
 
 const STATUS: Record<View, string> = {
   settings: 'Настройка тестирования',
@@ -301,12 +300,18 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   const sentOptions = sent ? (sent.testOptions ?? DEFAULT_SENT_OPTIONS) : undefined;
   const locked = Boolean(sent);
   // Тест, отправленный себе, открывается сразу прохождением, как у клиента; «назад» возвращает в чат
-  const [passRequest] = useState(() => takePass(test.id));
+  const [passRequest] = useState(() => getPendingPass(test.id));
+  useLayoutEffect(() => {
+    if (passRequest) consumePass(passRequest);
+  }, [passRequest]);
   const [form, setForm] = useState(sentOptions?.form ?? (passRequest?.form || (data.forms?.[0] ?? '')));
   const [message, setMessage] = useState(sent ? sent.text : data.message);
   const [messageOn, setMessageOn] = useState(sent ? sent.text.trim() !== '' : true);
   const [blind, setBlind] = useState(sentOptions?.blind ?? true);
   const [result, setResult] = useState<ResultMode>(sentOptions?.result ?? 'thanks');
+  const [completionText, setCompletionText] = useState(sentOptions?.completionText ?? '');
+  const completion = { result, completionText };
+  const missingText = needsCompletionText(completion);
   const [shuffle, setShuffle] = useState(sentOptions?.shuffle ?? passRequest?.shuffle ?? false);
   const [saveBlank, setSaveBlank] = useState(sentOptions?.saveBlank ?? passRequest?.saveBlank ?? true);
   const [sheet, setSheet] = useState<'preview' | 'send' | null>(null);
@@ -334,7 +339,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       test: test.id,
       testKind: 'sent',
       ...(id === SELF_ID ? { toSelf: true } : {}),
-      testOptions: { blind, ...(blind ? { blindTitle: blindTitle() } : {}), result, saveBlank, shuffle, ...(data.forms ? { form } : {}) },
+      testOptions: { blind, ...(blind ? { blindTitle: blindTitle() } : {}), ...completionOptions(completion), saveBlank, shuffle, ...(data.forms ? { form } : {}) },
     });
     // Журнал действий (история, вкладка «Тесты») пока ведётся только у Максима
     if (id === 'maxim') logStep('test', test.id, 'sent');
@@ -365,8 +370,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
     );
   }
 
-  // Тест, отправленный себе, открыт как у клиента: тот же интерфейс, только без «избранного» в шапке, с сообщением специалиста и «Спасибо» в конце;
-  // слепой тест без названия и значка методики
+  // При прохождении из сообщения скрываем «Избранное», а в слепом тесте ещё и название методики.
   const live = Boolean(passRequest) && view === 'pass';
 
   const header = (progress?: TestProgress) => (
@@ -392,7 +396,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
           form={form}
           saveBlank={saveBlank}
           shuffle={shuffle}
-          client={passRequest ? { message: passRequest.message, result: passRequest.result, duration: data.duration, onExit: onBack } : undefined}
+          client={passRequest ? { message: passRequest.message, result: passRequest.result, completionText: passRequest.completionText, duration: data.duration, onExit: onBack } : undefined}
           onDone={(id) => {
             // Заключение открывается сразу; его копия лежит в «Избранное» → «Тесты», в чате — сообщение с кнопкой
             transition(() => {
@@ -440,27 +444,14 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
                     onChange={setForm}
                   />
                 )}
-              </ul>
-            </SettingsPanel>
-
-            <SettingsPanel title="Заключение">
-              <ul className="ts-rows">
                 <Row Icon={IconRowBlank} label={SAVE_BLANK_LABEL}>
                   <Switch checked={saveBlank} disabled={locked} onChange={setSaveBlank} label={SAVE_BLANK_LABEL} />
                 </Row>
-                {conclusion && (
-                  <SettingChoice checkmark
-                    Icon={IconRowResult}
-                    label="Экран завершения"
-                    value={result}
-                    options={COMPLETION_OPTIONS}
-                    disabled={locked}
-                    active={settingsTab === 0}
-                    onChange={setResult}
-                  />
-                )}
               </ul>
             </SettingsPanel>
+
+            <ResultChoice value={result} text={completionText} onChange={setResult} onText={setCompletionText}
+              locked={locked} canScore={Boolean(conclusion)} />
 
             <ClientMessagePanel message={message} enabled={messageOn} locked={locked} limit={MESSAGE_LIMIT}
               onChange={setMessage} onToggle={setMessageOn} />
@@ -555,10 +546,10 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         <div className="ts-watermark" aria-hidden="true" />
       ) : (
         <div className="test-settings__cta test-settings__cta--capsule task-settings__cta">
-          <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost" onClick={() => setSheet('preview')}>
+          <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost" disabled={missingText} onClick={() => setSheet('preview')}>
             Предпросмотр
           </button>
-          <button type="button" className="test-settings__cta-button" onClick={() => setSheet('send')}>
+          <button type="button" className="test-settings__cta-button" disabled={missingText} onClick={() => setSheet('send')}>
             Использовать
           </button>
         </div>
@@ -570,7 +561,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
 
       {sheet === 'preview' && blank && (
         <PreviewSheet title={test.title} onClose={() => setSheet(null)}>
-          <TestPreview test={test} blank={blank} blind={blind} result={result} duration={data.duration} message={messageOn ? message : ''} screen />
+          <TestPreview test={test} blank={blank} blind={blind} {...completionOptions(completion)} duration={data.duration} message={messageOn ? message : ''} screen />
         </PreviewSheet>
       )}
       {sheet === 'send' && (

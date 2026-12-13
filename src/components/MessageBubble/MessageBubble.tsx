@@ -5,7 +5,7 @@ import { BLIND_FALLBACK_TITLE } from '../../data/resultMode';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { useAvatarSrc } from '../../data/profile';
 import { avatarOf, firstNameOf, nameOf } from '../../data/contacts';
-import type { Message } from '../../data/messages';
+import { DEFAULT_SENT_OPTIONS, type Message } from '../../data/messages';
 import { authorColor } from '../../data/contacts';
 import { Avatar } from '../Avatar/Avatar';
 import { IconEye } from '../GroupUi/GroupIcons';
@@ -446,8 +446,8 @@ export function MessageBubble({
     const settings = out && !passed && !message.toSelf;
     // Присланное задание (не выполненное) оформлено как результат Google
     const googleCard = Boolean(isTask && !passed && test);
-    // Слепой тест, отправленный себе, выглядит так же, как у клиента: без названия и значка методики
-    const hiddenTest = Boolean(!isTask && message.toSelf && message.testOptions?.blind);
+    const clientTest = !isTask && !passed && !settings && (message.toSelf || message.testOptions);
+    const hiddenTest = Boolean(clientTest && message.testOptions?.blind);
     return (
       <li {...common} className={`bubble-group bubble-group--card bubble-group--${out ? 'out' : 'in'}`}>
         {swipeHint}
@@ -540,9 +540,8 @@ export function MessageBubble({
                 if (isTask) {
                   return message.toSelf ? onTestSettings(message) : onOpenTask(message.task!);
                 }
-                if (message.toSelf) {
-                  const o = message.testOptions;
-                  requestPass({ testId: message.test!, form: o?.form ?? '', saveBlank: o?.saveBlank ?? true, shuffle: o?.shuffle ?? false, blind: o?.blind ?? true, blindTitle: o?.blindTitle, result: o?.result ?? 'thanks', message: message.text });
+                if (clientTest) {
+                  requestPass({ ...DEFAULT_SENT_OPTIONS, ...message.testOptions, testId: message.test!, message: message.text });
                 }
                 onOpenTest(message.test!);
               }}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import type { LibraryTest } from '../../data/library';
-import { blindTitle, type ResultMode } from '../../data/resultMode';
+import { conclusionFor } from '../../data/conclusions';
+import { blindTitle, type Completion } from '../../data/resultMode';
 import type { TestBlankData } from '../../data/testBlank';
 import { ClientIntro, testFacts } from './ClientParts';
 import { REGULATION_TITLE } from './FormPanel';
@@ -18,13 +19,11 @@ const STAGES: { id: Stage; label: string }[] = [
   { id: 'end', label: 'Конец' },
 ];
 
-interface TestPreviewProps {
+interface TestPreviewProps extends Completion {
   test: LibraryTest;
   blank: TestBlankData;
   /** Слепое тестирование: клиент не видит название теста и его цель */
   blind: boolean;
-  /** Что клиент увидит после теста */
-  result: ResultMode;
   /** Время выполнения из описания теста («15–20 мин.») */
   duration?: string;
   message?: string;
@@ -46,7 +45,7 @@ interface TestPreviewProps {
 /** Сколько первых вопросов показывает предпросмотр в окне: остальные устроены так же */
 export const PREVIEW_QUESTIONS = 5;
 
-export function TestPreview({ test, blank: fullBlank, blind, result, duration, message = '', initialStage = 'start', bare, screen }: TestPreviewProps) {
+export function TestPreview({ test, blank: fullBlank, blind, result, completionText, duration, message = '', initialStage = 'start', bare, screen }: TestPreviewProps) {
   const blank = screen ? { ...fullBlank, questions: fullBlank.questions.slice(0, PREVIEW_QUESTIONS) } : fullBlank;
   // Номер слепого теста в предпросмотре: время открытия настроек; у настоящего теста он ставится при отправке
   const [title] = useState(() => blindTitle());
@@ -145,7 +144,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, duration, m
                 onPick={onPick}
               />
             )}
-            {stage === 'end' && <TestDone testId={test.id} result={result} />}
+            {stage === 'end' && <TestDone data={conclusionFor(test.id)} preview result={result} completionText={completionText} />}
           </div>
 
           {stage !== 'end' && (

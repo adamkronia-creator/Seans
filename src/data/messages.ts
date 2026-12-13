@@ -1,5 +1,5 @@
 import type { Crosspost } from './crosspost';
-import type { ResultMode } from './resultMode';
+import type { Completion } from './resultMode';
 import { clientResultPath, recordRef } from './resultLinks';
 import type { PermanentRule } from './taskValues';
 import { GROUP_MESSAGES } from './groupMessages';
@@ -63,10 +63,8 @@ export interface Message {
 }
 
 /** Настройки, с которыми тест ушёл клиенту (то, что стояло на экране «Настройка теста» в момент отправки) */
-export interface SentTestOptions {
+export interface SentTestOptions extends Completion {
   blind: boolean;
-  /** Что клиент увидит после теста: благодарность, баллы или полное заключение */
-  result: ResultMode;
   saveBlank: boolean;
   /** Вопросы клиенту идут в случайном порядке; у старых сообщений поля нет — порядок обычный */
   shuffle?: boolean;

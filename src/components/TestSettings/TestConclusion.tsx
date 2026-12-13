@@ -395,8 +395,8 @@ interface TestConclusionProps {
   /** Есть сохранённый бланк: между общей информацией и шкалами появляется кнопка «Посмотреть бланк тестирования» */
   onOpenBlank?: () => void;
   onOpenDescription?: () => void;
-  /** Только таблица шкал (без общей информации, расшифровок и примечания): «полное заключение» на экране завершения */
-  scalesOnly?: boolean;
+  /** Заключение для клиента без служебных данных и действий специалиста */
+  clientView?: boolean;
 }
 
 export function TestConclusionActions({ onOpenBlank, onOpenDescription }: Pick<TestConclusionProps, 'onOpenBlank' | 'onOpenDescription'>) {
@@ -415,7 +415,7 @@ export function TestConclusionActions({ onOpenBlank, onOpenDescription }: Pick<T
 }
 
 /** Заключение: общая информация, диаграммы шкал и карточка с расшифровкой каждой шкалы */
-export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, scalesOnly }: TestConclusionProps) {
+export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, clientView }: TestConclusionProps) {
   const { info, scales } = data;
   const main = scales.filter((s) => s.group === 'main');
   const extra = scales.filter((s) => s.group === 'extra');
@@ -428,7 +428,7 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, sca
 
   return (
     <>
-      {!scalesOnly && (
+      {!clientView && (
         <FormPanel title="Общая информация" id="cc-info" className="task-settings__panel" diary>
           {() => (
             <ul className="ts-rows ts-info-rows">
@@ -450,14 +450,14 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, sca
         </FormPanel>
       )}
 
-      {!scalesOnly && data.alert && (
+      {!clientView && data.alert && (
         <p className="cc-alert" role="alert">
           <StatusIcon ok={false} />
           <span>{data.alert}</span>
         </p>
       )}
 
-      {!scalesOnly && <TestConclusionActions onOpenBlank={onOpenBlank} onOpenDescription={onOpenDescription} />}
+      {!clientView && <TestConclusionActions onOpenBlank={onOpenBlank} onOpenDescription={onOpenDescription} />}
 
       {data.summary &&
         (data.flat ? (
@@ -501,7 +501,7 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, sca
         </>
       )}
 
-      {scalesOnly ? null : data.blocks ? (
+      {data.blocks ? (
         // Карточки идут в порядке блоков: основная шкала блока и её дополнительные
         scales.map((s) => <ScaleCard key={s.code} data={data} scale={s} onChart={s.block ? () => (data.flat ? scrollTo(`cc-bar-${s.code}`, 'center') : scrollTo(`cc-block-${s.block}`)) : undefined} />)
       ) : (
@@ -515,12 +515,10 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, sca
         </>
       )}
 
-      {!scalesOnly && (
       <p className="cc-note">
         Опросник — это диагностическая методика. Итоговые показатели описывают состояние человека на момент прохождения и не являются медицинским
         диагнозом.
       </p>
-      )}
     </>
   );
 }

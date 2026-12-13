@@ -45,7 +45,7 @@ export function slidesFor(slides: HelpSlide[], ctx: HelpTest): HelpSlide[] {
     if (s.scene === 'blank-off' || s.scene === 'blank-on') return Boolean(ctx.conclusion);
     if (s.scene === 'blank-view') return Boolean(ctx.blank);
     // Итог для клиента есть только у тестов с заключением, остальные макеты теста — только с бланком
-    if (s.scene === 'result-full') return Boolean(ctx.blank && ctx.conclusion);
+    if (s.scene === 'result-full' || s.scene === 'result-score') return Boolean(ctx.blank && ctx.conclusion);
     if (s.scene === 'blind-on' || s.scene === 'shuffle') return Boolean(ctx.blank);
     return true;
   }).map((slide) => {
@@ -63,6 +63,7 @@ const MARKS: Partial<Record<HelpScene, string>> = {
   'blank-on': '.ts-materials .ts-row--link',
   'result-thanks': '.tp__done',
   'result-score': '.tp__sample',
+  'result-custom': '.tp__completion-text',
   form: '.ts-row',
   'comment-on': '.blank-card',
   'comment-result': '.blank-card',
@@ -211,11 +212,11 @@ function Body({ scene, ctx }: { scene: HelpScene; ctx: HelpTest }) {
       </section>
     ) : null;
   }
-  if (scene === 'result-thanks' || scene === 'result-score' || scene === 'result-full') {
-    const result = scene === 'result-thanks' ? 'thanks' : scene === 'result-score' ? 'score' : 'full';
+  if (scene === 'result-thanks' || scene === 'result-score' || scene === 'result-full' || scene === 'result-custom') {
+    const result = { 'result-thanks': 'thanks', 'result-score': 'score', 'result-full': 'full', 'result-custom': 'custom' } as const;
     return blank ? (
       <section className="test-settings test-settings--compact hs__screen">
-        <TestPreview test={test} blank={blank} blind={false} result={result} duration={duration} initialStage="end" bare />
+        <TestPreview test={test} blank={blank} blind={false} result={result[scene]} completionText="Спасибо за ответы! Обсудим результаты на следующей встрече." duration={duration} initialStage="end" bare />
       </section>
     ) : null;
   }

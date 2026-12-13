@@ -1,6 +1,6 @@
 import type { TestProgress } from './TestHeader';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import type { ResultMode } from '../../data/resultMode';
+import type { Completion } from '../../data/resultMode';
 import { answerQuestion, finishRun, questionOrder, resetRun, useSelfRun } from '../../data/selfTest';
 import type { TestBlankData } from '../../data/testBlank';
 import { Toast } from '../Toast/Toast';
@@ -16,12 +16,10 @@ import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import '../EditSheet/EditSheet.css';
 import './TestPass.css';
 
-/** Экран клиента: тест, присланный специалистом (или отправленный себе). Прохождение то же, что у специалиста, только с его сообщением и «Спасибо» в конце */
-interface TestClient {
+/** Экран клиента: тест, присланный специалистом (или отправленный себе). Прохождение то же, что у специалиста, с сообщением и выбранным экраном завершения */
+interface TestClient extends Completion {
   /** Сообщение специалиста; пустое, если оно выключено */
   message: string;
-  /** Что клиент увидит после теста */
-  result: ResultMode;
   /** Время выполнения из описания теста («15–20 мин.») */
   duration?: string;
   /** «Завершить» на экране «Спасибо» */
@@ -101,8 +99,8 @@ export function TestPass({ header, testId, blank: source, form, saveBlank, shuff
   // Вопрос, с которого ушли к правилам: «Продолжить» вернёт на него
   const [returnTo, setReturnTo] = useState<number | null>(null);
   const [jumpOpen, setJumpOpen] = useState(false);
-  // Клиент прошёл тест: вместо результата экран «Спасибо»
-  const [finished, setFinished] = useState(false);
+  // Результат текущего прохождения для экрана завершения клиента.
+  const [finished, setFinished] = useState<ReturnType<typeof finishRun>>();
   const scrollRef = useRef<HTMLDivElement>(null);
   const advance = useRef<number>();
 
@@ -158,7 +156,7 @@ export function TestPass({ header, testId, blank: source, form, saveBlank, shuff
     }
     const result = finishRun(testId, total, form, saveBlank);
     if (!result) return;
-    if (client) setFinished(true);
+    if (client) setFinished(result);
     else onDone?.(result.id);
   };
 
@@ -184,7 +182,7 @@ export function TestPass({ header, testId, blank: source, form, saveBlank, shuff
       {header(finished ? undefined : { at: step + 1, total, answered, onOpen: openAll })}
       <div className="test-settings__scroll" key={finished ? 'thanks' : 'pass'} ref={scrollRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {finished && client ? (
-          <TestDone testId={testId} result={client.result} />
+          <TestDone data={finished.data} result={client.result} completionText={client.completionText} />
         ) : step < 0 ? (
           client ? (
             <ClientIntro message={client.message} rules={blank.rules} facts={testFacts(total, client.duration)} />

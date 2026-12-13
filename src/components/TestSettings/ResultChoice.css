@@ -1,57 +1,3 @@
-/* Итог для клиента: три строки с кружком справа, без описаний; пояснение в подсказке «?» */
-.result-choice__row {
-  padding: 0;
-  transition: background-color 0.15s ease;
-}
-
-.result-choice__label {
-  display: flex;
-  flex: 1;
-  gap: var(--space-3);
-  align-items: center;
-  min-width: 0;
-  padding: var(--space-2) var(--space-4);
-  cursor: pointer;
-}
-
-.result-choice__label:has(:focus-visible) {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
-}
-
-/* Кружок справа, хотя в разметке он стоит сразу за скрытой радиокнопкой */
-.result-choice__label .blank-answer__radio {
-  order: 2;
-  margin-top: 0;
-}
-
-.result-choice__row .ts-row__label {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
-}
-
-/* Пояснение под вариантами формы бланка: под разделителем, с теми же полями 16, что у строк */
-.result-choice__note {
-  position: relative;
-  margin: 0;
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  color: var(--text-secondary, var(--color-text-secondary));
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
-}
-
-.result-choice__note::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: var(--space-4);
-  height: 1px;
-  background: var(--divider, var(--color-divider));
-}
-
 /* Окно выбора формы бланка: вопрос и варианты с теми же полями 16 и отступом 12, что у вопросов бланка */
 .form-menu__question {
   display: flex;
@@ -60,69 +6,117 @@
   padding: var(--space-4);
 }
 
-/* Итог для клиента: три кнопки в ряд (значок над названием), выбранная подсвечена */
-.result-seg {
+.completion__options {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-  padding: var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
 }
 
-.result-seg__item {
-  display: flex;
-  min-width: 0;
+.completion__option {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  font: var(--type-label);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+  text-align: center;
   cursor: pointer;
 }
 
-.result-seg__input {
+.completion__option input {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
-  pointer-events: none;
+  cursor: inherit;
 }
 
-.result-seg__face {
+.completion__picture {
   display: flex;
-  flex: 1;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
+  width: 100%;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  outline: 1px solid transparent;
+  outline-offset: -1px; /* grid:ok — рамка внутри миниатюры */
+  transition: background-color .18s, outline-color .18s, color .18s;
+}
+
+.completion__picture svg {
+  flex: 1;
   min-width: 0;
-  padding: var(--space-3) 0;
-  border: 1px solid var(--glass-border, var(--color-border));
-  border-radius: var(--radius-md, 12px);
-  background: var(--glass-bubble-in, transparent);
-  color: var(--text-secondary, var(--color-text-secondary));
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-sm);
-  text-align: center;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+  height: var(--space-10);
 }
 
-.result-seg__icon {
+.completion__radio {
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-  font-size: var(--size-icon-lg, 24px);
+  width: var(--space-5);
+  height: var(--space-5);
+  border: 2px solid color-mix(in srgb, currentColor 52%, transparent);
+  border-radius: 50%;
 }
 
-.result-seg__text {
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
+.completion__radio::before {
+  content: '';
+  width: var(--space-3);
+  height: var(--space-3);
+  border-radius: inherit;
+  background: currentColor;
+  transform: scale(0);
+  transition: transform .2s var(--ease-spring);
 }
 
-.result-seg__input:checked + .result-seg__face {
-  border-color: var(--color-accent);
-  background: var(--accent-gradient);
-  color: var(--palette-white);
+.completion__option input:checked + .completion__picture {
+  color: var(--text-link);
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  outline-color: currentColor;
 }
 
-.result-seg__input:focus-visible + .result-seg__face {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+.completion__option input:checked + .completion__picture .completion__radio {
+  border-color: currentColor;
+}
+
+.completion__option input:checked + .completion__picture .completion__radio::before {
+  transform: scale(.85);
+}
+
+.completion__option input:focus-visible + .completion__picture {
+  outline: 2px solid var(--text-link);
+  outline-offset: 2px; /* grid:ok — фокус с клавиатуры */
+}
+
+.completion__option:has(:disabled) {
+  cursor: default;
+}
+
+.completion__option:has(:disabled:not(:checked)) {
+  opacity: .55;
+}
+
+.completion__editor {
+  scroll-margin-block-end: var(--space-4);
+  margin-block-start: var(--space-4);
+  padding-block-start: var(--space-4);
+  border-block-start: var(--hairline) solid var(--divider);
+}
+
+.completion__hint {
+  margin: var(--space-2) 0 0;
+  font: var(--type-meta);
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .completion__picture, .completion__radio::before {
+    transition: none;
+  }
 }

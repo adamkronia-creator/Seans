@@ -1,29 +1,110 @@
+import { useEffect, useId, useRef } from 'react';
 import { RESULT_MODES, type ResultMode } from '../../data/resultMode';
+import { MESSAGE_LIMIT } from '../../data/testSettings';
+import { reducedMotion } from '../../utils/swipe';
+import { Collapse } from '../Collapse/Collapse';
 import { OptionHelp } from '../OptionHelp/OptionHelp';
-import IconThanks from '../../assets/icons/solar/smile-circle.svg?react';
-import IconScore from '../../assets/icons/solar/flag.svg?react';
-import IconFull from '../../assets/icons/solar/document-text.svg?react';
-import { CollapseCard } from './TestBlank';
+import { useHelpTest } from '../OptionHelp/HelpScenes';
+import { DiaryAnswer } from './DiaryAnswer';
+import { FormPanel } from './FormPanel';
 import './ResultChoice.css';
 
-/** Блок «Завершение»: что клиент увидит сразу после прохождения. Карточка и строки те же, что у остальных настроек */
-export function ResultChoice({ value, onChange, name = 'result-choice' }: { value: ResultMode; onChange: (mode: ResultMode) => void; /** Своё имя группы, когда на экране несколько блоков (отправка нескольких тестов) */ name?: string }) {
+/** Схема экрана завершения без демонстрационных баллов и текста. */
+function Miniature({ mode }: { mode: ResultMode }) {
   return (
-    <CollapseCard title="Завершение" id={name === 'result-choice' ? 'result-choice' : undefined} help={<OptionHelp id="result" />}>
-      <div className="result-seg" role="radiogroup" aria-label="Завершение">
-        {RESULT_MODES.map(({ id, title, short }) => {
-          const Icon = id === 'thanks' ? IconThanks : id === 'score' ? IconScore : IconFull;
-          return (
-            <label key={id} className="result-seg__item">
-              <input type="radio" className="result-seg__input" name={name} checked={value === id} aria-label={title} onChange={() => onChange(id)} />
-              <span className="result-seg__face">
-                <Icon className="result-seg__icon" aria-hidden="true" />
-                <span className="result-seg__text">{short}</span>
-              </span>
-            </label>
-          );
-        })}
-      </div>
-    </CollapseCard>
+    <svg viewBox="0 0 96 48" fill="currentColor" aria-hidden="true">
+      {mode === 'thanks' && (
+        <>
+          <circle cx="48" cy="15" r="13" />
+          <path d="m42 15 4 4 8-8" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="17" y="35" width="62" height="5" rx="2.5" opacity=".55" />
+        </>
+      )}
+      {mode === 'score' && [0, 1, 2].map((row) => (
+        <g key={row} transform={`translate(6 ${row * 15 + 5})`}>
+          <rect y="2" width={[46, 35, 54][row]} height="5" rx="2.5" opacity=".48" />
+          <rect x="66" width="18" height="9" rx="4.5" />
+        </g>
+      ))}
+      {mode === 'full' && (
+        <>
+          <rect x="6" y="4" width="52" height="5" rx="2.5" />
+          <rect x="6" y="15" width="84" height="9" rx="3" opacity=".2" />
+          <rect x="6" y="15" width="56" height="9" rx="3" />
+          <rect x="6" y="30" width="84" height="4" rx="2" opacity=".48" />
+          <rect x="6" y="39" width="63" height="4" rx="2" opacity=".48" />
+        </>
+      )}
+      {mode === 'custom' && (
+        <>
+          <path d="M22 4h52q10 0 10 10v12q0 10-10 10H33L16 44l2-9q-6-2-6-9V14Q12 4 22 4Z" opacity=".2" />
+          <rect x="23" y="13" width="50" height="5" rx="2.5" />
+          <rect x="23" y="23" width="34" height="5" rx="2.5" opacity=".7" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+interface ResultChoiceProps {
+  value: ResultMode;
+  text: string;
+  onChange: (mode: ResultMode) => void;
+  onText: (text: string) => void;
+  locked?: boolean;
+  canScore: boolean;
+}
+
+export function ResultChoice({ value, text, onChange, onText, locked, canScore }: ResultChoiceProps) {
+  const name = useId();
+  const help = useHelpTest();
+  const custom = value === 'custom';
+  const editor = useRef<HTMLDivElement>(null);
+
+  // Нижние кнопки не должны перекрывать поле после раскрытия панели.
+  useEffect(() => {
+    const field = editor.current;
+    if (!custom || locked || !field) return;
+    let cancelled = false;
+    const animations = field.closest('.collapse')?.getAnimations() ?? [];
+    Promise.allSettled(animations.map(a => a.finished)).then(() => {
+      if (!cancelled) field.scrollIntoView({
+        block: 'nearest',
+        behavior: reducedMotion() ? 'instant' : 'smooth',
+      });
+    });
+    return () => { cancelled = true; };
+  }, [custom, locked]);
+
+  return (
+    <FormPanel title="Завершение" diary className="task-settings__panel completion"
+      action={help?.blank && <OptionHelp id="result" corner />}>
+      {() => (
+        <div>
+          <div className="completion__options" role="radiogroup" aria-label="Завершение">
+            {RESULT_MODES.map(({ id, title }) => (
+              <label className="completion__option" key={id}>
+                <input type="radio" name={name} value={id} checked={value === id}
+                  disabled={locked || (!canScore && (id === 'score' || id === 'full'))}
+                  onChange={() => onChange(id)} />
+                <span className="completion__picture" aria-hidden="true">
+                  <Miniature mode={id} />
+                  <span className="completion__radio" />
+                </span>
+                {title}
+              </label>
+            ))}
+          </div>
+          <Collapse open={custom}>
+            <div ref={editor} className="completion__editor">
+              <DiaryAnswer id={name + '-text'} label="Сообщение после завершения теста"
+                placeholder="Что увидит клиент после теста?" rows={2} limit={MESSAGE_LIMIT}
+                readOnly={locked || !custom} value={text} onChange={onText} />
+              {!locked && !text.trim() && <p className="completion__hint">Введите сообщение или выберите другой вариант завершения.</p>}
+            </div>
+          </Collapse>
+        </div>
+      )}
+    </FormPanel>
   );
 }
