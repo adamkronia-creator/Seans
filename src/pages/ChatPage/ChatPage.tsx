@@ -572,9 +572,36 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
     if (typing && atBottom.current) scrollToBottom(true);
   }, [typing]);
 
+  // Отступ меняется один раз. Сохраняем положение видимого сообщения,
+  // не пересчитывая весь список на каждом кадре раскрытия закрепа.
+  const feedY = useRef(0);
+  const lastInset = useRef<number>();
+  useLayoutEffect(() => {
+    const feed = listRef.current;
+    if (!feed) return;
+    const inset = parseFloat(getComputedStyle(feed).paddingTop);
+    if (lastInset.current !== undefined && inset !== lastInset.current) {
+      const delta = inset - lastInset.current;
+      const from = feedY.current;
+      if (atBottom.current) scrollToBottom();
+      else {
+        feed.scrollTop = from === 0 ? 0 : from + delta;
+        const shift = feed.scrollTop - from - delta;
+        if (shift && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          feed.animate([{ translate: `0 ${shift}px` }, { translate: '0 0' }], {
+            duration: 260, easing: 'cubic-bezier(.22,.8,.28,1)',
+          });
+        }
+      }
+    }
+    feedY.current = feed.scrollTop;
+    lastInset.current = inset;
+  }, [pinShown]);
+
   const onFeedScroll = () => {
     const el = listRef.current;
     if (!el) return;
+    feedY.current = el.scrollTop;
     const d = el.scrollHeight - el.scrollTop - el.clientHeight;
     atBottom.current = d < 80;
     setShowDown(d > 240);
@@ -909,6 +936,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
 
       <MessageInput
         placeholder={kind === 'channel' ? 'Опубликовать' : 'Сообщение'}
+        active={section === 'messages'}
         bar={composerBar}
         noAttach={!canSendMedia(info)}
         onAttachTest={!kind && !chat?.favorites ? (id) => navigate(`/chat/${chatId}/tests/${id}`) : undefined}
@@ -1127,8 +1155,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
             </button>
           </div>
         )}
-        {/* Плашка раскрывается и сворачивается по высоте (лента под ней сдвигается в такт: --chat-pin в ChatPage.css); при смене закрепа текст всплывает */}
-        <Collapse open={pinShown}>
+        <Collapse open={pinShown} className="chat__pin-slot">
           {pins.length > 0 && (
             <div className="chat__pin">
               <button type="button" className="chat__pin-main" onClick={showPin}>

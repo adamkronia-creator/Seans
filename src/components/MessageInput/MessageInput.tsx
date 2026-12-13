@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
+import IconKeyboard from '../../assets/icons/keyboard.svg?react';
+import { guardBack } from '../../router';
+import { useBackHandler } from '../../utils/backHandler';
 import { EmojiPanel } from './EmojiPanel';
 import { IconClose, IconReply } from '../ChatParts/ChatIcons';
 import { IconAttach, IconEmoji, IconMicrophone, IconSend } from '../icons';
@@ -46,7 +49,7 @@ function RoundButton({ settled, className, ...props }: ButtonHTMLAttributes<HTML
   return <button type="button" className={`${className}${pop ? ' composer__round--pop' : ''}`} {...props} />;
 }
 
-export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active = false, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead, above }: MessageInputProps) {
+export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead, above }: MessageInputProps) {
   const [text, setText] = useState('');
   const [emojiOpen, setEmojiOpen] = useState(false);
   const settled = useRef(false);
@@ -98,8 +101,8 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
 
   // Страница открылась: на компьютере писать можно сразу, не нажимая на поле
   useEffect(() => {
-    if (active && window.matchMedia('(hover: hover) and (pointer: fine)').matches) inputRef.current?.focus({ preventScroll: true });
-  }, [active]);
+    if (active && !extras && window.matchMedia('(hover: hover) and (pointer: fine)').matches) inputRef.current?.focus({ preventScroll: true });
+  }, [active, extras]);
 
   // Выбран ответ: фокус в поле, ленту удерживаем внизу после появления плашки
   useEffect(() => {
@@ -201,9 +204,28 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
     setText(readText());
   };
 
+  const panelVisible = emojiOpen && !bar;
+  useBackHandler(panelVisible, () => setPanel(false));
+  useEffect(() => panelVisible ? guardBack(() => setEmojiOpen(false)) : undefined, [panelVisible]);
+  useEffect(() => {
+    if (bar || active === false) setEmojiOpen(false);
+  }, [active, bar]);
+
   const toggleEmoji = () => {
-    if (!emojiOpen) inputRef.current?.blur(); // на телефоне прячет клавиатуру
-    setPanel(!emojiOpen);
+    const field = inputRef.current;
+    if (!emojiOpen) {
+      field?.blur();
+      setPanel(true);
+      return;
+    }
+    const range = savedRange.current;
+    setPanel(false);
+    field?.focus({ preventScroll: true });
+    const selection = window.getSelection();
+    if (range && selection && field?.contains(range.startContainer)) {
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
   };
 
   if (bar) {
@@ -303,11 +325,11 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
           <button
             type="button"
             className={`composer__emoji${emojiOpen ? ' composer__emoji--active' : ''}`}
-            aria-label="Эмодзи"
+            aria-label={emojiOpen ? 'Показать клавиатуру' : 'Эмодзи'}
             aria-expanded={emojiOpen}
             onClick={toggleEmoji}
           >
-            <IconEmoji />
+            {emojiOpen ? <IconKeyboard aria-hidden="true" /> : <IconEmoji />}
           </button>
         </div>
 

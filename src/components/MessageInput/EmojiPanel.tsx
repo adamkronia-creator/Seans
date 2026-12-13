@@ -53,6 +53,23 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
   const scroller = useRef<HTMLDivElement>(null);
   /** Пока прокрутка идёт по нажатию на вкладку, подсветку не пересчитываем: она уже стоит на выбранной */
   const jumping = useRef(false);
+  const endJump = useRef<number>();
+  const swipe = useRef<{ id: number; x: number; y: number }>();
+  const moved = useRef(false);
+  const tabs = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const strip = tabs.current;
+    const tab = strip?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!strip || !tab) return;
+    const offset = tab.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+    if (offset < 0 || offset + tab.offsetWidth > strip.clientWidth) {
+      strip.scrollBy({ left: offset - (strip.clientWidth - tab.offsetWidth) / 2,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  }, [current, groups]);
+
+  useEffect(() => () => window.clearTimeout(endJump.current), []);
 
   useEffect(() => {
     let alive = true;
@@ -73,7 +90,8 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
     setCurrent(id);
     jumping.current = true;
     box.scrollTo({ top: box.scrollTop + target.getBoundingClientRect().top - box.getBoundingClientRect().top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    window.setTimeout(() => {
+    window.clearTimeout(endJump.current);
+    endJump.current = window.setTimeout(() => {
       jumping.current = false;
     }, 450);
   };
@@ -102,8 +120,8 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
   const sections: { id: EmojiGroupId | 'recent'; emojis: string[] }[] = [...(recent.length > 0 ? [{ id: 'recent' as const, emojis: recent }] : []), ...(groups ?? [])];
 
   return (
-    <div className="emoji-panel" role="group" aria-label="Эмодзи">
-      <div className="emoji-panel__tabs" role="tablist" aria-label="Категории эмодзи">
+    <div className="emoji-panel" data-no-swipe role="group" aria-label="Эмодзи">
+      <div ref={tabs} className="emoji-panel__tabs" role="tablist" aria-label="Категории эмодзи">
         {ids.map((id) => (
           <button
             key={id}
@@ -118,7 +136,31 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
           </button>
         ))}
       </div>
-      <div ref={scroller} className="emoji-panel__scroll" onScroll={onScroll}>
+      <div
+        ref={scroller}
+        className="emoji-panel__scroll"
+        onScroll={onScroll}
+        onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return;
+          moved.current = false;
+          jumping.current = false;
+          swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+        }}
+        onPointerCancel={() => { swipe.current = undefined; }}
+        onPointerUp={(e) => {
+          const start = swipe.current;
+          if (!start || start.id !== e.pointerId) return;
+          swipe.current = undefined;
+          const dx = e.clientX - start.x;
+          if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(e.clientY - start.y) * 1.4) return;
+          moved.current = true;
+          const next = ids[ids.indexOf(current) + (dx < 0 ? 1 : -1)];
+          if (next) go(next);
+        }}
+        onClickCapture={(e) => {
+          if (moved.current && e.detail) e.stopPropagation();
+        }}
+      >
         {sections.map(({ id, emojis }) => (
           <section key={id} className="emoji-panel__group" data-group={id} aria-label={GROUPS[id].title}>
             <h3 className="emoji-panel__title">{GROUPS[id].title}</h3>

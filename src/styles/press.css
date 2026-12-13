@@ -86,7 +86,6 @@ summary {
   button[aria-current]:not([aria-current='false']),
   button[aria-checked='true']:not(.gu-row--switch),
   .gu-row--switch[aria-checked='true'] .switch,
-  button.composer__emoji--active,
   button.cc-sort--on,
   button.msg-react__emoji--on,
   button.ts-select--settings[aria-expanded='true'],

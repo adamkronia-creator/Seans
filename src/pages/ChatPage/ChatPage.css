@@ -6,15 +6,7 @@
   min-height: 0;
 }
 
-/* Высота плашки закрепа в шапке. Зарегистрирована, чтобы меняться плавно: лента под шапкой сдвигается в такт с раскрытием плашки (Collapse) */
-@property --chat-pin {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 0px;
-}
-
 [data-pm] .chat {
-  transition: --chat-pin var(--collapse-time) var(--collapse-ease);
   --chat-row: calc(var(--size-touch) + var(--space-3));
   --chat-top: calc(var(--safe-top) + var(--chat-row) + var(--hairline) + var(--chat-pin, 0px));
   /* Плавающая нижняя капсула приложения: высота панели, отступ над безопасной зоной space-3 и запас space-4 под последней строкой */
@@ -531,6 +523,40 @@
 /* ——— Плашка закреплённого сообщения под шапкой: синяя черта, подпись и текст в одну строку, справа «открепить» ——— */
 .chat[data-pinned] {
   --chat-pin: calc(var(--space-3) + var(--space-10));
+}
+
+/* Двигается только плашка. Высота шапки и область размытия не меняются. */
+.chat__header .chat__pin-slot {
+  position: absolute;
+  inset: 100% 0 auto;
+  display: block;
+  overflow: clip;
+  opacity: 1;
+  transition: visibility 0s linear 260ms;
+}
+
+.chat__header .chat__pin-slot.collapse--open {
+  transition: none;
+}
+
+.chat__pin-slot > .collapse__inner {
+  background: var(--glass-fill-header);
+  border-bottom: var(--controls-outline);
+  -webkit-backdrop-filter: var(--glass-filter-panel);
+  backdrop-filter: var(--glass-filter-panel);
+  transform: translateY(-100%);
+  transition: transform 260ms var(--ease-ios);
+}
+
+.chat__pin-slot.collapse--open > .collapse__inner {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat__header .chat__pin-slot,
+  .chat__pin-slot > .collapse__inner {
+    transition: none;
+  }
 }
 
 .chat__pin {

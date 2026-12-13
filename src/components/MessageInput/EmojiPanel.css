@@ -27,6 +27,11 @@
   }
 }
 
+.emoji-panel__tabs,
+.emoji-panel__tabs .emoji-panel__tab {
+  touch-action: pan-x pinch-zoom;
+}
+
 .emoji-panel__tabs {
   display: flex;
   flex-shrink: 0;
@@ -43,10 +48,10 @@
 
 .emoji-panel__tab {
   display: flex;
-  flex: 1 1 0;
+  flex: 0 0 var(--size-control);
   align-items: center;
   justify-content: center;
-  min-width: 0;
+  width: var(--size-control);
   height: var(--size-control);
   border-radius: var(--radius-full);
   font-size: 20px;
@@ -70,6 +75,7 @@
   flex: 1;
   min-height: 0;
   padding: 0 var(--space-3) var(--space-2);
+  touch-action: pan-y pinch-zoom;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
