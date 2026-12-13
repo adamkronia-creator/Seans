@@ -32,6 +32,7 @@ interface TestOpts {
 
 /** Настройки одного задания перед отправкой: те же, что на экране «Настройка задания» */
 interface TaskOpts extends TaskSchedule {
+  singlePage: boolean;
   form: string;
   comment: boolean;
   state: boolean;
@@ -48,7 +49,7 @@ const initialTest = (item: LibraryItem): TestOpts => {
 
 const initialTask = (item: LibraryItem): TaskOpts => {
   const data = taskSettings(item);
-  return { form: data?.defaultForm ?? data?.forms?.[0] ?? '', comment: true, state: true, permanent: Boolean(data?.formCount), limit: 0, days: data?.formCount ? 7 : 0, messageOn: true, message: data?.message ?? '' };
+  return { form: data?.defaultForm ?? data?.forms?.[0] ?? '', comment: true, state: true, singlePage: false, permanent: Boolean(data?.formCount), limit: 0, days: data?.formCount ? 7 : 0, messageOn: true, message: data?.message ?? '' };
 };
 
 interface Props {
@@ -95,6 +96,7 @@ export function SendBatchSheet({ kind, items, recipients, onBack, onSent }: Prop
             ...(to === SELF_ID ? { toSelf: true } : {}),
             taskOptions: {
               ...(data.forms ? { form: data.formCount && rule ? '1' : t.form, ...(data.formLabel ? { formLabel: data.formLabel } : {}) } : {}),
+              singlePage: t.singlePage,
               comment: t.comment,
               state: t.state,
               deadline: TASK_DEADLINES[0],
@@ -212,7 +214,7 @@ function TaskFields({ item, o, onChange }: { item: LibraryItem; o: TaskOpts; onC
     <>
       <CollapseCard title="Особенности задания">
         <ul className="ts-rows">
-          {data.forms && (!data.formCount || !o.permanent) && (
+          {data.forms && !data.formCount && (
             <Row label={formLabel} info value={data.forms.length === 1 ? formText(data, data.forms[0]) : undefined}>
               {data.forms.length > 1 && <FormMenu forms={data.forms} value={o.form} title={formLabel} hint={data.formHint} format={(form) => formText(data, form)} onChange={(form) => onChange({ form })} />}
             </Row>
@@ -222,6 +224,9 @@ function TaskFields({ item, o, onChange }: { item: LibraryItem; o: TaskOpts; onC
           </Row>
           <Row label="Оценить состояние" help="state">
             <Switch checked={o.state} onChange={(state) => onChange({ state })} label={`Оценить состояние: ${item.title}`} />
+          </Row>
+          <Row label="Показывать страницей">
+            <Switch checked={o.singlePage} onChange={(singlePage) => onChange({ singlePage })} label={`Показывать страницей: ${item.title}`} />
           </Row>
           <TaskScheduleFields schedule={o} diary={Boolean(data.formCount)} onChange={onChange} />
         </ul>

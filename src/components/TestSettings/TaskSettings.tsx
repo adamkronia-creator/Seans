@@ -58,7 +58,7 @@ import './TestSettings.pm.css';
 import IconRowTime from '../../assets/icons/solar/clock-circle.svg?react';
 import IconRowAge from '../../assets/icons/solar/user.svg?react';
 import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
-import IconRowVolume from '../../assets/icons/solar/checklist-minimalistic.svg?react';
+import IconRowPage from '../../assets/icons/solar/checklist-minimalistic.svg?react';
 import IconRowComment from '../../assets/icons/solar/chat-round.svg?react';
 import IconRowState from '../../assets/icons/solar/smile-circle.svg?react';
 import IconCreateVariant from '../../assets/icons/solar/clipboard-add.svg?react';
@@ -143,11 +143,13 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const [selectedForm, setForm] = useState(so?.form || data?.defaultForm || data?.forms?.[0] || '');
   const [selectedComment, setComment] = useState(so?.comment ?? true);
   const [selectedState, setState] = useState(so?.state ?? true);
+  const [selectedPage, setPage] = useState(so?.singlePage ?? false);
   const [selectedExamples, setExamples] = useState(so?.examples ?? true);
   const savedSettings = variantBlank ? variant?.settings : undefined;
   const form = savedSettings?.form ?? selectedForm;
   const comment = savedSettings?.comment ?? selectedComment;
   const state = savedSettings?.state ?? selectedState;
+  const singlePage = savedSettings?.singlePage ?? selectedPage;
   const examples = savedSettings?.examples ?? selectedExamples;
   // У разового задания сохраняем исходный срок, если он пришёл с сообщением.
   const deadline = so?.deadline ?? TASK_DEADLINES[0];
@@ -211,7 +213,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const createVariant = () => {
     const draft = taskVariantDraft(task, data, form);
     draft.title = availableTitle(draft.title);
-    draft.settings = { form, examples, comment, state, schedule };
+    draft.settings = { form, examples, singlePage, comment, state, schedule };
     try {
       openVariant(saveTaskVariant(draft).id);
     } catch {
@@ -236,7 +238,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     (field.kind === 'text' && Boolean(field.example)) ||
     (field.kind === 'entries' && field.groups.some((group) => Boolean(group.example)))
   ));
-  const options = { comment, state, ...(hasExamples || variantBlank ? { examples } : {}) };
+  const options = { comment, state, singlePage, ...(hasExamples || variantBlank ? { examples } : {}) };
   const formLabel = data.formLabel ?? 'Форма бланка';
   const saveSettings = (patch: TaskVariantSettings) => {
     if (draft) history.commit({ ...draft, settings: { ...draft.settings, ...patch } });
@@ -305,7 +307,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
               if (variantBlank) saveSettings({ schedule: { ...schedule, ...patch } });
               else setSchedule((current) => ({ ...current, ...patch }));
             }} />
-          {data.forms && (!data.formCount || !schedule.permanent) && (
+          {data.forms && !data.formCount && (
             <SettingChoice
               Icon={IconRowForm}
               label={formLabel}
@@ -319,6 +321,10 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
               onChange={variantBlank ? (form) => saveSettings({ form }) : setForm}
             />
           )}
+          <Row Icon={IconRowPage} label="Показывать страницей">
+            <Switch checked={singlePage} disabled={locked} label="Показывать страницей"
+              onChange={variantBlank ? (singlePage) => saveSettings({ singlePage }) : setPage} />
+          </Row>
           {(variantBlank || hasExamples) && (
             <Row Icon={IconRowForm} label="Добавить примеры">
               <Switch checked={examples} disabled={locked} onChange={variantBlank ? (examples) => saveSettings({ examples }) : setExamples} label="Добавить примеры" />
@@ -357,7 +363,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           header={{ task, onBack: stepBack }}
           taskId={task.id}
           data={data}
-          form={form}
+          form={blankForm}
           options={options}
           client={client}
           onDone={(id) => {
@@ -407,9 +413,6 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
               <>
                 <TaskSettingsPanel title="Общая информация">
                   <ul className="ts-rows ts-info-rows">
-                    {task.id !== 'evidence' && task.id !== 'pie' && (
-                      <Row Icon={IconRowVolume} label={data.volume.label} value={data.formCount ? assignmentForm : data.volume.value} />
-                    )}
                     <Row Icon={IconRowTime} label="Время выполнения" value={data.duration} />
                     <Row Icon={IconRowAge} label="Возраст" value={data.age} />
                   </ul>

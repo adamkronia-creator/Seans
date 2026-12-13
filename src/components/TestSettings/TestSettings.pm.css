@@ -970,3 +970,46 @@
     font: var(--type-caption);
   }
 }
+
+.ts-choice-menu[data-schedule] {
+  scrollbar-width: none;
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--glass-solid);
+  backdrop-filter: var(--glass-filter-panel);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+}
+
+.ts-choice-menu[data-schedule]::-webkit-scrollbar {
+  display: none;
+}
+
+.ts-choice-menu[data-schedule] button.blank-answer {
+  --controls-outline: none;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-inline: var(--space-3);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  box-shadow: none;
+  font: var(--type-label);
+}
+
+.ts-choice-menu[data-schedule] button.blank-answer::after {
+  content: '';
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.ts-choice-menu[data-schedule] button.blank-answer[aria-pressed=true] {
+  background: var(--accent-gradient);
+  color: var(--palette-white);
+}
+
+.ts-choice-menu[data-schedule] button.blank-answer[aria-pressed=true]::after {
+  background: currentColor;
+  mask: url('../../assets/icons/solar/check.svg') center / contain no-repeat;
+}

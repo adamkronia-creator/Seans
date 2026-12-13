@@ -27,6 +27,7 @@ export interface TaskVariantBlock extends TaskVariantPrompt {
 export interface TaskVariantSettings {
   form?: string;
   examples?: boolean;
+  singlePage?: boolean;
   comment?: boolean;
   state?: boolean;
   schedule?: { permanent: boolean; limit: number; days: number };

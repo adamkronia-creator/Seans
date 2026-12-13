@@ -27,7 +27,7 @@ const validPrompt = (value: unknown): value is RecordValue =>
 
 function validSettings(value: unknown): boolean {
   return isRecord(value) && optional(value.form, isText) &&
-    ['examples', 'comment', 'state'].every((key) => optional(value[key], isFlag)) &&
+    ['examples', 'singlePage', 'comment', 'state'].every((key) => optional(value[key], isFlag)) &&
     optional(value.schedule, (schedule) => isRecord(schedule) && isFlag(schedule.permanent) &&
       [schedule.limit, schedule.days].every((number) =>
         typeof number === 'number' && Number.isSafeInteger(number) && number >= 0));

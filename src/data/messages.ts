@@ -91,6 +91,7 @@ export interface SentTaskOptions {
   state: boolean;
   /** Показывать примеры ответов. У прежних назначений примеры включены. */
   examples?: boolean;
+  singlePage?: boolean;
   /** Срок выполнения: «Без срока», «Сутки», «3 дня», «Неделя»; у постоянного задания срока нет */
   deadline: string;
   /** Напомнить, если не выполнено */

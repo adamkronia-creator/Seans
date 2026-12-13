@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
-import { entriesOf, plural, type EntriesField, type TaskSection, type TaskValues } from '../../data/taskValues';
+import { entriesOf, plural, type EntriesField, type TaskFormOptions, type TaskSection, type TaskValues } from '../../data/taskValues';
 import IconSteps from '../../assets/icons/solar/list-ordered.svg?react';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import IconBackStep from '../../assets/icons/solar/alt-arrow-left.svg?react';
@@ -161,7 +161,7 @@ export const entryStep = (sectionId: string, index: number, group?: number): Tas
  * Страницы: 'rules', затем 'form' (всё сразу, комментарий отдельно) или группы из `pages` (через «+»), затем 'state'.
  * 'each:<раздел>' — по странице на каждую запись раздела ('each:worries:2'), поэтому страниц столько, сколько записей.
  */
-export const taskSteps = (options: { comment: boolean; state: boolean }, pages: string[][] | undefined, sections: TaskSection[], values: TaskValues, variantLayout?: boolean): TaskStep[] => [
+export const taskSteps = (options: TaskFormOptions, pages: string[][] | undefined, sections: TaskSection[], values: TaskValues, variantLayout?: boolean): TaskStep[] => options.singlePage ? ['rules', 'page'] : [
   'rules',
   ...(pages
     ? pages.flatMap((group) => {
@@ -182,6 +182,7 @@ export const taskSteps = (options: { comment: boolean; state: boolean }, pages: 
 
 function stepTitle(step: TaskStep, sections: TaskSection[], stateTitle?: string) {
   if (step === 'rules') return REGULATION_TITLE;
+  if (step === 'page') return 'Задание целиком';
   if (step === 'form') return sections.length === 1 ? sections[0].title : 'Основные вопросы';
   const [first, sectionId, index, group] = step.split(':');
   if (first === 'each') {

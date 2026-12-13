@@ -1074,6 +1074,7 @@ interface TaskFormProps {
 /** Бланк задания целиком: инструкция (по желанию), разделы с полями, комментарий и шкала состояния, если они включены */
 export function TaskForm({ data, form, options, values, onChange, rules = false, after, only, onEntryStep, decorate }: TaskFormProps) {
   const sections = data.blank.sections(form);
+  const wholePage = only === 'page';
   const ids = (only ?? '').split('+');
   const panelLayout = Boolean(data.blank.layout);
   const outlined = data.blank.layout === 'outlined';
@@ -1096,7 +1097,8 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         if (entries && ids.includes(`late:${section.id}`)) {
           return <LateCard key={section.id} field={entries} late={data.blank.late ?? []} values={values} onChange={onChange} />;
         }
-        if (only && only !== 'form' && !ids.includes(section.id)) return null;
+        if (wholePage && section.layout === 'rules' && section === sections[0]) return null;
+        if (!wholePage && only && only !== 'form' && !ids.includes(section.id)) return null;
         if (section.layout === 'rules' && !rules && !only) return null;
         let panel: RenderTaskPanel;
         if (section.layout === 'comment') {
@@ -1141,7 +1143,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         }
         return decorate ? decorate(section.id, section.title, panel, undefined, isQuestion(section.fields)) : panel();
       })}
-      {!data.blank.variantLayout && options.comment && (!only || ids.includes('comment')) && (panelLayout ? (
+      {!data.blank.variantLayout && options.comment && (!only || wholePage || ids.includes('comment')) && (panelLayout ? (
         <FormPanel title="Комментарий" diary={outlined}
           instructions={[data.blank.commentHint.replace(/[^.!?…]$/, '$&.')]}>
           {(descriptionId) => onChange ? (
@@ -1161,7 +1163,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           </div>
         </CollapseCard>
       ))}
-      {!data.blank.variantLayout && options.state && (!only || ids.includes('state')) && (panelLayout ? (
+      {!data.blank.variantLayout && options.state && (!only || wholePage || ids.includes('state')) && (panelLayout ? (
         <FormPanel className="tf-entry-panel--state" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} diary={outlined}
           instructions={[data.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.']}>{stateScale}</FormPanel>
       ) : (

@@ -128,7 +128,8 @@ export function Row({
   );
 }
 
-export function SettingChoice<T extends string>({ Icon, label, hint, value, options, disabled, active, onChange }: {
+export function SettingChoice<T extends string>({ Icon, label, hint, value, options, disabled, active, onChange, schedule }: {
+  schedule?: boolean;
   Icon: Svg;
   label: string;
   hint?: string;
@@ -237,7 +238,7 @@ export function SettingChoice<T extends string>({ Icon, label, hint, value, opti
         <span className="ts-select__value">{selected}</span>
         <IconTestChevronDown className="ts-select__chevron" aria-hidden="true" />
       </button>
-      <div ref={menuRef} id={menuId} className="blank-answers ts-choice-menu" role="group" aria-label={label} {...{ popover: 'auto' }}>
+      <div ref={menuRef} id={menuId} className="blank-answers ts-choice-menu" data-schedule={schedule || undefined} role="group" aria-label={label} {...{ popover: 'auto' }}>
         {options.map((option) => (
           <button
             key={option.value}

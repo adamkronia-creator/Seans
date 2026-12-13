@@ -64,6 +64,7 @@ export interface TaskFormOptions {
   comment: boolean;
   state: boolean;
   examples?: boolean;
+  singlePage?: boolean;
 }
 
 export interface TaskBlankData {
