@@ -1,3 +1,4 @@
+import { chatDayLabel } from '../../data/groupFormat';
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
@@ -30,11 +31,10 @@ import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { deleteMessage, ensureContactChat, forwardMessage, markRead, sendMessage, setMessagePinned, setMessageReaction, setMutedMany, setOpenChat, updateMessage, useChat, useChats, useMessages, useTyping } from '../../data/chatStore';
 import type { PsyTest } from '../../data/tests';
-import { ME, avatarOf, contactOf, firstNameOf, nameOf } from '../../data/contacts';
+import { ME, avatarOf, contactOf, firstNameOf, lastSeenLabel, nameOf } from '../../data/contacts';
 import { can, getGroup, canDeleteOthers, canInvite, canPin, canWrite, canSendMedia, leaveGroup, memberOf, myMember, myRole, subtitleOf, useGroup, useSlowLeft } from '../../data/groups';
 import { NETWORK_META, planPublish, type Network } from '../../data/crosspost';
 import { editCrossposts, pickedNetworks, publishPost, removeCrossposts, resetPicks, retryCrosspost, syncedNetworks } from '../../data/integrations';
-import { roleOf } from '../../data/roles';
 import { ForwardSheet } from '../../components/ForwardSheet/ForwardSheet';
 import { EMOJI_GROUPS } from '../../data/emojiSet';
 import { addNote, addSection, cancelPermanent, deleteItems, deleteNotes, deleteSections, itemsWithStatus, useClientData } from '../../data/clientStore';
@@ -839,7 +839,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
               onClick={selecting ? pickByRow : undefined}
             >
               <li className="chat__day">
-                <span>{group.label}</span>
+                <span>{chatDayLabel(group.label)}</span>
               </li>
               {group.messages.map((m, i) => {
                 const prev = group.messages[i - 1];
@@ -983,9 +983,9 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
   }));
 
   // Подпись под именем: в диалоге — состояние собеседника, в остальных вкладках — название вкладки (чипсов разделов в шапке больше нет)
-  const status = info ? subtitleOf(info) : chat.favorites ? 'Только для вас' : typing ? 'печатает…' : roleOf(chat);
+  const status = info ? subtitleOf(info) : chat.favorites ? 'Только для вас' : typing ? 'печатает…' : lastSeenLabel(chat.id);
   const subtitle = section === 'messages' ? status : (sections.find((item) => item.id === section)?.label ?? '');
-  const avatar = chat.favorites ? <Avatar icon={<IconBookmarkMk />} /> : <Avatar src={chat.avatar} alt="" presence={chat.online && !info ? 'online' : undefined} />;
+  const avatar = chat.favorites ? <Avatar icon={<IconBookmarkMk />} /> : <Avatar src={chat.avatar} alt="" />;
 
   const openSearch = () => {
     setMenuOpen(false);

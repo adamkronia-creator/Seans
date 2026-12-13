@@ -7,6 +7,17 @@ const MONTHS = ['января', 'февраля', 'марта', 'апреля', 
 const pad = (n: number) => String(n).padStart(2, '0');
 const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
+/** Даты сохранённых записей журнала имеют формат ДД.ММ.ГГГГ. */
+export function chatDayLabel(label: string): string {
+  const parts = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(label);
+  if (!parts) return label;
+  const [, day, month, year] = parts.map(Number);
+  const date = new Date(year, month - 1, day);
+  if (date.getMonth() !== month - 1 || date.getDate() !== day) return label;
+  const weekday = date.toLocaleDateString('ru-RU', { weekday: 'short' });
+  return `${day} ${MONTHS[month - 1]}, ${weekday}`;
+}
+
 /** «сегодня в 14:05», «вчера в 09:10», «5 октября в 18:30» (с годом, если он не нынешний) */
 export function whenText(at: number, now = Date.now()): string {
   const d = new Date(at);

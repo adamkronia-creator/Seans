@@ -101,6 +101,13 @@ export const useContacts = (): Contact[] =>
 
 export const contactOf = (id: string): Contact | undefined => byId.get(id);
 
+/** Для контакта без указанного пола сохраняем нейтральную подпись. */
+export function lastSeenLabel(id: string): string {
+  const female = contactOf(id)?.female;
+  const verb = female == null ? 'Был(а)' : female ? 'Была' : 'Был';
+  return `${verb} в сети`;
+}
+
 /** Имя для подписи: у самого пользователя «Вы» */
 export const nameOf = (id: string): string => (id === ME ? CURRENT_USER.name : (byId.get(id)?.name ?? 'Пользователь'));
 

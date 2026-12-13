@@ -56,8 +56,9 @@ const built = await esbuild.build({
   stdin: {
     contents: `
       export * from './src/data/groups';
+      export { chatDayLabel } from './src/data/groupFormat';
       export { getChat, getChats, getMessages, sendMessage, ensureContactChat } from './src/data/chatStore';
-      export { CONTACTS, ME, authorColor, nameOf } from './src/data/contacts';
+      export { CONTACTS, ME, authorColor, nameOf, lastSeenLabel, addContact } from './src/data/contacts';
       export { initialsAvatar, isGenerated, heroAvatar, initialsOf } from './src/utils/initialsAvatar';
     `,
     resolveDir: root,
@@ -965,4 +966,18 @@ test('цветные инициалы: один цвет на одно имя; �
   assert.equal(L.initialsOf('Канал'), 'К');
   assert.equal(L.initialsOf('123'), '1');
   assert.equal(L.initialsOf('   '), '?');
+});
+
+test('Подпись открытого чата учитывает пол собеседника', async () => {
+  const { lastSeenLabel, addContact } = await fresh();
+  assert.equal(lastSeenLabel('maxim'), 'Был в сети');
+  assert.equal(lastSeenLabel('vera'), 'Была в сети');
+  assert.equal(lastSeenLabel(addContact('Саша', '', '').id), 'Был(а) в сети');
+});
+
+test('Даты из журнала отображаются как даты переписки', async () => {
+  const { chatDayLabel } = await fresh();
+  assert.equal(chatDayLabel('02.12.2026'), '2 декабря, ср');
+  assert.equal(chatDayLabel('29.02.2024'), '29 февраля, чт');
+  for (const label of ['Сегодня', 'Вчера', '9 октября, пт', '31.02.2026']) assert.equal(chatDayLabel(label), label);
 });

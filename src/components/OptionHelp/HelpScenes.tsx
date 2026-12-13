@@ -18,7 +18,7 @@ import { MessageBubble } from '../MessageBubble/MessageBubble';
 import { MessageInput } from '../MessageInput/MessageInput';
 import { CHATS } from '../../data/chats';
 import type { Message } from '../../data/messages';
-import { roleOf } from '../../data/roles';
+import { lastSeenLabel } from '../../data/contacts';
 import IconForm from '../../assets/icons/solar/document-text.svg?react';
 import './HelpScenes.css';
 
@@ -127,10 +127,10 @@ function ChatScene({ test }: { test: LibraryTest }) {
             <IconBack />
           </span>
           <span className="chat__peer">
-            <Avatar src={chat.avatar} alt="" presence={chat.online ? 'online' : undefined} />
+            <Avatar src={chat.avatar} alt="" />
             <span className="chat__who">
               <span className="chat__name">{chat.name}</span>
-              <span className="chat__status">{roleOf(chat)}</span>
+              <span className="chat__status">{lastSeenLabel(chat.id)}</span>
             </span>
           </span>
           <span className="chat__action">
