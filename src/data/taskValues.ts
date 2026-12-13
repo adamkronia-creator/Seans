@@ -61,6 +61,7 @@ export interface TaskSection {
 }
 
 export interface TaskFormOptions {
+  completionText?: string;
   comment: boolean;
   state: boolean;
   examples?: boolean;

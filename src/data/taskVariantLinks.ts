@@ -26,7 +26,7 @@ const validPrompt = (value: unknown): value is RecordValue =>
     new Set(answers).size === answers.length);
 
 function validSettings(value: unknown): boolean {
-  return isRecord(value) && optional(value.form, isText) &&
+  return isRecord(value) && optional(value.form, isText) && optional(value.completionText, isText) &&
     ['examples', 'singlePage', 'comment', 'state'].every((key) => optional(value[key], isFlag)) &&
     optional(value.schedule, (schedule) => isRecord(schedule) && isFlag(schedule.permanent) &&
       [schedule.limit, schedule.days].every((number) =>

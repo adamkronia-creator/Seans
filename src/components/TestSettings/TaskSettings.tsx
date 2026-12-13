@@ -1,3 +1,4 @@
+import { TaskResultChoice } from './ResultChoice';
 import { ClientMessagePanel, SettingsPanel } from './SettingsPanels';
 import { TASK_META } from '../../data/libraryMeta';
 import { useEffect, useRef, useState } from 'react';
@@ -139,6 +140,9 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const [selectedPage, setPage] = useState(so?.singlePage ?? false);
   const [selectedExamples, setExamples] = useState(so?.examples ?? true);
   const savedSettings = variantBlank ? variant?.settings : undefined;
+  const [selectedCompletion, setCompletion] = useState(so?.completionText);
+  const completionText = savedSettings ? savedSettings.completionText : selectedCompletion;
+  const missingText = completionText?.trim() === '';
   const form = savedSettings?.form ?? selectedForm;
   const comment = savedSettings?.comment ?? selectedComment;
   const state = savedSettings?.state ?? selectedState;
@@ -206,7 +210,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const createVariant = () => {
     const draft = taskVariantDraft(task, data, form);
     draft.title = availableTitle(draft.title);
-    draft.settings = { form, examples, singlePage, comment, state, schedule };
+    draft.settings = { completionText, form, examples, singlePage, comment, state, schedule };
     try {
       openVariant(saveTaskVariant(draft).id);
     } catch {
@@ -231,7 +235,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     (field.kind === 'text' && Boolean(field.example)) ||
     (field.kind === 'entries' && field.groups.some((group) => Boolean(group.example)))
   ));
-  const options = { comment, state, singlePage, ...(hasExamples || variantBlank ? { examples } : {}) };
+  const options = { completionText: completionText?.trim(), comment, state, singlePage, ...(hasExamples || variantBlank ? { examples } : {}) };
   const formLabel = data.formLabel ?? 'Форма бланка';
   const saveSettings = (patch: TaskVariantSettings) => {
     if (draft) history.commit({ ...draft, settings: { ...draft.settings, ...patch } });
@@ -323,11 +327,6 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
               <Switch checked={examples} disabled={locked} onChange={variantBlank ? (examples) => saveSettings({ examples }) : setExamples} label="Добавить примеры" />
             </Row>
           )}
-        </ul>
-      </SettingsPanel>
-
-      <SettingsPanel title="Завершение">
-        <ul className="ts-rows">
           <Row Icon={IconRowComment} label="Комментарий клиента">
             <Switch checked={comment} disabled={locked} onChange={variantBlank ? (comment) => saveSettings({ comment }) : setComment} label="Комментарий клиента" />
           </Row>
@@ -336,6 +335,8 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           </Row>
         </ul>
       </SettingsPanel>
+      <TaskResultChoice text={completionText} locked={locked}
+        onChange={variantBlank ? (completionText) => saveSettings({ completionText }) : setCompletion} />
     </>
   );
 
@@ -453,10 +454,10 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
       )}
       {showActions && (
         <div className="test-settings__cta test-settings__cta--capsule task-settings__cta">
-          <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost" onClick={() => setSheet('preview')}>
+          <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost" disabled={missingText} onClick={() => setSheet('preview')}>
             Предпросмотр
           </button>
-          <button type="button" className="test-settings__cta-button" onClick={() => setSheet('send')}>
+          <button type="button" className="test-settings__cta-button" disabled={missingText} onClick={() => setSheet('send')}>
             Использовать
           </button>
           <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost task-settings__download"

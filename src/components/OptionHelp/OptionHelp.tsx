@@ -12,10 +12,11 @@ interface OptionHelpProps {
   id: OptionHelpId;
   /** «В углу»: значок стоит в шапке карточки без отступа слева, а не после слова */
   corner?: boolean;
+  text?: string;
 }
 
 /** Значок «?» справа от названия настройки: по нажатию открывается окно с каруселью скриншотов и пояснениями */
-export function OptionHelp({ id, corner }: OptionHelpProps) {
+export function OptionHelp({ id, corner, text }: OptionHelpProps) {
   const help = OPTION_HELP[id];
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -32,12 +33,12 @@ export function OptionHelp({ id, corner }: OptionHelpProps) {
       <button
         ref={button}
         type="button"
-        className={`option-help${corner ? ' option-help--corner' : ''}`}
+        className={text ? 'completion__help' : `option-help${corner ? ' option-help--corner' : ''}`}
         aria-haspopup="dialog"
-        aria-label={`Что это: ${help.title}`}
+        aria-label={text ?? `Что это: ${help.title}`}
         onClick={() => setOpen(true)}
       >
-        <IconTestQuestion aria-hidden="true" />
+        {text ?? <IconTestQuestion aria-hidden="true" />}
       </button>
       {open && ctx && <HelpSheet help={help} ctx={ctx} onClose={close} />}
     </>

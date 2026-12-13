@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { RESULT_MODES, type ResultMode } from '../../data/resultMode';
 import { MESSAGE_LIMIT } from '../../data/testSettings';
 import { reducedMotion } from '../../utils/swipe';
@@ -7,6 +7,7 @@ import { OptionHelp } from '../OptionHelp/OptionHelp';
 import { useHelpTest } from '../OptionHelp/HelpScenes';
 import { DiaryAnswer } from './DiaryAnswer';
 import { FormPanel } from './FormPanel';
+import { formatTestForm } from './FormMenu';
 import './ResultChoice.css';
 
 /** Схема экрана завершения без демонстрационных баллов и текста. */
@@ -52,10 +53,11 @@ interface ResultChoiceProps {
   onChange: (mode: ResultMode) => void;
   onText: (text: string) => void;
   locked?: boolean;
-  canScore: boolean;
+  canScore?: boolean;
+  task?: boolean;
 }
 
-export function ResultChoice({ value, text, onChange, onText, locked, canScore }: ResultChoiceProps) {
+export function ResultChoice({ value, text, onChange, onText, locked, canScore, task }: ResultChoiceProps) {
   const name = useId();
   const help = useHelpTest();
   const custom = value === 'custom';
@@ -78,11 +80,11 @@ export function ResultChoice({ value, text, onChange, onText, locked, canScore }
 
   return (
     <FormPanel title="Завершение" diary className="task-settings__panel completion"
-      action={help?.blank && <OptionHelp id="result" corner />}>
+      action={help?.blank && <OptionHelp id="result" text="Помощь" />}>
       {() => (
         <div>
           <div className="completion__options" role="radiogroup" aria-label="Завершение">
-            {RESULT_MODES.map(({ id, title }) => (
+            {RESULT_MODES.filter(({ id }) => !task || id === 'thanks' || id === 'custom').map(({ id, title }) => (
               <label className="completion__option" key={id}>
                 <input type="radio" name={name} value={id} checked={value === id}
                   disabled={locked || (!canScore && (id === 'score' || id === 'full'))}
@@ -95,14 +97,65 @@ export function ResultChoice({ value, text, onChange, onText, locked, canScore }
               </label>
             ))}
           </div>
-          <Collapse open={custom}>
+          <Collapse open={custom} className="completion__reveal">
             <div ref={editor} className="completion__editor">
-              <DiaryAnswer id={name + '-text'} label="Сообщение после завершения теста"
-                placeholder="Что увидит клиент после теста?" rows={2} limit={MESSAGE_LIMIT}
+              <DiaryAnswer id={name + '-text'} label="Сообщение после завершения"
+                placeholder={task ? "Что увидит клиент после задания?" : "Что увидит клиент после теста?"} rows={2} limit={MESSAGE_LIMIT}
                 readOnly={locked || !custom} value={text} onChange={onText} />
-              {!locked && !text.trim() && <p className="completion__hint">Введите сообщение или выберите другой вариант завершения.</p>}
             </div>
           </Collapse>
+        </div>
+      )}
+    </FormPanel>
+  );
+}
+
+export function TaskResultChoice({ text, locked, onChange }: {
+  text?: string;
+  locked?: boolean;
+  onChange: (text: string | undefined) => void;
+}) {
+  const [draft, setDraft] = useState('');
+  return (
+    <ResultChoice task locked={locked} value={text === undefined ? 'thanks' : 'custom'}
+      text={text ?? draft} onText={onChange} onChange={(mode) => {
+        if (mode === 'thanks') setDraft(text ?? '');
+        onChange(mode === 'custom' ? draft : undefined);
+      }} />
+  );
+}
+
+export function FormChoice({ forms, value, locked, onChange }: {
+  forms?: string[];
+  value: string;
+  locked?: boolean;
+  onChange: (form: string) => void;
+}) {
+  const name = useId();
+  if (!forms || forms.length < 2) return null;
+  return (
+    <FormPanel title="Форма бланка" diary className="task-settings__panel">
+      {() => (
+        <div className="completion__options" role="radiogroup" aria-label="Форма бланка">
+          {forms.map(form => (
+            <label key={form} className="completion__option">
+              <input type="radio" name={name} value={form} checked={value === form}
+                disabled={locked} onChange={() => onChange(form)} />
+              <span className="completion__picture" aria-hidden="true">
+                <svg viewBox="0 0 96 48" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
+                  {form === 'Мужская' ? <>
+                    <circle cx="43" cy="29" r="13" />
+                    <path d="M52 20 67 5M54 5h13v13" />
+                  </> : <>
+                    <circle cx="48" cy="17" r="13" />
+                    <path d="M48 30v14M40 37h16" />
+                  </>}
+                </svg>
+                <span className="completion__radio" />
+              </span>
+              {formatTestForm(form)}
+            </label>
+          ))}
         </div>
       )}
     </FormPanel>

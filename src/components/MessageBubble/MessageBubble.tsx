@@ -538,7 +538,7 @@ export function MessageBubble({
                 if (settings) return onTestSettings(message);
                 if (link) return onOpenLink(link.href);
                 if (isTask) {
-                  return message.toSelf ? onTestSettings(message) : onOpenTask(message.task!);
+                  return message.toSelf || (!passed && message.taskOptions) ? onTestSettings(message) : onOpenTask(message.task!);
                 }
                 if (clientTest) {
                   requestPass({ ...DEFAULT_SENT_OPTIONS, ...message.testOptions, testId: message.test!, message: message.text });

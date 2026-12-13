@@ -140,7 +140,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
         onTouchEnd={swipe.onTouchEnd}
       >
         {finished ? (
-          <TaskDone record={record} limit={client?.permanent?.limit} />
+          <TaskDone text={options.completionText} record={record} limit={client?.permanent?.limit} />
         ) : step === 'rules' ? (
           client || rules.length === 0 ? (
             <ClientIntro task message={client?.message ?? ''} rules={rules} rulesTitle={data.blank.rulesTitle}

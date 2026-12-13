@@ -8,12 +8,11 @@ import { SAVE_BLANK_LABEL } from '../../data/optionHelp';
 import { blindTitle, completionOptions, needsCompletionText, type Completion } from '../../data/resultMode';
 import { formText, permanentNote, TASK_DEADLINES, TASK_MESSAGE_LIMIT, taskSettings, type PermanentRule } from '../../data/taskSettings';
 import { MESSAGE_LIMIT, testSettings } from '../../data/testSettings';
-import { formHint } from '../../data/selfTest';
 import { Frame } from '../Frame/Frame';
 import { Switch } from '../Switch/Switch';
 import { TaskScheduleFields, type TaskSchedule } from './TaskScheduleFields';
 import { FormMenu } from './FormMenu';
-import { ResultChoice } from './ResultChoice';
+import { FormChoice, ResultChoice, TaskResultChoice } from './ResultChoice';
 import { CollapseCard } from './TestBlank';
 import { MessageField, Row } from './TestSettings';
 import { SELF_ID } from './TestActions';
@@ -31,6 +30,7 @@ interface TestOpts extends Completion {
 
 /** Настройки одного задания перед отправкой: те же, что на экране «Настройка задания» */
 interface TaskOpts extends TaskSchedule {
+  completionText?: string;
   singlePage: boolean;
   form: string;
   comment: boolean;
@@ -95,6 +95,7 @@ export function SendBatchSheet({ kind, items, recipients, onBack, onSent }: Prop
             ...(to === SELF_ID ? { toSelf: true } : {}),
             taskOptions: {
               ...(data.forms ? { form: data.formCount && rule ? '1' : t.form, ...(data.formLabel ? { formLabel: data.formLabel } : {}) } : {}),
+              completionText: t.completionText?.trim(),
               singlePage: t.singlePage,
               comment: t.comment,
               state: t.state,
@@ -124,7 +125,7 @@ export function SendBatchSheet({ kind, items, recipients, onBack, onSent }: Prop
           <button type="button" className="sheet__button" onClick={onBack}>
             Назад
           </button>
-          <button type="button" className="sheet__button sheet__button--primary" disabled={!sendable.length || Object.values(opts).some(o => 'result' in o && needsCompletionText(o))} onClick={send}>
+          <button type="button" className="sheet__button sheet__button--primary" disabled={!sendable.length || Object.values(opts).some(o => 'result' in o ? needsCompletionText(o) : o.completionText?.trim() === '')} onClick={send}>
             Отправить
           </button>
         </>
@@ -181,13 +182,9 @@ function TestFields({ item, o, onChange }: { item: LibraryItem; o: TestOpts; onC
   const data = testSettings(item as never);
   return (
     <>
+      <FormChoice forms={data.forms} value={o.form} onChange={(form) => onChange({ form })} />
       <CollapseCard title="Особенности тестирования">
         <ul className="ts-rows">
-          {data.forms && (
-            <Row label="Форма бланка" info value={data.forms.length === 1 ? data.forms[0] : undefined}>
-              {data.forms.length > 1 && <FormMenu forms={data.forms} value={o.form} hint={formHint(item.id) || undefined} onChange={(form) => onChange({ form })} />}
-            </Row>
-          )}
           <Row label="Слепое тестирование" help="blind">
             <Switch checked={o.blind} onChange={(blind) => onChange({ blind })} label={`Слепое тестирование: ${item.title}`} />
           </Row>
@@ -231,6 +228,7 @@ function TaskFields({ item, o, onChange }: { item: LibraryItem; o: TaskOpts; onC
           <TaskScheduleFields schedule={o} diary={Boolean(data.formCount)} onChange={onChange} />
         </ul>
       </CollapseCard>
+      <TaskResultChoice text={o.completionText} onChange={(completionText) => onChange({ completionText })} />
       <MessageCard id={item.id} o={o} limit={TASK_MESSAGE_LIMIT} onChange={onChange} />
     </>
   );

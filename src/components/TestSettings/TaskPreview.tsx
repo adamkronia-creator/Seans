@@ -57,7 +57,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
         )}
         <div className="test-settings__scroll task-form-page tp__screen" key={finished ? 'thanks' : step} {...swipe}>
           {finished ? (
-            <TaskDone record={permanent ? 1 : undefined} limit={permanent?.limit} />
+            <TaskDone text={options.completionText} record={permanent ? 1 : undefined} limit={permanent?.limit} />
           ) : step === 'rules' ? (
             <ClientIntro task message={message} rules={data.blank.rules(blankForm)} rulesTitle={data.blank.rulesTitle} facts={taskFacts(data, deadline, permanent)} />
           ) : (

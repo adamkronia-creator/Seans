@@ -21,7 +21,6 @@ import { testBlank } from '../../data/testBlank';
 import { SAVE_BLANK_LABEL, type OptionHelpId } from '../../data/optionHelp';
 import { TestBlank } from './TestBlank';
 import { TestConclusion } from './TestConclusion';
-import { formatTestForm } from './FormMenu';
 import { completionOptions, needsCompletionText, blindTitle, type ResultMode } from '../../data/resultMode';
 import { TestHeader, type TestProgress } from './TestHeader';
 import { TestPreview } from './TestPreview';
@@ -38,7 +37,7 @@ import IconRowQuestions from '../../assets/icons/solar/checklist-minimalistic.sv
 import IconRowTime from '../../assets/icons/solar/clock-circle.svg?react';
 import IconRowAge from '../../assets/icons/solar/user.svg?react';
 import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
-import { ResultChoice } from './ResultChoice';
+import { FormChoice, ResultChoice } from './ResultChoice';
 import IconRowBlind from '../../assets/icons/solar/incognito.svg?react';
 import IconRowBlank from '../../assets/icons/solar/clipboard-check.svg?react';
 import IconRowShuffle from '../../assets/icons/solar/shuffle.svg?react';
@@ -425,6 +424,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         onBack={onBack}
         setup={
           <>
+            <FormChoice forms={data.forms} value={form} onChange={setForm} locked={locked} />
             <SettingsPanel title="Прохождение">
               <ul className="ts-rows">
                 <Row Icon={IconRowBlind} label="Слепое тестирование">
@@ -433,17 +433,6 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
                 <Row Icon={IconRowShuffle} label="Перемешать вопросы">
                   <Switch checked={shuffle} disabled={locked} onChange={setShuffle} label="Перемешать вопросы" />
                 </Row>
-                {data.forms && (
-                  <SettingChoice checkmark
-                    Icon={IconRowForm}
-                    label="Форма бланка"
-                    value={form}
-                    options={data.forms.map((form) => ({ value: form, label: formatTestForm(form) }))}
-                    disabled={locked}
-                    active={settingsTab === 0}
-                    onChange={setForm}
-                  />
-                )}
                 <Row Icon={IconRowBlank} label={SAVE_BLANK_LABEL}>
                   <Switch checked={saveBlank} disabled={locked} onChange={setSaveBlank} label={SAVE_BLANK_LABEL} />
                 </Row>

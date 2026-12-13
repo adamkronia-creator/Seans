@@ -38,7 +38,7 @@ export function SentTestSheet({ message, test, onClose }: SentTestSheetProps) {
 
   // Порядок и подписи те же, что на экране «Настройка теста»
   const rows: Row[] = [
-    ...(forms && form ? [{ label: 'Форма бланка', value: form }] : []),
+    ...(forms && forms.length > 1 && form ? [{ label: 'Форма бланка', value: form }] : []),
     { label: 'Слепое тестирование', ...onOff(options.blind) },
     { label: 'Завершение', value: RESULT_MODES.find((m) => m.id === options.result)?.title ?? '' },
     { label: 'Перемешать вопросы', ...onOff(Boolean(options.shuffle)) },

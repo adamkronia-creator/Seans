@@ -79,6 +79,7 @@ export const DEFAULT_SENT_OPTIONS: SentTestOptions = { blind: true, result: 'tha
 
 /** Настройки, с которыми задание ушло клиенту (то, что стояло на экране «Настройка задания» в момент отправки) */
 export interface SentTaskOptions {
+  completionText?: string;
   /** Форма бланка, если у задания их несколько; у дневника и планов это число записей */
   form?: string;
   /** Как называется выбор формы («Количество записей»); без названия — «Форма бланка» */

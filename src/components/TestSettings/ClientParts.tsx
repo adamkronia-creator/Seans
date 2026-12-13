@@ -162,7 +162,14 @@ export function ClientDone({
 }
 
 /** Окончание задания: благодарность и что будет дальше; у постоянного — запись добавлена, вернуться можно, когда нужно */
-export function TaskDone({ record, limit }: { record?: number; limit?: number }) {
+export function TaskDone({ record, limit, text }: { record?: number; limit?: number; text?: string }) {
+  if (text?.trim()) {
+    return (
+      <ClientDone title={record ? 'Запись добавлена' : 'Задание выполнено'} handover={false}>
+        <p className="tp__completion-text">{text}</p>
+      </ClientDone>
+    );
+  }
   if (record) {
     return (
       <ClientDone title="Спасибо, запись добавлена" centered>

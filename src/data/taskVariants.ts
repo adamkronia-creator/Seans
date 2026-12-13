@@ -25,6 +25,7 @@ export interface TaskVariantBlock extends TaskVariantPrompt {
 }
 
 export interface TaskVariantSettings {
+  completionText?: string;
   form?: string;
   examples?: boolean;
   singlePage?: boolean;

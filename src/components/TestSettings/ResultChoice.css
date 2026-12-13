@@ -102,17 +102,21 @@
   opacity: .55;
 }
 
+.completion__reveal {
+  margin-inline: calc(-1 * var(--diary-pad));
+}
+
 .completion__editor {
+  padding-inline: var(--diary-pad);
   scroll-margin-block-end: var(--space-4);
   margin-block-start: var(--space-4);
   padding-block-start: var(--space-4);
   border-block-start: var(--hairline) solid var(--divider);
 }
 
-.completion__hint {
-  margin: var(--space-2) 0 0;
-  font: var(--type-meta);
-  color: var(--text-secondary);
+.completion__help {
+  color: var(--text-link);
+  font: var(--type-label);
 }
 
 @media (prefers-reduced-motion: reduce) {

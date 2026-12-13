@@ -437,7 +437,7 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, cli
                 { Icon: IconTime, label: 'Время прохождения', value: info.time },
                 { Icon: IconDuration, label: 'Длительность', value: info.duration },
                 { Icon: IconAge, label: 'Возраст', value: info.age },
-                { Icon: IconForm, label: 'Форма бланка', value: form },
+                { Icon: IconForm, label: 'Форма бланка', value: form === 'Единая' ? '' : form },
               ].map(({ Icon, label, value }) => value && (
                 <li className="ts-row ts-row--info" key={label}>
                   <Icon className="ts-row__icon" aria-hidden="true" />

@@ -48,7 +48,7 @@ export function ChatSentTestScreen({ chatId, messageId, onAppTabChange, activeTa
   const message = groups.flatMap((g) => g.messages).find((m) => m.id === messageId);
   const test = message?.test ? LIBRARY.find((t) => t.id === message.test) : undefined;
   const task = message?.task ? findLibraryTask(message.task) : undefined;
-  const incomingTask = message?.toSelf && !message.taskOptions?.permanent;
+  const incomingTask = (message?.toSelf || (message?.from === 'them' && message.taskOptions)) && !message.taskOptions?.permanent;
   const onBack = () => goBack(activeTab === 'tasks' ? `/tasks/journal/${messageId}` : `/chat/${chatId}`);
   return (
     <section className="chat">

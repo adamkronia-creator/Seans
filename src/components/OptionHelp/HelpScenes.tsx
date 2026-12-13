@@ -41,7 +41,7 @@ export const useHelpTest = () => useContext(HelpContext);
 /** У теста без примера заключения нет и слайдов про строку «Посмотреть бланк» в нём */
 export function slidesFor(slides: HelpSlide[], ctx: HelpTest): HelpSlide[] {
   return slides.filter((s) => {
-    if (s.scene === 'form') return Boolean(ctx.testForms?.length);
+    if (s.scene === 'form') return (ctx.testForms?.length ?? 0) > 1;
     if (s.scene === 'blank-off' || s.scene === 'blank-on') return Boolean(ctx.conclusion);
     if (s.scene === 'blank-view') return Boolean(ctx.blank);
     // Итог для клиента есть только у тестов с заключением, остальные макеты теста — только с бланком
@@ -50,7 +50,6 @@ export function slidesFor(slides: HelpSlide[], ctx: HelpTest): HelpSlide[] {
     return true;
   }).map((slide) => {
     if (slide.scene !== 'form') return slide;
-    if (ctx.testForms?.length === 1) return { ...slide, text: 'У этого теста единая форма бланка. Для всех участников используется один вариант подсчёта баллов.' };
     return ctx.formDetails ? { ...slide, text: `${slide.text}\n${ctx.formDetails}.` } : slide;
   });
 }
