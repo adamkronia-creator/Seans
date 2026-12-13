@@ -124,3 +124,20 @@
     transition: none;
   }
 }
+
+.form-picture {
+  --form-ink: #218cbe;
+  padding-block: var(--space-2);
+}
+
+.form-picture[data-female="true"] {
+  --form-ink: #9560d2;
+}
+
+.form-picture svg {
+  height: var(--space-12);
+}
+
+.completion__option input:not(:checked) + .form-picture {
+  background: color-mix(in srgb, var(--form-ink) 10%, transparent);
+}

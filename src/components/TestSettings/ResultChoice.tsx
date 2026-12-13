@@ -125,6 +125,46 @@ export function TaskResultChoice({ text, locked, onChange }: {
   );
 }
 
+function FormPortrait({ female }: { female: boolean }) {
+  const gradient = useId();
+  return (
+    <svg viewBox="0 0 96 60" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={gradient} x1="0" x2="1" y1="0" y2="1">
+          <stop stopColor={female ? '#c4a0ff' : '#6ed9d2'} />
+          <stop offset="1" stopColor={female ? '#8351cd' : '#2574bc'} />
+        </linearGradient>
+      </defs>
+      <g transform={female ? 'rotate(9 60 30)' : 'rotate(-8 60 30)'}>
+        <rect x="39" y="6" width="38" height="48" rx="6" fill="var(--form-ink)" opacity=".34" />
+        <rect x="41" y="8" width="34" height="44" rx="4" fill="white" />
+        <path d="M49 17h17m-17 7h20m-20 7h15m-15 7h19" stroke="var(--form-ink)" strokeWidth="3" strokeLinecap="round" opacity=".36" />
+      </g>
+      <circle cx="34" cy="33" r="24" fill={female ? '#e5d6ff' : '#c1e9fa'} />
+      {female ? (
+        <path fill="#53334b" d="M19 41c4-8-2-26 14-27 17-2 13 17 18 26-9 10-25 10-32 1Z" />
+      ) : (
+        <path fill="#263951" d="M24 33c-3-7-4-17 4-17 5-4 14 2 17-1 3 4 0 7 0 7 2 3 0 9-2 11Z" />
+      )}
+      <path d="M16 49q3-9 18-9t18 9a24 24 0 0 1-36 0" fill={`url(#${gradient})`} />
+      <path d="M30 35v7q4 6 8 0v-7" fill="#e69f76" />
+      <path d={female ? 'M25 28q8-2 12-8 2 5 6 7v4a9 10 0 0 1-18 0Z' : 'M25 28l2-6q7 3 14 0l2 6v3a9 10 0 0 1-18 0Z'} fill="#ffcc9f" />
+      <path d="M30 30v1m8-1v1" stroke="#43283a" strokeWidth="2" strokeLinecap="round" />
+      <path d="M32 35q2 2 4 0" stroke="#a64e47" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="66" cy="43" r="13" fill={`url(#${gradient})`} stroke="white" strokeWidth="2" />
+      <g stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        {female ? <>
+          <circle cx="66" cy="40" r="4.5" />
+          <path d="M66 45v6m-3-3h6" />
+        </> : <>
+          <circle cx="63.5" cy="45.5" r="4.5" />
+          <path d="m67 42 5-5h-5m5 0v5" />
+        </>}
+      </g>
+    </svg>
+  );
+}
+
 export function FormChoice({ forms, value, locked, onChange }: {
   forms?: string[];
   value: string;
@@ -141,16 +181,8 @@ export function FormChoice({ forms, value, locked, onChange }: {
             <label key={form} className="completion__option">
               <input type="radio" name={name} value={form} checked={value === form}
                 disabled={locked} onChange={() => onChange(form)} />
-              <span className="completion__picture" aria-hidden="true">
-                <svg viewBox="0 0 96 48" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">
-                  {form === 'Мужская' ? <>
-                    <circle cx="43" cy="29" r="13" />
-                    <path d="M52 20 67 5M54 5h13v13" />
-                  </> : <>
-                    <circle cx="48" cy="17" r="13" />
-                    <path d="M48 30v14M40 37h16" />
-                  </>}
-                </svg>
+              <span className="completion__picture form-picture" data-female={form === 'Женская'} aria-hidden="true">
+                <FormPortrait female={form === 'Женская'} />
                 <span className="completion__radio" />
               </span>
               {formatTestForm(form)}
