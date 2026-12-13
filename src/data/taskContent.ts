@@ -1,7 +1,5 @@
+import { DEFAULT_TASK_MESSAGE } from './taskMessage';
 import { JOURNAL_FORM, fullValues, plural, tenPointRating, valuesFilled, type TaskField, type TaskSection, type TaskSettingsData, type TaskSummaryRow, type TaskValues } from './taskValues';
-
-/** Сообщение клиенту по умолчанию, одно для всех заданий */
-const TASK_MESSAGE = 'Отправляю вам психологическое задание. Пройдите его в ближайшее время — это поможет нам быстрее достичь терапевтического эффекта 😉';
 
 /*
  * Тексты заданий: описание, цель, разбор, регламент, поля бланка и пример.
@@ -71,7 +69,7 @@ const SHOULD: TaskSettingsData = {
   discussion: '5–10 мин',
   age: '16+',
   forms: [MALE, FEMALE],
-  message: TASK_MESSAGE,
+  message: DEFAULT_TASK_MESSAGE,
   blank: {
     layout: 'outlined',
     rules: (form, medium) => [
@@ -127,7 +125,7 @@ const CHOICE: TaskSettingsData = {
   duration: '5–10 мин',
   discussion: '5–10 мин',
   age: '16+',
-  message: TASK_MESSAGE,
+  message: DEFAULT_TASK_MESSAGE,
   blank: {
     layout: 'outlined',
     rules: () => [
@@ -202,7 +200,7 @@ const PHRASE: TaskSettingsData = {
   duration: '5–10 мин',
   discussion: '5–15 мин',
   age: '16+',
-  message: TASK_MESSAGE,
+  message: DEFAULT_TASK_MESSAGE,
   blank: {
     layout: 'outlined',
     rules: () => [
@@ -276,7 +274,7 @@ const SECRET: TaskSettingsData = {
   duration: '3–5 мин',
   discussion: '5–10 мин',
   age: '16+',
-  message: TASK_MESSAGE,
+  message: DEFAULT_TASK_MESSAGE,
   blank: {
     layout: 'outlined',
     rules: () => [
@@ -334,7 +332,7 @@ const PIE: TaskSettingsData = {
   duration: '10–15 мин',
   discussion: '10–15 мин',
   age: '16+',
-  message: TASK_MESSAGE,
+  message: DEFAULT_TASK_MESSAGE,
   blank: {
     layout: 'outlined',
     rules: () => [
@@ -558,7 +556,7 @@ const SMER: TaskSettingsData = {
   duration: '5–7 мин на запись',
   discussion: '10–15 мин',
   age: '16+',
-  message: TASK_MESSAGE,
+  message: DEFAULT_TASK_MESSAGE,
   blank: {
     layout: 'outlined',
     rules: (form, medium) => {
@@ -700,7 +698,7 @@ const WORRY: TaskSettingsData = {
   duration: '3–5 мин на беспокойство',
   discussion: '10–15 мин',
   age: '16+',
-  message: TASK_MESSAGE,
+  message: DEFAULT_TASK_MESSAGE,
   blank: {
     layout: 'outlined',
     rules: (form, medium) => {
@@ -827,7 +825,7 @@ const ACTIVATION: TaskSettingsData = {
   duration: '3–5 мин на дело',
   discussion: '10–15 мин',
   age: '16+',
-  message: TASK_MESSAGE,
+  message: DEFAULT_TASK_MESSAGE,
   blank: {
     layout: 'outlined',
     rules: (form, medium) => {
@@ -968,7 +966,7 @@ const EVIDENCE: TaskSettingsData = {
   duration: '15–20 мин',
   discussion: '10–15 мин',
   age: '16+',
-  message: TASK_MESSAGE,
+  message: DEFAULT_TASK_MESSAGE,
   blank: {
     layout: 'outlined',
     rules: () => [
@@ -1059,7 +1057,7 @@ const SELF_COMPASSION: TaskSettingsData = {
   duration: '8–12 мин',
   discussion: '5–10 мин',
   age: '16+',
-  message: TASK_MESSAGE,
+  message: DEFAULT_TASK_MESSAGE,
   blank: exerciseBlank([
     exerciseText('situation', 'Сложный эпизод', 'Вспомните недавний эпизод, о котором вам сейчас посильно писать. Что произошло? Какие слова вы сказали себе?',
       'На встрече я сбился, пока объяснял идею. Мне стало неловко. Я сказал себе: «Надо было больше готовиться».'),
@@ -1109,7 +1107,7 @@ const ASSERTIVE_NO: TaskSettingsData = {
   duration: '5–10 мин',
   discussion: '5–10 мин',
   age: '16+',
-  message: TASK_MESSAGE,
+  message: DEFAULT_TASK_MESSAGE,
   blank: exerciseBlank([
     exerciseText('request', 'Запрос и граница', 'Вспомните эпизод, где отказаться было бы безопасно. О чём вас просят? Где проходит ваша граница?',
       'Коллега просит выйти вместо него вечером. Вечером я занят. За обедом можно вместе проверить расписание.'),
@@ -1172,7 +1170,7 @@ const GOOD_ENOUGH: TaskSettingsData = {
   duration: '10–15 мин',
   discussion: '10–15 мин',
   age: '16+',
-  message: TASK_MESSAGE,
+  message: DEFAULT_TASK_MESSAGE,
   blank: exerciseBlank([
     exerciseText('rule', 'Моё правило', 'Какое строгое правило отнимает время или силы? Что, по вашим ожиданиям, произойдёт, если слегка от него отойти?',
       'Перед отправкой я перечитываю сообщения трижды. Боюсь, что после одной проверки меня переспросит кто-то из знакомых.'),

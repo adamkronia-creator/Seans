@@ -415,8 +415,8 @@ html:has([data-pm]) body {
   --glass-bubble-in: color-mix(in srgb, var(--palette-white) 78%, transparent);
   /* Карточки внутри вкладок чата (тесты, сведения, заметки, события): белое стекло плотнее панелей, без размытия — позади гладкий фон */
   --glass-card: color-mix(in srgb, var(--palette-white) 62%, transparent);
-  --glass-bubble-out-from: #0079da;
-  --glass-bubble-out-to: #145ac4;
+  --glass-bubble-out-from: #0095e5;
+  --glass-bubble-out-to: #0077db;
 }
 
 /* Своя картинка пользователя (data-bg='custom' ставит utils/appearance.ts) */

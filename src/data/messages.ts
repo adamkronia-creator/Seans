@@ -1,3 +1,4 @@
+import { DEFAULT_TASK_MESSAGE } from './taskMessage';
 import { DEFAULT_TEST_MESSAGE } from './testMessage';
 import type { Crosspost } from './crosspost';
 import type { Completion } from './resultMode';
@@ -325,7 +326,7 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
           id: 't-smer-sent',
           from: 'me',
           createdAt: new Date(2026, 9, 5, 18, 20).getTime(),
-          text: 'Максим, предлагаю завести дневник. Когда заметите сильную эмоцию, коротко записывайте, что произошло, какая мысль пришла и как вы отреагировали. По одной записи за раз, как только получится.\n\nЗадание постоянное: выполняйте его снова, когда это нужно. Всего записей: 10.',
+          text: DEFAULT_TASK_MESSAGE,
           time: '18:20',
           task: 'smer',
           testKind: 'sent',
@@ -336,7 +337,7 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
             state: true,
             deadline: 'Без срока',
             remind: false,
-            note: 'Максим, предлагаю завести дневник. Когда заметите сильную эмоцию, коротко записывайте, что произошло, какая мысль пришла и как вы отреагировали. По одной записи за раз, как только получится.',
+            note: DEFAULT_TASK_MESSAGE,
             permanent: { limit: 10 },
           },
         },
@@ -397,12 +398,12 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
         {
           id: 't-evidence-assigned',
           from: 'me',
-          text: 'Возвращайтесь к этому заданию, когда захотите проверить, на чём основана тревожная мысль.',
+          text: DEFAULT_TASK_MESSAGE,
           time: '09:50',
           task: 'evidence',
           testKind: 'sent',
           createdAt: new Date(2026, 9, 9, 9, 50).getTime(),
-          taskOptions: { comment: true, state: true, deadline: 'Без срока', remind: false, note: '', permanent: {} },
+          taskOptions: { comment: true, state: true, deadline: 'Без срока', remind: false, note: DEFAULT_TASK_MESSAGE, permanent: {} },
         },
         { id: '1', from: 'them', text: 'Доброго вечера!', time: '17:00' },
         { id: '2', from: 'me', text: 'И вам доброго. Вы что-то хотели спросить?', time: '17:00' },
