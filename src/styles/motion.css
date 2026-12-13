@@ -194,7 +194,7 @@ html[data-transition='expand']::view-transition-new(app) {
 /* ---------- Меню сообщения ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  .msg-menu__backdrop:not(.is-leaving) {
+  .msg-menu__backdrop {
     animation: msg-dim 180ms ease-out;
   }
 
@@ -206,18 +206,18 @@ html[data-transition='expand']::view-transition-new(app) {
     animation: menu-in 240ms var(--ease-ios) 30ms backwards;
   }
 
-  .msg-menu__backdrop:not(.is-leaving) .msg-react__row > button {
+  .msg-menu__backdrop .msg-react__row > button {
     animation: msg-emoji-in 260ms var(--ease-spring) 60ms backwards;
   }
 
-  .msg-menu__backdrop:not(.is-leaving) .msg-react__row > :nth-child(n+3) { animation-delay: 90ms; }
-  .msg-menu__backdrop:not(.is-leaving) .msg-react__row > :nth-child(n+5) { animation-delay: 120ms; }
+  .msg-menu__backdrop .msg-react__row > :nth-child(n+3) { animation-delay: 90ms; }
+  .msg-menu__backdrop .msg-react__row > :nth-child(n+5) { animation-delay: 120ms; }
 
   .msg-react--more {
     animation: msg-expand 300ms var(--ease-ios) backwards;
   }
 
-  .msg-menu__backdrop:not(.is-leaving) .msg-react__grid {
+  .msg-menu__backdrop .msg-react__grid {
     animation: msg-grid-in 220ms ease-out backwards;
   }
 }
@@ -240,15 +240,6 @@ html[data-transition='expand']::view-transition-new(app) {
 
 @keyframes msg-grid-in {
   from { opacity: .35; transform: translateY(calc(-1 * var(--space-2))); }
-}
-
-.msg-menu__backdrop.is-leaving {
-  pointer-events: none;
-}
-
-.msg-menu__backdrop.is-leaving .msg-menu,
-.msg-menu__backdrop.is-leaving .msg-react {
-  animation: menu-out 0.12s ease-in both;
 }
 
 @keyframes menu-in {

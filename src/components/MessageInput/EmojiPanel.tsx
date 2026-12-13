@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { EmojiGroupId } from '../../data/emojiSet';
+import { reducedMotion } from '../../utils/swipe';
 import './EmojiPanel.css';
 
 /** Категории панели: знак на вкладке и название (для подписи раздела и экранных программ) */
@@ -51,10 +52,8 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
   const [recent] = useState<string[]>(readRecent);
   const [current, setCurrent] = useState<EmojiGroupId | 'recent'>(recent.length > 0 ? 'recent' : 'smileys');
   const scroller = useRef<HTMLDivElement>(null);
-  /** Пока прокрутка идёт по нажатию на вкладку, подсветку не пересчитываем: она уже стоит на выбранной */
-  const jumping = useRef(false);
-  const endJump = useRef<number>();
-  const swipe = useRef<{ id: number; x: number; y: number }>();
+  const swipe = useRef<{ id: number; x: number; y: number; index: number; horizontal?: boolean }>();
+  const slide = useRef<Animation>();
   const moved = useRef(false);
   const tabs = useRef<HTMLDivElement>(null);
 
@@ -65,11 +64,11 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
     const offset = tab.getBoundingClientRect().left - strip.getBoundingClientRect().left;
     if (offset < 0 || offset + tab.offsetWidth > strip.clientWidth) {
       strip.scrollBy({ left: offset - (strip.clientWidth - tab.offsetWidth) / 2,
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        behavior: reducedMotion() ? 'auto' : 'smooth' });
     }
   }, [current, groups]);
 
-  useEffect(() => () => window.clearTimeout(endJump.current), []);
+  useEffect(() => () => slide.current?.cancel(), []);
 
   useEffect(() => {
     let alive = true;
@@ -87,23 +86,28 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
     const box = scroller.current;
     const target = section(id);
     if (!box || !target) return;
+    // Сразу ставим список на нужный заголовок. Анимируем только содержимое
+    // категории, чтобы прокрутка через промежуточные разделы не меняла вкладку.
+    slide.current?.cancel();
+    box.scrollTo({ top: target.offsetTop, behavior: 'instant' });
     setCurrent(id);
-    jumping.current = true;
-    box.scrollTo({ top: box.scrollTop + target.getBoundingClientRect().top - box.getBoundingClientRect().top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    window.clearTimeout(endJump.current);
-    endJump.current = window.setTimeout(() => {
-      jumping.current = false;
-    }, 450);
+    if (id !== current && !reducedMotion()) {
+      const dx = ids.indexOf(id) > ids.indexOf(current) ? 24 : -24;
+      slide.current = target.animate(
+        [{ translate: `${dx}px 0`, opacity: .65 }, { translate: '0 0', opacity: 1 }],
+        { duration: 180, easing: 'ease-out' },
+      );
+    }
   };
 
   // Подсветка вкладки: последняя категория, чей заголовок уже дошёл до верха прокрутки
   const onScroll = () => {
     const box = scroller.current;
-    if (!box || jumping.current) return;
+    if (!box) return;
     let found: EmojiGroupId | 'recent' | null = null;
     for (const id of ids) {
       const el = section(id);
-      if (el && el.getBoundingClientRect().top - box.getBoundingClientRect().top <= 8) found = id;
+      if (el && el.offsetTop <= box.scrollTop + 1) found = id;
     }
     if (found && found !== current) setCurrent(found);
   };
@@ -141,10 +145,21 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
         className="emoji-panel__scroll"
         onScroll={onScroll}
         onPointerDown={(e) => {
-          if (!e.isPrimary || e.button !== 0) return;
+          if (!e.isPrimary || e.button !== 0) {
+            swipe.current = undefined;
+            return;
+          }
           moved.current = false;
-          jumping.current = false;
-          swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+          swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY, index: ids.indexOf(current) };
+        }}
+        onPointerMove={(e) => {
+          const start = swipe.current;
+          if (!start || start.id !== e.pointerId || start.horizontal !== undefined) return;
+          const dx = Math.abs(e.clientX - start.x);
+          const dy = Math.abs(e.clientY - start.y);
+          if (Math.max(dx, dy) < 10) return;
+          moved.current = true;
+          start.horizontal = dx > dy * 1.5;
         }}
         onPointerCancel={() => { swipe.current = undefined; }}
         onPointerUp={(e) => {
@@ -152,9 +167,9 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
           if (!start || start.id !== e.pointerId) return;
           swipe.current = undefined;
           const dx = e.clientX - start.x;
-          if (Math.abs(dx) < 36 || Math.abs(dx) < Math.abs(e.clientY - start.y) * 1.4) return;
+          if (start.horizontal === false || Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(e.clientY - start.y) * 1.5) return;
           moved.current = true;
-          const next = ids[ids.indexOf(current) + (dx < 0 ? 1 : -1)];
+          const next = ids[start.index + (dx < 0 ? 1 : -1)];
           if (next) go(next);
         }}
         onClickCapture={(e) => {

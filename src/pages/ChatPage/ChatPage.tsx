@@ -50,7 +50,7 @@ import { IconPinned } from '../../components/FolderMenu/FolderIcons';
 import { useBackHandler } from '../../utils/backHandler';
 import { copyText } from '../../utils/clipboard';
 import { useSwipeBack } from '../../utils/swipeBack';
-import { useExitAnimation } from '../../utils/exitAnimation';
+import { reducedMotion } from '../../utils/swipe';
 import './ChatPage.css';
 
 // Разделы карточки собеседника; при открытии чата виден «Диалог». Порядок и видимость вкладок настраивает пользователь (data/chatTabs.ts)
@@ -159,19 +159,24 @@ function MessageMenu({
 }) {
   const backdropRef = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
-  // Меню открывается касанием, и «клик», идущий за ним следом, попал бы уже в меню и закрыл его: первые 350 мс оно сквозное
-  const [armed, setArmed] = useState(false);
+  // Закрываем исходное меню вместе с подложкой. Копия за пределами
+  // чата теряла тему, позицию и прокрутку списка эмодзи.
+  const closing = useRef(false);
+  const close = useCallback(() => {
+    if (closing.current) return;
+    closing.current = true;
+    const node = backdropRef.current;
+    if (!node || reducedMotion()) return onClose();
+    const fade = node.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 130, easing: 'ease-out', fill: 'forwards',
+    });
+    fade.onfinish = fade.oncancel = onClose;
+  }, [onClose]);
   useEffect(() => {
-    const t = window.setTimeout(() => setArmed(true), 350);
-    return () => window.clearTimeout(t);
-  }, []);
-  useExitAnimation(backdropRef);
-  // Escape закрывает меню (на компьютере)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [close]);
   // Группы пунктов, между ними отступ: состояние в сетях | ответить, переслать, копировать | изменить, закрепить | удалить
   const statuses = message.crossposts ?? [];
   const groups = [
@@ -217,10 +222,17 @@ function MessageMenu({
   const origin = `${above ? 'bottom' : 'top'} ${mine ? 'right' : 'left'}`;
   const pick = (emoji: string) => {
     onReact(emoji);
-    onClose();
+    close();
   };
   return (
-    <div ref={backdropRef} className="msg-menu__backdrop" data-no-swipe style={armed ? undefined : { pointerEvents: 'none' }} onClick={onClose} onContextMenu={(e) => { e.preventDefault(); onClose(); }}>
+    <div
+      ref={backdropRef}
+      className="msg-menu__backdrop"
+      data-no-swipe
+      onClickCapture={(e) => { if (closing.current) e.stopPropagation(); }}
+      onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}
+      onContextMenu={(e) => { e.preventDefault(); close(); }}
+    >
       {reactable && (
       <div
         className={`msg-react${more ? ' msg-react--more' : ''}`}
@@ -284,7 +296,8 @@ function MessageMenu({
                     className={`msg-menu__item${danger ? ' msg-menu__item--danger' : ''}`}
                     onClick={() => {
                       run();
-                      onClose();
+                      if (run === onDelete || run === onForward) onClose();
+                      else close();
                     }}
                   >
                     <Icon />
