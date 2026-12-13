@@ -10,37 +10,65 @@ import { FormPanel } from './FormPanel';
 import { formatTestForm } from './FormMenu';
 import './ResultChoice.css';
 
-/** Схема экрана завершения без демонстрационных баллов и текста. */
 function Miniature({ mode }: { mode: ResultMode }) {
+  const gradient = useId();
+  const paint = `url(#${gradient})`;
   return (
-    <svg viewBox="0 0 96 48" fill="currentColor" aria-hidden="true">
+    <svg viewBox="0 0 96 60" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <defs>
+        <linearGradient id={gradient} x1="0" x2="1" y1="0" y2="1">
+          <stop stopColor="var(--art-light)" />
+          <stop offset="1" stopColor="var(--art-ink)" />
+        </linearGradient>
+      </defs>
+      <circle cx="45" cy="30" r="28" fill="var(--art-light)" opacity=".34" />
       {mode === 'thanks' && (
+        <g transform="rotate(-7 46 32)">
+          <path d="M18 25 43 7q3-2 6 0l25 18v22q0 6-6 6H24q-6 0-6-6Z" fill="#d53e68" />
+          <rect x="25" y="12" width="42" height="36" rx="4" fill="white" />
+          <path d="M46 35c-3-3-11-7-11-13 0-6 8-8 11-2 3-6 11-4 11 2 0 6-8 10-11 13" fill={paint} />
+          <path d="M18 25 48 43 74 25v22q0 6-6 6H24q-6 0-6-6Z" fill="#ffa1ab" />
+          <path d="m19 50 24-15q3-2 6 0l24 15q-1 3-5 3H24q-4 0-5-3" fill={paint} />
+          <path d="m73 6 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#ffb332" />
+        </g>
+      )}
+      {mode === 'score' && (
         <>
-          <circle cx="48" cy="15" r="13" />
-          <path d="m42 15 4 4 8-8" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          <rect x="17" y="35" width="62" height="5" rx="2.5" opacity=".55" />
+          <rect x="16" y="9" width="55" height="43" rx="8" fill="white" stroke="#abd6fa" strokeWidth="2" />
+          <path d="M24 18h14" stroke="#86bcec" strokeWidth="4" />
+          <rect x="24" y="32" width="9" height="12" rx="2" fill="#73d9cf" />
+          <rect x="38" y="24" width="9" height="20" rx="2" fill="#68bdfa" />
+          <rect x="52" y="16" width="9" height="28" rx="2" fill={paint} />
+          <circle cx="68" cy="42" r="14" fill="#ffb335" stroke="white" strokeWidth="2" />
+          <path d="m68 33 2.8 5.8 6.2.9-4.5 4.4 1 6.2-5.5-3-5.5 3 1-6.2-4.5-4.4 6.2-.9Z" fill="#fffae1" />
         </>
       )}
-      {mode === 'score' && [0, 1, 2].map((row) => (
-        <g key={row} transform={`translate(6 ${row * 15 + 5})`}>
-          <rect y="2" width={[46, 35, 54][row]} height="5" rx="2.5" opacity=".48" />
-          <rect x="66" width="18" height="9" rx="4.5" />
-        </g>
-      ))}
       {mode === 'full' && (
         <>
-          <rect x="6" y="4" width="52" height="5" rx="2.5" />
-          <rect x="6" y="15" width="84" height="9" rx="3" opacity=".2" />
-          <rect x="6" y="15" width="56" height="9" rx="3" />
-          <rect x="6" y="30" width="84" height="4" rx="2" opacity=".48" />
-          <rect x="6" y="39" width="63" height="4" rx="2" opacity=".48" />
+          <g transform="rotate(-8 40 30)">
+            <rect x="20" y="6" width="42" height="50" rx="6" fill={paint} />
+            <rect x="24" y="10" width="34" height="42" rx="3" fill="white" />
+            <rect x="32" y="3" width="18" height="10" rx="4" fill="#357e8a" />
+            <path d="M30 21h21M30 29h15M30 37h13M30 45h11" stroke="#9ddbd4" strokeWidth="3" />
+          </g>
+          <path d="m68 43 11 11" stroke="#27587c" strokeWidth="7" />
+          <circle cx="60" cy="35" r="15" fill="white" />
+          <circle cx="60" cy="35" r="12" fill={paint} />
+          <path d="m54 35 4 4 8-9" stroke="white" strokeWidth="3.5" />
         </>
       )}
       {mode === 'custom' && (
         <>
-          <path d="M22 4h52q10 0 10 10v12q0 10-10 10H33L16 44l2-9q-6-2-6-9V14Q12 4 22 4Z" opacity=".2" />
-          <rect x="23" y="13" width="50" height="5" rx="2.5" />
-          <rect x="23" y="23" width="34" height="5" rx="2.5" opacity=".7" />
+          <path d="M28 8h32q11 0 11 11v13q0 11-11 11H39L23 53l2-10q-9-2-9-11V19Q16 8 28 8" fill={paint} />
+          <path d="M27 21h28M27 30h18" stroke="white" strokeWidth="4" />
+          <g transform="rotate(39 65 34)">
+            <rect x="57" y="10" width="16" height="39" rx="4" fill="#ffcd5a" />
+            <path d="M57 18v-5q0-4 4-4h8q4 0 4 4v5" fill="#fa849b" />
+            <path d="M57 18h16v4H57Z" fill="white" />
+            <path d="M68 22h5v24h-5Z" fill="#f3a12f" />
+            <path d="M57 46h16l-8 12Z" fill="#ffe5bf" />
+            <path d="m62 53 3 5 3-5Z" fill="#483968" />
+          </g>
         </>
       )}
     </svg>
@@ -89,7 +117,7 @@ export function ResultChoice({ value, text, onChange, onText, locked, canScore, 
                 <input type="radio" name={name} value={id} checked={value === id}
                   disabled={locked || (!canScore && (id === 'score' || id === 'full'))}
                   onChange={() => onChange(id)} />
-                <span className="completion__picture" aria-hidden="true">
+                <span className="completion__picture" data-mode={id} aria-hidden="true">
                   <Miniature mode={id} />
                   <span className="completion__radio" />
                 </span>
@@ -136,9 +164,9 @@ function FormPortrait({ female }: { female: boolean }) {
         </linearGradient>
       </defs>
       <g transform={female ? 'rotate(9 60 30)' : 'rotate(-8 60 30)'}>
-        <rect x="39" y="6" width="38" height="48" rx="6" fill="var(--form-ink)" opacity=".34" />
+        <rect x="39" y="6" width="38" height="48" rx="6" fill="var(--art-ink)" opacity=".34" />
         <rect x="41" y="8" width="34" height="44" rx="4" fill="white" />
-        <path d="M49 17h17m-17 7h20m-20 7h15m-15 7h19" stroke="var(--form-ink)" strokeWidth="3" strokeLinecap="round" opacity=".36" />
+        <path d="M49 17h17m-17 7h20m-20 7h15m-15 7h19" stroke="var(--art-ink)" strokeWidth="3" strokeLinecap="round" opacity=".36" />
       </g>
       <circle cx="34" cy="33" r="24" fill={female ? '#e5d6ff' : '#c1e9fa'} />
       {female ? (
