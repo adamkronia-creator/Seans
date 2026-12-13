@@ -2,8 +2,6 @@
   --body-bg: var(--palette-white);
   --action-primary: var(--palette-blue);
   --color-accent: var(--action-primary);
-  --accent-gradient-from: var(--palette-blue);
-  --accent-gradient-to: var(--palette-blue-pressed);
   --active-ring-color: color-mix(in srgb, var(--palette-black) 16%, transparent);
 }
 

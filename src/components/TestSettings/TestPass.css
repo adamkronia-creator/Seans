@@ -297,7 +297,7 @@
 }
 
 .task-step-menu__button[aria-current='step'] .task-step-menu__number {
-  background: var(--accent-gradient);
+  background: var(--accent-gradient-badge);
   color: var(--action-primary-text);
 }
 

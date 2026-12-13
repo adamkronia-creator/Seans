@@ -580,7 +580,7 @@
 
 [data-pm] .pe__chip--own {
   border-color: transparent;
-  background: var(--accent-gradient);
+  background: var(--accent-gradient-chip);
   color: var(--action-primary-text);
 }
 

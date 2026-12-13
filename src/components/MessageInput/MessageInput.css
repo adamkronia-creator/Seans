@@ -135,19 +135,19 @@
 
 /* Отправить: круг синего стекла, как выбранный чипс «Диалогов», со стрелкой */
 .composer__round--send {
-  border: 1px solid var(--glass-border-blue);
-  background: var(--glass-chip-active);
+  border: 0;
+  background: var(--accent-gradient-circle);
   color: var(--action-primary-text);
 }
 
 .composer__round--send:active {
-  background: var(--glass-chip-active);
+  background: var(--accent-gradient-circle);
   filter: brightness(0.92);
 }
 
 @media (hover: hover) {
   .composer__round--send:hover {
-    background: var(--glass-chip-active);
+    background: var(--accent-gradient-circle);
     filter: brightness(0.96);
   }
 }

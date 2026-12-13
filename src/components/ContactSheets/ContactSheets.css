@@ -20,7 +20,7 @@
 
 .ct-chip[aria-pressed='true'] {
   border-color: transparent;
-  background: var(--accent-gradient);
+  background: var(--accent-gradient-chip);
   color: var(--color-accent-on, var(--palette-white));
 }
 

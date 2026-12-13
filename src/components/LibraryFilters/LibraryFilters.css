@@ -149,7 +149,7 @@
 }
 
 .filter-chip[aria-pressed='true'] {
-  background: var(--accent-gradient);
+  background: var(--accent-gradient-chip);
   color: var(--color-accent-on);
 }
 

@@ -64,7 +64,7 @@
 
 /* Фильтры в шапке: выбранные — синее стекло, с числом выбранного */
 .chats-header__action.library-page__tile--on {
-  background: var(--accent-gradient);
+  background: var(--accent-gradient-circle);
   color: var(--action-primary-text);
 }
 

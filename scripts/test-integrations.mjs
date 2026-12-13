@@ -17,7 +17,7 @@ const esbuild = require('esbuild');
 
 // Окружение браузера, которое трогают модули данных; таймеры собираются в очередь, и проверка их не ждёт
 const timers = [];
-globalThis.window = {
+const createWindow = () => Object.assign(new EventTarget(), {
   location: { origin: 'https://seans.test', pathname: '/' },
   setTimeout: (fn) => {
     timers.push(fn);
@@ -26,7 +26,7 @@ globalThis.window = {
   clearTimeout: () => undefined,
   setInterval: () => 0,
   clearInterval: () => undefined,
-};
+});
 // Случай отключён: никто сам не отвечает и не ставит реакций
 Math.random = () => 0.9;
 
@@ -66,6 +66,7 @@ process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));
 let runs = 0;
 /** Свежая копия хранилищ: начальные данные те же, что в приложении, «сервер» — заглушка без ожидания */
 const fresh = async () => {
+  globalThis.window = createWindow();
   timers.length = 0;
   runs += 1;
   const L = await import(`${pathToFileURL(file).href}?run=${runs}`);

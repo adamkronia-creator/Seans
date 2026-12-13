@@ -193,10 +193,53 @@ html[data-transition='expand']::view-transition-new(app) {
 
 /* ---------- Меню сообщения ---------- */
 
-/* Растёт от края пузыря (точка отсчёта задана в разметке) */
-.msg-menu,
-.msg-react {
-  animation: menu-in 0.2s var(--ease-ios) both;
+@media (prefers-reduced-motion: no-preference) {
+  .msg-menu__backdrop:not(.is-leaving) {
+    animation: msg-dim 180ms ease-out;
+  }
+
+  .msg-menu {
+    animation: menu-in 260ms var(--ease-ios) backwards;
+  }
+
+  .msg-react {
+    animation: menu-in 240ms var(--ease-ios) 30ms backwards;
+  }
+
+  .msg-menu__backdrop:not(.is-leaving) .msg-react__row > button {
+    animation: msg-emoji-in 260ms var(--ease-spring) 60ms backwards;
+  }
+
+  .msg-menu__backdrop:not(.is-leaving) .msg-react__row > :nth-child(n+3) { animation-delay: 90ms; }
+  .msg-menu__backdrop:not(.is-leaving) .msg-react__row > :nth-child(n+5) { animation-delay: 120ms; }
+
+  .msg-react--more {
+    animation: msg-expand 300ms var(--ease-ios) backwards;
+  }
+
+  .msg-menu__backdrop:not(.is-leaving) .msg-react__grid {
+    animation: msg-grid-in 220ms ease-out backwards;
+  }
+}
+
+@keyframes msg-dim {
+  from { background: transparent; }
+}
+
+@keyframes msg-emoji-in {
+  from { opacity: 0; transform: translateY(var(--space-2)) scale(.55); }
+}
+
+@keyframes msg-expand {
+  from {
+    transform: translateY(var(--expand-y));
+    clip-path: inset(0 0 calc(100% - var(--space-12)) 0 round var(--space-6));
+  }
+  to { clip-path: inset(0 round var(--radius-lg)); }
+}
+
+@keyframes msg-grid-in {
+  from { opacity: .35; transform: translateY(calc(-1 * var(--space-2))); }
 }
 
 .msg-menu__backdrop.is-leaving {
@@ -211,7 +254,7 @@ html[data-transition='expand']::view-transition-new(app) {
 @keyframes menu-in {
   from {
     opacity: 0;
-    transform: scale(0.88);
+    transform: scale(0.78);
   }
 }
 

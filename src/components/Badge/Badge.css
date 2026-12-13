@@ -30,7 +30,7 @@
 }
 
 .badge--accent {
-  background: var(--accent-gradient);
+  background: var(--accent-gradient-badge);
   color: var(--color-accent-on);
 }
 

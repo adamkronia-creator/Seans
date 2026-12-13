@@ -56,9 +56,14 @@
 
   /* Акцент: systemBlue */
   --color-accent: var(--palette-action-blue);
-  --accent-gradient-from: var(--palette-action-blue);
-  --accent-gradient-to: color-mix(in srgb, var(--palette-blue) 68%, var(--palette-black));
-  --accent-gradient: linear-gradient(135deg, var(--accent-gradient-from), var(--accent-gradient-to));
+  /* Палитра исходящих сообщений. На узких элементах переход идёт
+     по диагонали, на широких — почти вдоль длинной стороны. */
+  --accent-gradient-from: #0095e5;
+  --accent-gradient-to: #0077db;
+  --accent-gradient: linear-gradient(112deg, var(--accent-gradient-from), var(--accent-gradient-to));
+  --accent-gradient-chip: linear-gradient(135deg, var(--accent-gradient-from) 8%, var(--accent-gradient-to) 94%);
+  --accent-gradient-circle: linear-gradient(155deg, var(--accent-gradient-from), var(--accent-gradient-to) 90%);
+  --accent-gradient-badge: linear-gradient(165deg, var(--accent-gradient-from) 12%, var(--accent-gradient-to) 84%);
   --accent-gradient-soft: linear-gradient(135deg,
     color-mix(in srgb, var(--accent-gradient-from) 16%, transparent),
     color-mix(in srgb, var(--accent-gradient-to) 16%, transparent));

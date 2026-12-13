@@ -105,7 +105,7 @@
   width: 28px;
   height: 28px;
   border: 2px solid var(--color-bg-panel);
-  background: var(--accent-gradient);
+  background: var(--accent-gradient-badge);
   font-size: 16px;
 }
 
@@ -434,7 +434,7 @@
 
 [data-pm] .profile__badge--avatar {
   border: 2px solid var(--glass-solid);
-  background: var(--accent-gradient);
+  background: var(--accent-gradient-badge);
   color: var(--action-primary-text);
 }
 

@@ -236,7 +236,7 @@
 
 .oh__dot[aria-current='true']::before {
   width: 8px;
-  background: var(--accent-gradient);
+  background: var(--accent-gradient-badge);
   opacity: 1;
 }
 

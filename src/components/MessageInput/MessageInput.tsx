@@ -166,12 +166,10 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
     if (emojiOpen) setPanel(false);
   };
 
-  // Заметка на телефоне — это несколько абзацев, а Shift на экранной клавиатуре нет: там Enter переносит строку, отправляет кнопка
-  const enterSends = () => extras || window.matchMedia('(pointer: fine)').matches;
-
+  // В переписке Enter всегда начинает абзац. У заметок остаётся
+  // сочетание для сохранения на компьютере.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    // Enter отправляет, Shift+Enter переносит строку
-    if (e.key === 'Enter' && !e.shiftKey && enterSends()) {
+    if (!extras && e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia('(pointer: fine)').matches) {
       e.preventDefault();
       submit();
     }
@@ -285,7 +283,7 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
             aria-multiline="true"
             data-placeholder={placeholder}
             inputMode="text"
-            enterKeyHint={extras ? 'send' : 'enter'}
+            enterKeyHint="enter"
             autoCapitalize="sentences"
             spellCheck
             onInput={(e) => {

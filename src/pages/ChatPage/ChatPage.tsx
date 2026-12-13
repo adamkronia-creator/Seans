@@ -1,3 +1,4 @@
+import { prepareReaction } from './reactionMotion';
 import { useChatHistory } from './useChatHistory';
 import { chatDayLabel } from '../../data/groupFormat';
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -225,7 +226,7 @@ function MessageMenu({
         className={`msg-react${more ? ' msg-react--more' : ''}`}
         role="group"
         aria-label="Реакции"
-        style={{ left: barLeft, top: barTop, width: barW, maxHeight: Math.min(REACT_GRID_H, available), transformOrigin: origin }}
+        style={{ '--expand-y': `${stackTop - barTop}px`, left: barLeft, top: barTop, width: barW, maxHeight: Math.min(REACT_GRID_H, available), transformOrigin: origin } as React.CSSProperties}
         onClick={(e) => e.stopPropagation()}
       >
         {more ? (
@@ -538,6 +539,16 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
     setSearchOpen(false);
     setQuery('');
   }, [chatId, section]);
+
+  const reactionMotion = useRef<ReturnType<typeof prepareReaction>>();
+  const reactTo = (id: string, emoji: string | null) => {
+    reactionMotion.current = prepareReaction(listRef.current, id, atBottom.current);
+    setMessageReaction(chatId, id, emoji);
+  };
+  useLayoutEffect(() => {
+    reactionMotion.current?.();
+    reactionMotion.current = undefined;
+  }, [flat]);
 
   // Реакция меняет высоту пузыря. Если читали последние сообщения,
   // оставляем их над полем ввода, не сдвигая историю при чтении выше.
@@ -866,7 +877,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
                     onSelect={(message) => !message.service && setSelected([message.id])}
                     onReply={(message) => writer && !selecting && !message.service && setReplyTo(message)}
                     onMenu={(message, rect) => (selecting ? toggleSelected(message.id) : hasMenu(permsFor(message)) && setMenu({ message, rect }))}
-                    onReact={(m, emoji) => setMessageReaction(chatId, m.id, emoji)}
+                    onReact={(m, emoji) => reactTo(m.id, emoji)}
                     onQuoteClick={jumpTo}
                     onOpenTest={(id) => navigate(`/chat/${chatId}/tests/${id}`)}
                     onOpenJournal={(id) => navigate(`/chat/${chatId}/journal/${id}`)}
@@ -1215,7 +1226,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
             setEditing(menu.message);
           }}
           onPin={() => setMessagePinned(chatId, menu.message.id, !menu.message.pinned)}
-          onReact={(emoji) => setMessageReaction(chatId, menu.message.id, emoji)}
+          onReact={(emoji) => reactTo(menu.message.id, emoji)}
           onForward={() => setForwarding([menu.message])}
           onCrossFailed={(network) => setCrossOpen({ messageId: menu.message.id, network })}
           onCopy={() => void copyText(menu.message.text).then((ok) => say(ok ? 'Скопировано' : 'Не удалось скопировать'))}
