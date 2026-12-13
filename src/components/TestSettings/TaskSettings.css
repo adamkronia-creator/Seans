@@ -137,7 +137,10 @@
   outline-offset: var(--controls-outline-offset);
 }
 
-[data-pm] .task-settings__cta:not(.test-pass__cta) .task-settings__download {
+[data-pm] .test-settings__cta.task-settings__cta > .test-settings__cta-button.task-settings__download {
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border-radius: var(--radius-full);
   display: grid;
   flex: 0 0 var(--size-touch);
   place-items: center;

@@ -89,6 +89,8 @@ function parentOf(path: string): string | null {
   const grp = groupSubOf(path);
   if (grp) return groupParentOf(grp.chatId, grp.sub);
   if (JOIN_ROUTE.test(path)) return '/';
+  const library = path.match(/^\/(tasks|tests)\/[^/]+$/);
+  if (library) return `/${library[1]}/`;
   const libraryEntry = /^\/tasks\/entry\/([^/]+)$/.exec(path);
   if (libraryEntry) return `/tasks/journal/${libraryEntry[1]}`;
   if (/^\/tasks\/(journal|result|sent)\//.test(path)) return '/tasks/';
@@ -131,13 +133,13 @@ export default function App() {
   }, [routeTab, tabState]);
 
   // Открытое в каждом разделе: уходишь в другой раздел и возвращаешься — на том же экране, а не в списке
-  const savedRoute = useRef<Partial<Record<TabId, string>>>({});
+  const savedRoute = useRef<Partial<Record<TabId, { path: string; parent?: string }>>>({});
 
   // Обработчики экранов живут дольше одного кадра (нижний слой не перерисовывается при каждой смене адреса),
   // поэтому свежие значения они берут отсюда, а не из замыкания
-  const latest = useRef({ route, tab });
+  const latest = useRef({ route, tab, prev });
   useLayoutEffect(() => {
-    latest.current = { route, tab };
+    latest.current = { route, tab, prev };
   });
 
   const handleTabChange = useCallback((id: TabId, kind?: TransitionKind) => {
@@ -148,14 +150,21 @@ export default function App() {
     const toRoot = (id === 'messages' || current.startsWith('/tests/') || current.startsWith('/tasks/')) && current !== '/';
     if (id === active && !toRoot) return;
     // Уходя из раздела, запоминаем, что в нём открыто; вернувшись, открываем это же
-    if (id !== active) savedRoute.current[active] = deep ? current : undefined;
+    if (id !== active) {
+      const library = active === 'tests' || active === 'tasks';
+      const previous = latest.current.prev;
+      const parent = library && current.startsWith(`/${active}/`) && current !== `/${active}/`
+        ? previous && (previous.startsWith(`/${active}/`) || previous.startsWith('/folder/')) ? previous : `/${active}/`
+        : undefined;
+      savedRoute.current[active] = deep ? { path: current, parent } : undefined;
+    }
     const restore = id !== active ? savedRoute.current[id] : undefined;
-    const dest = restore ?? (current !== '/' ? '/' : null);
+    const dest = restore?.path ?? (current !== '/' ? '/' : null);
     // Другая вкладка — мягкая смена содержимого; та же вкладка — возврат к её списку: открытый экран уезжает вправо
     if (dest) keepTabbarOnNextShow();
     transition(() => {
       setTab(id);
-      if (dest && dest !== current) navigate(dest, 'none', dest === '/' ? id : undefined);
+      if (dest && dest !== current) navigate(dest, 'none', dest === '/' ? id : undefined, undefined, restore?.parent);
       else if (current === '/') rememberRootTab(id);
     }, id === active ? 'back' : (kind ?? 'fade'));
   }, []);
@@ -375,7 +384,7 @@ export default function App() {
       // /tests/<тест>: настройка теста из раздела «Психологические тесты»
       const testId = path.match(/^\/tests\/([^/]+)/)?.[1];
       const test = testId ? LIBRARY.find((t) => t.id === testId) : undefined;
-      return test ? page(`tests/${test.id}`, <TestSettings test={test} onBack={() => goBack('/')} />, at, true) : page('tests', <TestsPage />, at, true);
+      return test ? page(`tests/${test.id}`, <TestSettings test={test} onBack={() => goBack('/tests/')} />, at, true) : page('tests', <TestsPage />, at, true);
     }
     if (at === 'tasks') {
       const folder = folderScreen(path, 'tasks');
@@ -395,7 +404,7 @@ export default function App() {
       // /tasks/<задание>: настройка задания из раздела «Задания»
       const taskId = path.match(/^\/tasks\/([^/]+)/)?.[1];
       const task = taskId ? findLibraryTask(taskId) : undefined;
-      return task ? page(`tasks/${task.id}`, <TaskSettings task={task} onBack={() => goBack('/')} />, at, true) : page('tasks', <TasksPage />, at, true);
+      return task ? page(`tasks/${task.id}`, <TaskSettings task={task} onBack={() => goBack('/tasks/')} />, at, true) : page('tasks', <TasksPage />, at, true);
     }
     if (/^\/profile\/photos(?:\/(?:albums|stories))?\/?$/.test(path)) {
       return {

@@ -9,8 +9,6 @@ import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
 import { REGULATION_TITLE } from './FormPanel';
 import type { LibraryTask } from '../../data/library';
-import { taskApproachName } from '../../data/libraryMeta';
-import { getTaskVariant } from '../../data/taskVariants';
 import '../EditSheet/EditSheet.css';
 import './TestPass.css';
 
@@ -113,14 +111,14 @@ function PassProgress({ at, total }: { at: number; total: number }) {
   );
 }
 
-export function TaskPassHeader({ task, onBack, progress, trailing, variantEditor }: {
+export function TaskPassHeader({ task, subtitle, onBack, progress, trailing, variantEditor }: {
   task: LibraryTask;
+  subtitle: string;
   onBack: () => void;
   progress?: { at: number; total: number; onSteps: () => void };
   trailing?: ReactNode;
   variantEditor?: boolean;
 }) {
-  const subtitle = variantEditor || getTaskVariant(task.id) ? 'Свой вариант' : taskApproachName(task.id) ?? 'Задание';
   return (
     <ActivityHeader item={task} title={task.title} subtitle={subtitle} onBack={onBack} variantEditor={variantEditor}
       trailing={progress ? (

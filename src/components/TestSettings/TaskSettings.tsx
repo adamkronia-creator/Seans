@@ -343,7 +343,8 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
     <section className={`test-settings test-settings--compact${locked ? ' test-settings--sent' : ''}`}>
       {view !== 'pass' && (
-        <TaskPassHeader task={task} onBack={stepBack} variantEditor={variantBlank} trailing={variantBlank ? (
+        <TaskPassHeader task={task} onBack={stepBack}
+          subtitle={variantBlank ? 'Свой вариант' : view === 'blank' ? 'Бланк задания' : view === 'example' ? 'Пример выполнения' : locked ? 'Отправленное задание' : 'Настройка задания'} variantEditor={variantBlank} trailing={variantBlank ? (
           <div className="task-settings__variant-actions" role="group" aria-label="Действия с вариантом">
             <button type="button" className="chats-header__action" aria-label="Отменить изменение" disabled={!history.canUndo} onClick={history.undo}><IconFmtUndo aria-hidden="true" /></button>
             <button type="button" className="chats-header__action" aria-label="Вернуть изменение" disabled={!history.canRedo} onClick={history.redo}><IconFmtRedo aria-hidden="true" /></button>

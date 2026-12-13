@@ -856,7 +856,9 @@
 }
 
 :is(.tf-entry-panel--state, .assessment-question)[data-diary] .blank-answer:has(.blank-answer__input:checked) {
-  border-color: var(--action-primary);
+  border-color: transparent;
+  outline: 1px solid var(--action-primary);
+  outline-offset: -1px; /* grid:ok — рамка внутри кнопки */
 }
 
 :is(.tf-entry-panel--state, .assessment-question)[data-diary] .blank-answer__input:not(:checked) + .blank-answer__radio {

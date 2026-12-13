@@ -395,7 +395,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border: var(--hairline) solid var(--text-link);
+  border: 1px solid var(--text-link);
   pointer-events: none;
 }
 
@@ -464,4 +464,22 @@
   width: var(--space-5);
   height: var(--space-5);
   margin-inline-start: var(--space-1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lib-card--fav-new .lib-card__top .task-heart {
+    animation: pop-in 0.36s var(--ease-spring) backwards;
+  }
+
+  .lib-card[data-unfavorite] .lib-card__top .lib-card__favorite,
+  .lib-card[data-unpin] .lib-card__pin {
+    animation: library-mark-out 180ms ease-in forwards;
+  }
+}
+
+@keyframes library-mark-out {
+  to {
+    opacity: 0;
+    transform: scale(0.35);
+  }
 }

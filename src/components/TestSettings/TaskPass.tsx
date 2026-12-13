@@ -129,7 +129,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
 
   return (
     <>
-      {header ? <TaskPassHeader {...header} progress={finished ? undefined : progress} /> : !finished && strip}
+      {header ? <TaskPassHeader {...header} subtitle={finished ? 'Завершение задания' : 'Выполнение задания'} progress={finished ? undefined : progress} /> : !finished && strip}
       <div
         className={`test-settings__scroll task-form-page task-pass__content${moved && !finished ? ` pass-step pass-step--${moved}` : ''}`}
         key={finished ? 'thanks' : step}

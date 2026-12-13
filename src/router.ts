@@ -184,9 +184,17 @@ export function rememberRootTab(rootTab: TabId) {
 }
 
 /** Открыть экран по адресу; по умолчанию он выезжает справа, как при переходе вглубь */
-export function navigate(path: string, kind: TransitionKind = 'forward', rootTab?: TabId, origin?: HTMLElement) {
+export function navigate(path: string, kind: TransitionKind = 'forward', rootTab?: TabId, origin?: HTMLElement, restoredParent?: string) {
   if (target === path) return;
-  const prev = target;
+  const from = target;
+  const prev = restoredParent ?? from;
+  const pushRoute = () => {
+    // При восстановлении вкладки кнопка и системный жест ведут к её предыдущему экрану.
+    if (restoredParent && restoredParent !== from) {
+      window.history.pushState({ i: ++step, prev: from }, '', `#${restoredParent}`);
+    }
+    window.history.pushState({ i: ++step, prev, rootTab }, '', `#${path}`);
+  };
   if (guards.length) {
     // Окна и режимы ещё держат свои записи истории: сперва они уходят, и только потом новый экран ложится сверху,
     // иначе «назад» сначала вернёт на пустые записи того же экрана
@@ -195,14 +203,10 @@ export function navigate(path: string, kind: TransitionKind = 'forward', rootTab
     pending = { silent: true };
     // Экран показывается сразу (ниже), а запись для него ложится в историю, когда записи окон уйдут: повторный navigate здесь
     // увидел бы, что экран уже показан, и записи не добавил — «назад» с нового экрана перескакивала бы через тот, откуда его открыли
-    queued.push(() => {
-      step += 1;
-      window.history.pushState({ i: step, prev, rootTab }, '', `#${path}`);
-    });
+    queued.push(pushRoute);
     window.history.go(-drop);
   } else {
-    step += 1;
-    window.history.pushState({ i: step, prev, rootTab }, '', `#${path}`);
+    pushRoute();
   }
   show(path, kind, prev, rootTab, origin);
 }

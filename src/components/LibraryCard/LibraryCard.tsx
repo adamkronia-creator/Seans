@@ -1,5 +1,5 @@
 import Variant from '../../assets/icons/solar/pen-new-round.svg?react';
-import type { CSSProperties, MouseEvent, ReactNode } from 'react';
+import { useState, useLayoutEffect, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { useLongPress } from '../../utils/useLongPress';
 import { useJustOn } from '../../utils/useJustOn';
 import { IconHeartRed } from '../icons';
@@ -9,6 +9,20 @@ import type { LibraryItem } from '../../data/library';
 import '../TestCard/TestCard.css';
 import './LibraryCard.css';
 import './CatalogCard.css';
+
+/** Оставляем знак на месте, пока проигрывается анимация снятия отметки. */
+function useLeavingMark(active: boolean) {
+  const [present, setPresent] = useState(active);
+  useLayoutEffect(() => {
+    if (active || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setPresent(active);
+    } else if (present) {
+      const timer = window.setTimeout(() => setPresent(false), 180);
+      return () => window.clearTimeout(timer);
+    }
+  }, [active, present]);
+  return present && !active;
+}
 
 interface LibraryCardProps {
   test: LibraryItem;
@@ -40,7 +54,9 @@ interface LibraryCardProps {
 export function LibraryCard({ test, trailing, inlineFavorite, hasVariant, cover, coverBadge, description, favorite, onFavoriteChange, selecting, onClick, facts, why, marks, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
   const { handlers, swallow } = useLongPress(onLongPress ? () => onLongPress(test) : undefined);
   // Отметили избранным или закрепили, пока строка на экране: значок выскакивает с пружинкой
-  const newFav = useJustOn(favorite && !onFavoriteChange);
+  const newFav = useJustOn(favorite && (inlineFavorite || !onFavoriteChange));
+  const leavingFav = useLeavingMark(Boolean(inlineFavorite && favorite));
+  const leavingPin = useLeavingMark(pinned);
   const newPin = useJustOn(pinned);
   const CardTag = inlineFavorite ? 'div' : 'button';
   const openProps = {
@@ -53,7 +69,7 @@ export function LibraryCard({ test, trailing, inlineFavorite, hasVariant, cover,
     ...handlers,
   };
   return (
-    <li className={`lib-card${favorite && !onFavoriteChange ? ' lib-card--fav' : ''}${selected ? ' lib-card--selected' : ''}${newFav ? ' lib-card--fav-new' : ''}${newPin ? ' lib-card--pin-new' : ''}`} data-item={test.id}>
+    <li className={`lib-card${favorite && !onFavoriteChange ? ' lib-card--fav' : ''}${selected ? ' lib-card--selected' : ''}${newFav ? ' lib-card--fav-new' : ''}${newPin ? ' lib-card--pin-new' : ''}`} data-item={test.id} data-unfavorite={leavingFav || undefined} data-unpin={leavingPin || undefined}>
       <CardTag className="test-card" {...(inlineFavorite ? {} : openProps)}>
         {inlineFavorite && <button className="lib-card__open" aria-label={test.title} {...openProps} />}
         <span className="test-card__avatar" style={{ '--tint': test.tint } as CSSProperties}>
@@ -70,11 +86,11 @@ export function LibraryCard({ test, trailing, inlineFavorite, hasVariant, cover,
             <span className="test-card__title">
               <Highlight text={test.title} words={marks} />
             </span>
-            {inlineFavorite && favorite && onFavoriteChange && (
-              <FavoriteButton plain title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />
+            {inlineFavorite && (favorite || leavingFav) && onFavoriteChange && (
+              <FavoriteButton plain title={test.title} favorite disabled={selecting || leavingFav} onToggle={() => onFavoriteChange(!favorite)} />
             )}
             {hasVariant && <Variant className="lib-task-variant" role="img" aria-label="Есть свой вариант" />}
-            {pinned && <span className="lib-card__pin task-pin" role="img" aria-label="Закреплено" />}
+            {(pinned || leavingPin) && <span className="lib-card__pin task-pin" aria-hidden={leavingPin} role="img" aria-label="Закреплено" />}
           </span>
           <span className="test-card__description">
             <Highlight text={description ?? test.catalogDescription ?? test.description} words={marks} />
