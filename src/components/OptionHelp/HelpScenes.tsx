@@ -1,3 +1,4 @@
+import { DEFAULT_TEST_MESSAGE } from '../../data/testMessage';
 import { createContext, useContext, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { LibraryTask, LibraryTest } from '../../data/library';
 import { exampleValues, type TaskSettingsData } from '../../data/taskValues';
@@ -111,7 +112,7 @@ function ChatScene({ test }: { test: LibraryTest }) {
     {
       id: 'hs3',
       from: 'me',
-      text: 'Пройдите, пожалуйста, до сеанса.',
+      text: DEFAULT_TEST_MESSAGE,
       time: '09:31',
       status: 'read',
       test: test.id,

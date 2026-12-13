@@ -48,13 +48,14 @@
 
 .bubble--out {
   align-self: flex-end;
-  /* Градиент привязан к окну ленты, а не к самому пузырю, поэтому выше по экрану пузырь светлее, ниже глубже, и при прокрутке цвет
-     плавно меняется. --feed-h (высота окна) и --gy (сдвиг пузыря) ставит utils/bubbleGradient.ts; без них градиент идёт по самому пузырю */
+  /* Короткие реплики используют начало перехода. У высоких карточек
+     второй слой растягивается до конца, первый постепенно углубляет синий. */
   background-color: var(--glass-bubble-out-to);
-  background-image: linear-gradient(to bottom, var(--glass-bubble-out-from), var(--glass-bubble-out-to));
+  background-image:
+    linear-gradient(to bottom, transparent, rgb(9 29 107 / 18%) 560px),
+    linear-gradient(155deg, var(--glass-bubble-out-from), var(--glass-bubble-out-to));
+  background-size: 100% 100%, 100% max(100%, 160px);
   background-repeat: no-repeat;
-  background-size: 100% var(--feed-h, 100%);
-  background-position: 0 var(--gy, 0);
   color: var(--action-primary-text);
   border-bottom-right-radius: var(--radius-xs);
 }

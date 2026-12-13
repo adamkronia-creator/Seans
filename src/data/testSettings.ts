@@ -1,3 +1,4 @@
+import { DEFAULT_TEST_MESSAGE } from './testMessage';
 import { LIBRARY, type LibraryTest } from './library';
 
 /*
@@ -32,9 +33,6 @@ interface TestSettingsData {
 }
 
 export const MESSAGE_LIMIT = 500;
-
-const DEFAULT_MESSAGE =
-  'Отправляю вам тест для дополнительной диагностики. Пройдите в ближайшее время, это сэкономит время вам и поможет мне быстрее понять ваше состояние :)';
 
 const BDI: TestSettingsData = {
   lead: 'Beck Depression Inventory «BDI-I» —',
@@ -71,7 +69,7 @@ const BDI: TestSettingsData = {
   duration: '3–5 мин.',
   age: '16+',
   forms: ['Мужская', 'Женская'],
-  message: DEFAULT_MESSAGE,
+  message: DEFAULT_TEST_MESSAGE,
 };
 
 const BHS: TestSettingsData = {
@@ -103,7 +101,7 @@ const BHS: TestSettingsData = {
   duration: '3–5 мин.',
   age: '16+',
   forms: ['Мужская', 'Женская'],
-  message: DEFAULT_MESSAGE,
+  message: DEFAULT_TEST_MESSAGE,
 };
 
 const ITO: TestSettingsData = {
@@ -154,7 +152,7 @@ const ITO: TestSettingsData = {
   duration: '20–25 мин.',
   age: '16+',
   forms: ['Мужская', 'Женская'],
-  message: DEFAULT_MESSAGE,
+  message: DEFAULT_TEST_MESSAGE,
 };
 
 const SQ: TestSettingsData = {
@@ -204,7 +202,7 @@ const SQ: TestSettingsData = {
   duration: '15–20 мин.',
   age: '16+',
   forms: ['Мужская', 'Женская'],
-  message: DEFAULT_MESSAGE,
+  message: DEFAULT_TEST_MESSAGE,
 };
 
 const ITT: TestSettingsData = {
@@ -250,7 +248,7 @@ const ITT: TestSettingsData = {
   duration: '5 мин.',
   age: '16+',
   forms: ['Мужская', 'Женская'],
-  message: DEFAULT_MESSAGE,
+  message: DEFAULT_TEST_MESSAGE,
 };
 
 const PFQ5: TestSettingsData = {
@@ -319,7 +317,7 @@ const PFQ5: TestSettingsData = {
   duration: '20–25 мин.',
   age: '14+',
   forms: ['Мужская', 'Женская'],
-  message: DEFAULT_MESSAGE,
+  message: DEFAULT_TEST_MESSAGE,
 };
 
 const SCL90: TestSettingsData = {
@@ -382,7 +380,7 @@ const SCL90: TestSettingsData = {
       'Психотизм',
     ],
   },
-  message: DEFAULT_MESSAGE,
+  message: DEFAULT_TEST_MESSAGE,
 };
 
 const GAD7: TestSettingsData = {
@@ -416,7 +414,7 @@ const GAD7: TestSettingsData = {
   duration: '2–3 мин.',
   age: '14+',
   forms: ['Единая'],
-  message: DEFAULT_MESSAGE,
+  message: DEFAULT_TEST_MESSAGE,
 };
 
 const PHQ9: TestSettingsData = {
@@ -453,7 +451,7 @@ const PHQ9: TestSettingsData = {
   duration: '2–3 мин.',
   age: '16+',
   forms: ['Мужская', 'Женская'],
-  message: DEFAULT_MESSAGE,
+  message: DEFAULT_TEST_MESSAGE,
 };
 
 const OSR: TestSettingsData = {
@@ -512,7 +510,7 @@ const OSR: TestSettingsData = {
   duration: '5–7 мин.',
   age: '16+',
   forms: ['Мужская', 'Женская'],
-  message: DEFAULT_MESSAGE,
+  message: DEFAULT_TEST_MESSAGE,
 };
 
 const RSES: TestSettingsData = {
@@ -544,7 +542,7 @@ const RSES: TestSettingsData = {
   duration: '2–3 мин.',
   age: '14+',
   forms: ['Единая'],
-  message: DEFAULT_MESSAGE,
+  message: DEFAULT_TEST_MESSAGE,
 };
 
 const SMOL: TestSettingsData = {
@@ -591,7 +589,7 @@ const SMOL: TestSettingsData = {
   duration: '15–20 мин.',
   age: '16+',
   forms: ['Мужская', 'Женская'],
-  message: DEFAULT_MESSAGE,
+  message: DEFAULT_TEST_MESSAGE,
 };
 
 /** Данные экрана настроек для теста из библиотеки */
@@ -608,7 +606,7 @@ export function testSettings(test: Pick<LibraryTest, 'id' | 'title' | 'descripti
   if (test.id === 'phq9') return PHQ9;
   if (test.id === 'ocr') return OSR;
   if (test.id === 'rses') return RSES;
-  return { intro: `${test.title}.\n\n${test.description}.`, message: DEFAULT_MESSAGE };
+  return { intro: `${test.title}.\n\n${test.description}.`, message: DEFAULT_TEST_MESSAGE };
 }
 
 /** Подготовленное описание для карточки теста в библиотеке и во вкладке «Опросники» клиента. */

@@ -1,3 +1,4 @@
+import { DEFAULT_TEST_MESSAGE } from './testMessage';
 import type { Crosspost } from './crosspost';
 import type { Completion } from './resultMode';
 import { clientResultPath, recordRef } from './resultLinks';
@@ -135,7 +136,7 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
       messages: [
         { id: 'h8', from: 'them', text: 'Сегодня начальник посмотрел мой проект и сказал только: «Давай ещё раз обсудим завтра».', time: '18:31' },
         { id: 'h9', from: 'them', text: 'И всё. Но я уже полдня думаю, что он решил, что я некомпетентный.', time: '18:32' },
-        { id: 't-phq9-sent', from: 'me', text: 'Максим, пока мы разбираемся, что происходит, предлагаю пройти небольшой опросник. Он поможет мне лучше понять ваше настроение за последние две недели. Это займёт 2–3 минуты.', time: '18:42', test: 'phq9', testKind: 'sent' },
+        { id: 't-phq9-sent', from: 'me', text: DEFAULT_TEST_MESSAGE, time: '18:42', test: 'phq9', testKind: 'sent' },
         { id: 'h10', from: 'me', text: 'Что именно он сказал о вас?', time: '19:05' },
         { id: 'h11', from: 'them', text: 'Ничего.', time: '19:07' },
         { id: 'h12', from: 'me', text: 'Тем не менее вы уже знаете, что он о вас думает.', time: '19:08' },
@@ -147,7 +148,7 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
     {
       label: '5 сентября, сб',
       messages: [
-        { id: 't-gad7-sent', from: 'me', text: 'Доброе утро, Максим. Отправляю опросник о тревоге, он займёт 2–3 минуты. Отвечайте так, как есть: правильных ответов здесь нет.', time: '10:08', test: 'gad7', testKind: 'sent' },
+        { id: 't-gad7-sent', from: 'me', text: DEFAULT_TEST_MESSAGE, time: '10:08', test: 'gad7', testKind: 'sent' },
         { id: 't-gad7-done', from: 'them', text: 'Максим заполнил опросник генерализованного тревожного расстройства «GAD-7»', time: '19:08', test: 'gad7', testKind: 'passed', buttons: [{ label: 'Посмотреть', href: clientResultPath('maxim', 'gad7') }] },
       ],
     },
@@ -160,7 +161,7 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
     {
       label: '7 сентября, пн',
       messages: [
-        { id: 't-rses-sent', from: 'me', text: 'Максим, здравствуйте. Прошу вас пройти короткий опросник о том, как вы относитесь к себе. Он поможет мне лучше понять вашу самооценку. Времени займёт немного, и ответы нужны ваши собственные, без подготовки.', time: '09:31', test: 'rses', testKind: 'sent' },
+        { id: 't-rses-sent', from: 'me', text: DEFAULT_TEST_MESSAGE, time: '09:31', test: 'rses', testKind: 'sent' },
         { id: 't-rses-done', from: 'them', text: 'Максим заполнил опросник самоуважения Розенберга «RSES»', time: '20:51', test: 'rses', testKind: 'passed', buttons: [{ label: 'Посмотреть', href: clientResultPath('maxim', 'rses') }] },
         { id: 'h16', from: 'them', text: 'Прошёл тест, который вы рекомендовали.', time: '20:53' },
         { id: 'h17', from: 'me', text: 'Что вы почувствовали, когда увидели результат?', time: '20:56' },
@@ -174,7 +175,7 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
     {
       label: '9 сентября, ср',
       messages: [
-        { id: 't-5pfq-sent', from: 'me', text: 'Максим, предлагаю пройти пятифакторный опросник личности. Он длиннее предыдущих, около 20–25 минут, поэтому выберите спокойное время. Он покажет, какие черты характера у вас выражены сильнее.', time: '12:15', test: '5pfq', testKind: 'sent' },
+        { id: 't-5pfq-sent', from: 'me', text: DEFAULT_TEST_MESSAGE, time: '12:15', test: '5pfq', testKind: 'sent' },
         { id: 't-5pfq-done', from: 'them', text: 'Максим заполнил пятифакторный опросник личности «5PFQ»', time: '22:14', test: '5pfq', testKind: 'passed', buttons: [{ label: 'Посмотреть', href: clientResultPath('maxim', '5pfq') }] },
       ],
     },
@@ -193,7 +194,7 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
     {
       label: '11 сентября, пт',
       messages: [
-        { id: 't-scl90-sent', from: 'me', text: 'Максим, отправляю симптоматический опросник SCL-90. В нём 90 пунктов, на него уйдёт 12–15 минут. Отвечайте о том, как вы себя чувствовали в течение последней недели.', time: '11:04', test: 'scl90', testKind: 'sent' },
+        { id: 't-scl90-sent', from: 'me', text: DEFAULT_TEST_MESSAGE, time: '11:04', test: 'scl90', testKind: 'sent' },
         { id: 'h30', from: 'them', text: 'Сегодня получил хорошую обратную связь на работе, но вместо радости подумал: «А вдруг он просто хотел меня поддержать?»', time: '15:10' },
         { id: 't-scl90-done', from: 'them', text: 'Максим заполнил симптоматический опросник «SCL-90»', time: '20:53', test: 'scl90', testKind: 'passed', buttons: [{ label: 'Посмотреть', href: clientResultPath('maxim', 'scl90') }] },
       ],
@@ -214,7 +215,7 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
     {
       label: '14 сентября, пн',
       messages: [
-        { id: 't-bdi-sent', from: 'me', text: 'Максим, предлагаю пройти шкалу депрессии Бека. В ней 21 группа утверждений, на неё уйдёт 3–5 минут. В каждой группе выберите то, что лучше всего описывает вас за прошедшую неделю.', time: '10:05', test: 'bdi', testKind: 'sent' },
+        { id: 't-bdi-sent', from: 'me', text: DEFAULT_TEST_MESSAGE, time: '10:05', test: 'bdi', testKind: 'sent' },
         { id: 't-bdi-done', from: 'them', text: 'Максим заполнил шкалу депрессии А. Бека «BDI»', time: '19:41', test: 'bdi', testKind: 'passed', buttons: [{ label: 'Посмотреть', href: clientResultPath('maxim', 'bdi') }] },
       ],
     },
@@ -251,7 +252,7 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
     {
       label: '21 сентября, пн',
       messages: [
-        { id: 't-smol-sent', from: 'me', text: 'Максим, отправляю СМОЛ — сокращённый многофакторный опросник личности. В нём 71 утверждение, на него уйдёт 15–20 минут. Отвечайте «Верно» или «Неверно», не раздумывая долго.', time: '11:20', test: 'smol', testKind: 'sent' },
+        { id: 't-smol-sent', from: 'me', text: DEFAULT_TEST_MESSAGE, time: '11:20', test: 'smol', testKind: 'sent' },
         { id: 't-smol-done', from: 'them', text: 'Максим заполнил сокращённый многофакторный опросник личности «СМОЛ»', time: '20:36', test: 'smol', testKind: 'passed', buttons: [{ label: 'Посмотреть', href: clientResultPath('maxim', 'smol') }] },
       ],
     },
@@ -392,7 +393,7 @@ export const MESSAGES: Record<string, MessageGroup[]> = {
     {
       label: '9 октября, пт',
       messages: [
-        { id: 't-itt-sent', from: 'me', text: 'Доброе утро, Максим. Прошу вас пройти тест тревожности ИТТ, это около 5 минут. Он покажет, как вы себя чувствуете сейчас и в последнее время.', time: '09:30', test: 'itt', testKind: 'sent' },
+        { id: 't-itt-sent', from: 'me', text: DEFAULT_TEST_MESSAGE, time: '09:30', test: 'itt', testKind: 'sent' },
         {
           id: 't-evidence-assigned',
           from: 'me',

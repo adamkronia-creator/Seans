@@ -48,7 +48,6 @@ import { IconPinned } from '../../components/FolderMenu/FolderIcons';
 import { useBackHandler } from '../../utils/backHandler';
 import { copyText } from '../../utils/clipboard';
 import { useSwipeBack } from '../../utils/swipeBack';
-import { installBubbleGradient } from '../../utils/bubbleGradient';
 import { useExitAnimation } from '../../utils/exitAnimation';
 import './ChatPage.css';
 
@@ -464,12 +463,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
   };
 
-  // Градиент исходящих пузырей привязан к окну ленты (utils/bubbleGradient.ts)
   const hasChat = Boolean(chat);
-  useEffect(() => {
-    const feed = listRef.current;
-    return feed ? installBubbleGradient(feed) : undefined;
-  }, [hasChat]);
 
   // После прокрутки прячем только прилипшую дату, чтобы она не закрывала сообщение.
   // Положение проверяем один раз в покое, без измерений на каждом кадре.
