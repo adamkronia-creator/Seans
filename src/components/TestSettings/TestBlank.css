@@ -73,65 +73,50 @@
   line-height: var(--line-height-xs);
 }
 
-/* Инструкция: абзацы текста 16/20, поля 16, между абзацами 12 */
 .blank-rules {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-md);
+  gap: var(--space-2);
+  font: var(--type-body);
 }
 
 .blank-rules p {
   margin: 0;
-  text-wrap: pretty;
-}
-
-.blank-rules.task-prose {
-  gap: var(--space-2);
-}
-
-.tf-entry-panel__body .blank-rules {
-  padding: 0;
-  font: var(--type-body);
 }
 
 .blank-questions {
+  display: grid;
+  gap: var(--band-gap);
+  flex: none;
+  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Пояснение к группе вопросов («Сейчас, в данный момент:», «В последнее время:»): плашка с полями 12 / 16, у всех групп одинаковая */
+.blank-questions > li {
+  min-width: 0;
+}
+
 .blank-heading {
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--color-divider);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-md);
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--type-label);
 }
 
-.blank-heading:first-child {
-  border-top: 0;
+.pass-q__body .blank-heading {
+  margin-block-end: var(--space-3);
 }
 
-/* Вопрос: поля 16, формулировка 16/22, между ней и ответами 12; вопросы разделены линией на всю ширину.
-   Те же размеры в просмотре бланка, прохождении списком и прохождении по одному вопросу */
 .blank-question {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  /* Сверху 12: к ним добавляется пустое место над буквами в строке 22, и до текста выходит столько же, сколько после ответа (16) */
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  font-size: var(--font-size-lg);
-  line-height: var(--line-height-lg);
+  font: var(--type-body);
 }
 
-.blank-question + .blank-question {
-  border-top: 1px solid var(--color-divider);
+[data-pm] .assessment-question .blank-answer {
+  box-shadow: none;
 }
 
 /* Вопрос без ответа, к которому ведёт «Завершить тест»: мягкая красная подсветка */
@@ -139,7 +124,7 @@
   background: color-mix(in srgb, var(--color-red) 8%, transparent);
 }
 
-.blank-question--missing .blank-answer,
+[data-pm] .assessment-question .blank-question--missing .blank-answer,
 .blank-question--missing .blank-scale__item {
   border-color: color-mix(in srgb, var(--color-red) 45%, transparent);
 }
@@ -317,7 +302,8 @@
 
 /* При переходе по оглавлению блок и вопрос встают с отступом от шапки */
 .blank-card[id],
-.blank-question[id] {
+.blank-questions > li,
+.conclusion-panel[id] {
   scroll-margin-top: var(--space-3);
 }
 

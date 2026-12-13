@@ -1,8 +1,10 @@
+import { ActivityHeader } from './ActivityHeader';
+import { SettingsPanel } from './SettingsPanels';
 import { TestDescription } from './TestDescription';
 import { testSettings } from '../../data/testSettings';
 import { useState } from 'react';
 import { EmptyState } from '../EmptyState/EmptyState';
-import { IconBack, IconSearch, IconTabTests } from '../icons';
+import { IconSearch, IconTabTests } from '../icons';
 import { findClientResult } from '../../data/clientResults';
 import type { ConclusionData } from '../../data/conclusions';
 import { LIBRARY } from '../../data/library';
@@ -46,13 +48,8 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   // Результаты живут, пока открыта страница: после перезагрузки по прямой ссылке их уже нет
   if (!result || !test) {
     return (
-      <section className="test-settings">
-        <header className="test-settings__header">
-          <button type="button" className="test-settings__button" aria-label="Назад" onClick={onBack}>
-            <IconBack />
-          </button>
-          <h1 className="test-settings__name">Результат тестирования</h1>
-        </header>
+      <section className="test-settings test-settings--compact">
+        <ActivityHeader title="Результат тестирования" subtitle="Диагностика" onBack={onBack} />
         <EmptyState icon={<IconSearch />} title="Результат не найден" text="Результаты хранятся, пока приложение открыто: после перезагрузки страницы они пропадают." />
       </section>
     );
@@ -64,12 +61,12 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   if (detail === 'description') {
     const description = testSettings(test);
     return (
-      <section className="test-settings">
+      <section className="test-settings test-settings--compact">
         <TestHeader test={test} status="Описание теста" onBack={closeDetail} />
         <div className="test-settings__scroll" key="description">
-          <div className="ts-desc">
-            <div className="ts-desc__body"><TestDescription intro={description.intro} lead={description.lead} /></div>
-          </div>
+          <SettingsPanel title="Описание теста">
+            <div className="task-settings__prose"><TestDescription intro={description.intro} lead={description.lead} /></div>
+          </SettingsPanel>
         </div>
       </section>
     );
@@ -79,7 +76,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   // Для некоторых тестов (RSES) в приложении ещё нет шкал и подсчёта: заключение построить не из чего
   if (!data) {
     return (
-      <section className="test-settings">
+      <section className="test-settings test-settings--compact">
         <TestHeader test={test} status={status} onBack={onBack} />
         <TestConclusionActions onOpenDescription={openDescription} />
         <EmptyState icon={<IconTabTests />} title="Заключение пока недоступно" text="Для этого теста в приложении ещё нет шкал и подсчёта баллов." />
@@ -91,7 +88,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   const showBlank = detail === 'blank' && blank && result.answers;
 
   return (
-    <section className="test-settings">
+    <section className="test-settings test-settings--compact">
       <TestHeader
         test={test}
         status={showBlank ? 'Бланк тестирования' : status}

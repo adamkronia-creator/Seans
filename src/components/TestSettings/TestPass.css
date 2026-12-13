@@ -95,22 +95,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* Один вопрос: заголовок как у карточек бланка, под ним линия 1, справа ссылка «Все вопросы» */
-.pass-q__head {
-  border-bottom: 1px solid var(--color-divider);
-}
-
-/* Область нажатия шире текста: на 8 по бокам и на 12 сверху и снизу (высота 44), видимые отступы остаются прежними */
-.pass-q__all {
-  flex-shrink: 0;
-  margin: calc(var(--space-3) * -1) calc(var(--space-2) * -1);
-  padding: var(--space-3) var(--space-2);
-  color: var(--color-accent);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-sm);
-}
-
 /* Вопрос выезжает: вперёд справа, назад слева */
 .pass-q__body {
   animation: pass-q-in-next 0.2s ease;

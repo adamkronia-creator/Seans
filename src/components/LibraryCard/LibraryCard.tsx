@@ -18,7 +18,6 @@ interface LibraryCardProps {
   coverBadge?: string;
   description?: string;
   favorite: boolean;
-  favoriteOnAvatar?: boolean;
   onFavoriteChange?: (on: boolean) => void;
   selecting?: boolean;
   onClick?: (test: LibraryItem, origin: HTMLElement) => void;
@@ -30,7 +29,6 @@ interface LibraryCardProps {
   marks?: ReadonlySet<string> | null;
   /** Закреплён: значок рядом с названием, в списке стоит выше остальных */
   pinned?: boolean;
-  task?: boolean;
   trailing?: ReactNode;
   /** Идёт выбор: строка выбрана (галочка на значке и заливка) */
   selected?: boolean;
@@ -39,7 +37,7 @@ interface LibraryCardProps {
 }
 
 /** Строка теста или задания в библиотеке: вид как у чата в списке «Диалогов», сердечко отмечает избранное (см. LibraryCard.css) */
-export function LibraryCard({ test, trailing, inlineFavorite, hasVariant, cover, coverBadge, description, favorite, favoriteOnAvatar, onFavoriteChange, selecting, onClick, facts, why, marks, task, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
+export function LibraryCard({ test, trailing, inlineFavorite, hasVariant, cover, coverBadge, description, favorite, onFavoriteChange, selecting, onClick, facts, why, marks, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
   const { handlers, swallow } = useLongPress(onLongPress ? () => onLongPress(test) : undefined);
   // Отметили избранным или закрепили, пока строка на экране: значок выскакивает с пружинкой
   const newFav = useJustOn(favorite && !onFavoriteChange);
@@ -55,7 +53,7 @@ export function LibraryCard({ test, trailing, inlineFavorite, hasVariant, cover,
     ...handlers,
   };
   return (
-    <li className={`lib-card${favorite && !onFavoriteChange ? ' lib-card--fav' : ''}${favoriteOnAvatar ? ' lib-card--favorite-on-avatar' : ''}${selected ? ' lib-card--selected' : ''}${newFav ? ' lib-card--fav-new' : ''}${newPin ? ' lib-card--pin-new' : ''}`} data-item={test.id}>
+    <li className={`lib-card${favorite && !onFavoriteChange ? ' lib-card--fav' : ''}${selected ? ' lib-card--selected' : ''}${newFav ? ' lib-card--fav-new' : ''}${newPin ? ' lib-card--pin-new' : ''}`} data-item={test.id}>
       <CardTag className="test-card" {...(inlineFavorite ? {} : openProps)}>
         {inlineFavorite && <button className="lib-card__open" aria-label={test.title} {...openProps} />}
         <span className="test-card__avatar" style={{ '--tint': test.tint } as CSSProperties}>
@@ -76,11 +74,7 @@ export function LibraryCard({ test, trailing, inlineFavorite, hasVariant, cover,
               <FavoriteButton plain title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />
             )}
             {hasVariant && <Variant className="lib-task-variant" role="img" aria-label="Есть свой вариант" />}
-            {pinned && (task ? <span className="lib-card__pin task-pin" role="img" aria-label="Закреплено" /> : (
-              <svg className="lib-card__pin" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Закреплён">
-                <path d="M9 3.5h6l-1 6 3 3.5H7l3-3.5-1-6zM12 13v7.5" />
-              </svg>
-            ))}
+            {pinned && <span className="lib-card__pin task-pin" role="img" aria-label="Закреплено" />}
           </span>
           <span className="test-card__description">
             <Highlight text={description ?? test.catalogDescription ?? test.description} words={marks} />

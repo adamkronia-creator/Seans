@@ -111,14 +111,14 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
     : [];
 
   return (
-    <section data-task-folders={scope === 'tasks' || undefined} className="fp fs">
+    <section data-task-folders={scope !== 'chats' || undefined} className="fp fs">
       <header className="fp__header">
         <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
-          {scope === 'tasks' ? <ArrowLeft /> : <IconBack />}
+          {scope !== 'chats' ? <ArrowLeft /> : <IconBack />}
         </button>
         <div className="fp__who">
           <h1 className="fp__title">{text.title}</h1>
-          <p className="fp__subtitle">{scope === 'tasks' ? 'Практика' : 'Настройка папок'}</p>
+          <p className="fp__subtitle">{scope === 'tests' ? 'Диагностика' : scope === 'tasks' ? 'Практика' : 'Настройка папок'}</p>
         </div>
       </header>
       <div className="fp__scroll">
@@ -166,7 +166,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
         </Collapse>
 
         <section className="fp__card" aria-label={text.title}>
-          <h2 className="fp__heading fp__heading--pad">{scope === 'tasks' ? 'Порядок папок' : text.title}</h2>
+          <h2 className="fp__heading fp__heading--pad">{scope !== 'chats' ? 'Порядок папок' : text.title}</h2>
           <ul ref={list} className="fs__list">
             {sections.map((id) => {
               const folder = folders.find((item) => item.id === id);

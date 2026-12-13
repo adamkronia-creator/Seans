@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { TestBlankData } from '../../data/testBlank';
 import { taskProse, typo } from '../../utils/typography';
 import { FormPanel, REGULATION_TITLE } from './FormPanel';
@@ -65,8 +65,6 @@ interface BlankQuestionBodyProps {
   answer: number | undefined;
   /** Ответы видны, но менять их нельзя */
   locked: boolean;
-  /** Номер перед формулировкой («12.»): в списке нужен, на экране одного вопроса номер уже стоит в заголовке */
-  numberedPrompt?: boolean;
   /** Пара утверждений 5PFQ при прохождении: между утверждениями волны-зоны вместо ряда кнопок */
   waves?: boolean;
   onChoose: (answer: number) => void;
@@ -107,18 +105,9 @@ function WaveScale({ name, answer, locked, onChoose }: { name: string; answer: n
 }
 
 /** Вопрос с вариантами ответов: список вариантов или пара утверждений со шкалой (5PFQ) */
-export function BlankQuestionBody({ data, index, answer, locked, numberedPrompt = true, waves, onChoose }: BlankQuestionBodyProps) {
+export function BlankQuestionBody({ data, index, answer, locked, waves, onChoose }: BlankQuestionBodyProps) {
   const q = data.questions[index];
-  const prompt = (
-    <p className="blank-question__prompt">
-      {numberedPrompt && (
-        <>
-          <strong>{index + 1}.</strong>{' '}
-        </>
-      )}
-      {q.prompt}
-    </p>
-  );
+  const prompt = q.prompt && <p className="blank-question__prompt">{q.prompt}</p>;
 
   if (q.opposite !== undefined && waves) {
     return (
@@ -183,6 +172,14 @@ export function BlankQuestionBody({ data, index, answer, locked, numberedPrompt 
   );
 }
 
+export function QuestionPanel({ index, children }: { index: number; children: ReactNode }) {
+  return (
+    <FormPanel title={`Вопрос ${index + 1}`} className="assessment-question" diary>
+      {() => children}
+    </FormPanel>
+  );
+}
+
 /**
  * Бланк тестирования: инструкция и все вопросы с вариантами ответов (как их увидит клиент).
  * Без `fill` бланк только для просмотра: отметка никуда не сохраняется.
@@ -197,15 +194,12 @@ export function TestBlank({ data, fill }: { data: TestBlankData; fill?: BlankFil
     <>
       <RegulationPanel rules={data.rules} />
 
-      <CollapseCard title="Вопросы и ответы" id="blank-qa" badge={<span className="blank-card__badge">{data.questions.length}</span>}>
-        <ol className="blank-questions">
-          {data.questions.map((q, i) => (
-            <Fragment key={i}>
-              {q.heading && <li className="blank-heading">{q.heading}</li>}
-              <li
-                id={`blank-q-${i + 1}`}
-                className={`blank-question${fill?.missing === i ? ' blank-question--missing' : ''}`}
-              >
+      <ol className="blank-questions" id="blank-qa" aria-label="Вопросы и ответы">
+        {data.questions.map((q, i) => (
+          <li key={i} id={`blank-q-${i + 1}`}>
+            <QuestionPanel index={i}>
+              {q.heading && <p className="blank-heading">{q.heading}</p>}
+              <div className={`blank-question${fill?.missing === i ? ' blank-question--missing' : ''}`}>
                 <BlankQuestionBody
                   data={data}
                   index={i}
@@ -213,11 +207,11 @@ export function TestBlank({ data, fill }: { data: TestBlankData; fill?: BlankFil
                   locked={locked}
                   onChoose={(answer) => choose(i, answer)}
                 />
-              </li>
-            </Fragment>
-          ))}
-        </ol>
-      </CollapseCard>
+              </div>
+            </QuestionPanel>
+          </li>
+        ))}
+      </ol>
     </>
   );
 }

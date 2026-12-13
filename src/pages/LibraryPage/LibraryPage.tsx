@@ -192,7 +192,7 @@ function LibraryList(p: ListProps) {
   const illustratedTests = catalog.kind === 'test' && p.catalogLayout === 'cards';
 
   const cards = (
-    <ul ref={rows} className={`library-page__list${p.catalogLayout === 'cards' ? ' library-page__list--cards catalog-cards' : ''}${illustratedTests ? ' library-page__list--test-cards' : ''}`}>
+    <ul ref={rows} className={`library-page__list${p.catalogLayout === 'cards' ? ' library-page__list--cards catalog-cards' : ''}`}>
       {listing.ids.slice(0, shown).map((id) => {
         const entry = catalog.byId.get(id);
         if (!entry) return null;
@@ -230,9 +230,7 @@ function LibraryList(p: ListProps) {
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
             description={illustratedTests ? testCardDescription(id) : undefined}
             favorite={favorite}
-            favoriteOnAvatar={catalog.kind !== 'task' && p.catalogLayout === 'list'}
-            task={catalog.kind === 'task'}
-            inlineFavorite={catalog.kind === 'task' && p.catalogLayout === 'list'}
+            inlineFavorite={p.catalogLayout === 'list'}
             hasVariant={entry.d.facets.authorship?.includes('custom')}
             onFavoriteChange={setFavorites ? (on) => setFavorites([id], on) : undefined}
             selecting={p.selecting}
@@ -629,7 +627,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
   const suggestions = showSuggest && (
     <SuggestPanel
-      grouped={kind === 'task'}
+      grouped
       history={view.history}
       picks={picks}
       onCancel={() => input.current?.blur()}
@@ -645,7 +643,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   );
 
   return (
-    <section ref={root} className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-tasks={kind === 'task' ? '' : undefined} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
+    <section ref={root} className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
       {chatLike ? (
         <ChatsHeader
           searching={false}
@@ -658,7 +656,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           placeholder={searchPlaceholder}
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}
-          compactTaskHeader={kind === 'task'}
+          catalogHeader
           aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} />}
           onAvatarClick={() => switchTab('profile')}
           inlineSearch={

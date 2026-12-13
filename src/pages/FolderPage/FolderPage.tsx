@@ -41,7 +41,7 @@ import { useSheet } from '../../components/EditSheet/useSheet';
 import { useChipPill } from '../../utils/useChipPill';
 import { normalize } from '../../utils/ruText';
 import '../../components/TestSettings/SendSheet.css';
-import { useTaskFavorites, useTaskPinned, LIBRARY, TASK_LIBRARY } from '../../data/library';
+import { useTaskFavorites, useTaskPinned, usePinned, useFavorites, LIBRARY, TASK_LIBRARY } from '../../data/library';
 import { goBack, guardBack, navigate } from '../../router';
 import { useSwipeBack } from '../../utils/swipeBack';
 import './FolderPage.css';
@@ -83,7 +83,9 @@ function ToneGrid({ label, value, onChange }: { label: string; value?: string; o
 const paintLabels = { color: 'Цвет папки', ink: 'Цвет текста', badge: 'Цвет счётчика' };
 type Paint = keyof typeof paintLabels;
 
-function FolderPaint({ folder, onOpen }: { folder: Folder; onOpen: () => void }) {
+type LibraryScope = Exclude<FolderScope, 'chats'>;
+
+function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: Folder; onOpen: () => void }) {
   const [active, setActive] = useState<Paint | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const opened = active !== null;
@@ -107,7 +109,7 @@ function FolderPaint({ folder, onOpen }: { folder: Folder; onOpen: () => void })
     badge: 'var(--color-accent-on)',
   };
   const apply = (value?: string) => {
-    if (active) setFolderPaint('tasks', folder.id, { [active]: value });
+    if (active) setFolderPaint(scope, folder.id, { [active]: value });
     setActive(null);
   };
   return (
@@ -135,18 +137,20 @@ function FolderPaint({ folder, onOpen }: { folder: Folder; onOpen: () => void })
   );
 }
 
-function FolderTasks({ folder }: { folder: Folder }) {
-  const pinned = useTaskPinned();
-  const tasks = TASK_LIBRARY.filter(t => folder.ids.includes(t.id))
+function FolderItems({ folder, scope }: { folder: Folder; scope: LibraryScope }) {
+  const tests = usePinned();
+  const tasks = useTaskPinned();
+  const pinned = scope === 'tests' ? tests : tasks;
+  const items = (scope === 'tests' ? LIBRARY : TASK_LIBRARY).filter(t => folder.ids.includes(t.id))
     .sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
   return (
     <div className="catalog-library folder-tasks">
       <ul className="library-page__list">
-        {tasks.map(task => (
-          <LibraryCard key={task.id} test={task} task favorite={false}
-            onClick={() => navigate(`/tasks/${task.id}`)}
-            trailing={<button type="button" className="fp__remove" aria-label={`Убрать «${task.title}» из папки`}
-              onClick={() => removeFromFolder('tasks', folder.id, task.id)}><IconClose /></button>} />
+        {items.map(item => (
+          <LibraryCard key={item.id} test={item} favorite={false}
+            onClick={() => navigate(`/${scope}/${item.id}`)}
+            trailing={<button type="button" className="fp__remove" aria-label={`Убрать «${item.title}» из папки`}
+              onClick={() => removeFromFolder(scope, folder.id, item.id)}><IconClose /></button>} />
         ))}
       </ul>
     </div>
@@ -185,7 +189,7 @@ function entriesOf(scope: FolderScope): Entry[] {
   return (scope === 'tests' ? LIBRARY : TASK_LIBRARY).map((item) => ({
     id: item.id,
     title: item.title,
-    note: scope === 'tasks' ? item.catalogDescription ?? item.description : item.description,
+    note: item.catalogDescription ?? item.description,
     visual: (
       <span className="fp-icon" style={{ '--tint': item.tint } as CSSProperties}>
         <img src={item.icon} alt="" loading="lazy" decoding="async" />
@@ -259,8 +263,8 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
     </ul>
   );
 
-  if (scope === 'tasks') {
-    return <TaskPicker entries={entries} chosen={chosen} rows={rows} onClose={onClose} save={save} />;
+  if (scope !== 'chats') {
+    return <LibraryPicker scope={scope} entries={entries} chosen={chosen} rows={rows} onClose={onClose} save={save} />;
   }
 
   return (
@@ -286,7 +290,8 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
   );
 }
 
-function TaskPicker({ entries, chosen, rows, onClose, save }: {
+function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
+  scope: LibraryScope;
   entries: Entry[];
   chosen: ReadonlySet<string>;
   rows: (items: Entry[]) => ReactNode;
@@ -294,10 +299,13 @@ function TaskPicker({ entries, chosen, rows, onClose, save }: {
   save: () => void;
 }) {
   useSheet(onClose);
-  const favorites = useTaskFavorites();
+  const tests = useFavorites();
+  const tasks = useTaskFavorites();
+  const favorites = scope === 'tests' ? tests : tasks;
+  const name = scope === 'tests' ? 'Тесты' : 'Задания';
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
-  const { row, onPosition } = useChipPill('folder-tasks');
+  const { row, onPosition } = useChipPill(`folder-${scope}`);
   const term = normalize(query);
   const matches = entries.filter(e => normalize(e.title + ' ' + e.note).includes(term));
   const groups = [
@@ -309,18 +317,18 @@ function TaskPicker({ entries, chosen, rows, onClose, save }: {
     key: name,
     node: (
       <div className="send-sheet__recipients" data-sheet-scroll key={term}>
-        {items.length ? rows(items) : <p className="send-empty">{term ? 'Задания не найдены' : 'Здесь пока нет заданий'}</p>}
+        {items.length ? rows(items) : <p className="send-empty">{term ? `${name} не найдены` : scope === 'tests' ? 'Здесь пока нет тестов' : 'Здесь пока нет заданий'}</p>}
       </div>
     ),
   }));
   return (
     <SheetOverlay onClose={onClose}>
-      <div className="sheet send-sheet folder-picker" role="dialog" aria-modal="true" aria-label="Добавить задания">
+      <div className="sheet send-sheet folder-picker" role="dialog" aria-modal="true" aria-label={TEXTS[scope].add}>
         <div className="send-sheet__filters sheet-menu-search">
           <div className="send-sheet__search">
-            <SearchField value={query} onChange={setQuery} placeholder="Поиск по заданиям" onClear={() => setQuery('')} />
+            <SearchField value={query} onChange={setQuery} placeholder={scope === 'tests' ? 'Поиск по тестам' : 'Поиск по заданиям'} onClear={() => setQuery('')} />
           </div>
-          <div className="screen-header__chips send-sheet__folders" ref={row} role="group" aria-label="Задания" data-hscroll>
+          <div className="screen-header__chips send-sheet__folders" ref={row} role="group" aria-label={name} data-hscroll>
             <span className="chips-pill" aria-hidden="true" />
             {groups.map(({ name, items }, tab) => (
               <Chip key={name} follow tone="chat" active={tab === index} count={items.length} onClick={() => setIndex(tab)}>{name}</Chip>
@@ -430,7 +438,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
     >
       <span className="fp__preview-text">{folder.name}</span>
       {/* Пример счётчика: 12 непрочитанных, чтобы цвет счётчика было видно сразу */}
-      <Badge count={scope === 'tasks' ? selected.length : 12} showZero variant="inverse" />
+      <Badge count={scope !== 'chats' ? selected.length : 12} showZero variant="inverse" />
     </span>
   );
   const colors = (
@@ -441,24 +449,24 @@ export function FolderPage({ scope, id }: FolderPageProps) {
     </>
   );
   return (
-    <section className="fp" data-task-folders={scope === 'tasks' || undefined} data-emoji={emojiOpen ? '' : undefined}>
+    <section className="fp" data-task-folders={scope !== 'chats' || undefined} data-emoji={emojiOpen ? '' : undefined}>
       <header className="fp__header">
         <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
-          {scope === 'tasks' ? <ArrowLeft /> : <IconBack />}
+          {scope !== 'chats' ? <ArrowLeft /> : <IconBack />}
         </button>
-        {scope !== 'tasks' && preview}
+        {scope === 'chats' && preview}
         <div className="fp__who">
-          <h1 className="fp__title">{scope === 'tasks' && created ? 'Новая папка' : 'Настройка папки'}</h1>
-          {scope === 'tasks' && <p className="fp__subtitle">Практика</p>}
+          <h1 className="fp__title">{scope !== 'chats' && created ? 'Новая папка' : 'Настройка папки'}</h1>
+          {scope !== 'chats' && <p className="fp__subtitle">{scope === 'tests' ? 'Диагностика' : 'Практика'}</p>}
         </div>
-        {scope === 'tasks' && preview}
+        {scope !== 'chats' && preview}
       </header>
 
       <div className="fp__scroll">
-        <section className="fp__card fp-name" aria-label={scope === 'tasks' ? 'Оформление папки' : 'Название папки'}>
-          {scope === 'tasks' && <FolderPaint folder={folder} onOpen={() => setEmojiOpen(false)} />}
+        <section className="fp__card fp-name" aria-label={scope !== 'chats' ? 'Оформление папки' : 'Название папки'}>
+          {scope !== 'chats' && <FolderPaint scope={scope} folder={folder} onOpen={() => setEmojiOpen(false)} />}
           <label className="fp__field">
-            {scope !== 'tasks' && <span className="fp__heading">Название папки</span>}
+            {scope === 'chats' && <span className="fp__heading">Название папки</span>}
             <span className="fp__input-row">
               <LineInput
                 ref={field}
@@ -496,7 +504,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
           </label>
         </section>
 
-        {scope !== 'tasks' && colors}
+        {scope === 'chats' && colors}
         <section className="fp__card" aria-labelledby="fp-selected">
           <h2 id="fp-selected" className="fp__heading fp__heading--pad">
             {text.selected}
@@ -507,7 +515,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
             </span>
             {text.add}
           </button>
-          {selected.length > 0 && (scope === 'tasks' ? <FolderTasks folder={folder} /> : (
+          {selected.length > 0 && (scope !== 'chats' ? <FolderItems scope={scope} folder={folder} /> : (
             <ul className="fp__list">
               {selected.map((entry) => (
                 <li key={entry.id} className="fp__row">
@@ -527,13 +535,13 @@ export function FolderPage({ scope, id }: FolderPageProps) {
           ))}
         </section>
 
-        {scope !== 'tasks' && <button type="button" className="fp__card fp__delete" onClick={() => setAsking(true)}>
+        {scope === 'chats' && <button type="button" className="fp__card fp__delete" onClick={() => setAsking(true)}>
           Удалить
         </button>}
       </div>
 
       <div className="fp__footer">
-        {scope === 'tasks' && (
+        {scope !== 'chats' && (
           <button type="button" className="fp__delete" onClick={() => setAsking(true)}>Удалить</button>
         )}
         <button type="button" className="fp__done" onClick={() => goBack('/')}>

@@ -1,7 +1,7 @@
 /* Экран настройки задания: поверх стилей экрана теста (TestSettings.css) только то, чего у теста нет.
    Поля бланка и ползунки лежат в TaskForm.css: они же нужны в прохождении и результате */
 
-.test-settings--task {
+.test-settings--compact {
   --task-option-inset: var(--space-4);
   --task-option-icon: var(--size-icon-lg);
   --task-option-divider-gap: var(--space-3);
@@ -26,7 +26,7 @@
   padding: var(--task-option-inset) 0;
 }
 
-[data-pm] :is(.test-settings--task, .task-form-page) .tf-entry-panel__title {
+[data-pm] :is(.test-settings--compact, .task-form-page, .tp__phone, .blank-questions) .tf-entry-panel__title {
   font: var(--type-list-title);
 }
 
@@ -72,12 +72,12 @@
   pointer-events: none;
 }
 
-[data-pm] .ts-settings-page .ts-materials.task-settings__materials {
+[data-pm] .test-settings--compact .ts-materials.task-settings__materials {
   border: var(--hairline) solid var(--divider);
   box-shadow: none;
 }
 
-[data-pm] .test-settings--task .ts-card.ts-materials.task-settings__materials {
+[data-pm] .test-settings--compact .ts-card.ts-materials.task-settings__materials {
   display: grid;
   row-gap: var(--hairline);
   background: var(--glass-card);

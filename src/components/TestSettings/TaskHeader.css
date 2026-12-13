@@ -142,3 +142,11 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+.task-pass-header__back + .task-pass-header__heading {
+  grid-column: span 2;
+}
+
+.task-pass-header .test-pass__bar {
+  margin: 0 calc(var(--space-4) - var(--chip-capsule-inset)) var(--space-2);
+}

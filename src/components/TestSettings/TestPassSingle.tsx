@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { IconTestChevron } from '../icons';
 import type { TestBlankData } from '../../data/testBlank';
 import { useSheet } from '../EditSheet/useSheet';
-import { BlankQuestionBody } from './TestBlank';
+import { BlankQuestionBody, QuestionPanel } from './TestBlank';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import '../EditSheet/EditSheet.css';
 import './TestPass.css';
@@ -35,12 +35,10 @@ interface PassQuestionProps {
   onChoose: (answer: number) => void;
   /** Вариант нажат пальцем или мышью: можно открывать следующий вопрос */
   onPick: () => void;
-  /** Открыть окно со всеми вопросами; без него ссылки нет (предпросмотр) */
-  onOpenAll?: () => void;
 }
 
-/** Экран одного вопроса: заголовок «Вопрос 12 из 90» со ссылкой на все вопросы, ниже сам вопрос с вариантами ответов */
-export function PassQuestion({ data, index, answer, dir, missing, onChoose, onPick, onOpenAll }: PassQuestionProps) {
+/** Тот же блок вопроса, что и в полном бланке. */
+export function PassQuestion({ data, index, answer, dir, missing, onChoose, onPick }: PassQuestionProps) {
   const full = headingOf(data, index);
   // Длинная инструкция («Выберите ответ, который наиболее точно…») клиент уже прочитал перед началом, она доступна в «Все вопросы»;
   // на каждом экране она съедает пол-экрана, и вопрос с ответами приходится прокручивать. Короткие пояснения («Сейчас, в данный момент:») остаются
@@ -49,18 +47,8 @@ export function PassQuestion({ data, index, answer, dir, missing, onChoose, onPi
   const pointerAt = useRef(-Infinity);
 
   return (
-    <section className="blank-card pass-q">
-      <div className="blank-card__head pass-q__head">
-        <h2 className="blank-card__title" aria-live="polite">
-          Вопрос {index + 1} из {data.questions.length}
-        </h2>
-        {onOpenAll && (
-          <button type="button" className="pass-q__all" onClick={onOpenAll}>
-            Все вопросы
-          </button>
-        )}
-      </div>
-      <div className={`pass-q__body pass-q__body--${dir}`} key={index}>
+    <QuestionPanel index={index}>
+      <div aria-live="polite" className={`pass-q__body pass-q__body--${dir}`} key={index}>
         {heading && <p className="blank-heading">{heading}</p>}
         <div
           className={`blank-question${missing ? ' blank-question--missing' : ''}`}
@@ -79,13 +67,12 @@ export function PassQuestion({ data, index, answer, dir, missing, onChoose, onPi
             index={index}
             answer={answer}
             locked={false}
-            numberedPrompt={false}
             waves
             onChoose={onChoose}
           />
         </div>
       </div>
-    </section>
+    </QuestionPanel>
   );
 }
 
@@ -99,10 +86,11 @@ interface JumpSheetProps {
   onPick: (index: number) => void;
   onRules: () => void;
   onClose: () => void;
+  onReset?: () => void;
 }
 
 /** Окно «Все вопросы»: строка «Инструкция» и сетка номеров; с ответом — синие, открытый обведён */
-export function JumpSheet({ total, answers, current, rulesLabel, onPick, onRules, onClose }: JumpSheetProps) {
+export function JumpSheet({ total, answers, current, rulesLabel, onPick, onRules, onClose, onReset }: JumpSheetProps) {
   useSheet(onClose);
   const answered = Object.keys(answers).length;
   const currentRef = useRef<HTMLButtonElement>(null);
@@ -152,11 +140,11 @@ export function JumpSheet({ total, answers, current, rulesLabel, onPick, onRules
             </ul>
           </section>
         </div>
-        <div className="sheet__footer">
-          <button type="button" className="sheet__button" onClick={onClose}>
-            Закрыть
-          </button>
-        </div>
+        {onReset && (
+          <div className="sheet__footer">
+            <button type="button" className="sheet__button sheet__button--danger" onClick={onReset}>Сбросить ответы</button>
+          </div>
+        )}
       </div>
     </SheetOverlay>
   );

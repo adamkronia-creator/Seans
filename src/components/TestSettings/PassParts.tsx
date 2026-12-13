@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { entriesOf, plural, type EntriesField, type TaskFormOptions, type TaskSection, type TaskValues } from '../../data/taskValues';
 import IconSteps from '../../assets/icons/solar/list-ordered.svg?react';
-import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
+import { ActivityHeader } from './ActivityHeader';
 import IconBackStep from '../../assets/icons/solar/alt-arrow-left.svg?react';
 import IconNextStep from '../../assets/icons/solar/alt-arrow-right.svg?react';
 import { Frame } from '../Frame/Frame';
@@ -13,7 +13,6 @@ import { taskApproachName } from '../../data/libraryMeta';
 import { getTaskVariant } from '../../data/taskVariants';
 import '../EditSheet/EditSheet.css';
 import './TestPass.css';
-import './TaskHeader.css';
 
 /** Окно с вопросом и двумя кнопками: подтвердить сброс или завершение с пустыми полями */
 export function ConfirmSheet({
@@ -123,30 +122,16 @@ export function TaskPassHeader({ task, onBack, progress, trailing, variantEditor
 }) {
   const subtitle = variantEditor || getTaskVariant(task.id) ? 'Свой вариант' : taskApproachName(task.id) ?? 'Задание';
   return (
-    <header className="test-settings__header task-pass-header">
-      <div className="task-pass-header__row" data-variant-editor={variantEditor || undefined}>
-        <button type="button" className="task-pass-header__action task-header-disc task-header-disc--start task-pass-header__back" aria-label="Назад" onClick={onBack}>
-          <IconBack aria-hidden="true" />
+    <ActivityHeader item={task} title={task.title} subtitle={subtitle} onBack={onBack} variantEditor={variantEditor}
+      trailing={progress ? (
+        <button type="button" className="task-pass-header__action task-pass-header__steps" aria-haspopup="dialog"
+          aria-label={`Все шаги. ${progress.at === 0 ? `${REGULATION_TITLE}. Шагов: ${progress.total}` : `Шаг ${progress.at} из ${progress.total}`}`}
+          onClick={progress.onSteps}>
+          {progress.at} / {progress.total}
         </button>
-        <span className="task-pass-header__avatar" style={{ backgroundColor: task.tint }}>
-          <img src={task.icon} alt="" />
-        </span>
-        <div className="task-pass-header__heading">
-          <h1 className="task-pass-header__title" title={task.title}>{task.title}</h1>
-          <span className="task-pass-header__subtitle" title={subtitle}>{subtitle}</span>
-        </div>
-        <div className="task-pass-header__trailing">
-          {progress ? (
-            <button type="button" className="task-pass-header__action task-pass-header__steps" aria-haspopup="dialog"
-              aria-label={`Все шаги. ${progress.at === 0 ? `${REGULATION_TITLE}. Шагов: ${progress.total}` : `Шаг ${progress.at} из ${progress.total}`}`}
-              onClick={progress.onSteps}>
-              {progress.at} / {progress.total}
-            </button>
-          ) : trailing}
-        </div>
-      </div>
+      ) : trailing}>
       {progress && <PassProgress at={progress.at} total={progress.total} />}
-    </header>
+    </ActivityHeader>
   );
 }
 
@@ -243,10 +228,11 @@ export function TaskStepMenu({ steps, sections, active, stateTitle, onSelect, on
   );
 }
 
-export function TaskPassButtons({ label, onNext, onBack, advance = false, capsule = false }: {
+export function TaskPassButtons({ label, onNext, onBack, disabled, advance = false, capsule = false }: {
   label: string;
   onNext: () => void;
   onBack?: () => void;
+  disabled?: boolean;
   advance?: boolean;
   capsule?: boolean;
 }) {
@@ -257,7 +243,7 @@ export function TaskPassButtons({ label, onNext, onBack, advance = false, capsul
           <IconBackStep aria-hidden="true" />Назад
         </button>
       )}
-      <button type="button" className="test-settings__cta-button" onClick={onNext}>
+      <button type="button" className="test-settings__cta-button" disabled={disabled} onClick={onNext}>
         {label}{advance && <IconNextStep aria-hidden="true" />}
       </button>
     </div>

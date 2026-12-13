@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import type { TestProgress } from './TestHeader';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { ResultMode } from '../../data/resultMode';
 import { answerQuestion, finishRun, questionOrder, resetRun, useSelfRun } from '../../data/selfTest';
 import type { TestBlankData } from '../../data/testBlank';
 import { Toast } from '../Toast/Toast';
 import { useSheet } from '../EditSheet/useSheet';
-import { AllQuestionsLink, ClientIntro, testFacts } from './ClientParts';
-import { FillMeter } from './PassParts';
+import { ClientIntro, testFacts } from './ClientParts';
+import { TaskPassButtons } from './PassParts';
 import { RegulationPanel } from './TestBlank';
 import { REGULATION_TITLE } from './FormPanel';
 import { TestDone } from './TestDone';
@@ -28,6 +29,7 @@ interface TestClient {
 }
 
 interface TestPassProps {
+  header: (progress?: TestProgress) => ReactNode;
   testId: string;
   blank: TestBlankData;
   /** Форма бланка выбрана заранее в настройках теста: при прохождении её не спрашивают */
@@ -70,7 +72,7 @@ function ResetSheet({ answered, onConfirm, onClose }: { answered: number; onConf
  * Вопросы идут по одному: сначала инструкция, затем вопрос за вопросом с кнопками «Назад» и «Далее».
  * У клиента тот же экран: на первом шаге добавляются сообщение специалиста и сведения, после завершения — «Спасибо».
  */
-export function TestPass({ testId, blank: source, form, saveBlank, shuffle = false, onDone, client }: TestPassProps) {
+export function TestPass({ header, testId, blank: source, form, saveBlank, shuffle = false, onDone, client }: TestPassProps) {
   const selfRun = useSelfRun(testId);
   const total = source.questions.length;
   // Вопросы показываются по порядку order; ответы и баллы по-прежнему привязаны к исходному номеру вопроса.
@@ -179,14 +181,15 @@ export function TestPass({ testId, blank: source, form, saveBlank, shuffle = fal
 
   return (
     <>
+      {header(finished ? undefined : { at: step + 1, total, answered, onOpen: openAll })}
       <div className="test-settings__scroll" key={finished ? 'thanks' : 'pass'} ref={scrollRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {finished && client ? (
           <TestDone testId={testId} result={client.result} />
         ) : step < 0 ? (
           client ? (
-            <ClientIntro message={client.message} rules={blank.rules} facts={testFacts(total, client.duration)} onOpenAll={openAll} />
+            <ClientIntro message={client.message} rules={blank.rules} facts={testFacts(total, client.duration)} />
           ) : (
-            <RegulationPanel rules={blank.rules} action={<AllQuestionsLink onClick={openAll} />} />
+            <RegulationPanel rules={blank.rules} />
           )
         ) : (
           <PassQuestion
@@ -197,47 +200,19 @@ export function TestPass({ testId, blank: source, form, saveBlank, shuffle = fal
             missing={missing === step}
             onChoose={(answer) => onAnswer(step, answer)}
             onPick={() => picked(step)}
-            onOpenAll={openAll}
           />
         )}
       </div>
 
       <div className="test-settings__cta test-pass__cta">
         {finished && client ? (
-          <div className="test-pass__buttons">
-            <button type="button" className="test-settings__cta-button" onClick={client.onExit}>
-              Завершить
-            </button>
-          </div>
+          <TaskPassButtons capsule label="Завершить" onNext={client.onExit} />
+        ) : step < 0 ? (
+          <TaskPassButtons capsule label={answered > 0 || returnTo !== null ? 'Продолжить' : 'Начать'} onNext={start} />
         ) : (
-          <>
-            <FillMeter label="Отвечено" done={answered} total={total} onReset={answered > 0 ? () => setResetOpen(true) : undefined} />
-            <div className="test-pass__buttons">
-              {step >= 0 && (
-                <button type="button" className="test-pass__back" onClick={() => goTo(step - 1)}>
-                  Назад
-                </button>
-              )}
-              {step < 0 ? (
-                <button type="button" className="test-settings__cta-button" onClick={start}>
-                  {answered > 0 || returnTo !== null ? 'Продолжить' : 'Начать'}
-                </button>
-              ) : step < total - 1 ? (
-                <button
-                  type="button"
-                  className="test-settings__cta-button"
-                  disabled={run.answers[step] === undefined}
-                  onClick={() => goTo(step + 1)}
-                >
-                  Далее
-                </button>
-              ) : (
-                <button type="button" className="test-settings__cta-button" onClick={finish}>
-                  Завершить тест
-                </button>
-              )}
-            </div>
-          </>
+          <TaskPassButtons capsule label={step < total - 1 ? 'Далее' : 'Завершить тест'} advance={step < total - 1}
+            onBack={() => goTo(step - 1)} disabled={step < total - 1 && run.answers[step] === undefined}
+            onNext={step < total - 1 ? () => goTo(step + 1) : finish} />
         )}
 
         {toast && <Toast text={toast} className="test-pass__toast" />}
@@ -250,6 +225,10 @@ export function TestPass({ testId, blank: source, form, saveBlank, shuffle = fal
           current={step}
           rulesLabel={REGULATION_TITLE}
           onClose={() => setJumpOpen(false)}
+          onReset={answered ? () => {
+            setJumpOpen(false);
+            setResetOpen(true);
+          } : undefined}
           onPick={(index) => {
             setJumpOpen(false);
             goTo(index);

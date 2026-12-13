@@ -718,3 +718,37 @@
     transition: none;
   }
 }
+
+.conclusion-panel[data-diary] > .tf-entry-panel__head {
+  align-items: center;
+}
+
+[data-pm] .conclusion-panel[data-diary] > .tf-entry-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+}
+
+[data-pm] .conclusion-panel :is(.cc-part, .cc-rest__inner) {
+  background: transparent;
+}
+
+[data-pm] .conclusion-panel .cc-rest {
+  margin: 0;
+}
+
+.conclusion-panel .cc-chart {
+  padding-block-start: var(--space-3);
+}
+
+.conclusion-panel .cc-level p + p {
+  margin-block-start: var(--space-2);
+}
+
+[data-pm] .test-settings--compact .cc-wrap .test-settings__scroll .cc-alert {
+  padding: var(--space-4);
+  border: var(--hairline) solid var(--divider);
+  background: var(--glass-card);
+  box-shadow: none;
+}

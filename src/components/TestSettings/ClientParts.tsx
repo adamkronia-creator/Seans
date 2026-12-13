@@ -97,17 +97,8 @@ export function taskFacts(data: TaskSettingsData, deadline: string, permanent?: 
   ];
 }
 
-/** Ссылка «Все вопросы» в заголовке карточки: открывает окно со всеми вопросами (то же, что у экрана вопроса) */
-export function AllQuestionsLink({ onClick }: { onClick: () => void }) {
-  return (
-    <button type="button" className="pass-q__all" onClick={onClick}>
-      Все вопросы
-    </button>
-  );
-}
-
 /** Первый экран клиента: сообщение специалиста, инструкция и сведения перед началом, каждое своим блоком */
-export function ClientIntro({ message, rules, rulesTitle, facts, onOpenAll, task = false }: { message: string; rules: string[]; rulesTitle?: string; facts: ClientFact[]; task?: boolean; /** Ссылка «Все вопросы» в заголовке инструкции, как у вопроса */ onOpenAll?: () => void }) {
+export function ClientIntro({ message, rules, rulesTitle, facts, task = false }: { message: string; rules: string[]; rulesTitle?: string; facts: ClientFact[]; task?: boolean }) {
   const paragraphs = message
     .split(/\n{2,}/)
     .map((p) => p.trim())
@@ -124,7 +115,7 @@ export function ClientIntro({ message, rules, rulesTitle, facts, onOpenAll, task
         </FormPanel>
       )}
       {(!task || rules.length > 0) && (
-        <RegulationPanel rules={rules} task={task} title={rulesTitle} action={onOpenAll ? <AllQuestionsLink onClick={onOpenAll} /> : undefined} />
+        <RegulationPanel rules={rules} task={task} title={rulesTitle} />
       )}
       <FormPanel title="Параметры" diary>
         {() => (

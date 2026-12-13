@@ -1,13 +1,11 @@
+import { ClientMessagePanel, SettingsPanel } from './SettingsPanels';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { ScaleChips } from './ScaleChips';
 import { TestDescription } from './TestDescription';
 import { SettingsTabs } from './SettingsTabs';
 import { SettingsMaterials } from './SettingsMaterials';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentType, type SVGProps } from 'react';
-import {
-  IconTestChevronDown,
-  IconTestMic,
-} from '../icons';
+import { IconTestChevronDown } from '../icons';
 import { Switch } from '../Switch/Switch';
 import { OptionHelp } from '../OptionHelp/OptionHelp';
 import { HelpContext } from '../OptionHelp/HelpScenes';
@@ -21,11 +19,11 @@ import { DEFAULT_SENT_OPTIONS, type Message } from '../../data/messages';
 import { MESSAGE_LIMIT, testSettings } from '../../data/testSettings';
 import { testBlank } from '../../data/testBlank';
 import { SAVE_BLANK_LABEL, type OptionHelpId } from '../../data/optionHelp';
-import { CollapseCard, TestBlank } from './TestBlank';
+import { TestBlank } from './TestBlank';
 import { TestConclusion } from './TestConclusion';
 import { formatTestForm } from './FormMenu';
 import { RESULT_MODES, blindTitle, type ResultMode } from '../../data/resultMode';
-import { TestHeader } from './TestHeader';
+import { TestHeader, type TestProgress } from './TestHeader';
 import { TestPreview } from './TestPreview';
 import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { TestPass } from './TestPass';
@@ -47,7 +45,6 @@ import IconRowShuffle from '../../assets/icons/solar/shuffle.svg?react';
 import IconRowMain from '../../assets/icons/solar/chart-square.svg?react';
 import IconRowExtra from '../../assets/icons/solar/clipboard-add.svg?react';
 import IconRowPoints from '../../assets/icons/solar/calculator.svg?react';
-import IconRowMessage from '../../assets/icons/solar/chat-round-dots.svg?react';
 import './TestSettings.css';
 import './TestSettings.pm.css';
 
@@ -128,8 +125,8 @@ export function Row({
   );
 }
 
-export function SettingChoice<T extends string>({ Icon, label, hint, value, options, disabled, active, onChange, schedule }: {
-  schedule?: boolean;
+export function SettingChoice<T extends string>({ Icon, label, hint, value, options, disabled, active, onChange, checkmark }: {
+  checkmark?: boolean;
   Icon: Svg;
   label: string;
   hint?: string;
@@ -238,7 +235,7 @@ export function SettingChoice<T extends string>({ Icon, label, hint, value, opti
         <span className="ts-select__value">{selected}</span>
         <IconTestChevronDown className="ts-select__chevron" aria-hidden="true" />
       </button>
-      <div ref={menuRef} id={menuId} className="blank-answers ts-choice-menu" data-schedule={schedule || undefined} role="group" aria-label={label} {...{ popover: 'auto' }}>
+      <div ref={menuRef} id={menuId} className="blank-answers ts-choice-menu" data-checkmark={checkmark || undefined} role="group" aria-label={label} {...{ popover: 'auto' }}>
         {options.map((option) => (
           <button
             key={option.value}
@@ -345,7 +342,6 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   const testUrl = `${window.location.href.split('#')[0]}#/tests/${test.id}`;
   const copyUrl = (url: string) => void copyText(url).then((ok) => notify(ok ? 'Ссылка скопирована' : 'Не удалось скопировать'));
 
-  const chars = message.length;
   // Бланк, заключение и прохождение открываются как следующий экран: выезжают справа, «назад» возвращает к настройкам
   const openView = (next: View) => transition(() => setView(next), next === 'settings' ? 'back' : 'forward');
   const openConclusion = () => (conclusion ? openView('conclusion') : notify('Пример заключения этого теста пока недоступен'));
@@ -373,18 +369,24 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   // слепой тест без названия и значка методики
   const live = Boolean(passRequest) && view === 'pass';
 
+  const header = (progress?: TestProgress) => (
+    <TestHeader
+      progress={progress}
+      test={test}
+      client={live ? { blind: passRequest?.blind, title: passRequest?.blindTitle } : undefined}
+      status={live ? 'Тест от вашего специалиста' : locked && view === 'settings' ? 'Отправленный тест' : STATUS[view]}
+      onBack={view === 'settings' ? onBack : stepBack}
+    />
+  );
+
   return (
     <HelpContext.Provider value={{ test, blank: blank ?? null, conclusion: conclusion ?? null, form, testForms: data.forms, formDetails: formHint(test.id), duration: data.duration }}>
-    <section className={`test-settings${locked ? ' test-settings--sent' : ''}`}>
-      <TestHeader
-        test={test}
-        client={live ? { blind: passRequest?.blind, title: passRequest?.blindTitle } : undefined}
-        status={live ? 'Тест от вашего специалиста' : locked && view === 'settings' ? 'Отправленный тест' : STATUS[view]}
-        onBack={view === 'settings' ? onBack : stepBack}
-      />
+    <section className={`test-settings test-settings--compact${locked ? ' test-settings--sent' : ''}`}>
+      {(view !== 'pass' || !blank) && header()}
 
       {view === 'pass' && blank ? (
         <TestPass
+          header={header}
           testId={test.id}
           blank={blank}
           form={form}
@@ -419,7 +421,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         onBack={onBack}
         setup={
           <>
-            <CollapseCard title="Прохождение">
+            <SettingsPanel title="Прохождение">
               <ul className="ts-rows">
                 <Row Icon={IconRowBlind} label="Слепое тестирование">
                   <Switch checked={blind} disabled={locked} onChange={setBlind} label="Слепое тестирование" />
@@ -428,7 +430,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
                   <Switch checked={shuffle} disabled={locked} onChange={setShuffle} label="Перемешать вопросы" />
                 </Row>
                 {data.forms && (
-                  <SettingChoice
+                  <SettingChoice checkmark
                     Icon={IconRowForm}
                     label="Форма бланка"
                     value={form}
@@ -439,15 +441,15 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
                   />
                 )}
               </ul>
-            </CollapseCard>
+            </SettingsPanel>
 
-            <CollapseCard title="Заключение">
+            <SettingsPanel title="Заключение">
               <ul className="ts-rows">
                 <Row Icon={IconRowBlank} label={SAVE_BLANK_LABEL}>
                   <Switch checked={saveBlank} disabled={locked} onChange={setSaveBlank} label={SAVE_BLANK_LABEL} />
                 </Row>
                 {conclusion && (
-                  <SettingChoice
+                  <SettingChoice checkmark
                     Icon={IconRowResult}
                     label="Экран завершения"
                     value={result}
@@ -458,36 +460,16 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
                   />
                 )}
               </ul>
-            </CollapseCard>
+            </SettingsPanel>
 
-            <section className="ts-card ts-message-card">
-              <ul className="ts-rows">
-                <Row Icon={IconRowMessage} label="Сообщение для клиента">
-                  <Switch checked={messageOn} disabled={locked} onChange={setMessageOn} label="Сообщение для клиента" />
-                </Row>
-              </ul>
-              <div className={`blank-card__collapse${messageOn ? ' blank-card__collapse--open' : ''}`} aria-hidden={!messageOn}>
-                <div className="blank-card__inner">
-                  <div className="blank-card__body ts-message">
-                    <MessageField value={message} readOnly={locked} onChange={setMessage} />
-                    <div className="ts-message__foot">
-                      <span className="ts-message__count">
-                        {chars} / {MESSAGE_LIMIT}
-                      </span>
-                      <button type="button" disabled={locked} className="ts-message__mic" aria-label="Надиктовать сообщение">
-                        <IconTestMic />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
+            <ClientMessagePanel message={message} enabled={messageOn} locked={locked} limit={MESSAGE_LIMIT}
+              onChange={setMessage} onToggle={setMessageOn} />
           </>
         }
         description={
           <>
             {(data.questions || data.duration || data.age) && (
-              <CollapseCard title="Тестовая информация">
+              <SettingsPanel title="Общая информация">
                 <ul className="ts-rows ts-info-rows">
                   {data.questions !== undefined && (
                     <Row Icon={IconRowQuestions} label="Количество вопросов" value={data.questions} />
@@ -499,25 +481,26 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
                     <Row Icon={IconRowAge} label="Возраст" value={data.age} />
                   )}
                 </ul>
-              </CollapseCard>
+              </SettingsPanel>
             )}
-            <CollapseCard title="Описание теста">
-              <div className="ts-desc">
+            <SettingsPanel title="Описание теста">
+              <div className="task-settings__prose">
                 <TestDescription intro={data.intro} lead={data.lead} />
               </div>
-            </CollapseCard>
+            </SettingsPanel>
           </>
         }
         materials={
           <>
             <SettingsMaterials
+              className="task-settings__materials"
               blankLabel="Бланк тестирования"
               exampleLabel="Пример заключения"
               onBlank={blank ? openBlank : undefined}
               onExample={conclusion ? openConclusion : undefined}
             />
             {data.scales && (
-              <CollapseCard title="Шкалы и баллы">
+              <SettingsPanel title="Шкалы и баллы">
                 <ul className="ts-rows">
                   <li className="ts-row ts-row--top">
                     <IconRowMain className="ts-row__icon" aria-hidden="true" />
@@ -560,7 +543,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
                       ),
                   )}
                 </ul>
-              </CollapseCard>
+              </SettingsPanel>
             )}
 
             {!blank && !conclusion && !data.scales && <EmptyState icon={<IconRowForm />} title="Материалы пока недоступны" />}
@@ -571,7 +554,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       {locked ? (
         <div className="ts-watermark" aria-hidden="true" />
       ) : (
-        <div className="test-settings__cta test-settings__cta--capsule">
+        <div className="test-settings__cta test-settings__cta--capsule task-settings__cta">
           <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost" onClick={() => setSheet('preview')}>
             Предпросмотр
           </button>

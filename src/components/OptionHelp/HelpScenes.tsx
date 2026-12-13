@@ -7,7 +7,8 @@ import { HELP_SHOT, type HelpScene, type HelpSlide } from '../../data/optionHelp
 import { TestHeader } from '../TestSettings/TestHeader';
 import { TestPreview } from '../TestSettings/TestPreview';
 import { TestConclusion } from '../TestSettings/TestConclusion';
-import { CollapseCard, TestBlank } from '../TestSettings/TestBlank';
+import { SettingsPanel } from '../TestSettings/SettingsPanels';
+import { TestBlank } from '../TestSettings/TestBlank';
 import { FormOptions, formatTestForm } from '../TestSettings/FormMenu';
 import { TaskForm } from '../TestSettings/TaskForm';
 import { Avatar } from '../Avatar/Avatar';
@@ -56,10 +57,10 @@ export function slidesFor(slides: HelpSlide[], ctx: HelpTest): HelpSlide[] {
 
 /** Что рамкой отмечено в макете и что прокрутить в середину кадра */
 const MARKS: Partial<Record<HelpScene, string>> = {
-  'blind-off': '.test-settings__peer',
-  'blind-on': '.test-settings__peer',
+  'blind-off': '.task-pass-header__heading',
+  'blind-on': '.task-pass-header__heading',
   'blind-chat': '.tcard',
-  'blank-on': '.ts-action',
+  'blank-on': '.ts-materials .ts-row--link',
   'result-thanks': '.tp__done',
   'result-score': '.tp__sample',
   form: '.ts-row',
@@ -173,10 +174,10 @@ function Body({ scene, ctx }: { scene: HelpScene; ctx: HelpTest }) {
   const test = ctx.test as LibraryTest;
   if (scene === 'form' && ctx.testForms) {
     return (
-      <section className="test-settings hs__screen">
+      <section className="test-settings test-settings--compact hs__screen">
         <TestHeader test={test} status="Настройка тестирования" />
         <div className="test-settings__scroll ts-settings-page--setup hs__scroll">
-          <CollapseCard title="Прохождение">
+          <SettingsPanel title="Прохождение">
             <ul className="ts-rows">
               <li className="ts-row">
                 <IconForm className="ts-row__icon" />
@@ -188,7 +189,7 @@ function Body({ scene, ctx }: { scene: HelpScene; ctx: HelpTest }) {
                 )}
               </li>
             </ul>
-          </CollapseCard>
+          </SettingsPanel>
         </div>
       </section>
     );
@@ -198,14 +199,14 @@ function Body({ scene, ctx }: { scene: HelpScene; ctx: HelpTest }) {
     const order = blank ? [...blank.questions.keys()].reverse() : [];
     const mixed = blank ? { ...blank, questions: order.map((i) => blank.questions[i]) } : null;
     return mixed ? (
-      <section className="test-settings hs__screen">
+      <section className="test-settings test-settings--compact hs__screen">
         <TestPreview test={test} blank={mixed} blind={false} result="thanks" duration={duration} initialStage="progress" bare />
       </section>
     ) : null;
   }
   if (scene === 'blind-off' || scene === 'blind-on') {
     return blank ? (
-      <section className="test-settings hs__screen">
+      <section className="test-settings test-settings--compact hs__screen">
         <TestPreview test={test} blank={blank} blind={scene === 'blind-on'} result="thanks" duration={duration} bare />
       </section>
     ) : null;
@@ -213,7 +214,7 @@ function Body({ scene, ctx }: { scene: HelpScene; ctx: HelpTest }) {
   if (scene === 'result-thanks' || scene === 'result-score' || scene === 'result-full') {
     const result = scene === 'result-thanks' ? 'thanks' : scene === 'result-score' ? 'score' : 'full';
     return blank ? (
-      <section className="test-settings hs__screen">
+      <section className="test-settings test-settings--compact hs__screen">
         <TestPreview test={test} blank={blank} blind={false} result={result} duration={duration} initialStage="end" bare />
       </section>
     ) : null;
@@ -221,7 +222,7 @@ function Body({ scene, ctx }: { scene: HelpScene; ctx: HelpTest }) {
   if (scene === 'blind-chat') return <ChatScene test={test} />;
   // Остальные макеты — экраны специалиста под шапкой теста
   return (
-    <section className="test-settings hs__screen">
+    <section className="test-settings test-settings--compact hs__screen">
       <TestHeader test={test} status={scene === 'blank-view' ? 'Бланк тестирования' : 'Пример заключения'} />
       <div className="test-settings__scroll hs__scroll">
         {scene === 'blank-view' && blank && <TestBlank data={blank} fill={{ answers: sampleAnswers(blank) }} />}

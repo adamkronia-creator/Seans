@@ -848,18 +848,18 @@
   box-shadow: none;
 }
 
-.tf-entry-panel--state[data-diary] .blank-answer {
+:is(.tf-entry-panel--state, .assessment-question)[data-diary] .blank-answer {
   border: var(--hairline) solid var(--divider);
   background: var(--palette-white);
   background-clip: padding-box;
   color: var(--palette-black);
 }
 
-.tf-entry-panel--state[data-diary] .blank-answer:has(.blank-answer__input:checked) {
+:is(.tf-entry-panel--state, .assessment-question)[data-diary] .blank-answer:has(.blank-answer__input:checked) {
   border-color: var(--action-primary);
 }
 
-.tf-entry-panel--state[data-diary] .blank-answer__input:not(:checked) + .blank-answer__radio {
+:is(.tf-entry-panel--state, .assessment-question)[data-diary] .blank-answer__input:not(:checked) + .blank-answer__radio {
   border-color: color-mix(in srgb, var(--palette-black) 22%, var(--palette-white));
 }
 

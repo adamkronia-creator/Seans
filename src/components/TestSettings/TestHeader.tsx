@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { IconBack, IconHeartGrayLg, IconHeartRedLg } from '../icons';
+import { ActivityHeader } from './ActivityHeader';
+import { FavoriteButton } from '../LibraryCard/FavoriteButton';
 import { toggleFavorite, toggleTaskFavorite, useFavorites, useTaskFavorites, type LibraryItem } from '../../data/library';
 import { BLIND_FALLBACK_TITLE } from '../../data/resultMode';
 import './TestSettings.css';
@@ -7,7 +7,15 @@ import './TestSettings.css';
 /** Название без аббревиатуры (на случай, если она осталась в заголовке): «BDI: Шкала депрессии А. Бека» → «Шкала депрессии А. Бека» */
 export const shortTitle = (title: string) => title.replace(/^[^:]+:\s*/, '');
 
+export interface TestProgress {
+  at: number;
+  total: number;
+  answered: number;
+  onOpen: () => void;
+}
+
 interface TestHeaderProps {
+  progress?: TestProgress;
   test: LibraryItem;
   /** Задание или тест: у них отдельные «избранные» */
   kind?: 'test' | 'task';
@@ -20,58 +28,31 @@ interface TestHeaderProps {
    * но без «избранного» — это библиотека специалиста. Слепой тест клиенту не называют: значка нет, название нейтральное.
    */
   client?: { blind?: boolean; /** Название слепого теста («Тест №131020261007») */ title?: string };
-  /** Место под строкой шапки, куда экран кладёт свою полосу (шаги задания): она на той же подложке, что и шапка, одним слоем, как закреплённое сообщение в чате */
-  slotRef?: (el: HTMLDivElement | null) => void;
-  /** Предпросмотр в окне без панели: «Отмена» (крестик) стоит напротив «Назад» */
 }
 
-export function TestSettingsBack({ onBack }: { onBack?: () => void }) {
-  return (
-    <button type="button" className="test-settings__button" aria-label="Назад" disabled={!onBack} onClick={onBack}>
-      <IconBack />
-    </button>
-  );
-}
-
-/** Шапка экранов теста — как шапка открытого чата: назад, аватарка теста, название, раздел и сердечко «в избранное» на месте поиска и настроек */
-export function TestHeader({ test, kind = 'test', status, onBack, client, slotRef }: TestHeaderProps) {
+export function TestHeader({ test, kind = 'test', status, onBack, client, progress }: TestHeaderProps) {
   const testFavorites = useFavorites();
   const taskFavorites = useTaskFavorites();
   const favorite = (kind === 'task' ? taskFavorites : testFavorites).has(test.id);
   const toggle = kind === 'task' ? toggleTaskFavorite : toggleFavorite;
   const hidden = Boolean(client?.blind);
-  // Сердечко «подпрыгивает», когда тест только что добавили в избранное; у уже избранного при открытии экрана и при снятии — без движения
-  const [pop, setPop] = useState(false);
+  const title = hidden ? (client?.title ?? BLIND_FALLBACK_TITLE) : shortTitle(test.title);
   return (
-    <header className="test-settings__header">
-      <TestSettingsBack onBack={onBack} />
-      <div className="test-settings__peer">
-        {!hidden && (
-          <span className="test-settings__avatar">
-            <img className="test-settings__icon" src={test.icon} alt="" />
-          </span>
-        )}
-        <div className="test-settings__who">
-          <h1 className="test-settings__name">{hidden ? (client?.title ?? BLIND_FALLBACK_TITLE) : shortTitle(test.title)}</h1>
-          <p className="test-settings__status">{status}</p>
-        </div>
-      </div>
-      {!client && (
-        <button
-          type="button"
-          className={`test-settings__button${kind === 'task' ? ' test-settings__button--task-favorite' : ''}${favorite ? '' : ' test-settings__button--muted'}${pop && favorite ? ' is-pop' : ''}`}
-          aria-label={favorite ? 'Убрать из избранного' : 'Добавить в избранное'}
-          aria-pressed={favorite}
-          onAnimationEnd={() => setPop(false)}
-          onClick={() => {
-            setPop(!favorite);
-            toggle(test.id);
-          }}
-        >
-          {favorite ? <IconHeartRedLg /> : <IconHeartGrayLg />}
+    <ActivityHeader item={hidden ? undefined : test} title={title} subtitle={status} onBack={onBack}
+      trailing={progress ? (
+        <button type="button" className="task-pass-header__action task-pass-header__steps" aria-haspopup="dialog"
+          aria-label={`Все вопросы. ${progress.at} из ${progress.total}`} onClick={progress.onOpen}>
+          {progress.at} / {progress.total}
         </button>
+      ) : !client && (
+        <FavoriteButton plain title={title} favorite={favorite} onToggle={() => toggle(test.id)} />
+      )}>
+      {progress && (
+        <div className="test-pass__bar" role="progressbar" aria-label="Отвечено" aria-valuemin={0}
+          aria-valuemax={progress.total} aria-valuenow={progress.answered}>
+          <span style={{ width: `${progress.answered / progress.total * 100}%` }} />
+        </div>
       )}
-      {slotRef && <div className="test-settings__slot" ref={slotRef} />}
-    </header>
+    </ActivityHeader>
   );
 }

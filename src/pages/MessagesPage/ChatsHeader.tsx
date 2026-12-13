@@ -23,7 +23,7 @@ interface ChatsHeaderProps {
   aside?: ReactNode;
   /** Постоянное поле поиска под верхней строкой, например в каталоге тестов. */
   inlineSearch?: ReactNode;
-  compactTaskHeader?: boolean;
+  catalogHeader?: boolean;
   onAvatarClick?: () => void;
   avatarStory?: { onAdd: () => void; seen?: boolean; onOpen?: (anchor: HTMLElement) => void };
   inputRef?: Ref<HTMLInputElement>;
@@ -53,7 +53,7 @@ export function ChatsHeader({
   chipsLabel = 'Фильтр диалогов',
   aside,
   inlineSearch,
-  compactTaskHeader = false,
+  catalogHeader = false,
   onAvatarClick,
   avatarStory,
   inputRef,
@@ -119,8 +119,8 @@ export function ChatsHeader({
   );
 
   return (
-    <header className={compactTaskHeader ? 'chats-header chats-header--compact-task task-pass-header' : 'chats-header'}>
-      {(!compactTaskHeader || selection || searching) && <h1 className="visually-hidden">{heading}</h1>}
+    <header className={catalogHeader ? 'chats-header chats-header--catalog task-pass-header' : 'chats-header'}>
+      {(!catalogHeader || selection || searching) && <h1 className="visually-hidden">{heading}</h1>}
       {selection ? (
         <div key="select" className="chats-header__top chats-header__top--select">
           {selection}
@@ -144,7 +144,7 @@ export function ChatsHeader({
             Отмена
           </button>
         </div>
-      ) : compactTaskHeader ? (
+      ) : catalogHeader ? (
         <div key="main" className="chats-header__top task-pass-header__row">
           <button type="button" className="task-pass-header__action task-header-disc task-header-disc--start chats-header__task-profile"
             aria-label="Открыть профиль" onClick={onAvatarClick}>
@@ -184,7 +184,7 @@ export function ChatsHeader({
           )}
         </div>
       )}
-      {(!selection || compactTaskHeader) && inlineSearch}
+      {(!selection || catalogHeader) && inlineSearch}
       {chipsRow}
     </header>
   );

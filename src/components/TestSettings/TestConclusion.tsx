@@ -2,7 +2,7 @@ import { ReadMoreLabel } from './ReadMoreLabel';
 import { anchorToggle } from '../../utils/anchorToggle';
 import IconLinkDescription from '../../assets/icons/solar/document-text.svg?react';
 import IconLinkBlank from '../../assets/icons/solar/clipboard-list.svg?react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import IconDate from '../../assets/icons/solar/calendar.svg?react';
 import IconTime from '../../assets/icons/solar/clock-circle.svg?react';
 import IconDuration from '../../assets/icons/solar/stopwatch.svg?react';
@@ -12,9 +12,23 @@ import { IconTestReportExtra, IconTestReportMain } from '../icons';
 import { levelOf, levelsOf, showsCode, type ConclusionData, type ConclusionScale } from '../../data/conclusions';
 import { useRevealOnce } from '../../utils/useRevealOnce';
 import { ScaleSortButton, type ScaleOrder } from './ScaleSort';
-import { CollapseCard } from './TestBlank';
+import { FormPanel } from './FormPanel';
+import { SettingsLinkRow } from './SettingsMaterials';
 import './TestSettings.css';
 import './TestConclusion.css';
+
+function ConclusionPanel({ title, badge, id, children }: {
+  title: string;
+  badge?: ReactNode;
+  id: string;
+  children: ReactNode;
+}) {
+  return (
+    <FormPanel title={title} id={id} diary action={badge} className="conclusion-panel">
+      {() => children}
+    </FormPanel>
+  );
+}
 
 /** Число для показа: десятичная запятая и до двух знаков («3,2», «1,24»), целые без дроби */
 const fmt = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
@@ -177,7 +191,7 @@ function ScaleCharts({
       .map(({ s }) => s);
   }, [scales, canSort, order]);
   return (
-    <CollapseCard title={title} id={id} badge={canSort ? <ScaleSortButton order={order} onChange={setOrder} /> : undefined}>
+    <ConclusionPanel title={title} id={id} badge={canSort ? <ScaleSortButton order={order} onChange={setOrder} /> : undefined}>
       <div className="cc-chart cc-chart--flat">
         <ul className="cc-bars cc-bars--main">
           {rows.map((s, i) => (
@@ -234,7 +248,7 @@ function ScaleCharts({
           <span>{data.validity.text}</span>
         </p>
       )}
-    </CollapseCard>
+    </ConclusionPanel>
   );
 }
 
@@ -258,7 +272,7 @@ function ScaleBlock({
   onOpen: (code: string) => void;
 }) {
   return (
-    <CollapseCard title={title} id={id}>
+    <ConclusionPanel title={title} id={id}>
       <div className="cc-chart">
         <ul className="cc-bars cc-bars--main">
           {scales.map((s, i) => {
@@ -279,14 +293,14 @@ function ScaleBlock({
         </ul>
       </div>
       {legend && <Legend data={data} />}
-    </CollapseCard>
+    </ConclusionPanel>
   );
 }
 
 function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: ConclusionScale; onChart?: () => void }) {
   const [open, setOpen] = useState(false);
   const toggleDetails = (trigger: HTMLButtonElement) => {
-    const body = trigger.closest('.blank-card__body');
+    const body = trigger.closest('.tf-entry-panel__body');
     const rest = body?.querySelector<HTMLElement>(':scope > .cc-rest');
     anchorToggle(
       trigger,
@@ -315,7 +329,7 @@ function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: Conc
     </section>
   );
   return (
-    <CollapseCard
+    <ConclusionPanel
       title={scale.name}
       id={`cc-scale-${scale.code}`}
       badge={(data.overview || data.blocks) && showsCode(data, scale) ? <span className="cc-badge">Шкала {scale.code}</span> : undefined}
@@ -371,7 +385,7 @@ function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: Conc
           </div>
         </>
       )}
-    </CollapseCard>
+    </ConclusionPanel>
   );
 }
 
@@ -392,14 +406,9 @@ export function TestConclusionActions({ onOpenBlank, onOpenDescription }: Pick<T
     { label: 'Посмотреть описание теста', Icon: IconLinkDescription, onOpen: onOpenDescription },
   ];
   return (
-    <ul className="ts-actions">
+    <ul className="ts-card ts-materials task-settings__materials">
       {actions.map(({ label, Icon, onOpen }) => onOpen && (
-        <li key={label}>
-          <button type="button" className="ts-action" onClick={onOpen}>
-            <Icon className="ts-action__icon" />
-            <span className="ts-action__label">{label}</span>
-          </button>
-        </li>
+        <SettingsLinkRow key={label} Icon={Icon} label={label} onOpen={onOpen} />
       ))}
     </ul>
   );
@@ -420,39 +429,25 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, sca
   return (
     <>
       {!scalesOnly && (
-      <CollapseCard title="Общая информация" id="cc-info">
-        <ul className="cc-info">
-          <li>
-            <IconDate className="cc-info__icon" />
-            <span className="cc-info__label">Дата прохождения</span>
-            <span className="cc-info__value">{info.date}</span>
-          </li>
-          <li>
-            <IconTime className="cc-info__icon" />
-            <span className="cc-info__label">Время прохождения</span>
-            <span className="cc-info__value">{info.time}</span>
-          </li>
-          <li>
-            <IconDuration className="cc-info__icon" />
-            <span className="cc-info__label">Длительность</span>
-            <span className="cc-info__value">{info.duration}</span>
-          </li>
-          {info.age && (
-            <li>
-              <IconAge className="cc-info__icon" />
-            <span className="cc-info__label">Возраст</span>
-              <span className="cc-info__value">{info.age}</span>
-            </li>
+        <FormPanel title="Общая информация" id="cc-info" className="task-settings__panel" diary>
+          {() => (
+            <ul className="ts-rows ts-info-rows">
+              {[
+                { Icon: IconDate, label: 'Дата прохождения', value: info.date },
+                { Icon: IconTime, label: 'Время прохождения', value: info.time },
+                { Icon: IconDuration, label: 'Длительность', value: info.duration },
+                { Icon: IconAge, label: 'Возраст', value: info.age },
+                { Icon: IconForm, label: 'Форма бланка', value: form },
+              ].map(({ Icon, label, value }) => value && (
+                <li className="ts-row ts-row--info" key={label}>
+                  <Icon className="ts-row__icon" aria-hidden="true" />
+                  <span className="ts-row__label">{label}</span>
+                  <span className="ts-row__value">{value}</span>
+                </li>
+              ))}
+            </ul>
           )}
-          {form && (
-            <li>
-              <IconForm className="cc-info__icon" />
-            <span className="cc-info__label">Форма бланка</span>
-              <span className="cc-info__value">{form}</span>
-            </li>
-          )}
-        </ul>
-      </CollapseCard>
+        </FormPanel>
       )}
 
       {!scalesOnly && data.alert && (

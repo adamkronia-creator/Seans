@@ -5,16 +5,13 @@ import IconAddFolder from '../../assets/icons/solar/add-folder.svg?react';
 import { SendSheet } from '../../components/TestSettings/SendSheet';
 import { Badge } from '../../components/Badge/Badge';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { IconCloseMk } from '../../components/ChatItem/ChatIcons';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
-import { IconFolderPlus, IconPinned } from '../../components/FolderMenu/FolderIcons';
-import { RecipientSheet } from '../../components/TestSettings/TestActions';
+import { IconFolderPlus } from '../../components/FolderMenu/FolderIcons';
 import { setFolderItems, useFolders, type FolderScope } from '../../data/folders';
 import type { LibraryItem } from '../../data/library';
 import { plural } from '../../data/taskValues';
 import { guardBack } from '../../router';
 import { useExitAnimation } from '../../utils/exitAnimation';
-import { IconHeartGray, IconHeartRed } from '../../components/icons';
 
 /** Окно настроек тянет за собой экраны настройки теста и задания: грузится только когда понадобилось */
 const SendBatchSheet = lazy(() => import('../../components/TestSettings/SendBatch').then((m) => ({ default: m.SendBatchSheet })));
@@ -109,28 +106,24 @@ export function useLibrarySelection(o: Options) {
     if (!selecting) return undefined;
     const allFav = picked.every((p) => o.favorites.has(p.id));
     const allPinned = picked.every((p) => o.pinned.has(p.id));
-    const task = o.kind === 'task';
     return (
       <>
         <button type="button" className="chats-header__action" aria-label="Отменить выбор" onClick={clear}>
-          {task ? <IconBack /> : <IconCloseMk />}
+          <IconBack />
         </button>
         <span className="chats-header__count" aria-live="polite" aria-label={`Выбрано: ${n}`}>
-          {task ? (
-            <span className="library-selection__title">Выбрано<Badge count={n} /></span>
-          ) : <Badge count={n} variant="select" showZero />}
+          <span className="library-selection__title">Выбрано<Badge count={n} /></span>
         </span>
         <button
           type="button"
-          className={task ? 'chats-header__action task-heart-action' : 'chats-header__action'}
+          className="chats-header__action task-heart-action"
           aria-label={allFav ? 'Убрать из избранного' : 'Добавить в избранное'}
           onClick={() => {
             o.onSetFavorites(ids, !allFav);
-            const notify = task ? o.say : done;
-            notify(allFav ? `Убрано из избранного: ${count(n)}` : `Добавлено в избранное: ${count(n)}`);
+            o.say(allFav ? `Убрано из избранного: ${count(n)}` : `Добавлено в избранное: ${count(n)}`);
           }}
         >
-          {task ? <TaskHeart favorite={allFav} /> : allFav ? <IconHeartRed className="lib-sel__heart" /> : <IconHeartGray className="lib-sel__heart" />}
+          <TaskHeart favorite={allFav} />
         </button>
         <button
           type="button"
@@ -141,7 +134,7 @@ export function useLibrarySelection(o: Options) {
             done(allPinned ? `Откреплено: ${count(n)}` : `Закреплено: ${count(n)}`);
           }}
         >
-          {task ? (allPinned ? <span className="task-pin" aria-hidden="true" /> : <IconPin />) : <IconPinned />}
+          {allPinned ? <span className="task-pin" aria-hidden="true" /> : <IconPin />}
         </button>
         <button
           type="button"
@@ -150,7 +143,7 @@ export function useLibrarySelection(o: Options) {
           aria-haspopup="menu"
           onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
         >
-          {task ? <IconAddFolder /> : <IconFolderPlus />}
+          <IconAddFolder />
         </button>
       </>
     );
@@ -191,11 +184,9 @@ export function useLibrarySelection(o: Options) {
             else setStage('recipients');
           }}
         />
-        {stage === 'recipients' && (o.kind === 'task' ? (
-          <SendSheet noun="задания" batch={{ initial: to, onContinue: configure }} onClose={() => setStage(null)} />
-        ) : (
-          <RecipientSheet mode="many" onClose={() => setStage(null)} onSend={configure} />
-        ))}
+        {stage === 'recipients' && (
+          <SendSheet noun={o.kind === 'task' ? 'задания' : 'тесты'} batch={{ initial: to, onContinue: configure }} onClose={() => setStage(null)} />
+        )}
         {stage === 'settings' && (
           <Suspense fallback={null}>
           <SendBatchSheet

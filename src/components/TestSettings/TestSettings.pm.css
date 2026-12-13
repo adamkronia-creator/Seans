@@ -182,7 +182,7 @@
   backdrop-filter: var(--controls-blur);
 }
 
-[data-pm] .test-settings--task > .task-pass-header {
+[data-pm] .test-settings--compact > .task-pass-header {
   border-block-end: var(--controls-outline);
 }
 
@@ -561,15 +561,6 @@
   padding: var(--field-pad-y) var(--row-pad-x);
 }
 
-/* Вопрос теста — одна панель, как «Инструкция»: заливка у заголовка и у вопроса с вариантами, между ними прозрачный просвет 1 px (линии нет) */
-[data-pm] .pass-q__head {
-  border-bottom: 0;
-}
-
-[data-pm] .pass-q__body {
-  background: var(--glass-card);
-}
-
 /* Две кнопки в ряд: слева «Предпросмотр» (стекло), справа «Использовать» (синее стекло); зазор 12 */
 [data-pm] .test-settings__cta:not(.test-pass__cta) {
   display: flex;
@@ -591,7 +582,7 @@
 }
 
 /* ——— Полоса шагов задания: продолжение стеклянной подложки шапки вниз, текст на ней читается на любом фоне-сцене ——— */
-/* Полоса шагов лежит внутри шапки (место .test-settings__slot) и на её подложке: шапка и полоса — одна панель, как закреплённое сообщение в чате */
+/* Полоса шагов лежит внутри шапки и на её подложке: шапка и полоса — одна панель, как закреплённое сообщение в чате */
 [data-pm] .pass-strip {
   position: relative;
 }
@@ -680,22 +671,6 @@
   width: var(--size-icon-lg);
   height: var(--size-icon-lg);
   color: var(--text-secondary);
-}
-
-/* Шапка с полосой: две строки, между ними 12; снизу отступ даёт сама полоса */
-[data-pm] .test-settings__header:has(.test-settings__slot:not(:empty)) {
-  flex-wrap: wrap;
-  row-gap: var(--header-bottom);
-  padding-bottom: 0;
-}
-
-[data-pm] .test-settings__slot {
-  flex: 0 0 calc(100% + var(--page-gutter) * 2);
-  margin: 0 calc(var(--page-gutter) * -1);
-}
-
-[data-pm] .test-settings__slot:empty {
-  display: none;
 }
 
 /* Телефон растянут на всю высоту: по 16 до верхнего и нижнего краёв экрана (с безопасными зонами) */
@@ -971,7 +946,7 @@
   }
 }
 
-.ts-choice-menu[data-schedule] {
+.ts-choice-menu[data-checkmark] {
   scrollbar-width: none;
   padding: var(--space-2);
   border-radius: var(--radius-lg);
@@ -981,11 +956,11 @@
   outline-offset: var(--controls-outline-offset);
 }
 
-.ts-choice-menu[data-schedule]::-webkit-scrollbar {
+.ts-choice-menu[data-checkmark]::-webkit-scrollbar {
   display: none;
 }
 
-.ts-choice-menu[data-schedule] button.blank-answer {
+.ts-choice-menu[data-checkmark] button.blank-answer {
   --controls-outline: none;
   display: flex;
   justify-content: space-between;
@@ -998,18 +973,18 @@
   font: var(--type-label);
 }
 
-.ts-choice-menu[data-schedule] button.blank-answer::after {
+.ts-choice-menu[data-checkmark] button.blank-answer::after {
   content: '';
   width: var(--space-4);
   height: var(--space-4);
 }
 
-.ts-choice-menu[data-schedule] button.blank-answer[aria-pressed=true] {
+.ts-choice-menu[data-checkmark] button.blank-answer[aria-pressed=true] {
   background: var(--accent-gradient);
   color: var(--palette-white);
 }
 
-.ts-choice-menu[data-schedule] button.blank-answer[aria-pressed=true]::after {
+.ts-choice-menu[data-checkmark] button.blank-answer[aria-pressed=true]::after {
   background: currentColor;
   mask: url('../../assets/icons/solar/check.svg') center / contain no-repeat;
 }

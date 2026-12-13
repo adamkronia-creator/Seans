@@ -12,7 +12,7 @@
   --floating-row: var(--floating-search-row);
 }
 
-[data-pm] :is(.catalog-library:not([data-tasks]), .messages--dialogs)[data-selecting] {
+[data-pm] .messages--dialogs[data-selecting] {
   --floating-search-row: 0px;
   --floating-shift: 0px;
 }
@@ -116,7 +116,7 @@
     scroll-timeline: --floating-list block;
   }
 
-  [data-pm] :is(.catalog-library, .messages--dialogs):is([data-tasks], :not([data-selecting])) :is(.floating-search .search-field, .chats-header > .screen-header__chips) {
+  [data-pm] :is(.catalog-library, .messages--dialogs:not([data-selecting])) :is(.floating-search .search-field, .chats-header > .screen-header__chips) {
     translate: none;
     animation: floating-row-scroll linear both;
     animation-timeline: --floating-list;

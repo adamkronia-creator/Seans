@@ -4,7 +4,7 @@ import { blindTitle, type ResultMode } from '../../data/resultMode';
 import type { TestBlankData } from '../../data/testBlank';
 import { ClientIntro, testFacts } from './ClientParts';
 import { REGULATION_TITLE } from './FormPanel';
-import { FillMeter } from './PassParts';
+import { TaskPassButtons } from './PassParts';
 import { TestDone } from './TestDone';
 import { TestHeader } from './TestHeader';
 import { ADVANCE_MS, JumpSheet, PassQuestion } from './TestPassSingle';
@@ -124,9 +124,16 @@ export function TestPreview({ test, blank: fullBlank, blind, result, duration, m
           <div className="tp__status" aria-hidden="true">
             <span className="tp__notch" />
           </div>
-          <TestHeader test={test} client={{ blind, title }} status="Тест от вашего специалиста" />
+          <TestHeader test={test} client={{ blind, title }} status="Тест от вашего специалиста"
+            progress={stage === 'end' ? undefined : {
+              at: stage === 'start' ? 0 : index + 1, total, answered,
+              onOpen: () => {
+                window.clearTimeout(advance.current);
+                setJumpOpen(true);
+              },
+            }} />
           <div className="test-settings__scroll tp__screen" key={stage} ref={screenRef}>
-            {stage === 'start' && <ClientIntro message={message} rules={blank.rules} facts={testFacts(total, duration)} onOpenAll={() => setJumpOpen(true)} />}
+            {stage === 'start' && <ClientIntro message={message} rules={blank.rules} facts={testFacts(total, duration)} />}
             {stage === 'progress' && (
               <PassQuestion
                 data={blank}
@@ -136,10 +143,6 @@ export function TestPreview({ test, blank: fullBlank, blind, result, duration, m
                 missing={false}
                 onChoose={(answer) => setPicked({ ...picked, [index]: answer })}
                 onPick={onPick}
-                onOpenAll={() => {
-                  window.clearTimeout(advance.current);
-                  setJumpOpen(true);
-                }}
               />
             )}
             {stage === 'end' && <TestDone testId={test.id} result={result} />}
@@ -147,27 +150,14 @@ export function TestPreview({ test, blank: fullBlank, blind, result, duration, m
 
           {stage !== 'end' && (
             <div className="test-settings__cta test-pass__cta tp__footer">
-              <FillMeter label="Отвечено" done={answered} total={total} />
-              <div className="test-pass__buttons">
-                {stage === 'progress' && (
-                  <button type="button" className="test-pass__back" onClick={() => (index === 0 ? toStage('start') : goTo(index - 1))}>
-                    Назад
-                  </button>
-                )}
-                {stage === 'start' ? (
-                  <button type="button" className="test-settings__cta-button" onClick={() => toStage('progress')}>
-                    Начать
-                  </button>
-                ) : last ? (
-                  <button type="button" className="test-settings__cta-button" onClick={() => toStage('end')}>
-                    Завершить тест
-                  </button>
-                ) : (
-                  <button type="button" className="test-settings__cta-button" disabled={picked[index] === undefined} onClick={() => goTo(index + 1)}>
-                    Далее
-                  </button>
-                )}
-              </div>
+              {stage === 'start' ? (
+                <TaskPassButtons capsule label="Начать" onNext={() => toStage('progress')} />
+              ) : (
+                <TaskPassButtons capsule label={last ? 'Завершить тест' : 'Далее'} advance={!last}
+                  disabled={!last && picked[index] === undefined}
+                  onBack={() => index === 0 ? toStage('start') : goTo(index - 1)}
+                  onNext={() => last ? toStage('end') : goTo(index + 1)} />
+              )}
             </div>
           )}
         </div>
@@ -177,7 +167,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, duration, m
         <JumpSheet
           total={total}
           answers={picked}
-          current={index}
+          current={stage === 'start' ? -1 : index}
           rulesLabel={REGULATION_TITLE}
           onClose={() => setJumpOpen(false)}
           onPick={(i) => {

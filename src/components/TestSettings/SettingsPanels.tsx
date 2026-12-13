@@ -1,0 +1,34 @@
+import type { ReactNode } from 'react';
+import { Switch } from '../Switch/Switch';
+import { Collapse } from '../Collapse/Collapse';
+import { FormPanel } from './FormPanel';
+import { DiaryAnswer } from './DiaryAnswer';
+import './TaskForm.css';
+import './TaskSettings.css';
+
+export function SettingsPanel({ title, children }: { title: string; children: ReactNode }) {
+  return <FormPanel title={title} className="task-settings__panel" diary>{() => children}</FormPanel>;
+}
+
+export function ClientMessagePanel({ message, enabled, locked, limit, onChange, onToggle }: {
+  message: string;
+  enabled: boolean;
+  locked: boolean;
+  limit: number;
+  onChange: (value: string) => void;
+  onToggle: (value: boolean) => void;
+}) {
+  return (
+    <FormPanel title="Сообщение для клиента" className="task-settings__message" diary
+      action={<Switch checked={enabled} disabled={locked} onChange={onToggle} label="Сообщение для клиента" />}>
+      {() => (
+        <Collapse open={enabled}>
+          <div className="task-settings__message-field">
+            <DiaryAnswer id="ts-message" label="Сообщение для клиента" placeholder="Напишите сообщение"
+              value={message} limit={limit} rows={2} readOnly={locked || !enabled} onChange={onChange} />
+          </div>
+        </Collapse>
+      )}
+    </FormPanel>
+  );
+}

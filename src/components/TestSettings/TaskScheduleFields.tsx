@@ -27,10 +27,10 @@ export function TaskScheduleFields({ schedule, diary, onChange, disabled = false
       </Row>
       {permanent && (
         <>
-          {diary && <SettingChoice schedule Icon={IconCalendar} label="Период ведения" value={String(days)} active={active} disabled={disabled}
+          {diary && <SettingChoice checkmark Icon={IconCalendar} label="Период ведения" value={String(days)} active={active} disabled={disabled}
             options={JOURNAL_PERIODS.map((value) => ({ value: String(value), label: value ? journalDays(value) : 'Без срока' }))}
             onChange={(value) => onChange({ days: Number(value) })} />}
-          <SettingChoice schedule Icon={IconList} label="Лимит записей" value={String(limit)} active={active} disabled={disabled}
+          <SettingChoice checkmark Icon={IconList} label="Лимит записей" value={String(limit)} active={active} disabled={disabled}
             options={PERMANENT_LIMITS.map((value) => ({ value: String(value), label: limitText(value) }))}
             onChange={(value) => onChange({ limit: Number(value) })} />
         </>

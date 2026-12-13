@@ -45,7 +45,7 @@
   display: block;
   width: var(--favorite-icon-size, var(--size-icon-lg));
   height: var(--favorite-icon-size, var(--size-icon-lg));
-  background: var(--palette-black);
+  background: var(--text-primary);
   mask: url('../../assets/icons/solar/heart.svg') center / contain no-repeat;
 }
 
