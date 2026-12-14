@@ -292,6 +292,7 @@ export function MessageBubble({
   const gesture = useRef<{ x: number; y: number; mode: 'idle' | 'swipe' | 'cancel'; timer?: number } | null>(null);
   // Чем нажали: мышь (правая кнопка открывает меню) или палец (долгое нажатие уже выбрало сообщение, меню браузера не нужно)
   const pointerKind = useRef('touch');
+  const pendingTap = useRef(false);
   // Пост канала всегда в белом стекле, как у подписчиков: свои публикации выглядят так же, как чужие
   const post = chatKind === 'channel';
   const out = message.from === 'me' && !post;
@@ -353,7 +354,8 @@ export function MessageBubble({
 
   const onPointerDown = (e: PointerEvent) => {
     pointerKind.current = e.pointerType;
-    if ((e.target as HTMLElement).closest('button')) return;
+    pendingTap.current = false;
+    if (!e.isPrimary || e.button !== 0 || (e.target as Element).closest('button, a')) return;
     const g: { x: number; y: number; mode: 'idle' | 'swipe' | 'cancel'; timer?: number } = { x: e.clientX, y: e.clientY, mode: 'idle', timer: 0 };
     // Выбор уже идёт: касание только отмечает, долгое нажатие не нужно
     if (!selecting) {
@@ -426,10 +428,16 @@ export function MessageBubble({
     onPointerMove,
     onPointerUp: (e: PointerEvent) => {
       const g = gesture.current;
-      // Короткое касание без сдвига открывает меню сразу, удерживать не нужно
-      const tap = g?.mode === 'idle' && !(e.target as HTMLElement).closest('button') && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 10;
+      pendingTap.current = g?.mode === 'idle' && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 10;
       end();
-      if (tap && ref.current) onMenu(message, ref.current.getBoundingClientRect());
+    },
+    // На телефоне click после pointerup может попасть в только что открытое
+    // меню. Сначала завершаем клик по сообщению, затем показываем действия.
+    onClick: (e: React.MouseEvent<HTMLLIElement>) => {
+      const tap = pendingTap.current;
+      pendingTap.current = false;
+      if (!tap || (e.target as Element).closest('button, a')) return;
+      onMenu(message, e.currentTarget.getBoundingClientRect());
     },
     onPointerCancel: end,
     onContextMenu: (e: React.MouseEvent) => {
