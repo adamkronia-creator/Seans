@@ -1,6 +1,7 @@
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { contactOf, lastSeenLabel } from '../../data/contacts';
 import { markRead, useChats } from '../../data/chatStore';
 import { countText, isMember, useAllGroups } from '../../data/groups';
 import { SearchField } from '../../components/SearchField/SearchField';
@@ -26,6 +27,15 @@ import { centerChips } from '../../utils/centerChips';
 import { StoryComposer, StoryViewer } from '../../components/Stories/Stories';
 import { isSeen, useStoryAuthors, type StoryAuthor } from '../../data/stories';
 import './MessagesPage.css';
+
+function searchStatus(chat: Chat, isPublic?: boolean) {
+  if (chat.favorites) return 'Только для вас';
+  if (chat.kind === 'channel') return isPublic ? 'Публичный канал' : 'Частный канал';
+  if (chat.kind === 'group') return isPublic ? 'Открытая группа' : 'Частная группа';
+  const status = contactOf(chat.id)?.status;
+  if (chat.online || status === 'в сети') return 'В сети';
+  return lastSeenLabel(chat.id, status?.replace(/^был\(а\) /i, '') || 'недавно');
+}
 
 /** 'all' или номер папки */
 type Filter = string;
@@ -312,7 +322,7 @@ export function MessagesPage() {
 
   // Цвет чипсов идёт за положением страниц, а не прыгает на середине
   const onPosition = useCallback((position: number, via?: PositionVia) => {
-    const chips = root.current?.querySelectorAll<HTMLElement>('.screen-header__chips .chip');
+    const chips = root.current?.querySelectorAll<HTMLElement>('.chats-header .screen-header__chips .chip');
     if (chips) followChips(chips, position, via);
     const row = root.current?.querySelector<HTMLElement>('.screen-header__chips');
     if (row) centerChips(row, position, '.chip', via);
@@ -389,13 +399,10 @@ export function MessagesPage() {
 
       {searching && (
         <SearchHub onClose={closeSearch} scope="chats" query={query} initial={recentChats}
-          categories={[['all', 'Чаты'], ['person', 'Личные'], ['group', 'Группы'], ['channel', 'Каналы'],
-            ...folders.map((f): [string, string] => [`folder-${f.id}`, f.name])]}
           entries={[...lists[filters.indexOf('all')], ...found].map((chat) => ({
             id: chat.id, name: chat.name, short: chat.name.split(' ')[0], image: chat.avatar,
-            note: chat.lastMessage || (chat.kind === 'channel' ? 'Канал' : chat.kind === 'group' ? 'Группа' : 'Личный чат'),
-            tags: [chat.kind ?? (chat.favorites ? 'saved' : 'person'),
-              ...folders.filter((f) => f.ids.includes(chat.id)).map((f) => `folder-${f.id}`)],
+            note: searchStatus(chat, publicGroups.find((group) => group.chatId === chat.id)?.isPublic),
+            kind: chat.kind ?? (chat.favorites ? 'saved' : 'person'),
           }))}
           onOpen={(id) => {
             const chat = chats.find((item) => item.id === id);

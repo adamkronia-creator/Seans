@@ -45,46 +45,20 @@
   from { transform: translateY(var(--space-10)); opacity: 0; }
 }
 
-.hub-tabs,
-.hub-strip {
+[data-pm] .messages .search-hub > .screen-header__chips.hub-tabs {
+  position: relative;
+  inset: auto;
+  translate: none;
+  flex: none;
+  margin-inline: var(--floating-inset);
+}
+
+.search-hub .hub-strip {
   display: flex;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scrollbar-width: none;
-  flex: none;
-}
-
-.hub-tabs {
-  position: relative;
-  gap: var(--space-2);
-  margin: 0 var(--chip-capsule-inset);
-  padding: var(--chip-capsule-pad);
-  background: var(--controls-fill);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-  border-radius: var(--radius-full);
-  backdrop-filter: var(--controls-blur);
-}
-
-[data-pm] .hub-tabs .chip:not(.chip--active) {
-  color: var(--text-secondary);
-  background: transparent;
-}
-
-[data-pm] .hub-tabs .chip--active {
-  background: transparent;
-  color: var(--action-primary-text);
-}
-
-[data-pm] .hub-tabs .chip {
-  position: relative;
-  transition: color var(--dur-quick) ease;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hub-tabs .chips-pill {
-    transition: transform var(--dur-base) var(--ease-ios), width var(--dur-base) var(--ease-ios);
-  }
+  touch-action: pan-x pan-y pinch-zoom;
 }
 
 .hub-results {

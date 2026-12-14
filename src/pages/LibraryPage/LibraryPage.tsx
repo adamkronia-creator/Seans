@@ -516,7 +516,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     }
   };
 
-  const showSuggest = (catalogDesign ? searching : focused) && view.query === '' && (view.history.length > 0 || picks.length > 0);
+  const showSuggest = catalogDesign ? searching : focused && view.query === '' && (view.history.length > 0 || picks.length > 0);
   const applyPick = (pick: QuickPick) => {
     if (!(view.filters[pick.facet] ?? []).includes(pick.option)) toggleOption(kind, pick.facet, pick.option);
     closeSearch();
@@ -664,15 +664,12 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
       {catalogDesign && searching && (
         <SearchHub onClose={closeSearch} scope={kind} query={view.query} initial={recent}
-          categories={[['all', kind === 'test' ? 'Тесты' : 'Задания'], ['star', 'Избранное'], ['pin', 'Закреплённые'],
-            ...folders.map((f): [string, string] => [`folder-${f.id}`, f.name])]}
           entries={listings[sections.indexOf('all')].ids.map((id) => {
             const item = byItem.get(id)!;
             return {
-              id, name: item.abbr ? `${item.abbr} · ${item.title}` : item.title, short: item.abbr, image: item.catalogCover ?? item.icon,
-              note: item.catalogDescription ?? item.description,
-              tags: [favorites.has(id) ? 'star' : '', pinned.has(id) ? 'pin' : '',
-                ...folders.filter((f) => f.ids.includes(id)).map((f) => `folder-${f.id}`)],
+              id, name: item.title, short: item.abbr, image: item.catalogCover ?? item.icon,
+              note: (kind === 'test' ? item.abbr : taskApproachLabel(id)) ?? '',
+              favorite: favorites.has(id),
             };
           })}
           quick={suggestions}
