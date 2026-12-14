@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
 import IconKeyboard from '../../assets/icons/keyboard.svg?react';
+import { reducedMotion } from '../../utils/swipe';
 import { guardBack } from '../../router';
 import { useBackHandler } from '../../utils/backHandler';
 import { EmojiPanel } from './EmojiPanel';
@@ -51,6 +52,7 @@ function RoundButton({ settled, className, ...props }: ButtonHTMLAttributes<HTML
 
 export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead, above }: MessageInputProps) {
   const [text, setText] = useState('');
+  const [closingEmoji, setClosingEmoji] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const settled = useRef(false);
   useEffect(() => {
@@ -143,6 +145,7 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
   }, [bar]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setPanel = (open: boolean) => {
+    setClosingEmoji(!open && !reducedMotion());
     setEmojiOpen(open);
     // Лента подстраивается под новую высоту после перерисовки
     requestAnimationFrame(() => onLayoutChange?.());
@@ -206,9 +209,12 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
 
   const panelVisible = emojiOpen && !bar;
   useBackHandler(panelVisible, () => setPanel(false));
-  useEffect(() => panelVisible ? guardBack(() => setEmojiOpen(false)) : undefined, [panelVisible]);
+  useEffect(() => panelVisible ? guardBack(() => setPanel(false)) : undefined, [panelVisible]);
   useEffect(() => {
-    if (bar || active === false) setEmojiOpen(false);
+    if (bar || active === false) {
+      setEmojiOpen(false);
+      setClosingEmoji(false);
+    }
   }, [active, bar]);
 
   const toggleEmoji = () => {
@@ -237,7 +243,7 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
   }
 
   return (
-    <div ref={wrapRef} className={`composer-wrap${emojiOpen ? ' composer-wrap--panel' : ''}`}>
+    <div ref={wrapRef} className={`composer-wrap${emojiOpen || closingEmoji ? ' composer-wrap--panel' : ''}`}>
       {reply && (
         <div className="reply-bar">
           {reply.edit ? <IconPenNew className="reply-bar__icon" /> : <IconReply className="reply-bar__icon" />}
@@ -352,7 +358,17 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
         )}
       </div>
 
-      {emojiOpen && <EmojiPanel onPick={insertEmoji} />}
+      {(emojiOpen || closingEmoji) && (
+        <div
+          className={closingEmoji ? 'composer-picker composer-picker--closing' : 'composer-picker'}
+          {...(closingEmoji ? { inert: '' } : {})}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget) setClosingEmoji(false);
+          }}
+        >
+          <EmojiPanel onPick={insertEmoji} />
+        </div>
+      )}
     </div>
   );
 }

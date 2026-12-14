@@ -102,7 +102,7 @@
 }
 
 [data-pm] :is(.catalog-library, .messages--dialogs) .screen-header__chips,
-[data-pm] :is(.catalog-library .catalog-search, .messages--dialogs .chats-header, .sheet .sheet-menu-search) .search-field,
+[data-pm] :is(.catalog-library .catalog-search, .messages--dialogs .chats-header, .sheet .sheet-menu-search, .archive__search) .search-field,
 [data-pm] .screen-header__chips:is(.ts-settings-chips, .send-sheet__folders, .ptabs--compact) {
   border-radius: var(--radius-full);
   background: var(--controls-fill);
@@ -121,11 +121,11 @@
   outline-offset: var(--controls-outline-offset);
 }
 
-[data-pm] :is(.catalog-library .catalog-search, .messages--dialogs .chats-header, .sheet .sheet-menu-search) .search-field {
+[data-pm] :is(.catalog-library .catalog-search, .messages--dialogs .chats-header, .sheet .sheet-menu-search, .archive__search) .search-field {
   border: 0;
 }
 
-[data-pm] :is(.catalog-library .catalog-search, .messages--dialogs .chats-header, .sheet .sheet-menu-search) .search-field:focus-within {
+[data-pm] :is(.catalog-library .catalog-search, .messages--dialogs .chats-header, .sheet .sheet-menu-search, .archive__search) .search-field:focus-within {
   outline-color: var(--border-focus);
   box-shadow: none;
 }

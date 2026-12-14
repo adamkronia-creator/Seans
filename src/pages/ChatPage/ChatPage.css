@@ -1035,3 +1035,9 @@
     gap: var(--space-1);
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat__top.chat__select {
+    animation: drop-in var(--dur-base) var(--ease-ios) backwards;
+  }
+}

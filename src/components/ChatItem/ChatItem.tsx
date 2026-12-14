@@ -24,7 +24,7 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, hidePre
   const pinned = chat.favorites === true;
   const cls = ['chat-item', chat.unread > 0 && 'chat-item--unread', pinned && 'chat-item--pinned', selected && 'chat-item--selected'].filter(Boolean).join(' ');
   const { handlers, swallow } = useLongPress(onLongPress ? (el) => onLongPress(chat, el) : undefined);
-  // «Избранное» — компактная строка без шеврона: без времени и счётчика
+  // «Избранное» — компактная строка без шеврона: без счётчика
   if (pinned) {
     return (
       <li className={`${cls} chat-item--compact`}>
@@ -39,6 +39,7 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, hidePre
           <span className="chat-item__body">
             <span className="chat-item__row chat-item__row--top">
               <span className="chat-item__name">{chat.name}</span>
+              {chat.time && <span className="chat-item__time">{chat.time}</span>}
             </span>
             <span className="chat-item__row chat-item__row--bottom">
               <span className="chat-item__preview">{chat.lastMessage}</span>

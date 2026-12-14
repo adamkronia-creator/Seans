@@ -57,7 +57,7 @@ function previewOf(groups: MessageGroup[] | undefined, kind?: Chat['kind']): Pic
   return { lastMessage: text, time: last.time, outgoing: last.from === 'me' ? (last.status === 'read' || !last.status ? 'read' : 'sent') : undefined, lastAuthor: undefined };
 }
 
-let chats: Chat[] = CHATS.map((c) => ({ ...c, ...previewOf(MESSAGES[c.id], c.kind) }));
+let chats: Chat[] = CHATS.map((c) => ({ ...c, ...previewOf(messages[c.id], c.kind) }));
 
 const subscribe = (cb: () => void) => {
   listeners.add(cb);
@@ -201,8 +201,12 @@ export function markRead(id: string) {
 }
 
 function setPreview(chatId: string) {
-  const p = previewOf(messages[chatId], chats.find((c) => c.id === chatId)?.kind);
-  if (p) chats = chats.map((c) => (c.id === chatId ? { ...c, ...p } : c));
+  const chat = chats.find((c) => c.id === chatId);
+  if (!chat) return;
+  const preview = previewOf(messages[chatId], chat.kind) ?? (chat.favorites
+    ? { time: '', lastMessage: CHATS.find((c) => c.favorites)?.lastMessage ?? '', outgoing: undefined }
+    : undefined);
+  if (preview) chats = chats.map((c) => (c.id === chatId ? { ...c, ...preview } : c));
 }
 
 /** Первое сообщение делает созданный из контактов пустой чат видимым в списке: он встаёт вверх, под закреплёнными */

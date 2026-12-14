@@ -67,8 +67,8 @@ export const CHATS: Chat[] = [
     id: 'favorites',
     name: 'Избранное',
     favorites: true,
-    lastMessage: 'Вы прошли «Сокращённый многофакторный опросник»',
-    time: '00:00',
+    lastMessage: 'Здесь можно сохранять сообщения',
+    time: '',
     unread: 5,
   },
   {

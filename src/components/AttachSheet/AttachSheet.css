@@ -69,27 +69,37 @@
   white-space: nowrap;
 }
 
-.at-tile__disc {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px; /* grid:ok — диск как у «Скопировать» в окне отправки */
-  height: 56px; /* grid:ok — то же */
-  border-radius: var(--radius-full);
-  background: var(--sheet-tile-strong);
-  color: var(--text-link);
-  font-size: var(--size-icon-lg);
+.sheet.send-sheet.attach-sheet--menu {
+  block-size: auto;
 }
 
-.at-tile:active .at-tile__disc {
+.attach-sheet .at-card {
+  flex-shrink: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: var(--sheet-gutter);
+  gap: var(--space-4);
+}
+
+.attach-sheet .at-photos {
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.attach-sheet .at-tiles {
+  padding: 0;
+}
+
+.at-tile:active .send-tools__disc {
   background: var(--sheet-tile-press);
 }
 
-/* Строки как в окне «Отправить»: те же отступы (значок 48, зазор 12, строка не ниже --row-h-2, до первого и от последнего столько же, сколько между строками), подписи как в меню тестов и заданий */
 .at-list {
   display: flex;
   flex-direction: column;
-  margin: calc(var(--space-1) * -1) 0;
+  gap: var(--space-4);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -97,41 +107,18 @@
 .at-row {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
   width: 100%;
-  min-height: var(--row-h-2);
   color: var(--text-primary);
   text-align: left;
 }
 
-/* Круглый значок с цветом теста: градиент и светлая рамка, как у строк меню */
 .at-row__avatar {
-  position: relative;
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: var(--space-12);
-  height: var(--space-12);
-  border: 1px solid var(--glass-border-blue);
+  flex: none;
+  width: var(--list-avatar-size);
+  height: var(--list-avatar-size);
   border-radius: var(--radius-full);
-  isolation: isolate;
-}
-
-.at-row__avatar::before {
-  content: '';
-  position: absolute;
-  inset: -1px; /* grid:ok — перекрывает рамку 1 px */
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--tint) 65%, var(--palette-white)), var(--tint));
-  opacity: 0.9;
-}
-
-.at-row__icon {
-  width: 36px; /* grid:ok — картинка значка теста, как в меню */
-  height: 36px; /* grid:ok — то же */
+  object-fit: cover;
 }
 
 .at-row__text {
@@ -144,7 +131,7 @@
 .at-row__title {
   overflow: hidden;
   color: var(--text-primary);
-  font: var(--type-headline);
+  font: var(--type-list-title);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -152,10 +139,10 @@
 .at-row__note {
   overflow: hidden;
   color: var(--text-secondary);
-  font: var(--type-label);
-  font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font: var(--type-list-preview);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .at-empty {
@@ -164,12 +151,6 @@
   color: var(--text-secondary);
   font: var(--type-body);
   text-align: center;
-}
-
-/* Поиск над списком: плитка листа и своя высота (в колонке с прокруткой иначе сжимается до полоски), как в окне «Отправить» */
-[data-pm] .sheet .search-field {
-  flex-shrink: 0;
-  background: var(--sheet-tile);
 }
 
 /* Выбранная плитка в окнах «Фото профиля», «Обложка» и «Фон приложения»: рамка внутри плитки и галочка в углу */

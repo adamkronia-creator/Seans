@@ -1,5 +1,7 @@
-import { useState, type CSSProperties } from 'react';
-import { Frame } from '../Frame/Frame';
+import { useState, type ReactNode } from 'react';
+import { SheetOverlay } from '../EditSheet/SheetOverlay';
+import { useSheet } from '../EditSheet/useSheet';
+import '../TestSettings/SendSheet.css';
 import { SearchField } from '../SearchField/SearchField';
 import IconGallery from '../../assets/icons/solar/gallery.svg?react';
 import IconFile from '../../assets/icons/solar/file.svg?react';
@@ -41,6 +43,16 @@ export function AttachSheet({ onGallery, onFile, onCamera, onPhoto, onTest, onTa
   const profile = useProfile();
   const photos = profile.photos.filter((p) => profile.thumbs[p.id]).slice(0, PHOTO_TILES);
 
+  useSheet(onClose);
+  const sheet = (label: string, content: ReactNode) => (
+    <SheetOverlay onClose={onClose}>
+      <div className={`sheet send-sheet attach-sheet${view === 'menu' ? ' attach-sheet--menu' : ''}`}
+        role="dialog" aria-modal="true" aria-label={label}>
+        {content}
+      </div>
+    </SheetOverlay>
+  );
+
   if (view === 'menu') {
     const tiles = [
       { key: 'photo', label: 'Картинка', Icon: IconGallery, run: () => { onGallery(); onClose(); } },
@@ -48,38 +60,35 @@ export function AttachSheet({ onGallery, onFile, onCamera, onPhoto, onTest, onTa
       ...(onTest ? [{ key: 'test', label: 'Тест', Icon: IconTest, run: () => setView('test') }] : []),
       ...(onTask ? [{ key: 'task', label: 'Задание', Icon: IconTask, run: () => setView('task') }] : []),
     ];
-    return (
-      <Frame title="Прикрепить" hideHeading onClose={onClose}>
-        {/* Одна плитка из двух частей: сверху фото, снизу значки в одну строку; между ними просвет 1 px, как в «Личной информации» */}
-        <div className="at-card">
-          <ul className={`at-photos${photos.length ? '' : ' at-photos--empty'}`}>
-            <li>
-              <button type="button" className="at-photo at-photo--camera" aria-label="Сделать снимок" onClick={() => { onCamera(); onClose(); }}>
-                <IconCamera />
+    return sheet('Прикрепить',
+      <div className="at-card" data-sheet-scroll>
+        <ul className={`at-photos${photos.length ? '' : ' at-photos--empty'}`}>
+          <li>
+            <button type="button" className="at-photo at-photo--camera" aria-label="Сделать снимок" onClick={() => { onCamera(); onClose(); }}>
+              <IconCamera />
+            </button>
+          </li>
+          {photos.map((photo, i) => (
+            <li key={photo.id}>
+              <button type="button" className="at-photo" aria-label={`Фото ${i + 1}`} onClick={() => { onPhoto(profile.thumbs[photo.id]); onClose(); }}>
+                <img src={profile.thumbs[photo.id]} alt="" />
               </button>
             </li>
-            {photos.map((photo, i) => (
-              <li key={photo.id}>
-                <button type="button" className="at-photo" aria-label={`Фото ${i + 1}`} onClick={() => { onPhoto(profile.thumbs[photo.id]); onClose(); }}>
-                  <img src={profile.thumbs[photo.id]} alt="" />
-                </button>
-              </li>
-            ))}
-          </ul>
-          <ul className="at-tiles">
-            {tiles.map(({ key, label, Icon, run }) => (
-              <li key={key}>
-                <button type="button" className="at-tile" onClick={run}>
-                  <span className="at-tile__disc">
-                    <Icon />
-                  </span>
-                  {label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Frame>
+          ))}
+        </ul>
+        <ul className="at-tiles">
+          {tiles.map(({ key, label, Icon, run }) => (
+            <li key={key}>
+              <button type="button" className="at-tile" onClick={run}>
+                <span className="send-tools__disc">
+                  <Icon />
+                </span>
+                {label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     );
   }
 
@@ -92,32 +101,22 @@ export function AttachSheet({ onGallery, onFile, onCamera, onPhoto, onTest, onTa
     (isTest ? onTest : onTask)?.(id);
   };
 
-  return (
-    <Frame
-      title={isTest ? 'Выберите тест' : 'Выберите задание'}
-      hideHeading
-      onClose={onClose}
-      footer={
-        <button type="button" className="sheet__button" onClick={() => { setView('menu'); setQuery(''); }}>
-          Назад
-        </button>
-      }
-    >
-      <div className="sheet-menu-search">
-        <SearchField value={query} onChange={setQuery} placeholder={isTest ? 'Поиск тестов' : 'Поиск заданий'} onClear={() => setQuery('')} />
+  return sheet(isTest ? 'Выберите тест' : 'Выберите задание',
+    <>
+      <div className="send-sheet__filters sheet-menu-search">
+        <div className="send-sheet__search">
+          <SearchField value={query} onChange={setQuery} placeholder={isTest ? 'Поиск тестов' : 'Поиск заданий'} onClear={() => setQuery('')} />
+        </div>
       </div>
-      <div className="sheet__card">
+      <div className="send-sheet__recipients" data-sheet-scroll>
         <ul className="at-list">
           {shown.map((item) => (
             <li key={item.id}>
               <button type="button" className="at-row" onClick={() => pick(item.id)}>
-                {/* Значок и подписи как в меню тестов и заданий: полное название и описание */}
-                <span className="at-row__avatar" style={{ '--tint': item.tint } as CSSProperties}>
-                  <img className="at-row__icon" src={item.icon} alt="" loading="lazy" decoding="async" />
-                </span>
+                <img className="at-row__avatar" src={item.catalogCover ?? item.icon} alt="" loading="lazy" decoding="async" />
                 <span className="at-row__text">
                   <span className="at-row__title">{item.title}</span>
-                  <span className="at-row__note">{item.description}</span>
+                  <span className="at-row__note">{item.catalogDescription ?? item.description}</span>
                 </span>
               </button>
             </li>
@@ -125,6 +124,11 @@ export function AttachSheet({ onGallery, onFile, onCamera, onPhoto, onTest, onTa
         </ul>
         {shown.length === 0 && <p className="at-empty">Ничего не нашли</p>}
       </div>
-    </Frame>
+      <div className="sheet__footer send-sheet__batch">
+        <button type="button" className="sheet__button" onClick={() => { setView('menu'); setQuery(''); }}>
+          Назад
+        </button>
+      </div>
+    </>
   );
 }

@@ -70,7 +70,7 @@
   background: var(--accent-gradient-badge);
   outline: 1px solid var(--glass-fill-header);
   color: var(--action-primary-text);
-  font-size: var(--size-icon-sm);
+  font-size: var(--font-size-sm);
 }
 
 .chats-header__status {
