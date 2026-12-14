@@ -171,7 +171,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
             {sections.map((id) => {
               const folder = folders.find((item) => item.id === id);
               if (!folder) {
-                const label = id === 'all' ? text.all : id === 'favorites' ? 'Избранное' : 'Недавние';
+                const label = id === 'all' ? text.all : 'Избранное';
                 return (
                   <li key={id} className="fs-row" data-id={id}>
                     <span className="fs-row__grip" role="button" aria-label={`Переставить «${label}»`} onPointerDown={(e) => grab(e, id)}>

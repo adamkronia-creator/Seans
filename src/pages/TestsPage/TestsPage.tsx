@@ -16,7 +16,7 @@ export function TestsPage() {
       onSetFavorites={setFavorites}
       onSetPinned={setPinned}
       onOpen={(t) => navigate(`/tests/${t.id}`)}
-      labels={{ all: 'Все тесты', filters: 'Фильтр тестов', emptyRecent: 'Вы ещё не присылали тесты', noun: ['тест', 'теста', 'тестов'], everywhere: 'Искать во всех тестах' }}
+      labels={{ all: 'Все тесты', filters: 'Фильтр тестов', noun: ['тест', 'теста', 'тестов'], everywhere: 'Искать во всех тестах' }}
     />
   );
 }

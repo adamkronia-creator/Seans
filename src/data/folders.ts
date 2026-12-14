@@ -41,8 +41,8 @@ let state: Record<FolderScope, Folder[]> = {
 
 const builtInSections = {
   chats: ['all'],
-  tests: ['all', 'favorites', 'recent'],
-  tasks: ['all', 'favorites', 'recent'],
+  tests: ['all', 'favorites'],
+  tasks: ['all', 'favorites'],
 };
 
 const sectionOrder = {

@@ -6,6 +6,7 @@ import { SwipePager } from '../SwipePager/SwipePager';
 import { useLayer } from '../../utils/layer';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { IconBookmarkMk } from '../ChatItem/ChatIcons';
+import { IconChevron } from '../icons';
 import { Chip } from '../Chip/Chip';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import './SearchHub.css';
@@ -75,9 +76,7 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
   const root = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
   const typed = !!query.trim();
-  const categories = scope === 'chats'
-    ? [['all', 'Чаты'], ['channel', 'Каналы'], ['group', 'Группы']]
-    : [['all', scope === 'test' ? 'Тесты' : 'Задания'], ['quick', 'Быстрый набор']];
+  const categories = [['all', 'Чаты'], ['channel', 'Каналы'], ['group', 'Группы']];
   const position = useRef(0);
   const onPosition = useCallback((value: number, via?: PositionVia) => {
     position.current = value;
@@ -95,7 +94,6 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
     return () => observer.disconnect();
   }, [onPosition]);
   useLayoutEffect(() => {
-    if (scope !== 'chats') setIndex(0);
     root.current?.querySelectorAll('.hub-results').forEach((list) => { list.scrollTop = 0; });
   }, [scope, query]);
   useLayoutEffect(() => {
@@ -132,32 +130,45 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
     </button>
   );
 
-  const pages = categories.map(([id, label]) => {
+  const results = (id = 'all', label = '') => {
     const recentMode = !typed && id === 'all';
     const rows = recentMode ? visits : entries.filter((entry) => id === 'all' || entry.kind === id);
-    return {
-      key: id,
-      node: <div className="hub-results">
-        {id === 'quick' ? quick : <>
-          {recentMode && shortcuts.length > 0 && (
-            <div className="hub-strip" data-hscroll aria-label="Быстрый доступ">
-              {shortcuts.slice(0, 10).map((entry) => button(entry, true))}
-            </div>
-          )}
-          {hint}
-          <div className="hub-heading">
-            <h2 aria-live="polite">{recentMode ? 'Недавние' : typed ? 'Результаты поиска' :
-              label}</h2>
-            {recentMode && visits.length > 0 && <button type="button" onClick={clear}>Очистить</button>}
+    return (
+      <div className="hub-results">
+        {recentMode && shortcuts.length > 0 && (
+          <div className="hub-strip" data-hscroll aria-label="Быстрый доступ">
+            {shortcuts.slice(0, 10).map((entry) => button(entry, true))}
           </div>
-          {rows.length ? rows.map((entry) => button(entry, false)) : (
-            <ChatEmpty scene="search" title={recentMode ? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
-              text={recentMode ? 'Введите запрос или выберите раздел вверху.' : typed ? 'Измените запрос или выберите другой раздел.' : 'Попробуйте выбрать другой раздел.'} />
-          )}
-        </>}
-      </div>,
-    };
-  });
+        )}
+        {hint}
+        <div className="hub-heading">
+          <h2 aria-live="polite">{recentMode ? 'Недавние' : typed ? 'Результаты поиска' :
+            label}</h2>
+          {recentMode && visits.length > 0 && <button type="button" className="suggest__clear" onClick={clear}>Очистить</button>}
+        </div>
+        {rows.length ? rows.map((entry) => button(entry, false)) : (
+          <ChatEmpty scene="search" title={recentMode ? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
+            text={recentMode ? 'Введите запрос в строке поиска.' : typed ? 'Попробуйте другой запрос.' : 'Попробуйте выбрать другой раздел.'} />
+        )}
+        {recentMode && quick && (
+          <details className="hub-quick">
+            <summary>Быстрый набор<IconChevron aria-hidden="true" /></summary>
+            {quick}
+          </details>
+        )}
+      </div>
+    );
+  };
+
+  if (scope !== 'chats') {
+    return (
+      <section ref={root} className="search-hub" aria-label="Поиск">
+        {results()}
+      </section>
+    );
+  }
+
+  const pages = categories.map(([id, label]) => ({ key: id, node: results(id, label) }));
 
   return (
     <section ref={root} className="search-hub" aria-label="Поиск">

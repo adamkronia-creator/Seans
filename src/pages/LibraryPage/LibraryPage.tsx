@@ -4,7 +4,7 @@ import { IconClose } from '../../components/ChatParts/ChatIcons';
 import { Badge } from '../../components/Badge/Badge';
 import { Chip } from '../../components/Chip/Chip';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
-import { IconFavorites, IconTabLibrary, IconTabTests } from '../../components/icons';
+import { IconFavorites, IconTabTests } from '../../components/icons';
 import { MaterialFacts } from '../../components/LibraryCard/MaterialFacts';
 import { useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
 import { EmptyResults, type EmptyAction } from '../../components/LibraryFilters/EmptyResults';
@@ -81,46 +81,40 @@ interface LibraryPageProps {
   /** Подписи для экранных читалок и пустых состояний; noun — «тест», «теста», «тестов» */
   /** Шапка и чипсы как в «Диалогах» */
   chatLike?: boolean;
-  labels: { all: string; filters: string; emptyRecent: string; noun: Noun; everywhere: string };
+  labels: { all: string; filters: string; noun: Noun; everywhere: string };
 }
 
-/** 'all', 'favorites', 'recent' или номер папки */
+/** 'all', 'favorites' или номер папки */
 type Section = string;
 
 const FAVORITES = 'favorites';
-const RECENT = 'recent';
 // У кнопки «Фильтры» нет своей страницы, хотя она находится в том же ряду.
 const SECTION_CHIP = ':scope > .chip[aria-pressed]';
 
 /** Порядок выдачи один: по порядку раздела, а при поиске по совпадению (переключателя порядка в интерфейсе нет) */
 const SORT: ViewQuery['sort'] = 'auto';
 
-/** «Избранное» и «Недавнее» — отборы поверх всего каталога: те же отметки, что работают в движке поиска, только теперь это страницы ряда */
 const ONLY_FAVORITES: Marks = { favorites: true, recent: false };
-const ONLY_RECENT: Marks = { favorites: false, recent: true };
-const marksOf = (id: Section): Marks => (id === FAVORITES ? ONLY_FAVORITES : id === RECENT ? ONLY_RECENT : NO_MARKS);
+const marksOf = (id: Section): Marks => (id === FAVORITES ? ONLY_FAVORITES : NO_MARKS);
 
-/** Раздел охватывает весь каталог: «Все» и отборы «Избранное» и «Недавнее» (у папки только то, что в неё выбрано) */
-const wholeCatalog = (id: Section) => id === 'all' || id === FAVORITES || id === RECENT;
+/** Раздел охватывает весь каталог: «Все» и «Избранное» (у папки только то, что в неё выбрано) */
+const wholeCatalog = (id: Section) => id === 'all' || id === FAVORITES;
 
 /** Что написано там, где нет ничего и нет ни запроса, ни фильтров: зависит от раздела (заголовок и пояснение) */
-function emptyText(marks: Marks, whole: boolean, recent: string): { title: string; text: string } {
+function emptyText(marks: Marks, whole: boolean): { title: string; text: string } {
   if (marks.favorites) return { title: 'В избранном пусто', text: 'Отмечайте сердечком нужные материалы — они появятся здесь.' };
-  if (marks.recent) return { title: 'Пока пусто', text: `${recent}.` };
   return whole
     ? { title: 'Пока пусто', text: 'Материалов здесь пока нет.' }
     : { title: 'Папка пуста', text: 'Чтобы добавить, удерживайте название папки и выберите «Настроить».' };
 }
 
-/** Где искали в «Избранном» и «Недавнем»: «Среди избранного по запросу «…» ничего нет» */
-const whereText = (m: Marks) => (m.favorites ? 'Среди избранного' : m.recent ? 'Среди недавних' : '');
+const whereText = (m: Marks) => (m.favorites ? 'Среди избранного' : '');
 
 /** Порция карточек: длинный каталог показывается по мере прокрутки, а не весь сразу */
 const STEP = 30;
 
 interface ListProps {
   catalog: Catalog;
-  /** Раздел страницы без отметок, весь каталог, отметка страницы («Избранное» или «Недавнее»): по ним считаются подсказки для пустой выдачи */
   ctx: ScopeContext;
   listing: Listing;
   query: ViewQuery;
@@ -224,7 +218,7 @@ function LibraryList(p: ListProps) {
 
   let empty;
   if (total === 0 && ctx.scope.length === 0 && !marked) {
-    empty = <EmptyState icon={ctx.marks.favorites ? <IconFavorites /> : ctx.marks.recent ? <IconTabLibrary /> : <IconTabTests />} title={p.empty.title} text={p.empty.text} />;
+    empty = <EmptyState icon={ctx.marks.favorites ? <IconFavorites /> : <IconTabTests />} title={p.empty.title} text={p.empty.text} />;
   } else if (total === 0) {
     const label = (r: Relaxation) =>
       r.type === 'option'
@@ -271,7 +265,7 @@ function LibraryList(p: ListProps) {
  * Библиотека для психолога: все тесты (или задания) приложения. Интерфейс общий,
  * потому что разделы «Диагностика» и «Задания» устроены одинаково.
  *
- * Разделы — страницы пейджера: «Все», «Избранное», «Недавнее» (то, что недавно присылали клиентам) и папки. Список можно листать пальцем,
+ * Разделы — страницы пейджера: «Все», «Избранное» и папки. Список можно листать пальцем,
  * а чипсы идут следом: выбранный выходит из капсулы отдельной плашкой (Chip.css, split). Долгое нажатие на «Все» и на папку открывает меню (useFolderMenu).
  * Поверх любого раздела работают поиск по словам и фильтры (лист «Фильтры»); выбранные фильтры и пояснения к выдаче стоят над списком.
  * Состояние лежит в libraryView.ts, поэтому после открытия теста запрос и фильтры на месте.
@@ -331,7 +325,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       }),
     [sections, everything, items, folders],
   );
-  /** Они же с учётом отметки страницы: в «Избранном» только избранное, в «Недавнем» только присланное, от самого свежего */
   const scopes = useMemo(() => bases.map((base, i) => markedScope(base, marksOf(sections[i]), favorites, recent)), [bases, sections, favorites, recent]);
 
   // Пока человек печатает, список догоняет с небольшим запозданием, а поле остаётся отзывчивым
@@ -454,7 +447,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
             typed={query}
             noun={labels.noun}
             everywhere={labels.everywhere}
-            empty={emptyText(marksOf(id), wholeCatalog(id), labels.emptyRecent)}
+            empty={emptyText(marksOf(id), wholeCatalog(id))}
             tokens={catalogDesign ? [] : tokens}
             resetKey={resetKey}
             pinned={pinned}
@@ -566,7 +559,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       {liveSections.map((id) => {
         const folder = folders.find((item) => item.id === id);
         const { name, color, ink, badge } = folder ?? {};
-        const label = name ?? (id === 'all' ? 'Все' : id === FAVORITES ? 'Избранное' : catalogDesign ? 'Недавние' : 'Недавнее');
+        const label = name ?? (id === 'all' ? 'Все' : 'Избранное');
         return (
           <Chip key={id} {...chip(id, id === 'all' ? labels.all : label)} folder={{ scope, id, removable: Boolean(folder) }} paint={{ color, ink, badge }}>
             {label}

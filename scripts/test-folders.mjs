@@ -188,11 +188,13 @@ test('системные разделы можно переставлять вм
   const { getFolderSections, moveFolderSection } = lib;
   const chats = getFolderSections('chats');
   const start = getFolderSections('tests');
+  assert.ok(!start.includes('recent'));
+  assert.ok(!getFolderSections('tasks').includes('recent'));
   moveFolderSection('tests', 'all', 1);
   moveFolderSection('tests', 'training', -1);
-  assert.deepEqual(getFolderSections('tests'), ['favorites', 'all', 'training', 'recent', 'svo']);
+  assert.deepEqual(getFolderSections('tests'), ['favorites', 'training', 'all', 'svo']);
   moveFolderSection('tests', 'filter', 1);
-  assert.deepEqual(getFolderSections('tests'), ['favorites', 'all', 'training', 'recent', 'svo']);
+  assert.deepEqual(getFolderSections('tests'), ['favorites', 'training', 'all', 'svo']);
   const id = createFolder('tests');
   assert.equal(getFolderSections('tests').at(-1), id);
   moveFolderSection('tests', id, -1);

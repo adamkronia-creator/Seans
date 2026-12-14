@@ -1,3 +1,5 @@
+.messages[data-searching] { --controls-blur: blur(var(--space-2)); }
+
 /* Сохраняем поле, курсор и клавиатуру при переходе из списка в поиск. */
 .messages > .chats-header > .floating-search,
 .messages > .chats-header > .chats-header__top {
@@ -6,6 +8,7 @@
 
 [data-pm] .messages[data-searching] > .chats-header {
   border-color: transparent;
+  background: transparent;
 }
 
 .messages[data-searching] > .chats-header > .chats-header__top {
@@ -21,6 +24,9 @@
 [data-pm] .messages[data-searching] > .chats-header .floating-search .search-field {
   translate: none;
   animation: none;
+  background: var(--controls-fill);
+  -webkit-backdrop-filter: var(--controls-blur);
+  backdrop-filter: var(--controls-blur);
 }
 
 .screen:has(.messages[data-searching]) .tabbar-glass,
@@ -33,7 +39,8 @@
 .search-hub {
   position: absolute;
   z-index: 2;
-  inset: calc(var(--safe-top) + var(--floating-search-row) + var(--controls-gap)) 0 0;
+  --hub-offset: var(--floating-search-row);
+  inset: var(--safe-top) 0 0;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -46,11 +53,13 @@
 }
 
 [data-pm] .messages .search-hub > .screen-header__chips.hub-tabs {
-  position: relative;
-  inset: auto;
+  inset-block-start: calc(var(--hub-offset) + var(--floating-gap));
   translate: none;
-  flex: none;
-  margin-inline: var(--floating-inset);
+  z-index: 1;
+}
+
+.search-hub > .swipe-pager {
+  --hub-offset: var(--floating-controls-space);
 }
 
 .search-hub .hub-strip {
@@ -66,7 +75,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  padding-block: var(--space-2) calc(var(--safe-bottom) + var(--space-4));
+  padding-block: calc(var(--hub-offset) + var(--space-2)) calc(var(--safe-bottom) + var(--space-4));
+  scroll-padding-top: calc(var(--hub-offset) + var(--space-2));
 }
 
 .hub-strip {
@@ -122,7 +132,8 @@
   font: var(--type-label);
 }
 
-.hub-heading button,
+.hub-heading .suggest__clear { min-height: var(--size-control); }
+
 .hub-reset {
   color: var(--text-link);
   font: var(--type-list-preview);
@@ -173,3 +184,20 @@
   .messages > .chats-header > .chats-header__top,
   .search-hub { transition: none; animation: none; }
 }
+
+.hub-quick > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--size-touch);
+  margin-top: var(--space-2);
+  padding-inline: var(--space-4);
+  background: var(--controls-fill);
+  font: var(--type-label);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.hub-quick > summary::-webkit-details-marker { display: none; }
+.hub-quick > summary svg { width: var(--space-5); height: var(--space-5); }
+.hub-quick[open] > summary svg { transform: rotate(90deg); }
