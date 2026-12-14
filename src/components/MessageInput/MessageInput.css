@@ -1,9 +1,4 @@
-/*
- * Поле ввода на системе мессенджера: плавающая стеклянная капсула над нижним краем страницы, как нижняя панель «Диалогов»
- * (поля space-4 по бокам и space-3 над безопасной зоной; заливка, размытие и рамка 1 px те же). Сообщения проезжают под ней размытыми.
- * Капсула лежит поверх страницы, а не в потоке: её высоту MessageInput сообщает странице как --page-bottom, и лента оставляет под неё место.
- * Размеры — токены сетки 4; вне сетки только рамка 1 px.
- */
+/* Высоту плавающей панели MessageInput передаёт ленте через --page-bottom. */
 .composer-wrap {
   position: absolute;
   right: 0;
@@ -27,8 +22,6 @@
   padding-bottom: 0;
 }
 
-/* Капсула: поля space-2, элементы высотой 40, зазор space-1 — одна строка даёт те же 58, что и нижняя панель.
-   Когда текст не помещается в строку, поле растёт вверх, а кнопки остаются у нижнего края; скругление 28 не раздувается вместе с высотой */
 .composer {
   display: flex;
   flex-shrink: 0;
@@ -43,11 +36,25 @@
   backdrop-filter: var(--glass-filter-panel);
 }
 
-.composer__round {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
+/* Строка высотой 44. Поле растёт вверх, кнопки остаются на линии последней строки. */
+.composer:not(.composer--bar) {
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-1);
+  border: none;
+  border-radius: calc(var(--size-touch) / 2);
+  background: color-mix(in srgb, var(--bg-field) 90%, transparent);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(var(--space-3));
+  backdrop-filter: blur(var(--space-3));
+}
+
+.composer__round,
+.composer__emoji {
+  display: grid;
+  flex: none;
+  place-items: center;
   width: var(--size-control);
   height: var(--size-control);
   border-radius: var(--radius-full);
@@ -55,42 +62,42 @@
   font-size: var(--size-icon-lg);
 }
 
-.composer__round:active,
-.composer__emoji:active {
-  background: var(--glass);
+.composer > :is(.composer__round, .composer__emoji) {
+  height: var(--space-9);
+  font-size: var(--space-7);
 }
 
-@media (hover: hover) {
-  .composer__round:hover,
-  .composer__emoji:hover {
-    background: var(--glass);
-  }
+[data-pm] .composer > :is(.composer__round, .composer__emoji)::after {
+  inset: calc(-1 * var(--space-1));
 }
+
+.composer__round--send svg {
+  width: 1em;
+  height: 1em;
+}
+
+.composer__attach[hidden] { display: none; }
 
 .composer__field {
-  display: flex;
   flex: 1;
-  align-items: flex-end;
   min-width: 0;
-  min-height: var(--size-control);
-  padding-left: var(--space-2);
 }
 
 .composer__input {
-  flex: 1;
   min-width: 0;
-  /* Строка 24 и по space-2 сверху и снизу дают 40; шесть строк, дальше поле прокручивается */
-  max-height: calc(var(--space-6) * 6 + var(--space-4));
-  padding: var(--space-2) 0;
-  border: 0;
+  max-height: calc(var(--space-5) * 6 + var(--space-4));
+  min-height: var(--space-9);
+  border-block: var(--space-2) solid transparent;
   outline: 0;
   overflow-y: auto;
+  scrollbar-width: none;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   background: none;
   caret-color: var(--action-primary);
   color: var(--text-primary);
   font: var(--type-body);
+  line-height: var(--space-5);
   -webkit-user-select: text;
   user-select: text;
 }
@@ -99,23 +106,6 @@
   content: attr(data-placeholder);
   color: var(--text-secondary);
   pointer-events: none;
-}
-
-.composer__input::placeholder {
-  color: var(--text-secondary);
-  opacity: 1;
-}
-
-.composer__emoji {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-control);
-  height: var(--size-control);
-  border-radius: var(--radius-full);
-  color: var(--text-icon);
-  font-size: var(--size-icon-lg);
 }
 
 .composer__emoji--active {
@@ -133,38 +123,26 @@
   }
 }
 
-/* Отправить: круг синего стекла, как выбранный чипс «Диалогов», со стрелкой */
-.composer__round--send {
+.composer > .composer__round:is(.composer__round--send, .composer__mic) {
+  width: var(--space-9);
+  font-size: var(--size-icon-lg);
   border: 0;
   background: var(--accent-gradient-circle);
   color: var(--action-primary-text);
 }
 
-.composer__round--send:active {
-  background: var(--accent-gradient-circle);
-  filter: brightness(0.92);
-}
+.composer__mic svg path:first-child { fill: currentColor; }
+.composer__mic svg { stroke-width: 2; }
+.composer > .composer__round.composer__mic[aria-pressed='true'] { background: var(--color-red); }
+.composer__round:active { filter: brightness(0.9); }
 
-@media (hover: hover) {
-  .composer__round--send:hover {
-    background: var(--accent-gradient-circle);
-    filter: brightness(0.96);
-  }
-}
-
-/* Самолётик: по габаритам значок и так в центре, но масса у него в верхнем правом крыле, поэтому на глаз он уезжает.
-   Оптический центр (центр масс) совпадает с центром круга, когда габариты сдвинуты на 1 влево и 1 вниз (замерено по макету) */
-.composer__round--send svg {
-  transform: translate(-1px, 1px);
-}
-
-/* Пока писать нечего (поле заметки): круг прозрачный и не нажимается */
-.composer__round--send:disabled {
-  border-color: transparent;
-  background: var(--glass-fill);
-  color: var(--text-icon);
-  filter: none;
-  opacity: 0.6;
+.composer-notice {
+  align-self: center;
+  background: var(--bg-field);
+  color: var(--text-primary);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  font: var(--type-caption);
 }
 
 .composer__round:focus-visible,

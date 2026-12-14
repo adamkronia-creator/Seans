@@ -1,23 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useDictation } from '../../utils/useDictation';
+import { useRef, useState, type ReactNode } from 'react';
 import { AutoTextarea } from '../EditSheet/AutoTextarea';
 import { Frame } from '../Frame/Frame';
 import { EmojiPanel } from '../MessageInput/EmojiPanel';
 import { IconEmoji, IconTestMic } from '../icons';
-
-interface Recognition {
-  lang: string;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-  onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: ((event: { error: string }) => void) | null;
-  onend: (() => void) | null;
-}
-
-type SpeechWindow = Window & {
-  SpeechRecognition?: new () => Recognition;
-  webkitSpeechRecognition?: new () => Recognition;
-};
 
 interface DiaryAnswerProps {
   id: string;
@@ -36,10 +22,7 @@ interface DiaryAnswerProps {
 
 export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, showTools = !rating, endAction, rows = 1, readOnly = false, onChange }: DiaryAnswerProps) {
   const input = useRef<HTMLTextAreaElement>(null);
-  const recognition = useRef<Recognition | null>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [notice, setNotice] = useState('');
   const insert = (text: string, spoken = false) => {
     const area = input.current;
     if (!area || !text || readOnly) return;
@@ -69,52 +52,7 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
       area.setSelectionRange(start + inserted.length, start + inserted.length);
     });
   };
-  const insertLatest = useRef(insert);
-  insertLatest.current = insert;
-
-  useEffect(() => () => {
-    const session = recognition.current;
-    if (!session) return;
-    session.onend = session.onerror = session.onresult = null;
-    session.abort();
-  }, []);
-
-  useEffect(() => {
-    if (readOnly) recognition.current?.abort();
-  }, [readOnly]);
-
-  const toggleMic = () => {
-    if (recognition.current) {
-      recognition.current.stop();
-      return;
-    }
-    const { SpeechRecognition, webkitSpeechRecognition } = window as SpeechWindow;
-    const Speech = SpeechRecognition ?? webkitSpeechRecognition;
-    if (!Speech) {
-      setNotice('В этом браузере диктовка недоступна');
-      return;
-    }
-    const session = new Speech();
-    recognition.current = session;
-    session.lang = 'ru-RU';
-    session.onresult = (event) => insertLatest.current(event.results[0]?.[0]?.transcript.trim() ?? '', true);
-    session.onerror = ({ error }) => {
-      if (error === 'aborted') return;
-      setNotice(error === 'not-allowed' ? 'Разрешите доступ к микрофону' : 'Не удалось распознать речь. Попробуйте ещё раз.');
-    };
-    session.onend = () => {
-      recognition.current = null;
-      setListening(false);
-    };
-    try {
-      session.start();
-      setNotice('');
-      setListening(true);
-    } catch {
-      recognition.current = null;
-      setNotice('Не удалось начать диктовку');
-    }
-  };
+  const { listening, notice, setNotice, toggleMic } = useDictation((text) => insert(text, true), readOnly);
 
   return (
     <div className="tf-diary-answer">

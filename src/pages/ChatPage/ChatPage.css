@@ -241,18 +241,8 @@
   pointer-events: none;
 }
 
-.chat-wallpaper .composer-wrap .composer:not(.composer--bar) {
-  border-color: var(--border-subtle);
-  background: var(--glass-strong);
-  box-shadow: 0 var(--space-1) var(--space-4) rgb(6 28 56 / 10%);
-}
-
-.chat-wallpaper .composer-wrap .composer__input {
-  line-height: var(--space-6);
-}
-
 :root[data-ink='light']:not([data-bg='custom']) .chat-wallpaper .composer-wrap .composer:not(.composer--bar) {
-  background: rgb(35 54 74 / 96%);
+  background: rgb(30 32 36 / 90%);
 }
 
 .chat__messages {

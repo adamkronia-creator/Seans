@@ -1,11 +1,12 @@
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
 import IconKeyboard from '../../assets/icons/keyboard.svg?react';
+import { useDictation } from '../../utils/useDictation';
 import { reducedMotion } from '../../utils/swipe';
 import { guardBack } from '../../router';
 import { useBackHandler } from '../../utils/backHandler';
 import { EmojiPanel } from './EmojiPanel';
 import { IconClose, IconReply } from '../ChatParts/ChatIcons';
-import { IconAttach, IconEmoji, IconMicrophone, IconSend } from '../icons';
+import { IconAttach, IconEmoji, IconMicrophone } from '../icons';
 import { IconPenNew } from '../GroupUi/GroupIcons';
 import { AttachSheet } from '../AttachSheet/AttachSheet';
 import './MessageInput.css';
@@ -25,7 +26,7 @@ interface MessageInputProps {
   edit?: { key: string; text: string };
   /** Подпись пустого поля и название поля для экранных читалок */
   placeholder?: string;
-  /** Кнопки «Прикрепить» и «Голосовое сообщение»: у поля заметки их нет, а кнопка «Отправить» стоит всегда и ждёт текста */
+  /** У заметок и сведений нет вложений, на компьютере их можно сохранить по Enter */
   extras?: boolean;
   /** Страница с полем сейчас на экране: на компьютере (с мышью) курсор сразу встаёт в поле, на телефоне — нет, чтобы не выезжала клавиатура */
   active?: boolean;
@@ -231,23 +232,32 @@ export function MessageInput({ onSend, greetingRef, onLayoutChange, reply, onCan
   };
 
   // Эмодзи вставляется в место курсора (в конец, если курсора ещё не было)
-  const insertEmoji = useCallback((emoji: string) => {
+  const insertText = useCallback((fragment: string) => {
     const el = inputRef.current;
     if (!el) return;
-    const range = savedRange.current ?? (() => {
+    const range = (savedRange.current && el.contains(savedRange.current.commonAncestorContainer) ? savedRange.current : null) ?? (() => {
       const r = document.createRange();
       r.selectNodeContents(el);
       r.collapse(false);
       return r;
     })();
     range.deleteContents();
-    const node = document.createTextNode(emoji);
+    const node = document.createTextNode(fragment);
     range.insertNode(node);
     range.setStartAfter(node);
     range.collapse(true);
     savedRange.current = range;
     setText(readText());
   }, [readText]);
+
+  const { listening, notice, setNotice, toggleMic } = useDictation((spoken) => {
+    if (spoken && !readText().trim()) insertText(spoken);
+  }, hasText || !!bar || active === false);
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => setNotice(''), 3500);
+    return () => window.clearTimeout(timeout);
+  }, [notice, setNotice]);
 
   const panelVisible = emojiOpen && !bar;
   useBackHandler(panelVisible, () => setPanel(false));
@@ -299,9 +309,48 @@ export function MessageInput({ onSend, greetingRef, onLayoutChange, reply, onCan
         </div>
       )}
       {above?.(text)}
+      {notice && <div role="status" className="composer-notice">{notice}</div>}
       {/* Не <form> и не <input>: иначе телефон предлагает пароли, карты и адреса */}
       <div className="composer">
         {lead}
+        <button
+          type="button"
+          className={`composer__emoji${emojiOpen ? ' composer__emoji--active' : ''}`}
+          aria-label={emojiOpen ? 'Показать клавиатуру' : 'Эмодзи'}
+          aria-expanded={emojiOpen}
+          onClick={toggleEmoji}
+        >
+          {emojiOpen ? <IconKeyboard aria-hidden="true" /> : <IconEmoji />}
+        </button>
+        <div className="composer__field">
+          <div
+            ref={inputRef}
+            className="composer__input"
+            contentEditable="plaintext-only"
+            suppressContentEditableWarning
+            role="textbox"
+            aria-label={placeholder}
+            aria-multiline="true"
+            data-placeholder={listening ? 'Слушаю…' : placeholder}
+            inputMode="text"
+            enterKeyHint="enter"
+            autoCapitalize="sentences"
+            spellCheck
+            onInput={(e) => {
+              if (!e.currentTarget.textContent) e.currentTarget.innerHTML = '';
+              setText(readText());
+              saveRange();
+              // Поле выросло или уменьшилось: ленту нужно удержать внизу
+              requestAnimationFrame(() => onLayoutChange?.());
+            }}
+            onKeyDown={onKeyDown}
+            onKeyUp={saveRange}
+            onPointerUp={saveRange}
+            onBlur={saveRange}
+            onPaste={onPaste}
+            onFocus={() => emojiOpen && setPanel(false)}
+          />
+        </div>
         {extras && !noAttach && (
           <>
             {([[fileRef, undefined, undefined], [photoRef, 'image/*', undefined], [cameraRef, 'image/*', 'environment']] as const).map(([ref, accept, capture], i) => (
@@ -320,7 +369,7 @@ export function MessageInput({ onSend, greetingRef, onLayoutChange, reply, onCan
                 }}
               />
             ))}
-            <button type="button" className="composer__round" aria-label="Прикрепить" onClick={() => setAttaching(true)}>
+            <button type="button" className="composer__round composer__attach" hidden={hasText || listening} aria-label="Прикрепить" onClick={() => setAttaching(true)}>
               <IconAttach />
             </button>
             {attaching && (
@@ -342,59 +391,22 @@ export function MessageInput({ onSend, greetingRef, onLayoutChange, reply, onCan
           </>
         )}
 
-        <div className="composer__field">
-          <div
-            ref={inputRef}
-            className="composer__input"
-            contentEditable="plaintext-only"
-            suppressContentEditableWarning
-            role="textbox"
-            aria-label={placeholder}
-            aria-multiline="true"
-            data-placeholder={placeholder}
-            inputMode="text"
-            enterKeyHint="enter"
-            autoCapitalize="sentences"
-            spellCheck
-            onInput={(e) => {
-              if (!e.currentTarget.textContent) e.currentTarget.innerHTML = '';
-              setText(readText());
-              saveRange();
-              // Поле выросло или уменьшилось: ленту нужно удержать внизу
-              requestAnimationFrame(() => onLayoutChange?.());
-            }}
-            onKeyDown={onKeyDown}
-            onKeyUp={saveRange}
-            onPointerUp={saveRange}
-            onBlur={saveRange}
-            onPaste={onPaste}
-            onFocus={() => emojiOpen && setPanel(false)}
-          />
-          <button
-            type="button"
-            className={`composer__emoji${emojiOpen ? ' composer__emoji--active' : ''}`}
-            aria-label={emojiOpen ? 'Показать клавиатуру' : 'Эмодзи'}
-            aria-expanded={emojiOpen}
-            onClick={toggleEmoji}
-          >
-            {emojiOpen ? <IconKeyboard aria-hidden="true" /> : <IconEmoji />}
-          </button>
-        </div>
-
-        {hasText || !extras ? (
+        {hasText ? (
           <RoundButton
             key="send"
             settled={settled.current}
             className="composer__round composer__round--send"
             aria-label="Отправить"
-            disabled={!hasText}
             onClick={submit}
             onMouseDown={(e) => e.preventDefault()}
           >
-            <IconSend />
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M2.6 10.6 20.2 3c1.4-.6 2.2.2 1.9 1.8l-3 15.1c-.2 1.3-1.1 1.7-2.2.9l-6-4.5c-.9-.7-.8-1.2-.1-1.9l6.5-6.2c.4-.4.1-.7-.4-.4L8 13.5c-.7.4-1.3.5-2.1.2l-3.3-1.1c-1.5-.5-1.5-1.4 0-2Z" />
+            </svg>
           </RoundButton>
         ) : (
-          <RoundButton key="mic" settled={settled.current} className="composer__round" aria-label="Голосовое сообщение">
+          <RoundButton key="mic" settled={settled.current} className="composer__round composer__mic"
+            aria-label={listening ? 'Остановить диктовку' : 'Надиктовать текст'} aria-pressed={listening} onClick={toggleMic}>
             <IconMicrophone />
           </RoundButton>
         )}
@@ -405,7 +417,7 @@ export function MessageInput({ onSend, greetingRef, onLayoutChange, reply, onCan
           className={closingEmoji ? 'composer-picker composer-picker--closing' : 'composer-picker'}
           {...(closingEmoji ? { inert: '' } : {})}
         >
-          <ComposerEmojiPanel onPick={insertEmoji} />
+          <ComposerEmojiPanel onPick={insertText} />
         </div>
       )}
     </div>
