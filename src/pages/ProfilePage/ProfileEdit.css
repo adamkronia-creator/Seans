@@ -347,10 +347,10 @@
 
 /* ——— Редактирование в стиле «Диалогов» (data-pm): стеклянная шапка, карточки с полями 16 и скруглением 20, Inter ——— */
 [data-pm] .pe__header {
-  position: relative;
   border-bottom: 0;
-  isolation: isolate;
-  background: none;
+  background: var(--glass-fill-header);
+  -webkit-backdrop-filter: var(--glass-filter-panel);
+  backdrop-filter: var(--glass-filter-panel);
 }
 
 /* Как шапка открытого чата: «назад» слева стеклянным кругом, правее название и подпись */

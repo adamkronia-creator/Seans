@@ -24,8 +24,19 @@
   left: 0;
   z-index: 3;
   padding-top: var(--safe-top);
-  border-block-end: var(--hairline) solid transparent;
+  border-block-end: var(--controls-outline);
   isolation: isolate;
+}
+
+.chat__header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--glass-fill-header);
+  -webkit-backdrop-filter: var(--glass-filter-panel);
+  backdrop-filter: var(--glass-filter-panel);
+  pointer-events: none;
 }
 
 .chat__top {
@@ -510,13 +521,10 @@
 }
 
 .chat__pin-slot > .collapse__inner {
-  margin-inline: var(--space-2);
-  border-radius: var(--radius-lg);
-  background: var(--controls-fill);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-  -webkit-backdrop-filter: blur(var(--space-2));
-  backdrop-filter: blur(var(--space-2));
+  background: var(--glass-fill-header);
+  border-bottom: var(--controls-outline);
+  -webkit-backdrop-filter: var(--glass-filter-panel);
+  backdrop-filter: var(--glass-filter-panel);
   transform: translateY(-100%);
   transition: transform 260ms var(--ease-ios);
 }
@@ -537,7 +545,7 @@
   align-items: center;
   gap: var(--space-2);
   height: var(--space-10);
-  margin: var(--space-1) var(--space-3) var(--space-2);
+  margin: var(--space-1) var(--space-4) var(--space-2);
 }
 
 .chat__pin-main {

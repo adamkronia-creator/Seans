@@ -59,6 +59,17 @@
   padding-block: var(--header-top) var(--header-bottom);
 }
 
+[data-pm] :is(.catalog-library, .messages--dialogs) .chats-header__top::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--glass-fill-header);
+  -webkit-backdrop-filter: var(--glass-filter-panel);
+  backdrop-filter: var(--glass-filter-panel);
+  pointer-events: none;
+  content: '';
+}
+
 /* Равномерная рамка задаёт скруглённую внутреннюю границу области прокрутки. */
 [data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) .screen-header__chips {
   --glass-fill: var(--glass-fill-header);
@@ -116,8 +127,7 @@
 }
 
 [data-pm] .messages .chats-header--catalog {
-  padding-top: var(--safe-top);
-  border-block-end: var(--hairline) solid transparent;
+  border-block-end: var(--controls-outline);
 }
 
 [data-pm] .messages .chats-header--catalog > .task-pass-header__row {
