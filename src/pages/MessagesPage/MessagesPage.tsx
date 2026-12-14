@@ -1,3 +1,4 @@
+import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { markRead, useChats } from '../../data/chatStore';
@@ -126,10 +127,6 @@ export function MessagesPage() {
     setQuery('');
     setSearching(false);
   }, []);
-  // Системная «назад» закрывает поиск, а не уводит с вкладки.
-  useEffect(() => {
-    if (searching) return guardBack(closeSearch);
-  }, [searching, closeSearch]);
   const [filter, setFilter] = useState<Filter>('all');
   // Пока страницы ведёт палец, чипс подсвечивает ту, что ближе к положению; отпустили — выбранный фильтр
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -176,11 +173,16 @@ export function MessagesPage() {
     return chats.filter((c) => !c.archived && c.unread > 0 && !c.favorites && (members === null || members.has(c.id))).length;
   };
 
+  const recentChats = useMemo(() => chats
+    .filter((chat) => !chat.favorites && !chat.archived && chat.lastMessage)
+    .slice(0, 8).map((chat) => chat.id), [chats]);
+
   // Открытие чата помечает его прочитанным и ведёт в переписку
   const openChat = useCallback((chat: Chat) => {
+    recordVisit('chats', chat.id, recentChats);
     markRead(chat.id);
     navigate(`/chat/${chat.id}`);
-  }, []);
+  }, [recentChats]);
 
   // По странице на фильтр: пролистать список вбок можно так же, как разделы в чате
   const lists = useMemo(() => {
@@ -204,8 +206,9 @@ export function MessagesPage() {
   }, [publicGroups, query]);
   const openFound = useCallback((chat: Chat) => {
     const username = publicGroups.find((g) => g.chatId === chat.id)?.username;
+    if (username) recordVisit('chats', chat.id, recentChats);
     if (username) navigate(`/join/@${username}`);
-  }, [publicGroups]);
+  }, [publicGroups, recentChats]);
 
   // Долгое нажатие на строку включает выбор, дальше нажатие выбирает и снимает; вне выбора строка открывает чат
   const { toggle, selecting } = sel;
@@ -350,9 +353,10 @@ export function MessagesPage() {
             <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"
               inputRef={searchInput} onClear={() => setQuery('')}
               onFocus={() => setSearching(true)}
-              onBlur={() => { if (!query) setSearching(false); }}
+              onDismiss={searching ? closeSearch : undefined}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') closeSearch();
+                if (event.key === 'Enter') searchInput.current?.blur();
               }} />
           </div>
         }
@@ -383,6 +387,26 @@ export function MessagesPage() {
         }
       />
 
+      {searching && (
+        <SearchHub onClose={closeSearch} scope="chats" query={query} initial={recentChats}
+          categories={[['all', 'Чаты'], ['person', 'Личные'], ['group', 'Группы'], ['channel', 'Каналы'],
+            ...folders.map((f): [string, string] => [`folder-${f.id}`, f.name])]}
+          entries={[...lists[filters.indexOf('all')], ...found].map((chat) => ({
+            id: chat.id, name: chat.name, short: chat.name.split(' ')[0], image: chat.avatar,
+            note: chat.lastMessage || (chat.kind === 'channel' ? 'Канал' : chat.kind === 'group' ? 'Группа' : 'Личный чат'),
+            tags: [chat.kind ?? (chat.favorites ? 'saved' : 'person'),
+              ...folders.filter((f) => f.ids.includes(chat.id)).map((f) => `folder-${f.id}`)],
+          }))}
+          onOpen={(id) => {
+            const chat = chats.find((item) => item.id === id);
+            if (chat) openChat(chat);
+            else {
+              const result = found.find((item) => item.id === id);
+              if (result) openFound(result);
+            }
+          }}
+        />
+      )}
       {!selecting && !searching && !folderEditing && (
         <button type="button" className="messages__fab" aria-label="Новый чат" onClick={() => navigate('/new')}>
           <IconComposeMk />

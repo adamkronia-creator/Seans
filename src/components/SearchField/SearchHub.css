@@ -1,0 +1,201 @@
+/* Сохраняем поле, курсор и клавиатуру при переходе из списка в поиск. */
+.messages > .chats-header > .floating-search,
+.messages > .chats-header > .chats-header__top {
+  transition: transform var(--dur-base) var(--ease-ios), opacity var(--dur-base) ease;
+}
+
+[data-pm] .messages[data-searching] > .chats-header {
+  border-color: transparent;
+}
+
+.messages[data-searching] > .chats-header > .chats-header__top {
+  transform: translateY(-100%);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.messages[data-searching] > .chats-header > .floating-search {
+  transform: translateY(calc(-1 * (var(--size-touch) + var(--space-3))));
+}
+
+[data-pm] .messages[data-searching] > .chats-header .floating-search .search-field {
+  translate: none;
+  animation: none;
+}
+
+.screen:has(.messages[data-searching]) .tabbar-glass,
+.messages[data-searching] > :is(.swipe-pager, .library-page__body),
+.messages[data-searching] > .chats-header > .screen-header__chips {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.search-hub {
+  position: absolute;
+  z-index: 2;
+  inset: calc(var(--safe-top) + var(--floating-search-row) + var(--controls-gap)) 0 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--text-primary);
+  animation: hub-enter var(--dur-base) var(--ease-ios) backwards;
+}
+
+@keyframes hub-enter {
+  from { transform: translateY(var(--space-10)); opacity: 0; }
+}
+
+.hub-tabs,
+.hub-strip {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  flex: none;
+}
+
+.hub-tabs {
+  position: relative;
+  gap: var(--space-2);
+  margin: 0 var(--chip-capsule-inset);
+  padding: var(--chip-capsule-pad);
+  background: var(--controls-fill);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+  border-radius: var(--radius-full);
+  backdrop-filter: var(--controls-blur);
+}
+
+[data-pm] .hub-tabs .chip:not(.chip--active) {
+  color: var(--text-secondary);
+  background: transparent;
+}
+
+[data-pm] .hub-tabs .chip--active {
+  background: transparent;
+  color: var(--action-primary-text);
+}
+
+[data-pm] .hub-tabs .chip {
+  position: relative;
+  transition: color var(--dur-quick) ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hub-tabs .chips-pill {
+    transition: transform var(--dur-base) var(--ease-ios), width var(--dur-base) var(--ease-ios);
+  }
+}
+
+.hub-results {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding-block: var(--space-2) calc(var(--safe-bottom) + var(--space-4));
+}
+
+.hub-strip {
+  padding: var(--space-2) var(--space-3) var(--space-4);
+  gap: var(--space-2);
+}
+
+.hub-shortcut {
+  width: var(--space-16);
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  font: var(--type-caption);
+  color: var(--text-primary);
+}
+
+.hub-shortcut > span:last-child,
+.hub-caption > * {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.hub-picture {
+  display: grid;
+  place-items: center;
+  width: var(--list-avatar-size);
+  height: var(--list-avatar-size);
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  background: var(--accent-gradient-circle);
+  font-size: var(--size-icon-lg);
+  color: white;
+}
+
+.hub-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: var(--space-4);
+  min-height: var(--size-control);
+  background: var(--controls-fill);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-2);
+}
+
+.hub-heading h2 {
+  margin: 0;
+  font: var(--type-label);
+}
+
+.hub-heading button,
+.hub-reset {
+  color: var(--text-link);
+  font: var(--type-list-preview);
+  min-height: var(--size-control);
+}
+
+.hub-reset { padding-inline: var(--space-4); }
+
+.hub-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: var(--space-2) var(--space-4);
+  gap: var(--space-4);
+}
+
+.hub-row:active, .hub-shortcut:active { background: var(--glass); }
+
+.hub-caption {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font: var(--type-list-preview);
+}
+
+.hub-caption strong {
+  color: var(--text-primary);
+  font: var(--type-list-title);
+}
+
+.library-page.messages .hub-results .suggest {
+  padding: var(--space-4);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  position: static;
+  background: transparent;
+  overflow: visible;
+}
+
+.hub-results .chat-empty { margin-block: var(--space-6); }
+
+@media (prefers-reduced-motion: reduce) {
+  .messages > .chats-header > .floating-search,
+  .messages > .chats-header > .chats-header__top,
+  .search-hub { transition: none; animation: none; }
+}

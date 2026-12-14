@@ -11,15 +11,16 @@ interface SearchFieldProps {
   trailing?: ReactNode;
   /** Кнопка «Очистить» у правого края, пока в поле есть текст; поле остаётся в фокусе */
   onClear?: () => void;
+  onDismiss?: () => void;
   inputRef?: Ref<HTMLInputElement>;
   onFocus?: () => void;
   onBlur?: () => void;
   onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
 }
 
-export function SearchField({ value, onChange, placeholder, trailing, onClear, inputRef, onFocus, onBlur, onKeyDown }: SearchFieldProps) {
+export function SearchField({ value, onChange, placeholder, trailing, onClear, onDismiss, inputRef, onFocus, onBlur, onKeyDown }: SearchFieldProps) {
   const id = useId();
-  const clearable = !!onClear && value !== '';
+  const clearable = !!onDismiss || (!!onClear && value !== '');
   return (
     <div className={`search-field${trailing || onClear ? ' search-field--trailing' : ''}`}>
       <label htmlFor={id} className="search-field__icon">
@@ -51,9 +52,10 @@ export function SearchField({ value, onChange, placeholder, trailing, onClear, i
           className="search-field__clear"
           disabled={!clearable}
           aria-hidden={!clearable}
-          aria-label="Очистить запрос"
+          aria-label={onDismiss && !value ? 'Закрыть поиск' : 'Очистить запрос'}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
+            if (onDismiss && !value) return onDismiss();
             onClear();
             document.getElementById(id)?.focus({ preventScroll: true });
           }}
