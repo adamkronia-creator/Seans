@@ -1,9 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 import { ChatItem } from '../../components/ChatItem/ChatItem';
-import { EmptyState } from '../../components/EmptyState/EmptyState';
+import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
-import { IconArchive, IconUnarchive } from '../../components/FolderMenu/FolderIcons';
-import { IconSearchMk } from '../../components/ChatItem/ChatIcons';
+import { IconUnarchive } from '../../components/FolderMenu/FolderIcons';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
 import { markRead, setArchived, useChats } from '../../data/chatStore';
@@ -50,15 +49,15 @@ export function ArchivePage() {
         {chats.length > 0 ? (
           <ul ref={rows} className="chat-list archive__list">
             {chats.map((chat) => (
-              <ChatItem key={chat.id} chat={chat} onClick={open} onLongPress={openMenu} />
+              <ChatItem key={chat.id} chat={chat} hidePresence onClick={open} onLongPress={openMenu} />
             ))}
           </ul>
         ) : (
           <div className="archive__empty">
             {archived.length > 0 ? (
-              <EmptyState icon={<IconSearchMk />} title="Ничего не найдено" text="Попробуйте другое имя или слово из сообщения." />
+              <ChatEmpty scene="search" title="Ничего не найдено" text="Попробуйте другое имя или слово из сообщения." />
             ) : (
-              <EmptyState icon={<IconArchive />} title="В архиве пусто" text="Чтобы убрать чат из списка, удерживайте его строку и выберите «В архив»." />
+              <ChatEmpty scene="archive" title="В архиве пусто" text="Чтобы убрать чат из списка, удерживайте его строку и выберите «В архив»." />
             )}
           </div>
         )}

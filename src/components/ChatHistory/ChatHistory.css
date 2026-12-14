@@ -43,7 +43,7 @@
 }
 
 /* Событий нет: надпись по центру свободного места, а не прижата к панели фильтров */
-.chat-history > .hist-page:has(.hist-empty) {
+.chat-history > .hist-page:has(.chat-empty) {
   margin-block: auto;
 }
 
@@ -295,13 +295,6 @@
   font-size: var(--size-icon-sm);
 }
 
-.hist-empty {
-  padding: var(--space-8) 0;
-  color: var(--text-secondary);
-  font: var(--type-label);
-  font-weight: 400;
-  text-align: center;
-}
 
 [data-pm] .chat .chat-history {
   padding-top: calc(var(--chat-top) + var(--floating-controls-space));

@@ -1,9 +1,8 @@
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '../Badge/Badge';
 import { Chip } from '../Chip/Chip';
-import { EmptyState } from '../EmptyState/EmptyState';
+import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { SwipePager } from '../SwipePager/SwipePager';
-import { IconTabPractices, IconTabTests } from '../icons';
 import { ChatActivityCard } from './ChatActivityCard';
 import { StatusRow } from './StatusRow';
 import { findClientResult } from '../../data/clientResults';
@@ -74,7 +73,7 @@ function CompletedList({ items, empty, renderCard }: {
   renderCard: (item: PsyTest) => ReactNode;
 }) {
   if (items.length === 0) {
-    return <EmptyState icon={empty.kind === 'test' ? <IconTabTests /> : <IconTabPractices />} title={empty.title} text={empty.text} />;
+    return <div className="chat-empty-scroll"><ChatEmpty scene={empty.kind} title={empty.title} text={empty.text} /></div>;
   }
   return (
     <div className="chat-tests">
@@ -98,7 +97,6 @@ function ChatActivityList({ empty, items, renderCard }: {
   const statuses = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<TestStatus | null>(null);
   const isTest = empty.kind === 'test';
-  const icon = isTest ? <IconTabTests /> : <IconTabPractices />;
   const sections = (isTest ? TEST_SECTIONS : TASK_SECTIONS)
     .map((section) => ({ ...section, items: items.filter((item) => item.status === section.status) }));
   const index = Math.max(0, sections.findIndex((section) => filter === null ? section.items.length > 0 : section.status === filter));
@@ -124,14 +122,14 @@ function ChatActivityList({ empty, items, renderCard }: {
   }, [hasItems, moveStatusPill]);
 
   if (!hasItems) {
-    return <EmptyState icon={icon} title={empty.title} text={empty.text} />;
+    return <div className="chat-empty-scroll"><ChatEmpty scene={empty.kind} title={empty.title} text={empty.text} /></div>;
   }
 
   const pages = sections.map(({ status, items, empty }) => ({
     key: status,
     node: (
       <div className="chat-tests__status-page">
-        {items.length === 0 ? <EmptyState icon={icon} title={empty} /> : (
+        {items.length === 0 ? <ChatEmpty scene={isTest ? 'test' : 'task'} title={empty} /> : (
           <ul className="chat-tests__catalog catalog-cards">{items.map(renderCard)}</ul>
         )}
       </div>

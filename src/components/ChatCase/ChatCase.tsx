@@ -2,8 +2,8 @@ import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { QuickEdit } from '../QuickEdit/QuickEdit';
 import { EditSheet, type EditValues } from '../EditSheet/EditSheet';
-import { EmptyState } from '../EmptyState/EmptyState';
-import { IconCaseEdit, IconTabInfo, IconTabNotes } from '../icons';
+import { ChatEmpty } from '../EmptyState/ChatEmpty';
+import { IconCaseEdit } from '../icons';
 import {
   blocksToText,
   paragraphsToText,
@@ -299,7 +299,7 @@ export function ChatNotes({ chatId, selected, onPick }: { chatId: string; select
     <ScrollHost className="chat-case" anchorEnd>
       <div className="case-page">
         {mine.length === 0 && (
-          <EmptyState icon={<IconTabNotes />} title="Заметок пока нет" text="Напишите первую в поле внизу — она появится здесь." />
+          <ChatEmpty scene="note" title="Заметок пока нет" text="Запишите важную мысль или вопрос к следующей встрече." />
         )}
         <ul ref={cards} className="case-cards" hidden={mine.length === 0}>
           {mine.map((note) => (
@@ -348,7 +348,7 @@ export function ChatInfo({ chatId, selected, onPick }: { chatId: string; selecte
     <ScrollHost className="chat-case" anchorEnd>
       <div className="case-page">
         {mine.length === 0 && (
-          <EmptyState icon={<IconTabInfo />} title="Сведений пока нет" text="Добавьте первое в поле внизу — оно появится здесь." />
+          <ChatEmpty scene="info" title="Сведений пока нет" text="Запишите в поле внизу то, что важно сохранить." />
         )}
         <ul ref={cards} className="case-cards" hidden={mine.length === 0}>
           {mine.map((section) => (

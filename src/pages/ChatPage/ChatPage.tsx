@@ -1,3 +1,4 @@
+import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { prepareReaction } from './reactionMotion';
 import { useChatHistory } from './useChatHistory';
 import { chatDayLabel } from '../../data/groupFormat';
@@ -11,7 +12,7 @@ import { IconBellLine, IconBellOffLine, IconHourglass, IconInfo, IconLeave, Icon
 import { LeaveSheet } from '../../components/GroupUi/GroupSheets';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
-import { IconSearch, IconTabMessages } from '../../components/icons';
+import { IconSearch } from '../../components/icons';
 import { ChatHistory } from '../../components/ChatHistory/ChatHistory';
 import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
 import { useChatTabs, type SectionId } from '../../data/chatTabs';
@@ -433,6 +434,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
   const [pinAt, setPinAt] = useState<number | undefined>(undefined);
   const pinNow = pins.length ? Math.min(pinAt ?? pins.length - 1, pins.length - 1) : 0;
   const listRef = useRef<HTMLDivElement>(null);
+  const greetingRef = useRef<() => void>(null);
   const atBottom = useRef(true);
   const prevCount = useRef(0);
   const [showDown, setShowDown] = useState(false);
@@ -861,17 +863,20 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
       <div className="chat__feed">
         <div className="chat__messages" ref={listRef} onScroll={onFeedScroll}>
           {groups.length === 0 && (
-            <EmptyState
-              icon={<IconTabMessages />}
+            <ChatEmpty
+              scene="message"
+              onGreet={!chat.favorites && !kind && writer ? () => greetingRef.current?.() : undefined}
               title="Пока нет сообщений"
               text={
                 chat.favorites
-                  ? 'Здесь будут тесты и задания, которые вы отправляете себе.'
+                  ? 'Сохраняйте здесь сообщения, тесты и задания.'
                   : kind === 'channel'
                     ? writer
                       ? 'Опубликуйте первый пост — подписчики увидят его здесь.'
                       : 'В канале ещё нет публикаций.'
-                    : 'Напишите первое сообщение — оно появится здесь.'
+                    : kind || !writer
+                      ? 'Здесь появятся сообщения участников.'
+                      : 'Напишите сообщение или нажмите на самолётик, чтобы вставить приветствие.'
               }
             />
           )}
@@ -948,6 +953,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
       </div>
 
       <MessageInput
+        greetingRef={greetingRef}
         placeholder={kind === 'channel' ? 'Опубликовать' : 'Сообщение'}
         active={section === 'messages'}
         bar={composerBar}

@@ -201,7 +201,7 @@
 }
 
 /* Пустая вкладка: подсказка по центру свободного места, а не у поля ввода */
-.chat-case > .case-page:has(> .empty-state) {
+.chat-case > .case-page:has(> .chat-empty) {
   margin-block: auto;
 }
 

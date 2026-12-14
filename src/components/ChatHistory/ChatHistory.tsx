@@ -1,14 +1,13 @@
 import type React from 'react';
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Chip } from '../Chip/Chip';
-import { EmptyState } from '../EmptyState/EmptyState';
+import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { EditSheet } from '../EditSheet/EditSheet';
 import { QuickEdit } from '../QuickEdit/QuickEdit';
 import { SwipePager } from '../SwipePager/SwipePager';
 import {
   IconCaseEdit,
   IconChevron,
-  IconTabLibrary,
 } from '../icons';
 import markerPending from '../../assets/icons/history/pending.svg';
 import markerTest from '../../assets/icons/history/test.svg';
@@ -217,7 +216,7 @@ const HistoryList = memo(function HistoryList({ events, onEdit }: { events: Hist
             })}
           </ol>
         ) : (
-          <p className="hist-empty">Событий пока нет</p>
+          <ChatEmpty scene="history" title="Событий пока нет" text="Попробуйте выбрать другой раздел истории." />
         )}
       </div>
     </ScrollHost>
@@ -313,7 +312,7 @@ export function ChatHistory({ hasData }: { hasData: boolean }) {
     <div ref={root} className="hist-host">
       {!hasEvents ? (
         // Событий нет совсем: подсказка вместо пустых лент и чипсов с нулями
-        <EmptyState icon={<IconTabLibrary />} title="История пока пуста" text="Здесь появятся сеансы, тесты, задания и заметки по этому клиенту." />
+        <div className="chat-empty-scroll"><ChatEmpty scene="history" title="История пока пуста" text="Здесь появятся сеансы, тесты, задания и заметки по этому клиенту." /></div>
       ) : (
         <>
           {chips}

@@ -241,15 +241,6 @@
   pointer-events: none;
 }
 
-.chat-wallpaper :is(.chat__feed, .case-page, .chat-tests) .empty-state {
-  flex: none;
-  align-self: center;
-  margin-block: auto;
-  padding: var(--space-6) var(--space-4);
-  border-radius: var(--radius-lg);
-  background: var(--glass-bubble-in);
-}
-
 .chat-wallpaper .composer-wrap .composer:not(.composer--bar) {
   border-color: var(--border-subtle);
   background: var(--glass-strong);

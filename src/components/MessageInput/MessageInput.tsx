@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
 import IconKeyboard from '../../assets/icons/keyboard.svg?react';
 import { reducedMotion } from '../../utils/swipe';
 import { guardBack } from '../../router';
@@ -17,6 +17,7 @@ interface MessageInputProps {
   onSend: (text: string) => boolean | void;
   /** Высота панели поменялась (открылась панель эмодзи): ленту нужно удержать внизу */
   onLayoutChange?: () => void;
+  greetingRef?: React.Ref<() => void>;
   /** Сообщение, на которое пишется ответ; с edit — сообщение, которое правится (плашка «Редактирование») */
   reply?: { name: string; text: string; edit?: boolean };
   onCancelReply?: () => void;
@@ -52,7 +53,7 @@ function RoundButton({ settled, className, ...props }: ButtonHTMLAttributes<HTML
   return <button type="button" className={`${className}${pop ? ' composer__round--pop' : ''}`} {...props} />;
 }
 
-export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead, above }: MessageInputProps) {
+export function MessageInput({ onSend, greetingRef, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead, above }: MessageInputProps) {
   const [text, setText] = useState('');
   const [closingEmoji, setClosingEmoji] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -189,6 +190,18 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
   };
 
   const readText = useCallback(() => (inputRef.current?.innerText ?? '').replace(/\u00a0/g, ' ').replace(/\n$/, ''), []);
+
+  useImperativeHandle(greetingRef, () => () => {
+    const field = inputRef.current;
+    if (!field) return;
+    field.focus({ preventScroll: true });
+    if (readText().trim()) return;
+    const greeting = 'Здравствуйте! 👋';
+    field.textContent = greeting;
+    setText(greeting);
+    window.getSelection()?.collapse(field, field.childNodes.length);
+    saveRange();
+  });
 
   const submit = () => {
     if (!hasText) return;

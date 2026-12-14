@@ -3,24 +3,27 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
-  padding-bottom: calc(var(--safe-bottom) + var(--space-8));
+  padding-bottom: var(--safe-bottom);
 }
 
 .events .archive__scroll {
-  padding-bottom: var(--scroll-bottom-tabbar);
+  padding-bottom: var(--bottom-dock-top);
 }
 
 .archive__search {
-  margin: calc(var(--floating-gap) - 1px) var(--chip-capsule-inset) var(--space-4); /* grid:ok — учитываем нижнюю границу шапки */
+  margin: calc(var(--floating-gap) - 1px) var(--chip-capsule-inset) 0; /* grid:ok — учитываем нижнюю границу шапки */
 }
 
 .archive .archive__list {
   margin: 0;
-  padding: 0;
+  /* Между строками сохраняем по 8 px с каждой стороны. */
+  padding-block: var(--space-2);
+  padding-inline: 0;
 }
 
 .archive__empty {
   display: flex;
   flex-direction: column;
-  min-height: 50%;
+  min-height: calc(100% - var(--floating-search-row));
+  padding: var(--space-4);
 }

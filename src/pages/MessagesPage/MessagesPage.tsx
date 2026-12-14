@@ -9,9 +9,8 @@ import { useListMotion } from '../../utils/listMotion';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
 import { Chip } from '../../components/Chip/Chip';
-import { EmptyState } from '../../components/EmptyState/EmptyState';
+import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { folderPath, useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
-import { IconSearch } from '../../components/icons';
 import { IconComposeMk } from '../../components/ChatItem/ChatIcons';
 import { ChatsHeader } from './ChatsHeader';
 import { useChatSelection } from './ChatSelection';
@@ -93,14 +92,14 @@ const ChatList = memo(function ChatList({
           </li>
         )}
         {found.map((chat) => (
-          <ChatItem key={`found-${chat.id}`} chat={chat} onClick={onOpenFound} />
+          <ChatItem key={`found-${chat.id}`} chat={chat} hidePresence onClick={onOpenFound} />
         ))}
       </ul>
     </div>
   ) : (
     <div className="messages__empty">
-      <EmptyState
-        icon={<IconSearch />}
+      <ChatEmpty
+        scene={view ? 'search' : folderId ? 'archive' : 'message'}
         title={view ? 'Ничего не найдено' : folderId ? 'В папке пока нет чатов' : 'Пока нет чатов'}
         text={view ? (folderId ? 'В этой папке нет подходящих чатов.' : 'Попробуйте поискать по имени или по тексту последнего сообщения.') : undefined}
       >
@@ -113,7 +112,7 @@ const ChatList = memo(function ChatList({
             Настроить
           </button>
         )}
-      </EmptyState>
+      </ChatEmpty>
     </div>
   );
 });
