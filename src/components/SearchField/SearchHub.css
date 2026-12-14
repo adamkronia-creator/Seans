@@ -58,6 +58,10 @@
   z-index: 1;
 }
 
+[data-pm] .search-hub .hub-tabs .chip--follow::before {
+  display: none;
+}
+
 .search-hub > .swipe-pager {
   --hub-offset: var(--floating-controls-space);
 }

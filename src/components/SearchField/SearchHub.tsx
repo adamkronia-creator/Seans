@@ -76,7 +76,7 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
   const root = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
   const typed = !!query.trim();
-  const categories = [['all', 'Чаты'], ['channel', 'Каналы'], ['group', 'Группы']];
+  const categories = [['all', 'Чаты'], ['group', 'Общие чаты'], ['channel', 'Каналы']];
   const position = useRef(0);
   const onPosition = useCallback((value: number, via?: PositionVia) => {
     position.current = value;
@@ -130,7 +130,7 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
     </button>
   );
 
-  const results = (id = 'all', label = '') => {
+  const results = (id = 'all') => {
     const recentMode = !typed && id === 'all';
     const rows = recentMode ? visits : entries.filter((entry) => id === 'all' || entry.kind === id);
     return (
@@ -141,11 +141,12 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
           </div>
         )}
         {hint}
-        <div className="hub-heading">
-          <h2 aria-live="polite">{recentMode ? 'Недавние' : typed ? 'Результаты поиска' :
-            label}</h2>
-          {recentMode && visits.length > 0 && <button type="button" className="suggest__clear" onClick={clear}>Очистить</button>}
-        </div>
+        {(recentMode || typed) && (
+          <div className="hub-heading">
+            <h2 aria-live="polite">{recentMode ? 'Недавние' : 'Результаты поиска'}</h2>
+            {recentMode && visits.length > 0 && <button type="button" className="suggest__clear" onClick={clear}>Очистить</button>}
+          </div>
+        )}
         {rows.length ? rows.map((entry) => button(entry, false)) : (
           <ChatEmpty scene="search" title={recentMode ? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
             text={recentMode ? 'Введите запрос в строке поиска.' : typed ? 'Попробуйте другой запрос.' : 'Попробуйте выбрать другой раздел.'} />
@@ -168,7 +169,7 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
     );
   }
 
-  const pages = categories.map(([id, label]) => ({ key: id, node: results(id, label) }));
+  const pages = categories.map(([id]) => ({ key: id, node: results(id) }));
 
   return (
     <section ref={root} className="search-hub" aria-label="Поиск">
