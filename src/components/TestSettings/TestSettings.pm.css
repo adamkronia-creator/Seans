@@ -2,13 +2,6 @@
    Фон-сцена позади (pm-chats.css), стеклянная шапка, блоки — карточки с полями 16 и скруглением 20, разделители --divider, Inter.
    Селекторы с [data-pm] весомее базовых, поэтому порядок подключения файлов не важен. */
 
-[data-pm] .test-settings__header {
-  border-bottom: 0;
-  background: var(--glass-fill-header);
-  -webkit-backdrop-filter: var(--glass-filter-panel);
-  backdrop-filter: var(--glass-filter-panel);
-}
-
 [data-pm] .test-settings__button {
   border-radius: var(--radius-full);
   color: var(--icon-action, var(--text-primary));
@@ -153,8 +146,6 @@
   font: var(--type-body);
 }
 
-/* Шапка как у открытого чата (ChatPage.css): фото (здесь значок теста) 40, имя и подпись слева, справа стеклянные «назад» и сердечко
-   на месте меню. Поля 16 с обеих сторон, зазор 12, сверху безопасная зона и 16, снизу 12; подложка стеклянная, линии под ней нет */
 [data-pm] .test-settings__header {
   position: relative;
   z-index: 3;
@@ -165,25 +156,8 @@
   isolation: isolate;
 }
 
-[data-pm] .test-settings__header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--glass-fill-header);
-  -webkit-backdrop-filter: var(--glass-filter-panel);
-  backdrop-filter: var(--glass-filter-panel);
-  pointer-events: none;
-}
-
-[data-pm] .test-settings__header:not(.task-pass-header):has(+ .ts-settings-chips)::before {
-  background: var(--controls-fill);
-  -webkit-backdrop-filter: var(--controls-blur);
-  backdrop-filter: var(--controls-blur);
-}
-
 [data-pm] .test-settings--compact > .task-pass-header {
-  border-block-end: var(--controls-outline);
+  border-block-end: var(--hairline) solid transparent;
 }
 
 [data-pm] .test-settings__peer {
