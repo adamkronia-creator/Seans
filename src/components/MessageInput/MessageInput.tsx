@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
 import IconKeyboard from '../../assets/icons/keyboard.svg?react';
 import { reducedMotion } from '../../utils/swipe';
 import { guardBack } from '../../router';
@@ -9,6 +9,8 @@ import { IconAttach, IconEmoji, IconMicrophone, IconSend } from '../icons';
 import { IconPenNew } from '../GroupUi/GroupIcons';
 import { AttachSheet } from '../AttachSheet/AttachSheet';
 import './MessageInput.css';
+
+const ComposerEmojiPanel = memo(EmojiPanel);
 
 interface MessageInputProps {
   /** false — отправка не принята (например, текст не помещается в выбранную сеть): текст остаётся в поле */
@@ -72,6 +74,7 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
     layoutRef.current = onLayoutChange;
   });
 
+  const syncHeight = useRef<() => void>();
   const hasText = text.trim().length > 0;
 
   // Панель лежит поверх страницы, поэтому сообщает ей свою высоту: --page-bottom — сколько снизу оставить ленте (панель и промежуток над ней).
@@ -82,7 +85,9 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
     if (!wrap || !page) return;
     let last = -1;
     const apply = () => {
-      const height = Math.round(wrap.getBoundingClientRect().height);
+      // Панель выбора временно заменяет поле. Сохраняем отступ и положение ленты.
+      if (last >= 0 && wrap.querySelector('.composer__select')) return;
+      const height = wrap.offsetHeight;
       if (height === last) return;
       const first = last < 0;
       last = height;
@@ -91,15 +96,41 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
       // Лента подстраивается под новый отступ после перерисовки; при первом замере её ставит на место сам чат
       if (!first) layoutRef.current?.();
     };
+    syncHeight.current = apply;
     const observer = new ResizeObserver(apply);
     observer.observe(wrap);
     apply();
     return () => {
+      syncHeight.current = undefined;
       observer.disconnect();
       page.style.removeProperty('--page-bottom');
       page.style.removeProperty('--down-gap');
     };
   }, []);
+
+  // Один пересчёт отступа вместо изменения высоты и прокрутки на каждом кадре.
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current;
+    const picker = wrap?.querySelector<HTMLElement>('.composer-picker--closing');
+    if (!closingEmoji || !wrap || !picker) return;
+    const page = wrap.closest('.swipe-pager__page');
+    const groups = page?.querySelectorAll<HTMLElement>('.chat__messages > .chat__group');
+    const anchor = groups?.[0];
+    const before = anchor?.getBoundingClientRect().top;
+    syncHeight.current?.();
+    const shift = anchor && before !== undefined ? before - anchor.getBoundingClientRect().top : 0;
+    const slide = (node: HTMLElement, y: number) => node.animate(
+      [{ transform: `translateY(${y}px)` }, { transform: 'translateY(0)' }],
+      { duration: 260, easing: 'cubic-bezier(.32,.08,.24,1)', fill: 'backwards' },
+    );
+    const motion = slide(wrap, wrap.offsetHeight - (picker.offsetTop + picker.offsetHeight));
+    const rows = shift && groups ? Array.from(groups, (group) => slide(group, shift)) : [];
+    motion.onfinish = () => setClosingEmoji(false);
+    return () => {
+      motion.cancel();
+      rows.forEach((animation) => animation.cancel());
+    };
+  }, [closingEmoji]);
 
   // Страница открылась: на компьютере писать можно сразу, не нажимая на поле
   useEffect(() => {
@@ -147,8 +178,6 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
   const setPanel = (open: boolean) => {
     setClosingEmoji(!open && !reducedMotion());
     setEmojiOpen(open);
-    // Лента подстраивается под новую высоту после перерисовки
-    requestAnimationFrame(() => onLayoutChange?.());
   };
 
   const saveRange = () => {
@@ -159,7 +188,7 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
     }
   };
 
-  const readText = () => (inputRef.current?.innerText ?? '').replace(/\u00a0/g, ' ').replace(/\n$/, '');
+  const readText = useCallback(() => (inputRef.current?.innerText ?? '').replace(/\u00a0/g, ' ').replace(/\n$/, ''), []);
 
   const submit = () => {
     if (!hasText) return;
@@ -189,7 +218,7 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
   };
 
   // Эмодзи вставляется в место курсора (в конец, если курсора ещё не было)
-  const insertEmoji = (emoji: string) => {
+  const insertEmoji = useCallback((emoji: string) => {
     const el = inputRef.current;
     if (!el) return;
     const range = savedRange.current ?? (() => {
@@ -205,7 +234,7 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
     range.collapse(true);
     savedRange.current = range;
     setText(readText());
-  };
+  }, [readText]);
 
   const panelVisible = emojiOpen && !bar;
   useBackHandler(panelVisible, () => setPanel(false));
@@ -243,7 +272,7 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
   }
 
   return (
-    <div ref={wrapRef} className={`composer-wrap${emojiOpen || closingEmoji ? ' composer-wrap--panel' : ''}`}>
+    <div ref={wrapRef} className={`composer-wrap${emojiOpen ? ' composer-wrap--panel' : ''}`}>
       {reply && (
         <div className="reply-bar">
           {reply.edit ? <IconPenNew className="reply-bar__icon" /> : <IconReply className="reply-bar__icon" />}
@@ -362,11 +391,8 @@ export function MessageInput({ onSend, onLayoutChange, reply, onCancelReply, edi
         <div
           className={closingEmoji ? 'composer-picker composer-picker--closing' : 'composer-picker'}
           {...(closingEmoji ? { inert: '' } : {})}
-          onAnimationEnd={(e) => {
-            if (e.target === e.currentTarget) setClosingEmoji(false);
-          }}
         >
-          <EmojiPanel onPick={insertEmoji} />
+          <ComposerEmojiPanel onPick={insertEmoji} />
         </div>
       )}
     </div>

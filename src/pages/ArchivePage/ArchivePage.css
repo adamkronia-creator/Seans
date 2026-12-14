@@ -1,88 +1,8 @@
-/* Архив использует размеры шапки библиотеки и оставляет место под неё в списке. */
-[data-pm] .archive {
-  --pm-top: calc(var(--safe-top) + var(--size-touch) + var(--space-3));
-}
-
-.archive {
-  --toast-bottom: calc(var(--safe-bottom) + var(--space-8));
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}
-
-[data-pm] .archive .archive__bar {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 3;
-  display: flex;
-  height: var(--pm-top);
-  padding: var(--safe-top) var(--chip-capsule-inset) 0;
-  gap: var(--space-3);
-  border-bottom: var(--controls-outline);
-  background: var(--glass-fill-header);
-  -webkit-backdrop-filter: var(--glass-filter-panel);
-  backdrop-filter: var(--glass-filter-panel);
-}
-
-[data-pm] .archive .archive__back {
-  display: grid;
-  place-items: center;
-  width: var(--size-avatar-sm);
-  height: var(--size-avatar-sm);
-  color: var(--text-primary);
-  font-size: var(--size-icon-lg);
-  border-radius: var(--radius-full);
-}
-
-.archive__back svg {
-  width: var(--size-icon-lg);
-  height: var(--size-icon-lg);
-}
-
-.archive__back:active {
-  background: var(--glass);
-}
-
-.archive__back:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-/* Как шапка открытого чата: название и подпись слева, рядом со стрелкой */
-.archive__who {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.archive .archive__title {
-  margin: 0;
-  overflow: hidden;
-  color: var(--text-primary);
-  text-align: start;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.archive .archive__subtitle {
-  margin: 0;
-  color: var(--text-secondary);
-  font: var(--type-bar-status);
-  font-weight: 400;
-}
-
 .archive__scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
-  padding-top: calc(var(--pm-top) + var(--header-content-gap));
-  scroll-padding-top: calc(var(--pm-top) + var(--header-content-gap));
   padding-bottom: calc(var(--safe-bottom) + var(--space-8));
 }
 
@@ -91,7 +11,7 @@
 }
 
 .archive__search {
-  margin: 0 var(--chip-capsule-inset) var(--space-4);
+  margin: calc(var(--floating-gap) - 1px) var(--chip-capsule-inset) var(--space-4); /* grid:ok — учитываем нижнюю границу шапки */
 }
 
 .archive .archive__list {

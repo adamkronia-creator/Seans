@@ -41,6 +41,40 @@ interface EmojiPanelProps {
   onPick: (emoji: string) => void;
 }
 
+// Заголовки и высоты категорий остаются в ленте для точных переходов.
+// В DOM нужны только кнопки видимых категорий и небольшого запаса рядом.
+function EmojiGrid({ emojis, active, onPick }: {
+  emojis: string[];
+  active: boolean;
+  onPick: (emoji: string) => void;
+}) {
+  const grid = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const node = grid.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), {
+      root: node.closest('.emoji-panel__scroll'),
+      rootMargin: '200px 0px',
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={grid} className="emoji-panel__grid" style={{ height: `calc(${Math.ceil(emojis.length / 8)} * var(--size-touch))` }}>
+      {(near || active) && emojis.map((emoji) => (
+        <button key={emoji} type="button" className="emoji-panel__item" onClick={() => onPick(emoji)}>
+          {emoji}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Панель эмодзи как в Telegram: сверху вкладки категорий, ниже все категории подряд с заголовками.
  * Нажатие на вкладку прокручивает к категории, прокрутка подсвечивает вкладку текущей. «Недавние» запоминаются на устройстве.
@@ -179,13 +213,7 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
         {sections.map(({ id, emojis }) => (
           <section key={id} className="emoji-panel__group" data-group={id} aria-label={GROUPS[id].title}>
             <h3 className="emoji-panel__title">{GROUPS[id].title}</h3>
-            <div className="emoji-panel__grid">
-              {emojis.map((emoji) => (
-                <button key={emoji} type="button" className="emoji-panel__item" onClick={() => pick(emoji)}>
-                  {emoji}
-                </button>
-              ))}
-            </div>
+            <EmojiGrid emojis={emojis} active={current === id} onPick={pick} />
           </section>
         ))}
       </div>

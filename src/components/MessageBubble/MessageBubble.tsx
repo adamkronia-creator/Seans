@@ -187,9 +187,6 @@ function Reaction({ message, peerAvatar, onReact, counted }: { message: Message;
   );
 }
 const LONG_PRESS_MS = 450;
-/** На сколько входящие сообщения уезжают вправо, освобождая место кружку отметки (24 + 12; тот же размер в ChatPage.css) */
-const SELECT_SHIFT = 36;
-
 interface MessageBubbleProps {
   message: Message;
   /** Сообщение, на которое это — ответ (undefined, если удалено) */
@@ -230,7 +227,7 @@ interface MessageBubbleProps {
   /** Фото последних комментаторов (до трёх, новые первыми): стоят на кнопке вместо значка */
   commentFaces?: Array<string | undefined>;
   onOpenComments?: () => void;
-  /** Режим выбора сообщений: слева кружок отметки, нажатие отмечает; selected — это сообщение выбрано */
+  /** Режим выбора сообщений: кружок отметки, нажатие отмечает; selected — это сообщение выбрано */
   selecting?: boolean;
   selected?: boolean;
   /** Долгое нажатие: сразу начать выбор с этого сообщения (без него долгое нажатие открывает меню) */
@@ -270,13 +267,14 @@ export function MessageBubble({
   onSelect,
 }: MessageBubbleProps) {
   const ref = useRef<HTMLLIElement>(null);
-  // Кружок отметки стоит у левого края списка, а пузырь у исходящих прижат вправо: расстояние до края считаем от места пузыря.
-  // Входящие в режиме выбора сдвигаются вправо на SELECT_SHIFT (transform, без перекладки текста), исходящие стоят на месте
+  // Отметка занимает свободный край напротив пузыря, не сдвигая сообщение.
   useLayoutEffect(() => {
     const el = ref.current;
     if (!selecting || !el) return;
-    const shift = el.matches('.bubble--out, .bubble-group--out') ? 0 : SELECT_SHIFT;
-    el.style.setProperty('--sel-x', `${-(el.offsetLeft + shift)}px`);
+    const outgoing = el.matches('.bubble--out, .bubble-group--out');
+    el.style.setProperty('--sel-offset', outgoing
+      ? `${-el.offsetLeft}px`
+      : `${el.offsetLeft + el.offsetWidth - (el.offsetParent?.clientWidth ?? 0)}px`);
     // Заливка занимает ровно половину зазора до каждого соседа: без щелей между выбранными строками и без наложения
     const r = el.getBoundingClientRect();
     const bw = 0;

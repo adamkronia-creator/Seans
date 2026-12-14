@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { IconArchiveMk, IconBellMk } from '../../components/ChatItem/ChatIcons';
@@ -68,7 +69,7 @@ export function useChatSelection(say: (text: string) => void) {
   }, [selecting, menu, ask, clear]);
 
   /** Нужны сами чаты, чтобы знать, закреплены ли они и без звука ли: список приходит из страницы при каждом показе шапки */
-  const header = (all: Chat[]): ReactNode => {
+  const header = (all: Chat[], screen: HTMLElement | null): ReactNode => {
     if (!selecting) return undefined;
     const picked = all.filter((c) => ids.includes(c.id));
     const n = ids.length;
@@ -153,7 +154,7 @@ export function useChatSelection(say: (text: string) => void) {
         <button type="button" className="chats-header__action" aria-label="Ещё" aria-haspopup="menu" onClick={(e) => more('more', e.currentTarget)}>
           <IconMore />
         </button>
-        {menu && <ChipMenu anchor={menu.rect} opener={menu.opener} items={menu.kind === 'more' ? moreItems : folderItems.length ? folderItems : [{ key: 'none', label: 'Папок пока нет', Icon: IconFolderPlus, run: () => say('Создайте папку: удерживайте чипс «Все»') }]} onClose={() => setMenu(null)} />}
+        {menu && screen && createPortal(<ChipMenu anchor={menu.rect} opener={menu.opener} items={menu.kind === 'more' ? moreItems : folderItems.length ? folderItems : [{ key: 'none', label: 'Папок пока нет', Icon: IconFolderPlus, run: () => say('Создайте папку: удерживайте чипс «Все»') }]} onClose={() => setMenu(null)} />, screen)}
         {ask === 'delete' && (
           <RemoveSheet
             title={`Удалить ${count(n)}?`}

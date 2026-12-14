@@ -38,7 +38,7 @@ export function ArchivePage() {
   const openMenu = useCallback((chat: Chat, row: HTMLElement) => setMenu({ chat, rect: row.getBoundingClientRect(), row }), []);
 
   return (
-    <section className="archive">
+    <section className="archive messages messages--dialogs">
       <ChatListLayout
         title="Архивы"
         subtitle={archived.length > 0 ? `${archived.length} ${plural(archived.length, ['чат', 'чата', 'чатов'])}` : 'Пока пусто'}

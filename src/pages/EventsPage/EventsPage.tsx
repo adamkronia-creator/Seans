@@ -16,7 +16,7 @@ export function EventsPage() {
   const shown = events.filter((event) => `${event.name} ${event.text} ${event.date}`.toLowerCase().includes(q));
 
   return (
-    <section className="events archive">
+    <section className="events archive messages messages--dialogs">
       <ChatListLayout
         title="События"
         subtitle="Последние обновления"

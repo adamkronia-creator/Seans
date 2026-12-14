@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { guardBack } from '../../router';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { SearchField } from '../../components/SearchField/SearchField';
+import { ChatsHeader } from '../MessagesPage/ChatsHeader';
 import './ArchivePage.css';
 
 interface ChatListLayoutProps {
@@ -20,15 +21,17 @@ export function ChatListLayout({ title, subtitle, placeholder, query, onChange, 
 
   return (
     <>
-      <header className="archive__bar task-pass-header">
-        <button type="button" className="archive__back" aria-label="Назад" onClick={onBack}>
-          <IconBack />
-        </button>
-        <div className="archive__who">
-          <h1 className="archive__title task-pass-header__title">{title}</h1>
-          <p className="archive__subtitle">{subtitle}</p>
-        </div>
-      </header>
+      <ChatsHeader
+        heading={title}
+        status={subtitle}
+        leading={
+          <button type="button" className="chats-header__action" aria-label="Назад" onClick={onBack}>
+            <IconBack />
+          </button>
+        }
+        aside={false}
+        inlineSearch={null}
+      />
       <div className="archive__scroll">
         <div className="archive__search sheet-menu-search">
           <SearchField

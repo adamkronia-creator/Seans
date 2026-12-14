@@ -355,13 +355,8 @@
 }
 
 .composer-picker--closing {
-  overflow: clip;
+  position: absolute;
+  inset-inline: var(--space-4);
+  top: calc(100% - var(--safe-bottom) - var(--space-1));
   pointer-events: none;
-  animation: composer-picker-close var(--dur-base) var(--ease-ios) both;
-}
-
-@keyframes composer-picker-close {
-  from { height: var(--emoji-panel-h); }
-  /* Зазор flex и остаток высоты вместе дают обычный нижний отступ поля. */
-  to { height: calc(var(--safe-bottom) + var(--space-1)); opacity: 0; }
 }

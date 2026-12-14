@@ -919,16 +919,15 @@
 }
 
 /* ——— Выбор сообщений ———
-   Ничего не перекладывается: лента не сужается, текст в пузырях стоит на тех же строках, что и до выбора. Кружок отметки у левого
-   края ленты; входящие уезжают вправо на 36 (transform), исходящие остаются на месте. Выбранная строка залита на всю ширину экрана:
+   Ничего не перекладывается: лента не сужается, текст в пузырях стоит на тех же строках, что и до выбора. Кружок отметки на
+   свободной стороне строки напротив сообщения. Выбранная строка залита на всю ширину экрана:
    заливка лежит под содержимым строки, внутри самой строки она стоит фоном, а наружу выходит тенью без размытия, обрезанной по высоте. */
 .chat__group {
   --select-tint: color-mix(in srgb, var(--color-accent) 24%, transparent);
 }
 
 .chat__group--selecting {
-  --select-shift: calc(var(--space-6) + var(--space-3)); /* кружок 24 и зазор 12: тот же сдвиг считает MessageBubble (SELECT_SHIFT) */
-  position: relative; /* от этого блока MessageBubble считает место кружка (--sel-x) */
+  position: relative; /* от этого блока MessageBubble считает место кружка (--sel-offset) */
   cursor: pointer; /* нажатие рядом с пузырём и на кружок тоже отмечает строку (ChatPage, pickByRow) */
   -webkit-tap-highlight-color: transparent;
 }
@@ -937,10 +936,6 @@
   isolation: isolate;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-}
-
-.chat__group--selecting > li[data-selecting]:not(.bubble--out):not(.bubble-group--out) {
-  transform: translateX(var(--select-shift));
 }
 
 /* Нажатия внутри строки (кнопки карточки, аватар автора, «Прокомментировать», ссылки) в режиме выбора только отмечают строку */
@@ -973,7 +968,7 @@
   content: '';
   position: absolute;
   top: 50%;
-  left: var(--sel-x, 0);
+  right: var(--sel-offset, 0);
   box-sizing: border-box;
   width: var(--space-6);
   height: var(--space-6);
@@ -986,6 +981,11 @@
     border-color var(--dur-quick) ease;
   animation: select-pop var(--dur-base) var(--ease-spring) backwards;
   pointer-events: none;
+}
+
+.chat__group--selecting > li[data-selecting]:is(.bubble--out, .bubble-group--out)::after {
+  right: auto;
+  left: var(--sel-offset, 0);
 }
 
 .chat__group--selecting > li[data-selected]::after {

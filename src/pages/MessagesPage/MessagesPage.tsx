@@ -357,7 +357,7 @@ export function MessagesPage() {
               }} />
           </div>
         }
-        selection={sel.header(chats)}
+        selection={sel.header(chats, screen)}
         chips={
           <>
             {liveSections.map((id) => {

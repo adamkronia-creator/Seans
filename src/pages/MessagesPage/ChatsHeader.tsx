@@ -6,7 +6,8 @@ import { navigate } from '../../router';
 import './FloatingHeader.css';
 
 interface ChatsHeaderProps {
-  chips: ReactNode;
+  chips?: ReactNode;
+  leading?: ReactNode;
   chipsRef?: Ref<HTMLDivElement>;
   heading?: string;
   status?: string;
@@ -21,7 +22,7 @@ interface ChatsHeaderProps {
 /** Общая шапка библиотеки и диалогов. При выборе меняется только верхняя строка. */
 export function ChatsHeader({
   chips, chipsRef, heading = 'Чаты', status = 'Ваши диалоги', chipsLabel = 'Фильтр диалогов',
-  aside, inlineSearch, onAvatarClick, avatarStory, selection,
+  leading, aside, inlineSearch, onAvatarClick, avatarStory, selection,
 }: ChatsHeaderProps) {
   const avatar = useAvatarSrc();
   const wasSelecting = useRef(false);
@@ -73,7 +74,7 @@ export function ChatsHeader({
         </>
       ) : (
         <div key="main" className={`chats-header__top task-pass-header__row${back ? ' chats-header__top--back' : ''}`}>
-          {storyAvatar ?? (
+          {leading ?? storyAvatar ?? (
             <button type="button" className="task-pass-header__action task-header-disc task-header-disc--start chats-header__task-profile"
               aria-label="Открыть профиль" onClick={onAvatarClick}>
               {avatar ? picture : <IconProfile aria-hidden="true" />}
@@ -98,7 +99,7 @@ export function ChatsHeader({
         </div>
       )}
       {inlineSearch}
-      {chipsRow}
+      {chips && chipsRow}
     </header>
   );
 }
