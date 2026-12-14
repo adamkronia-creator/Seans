@@ -6,7 +6,6 @@ import { SwipePager } from '../SwipePager/SwipePager';
 import { useLayer } from '../../utils/layer';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { IconBookmarkMk } from '../ChatItem/ChatIcons';
-import { IconChevron } from '../icons';
 import { Chip } from '../Chip/Chip';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import './SearchHub.css';
@@ -58,11 +57,10 @@ interface Props {
   initial?: string[];
   onClose: () => void;
   onOpen: (id: string, origin: HTMLElement) => void;
-  quick?: ReactNode;
   hint?: ReactNode;
 }
 
-export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen, quick, hint }: Props) {
+export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen, hint }: Props) {
   const { top } = useLayer();
   useBackHandler(true, onClose);
   useEffect(() => top ? guardBack(onClose) : undefined, [top, onClose]);
@@ -144,18 +142,12 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
         {(recentMode || typed) && (
           <div className="hub-heading">
             <h2 aria-live="polite">{recentMode ? 'Недавние' : 'Результаты поиска'}</h2>
-            {recentMode && visits.length > 0 && <button type="button" className="suggest__clear" onClick={clear}>Очистить</button>}
+            {recentMode && visits.length > 0 && <button type="button" className="hub-clear" onClick={clear}>Очистить</button>}
           </div>
         )}
         {rows.length ? rows.map((entry) => button(entry, false)) : (
           <ChatEmpty scene="search" title={recentMode ? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
             text={recentMode ? 'Введите запрос в строке поиска.' : typed ? 'Попробуйте другой запрос.' : 'Попробуйте выбрать другой раздел.'} />
-        )}
-        {recentMode && quick && (
-          <details className="hub-quick">
-            <summary>Быстрый набор<IconChevron aria-hidden="true" /></summary>
-            {quick}
-          </details>
         )}
       </div>
     );

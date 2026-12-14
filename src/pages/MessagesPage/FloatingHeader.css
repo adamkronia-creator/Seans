@@ -12,7 +12,7 @@
   --floating-row: var(--floating-search-row);
 }
 
-.floating-search :is(.search-field, .suggest) {
+.floating-search .search-field {
   pointer-events: auto;
 }
 
@@ -24,10 +24,6 @@
   height: var(--floating-search-row);
   padding-block-start: var(--floating-gap);
   overflow: clip;
-}
-
-.floating-search:has(.suggest):not([data-scrolled]) {
-  overflow: visible;
 }
 
 [data-pm] :is(.catalog-library, .messages--dialogs) :is(.floating-search, .archive__search) .search-field {

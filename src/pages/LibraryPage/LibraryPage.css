@@ -8,7 +8,7 @@
   min-height: 0;
 }
 
-/* Под шапкой: страницы пейджера; поверх них подсказки под полем */
+/* Страницы библиотеки под шапкой */
 .library-page__body {
   position: relative;
   display: flex;

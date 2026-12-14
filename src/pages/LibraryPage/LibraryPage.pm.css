@@ -72,15 +72,6 @@
   position: relative;
 }
 
-/* Подсказки под полем лежат под шапкой (она выше), на стекле поверх фона экрана */
-.library-page.messages .suggest {
-  z-index: 2;
-  padding-top: calc(var(--pm-top) + var(--space-3));
-  background: var(--glass-fill-panel);
-  -webkit-backdrop-filter: var(--glass-filter-panel);
-  backdrop-filter: var(--glass-filter-panel);
-}
-
 /* «В избранном» — сердечко на окружности значка на месте метки «в сети» у аватара чата: круг 20 и прозрачный зазор 2.
    В списках «Диагностики» и «Практики» на том же месте находится кнопка избранного. */
 [data-pm] .lib-card--fav {

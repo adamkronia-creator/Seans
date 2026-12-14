@@ -301,35 +301,3 @@ export function relaxations(catalog: Catalog, view: ViewQuery, ctx: ScopeContext
   }
   return out;
 }
-
-/** Быстрый выбор для пустого поиска: самые «населённые» пункты фильтров по каталогу */
-export function quickPicks(catalog: Catalog, limit = 6): { facet: string; option: string; label: string; count: number }[] {
-  const all = catalog.entries.map((e) => e.item.id);
-  const counts = facetCounts(catalog, { query: '', filters: EMPTY_FILTERS, sort: 'auto' }, all);
-  const picks: { facet: string; option: string; label: string; count: number; at: number }[] = [];
-  catalog.facets
-    .filter((f) => f.id === 'domain' || f.id === 'approach' || f.id === 'time')
-    .forEach((f, fi) => {
-      f.options.forEach((o, oi) => {
-        const count = counts[f.id]?.[o.id] ?? 0;
-        if (o.id !== NONE && count > 0) picks.push({ facet: f.id, option: o.id, label: o.label, count, at: fi * 100 + oi });
-      });
-    });
-  return picks
-    .sort((a, b) => b.count - a.count || a.at - b.at)
-    .slice(0, limit)
-    .map(({ at: _at, ...pick }) => pick);
-}
-
-export function taskQuickPicks(catalog: Catalog, scope: string[], filters: Filters) {
-  const counts = facetCounts(catalog, { query: '', filters, sort: 'auto' }, scope);
-  const shortcuts = [
-    ['domain', 'guilt', 'Вина'], ['domain', 'anxiety', 'Тревога'],
-    ['domain', 'selfcompassion', 'Самокритика'], ['domain', 'mood', 'Апатия'],
-    ['time', 'fast', 'До 5 мин.'], ['frequency', 'journal', 'Дневники'], ['shape', 'steps', 'Пошаговые'],
-  ];
-  return shortcuts.flatMap(([facet, option, label]) => {
-    const count = counts[facet]?.[option] ?? 0;
-    return count && !filters[facet]?.includes(option) ? [{ facet, option, label, count }] : [];
-  });
-}

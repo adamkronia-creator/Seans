@@ -2,60 +2,20 @@ import { useSyncExternalStore } from 'react';
 import type { Kind } from './libraryMeta';
 import { EMPTY_FILTERS, type Filters } from './libraryQuery';
 
-/*
- * Состояние поиска и фильтров библиотеки: запрос, выбранные фильтры, прошлые запросы.
- * Хранится вне экрана: человек открыл тест из выдачи и вернулся — запрос и фильтры на месте. Прошлые запросы
- * переживают перезагрузку (localStorage); сам запрос и фильтры — нет: новый день, новая задача.
- * «Избранное» и «Недавнее» — разделы страницы (чипсы), а не часть этого состояния; порядка выдачи в интерфейсе нет.
- */
-
+/** Запрос и фильтры сохраняются при возврате из карточки до перезагрузки приложения. */
 interface ViewState {
   query: string;
   filters: Filters;
-  /** Прошлые запросы, свежие первыми */
-  history: string[];
 }
 
-const HISTORY_LIMIT = 6;
-const STORAGE_KEY = 'seans.library.v1';
-
-type Saved = Partial<Record<Kind, { history?: unknown }>>;
-
-function readSaved(): Saved {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Saved) : {};
-  } catch {
-    // Хранилище закрыто (приватный режим, запрет сайта): работаем без него
-    return {};
-  }
-}
-
-function writeSaved() {
-  try {
-    const saved: Saved = {};
-    (['test', 'task'] as Kind[]).forEach((kind) => {
-      saved[kind] = { history: states[kind].history };
-    });
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-  } catch {
-    // не сохранилось — не страшно
-  }
-}
-
-function initial(kind: Kind, saved: Saved): ViewState {
-  const s = saved[kind];
-  const history = Array.isArray(s?.history) ? (s.history as unknown[]).filter((q): q is string => typeof q === 'string').slice(0, HISTORY_LIMIT) : [];
-  return { query: '', filters: EMPTY_FILTERS, history };
-}
-
-const saved = readSaved();
-let states: Record<Kind, ViewState> = { test: initial('test', saved), task: initial('task', saved) };
+let states: Record<Kind, ViewState> = {
+  test: { query: '', filters: EMPTY_FILTERS },
+  task: { query: '', filters: EMPTY_FILTERS },
+};
 const listeners = new Set<() => void>();
 
-function update(kind: Kind, patch: Partial<ViewState>, persist = false) {
+function update(kind: Kind, patch: Partial<ViewState>) {
   states = { ...states, [kind]: { ...states[kind], ...patch } };
-  if (persist) writeSaved();
   listeners.forEach((l) => l());
 }
 
@@ -71,17 +31,6 @@ export const readLibraryView = (kind: Kind): ViewState => states[kind];
 // ——— Запрос ———
 
 export const setQuery = (kind: Kind, query: string) => update(kind, { query });
-
-/** Запомнить запрос: нажали «Найти» или открыли найденное */
-export function rememberQuery(kind: Kind, query: string) {
-  const q = query.trim().replace(/\s+/g, ' ');
-  if (q.length < 2) return;
-  const rest = states[kind].history.filter((h) => h.toLowerCase() !== q.toLowerCase());
-  update(kind, { history: [q, ...rest].slice(0, HISTORY_LIMIT) }, true);
-}
-
-export const forgetQuery = (kind: Kind, query: string) => update(kind, { history: states[kind].history.filter((h) => h !== query) }, true);
-export const clearHistory = (kind: Kind) => update(kind, { history: [] }, true);
 
 // ——— Фильтры ———
 

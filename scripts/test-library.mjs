@@ -43,7 +43,7 @@ const lib = await import(pathToFileURL(file).href);
 fs.rmSync(dir, { recursive: true, force: true });
 
 const { stem, normalize, indexWords, editDistance, swapLayout } = lib;
-const { LIBRARY, TASK_LIBRARY, TASKS, TASK_META, parseAge, describe, catalogOf, listIds, markedScope, NO_MARKS, facetCounts, relaxations, quickPicks, EMPTY_FILTERS, NONE, countFilters, createIndex, FIELDS } = lib;
+const { LIBRARY, TASK_LIBRARY, TASKS, TASK_META, parseAge, describe, catalogOf, listIds, markedScope, NO_MARKS, facetCounts, relaxations, EMPTY_FILTERS, NONE, countFilters, createIndex, FIELDS } = lib;
 
 const tests = catalogOf('test', LIBRARY);
 const tasks = catalogOf('task', TASK_LIBRARY);
@@ -250,9 +250,6 @@ test('пустая выдача подсказывает, что убрать', 
   assert.ok(r.every((x) => x.count > 0));
   const scoped = relaxations(tests, view('тревога'), { ...everywhere, scope: ['bdi'] });
   assert.ok(scoped.some((x) => x.type === 'scope' && x.count > 0));
-  const picks = quickPicks(tests, 4);
-  assert.equal(picks.length, 4);
-  assert.ok(picks.every((p) => p.count > 0));
 });
 
 test('отметки: «Избранное» и «Недавние» сужают раздел вместе', () => {
@@ -527,16 +524,17 @@ test('Дата отправки завершённого теста относи
   assert.equal(withoutSend.sentDate, undefined);
 });
 
-test('быстрый выбор учитывает папку и активные фильтры', () => {
+test('счётчики фильтров учитывают папку и выбранную периодичность', () => {
   const journals = findTasks('', { frequency: ['journal'] });
   assert.equal(journals.length, 3);
-  const picks = lib.taskQuickPicks(tasks, allTasks, {});
-  assert.equal(picks.find(p => p.option === 'journal').count, journals.length);
-  assert.equal(lib.taskQuickPicks(tasks, journals.slice(0, 1), {}).find(p => p.option === 'journal').count, 1);
-  const filtered = lib.taskQuickPicks(tasks, allTasks, { frequency: ['journal'] });
-  assert.ok(!filtered.some(p => p.option === 'journal'));
-  for (const p of filtered) {
-    assert.equal(p.count, findTasks('', { frequency: ['journal'], [p.facet]: [p.option] }).length);
+  assert.equal(facetCounts(tasks, view(), allTasks).frequency.journal, journals.length);
+  assert.equal(facetCounts(tasks, view(), journals.slice(0, 1)).frequency.journal, 1);
+  const filters = { frequency: ['journal'] };
+  const counts = facetCounts(tasks, view('', filters), allTasks);
+  for (const facet of ['domain', 'time', 'shape']) {
+    for (const [option, count] of Object.entries(counts[facet])) {
+      assert.equal(count, findTasks('', { ...filters, [facet]: [option] }).length);
+    }
   }
 });
 

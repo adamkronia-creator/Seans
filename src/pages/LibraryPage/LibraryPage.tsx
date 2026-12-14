@@ -11,7 +11,6 @@ import { EmptyResults, type EmptyAction } from '../../components/LibraryFilters/
 import { IconSliders } from '../../components/LibraryFilters/FilterIcons';
 import { FilterSheet } from '../../components/LibraryFilters/FilterSheet';
 import { ResultsBar, type FilterToken } from '../../components/LibraryFilters/ResultsBar';
-import { SuggestPanel, type QuickPick } from '../../components/LibraryFilters/SuggestPanel';
 import { LibraryCard } from '../../components/LibraryCard/LibraryCard';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { ScreenHeader } from '../../components/ScreenHeader/ScreenHeader';
@@ -30,8 +29,6 @@ import {
   listIds,
   markedScope,
   NO_MARKS,
-  quickPicks,
-  taskQuickPicks,
   withTaskVariants,
   relaxations,
   type Catalog,
@@ -41,7 +38,7 @@ import {
   type ScopeContext,
   type ViewQuery,
 } from '../../data/libraryQuery';
-import { clearFilters, clearHistory, forgetQuery, readLibraryView, rememberQuery, setFilters, setQuery, toggleOption, useLibraryView } from '../../data/libraryView';
+import { clearFilters, readLibraryView, setFilters, setQuery, toggleOption, useLibraryView } from '../../data/libraryView';
 import { plural } from '../../data/taskValues';
 import { centerChips } from '../../utils/centerChips';
 import { useFloatingSearch } from '../../utils/floatingRow';
@@ -277,7 +274,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   // Пока страницы ведёт палец, чипс подсвечивает ту, что ближе к положению; отпустили — выбранный раздел
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [sheet, setSheet] = useState<null | 'filters'>(null);
-  const [focused, setFocused] = useState(false);
 
   const [toast, say] = useToast();
   const [searching, setSearching] = useState(() => readLibraryView(kind).query !== '');
@@ -345,9 +341,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const resetKey = `${query}|${JSON.stringify(view.filters)}`;
 
   const index = Math.max(0, sections.indexOf(section));
-  const picks = useMemo<QuickPick[]>(() => kind === 'task'
-    ? taskQuickPicks(catalog, scopes[index], view.filters)
-    : quickPicks(catalog), [kind, catalog, scopes, index, view.filters]);
   const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll } = useFloatingSearch(root);
 
   const onCatalogScroll = (event: UIEvent<HTMLDivElement>) => {
@@ -390,9 +383,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
   const open = useCallback(
     (item: LibraryItem, origin: HTMLElement) => {
-      // Запрос читается в момент нажатия: обработчики карточек не пересоздаются при каждой букве
       recordVisit(kind, item.id, recent);
-      rememberQuery(kind, readLibraryView(kind).query);
       onOpen?.(item, origin);
     },
     [kind, onOpen, recent],
@@ -501,18 +492,11 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
-      rememberQuery(kind, view.query);
       input.current?.blur();
     } else if (e.key === 'Escape') {
       if (view.query) setQuery(kind, '');
       else closeSearch();
     }
-  };
-
-  const showSuggest = catalogDesign ? searching : focused && view.query === '' && (view.history.length > 0 || picks.length > 0);
-  const applyPick = (pick: QuickPick) => {
-    if (!(view.filters[pick.facet] ?? []).includes(pick.option)) toggleOption(kind, pick.facet, pick.option);
-    closeSearch();
   };
 
   const filterButton = (
@@ -590,23 +574,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     return () => watch.disconnect();
   }, [chatLike, index, order, liveOrder, searching, tokens]);
 
-  const suggestions = showSuggest && (
-    <SuggestPanel
-      grouped
-      history={view.history}
-      picks={picks}
-      onCancel={closeSearch}
-      onHistory={(h) => {
-        setQuery(kind, h);
-        rememberQuery(kind, h);
-        input.current?.blur();
-      }}
-      onForget={(h) => forgetQuery(kind, h)}
-      onClearHistory={() => clearHistory(kind)}
-      onPick={applyPick}
-    />
-  );
-
   return (
     <section ref={root} className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
       {chatLike ? (
@@ -625,11 +592,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
                 placeholder={searchPlaceholder}
                 onClear={() => setQuery(kind, '')}
                 inputRef={input}
-                onFocus={() => {
-                  setFocused(true);
-                  setSearching(true);
-                }}
-                onBlur={() => setFocused(false)}
+                onFocus={() => setSearching(true)}
                 onDismiss={searching ? closeSearch : undefined}
                 onKeyDown={onKeyDown}
               />
@@ -646,8 +609,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
         searchPlaceholder={searchPlaceholder}
         onSearchClear={() => setQuery(kind, '')}
         searchInputRef={input}
-        onSearchFocus={() => setFocused(true)}
-        onSearchBlur={() => setFocused(false)}
         onSearchKeyDown={onKeyDown}
         searchAside={filterButton}
         chipsLabel={labels.filters}
@@ -665,14 +626,12 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
               favorite: favorites.has(id),
             };
           })}
-          quick={suggestions}
           hint={activeCount > 0 && <button className="hub-reset" type="button" onClick={() => clearFilters(kind)}>Сбросить фильтры ({activeCount})</button>}
           onOpen={(id, origin) => tap(byItem.get(id)!, origin)}
         />
       )}
       <div className="library-page__body" onScrollCapture={catalogDesign ? onCatalogScroll : undefined}>
         <SwipePager key={order} index={index} pages={pages} onIndexChange={(i) => setSection(sections[i])} onPosition={onPosition} onDrag={onDrag} onEdgeSwipe={chatLike ? (d) => (d > 0 ? switchTab(nextTab, 'slide-next') : prevTab && switchTab(prevTab, 'slide-prev')) : undefined} />
-        {!catalogDesign && suggestions}
       </div>
 
       {sheet === 'filters' && (
