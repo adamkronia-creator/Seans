@@ -118,8 +118,8 @@
 [data-pm] .catalog-library.messages .library-page__page {
   --pm-top: 0px;
   gap: var(--block-gap);
-  padding: calc(var(--floating-controls-space) + var(--header-content-gap)) var(--page-gutter) var(--pm-bottom);
-  scroll-padding-top: calc(var(--floating-controls-space) + var(--header-content-gap) - var(--floating-shift));
+  padding: calc(var(--bar-overlap) + var(--floating-controls-space) + var(--header-content-gap)) var(--page-gutter) var(--pm-bottom);
+  scroll-padding-top: calc(var(--bar-overlap) + var(--floating-controls-space) + var(--header-content-gap) - var(--floating-shift));
   scroll-padding-bottom: var(--pm-bottom);
 }
 

@@ -775,7 +775,7 @@
 }
 
 [data-pm] .test-settings:has(> .ts-settings-chips) {
-  --settings-chips-space: calc(var(--controls-gap) + var(--space-8) + var(--chip-capsule-pad) * 2);
+  --settings-chips-space: calc(var(--settings-bar-overlap, 0px) + var(--controls-gap) + var(--space-8) + var(--chip-capsule-pad) * 2);
 }
 
 [data-pm] .screen-header__chips.ts-settings-chips {

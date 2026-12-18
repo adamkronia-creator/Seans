@@ -760,7 +760,7 @@
 
 [data-pm] .fp[data-task-folders] .fp__header {
   height: calc(var(--size-touch) + var(--space-3));
-  padding: var(--space-1) var(--chip-capsule-inset);
+  padding: var(--space-1) var(--space-2);
   gap: var(--space-3);
 }
 

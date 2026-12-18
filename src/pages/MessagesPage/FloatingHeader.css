@@ -135,7 +135,11 @@
   grid-template-columns: var(--size-avatar-sm) minmax(0, 1fr) auto;
   gap: var(--space-3);
   height: auto;
-  padding: var(--space-1) var(--chip-capsule-inset);
+  padding: var(--space-1) var(--space-2);
+}
+
+[data-pm] .messages .chats-header--catalog > .task-pass-header__row:has(.chats-header__avatar) {
+  padding-inline-start: var(--space-4);
 }
 
 .chats-header--catalog {
@@ -162,7 +166,7 @@
 
 [data-pm] .messages .chats-header__top--select {
   height: calc(var(--size-touch) + var(--space-3));
-  padding: var(--space-1) var(--chip-capsule-inset);
+  padding: var(--space-1) var(--space-2);
   gap: var(--space-3);
 }
 
@@ -206,6 +210,7 @@
 @media (max-width: 352px) {
   [data-pm] .messages--dialogs .chats-header__top--select {
     gap: 0;
+    padding-inline: calc(var(--space-4) - (var(--space-9) - var(--size-icon-lg)) / 2);
     justify-content: space-between;
   }
 

@@ -345,8 +345,8 @@ html[data-transition='back']:not([data-vt-chat]) .screen[data-layer='top'] .tabb
      всё время было ровное размытие, а не края пятен, на слое снимка стоит ещё одно размытие. Насыщенность второй раз не добавляем:
      в пятне она уже есть, и цвета стали бы вдвое ярче, чем у живой панели. Размер размытия тот же, что у --glass-filter-panel (переменных
      тут нет: слой лежит вне разметки) */
-  -webkit-backdrop-filter: blur(24px);
-  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 }
 
 ::view-transition-old(tabbar) {

@@ -1,19 +1,19 @@
-import type { ComponentType, SVGProps } from 'react';
-import IconTasks from '../../assets/icons/solar/notebook-bold.svg?react';
-import IconTests from '../../assets/icons/solar/document-text-bold.svg?react';
-import IconMessages from '../../assets/icons/solar/chat-round-dots-bold.svg?react';
-import IconProfile from '../../assets/icons/solar/user-bold.svg?react';
+import { Badge } from '../Badge/Badge';
+import IconTasks from '../../assets/icons/solar/notebook-bold.svg';
+import IconTests from '../../assets/icons/solar/document-text-bold.svg';
+import IconMessages from '../../assets/icons/solar/chat-round-dots-bold.svg';
+import IconProfile from '../../assets/icons/solar/user-bold.svg';
 import { useUnreadTotal } from '../../data/chatStore';
 import './TabBar.css';
 
 export type TabId = 'messages' | 'tests' | 'tasks' | 'profile';
 
 // label — название для экранных читалок (подписей под значками нет)
-const TABS: { id: TabId; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
-  { id: 'tasks', label: 'Задания', Icon: IconTasks },
-  { id: 'tests', label: 'Диагностика', Icon: IconTests },
-  { id: 'messages', label: 'Диалоги', Icon: IconMessages },
-  { id: 'profile', label: 'Профиль', Icon: IconProfile },
+const TABS: { id: TabId; label: string; icon: string }[] = [
+  { id: 'tasks', label: 'Задания', icon: IconTasks },
+  { id: 'tests', label: 'Диагностика', icon: IconTests },
+  { id: 'messages', label: 'Диалоги', icon: IconMessages },
+  { id: 'profile', label: 'Профиль', icon: IconProfile },
 ];
 
 interface TabBarProps {
@@ -26,7 +26,7 @@ export function TabBar({ active, onChange }: TabBarProps) {
   return (
     <div className="tabbar-glass">
       <nav className="tabbar" aria-label="Разделы">
-        {TABS.map(({ id, label, Icon }) => (
+        {TABS.map(({ id, label, icon }) => (
           <button
             key={id}
             type="button"
@@ -34,9 +34,14 @@ export function TabBar({ active, onChange }: TabBarProps) {
             onClick={() => onChange(id)}
             aria-label={label}
             aria-current={id === active ? 'page' : undefined}
-            aria-description={id === 'messages' && unread > 0 ? `Непрочитанных чатов: ${unread}` : undefined}
+            aria-description={id === 'messages' && unread > 0 ? `Непрочитанных сообщений: ${unread}` : undefined}
           >
-            <Icon aria-hidden="true" />
+            <span className="tabbar__icon" aria-hidden="true">
+              <span className="tabbar__glyph" style={{ maskImage: `url("${icon}")`, WebkitMaskImage: `url("${icon}")` }} />
+              {id === 'messages' && unread > 0 && (
+                <span className="tabbar__badge"><Badge count={unread} /></span>
+              )}
+            </span>
           </button>
         ))}
       </nav>

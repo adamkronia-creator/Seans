@@ -76,6 +76,10 @@
   padding: var(--header-top) var(--page-gutter) var(--header-bottom);
 }
 
+[data-pm] :is(.fp__header:not(.ct__bar), .pe__header, .events__header, .archive__bar) {
+  padding-inline: var(--space-2);
+}
+
 /* Круглые стеклянные кнопки шапки: «назад», поиск, «+», «⋯» */
 [data-pm] :is(.fp__back, .pe__back, .events__back, .archive__back) {
   flex-shrink: 0;
@@ -114,4 +118,21 @@
   gap: var(--block-gap);
   padding-bottom: var(--scroll-bottom-tabbar);
   scroll-padding-bottom: var(--scroll-bottom-tabbar);
+}
+
+/* Список уходит под стекло. Резервируем высоту строки в начале прокрутки. */
+[data-pm] {
+  --bar-overlap: calc(var(--size-bar) + var(--hairline));
+}
+
+[data-pm] :is(.messages--dialogs, .catalog-library) > :is(.swipe-pager, .library-page__body, .archive__scroll) {
+  margin-block-start: calc(-1 * var(--bar-overlap));
+}
+
+[data-pm] .archive__scroll {
+  padding-block-start: var(--bar-overlap);
+}
+
+[data-pm] .test-settings--compact:has(> .task-pass-header + .ts-settings-chips) {
+  --settings-bar-overlap: calc(var(--bar-overlap) + var(--safe-top));
 }

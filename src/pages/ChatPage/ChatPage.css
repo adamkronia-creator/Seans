@@ -44,7 +44,7 @@
   align-items: center;
   gap: var(--space-3);
   height: var(--chat-row);
-  padding: var(--space-1) var(--chip-capsule-inset);
+  padding: var(--space-1) var(--space-2);
 }
 
 .chat__top .avatar,

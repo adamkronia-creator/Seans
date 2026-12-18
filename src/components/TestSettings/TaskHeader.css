@@ -7,7 +7,7 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0;
-  padding: var(--safe-top) var(--chip-capsule-inset) 0;
+  padding: var(--safe-top) var(--space-2) 0;
 }
 
 .task-pass-header__row {
@@ -148,5 +148,5 @@
 }
 
 .task-pass-header .test-pass__bar {
-  margin: 0 calc(var(--space-4) - var(--chip-capsule-inset)) var(--space-2);
+  margin: 0 var(--space-2) var(--space-2);
 }

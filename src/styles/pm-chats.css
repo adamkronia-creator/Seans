@@ -720,3 +720,14 @@ html:has([data-pm]) body {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* Общее матовое стекло навигации. Подложки листов и карточек не меняются. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-pm] :is(.tabbar-glass, .chats-header__top, .chat__header, .test-settings__header, .fp__header, .pe__header) {
+    --glass-filter-panel: blur(var(--space-4)) saturate(1.6);
+  }
+
+  :root[data-bg='white'] [data-pm] :is(.tabbar-glass, .chats-header__top, .chat__header, .test-settings__header, .fp__header, .pe__header) {
+    --glass-fill-header: color-mix(in srgb, var(--bg-bar) 72%, transparent);
+  }
+}

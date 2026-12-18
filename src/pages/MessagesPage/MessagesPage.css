@@ -180,12 +180,11 @@
 [data-pm] .messages.messages--dialogs {
   --row-pad-y: var(--space-2);
   --row-h-2: calc(var(--size-avatar) + var(--row-pad-y) * 2);
-  --pm-top: var(--floating-controls-space);
+  --pm-top: calc(var(--floating-controls-space) + var(--bar-overlap));
 }
 
 @media (max-width: 360px) {
   .messages--dialogs .chats-header__top:has(.chats-header__archive) {
-    --size-control: var(--size-control-sm);
     gap: var(--space-2);
   }
 }
