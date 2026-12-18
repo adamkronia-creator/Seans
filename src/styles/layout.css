@@ -7,7 +7,7 @@
  *   поля внутри карточки ..... --card-pad (12): вкладки, сетка фото, нижний ряд кнопок — всё на одной вертикали, от края карточки 12
  *   шапка .................... сверху безопасная зона + 16, снизу 12, между элементами 12, кнопки 40 (--size-control)
  *   под шапкой ............... --header-content-gap (12), между управляющими рядами --controls-gap (8)
- *   низ прокрутки ............ --scroll-bottom (32 + безопасная зона) или --scroll-bottom-tabbar (под нижнюю панель)
+ *   низ прокрутки ............ --scroll-bottom (32 + безопасная зона) или --scroll-bottom-tabbar (под нижнюю капсулу)
  *   кнопки над капсулой ...... --actions-gap (12) до неё, --scroll-bottom-actions (16 над кнопками)
  *
  * Чтобы изменить отступ у всех экранов сразу, меняют токен здесь. Объявлять padding, gap и размер кнопки шапки в файле компонента нельзя:
@@ -29,8 +29,7 @@
   --chip-capsule-pad: var(--space-1);
   --scroll-bottom: calc(var(--space-8) + var(--safe-bottom));
   --bottom-dock-inset: calc(var(--safe-bottom) + var(--space-3));
-  --dock-height: var(--space-16);
-  --bottom-dock-top: calc(var(--bottom-dock-inset) + var(--dock-height));
+  --bottom-dock-top: calc(var(--bottom-dock-inset) + var(--size-bar));
   --scroll-bottom-tabbar: calc(var(--bottom-dock-top) + var(--block-gap));
   --actions-gap: var(--space-3);
   --actions-bottom: calc(var(--bottom-dock-top) + var(--actions-gap));
@@ -119,21 +118,4 @@
   gap: var(--block-gap);
   padding-bottom: var(--scroll-bottom-tabbar);
   scroll-padding-bottom: var(--scroll-bottom-tabbar);
-}
-
-/* Список уходит под стекло. Резервируем высоту строки в начале прокрутки. */
-[data-pm] {
-  --bar-overlap: var(--size-bar);
-}
-
-[data-pm] :is(.messages--dialogs, .catalog-library) > :is(.swipe-pager, .library-page__body, .archive__scroll) {
-  margin-block-start: calc(-1 * var(--bar-overlap));
-}
-
-[data-pm] .archive__scroll {
-  padding-block-start: var(--bar-overlap);
-}
-
-[data-pm] .test-settings--compact:has(> .task-pass-header + .ts-settings-chips) {
-  --settings-bar-overlap: calc(var(--bar-overlap) + var(--safe-top));
 }

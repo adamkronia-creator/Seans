@@ -40,33 +40,33 @@
   font-size: var(--size-icon-sm);
 }
 
-.catalog-filter-toggle {
-  display: flex;
-  align-items: center;
-  border-radius: var(--radius-pill);
-  color: var(--text-primary);
+[data-pm] .screen-header__chips .catalog-filter-toggle {
+  gap: 0;
+  padding-inline: 0;
 }
 
-.catalog-filter-toggle[data-filtered] {
-  color: var(--palette-white);
-  background: var(--accent-gradient-chip);
+.catalog-filter-open > svg {
+  font-size: var(--size-icon-sm);
+  margin-inline-end: var(--space-2);
 }
 
 .catalog-filter-open,
 .catalog-filter-reset {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: var(--size-control);
-  width: var(--size-control);
+  height: 100%;
   color: inherit;
-  font-size: var(--size-icon-lg);
+  font: inherit;
+  background: transparent;
+}
+
+.catalog-filter-open {
+  padding-inline: var(--space-3);
 }
 
 .catalog-filter-toggle[data-filtered] .catalog-filter-open {
-  width: auto;
-  padding-inline-start: var(--space-3);
-  gap: var(--space-1);
+  padding-inline-end: 0;
 }
 
 .catalog-filter-reset {
@@ -75,27 +75,24 @@
 }
 
 .catalog-filter-count {
-  display: none;
+  display: grid;
+  grid-template-columns: 0fr;
+  visibility: hidden;
+  transition: grid-template-columns var(--dur-base) var(--ease-ios);
 }
 
-.catalog-filter-toggle[data-filtered] .catalog-filter-count,
+.catalog-filter-toggle[data-filtered] .catalog-filter-count {
+  grid-template-columns: 1fr;
+  visibility: visible;
+}
+
 .catalog-filter-count > span {
-  display: flex;
+  min-width: 0;
+  overflow: hidden;
 }
 
-@media (max-width: 379px) {
-  [data-pm] .catalog-library .chats-header[data-directory] > .task-pass-header__row:has(.catalog-filter-toggle[data-filtered]) {
-    column-gap: var(--space-2);
-  }
-
-  .catalog-filter-toggle[data-filtered] .catalog-filter-count {
-    display: none;
-  }
-
-  .catalog-filter-toggle[data-filtered] .catalog-filter-open {
-    width: var(--space-9);
-    padding-inline-start: var(--space-1);
-  }
+.catalog-filter-count .badge {
+  margin-inline-start: var(--space-2);
 }
 
 [data-pm] .catalog-library .library-page__list:empty {
@@ -121,8 +118,8 @@
 [data-pm] .catalog-library.messages .library-page__page {
   --pm-top: 0px;
   gap: var(--block-gap);
-  padding: calc(var(--bar-overlap) + var(--floating-controls-space) + var(--header-content-gap)) var(--page-gutter) var(--pm-bottom);
-  scroll-padding-top: calc(var(--bar-overlap) + var(--floating-controls-space) + var(--header-content-gap));
+  padding: calc(var(--floating-controls-space) + var(--header-content-gap)) var(--page-gutter) var(--pm-bottom);
+  scroll-padding-top: calc(var(--floating-controls-space) + var(--header-content-gap) - var(--floating-shift));
   scroll-padding-bottom: var(--pm-bottom);
 }
 

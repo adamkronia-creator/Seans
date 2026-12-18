@@ -1,29 +1,16 @@
-/* Панель и поиск делят одну строку. Клавиатура не меняет порядок вкладок. */
+/* Обёртка панели не участвует в раскладке: панель лежит там же, где лежала бы без неё. Стеклом обёртка становится только у плавающей
+   капсулы (pm-chats.css) */
 .tabbar-glass {
-  position: absolute;
-  z-index: 3;
-  inset-inline: var(--space-3);
-  bottom: var(--bottom-dock-inset);
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  height: var(--dock-height);
-  --dock-surface: color-mix(in srgb, var(--bg-bar) 94%, transparent);
+  display: contents;
 }
 
+/* Нижняя панель разделов: четыре равных кнопок со значком 24 без подписей, выбранный — акцентным цветом, без рамок и кружков */
 .tabbar {
   display: flex;
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  align-items: center;
-  padding-inline: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--dock-surface);
-  border: var(--hairline) solid var(--border-subtle);
-  box-shadow: 0 var(--space-1) var(--space-5) rgb(26 58 98 / 13%);
-  -webkit-backdrop-filter: blur(var(--space-4));
-  backdrop-filter: blur(var(--space-4));
+  flex-shrink: 0;
+  padding: 0 var(--space-1) var(--safe-bottom);
+  border-top: var(--hairline) solid var(--color-divider);
+  background: var(--color-bg-panel);
 }
 
 .tabbar__item {
@@ -33,140 +20,32 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  gap: var(--space-1);
-  border-radius: var(--radius-pill);
-  transition: color var(--dur-base), background-color var(--dur-base);
-}
-
-[data-pm] .tabbar__item:not(.tabbar__item--active) {
-  color: var(--text-secondary);
+  height: var(--size-tab);
+  color: var(--color-text-caption);
+  font-size: var(--size-icon);
+  transition: color 0.15s;
 }
 
 .tabbar__item--active {
-  background: color-mix(in srgb, var(--text-link) 10%, transparent);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  color: var(--color-accent);
 }
 
-.tabbar__label {
-  font-size: calc(var(--font-size-xs) - 1px);
-  font-weight: 600;
-  line-height: var(--space-3);
-}
-
+/* Значок вкладки: число непрочитанных «Диалогов» сидит на его правом верхнем углу */
 .tabbar__icon {
   position: relative;
   display: flex;
 }
 
-.tabbar__glyph {
-  width: 1em;
-  height: 1em;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  background: linear-gradient(150deg, color-mix(in srgb, currentColor 77%, white), currentColor);
-}
-
-.tabbar__item--active .tabbar__glyph {
-  background: var(--accent-gradient-circle);
-}
-
 .tabbar__badge {
   position: absolute;
-  bottom: calc(100% - var(--space-3));
-  left: calc(100% - var(--space-2));
+  bottom: calc(100% - var(--size-badge) / 2);
+  left: calc(100% - var(--size-badge) / 2);
   line-height: 0;
   pointer-events: none;
 }
 
-[data-pm] .tabbar__badge .badge {
-  box-shadow: 0 0 0 var(--hairline) var(--bg-bar);
-  min-width: var(--space-4);
-  height: var(--space-4);
-  font-size: calc(var(--font-size-xs) - 1px);
-}
-
-.tabbar__find {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: var(--dock-height);
-  height: var(--dock-height);
-  background: var(--accent-gradient-circle);
-  color: var(--palette-white);
-  border-radius: var(--radius-pill);
-  box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--text-link) 24%, transparent);
-  font-size: var(--size-icon-lg);
-}
-
-.tabbar__find svg {
-  stroke-width: 2;
-}
-
-.tabbar__search:empty + .tabbar__find,
-.tabbar__search:empty {
+.tabbar__pill {
   display: none;
-}
-
-/* Кнопка фокусирует уже смонтированный input в рамках одного касания. */
-.screen:not(:has(.messages[data-searching])) .tabbar__search:not(:empty) {
-  position: absolute;
-  width: 100%;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.screen:has(.messages[data-searching]) > .tabbar-glass {
-  top: var(--safe-top);
-  bottom: auto;
-  height: auto;
-}
-
-.screen:has(.messages[data-searching]) :is(.tabbar, .tabbar__find) {
-  display: none;
-}
-
-.screen:has(.messages[data-searching]) .tabbar__search {
-  flex: 1;
-  min-width: 0;
-  padding-top: var(--space-2);
-  --controls-blur: blur(var(--space-2));
-}
-
-@media (max-width: 359px) {
-  .tabbar-glass {
-    inset-inline: var(--space-2);
-  }
-  .tabbar__find {
-    width: var(--size-bar);
-    height: var(--size-bar);
-  }
-}
-
-@media (forced-colors: active) {
-  .tabbar__glyph {
-    forced-color-adjust: none;
-    background: ButtonText;
-  }
-  .tabbar__item--active .tabbar__glyph {
-    background: Highlight;
-  }
-}
-
-/* Список плавно исчезает у края экрана, в просветах между кнопками нет обрывков текста. */
-.screen:not(:has(.messages[data-searching])) > .tabbar-glass::before {
-  content: '';
-  position: absolute;
-  inset: calc(-1 * var(--space-6)) calc(-1 * var(--page-gutter)) calc(-1 * var(--bottom-dock-inset));
-  background: linear-gradient(transparent, var(--bg-canvas) 60%);
-  z-index: -1;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .screen:has(.messages[data-searching]) .tabbar__search {
-    animation: search-arrive var(--dur-base) var(--ease-ios) backwards;
-  }
-
-  @keyframes search-arrive {
-    from { opacity: 0; transform: translateY(var(--space-4)); }
-  }
 }

@@ -1,6 +1,7 @@
 .messages[data-searching] { --controls-blur: blur(var(--space-2)); }
 
 /* Сохраняем поле, курсор и клавиатуру при переходе из списка в поиск. */
+.messages > .chats-header > .floating-search,
 .messages > .chats-header > .chats-header__top {
   transition: transform var(--dur-base) var(--ease-ios), opacity var(--dur-base) ease;
 }
@@ -16,6 +17,19 @@
   visibility: hidden;
 }
 
+.messages[data-searching] > .chats-header > .floating-search {
+  transform: translateY(calc(-1 * (var(--size-touch) + var(--space-3))));
+}
+
+[data-pm] .messages[data-searching] > .chats-header .floating-search .search-field {
+  translate: none;
+  animation: none;
+  background: var(--controls-fill);
+  -webkit-backdrop-filter: var(--controls-blur);
+  backdrop-filter: var(--controls-blur);
+}
+
+.screen:has(.messages[data-searching]) .tabbar-glass,
 .messages[data-searching] > :is(.swipe-pager, .library-page__body),
 .messages[data-searching] > .chats-header > .screen-header__chips {
   visibility: hidden;
@@ -45,7 +59,7 @@
 }
 
 .search-hub > .swipe-pager {
-  --hub-offset: calc(var(--floating-search-row) + var(--floating-gap) + var(--floating-chips-height));
+  --hub-offset: var(--floating-controls-space);
 }
 
 .search-hub .hub-strip {
@@ -163,6 +177,7 @@
 .hub-results .chat-empty { margin-block: var(--space-6); }
 
 @media (prefers-reduced-motion: reduce) {
+  .messages > .chats-header > .floating-search,
   .messages > .chats-header > .chats-header__top,
   .search-hub { transition: none; animation: none; }
 }

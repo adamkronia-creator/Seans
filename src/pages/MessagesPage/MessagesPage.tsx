@@ -1,11 +1,11 @@
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { contactOf, lastSeenLabel } from '../../data/contacts';
 import { markRead, useChats } from '../../data/chatStore';
 import { countText, isMember, useAllGroups } from '../../data/groups';
 import { SearchField } from '../../components/SearchField/SearchField';
-import { TabBarSearch } from '../../components/TabBar/TabBar';
+import { useFloatingSearch } from '../../utils/floatingRow';
 import { ChatItem } from '../../components/ChatItem/ChatItem';
 import { useListMotion } from '../../utils/listMotion';
 import { Toast } from '../../components/Toast/Toast';
@@ -258,6 +258,14 @@ export function MessagesPage() {
   }, []);
 
   const index = Math.max(0, filters.indexOf(filter));
+  const { search: floatingSearch, collapsed: searchCollapsed, sync: syncSearch } = useFloatingSearch(root);
+  useLayoutEffect(() => {
+    syncSearch(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .messages__list') ?? null);
+  }, [index, order, query, selecting, syncSearch]);
+  const onListScroll = (event: UIEvent<HTMLElement>) => {
+    const list = event.target;
+    if (list instanceof HTMLElement && list.matches('.messages__list:not([inert] *)')) syncSearch(list);
+  };
   const openStory = useCallback((startId: string, anchor: HTMLElement) => {
     if (!screen || !storyAuthors.has(startId)) return;
     const queue = (lists[index] ?? []).flatMap(({ id }) => {
@@ -343,29 +351,25 @@ export function MessagesPage() {
   }, [index, order, liveOrder, countsKey, searching]);
 
   return (
-    <section ref={setRoot} className="messages messages--dialogs" data-selecting={selecting ? '' : undefined} data-searching={searching ? '' : undefined}>
-      <TabBarSearch>
-        <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"
-          tabIndex={searching ? 0 : -1}
-          inputRef={searchInput} onClear={() => setQuery('')}
-          onFocus={() => setSearching(true)}
-          onDismiss={searching ? closeSearch : undefined}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') closeSearch();
-            if (event.key === 'Enter') searchInput.current?.blur();
-          }} />
-      </TabBarSearch>
+    <section ref={setRoot} className="messages messages--dialogs" onScrollCapture={onListScroll} data-selecting={selecting ? '' : undefined} data-searching={searching ? '' : undefined}>
       <ChatsHeader
-        compose={!folderEditing && (
-          <button type="button" className="chats-header__compose" aria-label="Новый чат" onClick={() => navigate('/new')}>
-            <IconComposeMk />
-          </button>
-        )}
         avatarStory={{
           onAdd: () => setStoryOverlay('compose'),
           seen: ownStory?.stories.every(({ id }) => isSeen(id)),
           onOpen: ownStory ? (anchor) => openStory('me', anchor) : undefined,
         }}
+        inlineSearch={
+          <div className="floating-search" ref={floatingSearch} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
+            <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"
+              inputRef={searchInput} onClear={() => setQuery('')}
+              onFocus={() => setSearching(true)}
+              onDismiss={searching ? closeSearch : undefined}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') closeSearch();
+                if (event.key === 'Enter') searchInput.current?.blur();
+              }} />
+          </div>
+        }
         selection={sel.header(chats, screen)}
         chips={
           <>
@@ -409,6 +413,11 @@ export function MessagesPage() {
             }
           }}
         />
+      )}
+      {!selecting && !searching && !folderEditing && (
+        <button type="button" className="messages__fab" aria-label="Новый чат" onClick={() => navigate('/new')}>
+          <IconComposeMk />
+        </button>
       )}
       <SwipePager key={order} index={index} pages={pages} onIndexChange={(i) => setFilter(filters[i])} onPosition={onPosition} onDrag={onDrag} onEdgeSwipe={(d) => switchTab(d > 0 ? 'profile' : 'tests', d > 0 ? 'slide-next' : 'slide-prev')} />
 

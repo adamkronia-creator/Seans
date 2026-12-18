@@ -8,18 +8,34 @@
 
 [data-pm] :is(.catalog-library, .messages--dialogs) {
   --floating-search-row: calc(var(--size-touch) + var(--floating-gap));
-  --floating-row: 0px;
+  --floating-shift: var(--floating-search-offset, 0px);
+  --floating-row: var(--floating-search-row);
 }
 
-[data-pm] :is(.tabbar__search, .archive__search) .search-field {
+.floating-search .search-field {
+  pointer-events: auto;
+}
+
+.floating-search {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: var(--floating-inset);
+  z-index: 2;
+  height: var(--floating-search-row);
+  padding-block-start: var(--floating-gap);
+  overflow: clip;
+}
+
+[data-pm] :is(.catalog-library, .messages--dialogs) :is(.floating-search, .archive__search) .search-field {
   height: var(--size-touch);
   gap: var(--space-4);
   padding-inline-start: var(--space-4);
   animation: none;
-  transition: box-shadow 120ms ease-out;
+  translate: 0 calc(-1 * var(--floating-shift));
+  transition: box-shadow var(--floating-motion);
 }
 
-/* Капсула закреплена под шапкой поверх списка. */
+/* Только верхняя строка лежит на затемнённом стекле. Капсула и сворачиваемый ряд выступают над списком. */
 :is(.catalog-library, .messages--dialogs) .chats-header {
   position: relative;
   flex: none;
@@ -58,7 +74,7 @@
 [data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) .screen-header__chips {
   --glass-fill: var(--glass-fill-header);
   position: absolute;
-  inset-block-start: calc(var(--floating-chips-anchor, 100%) + var(--floating-gap) + var(--floating-chips-offset, var(--floating-row) - var(--floating-shift, 0px)));
+  inset-block-start: calc(var(--floating-chips-anchor, 100%) + var(--floating-gap) + var(--floating-chips-offset, var(--floating-row) - var(--floating-shift)));
   inset-inline: var(--floating-inset);
   height: var(--floating-chips-height);
   margin: 0;
@@ -74,16 +90,44 @@
   backdrop-filter: blur(var(--space-2));
 }
 
-
+/* Координата шапки постоянна: при прокрутке смещается только слой капсулы. */
 [data-pm] :is(.catalog-library, .messages--dialogs) .screen-header__chips {
   inset-block-start: calc(100% + var(--floating-gap) + var(--floating-row));
+  translate: 0 calc(-1 * var(--floating-shift));
   transition: none;
+}
+
+/* Поиск и капсулу двигает та же шкала прокрутки, что и список. */
+@supports (timeline-scope: --floating-list) and (animation-timeline: --floating-list) and (animation-range: 0px 1px) {
+  [data-pm] :is(.catalog-library, .messages--dialogs) {
+    timeline-scope: --floating-list;
+  }
+
+  [data-pm] :is(.catalog-library, .messages--dialogs) .swipe-pager__page:not([inert]) > :is(.library-page__page, .messages__list) {
+    scroll-timeline: --floating-list block;
+  }
+
+  [data-pm] :is(.catalog-library, .messages--dialogs) :is(.floating-search .search-field, .chats-header > .screen-header__chips) {
+    translate: none;
+    animation: floating-row-scroll linear both;
+    animation-timeline: --floating-list;
+    animation-range: 0px var(--floating-search-row);
+  }
+
+  @keyframes floating-row-scroll {
+    from { translate: 0 0; }
+    to { translate: 0 calc(-1 * var(--floating-search-row)); }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   [data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) {
     --floating-motion: 0s linear;
   }
+}
+
+[data-pm] .messages .chats-header--catalog {
+  border-block-end: var(--controls-outline);
 }
 
 [data-pm] .messages .chats-header--catalog > .task-pass-header__row {
@@ -96,6 +140,10 @@
 
 [data-pm] .messages .chats-header--catalog > .task-pass-header__row:has(.chats-header__avatar) {
   padding-inline-start: var(--space-4);
+}
+
+[data-pm] .messages .chats-header--catalog > .task-pass-header__row:has(.catalog-layout) {
+  padding-inline-end: var(--space-4);
 }
 
 .chats-header--catalog {
@@ -180,112 +228,5 @@
 
   .messages--dialogs .library-selection__title {
     gap: var(--space-1);
-  }
-}
-
-/* В каталогах и чатах шапка и вкладки образуют единую поверхность. */
-[data-pm] :is(.catalog-library, .messages--dialogs):has(> [data-directory]) {
-  --directory-surface: color-mix(in srgb, var(--bg-bar) 94%, transparent);
-  --floating-gap: var(--space-2);
-}
-
-[data-pm] .messages:not([data-searching]) > .chats-header[data-directory]::before {
-  display: block;
-  bottom: calc(-1 * var(--floating-controls-space));
-  background: var(--directory-surface);
-  border-bottom: var(--hairline) solid var(--divider);
-  -webkit-backdrop-filter: blur(var(--space-4));
-  backdrop-filter: blur(var(--space-4));
-}
-
-[data-pm] .messages > .chats-header[data-directory] .chats-header__top::before {
-  display: none;
-}
-
-[data-pm] .messages > .chats-header[data-directory] .task-pass-header__title {
-  font: 700 var(--space-6)/var(--space-8) var(--font-sans);
-  letter-spacing: -0.035em;
-}
-
-[data-pm] .messages > .chats-header[data-directory] > .task-pass-header__row {
-  padding-inline-end: var(--page-gutter);
-}
-
-.chats-header[data-directory] .chats-header__tools {
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.chats-header__compose {
-  display: grid;
-  place-items: center;
-  width: var(--size-control);
-  height: var(--size-control);
-  border-radius: var(--radius-pill);
-  background: var(--accent-gradient-circle);
-  color: var(--palette-white);
-  font-size: var(--size-icon);
-  margin-inline-start: var(--space-1);
-}
-
-[data-pm] .chats-header[data-directory] > .screen-header__chips {
-  inset-inline: 0;
-  top: 100%;
-  height: var(--floating-controls-space);
-  gap: var(--space-1);
-  border: 0;
-  padding-inline: var(--space-2);
-  background: none;
-  border-radius: 0;
-  outline: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-[data-pm] .chats-header[data-directory] .screen-header__chips .chip[aria-pressed]:not([data-paint-color]) {
-  --chip-on: var(--text-link);
-  --text-chip: var(--text-secondary);
-  font-weight: 600;
-  font-size: var(--font-size-sm);
-  padding-inline: var(--space-3);
-}
-
-[data-pm] .chats-header[data-directory] .screen-header__chips .chips-pill {
-  background: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  overflow: visible;
-}
-
-.chats-header[data-directory] .chips-pill::after {
-  content: '';
-  position: absolute;
-  inset-inline: var(--space-2);
-  bottom: calc(-1 * var(--space-4));
-  height: var(--space-1);
-  background: var(--pill-fill, var(--accent-gradient-chip));
-  border-radius: var(--space-1) var(--space-1) 0 0;
-}
-
-[data-pm] .chats-header[data-directory] .chip[data-paint-color][aria-pressed=true] {
-  background: var(--chip-tint);
-}
-
-[data-pm] .chats-header[data-directory] .chip:not([data-paint-badge]) .badge--inverse {
-  background: var(--accent-gradient-badge);
-  color: var(--palette-white);
-}
-
-[data-pm] .chats-header[data-directory] .chip:not([data-paint-badge]) .badge--neutral {
-  background: color-mix(in srgb, var(--text-secondary) 12%, transparent);
-  color: var(--text-secondary);
-}
-
-@media (max-width: 359px) {
-  [data-pm] .messages > .chats-header[data-directory] .task-pass-header__title {
-    font-size: var(--font-size-xl);
-  }
-  .chats-header[data-directory] .chats-header__tools {
-    gap: 0;
   }
 }

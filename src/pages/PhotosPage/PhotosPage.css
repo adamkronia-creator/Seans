@@ -223,7 +223,7 @@
   vertical-align: middle;
 }
 
-/* Кнопка добавления — круглая, справа внизу */
+/* Кнопка добавления — круглая, справа внизу, как «Новый чат» в чатах (.messages__fab) */
 .ph__fab {
   position: absolute;
   inset-inline-end: var(--page-gutter);

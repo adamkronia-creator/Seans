@@ -93,13 +93,14 @@ export function useMessages(chatId: string): MessageGroup[] {
   return useSyncExternalStore(subscribe, () => messages[chatId] ?? NO_MESSAGES);
 }
 
-/** Число непрочитанных сообщений вне архива и «Избранного». */
-function unreadTotal() {
-  return chats.reduce((sum, chat) => chat.archived || chat.favorites ? sum : sum + chat.unread, 0);
-}
-
+/** Сколько чатов с непрочитанными: число на значке вкладки «Диалоги», в той же единице, что и на чипсах (архив и «Избранное» не считаются) */
 export function useUnreadTotal(): number {
-  return useSyncExternalStore(subscribe, unreadTotal);
+  return useSyncExternalStore(subscribe, () => unreadTotal(chats));
+}
+let unreadMemo: { chats: Chat[]; total: number } | null = null;
+function unreadTotal(list: Chat[]) {
+  if (unreadMemo?.chats !== list) unreadMemo = { chats: list, total: list.filter((c) => !c.archived && !c.favorites && c.unread > 0).length };
+  return unreadMemo.total;
 }
 
 /** Отправить чат в архив или вернуть его в список. «Избранное» закреплено навсегда и в архив не уходит */

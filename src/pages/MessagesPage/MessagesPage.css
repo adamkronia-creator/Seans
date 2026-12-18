@@ -180,7 +180,7 @@
 [data-pm] .messages.messages--dialogs {
   --row-pad-y: var(--space-2);
   --row-h-2: calc(var(--size-avatar) + var(--row-pad-y) * 2);
-  --pm-top: calc(var(--floating-controls-space) + var(--bar-overlap));
+  --pm-top: var(--floating-controls-space);
 }
 
 @media (max-width: 360px) {
@@ -208,7 +208,7 @@
 .messages--dialogs .messages__list {
   --dialogs-list-top: calc(var(--pm-top) + var(--header-content-gap) - var(--row-pad-y));
   padding-block: var(--dialogs-list-top) calc(var(--pm-bottom) - var(--row-pad-y));
-  scroll-padding-top: var(--dialogs-list-top);
+  scroll-padding-top: calc(var(--dialogs-list-top) - var(--floating-shift));
 }
 
 /* Тонкий разделитель между «Избранным» и чатами: поля space-4, space-3 сверху, до аватара следующего чата тоже space-3 (space-1 и поле строки space-2) */
@@ -291,6 +291,29 @@
 /* При удалении строк или скрытии историй в режиме выбора сохраняем позицию прокрутки. */
 .messages__list {
   overflow-anchor: none;
+}
+
+/* Новый чат: круглая кнопка справа над нижней панелью, как в Telegram (низ = верх панели + space-4) */
+.messages__fab {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--pm-bottom);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-bar);
+  height: var(--size-bar);
+  border-radius: var(--radius-full);
+  background: var(--accent-gradient-circle);
+  color: var(--palette-white); /* grid:ok — белый знак на синем круге */
+  font-size: var(--size-icon-lg);
+  box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 20%, transparent);
+  animation: fade-in var(--dur-base) ease-out backwards;
+}
+
+.messages__fab:active {
+  transform: scale(0.94);
 }
 
 :root[data-bg='white'] .messages--dialogs:not(.archive) .messages__list,

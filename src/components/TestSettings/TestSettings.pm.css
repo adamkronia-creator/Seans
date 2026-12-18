@@ -176,6 +176,16 @@
   pointer-events: none;
 }
 
+[data-pm] .test-settings__header:not(.task-pass-header):has(+ .ts-settings-chips)::before {
+  background: var(--controls-fill);
+  -webkit-backdrop-filter: var(--controls-blur);
+  backdrop-filter: var(--controls-blur);
+}
+
+[data-pm] .test-settings--compact > .task-pass-header {
+  border-block-end: var(--controls-outline);
+}
+
 [data-pm] .test-settings__peer {
   gap: var(--space-3);
   height: var(--size-avatar-sm);
@@ -765,7 +775,7 @@
 }
 
 [data-pm] .test-settings:has(> .ts-settings-chips) {
-  --settings-chips-space: calc(var(--settings-bar-overlap, 0px) + var(--controls-gap) + var(--space-8) + var(--chip-capsule-pad) * 2);
+  --settings-chips-space: calc(var(--controls-gap) + var(--space-8) + var(--chip-capsule-pad) * 2);
 }
 
 [data-pm] .screen-header__chips.ts-settings-chips {

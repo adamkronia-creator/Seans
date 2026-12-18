@@ -19,15 +19,6 @@ export function ChatListLayout({ title, subtitle, placeholder, query, onChange, 
   const searching = query !== '';
   useEffect(() => searching ? guardBack(() => onChange('')) : undefined, [searching, onChange]);
 
-  const field = (
-    <SearchField
-      value={query}
-      onChange={onChange}
-      placeholder={placeholder}
-      onClear={() => onChange('')}
-      onKeyDown={(e) => e.key === 'Escape' && onChange('')}
-    />
-  );
   return (
     <>
       <ChatsHeader
@@ -39,9 +30,18 @@ export function ChatListLayout({ title, subtitle, placeholder, query, onChange, 
           </button>
         }
         aside={false}
+        inlineSearch={null}
       />
       <div className="archive__scroll">
-        <div className="archive__search sheet-menu-search">{field}</div>
+        <div className="archive__search sheet-menu-search">
+          <SearchField
+            value={query}
+            onChange={onChange}
+            placeholder={placeholder}
+            onClear={() => onChange('')}
+            onKeyDown={(e) => e.key === 'Escape' && onChange('')}
+          />
+        </div>
         {children}
       </div>
     </>

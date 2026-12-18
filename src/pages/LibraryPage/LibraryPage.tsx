@@ -1,5 +1,5 @@
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
-import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type UIEvent } from 'react';
 import { IconClose } from '../../components/ChatParts/ChatIcons';
 import { Badge } from '../../components/Badge/Badge';
 import { Chip } from '../../components/Chip/Chip';
@@ -41,7 +41,7 @@ import {
 import { clearFilters, readLibraryView, setFilters, setQuery, toggleOption, useLibraryView } from '../../data/libraryView';
 import { plural } from '../../data/taskValues';
 import { centerChips } from '../../utils/centerChips';
-import { TabBarSearch } from '../../components/TabBar/TabBar';
+import { useFloatingSearch } from '../../utils/floatingRow';
 import { useListMotion } from '../../utils/listMotion';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
@@ -85,7 +85,7 @@ interface LibraryPageProps {
 type Section = string;
 
 const FAVORITES = 'favorites';
-// У активных фильтров нет своих страниц.
+// У кнопки «Фильтры» нет своей страницы, хотя она находится в том же ряду.
 const SECTION_CHIP = ':scope > .chip[aria-pressed]';
 
 /** Порядок выдачи один: по порядку раздела, а при поиске по совпадению (переключателя порядка в интерфейсе нет) */
@@ -341,6 +341,13 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const resetKey = `${query}|${JSON.stringify(view.filters)}`;
 
   const index = Math.max(0, sections.indexOf(section));
+  const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll } = useFloatingSearch(root);
+
+  const onCatalogScroll = (event: UIEvent<HTMLDivElement>) => {
+    const page = event.target;
+    if (!(page instanceof HTMLElement) || !page.matches('.library-page__page:not([inert] *)')) return;
+    syncCatalogScroll(page);
+  };
   const shown = dragIndex ?? index;
   // Соседние разделы нижней панели («Задания», «Диагностика», «Диалоги»): с последнего чипса влево — в следующий, с первого вправо — в
   // предыдущий (перед заданиями раздела нет). По списку это делает пейджер, по самим чипсам — жесты ниже
@@ -394,6 +401,9 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     say,
     canSend: (item) => kind === 'test' || Boolean(taskSettings(item)),
   });
+  useLayoutEffect(() => {
+    if (catalogDesign) syncCatalogScroll(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .library-page__page') ?? null);
+  }, [catalogDesign, index, order, resetKey, layout, sel.selecting, syncCatalogScroll]);
   // Пока идёт выбор, нажатие на строку выделяет её, а не открывает
   const tap = useCallback(
     (item: LibraryItem, origin: HTMLElement) => {
@@ -499,6 +509,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       onClick={() => setSheet('filters')}
     >
       <IconSliders aria-hidden="true" />
+      {catalogDesign && 'Фильтры'}
       {catalogDesign ? (
         <span className="catalog-filter-count" aria-hidden="true">
           <span><Badge count={activeCount} variant="inverse" showZero /></span>
@@ -512,6 +523,16 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   );
   const chipNodes = (
     <>
+      {catalogDesign && (
+        <span className="chip chip--follow catalog-filter-chip catalog-filter-toggle" data-filtered={activeCount > 0 ? '' : undefined}>
+          {filterButton}
+          {activeCount > 0 && (
+            <button type="button" className="catalog-filter-reset" aria-label="Сбросить все фильтры" onClick={() => clearFilters(kind)}>
+              <IconClose />
+            </button>
+          )}
+        </span>
+      )}
       {catalogDesign && tokens.map((token) => (
         <button key={token.key} type="button" className="chip chip--follow catalog-filter-chip"
           data-filtered="" data-filter-key={token.key} aria-label={`Убрать фильтр: ${token.group} — ${token.label}`} onClick={token.onRemove}>
@@ -555,40 +576,28 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
   return (
     <section ref={root} className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
-      {chatLike && (
-        <TabBarSearch>
-          <SearchField
-            value={view.query}
-            onChange={(value) => setQuery(kind, value)}
-            placeholder={searchPlaceholder}
-            onClear={() => setQuery(kind, '')}
-            tabIndex={searching ? 0 : -1}
-            inputRef={input}
-            onFocus={() => setSearching(true)}
-            onDismiss={searching ? closeSearch : undefined}
-            onKeyDown={onKeyDown}
-          />
-        </TabBarSearch>
-      )}
       {chatLike ? (
         <ChatsHeader
-          heading={kind === 'task' ? 'Задания' : 'Тесты'}
+          status={kind === 'task' ? 'Ваши задания' : 'Ваши опросники'}
+          heading={title}
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}
-          aside={
-            <div className="chats-header__tools">
-              <CatalogLayoutSwitch illustratedLabel={kind === 'test' ? 'Лента' : 'Карточки'} layout={layout} onLayout={setLayout} />
-              <div className="catalog-filter-toggle" data-filtered={activeCount > 0 ? '' : undefined}>
-                {filterButton}
-                {activeCount > 0 && (
-                  <button type="button" className="catalog-filter-reset" aria-label="Сбросить все фильтры" onClick={() => clearFilters(kind)}>
-                    <IconClose />
-                  </button>
-                )}
-              </div>
+          aside={<CatalogLayoutSwitch illustratedLabel={kind === 'test' ? 'Лента' : 'Карточки'} layout={layout} onLayout={setLayout} />}
+          onAvatarClick={() => switchTab('profile')}
+          inlineSearch={
+            <div ref={catalogSearch} className="catalog-search floating-search" {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
+              <SearchField
+                value={view.query}
+                onChange={(value) => setQuery(kind, value)}
+                placeholder={searchPlaceholder}
+                onClear={() => setQuery(kind, '')}
+                inputRef={input}
+                onFocus={() => setSearching(true)}
+                onDismiss={searching ? closeSearch : undefined}
+                onKeyDown={onKeyDown}
+              />
             </div>
           }
-          onAvatarClick={() => switchTab('profile')}
           chips={chipNodes}
           selection={sel.header()}
         />
@@ -621,7 +630,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           onOpen={(id, origin) => tap(byItem.get(id)!, origin)}
         />
       )}
-      <div className="library-page__body">
+      <div className="library-page__body" onScrollCapture={catalogDesign ? onCatalogScroll : undefined}>
         <SwipePager key={order} index={index} pages={pages} onIndexChange={(i) => setSection(sections[i])} onPosition={onPosition} onDrag={onDrag} onEdgeSwipe={chatLike ? (d) => (d > 0 ? switchTab(nextTab, 'slide-next') : prevTab && switchTab(prevTab, 'slide-prev')) : undefined} />
       </div>
 

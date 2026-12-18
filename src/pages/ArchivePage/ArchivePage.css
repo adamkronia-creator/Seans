@@ -11,7 +11,7 @@
 }
 
 .archive__search {
-  margin: var(--floating-gap) var(--chip-capsule-inset) 0;
+  margin: calc(var(--floating-gap) - 1px) var(--chip-capsule-inset) 0; /* grid:ok — учитываем нижнюю границу шапки */
 }
 
 .archive .archive__list {
