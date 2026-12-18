@@ -13,6 +13,7 @@ interface ChatsHeaderProps {
   status?: string;
   chipsLabel?: string;
   aside?: ReactNode;
+  compose?: ReactNode;
   onAvatarClick?: () => void;
   avatarStory?: { onAdd: () => void; seen?: boolean; onOpen?: (anchor: HTMLElement) => void };
   selection?: ReactNode;
@@ -21,7 +22,7 @@ interface ChatsHeaderProps {
 /** Общая шапка библиотеки и диалогов. При выборе меняется только верхняя строка. */
 export function ChatsHeader({
   chips, chipsRef, heading = 'Чаты', status = 'Ваши диалоги', chipsLabel = 'Фильтр диалогов',
-  leading, aside, onAvatarClick, avatarStory, selection,
+  leading, aside, compose, onAvatarClick, avatarStory, selection,
 }: ChatsHeaderProps) {
   const avatar = useAvatarSrc();
   const wasSelecting = useRef(false);
@@ -63,7 +64,7 @@ export function ChatsHeader({
   );
 
   return (
-    <header className="chats-header chats-header--catalog task-pass-header">
+    <header data-directory={chips ? '' : undefined} className="chats-header chats-header--catalog task-pass-header">
       {selection ? (
         <>
           <h1 className="visually-hidden">{heading}</h1>
@@ -81,7 +82,7 @@ export function ChatsHeader({
           )}
           <div className="chats-header__task-heading">
             <h1 className="task-pass-header__title">{heading}</h1>
-            <span className="chats-header__status">{status}</span>
+            {!chips && <span className="chats-header__status">{status}</span>}
           </div>
           <div className="task-pass-header__trailing">
             {aside ?? (
@@ -92,6 +93,7 @@ export function ChatsHeader({
                 <button type="button" className="chats-header__action" aria-label="События" onClick={() => navigate('/events')}>
                   <IconBellMk />
                 </button>
+                {compose}
               </div>
             )}
           </div>

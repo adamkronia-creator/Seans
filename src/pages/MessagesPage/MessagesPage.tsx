@@ -346,6 +346,7 @@ export function MessagesPage() {
     <section ref={setRoot} className="messages messages--dialogs" data-selecting={selecting ? '' : undefined} data-searching={searching ? '' : undefined}>
       <TabBarSearch>
         <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"
+          tabIndex={searching ? 0 : -1}
           inputRef={searchInput} onClear={() => setQuery('')}
           onFocus={() => setSearching(true)}
           onDismiss={searching ? closeSearch : undefined}
@@ -355,6 +356,11 @@ export function MessagesPage() {
           }} />
       </TabBarSearch>
       <ChatsHeader
+        compose={!folderEditing && (
+          <button type="button" className="chats-header__compose" aria-label="Новый чат" onClick={() => navigate('/new')}>
+            <IconComposeMk />
+          </button>
+        )}
         avatarStory={{
           onAdd: () => setStoryOverlay('compose'),
           seen: ownStory?.stories.every(({ id }) => isSeen(id)),
@@ -403,11 +409,6 @@ export function MessagesPage() {
             }
           }}
         />
-      )}
-      {!selecting && !searching && !folderEditing && (
-        <button type="button" className="messages__fab" aria-label="Новый чат" onClick={() => navigate('/new')}>
-          <IconComposeMk />
-        </button>
       )}
       <SwipePager key={order} index={index} pages={pages} onIndexChange={(i) => setFilter(filters[i])} onPosition={onPosition} onDrag={onDrag} onEdgeSwipe={(d) => switchTab(d > 0 ? 'profile' : 'tests', d > 0 ? 'slide-next' : 'slide-prev')} />
 

@@ -1,4 +1,3 @@
-import { TabBarSearch } from '../../components/TabBar/TabBar';
 import { useEffect, type ReactNode } from 'react';
 import { guardBack } from '../../router';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
@@ -42,9 +41,7 @@ export function ChatListLayout({ title, subtitle, placeholder, query, onChange, 
         aside={false}
       />
       <div className="archive__scroll">
-        <TabBarSearch>
-          <div className="archive__search sheet-menu-search">{field}</div>
-        </TabBarSearch>
+        <div className="archive__search sheet-menu-search">{field}</div>
         {children}
       </div>
     </>

@@ -1,13 +1,29 @@
+/* Панель и поиск делят одну строку. Клавиатура не меняет порядок вкладок. */
 .tabbar-glass {
-  display: contents;
+  position: absolute;
+  z-index: 3;
+  inset-inline: var(--space-3);
+  bottom: var(--bottom-dock-inset);
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  height: var(--dock-height);
+  --dock-surface: color-mix(in srgb, var(--bg-bar) 94%, transparent);
 }
 
-/* Нижняя панель разделов: четыре равные кнопки со значком 24 без подписей, выбранный — акцентным цветом, без рамок и кружков */
 .tabbar {
   display: flex;
-  flex-shrink: 0;
-  padding: 0 var(--space-1) var(--safe-bottom);
-  background: transparent;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  align-items: center;
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--dock-surface);
+  border: var(--hairline) solid var(--border-subtle);
+  box-shadow: 0 var(--space-1) var(--space-5) rgb(26 58 98 / 13%);
+  -webkit-backdrop-filter: blur(var(--space-4));
+  backdrop-filter: blur(var(--space-4));
 }
 
 .tabbar__item {
@@ -17,14 +33,23 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  height: var(--size-tab);
-  color: var(--color-text-caption);
-  font-size: var(--size-icon);
-  transition: color 0.15s;
+  gap: var(--space-1);
+  border-radius: var(--radius-pill);
+  transition: color var(--dur-base), background-color var(--dur-base);
+}
+
+[data-pm] .tabbar__item:not(.tabbar__item--active) {
+  color: var(--text-secondary);
 }
 
 .tabbar__item--active {
-  color: var(--color-accent);
+  background: color-mix(in srgb, var(--text-link) 10%, transparent);
+}
+
+.tabbar__label {
+  font-size: calc(var(--font-size-xs) - 1px);
+  font-weight: 600;
+  line-height: var(--space-3);
 }
 
 .tabbar__icon {
@@ -37,15 +62,11 @@
   height: 1em;
   -webkit-mask-size: contain;
   mask-size: contain;
-  background: linear-gradient(150deg,
-    color-mix(in srgb, currentColor 75%, white),
-    color-mix(in srgb, currentColor 80%, black));
+  background: linear-gradient(150deg, color-mix(in srgb, currentColor 77%, white), currentColor);
 }
 
 .tabbar__item--active .tabbar__glyph {
-  background: linear-gradient(150deg,
-    color-mix(in srgb, var(--accent-gradient-from) 75%, cyan),
-    var(--accent-gradient-to) 88%);
+  background: var(--accent-gradient-circle);
 }
 
 .tabbar__badge {
@@ -56,8 +77,68 @@
   pointer-events: none;
 }
 
-.tabbar__badge .badge {
+[data-pm] .tabbar__badge .badge {
   box-shadow: 0 0 0 var(--hairline) var(--bg-bar);
+  min-width: var(--space-4);
+  height: var(--space-4);
+  font-size: calc(var(--font-size-xs) - 1px);
+}
+
+.tabbar__find {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--dock-height);
+  height: var(--dock-height);
+  background: var(--accent-gradient-circle);
+  color: var(--palette-white);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--text-link) 24%, transparent);
+  font-size: var(--size-icon-lg);
+}
+
+.tabbar__find svg {
+  stroke-width: 2;
+}
+
+.tabbar__search:empty + .tabbar__find,
+.tabbar__search:empty {
+  display: none;
+}
+
+/* Кнопка фокусирует уже смонтированный input в рамках одного касания. */
+.screen:not(:has(.messages[data-searching])) .tabbar__search:not(:empty) {
+  position: absolute;
+  width: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.screen:has(.messages[data-searching]) > .tabbar-glass {
+  top: var(--safe-top);
+  bottom: auto;
+  height: auto;
+}
+
+.screen:has(.messages[data-searching]) :is(.tabbar, .tabbar__find) {
+  display: none;
+}
+
+.screen:has(.messages[data-searching]) .tabbar__search {
+  flex: 1;
+  min-width: 0;
+  padding-top: var(--space-2);
+  --controls-blur: blur(var(--space-2));
+}
+
+@media (max-width: 359px) {
+  .tabbar-glass {
+    inset-inline: var(--space-2);
+  }
+  .tabbar__find {
+    width: var(--size-bar);
+    height: var(--size-bar);
+  }
 }
 
 @media (forced-colors: active) {
@@ -65,50 +146,27 @@
     forced-color-adjust: none;
     background: ButtonText;
   }
-
   .tabbar__item--active .tabbar__glyph {
     background: Highlight;
   }
 }
 
-.screen:has(> .tabbar-glass > .tabbar__search:not(:empty)) {
-  --dock-search-height: calc(var(--size-touch) + var(--space-4) + var(--hairline));
+/* Список плавно исчезает у края экрана, в просветах между кнопками нет обрывков текста. */
+.screen:not(:has(.messages[data-searching])) > .tabbar-glass::before {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-6)) calc(-1 * var(--page-gutter)) calc(-1 * var(--bottom-dock-inset));
+  background: linear-gradient(transparent, var(--bg-canvas) 60%);
+  z-index: -1;
+  pointer-events: none;
 }
 
-[data-pm] .tabbar-glass {
-  border-radius: calc(var(--size-touch) / 2) calc(var(--size-touch) / 2) 0 0;
-}
+@media (prefers-reduced-motion: no-preference) {
+  .screen:has(.messages[data-searching]) .tabbar__search {
+    animation: search-arrive var(--dur-base) var(--ease-ios) backwards;
+  }
 
-.tabbar__search:empty {
-  display: none;
-}
-
-.tabbar__search {
-  margin-inline: var(--page-gutter);
-  padding-block: var(--space-2);
-  border-bottom: var(--hairline) solid var(--divider);
-}
-
-.tabbar__search .archive__search {
-  margin: 0;
-}
-
-/* В режиме поиска то же поле находится над результатами. */
-.screen:has(.messages[data-searching]) > .tabbar-glass {
-  top: var(--safe-top);
-  bottom: auto;
-  border-radius: 0;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-.screen:has(.messages[data-searching]) > .tabbar-glass .tabbar {
-  display: none;
-}
-
-.screen:has(.messages[data-searching]) .tabbar__search {
-  margin-inline: var(--chip-capsule-inset);
-  padding-bottom: 0;
-  border: 0;
-  --controls-blur: blur(var(--space-2));
+  @keyframes search-arrive {
+    from { opacity: 0; transform: translateY(var(--space-4)); }
+  }
 }

@@ -90,7 +90,6 @@ summary {
   button.msg-react__emoji--on,
   button.ts-select--settings[aria-expanded='true'],
   button.sheet__button--primary:enabled,
-  button.messages__fab:enabled,
   button.ph__fab:enabled
 ):not(:focus-visible, :focus-visible > .switch, .tabbar__item, .test-settings__button, .segmented-control__item, .screen-header__chips:has(.chips-pill) .chip, .screen-header__chips .catalog-filter-chip[data-filtered]) {
   outline: var(--controls-outline, var(--active-ring-width) solid var(--active-ring-color));

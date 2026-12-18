@@ -85,7 +85,7 @@ interface LibraryPageProps {
 type Section = string;
 
 const FAVORITES = 'favorites';
-// У кнопки «Фильтры» нет своей страницы, хотя она находится в том же ряду.
+// У активных фильтров нет своих страниц.
 const SECTION_CHIP = ':scope > .chip[aria-pressed]';
 
 /** Порядок выдачи один: по порядку раздела, а при поиске по совпадению (переключателя порядка в интерфейсе нет) */
@@ -499,7 +499,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       onClick={() => setSheet('filters')}
     >
       <IconSliders aria-hidden="true" />
-      {catalogDesign && 'Фильтры'}
       {catalogDesign ? (
         <span className="catalog-filter-count" aria-hidden="true">
           <span><Badge count={activeCount} variant="inverse" showZero /></span>
@@ -513,16 +512,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   );
   const chipNodes = (
     <>
-      {catalogDesign && (
-        <span className="chip chip--follow catalog-filter-chip catalog-filter-toggle" data-filtered={activeCount > 0 ? '' : undefined}>
-          {filterButton}
-          {activeCount > 0 && (
-            <button type="button" className="catalog-filter-reset" aria-label="Сбросить все фильтры" onClick={() => clearFilters(kind)}>
-              <IconClose />
-            </button>
-          )}
-        </span>
-      )}
       {catalogDesign && tokens.map((token) => (
         <button key={token.key} type="button" className="chip chip--follow catalog-filter-chip"
           data-filtered="" data-filter-key={token.key} aria-label={`Убрать фильтр: ${token.group} — ${token.label}`} onClick={token.onRemove}>
@@ -573,6 +562,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
             onChange={(value) => setQuery(kind, value)}
             placeholder={searchPlaceholder}
             onClear={() => setQuery(kind, '')}
+            tabIndex={searching ? 0 : -1}
             inputRef={input}
             onFocus={() => setSearching(true)}
             onDismiss={searching ? closeSearch : undefined}
@@ -582,11 +572,22 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       )}
       {chatLike ? (
         <ChatsHeader
-          status={kind === 'task' ? 'Ваши задания' : 'Ваши опросники'}
-          heading={title}
+          heading={kind === 'task' ? 'Задания' : 'Тесты'}
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}
-          aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} />}
+          aside={
+            <div className="chats-header__tools">
+              <CatalogLayoutSwitch layout={layout} onLayout={setLayout} />
+              <div className="catalog-filter-toggle" data-filtered={activeCount > 0 ? '' : undefined}>
+                {filterButton}
+                {activeCount > 0 && (
+                  <button type="button" className="catalog-filter-reset" aria-label="Сбросить все фильтры" onClick={() => clearFilters(kind)}>
+                    <IconClose />
+                  </button>
+                )}
+              </div>
+            </div>
+          }
           onAvatarClick={() => switchTab('profile')}
           chips={chipNodes}
           selection={sel.header()}

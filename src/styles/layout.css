@@ -29,7 +29,8 @@
   --chip-capsule-pad: var(--space-1);
   --scroll-bottom: calc(var(--space-8) + var(--safe-bottom));
   --bottom-dock-inset: calc(var(--safe-bottom) + var(--space-3));
-  --bottom-dock-top: calc(var(--safe-bottom) + var(--size-bar) + var(--dock-search-height, 0px));
+  --dock-height: var(--space-16);
+  --bottom-dock-top: calc(var(--bottom-dock-inset) + var(--dock-height));
   --scroll-bottom-tabbar: calc(var(--bottom-dock-top) + var(--block-gap));
   --actions-gap: var(--space-3);
   --actions-bottom: calc(var(--bottom-dock-top) + var(--actions-gap));

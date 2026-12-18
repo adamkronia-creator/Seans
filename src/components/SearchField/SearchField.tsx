@@ -13,12 +13,13 @@ interface SearchFieldProps {
   onClear?: () => void;
   onDismiss?: () => void;
   inputRef?: Ref<HTMLInputElement>;
+  tabIndex?: number;
   onFocus?: () => void;
   onBlur?: () => void;
   onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
 }
 
-export function SearchField({ value, onChange, placeholder, trailing, onClear, onDismiss, inputRef, onFocus, onBlur, onKeyDown }: SearchFieldProps) {
+export function SearchField({ value, onChange, placeholder, trailing, onClear, onDismiss, inputRef, tabIndex, onFocus, onBlur, onKeyDown }: SearchFieldProps) {
   const id = useId();
   const clearable = !!onDismiss || (!!onClear && value !== '');
   return (
@@ -29,6 +30,7 @@ export function SearchField({ value, onChange, placeholder, trailing, onClear, o
       </label>
       <input
         ref={inputRef}
+        tabIndex={tabIndex}
         id={id}
         className="search-field__input"
         type="search"

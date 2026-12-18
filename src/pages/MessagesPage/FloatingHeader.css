@@ -182,3 +182,110 @@
     gap: var(--space-1);
   }
 }
+
+/* В каталогах и чатах шапка и вкладки образуют единую поверхность. */
+[data-pm] :is(.catalog-library, .messages--dialogs):has(> [data-directory]) {
+  --directory-surface: color-mix(in srgb, var(--bg-bar) 94%, transparent);
+  --floating-gap: var(--space-2);
+}
+
+[data-pm] .messages:not([data-searching]) > .chats-header[data-directory]::before {
+  display: block;
+  bottom: calc(-1 * var(--floating-controls-space));
+  background: var(--directory-surface);
+  border-bottom: var(--hairline) solid var(--divider);
+  -webkit-backdrop-filter: blur(var(--space-4));
+  backdrop-filter: blur(var(--space-4));
+}
+
+[data-pm] .messages > .chats-header[data-directory] .chats-header__top::before {
+  display: none;
+}
+
+[data-pm] .messages > .chats-header[data-directory] .task-pass-header__title {
+  font: 700 var(--space-6)/var(--space-8) var(--font-sans);
+  letter-spacing: -0.035em;
+}
+
+[data-pm] .messages > .chats-header[data-directory] > .task-pass-header__row {
+  padding-inline-end: var(--page-gutter);
+}
+
+.chats-header[data-directory] .chats-header__tools {
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.chats-header__compose {
+  display: grid;
+  place-items: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  border-radius: var(--radius-pill);
+  background: var(--accent-gradient-circle);
+  color: var(--palette-white);
+  font-size: var(--size-icon);
+  margin-inline-start: var(--space-1);
+}
+
+[data-pm] .chats-header[data-directory] > .screen-header__chips {
+  inset-inline: 0;
+  top: 100%;
+  height: var(--floating-controls-space);
+  gap: var(--space-1);
+  border: 0;
+  padding-inline: var(--space-2);
+  background: none;
+  border-radius: 0;
+  outline: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-pm] .chats-header[data-directory] .screen-header__chips .chip[aria-pressed]:not([data-paint-color]) {
+  --chip-on: var(--text-link);
+  --text-chip: var(--text-secondary);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  padding-inline: var(--space-3);
+}
+
+[data-pm] .chats-header[data-directory] .screen-header__chips .chips-pill {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: visible;
+}
+
+.chats-header[data-directory] .chips-pill::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space-2);
+  bottom: calc(-1 * var(--space-4));
+  height: var(--space-1);
+  background: var(--pill-fill, var(--accent-gradient-chip));
+  border-radius: var(--space-1) var(--space-1) 0 0;
+}
+
+[data-pm] .chats-header[data-directory] .chip[data-paint-color][aria-pressed=true] {
+  background: var(--chip-tint);
+}
+
+[data-pm] .chats-header[data-directory] .chip:not([data-paint-badge]) .badge--inverse {
+  background: var(--accent-gradient-badge);
+  color: var(--palette-white);
+}
+
+[data-pm] .chats-header[data-directory] .chip:not([data-paint-badge]) .badge--neutral {
+  background: color-mix(in srgb, var(--text-secondary) 12%, transparent);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 359px) {
+  [data-pm] .messages > .chats-header[data-directory] .task-pass-header__title {
+    font-size: var(--font-size-xl);
+  }
+  .chats-header[data-directory] .chats-header__tools {
+    gap: 0;
+  }
+}

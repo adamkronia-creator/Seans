@@ -7,7 +7,6 @@
 }
 
 .events .archive__scroll {
-  padding-top: calc(var(--bar-overlap) + var(--space-2));
   padding-bottom: var(--bottom-dock-top);
 }
 

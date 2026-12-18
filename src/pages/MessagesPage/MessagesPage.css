@@ -206,8 +206,6 @@
 
 /* Учитываем вертикальные поля строк, чтобы видимый край списка совпадал с краем карточек. */
 .messages--dialogs .messages__list {
-  /* Оставляем место для кнопки нового чата в конце списка. */
-  --pm-bottom: calc(var(--scroll-bottom-tabbar) + var(--size-bar) + var(--block-gap));
   --dialogs-list-top: calc(var(--pm-top) + var(--header-content-gap) - var(--row-pad-y));
   padding-block: var(--dialogs-list-top) calc(var(--pm-bottom) - var(--row-pad-y));
   scroll-padding-top: var(--dialogs-list-top);
@@ -295,25 +293,18 @@
   overflow-anchor: none;
 }
 
-/* Новый чат: круглая кнопка справа над нижней панелью, как в Telegram (низ = верх панели + space-4) */
-.messages__fab {
-  position: absolute;
-  right: var(--space-4);
-  bottom: var(--pm-bottom);
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-bar);
-  height: var(--size-bar);
-  border-radius: var(--radius-full);
-  background: var(--accent-gradient-circle);
-  color: var(--palette-white); /* grid:ok — белый знак на синем круге */
-  font-size: var(--size-icon-lg);
-  box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 20%, transparent);
-  animation: fade-in var(--dur-base) ease-out backwards;
+:root[data-bg='white'] .messages--dialogs:not(.archive) .messages__list,
+:root[data-bg='white'] .catalog-library .library-page__page:has(.library-page__list:not(.library-page__list--cards)) {
+  background: var(--bg-raised);
 }
 
-.messages__fab:active {
-  transform: scale(0.94);
+.messages--dialogs .messages__list .chat-item__name,
+[data-pm] .catalog-library .library-page__list:not(.library-page__list--cards) .test-card__title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.messages--dialogs .messages__list .chat-item--unread .chat-item__time {
+  color: var(--text-link);
+  font-weight: 500;
 }
