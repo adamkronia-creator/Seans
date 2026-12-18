@@ -203,10 +203,9 @@ export default function App() {
     key,
     pm,
     build: () => (
-      <>
+      <TabBar active={at} onChange={handleTabChange}>
         <main className="app__content">{node}</main>
-        <TabBar active={at} onChange={handleTabChange} />
-      </>
+      </TabBar>
     ),
   });
 

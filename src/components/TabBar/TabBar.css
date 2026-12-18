@@ -7,8 +7,7 @@
   display: flex;
   flex-shrink: 0;
   padding: 0 var(--space-1) var(--safe-bottom);
-  border-top: var(--hairline) solid var(--color-divider);
-  background: var(--color-bg-panel);
+  background: transparent;
 }
 
 .tabbar__item {
@@ -70,4 +69,46 @@
   .tabbar__item--active .tabbar__glyph {
     background: Highlight;
   }
+}
+
+.screen:has(> .tabbar-glass > .tabbar__search:not(:empty)) {
+  --dock-search-height: calc(var(--size-touch) + var(--space-4) + var(--hairline));
+}
+
+[data-pm] .tabbar-glass {
+  border-radius: calc(var(--size-touch) / 2) calc(var(--size-touch) / 2) 0 0;
+}
+
+.tabbar__search:empty {
+  display: none;
+}
+
+.tabbar__search {
+  margin-inline: var(--page-gutter);
+  padding-block: var(--space-2);
+  border-bottom: var(--hairline) solid var(--divider);
+}
+
+.tabbar__search .archive__search {
+  margin: 0;
+}
+
+/* В режиме поиска то же поле находится над результатами. */
+.screen:has(.messages[data-searching]) > .tabbar-glass {
+  top: var(--safe-top);
+  bottom: auto;
+  border-radius: 0;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.screen:has(.messages[data-searching]) > .tabbar-glass .tabbar {
+  display: none;
+}
+
+.screen:has(.messages[data-searching]) .tabbar__search {
+  margin-inline: var(--chip-capsule-inset);
+  padding-bottom: 0;
+  border: 0;
+  --controls-blur: blur(var(--space-2));
 }

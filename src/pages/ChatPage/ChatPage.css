@@ -8,7 +8,7 @@
 
 [data-pm] .chat {
   --chat-row: calc(var(--size-touch) + var(--space-3));
-  --chat-top: calc(var(--safe-top) + var(--chat-row) + var(--hairline) + var(--chat-pin, 0px));
+  --chat-top: calc(var(--safe-top) + var(--chat-row) + var(--chat-pin, 0px));
   /* Плавающая нижняя капсула приложения: высота панели, отступ над безопасной зоной space-3 и запас space-4 под последней строкой */
   --chat-tabs: var(--scroll-bottom-tabbar);
   /* Подсказка стоит над капсулой */
@@ -24,7 +24,6 @@
   left: 0;
   z-index: 3;
   padding-top: var(--safe-top);
-  border-block-end: var(--controls-outline);
   isolation: isolate;
 }
 

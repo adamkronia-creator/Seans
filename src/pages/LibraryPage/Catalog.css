@@ -119,7 +119,7 @@
   --pm-top: 0px;
   gap: var(--block-gap);
   padding: calc(var(--bar-overlap) + var(--floating-controls-space) + var(--header-content-gap)) var(--page-gutter) var(--pm-bottom);
-  scroll-padding-top: calc(var(--bar-overlap) + var(--floating-controls-space) + var(--header-content-gap) - var(--floating-shift));
+  scroll-padding-top: calc(var(--bar-overlap) + var(--floating-controls-space) + var(--header-content-gap));
   scroll-padding-bottom: var(--pm-bottom);
 }
 

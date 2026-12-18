@@ -1,5 +1,5 @@
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
-import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type UIEvent } from 'react';
+import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { IconClose } from '../../components/ChatParts/ChatIcons';
 import { Badge } from '../../components/Badge/Badge';
 import { Chip } from '../../components/Chip/Chip';
@@ -41,7 +41,7 @@ import {
 import { clearFilters, readLibraryView, setFilters, setQuery, toggleOption, useLibraryView } from '../../data/libraryView';
 import { plural } from '../../data/taskValues';
 import { centerChips } from '../../utils/centerChips';
-import { useFloatingSearch } from '../../utils/floatingRow';
+import { TabBarSearch } from '../../components/TabBar/TabBar';
 import { useListMotion } from '../../utils/listMotion';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
@@ -341,13 +341,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const resetKey = `${query}|${JSON.stringify(view.filters)}`;
 
   const index = Math.max(0, sections.indexOf(section));
-  const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll } = useFloatingSearch(root);
-
-  const onCatalogScroll = (event: UIEvent<HTMLDivElement>) => {
-    const page = event.target;
-    if (!(page instanceof HTMLElement) || !page.matches('.library-page__page:not([inert] *)')) return;
-    syncCatalogScroll(page);
-  };
   const shown = dragIndex ?? index;
   // Соседние разделы нижней панели («Задания», «Диагностика», «Диалоги»): с последнего чипса влево — в следующий, с первого вправо — в
   // предыдущий (перед заданиями раздела нет). По списку это делает пейджер, по самим чипсам — жесты ниже
@@ -401,9 +394,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     say,
     canSend: (item) => kind === 'test' || Boolean(taskSettings(item)),
   });
-  useLayoutEffect(() => {
-    if (catalogDesign) syncCatalogScroll(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .library-page__page') ?? null);
-  }, [catalogDesign, index, order, resetKey, layout, sel.selecting, syncCatalogScroll]);
   // Пока идёт выбор, нажатие на строку выделяет её, а не открывает
   const tap = useCallback(
     (item: LibraryItem, origin: HTMLElement) => {
@@ -576,6 +566,20 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
   return (
     <section ref={root} className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
+      {chatLike && (
+        <TabBarSearch>
+          <SearchField
+            value={view.query}
+            onChange={(value) => setQuery(kind, value)}
+            placeholder={searchPlaceholder}
+            onClear={() => setQuery(kind, '')}
+            inputRef={input}
+            onFocus={() => setSearching(true)}
+            onDismiss={searching ? closeSearch : undefined}
+            onKeyDown={onKeyDown}
+          />
+        </TabBarSearch>
+      )}
       {chatLike ? (
         <ChatsHeader
           status={kind === 'task' ? 'Ваши задания' : 'Ваши опросники'}
@@ -584,20 +588,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           chipsRef={catalogChips}
           aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} />}
           onAvatarClick={() => switchTab('profile')}
-          inlineSearch={
-            <div ref={catalogSearch} className="catalog-search floating-search" {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
-              <SearchField
-                value={view.query}
-                onChange={(value) => setQuery(kind, value)}
-                placeholder={searchPlaceholder}
-                onClear={() => setQuery(kind, '')}
-                inputRef={input}
-                onFocus={() => setSearching(true)}
-                onDismiss={searching ? closeSearch : undefined}
-                onKeyDown={onKeyDown}
-              />
-            </div>
-          }
           chips={chipNodes}
           selection={sel.header()}
         />
@@ -630,7 +620,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           onOpen={(id, origin) => tap(byItem.get(id)!, origin)}
         />
       )}
-      <div className="library-page__body" onScrollCapture={catalogDesign ? onCatalogScroll : undefined}>
+      <div className="library-page__body">
         <SwipePager key={order} index={index} pages={pages} onIndexChange={(i) => setSection(sections[i])} onPosition={onPosition} onDrag={onDrag} onEdgeSwipe={chatLike ? (d) => (d > 0 ? switchTab(nextTab, 'slide-next') : prevTab && switchTab(prevTab, 'slide-prev')) : undefined} />
       </div>
 

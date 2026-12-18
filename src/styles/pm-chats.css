@@ -92,8 +92,8 @@
 
 [data-pm] .tabbar {
   padding: 0 0 var(--safe-bottom);
-  border-top: var(--controls-outline);
-  background: var(--glass-fill-header);
+  border: 0;
+  background: transparent;
 }
 
 /* ——— Чипсы папок: отдельные пилюли высотой space-8 (32), зазор space-2; выбранный — градиент акцента, невыбранные без заливки, подпись text-chip ——— */
@@ -107,7 +107,7 @@
 }
 
 [data-pm] :is(.catalog-library, .messages--dialogs) .screen-header__chips,
-[data-pm] :is(.catalog-library .catalog-search, .messages--dialogs .chats-header, .sheet .sheet-menu-search, .archive__search) .search-field,
+[data-pm] :is(.tabbar__search, .sheet .sheet-menu-search, .archive__search) .search-field,
 [data-pm] .screen-header__chips:is(.ts-settings-chips, .send-sheet__folders, .ptabs--compact) {
   border-radius: var(--radius-full);
   background: var(--controls-fill);
@@ -126,11 +126,11 @@
   outline-offset: var(--controls-outline-offset);
 }
 
-[data-pm] :is(.catalog-library .catalog-search, .messages--dialogs .chats-header, .sheet .sheet-menu-search, .archive__search) .search-field {
+[data-pm] :is(.tabbar__search, .sheet .sheet-menu-search, .archive__search) .search-field {
   border: 0;
 }
 
-[data-pm] :is(.catalog-library .catalog-search, .messages--dialogs .chats-header, .sheet .sheet-menu-search, .archive__search) .search-field:focus-within {
+[data-pm] :is(.tabbar__search, .sheet .sheet-menu-search, .archive__search) .search-field:focus-within {
   outline-color: var(--border-focus);
   box-shadow: none;
 }
@@ -721,13 +721,8 @@ html:has([data-pm]) body {
   backdrop-filter: none;
 }
 
-/* Воздушное стекло навигации. Подложки листов и карточек не меняются. */
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-pm] :is(.tabbar-glass, .chats-header__top, .chat__header, .test-settings__header, .fp__header, .pe__header) {
-    --glass-filter-panel: blur(var(--space-3)) saturate(1.4);
-  }
-
-  :root:not([data-ink="light"]) [data-pm] :is(.tabbar-glass, .chats-header__top, .chat__header, .test-settings__header, .fp__header, .pe__header) {
-    --glass-fill-header: color-mix(in srgb, var(--palette-white) 50%, transparent);
-  }
+/* Только размытие, без тонировки панелей. */
+[data-pm] :is(.tabbar-glass, .chats-header__top, .chat__header, .test-settings__header, .fp__header, .pe__header) {
+  --glass-filter-panel: blur(var(--space-3)) saturate(1.4);
+  --glass-fill-header: transparent;
 }

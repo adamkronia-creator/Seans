@@ -29,7 +29,7 @@
   --chip-capsule-pad: var(--space-1);
   --scroll-bottom: calc(var(--space-8) + var(--safe-bottom));
   --bottom-dock-inset: calc(var(--safe-bottom) + var(--space-3));
-  --bottom-dock-top: calc(var(--safe-bottom) + var(--size-bar) + var(--hairline));
+  --bottom-dock-top: calc(var(--safe-bottom) + var(--size-bar) + var(--dock-search-height, 0px));
   --scroll-bottom-tabbar: calc(var(--bottom-dock-top) + var(--block-gap));
   --actions-gap: var(--space-3);
   --actions-bottom: calc(var(--bottom-dock-top) + var(--actions-gap));
@@ -122,7 +122,7 @@
 
 /* Список уходит под стекло. Резервируем высоту строки в начале прокрутки. */
 [data-pm] {
-  --bar-overlap: calc(var(--size-bar) + var(--hairline));
+  --bar-overlap: var(--size-bar);
 }
 
 [data-pm] :is(.messages--dialogs, .catalog-library) > :is(.swipe-pager, .library-page__body, .archive__scroll) {

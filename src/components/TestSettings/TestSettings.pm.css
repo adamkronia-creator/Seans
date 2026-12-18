@@ -176,16 +176,6 @@
   pointer-events: none;
 }
 
-[data-pm] .test-settings__header:not(.task-pass-header):has(+ .ts-settings-chips)::before {
-  background: var(--controls-fill);
-  -webkit-backdrop-filter: var(--controls-blur);
-  backdrop-filter: var(--controls-blur);
-}
-
-[data-pm] .test-settings--compact > .task-pass-header {
-  border-block-end: var(--controls-outline);
-}
-
 [data-pm] .test-settings__peer {
   gap: var(--space-3);
   height: var(--size-avatar-sm);

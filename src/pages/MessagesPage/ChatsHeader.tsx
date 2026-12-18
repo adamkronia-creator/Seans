@@ -13,7 +13,6 @@ interface ChatsHeaderProps {
   status?: string;
   chipsLabel?: string;
   aside?: ReactNode;
-  inlineSearch: ReactNode;
   onAvatarClick?: () => void;
   avatarStory?: { onAdd: () => void; seen?: boolean; onOpen?: (anchor: HTMLElement) => void };
   selection?: ReactNode;
@@ -22,7 +21,7 @@ interface ChatsHeaderProps {
 /** Общая шапка библиотеки и диалогов. При выборе меняется только верхняя строка. */
 export function ChatsHeader({
   chips, chipsRef, heading = 'Чаты', status = 'Ваши диалоги', chipsLabel = 'Фильтр диалогов',
-  leading, aside, inlineSearch, onAvatarClick, avatarStory, selection,
+  leading, aside, onAvatarClick, avatarStory, selection,
 }: ChatsHeaderProps) {
   const avatar = useAvatarSrc();
   const wasSelecting = useRef(false);
@@ -98,7 +97,6 @@ export function ChatsHeader({
           </div>
         </div>
       )}
-      {inlineSearch}
       {chips && chipsRow}
     </header>
   );
