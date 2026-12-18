@@ -4,7 +4,8 @@ import IconList from '../../assets/icons/solar/list.svg?react';
 
 export type CatalogLayout = 'cards' | 'list';
 
-export function CatalogLayoutSwitch({ layout, onLayout }: {
+export function CatalogLayoutSwitch({ illustratedLabel, layout, onLayout }: {
+  illustratedLabel: string;
   layout: CatalogLayout;
   onLayout: (layout: CatalogLayout) => void;
 }) {
@@ -15,7 +16,7 @@ export function CatalogLayoutSwitch({ layout, onLayout }: {
       aria-label="Вид каталога"
       style={{ '--seg-i': layout === 'list' ? 1 : 0, '--seg-n': 2 } as CSSProperties}
     >
-      <button className="segmented-control__item" type="button" aria-label="Карточки" aria-pressed={layout === 'cards'} onClick={() => onLayout('cards')}>
+      <button className="segmented-control__item" type="button" aria-label={illustratedLabel} aria-pressed={layout === 'cards'} onClick={() => onLayout('cards')}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
           <rect x="4" y="5" width="16" height="14" rx="3" />
           <path d="M4 14h16" />

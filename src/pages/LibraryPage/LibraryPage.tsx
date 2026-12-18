@@ -249,7 +249,7 @@ function LibraryList(p: ListProps) {
   }
 
   return (
-    <div ref={scroller} className="library-page__page" data-filter-removal={p.animateFilterRemoval ? '' : undefined}>
+    <div ref={scroller} className="library-page__page" data-test-feed={illustratedTests && total > 0 ? '' : undefined} data-filter-removal={p.animateFilterRemoval ? '' : undefined}>
       {(ctx.scope.length > 0 || marked) && <ResultsBar tokens={p.tokens} onResetFilters={p.onResetFilters} notes={notes} />}
       {(total > 0 || p.catalogLayout) && cards}
       {empty}
@@ -577,7 +577,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           chipsRef={catalogChips}
           aside={
             <div className="chats-header__tools">
-              <CatalogLayoutSwitch layout={layout} onLayout={setLayout} />
+              <CatalogLayoutSwitch illustratedLabel={kind === 'test' ? 'Лента' : 'Карточки'} layout={layout} onLayout={setLayout} />
               <div className="catalog-filter-toggle" data-filtered={activeCount > 0 ? '' : undefined}>
                 {filterButton}
                 {activeCount > 0 && (

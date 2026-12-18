@@ -407,3 +407,47 @@
 [data-pm] .catalog-library .catalog-cards .lib-card__fact-list svg {
   color: var(--text-link);
 }
+
+/* Иллюстрированная лента тестов. Обложка следующего теста разделяет записи. */
+[data-pm] .catalog-library.messages .library-page__page[data-test-feed] {
+  --header-content-gap: 0px;
+  background: var(--glass-card);
+}
+
+[data-pm] .catalog-library.messages [data-test-feed] > .catalog-cards {
+  margin-inline: calc(-1 * var(--page-gutter));
+  gap: 0;
+}
+
+[data-pm] .catalog-library [data-test-feed] .catalog-cards > li {
+  background: none;
+  border-radius: 0;
+  outline: none;
+  contain-intrinsic-size: auto 300px;
+}
+
+[data-pm] .catalog-library [data-test-feed] .test-card__avatar {
+  height: auto;
+  aspect-ratio: 960 / 317;
+  min-height: calc(2 * var(--space-16));
+}
+
+[data-pm] .catalog-library [data-test-feed] .test-card__body {
+  padding: var(--space-4) var(--page-gutter) var(--space-5);
+}
+
+[data-pm] .catalog-library [data-test-feed] .catalog-cards .test-card__title {
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-lg);
+  -webkit-line-clamp: unset;
+  text-wrap: balance;
+}
+
+[data-pm] .catalog-library [data-test-feed] .test-card__description {
+  text-wrap: pretty;
+}
+
+[data-pm] .catalog-library [data-test-feed] .catalog-cards .lib-card__facts {
+  border: 0;
+  padding-top: 0;
+}
