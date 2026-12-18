@@ -1,10 +1,8 @@
-/* Обёртка панели не участвует в раскладке: панель лежит там же, где лежала бы без неё. Стеклом обёртка становится только у плавающей
-   капсулы (pm-chats.css) */
 .tabbar-glass {
   display: contents;
 }
 
-/* Нижняя панель разделов: пять равных кнопок со значком 24 без подписей, выбранный — акцентным цветом, без рамок и кружков */
+/* Нижняя панель разделов: четыре равные кнопки со значком 24 без подписей, выбранный — акцентным цветом, без рамок и кружков */
 .tabbar {
   display: flex;
   flex-shrink: 0;
@@ -27,25 +25,5 @@
 }
 
 .tabbar__item--active {
-  border-radius: var(--radius-full);
-  box-shadow: var(--active-ring);
   color: var(--color-accent);
-}
-
-/* Значок вкладки: число непрочитанных «Диалогов» сидит на его правом верхнем углу */
-.tabbar__icon {
-  position: relative;
-  display: flex;
-}
-
-.tabbar__badge {
-  position: absolute;
-  bottom: calc(100% - var(--size-badge) / 2);
-  left: calc(100% - var(--size-badge) / 2);
-  line-height: 0;
-  pointer-events: none;
-}
-
-.tabbar__pill {
-  display: none;
 }
