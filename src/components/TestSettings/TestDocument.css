@@ -195,8 +195,7 @@
 }
 
 .test-document .cc-chart--flat .cc-row .cc-axis__scale,
-.test-document .cc-chart--flat .cc-bar__name,
-.test-document .cc-level {
+.test-document .cc-chart--flat .cc-bar__name {
   margin-inline: 0;
 }
 
@@ -229,12 +228,7 @@
   min-width: 0;
 }
 
-.test-document .cc-level__head {
-  font-weight: var(--font-weight-semibold);
-}
-
-.test-document .cc-legend .cc-chip,
-.test-document .cc-level__chip {
+.test-document .cc-legend .cc-chip {
   color: var(--tone);
 }
 
@@ -278,14 +272,12 @@
   font: var(--type-label);
 }
 
-.test-document .cc-scale__text,
-.test-document .cc-level p {
+.test-document .cc-scale__text {
   font: var(--type-body);
   line-height: var(--line-height-read);
 }
 
-.test-document .cc-scale .cc-scale__text + .cc-scale__text,
-.test-document .conclusion-panel .cc-level p + p {
+.test-document .cc-scale .cc-scale__text + .cc-scale__text {
   margin-top: var(--document-copy);
 }
 
@@ -293,12 +285,7 @@
   margin-block: var(--document-control) var(--document-copy);
 }
 
-.test-document .cc-level--flat .cc-level__head {
-  margin-bottom: var(--document-item);
-  text-wrap: pretty;
-}
-
-.test-report :is(.cc-legend, .cc-validity, .cc-level, .cc-scale) {
+.test-report :is(.cc-legend, .cc-validity, .cc-scale) {
   border: none;
 }
 

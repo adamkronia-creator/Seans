@@ -373,50 +373,6 @@
   padding: 0;
 }
 
-/* Диапазоны: разделитель по ширине полей, заголовок с меткой, абзацы через 12 */
-.cc-level {
-  margin: 0 var(--space-4);
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-divider);
-  line-height: var(--line-height-tight);
-}
-
-.cc-level p {
-  margin: 0;
-}
-
-.cc-level p + p {
-  margin-top: var(--space-3);
-}
-
-.cc-level__head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 28px;
-  margin: 0 0 var(--space-2);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-lg);
-}
-
-.cc-level__dot {
-  position: relative;
-  top: -1px; /* grid:ok — оптический центр: заглавные и цифры стоят выше середины строки */
-  width: var(--space-2);
-  height: var(--space-2);
-  border-radius: var(--radius-full);
-  background: currentColor;
-}
-
-.cc-level__chip {
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-sm);
-}
-
 /* Границы нормы 40 и 70: белые сплошные линии 50%, только на строках с полосами */
 .cc-norm {
   position: absolute;
@@ -590,28 +546,6 @@
   margin-top: var(--space-2);
 }
 
-.cc-level--flat .cc-level__head {
-  display: block;
-  min-height: 0;
-  margin-bottom: var(--space-2);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-md);
-}
-
-.cc-level--flat .cc-level__dot {
-  display: inline-block;
-  width: var(--space-2);
-  height: var(--space-2);
-  margin-right: var(--space-2);
-  vertical-align: 0;
-}
-
-.cc-level--flat p + p {
-  margin-top: var(--space-2);
-}
-
-/* «Читать далее» между диапазоном клиента и остальными: разделитель, кнопка, свёрнутые диапазоны */
 .cc-more {
   margin: 0;
   padding-top: var(--space-1);
@@ -639,10 +573,6 @@
 .cc-rest__inner {
   min-height: 0;
   overflow: hidden;
-}
-
-.cc-rest .cc-level--flat:last-child {
-  border-bottom: 1px solid var(--color-divider);
 }
 
 /* Подпись оси под каждым столбцом общей диаграммы: отступ 8 */
@@ -703,10 +633,6 @@
 
 .conclusion-panel .cc-chart {
   padding-block-start: var(--space-3);
-}
-
-.conclusion-panel .cc-level p + p {
-  margin-block-start: var(--space-2);
 }
 
 [data-pm] .test-settings--compact .cc-wrap .test-settings__scroll .cc-alert {
@@ -783,4 +709,70 @@
 
 .cc-score .cc-axis--flat {
   padding: 0;
+}
+
+.cc-range {
+  margin-top: var(--space-4);
+  overflow-anchor: none;
+}
+
+.cc-range__title,
+.cc-range__title button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-body);
+  font-weight: var(--font-weight-medium);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.cc-range__title button {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: var(--space-2) 0;
+  margin-block: calc(-1 * var(--space-2));
+  cursor: pointer;
+}
+
+.cc-range__dot {
+  flex: none;
+  width: 10px; /* grid:ok — маркер диапазона */
+  height: 10px; /* grid:ok — маркер диапазона */
+  border-radius: 50%;
+}
+
+.cc-range__bounds {
+  flex: none;
+  font: 400 var(--font-size-sm)/var(--line-height-sm) var(--font-sans);
+  color: var(--text-secondary);
+}
+
+.cc-range__title svg {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+  margin-inline-start: auto;
+  color: var(--text-link);
+}
+
+.cc-range__title [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cc-range__title svg { transition: transform var(--collapse-time) var(--collapse-ease); }
+}
+
+.cc-range p {
+  margin: var(--space-2) 0 0;
+  font: var(--type-body);
+  line-height: var(--line-height-read);
+}
+
+.cc-range .cc-rest__inner {
+  display: flow-root;
 }

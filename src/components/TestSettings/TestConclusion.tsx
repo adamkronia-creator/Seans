@@ -1,9 +1,9 @@
 import { anchorToggle } from '../../utils/anchorToggle';
 import ArrowDownIcon from '../../assets/icons/solar/arrow-down.svg?react';
 import { ReadMoreLabel } from './ReadMoreLabel';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { IconTestReportExtra, IconTestReportMain } from '../icons';
-import { levelOf, levelsOf, showsCode, type ConclusionData, type ConclusionScale } from '../../data/conclusions';
+import { levelOf, levelsOf, showsCode, type ConclusionLevel, type ConclusionData, type ConclusionScale } from '../../data/conclusions';
 import { useRevealOnce } from '../../utils/useRevealOnce';
 import { ScaleSortButton, type ScaleOrder } from './ScaleSort';
 import { FormPanel } from './FormPanel';
@@ -291,29 +291,65 @@ function ScaleBlock({
   );
 }
 
-function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: ConclusionScale; onChart?: () => void }) {
+function ScaleRange({ level, title, paragraphs, current }: {
+  level: ConclusionLevel;
+  title: string;
+  paragraphs: string[];
+  current: boolean;
+}) {
   const [open, setOpen] = useState(false);
-  // Вид как у СМОЛ: полоса с границами диапазонов, расшифровка с «Читать далее»
-  const flat = data.overview || !!data.flat;
+  const id = useId();
+  const heading = (
+    <>
+      <span className={`cc-range__dot cc-fill--${level.tone}`} aria-hidden="true" />
+      <span>{title}</span>
+      <span className="cc-range__bounds">{rangeText(level.range)}</span>
+    </>
+  );
+  const remaining = current ? paragraphs.slice(1) : paragraphs;
+  const disclosure = { 'aria-expanded': open, 'aria-controls': id };
+  return (
+    <section className="cc-range">
+      <h3 className="cc-range__title">
+        {current || !remaining.length ? heading : (
+          <button type="button" {...disclosure} onClick={() => setOpen(!open)}>
+            {heading}
+            <ArrowDownIcon aria-hidden="true" />
+          </button>
+        )}
+      </h3>
+      {current && paragraphs[0] && <p>{paragraphs[0]}</p>}
+      {remaining.length > 0 && (
+        <div id={id} className={`cc-rest${open ? ' cc-rest--open' : ''}`} aria-hidden={!open}>
+          <div className="cc-rest__inner">
+            {remaining.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+          </div>
+        </div>
+      )}
+      {current && remaining.length > 0 && (
+        <div className="cc-more">
+          <button type="button" className="ts-desc__toggle" {...disclosure} onClick={({ currentTarget }) => {
+            if (!open) return setOpen(true);
+            const rest = currentTarget.parentElement?.previousElementSibling;
+            anchorToggle(currentTarget, rest instanceof HTMLElement ? rest : null, () => setOpen(false), { pinTrigger: true });
+          }}>
+            <ReadMoreLabel open={open} />
+            <ArrowDownIcon aria-hidden="true" />
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: ConclusionScale; onChart?: () => void }) {
   const pct = scale.score / scale.max * 100;
   const bands = scale.leveled ? levelsOf(data, scale) : [];
   const ticks = scale.leveled ? (scale.ticks ?? data.ticks) : percentTicks(scale.max);
   const level = scale.leveled ? levelOf(data, scale.score, scale) : undefined;
   // Сначала диапазон клиента, затем остальные по возрастанию
-  const order = level ? [level, ...levelsOf(data, scale).filter((l) => l.key !== level.key)] : [];
+  const order = level ? [level, ...bands.filter((l) => l.key !== level.key)] : [];
   const texts = data.interpretation[scale.code] ?? {};
-  const renderLevel = (l: (typeof order)[number]) => (
-    <section key={l.key} className={`cc-level${flat ? ' cc-level--flat' : ''}`}>
-      <h3 className={`cc-level__head cc-tone--${l.tone}`}>
-        <span className="cc-level__dot" />
-        {flat ? `${rangeText(l.range)}: ${l.heading ?? (data.overview ? `${l.chip} показатель` : l.chip)}` : rangeText(l.range)}
-        {!flat && <span className={`cc-level__chip cc-chip--${l.tone}`}>{l.chip}</span>}
-      </h3>
-      {(texts[l.key] ?? []).map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
-      ))}
-    </section>
-  );
   return (
     <ConclusionPanel
       title={scale.name}
@@ -346,25 +382,12 @@ function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: Conc
           <Axis kind="single" ticks={ticks} max={scale.max} percent={!scale.leveled} flat />
         </div>
       </div>
-      {(flat ? order.slice(0, 1) : order).map(renderLevel)}
+      {order.map((band, index) => (
+        <ScaleRange key={band.key} level={band} current={index === 0}
+          title={band.heading ?? (data.overview ? `${band.chip} показатель` : band.chip)}
+          paragraphs={texts[band.key] ?? []} />
+      ))}
       </div>
-      {flat && order.length > 1 && (
-        <>
-          <div className={`cc-rest${open ? ' cc-rest--open' : ''}`} aria-hidden={!open}>
-            <div className="cc-rest__inner">{order.slice(1).map(renderLevel)}</div>
-          </div>
-          <div className="cc-more">
-            <button type="button" className="ts-desc__toggle" aria-expanded={open} onClick={({ currentTarget }) => {
-              if (!open) return setOpen(true);
-              const rest = currentTarget.parentElement?.previousElementSibling;
-              anchorToggle(currentTarget, rest instanceof HTMLElement ? rest : null, () => setOpen(false), { pinTrigger: true });
-            }}>
-              <ReadMoreLabel open={open} />
-              <ArrowDownIcon aria-hidden="true" />
-            </button>
-          </div>
-        </>
-      )}
     </ConclusionPanel>
   );
 }

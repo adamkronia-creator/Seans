@@ -542,10 +542,6 @@
   margin-top: calc(-1 * var(--cc-detail-gap));
 }
 
-[data-pm] .cc-rest .cc-level--flat:last-child {
-  border-bottom: 0;
-}
-
 /* «Бланк тестирования» и «Пример заключения» — как «Фото профиля» и «Обложка» в редактировании профиля: строка 64, поля 12 / 16, подпись прежняя, акцентная */
 [data-pm] ul.ts-card > .ts-row {
   min-height: var(--row-h-2);
