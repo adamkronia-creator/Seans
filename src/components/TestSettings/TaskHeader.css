@@ -148,5 +148,9 @@
 }
 
 .task-pass-header .test-pass__bar {
-  margin: 0 var(--space-2) var(--space-2);
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--space-1) / 2);
+  border-radius: 0;
+  background: var(--divider);
 }

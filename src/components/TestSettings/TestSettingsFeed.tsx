@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent, type ReactNode } from 'react';
-import { type LibraryTest } from '../../data/library';
+import { type LibraryTest, toggleFavorite, useFavorites } from '../../data/library';
 import { edgeTouch, reducedMotion, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
 import { typo } from '../../utils/typography';
-import { TestHeader } from './TestHeader';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
+import { FavoriteButton } from '../LibraryCard/FavoriteButton';
 import { Chip } from '../Chip/Chip';
 import { useChipPill } from '../../utils/useChipPill';
 import { ScrollDownButton, SHOW_FROM } from '../ScrollHost/ScrollHost';
@@ -28,10 +29,11 @@ export function TestSettingsFeed({ setup, description, materials, locked, ...nav
 }
 
 export function TestFeed({ test, phase, status, position, onBack, sections }: FeedNavigation & {
-  status?: string;
   phase: string;
+  status?: string;
   sections: [string, ReactNode][];
 }) {
+  const favorite = useFavorites().has(test.id);
   const scroll = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
   const { row: nav, onPosition } = useChipPill();
@@ -123,7 +125,13 @@ export function TestFeed({ test, phase, status, position, onBack, sections }: Fe
 
   return (
     <div className="test-feed">
-      <TestHeader test={test} status={phase} barRef={bar} onBack={onBack} />
+      <header ref={bar} className="test-feed__bar">
+        <button type="button" className="test-feed__back" aria-label="Назад" onClick={onBack}>
+          <IconBack aria-hidden="true" />
+        </button>
+        <span className="test-feed__badge">{test.abbr || test.title}: {phase}</span>
+        <FavoriteButton plain title={test.title} favorite={favorite} onToggle={() => toggleFavorite(test.id)} />
+      </header>
       <div className="test-settings__scroll test-feed__page" ref={scroll} data-no-swipe-back
         onPointerDownCapture={startSwipe} onPointerMoveCapture={trackSwipe}
         onPointerUpCapture={finishSwipe} onPointerCancelCapture={() => { gesture.current = null; }}

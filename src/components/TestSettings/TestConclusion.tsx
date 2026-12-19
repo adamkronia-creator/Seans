@@ -343,7 +343,7 @@ function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: Conc
           </div>
           <div className="cc-score__track" aria-hidden="true">
             {bands.map((band, i) => (
-              <span key={band.key} className={`cc-tone--${band.tone}`}
+              <span key={band.key} className={`cc-fill--${band.tone}`}
                 style={{ flexGrow: ((bands[i + 1]?.from ?? scale.max) - (i ? band.from : 0)) }} />
             ))}
             <i style={{ left: `${pct}%` }} />

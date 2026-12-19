@@ -67,6 +67,7 @@ interface BlankQuestionBodyProps {
   locked: boolean;
   /** Пара утверждений 5PFQ при прохождении: между утверждениями волны-зоны вместо ряда кнопок */
   waves?: boolean;
+  numbered?: boolean;
   onChoose: (answer: number) => void;
 }
 
@@ -105,7 +106,7 @@ function WaveScale({ name, answer, locked, onChoose }: { name: string; answer: n
 }
 
 /** Вопрос с вариантами ответов: список вариантов или пара утверждений со шкалой (5PFQ) */
-export function BlankQuestionBody({ data, index, answer, locked, waves, onChoose }: BlankQuestionBodyProps) {
+export function BlankQuestionBody({ data, index, answer, locked, waves, numbered = data.numbered, onChoose }: BlankQuestionBodyProps) {
   const q = data.questions[index];
   const prompt = q.prompt && <p className="blank-question__prompt">{q.prompt}</p>;
 
@@ -163,7 +164,7 @@ export function BlankQuestionBody({ data, index, answer, locked, waves, onChoose
                 onChange={() => onChoose(j)}
               />
               <span className="blank-answer__radio" aria-hidden="true" />
-              <span className="blank-answer__text">{data.numbered === false ? text : `${j + 1}. ${text}`}</span>
+              <span className="blank-answer__text">{numbered === false ? text : `${j + 1}. ${text}`}</span>
             </label>
           </li>
         ))}

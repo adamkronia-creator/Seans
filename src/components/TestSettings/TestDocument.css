@@ -102,6 +102,16 @@
   outline-color: var(--text-link);
 }
 
+/* Обложка переходит в фон регламента. При пролистывании вопросов её нет. */
+.test-document__cover {
+  flex: none;
+  width: calc(100% + 2 * var(--page-gutter));
+  height: clamp(var(--space-16), 32vw, calc(var(--space-16) * 2));
+  object-fit: cover;
+  margin: calc(-1 * var(--header-content-gap)) calc(-1 * var(--page-gutter)) calc(var(--header-content-gap) - var(--document-gap));
+  mask-image: linear-gradient(black 42%, transparent);
+}
+
 .test-document .blank-rules {
   gap: var(--document-copy);
 }

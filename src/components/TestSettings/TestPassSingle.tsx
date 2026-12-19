@@ -67,6 +67,7 @@ export function PassQuestion({ data, index, answer, dir, missing, onChoose, onPi
             index={index}
             answer={answer}
             locked={false}
+            numbered={false}
             waves
             onChoose={onChoose}
           />

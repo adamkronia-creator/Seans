@@ -750,29 +750,23 @@
 .cc-score__track {
   position: relative;
   display: flex;
-  gap: 1px; /* grid:ok — границы диапазонов */
   height: var(--space-4);
   margin: var(--space-3) 0 var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--bg-subtle);
-}
-
-.cc-score__track:has(i:only-child) {
-  background: color-mix(in srgb, currentColor 20%, var(--bg-raised));
+  border-radius: var(--radius-xs);
+  background: var(--color-divider);
 }
 
 .cc-score__track span {
   flex-basis: 0;
-  background: linear-gradient(110deg, color-mix(in srgb, currentColor 63%, var(--bg-raised)), color-mix(in srgb, currentColor 40%, var(--bg-raised)));
 }
 
 .cc-score__track span:first-child {
-  border-radius: var(--radius-full) 0 0 var(--radius-full);
+  border-radius: var(--radius-xs) 0 0 var(--radius-xs);
 }
 
 .cc-score__track span:nth-last-child(2) {
-  border-start-end-radius: var(--radius-full);
-  border-end-end-radius: var(--radius-full);
+  border-start-end-radius: var(--radius-xs);
+  border-end-end-radius: var(--radius-xs);
 }
 
 .cc-score__track i {
