@@ -6,6 +6,8 @@ import { SwipePager } from '../SwipePager/SwipePager';
 import { useLayer } from '../../utils/layer';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { IconBookmarkMk } from '../ChatItem/ChatIcons';
+import { TaskHeart } from '../LibraryCard/FavoriteButton';
+import { Badge } from '../Badge/Badge';
 import { Chip } from '../Chip/Chip';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import './SearchHub.css';
@@ -19,6 +21,7 @@ type Entry = {
   note: string;
   kind?: 'channel' | 'group' | 'person' | 'saved';
   favorite?: boolean;
+  unread?: number;
 };
 
 // В истории хранятся только идентификаторы. Названия и доступность берём из текущего списка.
@@ -57,10 +60,13 @@ interface Props {
   initial?: string[];
   onClose: () => void;
   onOpen: (id: string, origin: HTMLElement) => void;
-  hint?: ReactNode;
+  tools?: ReactNode;
+  topics?: ReactNode;
+  filterKey?: string;
+  onReset?: () => void;
 }
 
-export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen, hint }: Props) {
+export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen, tools, topics, filterKey, onReset }: Props) {
   const { top } = useLayer();
   useBackHandler(true, onClose);
   useEffect(() => top ? guardBack(onClose) : undefined, [top, onClose]);
@@ -73,7 +79,7 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
   }, [scope, top]);
   const root = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
-  const typed = !!query.trim();
+  const typed = !!query.trim() || Boolean(filterKey);
   const categories = [['all', 'Чаты'], ['group', 'Общие чаты'], ['channel', 'Каналы']];
   const position = useRef(0);
   const onPosition = useCallback((value: number, via?: PositionVia) => {
@@ -93,7 +99,7 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
   }, [onPosition]);
   useLayoutEffect(() => {
     root.current?.querySelectorAll('.hub-results').forEach((list) => { list.scrollTop = 0; });
-  }, [scope, query]);
+  }, [scope, query, filterKey]);
   useLayoutEffect(() => {
     const viewport = window.visualViewport;
     const node = root.current;
@@ -112,19 +118,30 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
   }, []);
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const visits = recent.flatMap((id) => byId.get(id) ?? []);
-  const shortcuts = scope === 'chats' ? entries.filter((entry) => entry.kind === 'person') :
-    [...entries.filter((entry) => entry.favorite), ...entries.filter((entry) => !entry.favorite)];
+  const shortcuts = entries.filter((entry) => entry.kind === 'person');
   const clear = () => {
     save(scope, []);
     setRecent([]);
   };
   const button = (entry: Entry, shortcut: boolean) => (
     <button type="button" className={shortcut ? 'hub-shortcut' : 'hub-row'} key={entry.id}
-      aria-label={entry.name} onClick={(event) => onOpen(entry.id, event.currentTarget)}>
-      <Picture item={entry} />
-      {shortcut ? <span>{entry.short || entry.name}</span> : (
-        <span className="hub-caption"><strong>{entry.name}</strong><span>{entry.note}</span></span>
+      aria-label={entry.name} aria-description={shortcut && entry.unread ? `Непрочитанных сообщений: ${entry.unread}` : entry.note}
+      onClick={(event) => onOpen(entry.id, event.currentTarget)}>
+      {shortcut ? (
+        <>
+          <span className="hub-contact">
+            <Picture item={entry} />
+            <Badge count={entry.unread ?? 0} />
+          </span>
+          <span>{entry.short || entry.name}</span>
+        </>
+      ) : (
+        <>
+          <Picture item={entry} />
+          <span className="hub-caption"><strong>{entry.name}</strong><span>{entry.note}</span></span>
+        </>
       )}
+      {entry.favorite && <TaskHeart favorite />}
     </button>
   );
 
@@ -133,21 +150,28 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
     const rows = recentMode ? visits : entries.filter((entry) => id === 'all' || entry.kind === id);
     return (
       <div className="hub-results">
+        {recentMode && topics}
         {recentMode && shortcuts.length > 0 && (
-          <div className="hub-strip" data-hscroll aria-label="Быстрый доступ">
-            {shortcuts.slice(0, 10).map((entry) => button(entry, true))}
-          </div>
+          <>
+            <h2 className="hub-heading">Контакты</h2>
+            <div className="hub-strip" data-hscroll aria-label="Контакты">
+              {shortcuts.map((entry) => button(entry, true))}
+            </div>
+          </>
         )}
-        {hint}
         {(recentMode || typed) && (
           <div className="hub-heading">
-            <h2 aria-live="polite">{recentMode ? 'Недавние' : 'Результаты поиска'}</h2>
+            <h2 aria-live="polite">
+              {recentMode ? 'Недавние' : 'Результаты'}
+              {!recentMode && <Badge count={rows.length} variant="neutral" showZero />}
+            </h2>
             {recentMode && visits.length > 0 && <button type="button" className="hub-clear" onClick={clear}>Очистить</button>}
+            {filterKey && <button type="button" className="hub-clear" onClick={onReset}>Сбросить фильтры</button>}
           </div>
         )}
         {rows.length ? rows.map((entry) => button(entry, false)) : (
           <ChatEmpty scene="search" title={recentMode ? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
-            text={recentMode ? 'Введите запрос в строке поиска.' : typed ? 'Попробуйте другой запрос.' : 'Попробуйте выбрать другой раздел.'} />
+            text={filterKey ? 'Измените запрос или снимите фильтры.' : recentMode ? 'Откройте результат поиска, чтобы сохранить его здесь.' : typed ? 'Попробуйте другой запрос.' : 'Попробуйте выбрать другой раздел.'} />
         )}
       </div>
     );
@@ -156,6 +180,7 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
   if (scope !== 'chats') {
     return (
       <section ref={root} className="search-hub" aria-label="Поиск">
+        {tools}
         {results()}
       </section>
     );

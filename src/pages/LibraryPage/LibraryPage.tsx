@@ -1,6 +1,6 @@
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type UIEvent } from 'react';
-import { IconClose } from '../../components/ChatParts/ChatIcons';
+import { SearchFilters, SearchTopics } from '../../components/LibraryFilters/SearchFilters';
 import { Badge } from '../../components/Badge/Badge';
 import { Chip } from '../../components/Chip/Chip';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
@@ -25,6 +25,7 @@ import { taskApproachLabel, type Kind } from '../../data/libraryMeta';
 import {
   catalogOf,
   countFilters,
+  EMPTY_FILTERS,
   hasMarks,
   listIds,
   markedScope,
@@ -85,7 +86,6 @@ interface LibraryPageProps {
 type Section = string;
 
 const FAVORITES = 'favorites';
-// У кнопки «Фильтры» нет своей страницы, хотя она находится в том же ряду.
 const SECTION_CHIP = ':scope > .chip[aria-pressed]';
 
 /** Порядок выдачи один: по порядку раздела, а при поиске по совпадению (переключателя порядка в интерфейсе нет) */
@@ -276,10 +276,14 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const [sheet, setSheet] = useState<null | 'filters'>(null);
 
   const [toast, say] = useToast();
-  const [searching, setSearching] = useState(() => readLibraryView(kind).query !== '');
+  const [searching, setSearching] = useState(() => {
+    const saved = readLibraryView(kind);
+    return saved.query !== '' || countFilters(saved.filters) > 0;
+  });
   const closeSearch = useCallback(() => {
     input.current?.blur();
     setQuery(kind, '');
+    clearFilters(kind);
     setSearching(false);
   }, [kind]);
   const client = useClientData();
@@ -293,7 +297,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const root = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const catalogChips = useRef<HTMLDivElement>(null);
-  useListMotion(catalogChips, { attr: 'data-filter-key', axis: 'x', enter: false, leave: true });
 
   const variants = useTaskVariants();
   const catalog = useMemo(() => withTaskVariants(catalogOf(kind, items),
@@ -324,8 +327,14 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const scopes = useMemo(() => bases.map((base, i) => markedScope(base, marksOf(sections[i]), favorites, recent)), [bases, sections, favorites, recent]);
 
   // Пока человек печатает, список догоняет с небольшим запозданием, а поле остаётся отзывчивым
-  const query = useDeferredValue(view.query);
-  const q = useMemo<ViewQuery>(() => ({ query, filters: view.filters, sort: SORT }), [query, view.filters]);
+  const searchQuery = useDeferredValue(view.query);
+  // Поиск идёт по всей библиотеке. Папки под ним сохраняют содержимое и прокрутку.
+  const query = catalogDesign ? '' : searchQuery;
+  const filters = catalogDesign ? EMPTY_FILTERS : view.filters;
+  const q = useMemo<ViewQuery>(() => ({ query, filters, sort: SORT }), [query, filters]);
+  const matches = useMemo(() => catalogDesign && searching
+    ? listIds(catalog, { query: searchQuery, filters: view.filters, sort: SORT }, everything, favorites).ids
+    : [], [catalogDesign, searching, catalog, searchQuery, view.filters, everything, favorites]);
   const listings = useMemo(
     () =>
       scopes.map((scope) => {
@@ -336,9 +345,9 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       }),
     [catalog, q, scopes, favorites, pinned, query],
   );
-  const narrowed = normalize(query) !== '' || countFilters(view.filters) > 0;
+  const narrowed = normalize(query) !== '' || countFilters(filters) > 0;
   const activeCount = countFilters(view.filters);
-  const resetKey = `${query}|${JSON.stringify(view.filters)}`;
+  const resetKey = `${query}|${JSON.stringify(filters)}`;
 
   const index = Math.max(0, sections.indexOf(section));
   const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll } = useFloatingSearch(root);
@@ -375,7 +384,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     [catalog, view.filters, kind],
   );
   const previousFilters = useRef({ query, tokens });
-  const animateFilterRemoval = catalogDesign && previousFilters.current.query === query &&
+  const animateFilterRemoval = !catalogDesign && previousFilters.current.query === query &&
     previousFilters.current.tokens.some((old) => !tokens.some((token) => token.key === old.key));
   useLayoutEffect(() => {
     previousFilters.current = { query, tokens };
@@ -499,47 +508,19 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     }
   };
 
+  const openFilters = () => {
+    input.current?.blur();
+    setSheet('filters');
+  };
   const filterButton = (
-    <button
-      type="button"
-      className={catalogDesign ? 'catalog-filter-open'
-        : `${chatLike ? 'chats-header__action' : 'screen-header__action'} library-page__tile${activeCount ? ' library-page__tile--on' : ''}`}
-      aria-label={activeCount ? `Фильтры: выбрано ${activeCount}` : 'Фильтры'}
-      aria-haspopup="dialog"
-      onClick={() => setSheet('filters')}
-    >
+    <button type="button" className={`screen-header__action library-page__tile${activeCount ? ' library-page__tile--on' : ''}`}
+      aria-label={activeCount ? `Фильтры: выбрано ${activeCount}` : 'Фильтры'} aria-haspopup="dialog" onClick={openFilters}>
       <IconSliders aria-hidden="true" />
-      {catalogDesign && 'Фильтры'}
-      {catalogDesign ? (
-        <span className="catalog-filter-count" aria-hidden="true">
-          <span><Badge count={activeCount} variant="inverse" showZero /></span>
-        </span>
-      ) : activeCount > 0 && (
-        <span className="library-page__tile-badge">
-          <Badge count={activeCount} />
-        </span>
-      )}
+      {activeCount > 0 && <span className="library-page__tile-badge"><Badge count={activeCount} /></span>}
     </button>
   );
   const chipNodes = (
     <>
-      {catalogDesign && (
-        <span className="chip chip--follow catalog-filter-chip catalog-filter-toggle" data-filtered={activeCount > 0 ? '' : undefined}>
-          {filterButton}
-          {activeCount > 0 && (
-            <button type="button" className="catalog-filter-reset" aria-label="Сбросить все фильтры" onClick={() => clearFilters(kind)}>
-              <IconClose />
-            </button>
-          )}
-        </span>
-      )}
-      {catalogDesign && tokens.map((token) => (
-        <button key={token.key} type="button" className="chip chip--follow catalog-filter-chip"
-          data-filtered="" data-filter-key={token.key} aria-label={`Убрать фильтр: ${token.group} — ${token.label}`} onClick={token.onRemove}>
-          {token.label}
-          <IconClose />
-        </button>
-      ))}
       {liveSections.map((id) => {
         const folder = folders.find((item) => item.id === id);
         const { name, color, ink, badge } = folder ?? {};
@@ -618,15 +599,18 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
       {catalogDesign && searching && (
         <SearchHub onClose={closeSearch} scope={kind} query={view.query} initial={recent}
-          entries={listings[sections.indexOf('all')].ids.map((id) => {
+          entries={matches.map((id) => {
             const item = byItem.get(id)!;
             return {
-              id, name: item.title, short: item.abbr, image: item.catalogCover ?? item.icon,
+              id, name: item.title, image: item.icon,
               note: (kind === 'test' ? item.abbr : taskApproachLabel(id)) ?? '',
               favorite: favorites.has(id),
             };
           })}
-          hint={activeCount > 0 && <button className="hub-reset" type="button" onClick={() => clearFilters(kind)}>Сбросить фильтры ({activeCount})</button>}
+          tools={<SearchFilters catalog={catalog} matches={matches} tokens={tokens} onOpen={openFilters} />}
+          topics={<SearchTopics catalog={catalog} />}
+          filterKey={tokens.map((t) => t.key).join('|')}
+          onReset={() => clearFilters(kind)}
           onOpen={(id, origin) => tap(byItem.get(id)!, origin)}
         />
       )}
@@ -638,7 +622,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
         <FilterSheet
           catalog={catalog}
           view={{ query: view.query, filters: view.filters, sort: SORT }}
-          scope={scopes[index]}
+          scope={catalogDesign ? everything : scopes[index]}
           favorites={favorites}
           noun={labels.noun}
           onApply={(next) => setFilters(kind, next)}

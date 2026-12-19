@@ -502,8 +502,7 @@ html:has([data-pm]) body {
 }
 
 /* Синее стекло: выбранный чипс (с рамкой) и круги «Избранное» и «Архивы» (без рамки; заливка круга — градиент акцента на 50%) */
-[data-pm] .chips-pill,
-[data-pm] .screen-header__chips .catalog-filter-chip[data-filtered]::before {
+[data-pm] .chips-pill {
   box-sizing: border-box;
   border: 0;
   outline: var(--controls-outline);
@@ -775,7 +774,6 @@ html:has([data-pm]) body {
 }
 
 [data-pm] :is(.messages--dialogs, .catalog-library, .test-settings) .screen-header__chips .chips-pill,
-[data-pm] .catalog-library .screen-header__chips .catalog-filter-chip[data-filtered]::before,
 [data-pm] :is(.messages--dialogs, .catalog-library) .screen-header__chips .chip--dragging.chip--active::before {
   outline: none;
 }

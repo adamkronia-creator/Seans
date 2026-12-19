@@ -1,5 +1,6 @@
 import { useId, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { IconClose } from '../ChatParts/ChatIcons';
+import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import { IconSearch } from '../icons';
 import './SearchField.css';
 
@@ -20,16 +21,21 @@ interface SearchFieldProps {
 
 export function SearchField({ value, onChange, placeholder, trailing, onClear, onDismiss, inputRef, onFocus, onBlur, onKeyDown }: SearchFieldProps) {
   const id = useId();
-  const clearable = !!onDismiss || (!!onClear && value !== '');
+  const clearable = !!onClear && value !== '';
   return (
     <div className={`search-field${trailing || onClear ? ' search-field--trailing' : ''}`}>
-      <label htmlFor={id} className="search-field__icon">
+      {onDismiss ? (
+        <button className="search-field__back" aria-label="Закрыть поиск" type="button" onClick={onDismiss}>
+          <Back aria-hidden="true" />
+        </button>
+      ) : <label htmlFor={id} className="search-field__icon">
         <IconSearch aria-hidden="true" />
         <span className="visually-hidden">{placeholder ?? 'Поиск'}</span>
-      </label>
+      </label>}
       <input
         ref={inputRef}
         id={id}
+        aria-label={onDismiss ? placeholder ?? 'Поиск' : undefined}
         className="search-field__input"
         type="search"
         value={value}
@@ -52,10 +58,9 @@ export function SearchField({ value, onChange, placeholder, trailing, onClear, o
           className="search-field__clear"
           disabled={!clearable}
           aria-hidden={!clearable}
-          aria-label={onDismiss && !value ? 'Закрыть поиск' : 'Очистить запрос'}
+          aria-label="Очистить запрос"
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
-            if (onDismiss && !value) return onDismiss();
             onClear();
             document.getElementById(id)?.focus({ preventScroll: true });
           }}

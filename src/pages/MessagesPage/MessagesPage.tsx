@@ -400,7 +400,7 @@ export function MessagesPage() {
       {searching && (
         <SearchHub onClose={closeSearch} scope="chats" query={query} initial={recentChats}
           entries={[...lists[filters.indexOf('all')], ...found].map((chat) => ({
-            id: chat.id, name: chat.name, short: chat.name.split(' ')[0], image: chat.avatar,
+            id: chat.id, name: chat.name, short: chat.name.split(' ')[0], image: chat.avatar, unread: chat.unread,
             note: searchStatus(chat, publicGroups.find((group) => group.chatId === chat.id)?.isPublic),
             kind: chat.kind ?? (chat.favorites ? 'saved' : 'person'),
           }))}
