@@ -352,3 +352,9 @@
 .test-document .cc-rest {
   overflow-anchor: none;
 }
+
+
+.test-document .task-pass-header__subtitle {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
+}

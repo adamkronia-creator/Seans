@@ -9,6 +9,21 @@ import { useChipPill } from '../../utils/useChipPill';
 import { ScrollDownButton, SHOW_FROM } from '../ScrollHost/ScrollHost';
 import './TestSettingsFeed.css';
 
+export function TestInfoRow({ icon, label, value }: {
+  icon: 'calendar' | 'history' | 'stopwatch-play' | 'balloon' | 'clipboard' | 'clipboard-list';
+  label: string;
+  value?: string | number;
+}) {
+  if (value == null || value === '') return null;
+  return (
+    <li className="ts-row ts-row--info">
+      <span className="ts-row__icon" data-icon={icon} aria-hidden="true" />
+      <span className="ts-row__label">{label}</span>
+      <span className="ts-row__value">{value}</span>
+    </li>
+  );
+}
+
 export interface FeedNavigation {
   test: LibraryTest;
   position: MutableRefObject<number>;

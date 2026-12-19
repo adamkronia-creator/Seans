@@ -39,7 +39,7 @@
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--palette-white) 90%, transparent);
   color: #233346;
-  font: var(--type-meta);
+  font: var(--type-body);
   font-weight: var(--font-weight-medium);
   line-height: var(--space-8);
   white-space: nowrap;
@@ -111,7 +111,7 @@
 
 .test-feed__intro {
   padding-top: var(--safe-top);
-  padding-bottom: var(--space-5);
+  padding-bottom: calc(var(--space-4) - var(--controls-gap));
 }
 
 .test-feed__intro:not(:has(.test-feed__cover)) {
@@ -175,12 +175,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--document-gap);
-  padding-top: var(--space-6);
+  padding-top: var(--space-4);
 }
 
-/* Граница разделов ленты — 16 после предыдущего и 24 перед следующим. */
+/* Граница разделов ленты — 24 после предыдущего и 16 перед следующим. */
 .test-feed [data-feed-part]:not(:last-child) {
-  padding-bottom: var(--document-control);
+  padding-bottom: var(--space-6);
 }
 
 /* Даже короткий последний раздел можно прокрутить до строки чипсов. */
@@ -220,29 +220,65 @@
   cursor: pointer;
 }
 
-.test-feed__switches .ts-row__icon {
+.ts-row__icon[data-icon] {
   width: 1em;
   height: 1em;
-  mask: var(--switch-icon) center / contain no-repeat;
-  background: linear-gradient(135deg, var(--switch-start), var(--switch-end));
+  mask: var(--row-icon) center / contain no-repeat;
+  background: linear-gradient(135deg, var(--row-start), var(--row-end));
 }
 
-.test-feed__switches [data-icon="eye"] {
-  --switch-icon: url('../../assets/icons/solar/eye.svg');
-  --switch-start: #50c8ff;
-  --switch-end: #1762ef;
+.ts-row__icon[data-icon="eye"] {
+  --row-icon: url('../../assets/icons/solar/eye.svg');
+  --row-start: #50c8ff;
+  --row-end: #1762ef;
 }
 
-.test-feed__switches [data-icon="shuffle"] {
-  --switch-icon: url('../../assets/icons/solar/shuffle.svg');
-  --switch-start: #cd83ff;
-  --switch-end: #6542e8;
+.ts-row__icon[data-icon="shuffle"] {
+  --row-icon: url('../../assets/icons/solar/shuffle.svg');
+  --row-start: #cd83ff;
+  --row-end: #6542e8;
 }
 
-.test-feed__switches [data-icon="archive-minimalistic"] {
-  --switch-icon: url('../../assets/icons/solar/archive-minimalistic.svg');
-  --switch-start: #36dca8;
-  --switch-end: #008d91;
+.ts-row__icon[data-icon="archive-minimalistic"] {
+  --row-icon: url('../../assets/icons/solar/archive-minimalistic.svg');
+  --row-start: #36dca8;
+  --row-end: #008d91;
+}
+
+.ts-row__icon[data-icon="calendar"] {
+  --row-icon: url('../../assets/icons/solar/calendar.svg');
+  --row-start: #ff9a76;
+  --row-end: #fa3561;
+}
+
+.ts-row__icon[data-icon="history"] {
+  --row-icon: url('../../assets/icons/solar/history.svg');
+  --row-start: #50c8ff;
+  --row-end: #1762ef;
+}
+
+.ts-row__icon[data-icon="stopwatch-play"] {
+  --row-icon: url('../../assets/icons/solar/stopwatch-play.svg');
+  --row-start: #ffcb45;
+  --row-end: #ff7114;
+}
+
+.ts-row__icon[data-icon="balloon"] {
+  --row-icon: url('../../assets/icons/solar/balloon.svg');
+  --row-start: #ff81bb;
+  --row-end: #ed3267;
+}
+
+.ts-row__icon[data-icon="clipboard-list"] {
+  --row-icon: url('../../assets/icons/solar/clipboard-list.svg');
+  --row-start: #cd83ff;
+  --row-end: #6542e8;
+}
+
+.ts-row__icon[data-icon="clipboard"] {
+  --row-icon: url('../../assets/icons/solar/clipboard.svg');
+  --row-start: #36dca8;
+  --row-end: #008d91;
 }
 
 .test-feed .test-feed__switches .ts-row:has(:disabled) {
@@ -253,12 +289,9 @@
   font: var(--type-body);
 }
 
-[data-pm] .test-feed .ts-info-rows .ts-row__label {
-  color: var(--text-secondary);
-}
-
-.test-feed .ts-info-rows .ts-row__value {
-  font-weight: var(--font-weight-medium);
+[data-pm] .test-feed .ts-info-rows :is(.ts-row__label, .ts-row__value) {
+  color: var(--text-primary);
+  font: var(--type-body);
   overflow-wrap: anywhere;
 }
 

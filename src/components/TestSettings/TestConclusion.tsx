@@ -1,10 +1,5 @@
 import { anchorToggle } from '../../utils/anchorToggle';
 import ArrowDownIcon from '../../assets/icons/solar/arrow-down.svg?react';
-import CalendarIcon from '../../assets/icons/solar/calendar.svg?react';
-import ClockIcon from '../../assets/icons/solar/history.svg?react';
-import DurationIcon from '../../assets/icons/solar/stopwatch-play.svg?react';
-import AgeIcon from '../../assets/icons/solar/balloon.svg?react';
-import FormIcon from '../../assets/icons/solar/clipboard.svg?react';
 import { ReadMoreLabel } from './ReadMoreLabel';
 import { useMemo, useState, type ReactNode } from 'react';
 import { IconTestReportExtra, IconTestReportMain } from '../icons';
@@ -12,7 +7,7 @@ import { levelOf, levelsOf, showsCode, type ConclusionData, type ConclusionScale
 import { useRevealOnce } from '../../utils/useRevealOnce';
 import { ScaleSortButton, type ScaleOrder } from './ScaleSort';
 import { FormPanel } from './FormPanel';
-import { TestFeed, type FeedNavigation } from './TestSettingsFeed';
+import { TestFeed, TestInfoRow, type FeedNavigation } from './TestSettingsFeed';
 import './TestSettings.css';
 import './TestConclusion.css';
 
@@ -413,19 +408,11 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, cli
         <FormPanel title="Общая информация:" id="cc-info" className="task-settings__panel" diary>
           {() => (
             <ul className="ts-rows ts-info-rows">
-              {[
-                { Icon: CalendarIcon, label: 'Дата прохождения', value: info.date },
-                { Icon: ClockIcon, label: 'Время прохождения', value: info.time },
-                { Icon: DurationIcon, label: 'Длительность', value: info.duration },
-                { Icon: AgeIcon, label: 'Возраст', value: info.age },
-                { Icon: FormIcon, label: 'Форма бланка', value: form === 'Единая' ? '' : form },
-              ].map(({ Icon, label, value }) => value && (
-                <li className="ts-row ts-row--info" key={label}>
-                  <Icon className="ts-row__icon" aria-hidden="true" />
-                  <span className="ts-row__label">{label}</span>
-                  <span className="ts-row__value">{value}</span>
-                </li>
-              ))}
+              <TestInfoRow icon="calendar" label="Дата прохождения" value={info.date} />
+              <TestInfoRow icon="history" label="Время прохождения" value={info.time} />
+              <TestInfoRow icon="stopwatch-play" label="Длительность" value={info.duration} />
+              <TestInfoRow icon="balloon" label="Возраст" value={info.age} />
+              <TestInfoRow icon="clipboard" label="Форма бланка" value={form === 'Единая' ? '' : form} />
             </ul>
           )}
         </FormPanel>

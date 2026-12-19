@@ -176,15 +176,15 @@
 }
 
 .cc-fill--green {
-  background: var(--color-green);
+  background: linear-gradient(110deg, #56dc80, var(--color-green) 55%, #00b692);
 }
 
 .cc-fill--yellow {
-  background: var(--color-yellow);
+  background: linear-gradient(110deg, #ffe359, var(--color-yellow) 55%, #ffb526);
 }
 
 .cc-fill--orange {
-  background: var(--color-orange);
+  background: linear-gradient(110deg, #ffbe55, var(--color-orange) 55%, #ff691e);
 }
 
 .cc-fill--accent {
@@ -192,11 +192,11 @@
 }
 
 .cc-fill--red {
-  background: var(--color-red);
+  background: linear-gradient(110deg, #ff7876, var(--color-red) 55%, #f62855);
 }
 
 .cc-fill--darkred {
-  background: var(--color-darkred);
+  background: linear-gradient(110deg, #e64462, var(--color-darkred) 55%, #a50d3d);
 }
 
 .cc-value {

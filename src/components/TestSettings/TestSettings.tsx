@@ -1,11 +1,8 @@
-import ClockIcon from '../../assets/icons/solar/history.svg?react';
-import ListIcon from '../../assets/icons/solar/clipboard-list.svg?react';
-import AgeIcon from '../../assets/icons/solar/balloon.svg?react';
 import { DownloadButton, TaskDownloadSheet } from './TaskDownloadSheet';
 import { ClientMessagePanel, SettingsPanel } from './SettingsPanels';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { TestDescription } from './TestDescription';
-import { TestSettingsFeed } from './TestSettingsFeed';
+import { TestSettingsFeed, TestInfoRow } from './TestSettingsFeed';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentType, type SVGProps } from 'react';
 import { IconTestChevronDown } from '../icons';
 import { Switch } from '../Switch/Switch';
@@ -461,9 +458,9 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
             {(data.duration || data.questions !== undefined || data.age) && (
               <SettingsPanel title="Общая информация:">
                 <ul className="ts-rows ts-info-rows">
-                  {data.duration && <Row Icon={ClockIcon} label="Время прохождения" value={data.duration} />}
-                  {data.questions !== undefined && <Row Icon={ListIcon} label="Количество вопросов" value={data.questions} />}
-                  {data.age && <Row Icon={AgeIcon} label="Возраст" value={data.age} />}
+                  <TestInfoRow icon="history" label="Время прохождения" value={data.duration} />
+                  <TestInfoRow icon="clipboard-list" label="Количество вопросов" value={data.questions} />
+                  <TestInfoRow icon="balloon" label="Возраст" value={data.age} />
                 </ul>
               </SettingsPanel>
             )}
