@@ -2,7 +2,7 @@ import { ClientMessagePanel, SettingsPanel } from './SettingsPanels';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { ScaleChips } from './ScaleChips';
 import { TestDescription } from './TestDescription';
-import { SettingsTabs } from './SettingsTabs';
+import { TestSettingsFeed } from './TestSettingsFeed';
 import { SettingsMaterials } from './SettingsMaterials';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentType, type SVGProps } from 'react';
 import { IconTestChevronDown } from '../icons';
@@ -33,17 +33,8 @@ import { Toast } from '../Toast/Toast';
 import { useBackHandler } from '../../utils/backHandler';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { transition } from '../../utils/transition';
-import IconRowQuestions from '../../assets/icons/solar/checklist-minimalistic.svg?react';
-import IconRowTime from '../../assets/icons/solar/clock-circle.svg?react';
-import IconRowAge from '../../assets/icons/solar/user.svg?react';
 import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
 import { FormChoice, ResultChoice } from './ResultChoice';
-import IconRowBlind from '../../assets/icons/solar/incognito.svg?react';
-import IconRowBlank from '../../assets/icons/solar/clipboard-check.svg?react';
-import IconRowShuffle from '../../assets/icons/solar/shuffle.svg?react';
-import IconRowMain from '../../assets/icons/solar/chart-square.svg?react';
-import IconRowExtra from '../../assets/icons/solar/clipboard-add.svg?react';
-import IconRowPoints from '../../assets/icons/solar/calculator.svg?react';
 import './TestSettings.css';
 import './TestSettings.pm.css';
 import './TestDocument.css';
@@ -316,11 +307,11 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   const [saveBlank, setSaveBlank] = useState(sentOptions?.saveBlank ?? passRequest?.saveBlank ?? true);
   const [sheet, setSheet] = useState<'preview' | 'send' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  // Вместо настроек можно открыть бланк, пример заключения или прохождение; шапка та же
+  // Вместо настроек можно открыть бланк, пример заключения или прохождение
   const [view, setView] = useState<View>(passRequest && testBlank(test.id) ? 'pass' : 'settings');
   // Результат только что пройденного теста: открывается вместо настроек, «назад» возвращает к ним
   const [resultId, setResultId] = useState<string | null>(null);
-  const [settingsTab, setSettingsTab] = useState(0);
+  const feedPosition = useRef(0);
   const blank = testBlank(test.id);
   const conclusion = conclusionFor(test.id);
   const toastTimer = useRef<number>();
@@ -378,15 +369,15 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       progress={progress}
       test={test}
       client={live ? { blind: passRequest?.blind, title: passRequest?.blindTitle } : undefined}
-      status={live ? 'Тест от вашего специалиста' : locked && view === 'settings' ? 'Отправленный тест' : STATUS[view]}
-      onBack={view === 'settings' ? onBack : stepBack}
+      status={live ? 'Тест от вашего специалиста' : STATUS[view]}
+      onBack={stepBack}
     />
   );
 
   return (
     <HelpContext.Provider value={{ test, blank: blank ?? null, conclusion: conclusion ?? null, form, testForms: data.forms, formDetails: formHint(test.id), duration: data.duration }}>
     <section className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
-      {(view !== 'pass' || !blank) && header()}
+      {view !== 'settings' && (view !== 'pass' || !blank) && header()}
 
       {view === 'pass' && blank ? (
         <TestPass
@@ -419,23 +410,24 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         </ScrollHost>
       ) : (
       <>
-      <SettingsTabs
-        label="Разделы настройки теста"
-        index={settingsTab}
-        onIndexChange={setSettingsTab}
+      <TestSettingsFeed
+        test={test}
+        locked={locked}
+        facts={data}
+        position={feedPosition}
         onBack={onBack}
         setup={
           <>
             <FormChoice forms={data.forms} value={form} onChange={setForm} locked={locked} />
             <SettingsPanel title="Прохождение">
               <ul className="ts-rows">
-                <Row Icon={IconRowBlind} label="Слепое тестирование">
+                <Row label="Слепое тестирование">
                   <Switch checked={blind} disabled={locked} onChange={setBlind} label="Слепое тестирование" />
                 </Row>
-                <Row Icon={IconRowShuffle} label="Перемешать вопросы">
+                <Row label="Перемешать вопросы">
                   <Switch checked={shuffle} disabled={locked} onChange={setShuffle} label="Перемешать вопросы" />
                 </Row>
-                <Row Icon={IconRowBlank} label={SAVE_BLANK_LABEL}>
+                <Row label={SAVE_BLANK_LABEL}>
                   <Switch checked={saveBlank} disabled={locked} onChange={setSaveBlank} label={SAVE_BLANK_LABEL} />
                 </Row>
               </ul>
@@ -449,31 +441,15 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
           </>
         }
         description={
-          <>
-            {(data.questions || data.duration || data.age) && (
-              <SettingsPanel title="Общая информация">
-                <ul className="ts-rows ts-info-rows">
-                  {data.questions !== undefined && (
-                    <Row Icon={IconRowQuestions} label="Количество вопросов" value={data.questions} />
-                  )}
-                  {data.duration && (
-                    <Row Icon={IconRowTime} label="Время выполнения" value={data.duration} />
-                  )}
-                  {data.age && (
-                    <Row Icon={IconRowAge} label="Возраст" value={data.age} />
-                  )}
-                </ul>
-              </SettingsPanel>
-            )}
-            <SettingsPanel title="Описание теста">
-              <div className="task-settings__prose">
-                <TestDescription intro={data.intro} lead={data.lead} />
-              </div>
-            </SettingsPanel>
-          </>
+          <SettingsPanel title="Описание теста">
+            <div className="task-settings__prose">
+              <TestDescription intro={data.intro} lead={data.lead} />
+            </div>
+          </SettingsPanel>
         }
         materials={
           <>
+            <h2 className="test-feed__heading">Материалы</h2>
             <SettingsMaterials
               className="task-settings__materials"
               blankLabel="Бланк тестирования"
@@ -485,7 +461,6 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
               <SettingsPanel title="Шкалы и баллы">
                 <ul className="ts-rows">
                   <li className="ts-row ts-row--top">
-                    <IconRowMain className="ts-row__icon" aria-hidden="true" />
                     <div className="ts-scale">
                       <p className="ts-scale__title">Основные шкалы:</p>
                       <ScaleChips testId={test.id} scales={data.scales.main} />
@@ -493,7 +468,6 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
                   </li>
                   {data.scales.extra.length > 0 && (
                   <li className="ts-row ts-row--top">
-                    <IconRowExtra className="ts-row__icon" aria-hidden="true" />
                     <div className="ts-scale">
                       <p className="ts-scale__title">Дополнительные шкалы:</p>
                       <ScaleChips testId={test.id} scales={data.scales.extra} groupSize={data.extraGroup} />
@@ -509,7 +483,6 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
                     ([items, title]) =>
                       items && (
                         <li key={title} className="ts-row ts-row--top">
-                          <IconRowPoints className="ts-row__icon" aria-hidden="true" />
                           <div className="ts-scale">
                             <p className="ts-scale__title">{title}</p>
                             <ul className="ts-scale__list">
