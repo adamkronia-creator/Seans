@@ -120,13 +120,18 @@
 
 .test-feed__intro, .test-feed [data-feed-part] {
   flex: none;
-  width: min(100%, 680px);
+  width: min(100%, var(--document-width));
   margin-inline: auto;
   padding-inline: var(--page-gutter);
 }
 
 .test-feed__intro {
   padding-top: var(--safe-top);
+  padding-bottom: var(--space-3);
+}
+
+.test-feed__intro:not(:has(.test-feed__cover)) {
+  padding-top: var(--feed-bar);
 }
 
 .test-feed__cover {
@@ -139,17 +144,23 @@
 }
 
 .test-feed__intro h1 {
-  margin: var(--space-4) 0 var(--space-2);
-  font: 650 var(--font-size-xl)/var(--line-height-lg) var(--font-sans);
+  margin: var(--space-4) 0 0;
+  font: 650 var(--font-size-2xl)/var(--line-height-xl) var(--font-sans);
   letter-spacing: -.02em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 359px) {
+  .test-feed__intro h1 {
+    font-size: var(--font-size-xl);
+  }
+}
+
 .test-feed__status {
-  margin: 0 0 var(--space-2);
+  margin: var(--document-item) 0 0;
   color: var(--text-secondary);
-  font: var(--type-caption);
+  font: var(--font-size-sm)/var(--line-height-sm) var(--font-sans);
 }
 
 .screen .test-feed__links .screen-header__chips,
@@ -162,7 +173,7 @@
   top: var(--feed-bar);
   z-index: 2;
   flex: none;
-  width: min(100%, 680px);
+  width: min(100%, var(--document-width));
   margin-inline: auto;
   padding-top: var(--controls-gap);
   background: transparent;
@@ -184,12 +195,14 @@
 
 .test-feed [data-feed-part] {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--document-gap);
-  padding-top: var(--document-gap);
+  padding-top: var(--header-content-gap);
 }
 
-.test-feed [data-feed-part="0"] {
-  padding-top: var(--space-6);
+/* Граница разделов ленты — 16 после предыдущего и 24 перед следующим. */
+.test-feed [data-feed-part]:not(:last-child) {
+  padding-bottom: var(--document-control);
 }
 
 /* Даже короткий последний раздел можно прокрутить до строки чипсов. */
@@ -198,15 +211,45 @@
   align-content: start;
 }
 
-[data-pm] .test-feed .tf-entry-panel__title {
-  margin: 0;
-  font: var(--type-headline);
-  color: var(--text-primary);
-  letter-spacing: -.02em;
+/* Данные читаются парами. У переключателей вся строка доступна для касания. */
+[data-pm] .test-feed .task-settings__panel .ts-rows {
+  row-gap: 0;
 }
 
-[data-pm] .test-feed .task-settings__panel .ts-rows {
-  row-gap: var(--space-4);
+[data-pm] .test-feed .test-feed__switches {
+  margin-top: calc(-1 * var(--space-2));
+}
+
+[data-pm] .test-feed .test-feed__switches .ts-row {
+  min-height: var(--size-touch);
+  gap: var(--document-control);
+  padding-block: 0;
+  cursor: pointer;
+}
+
+.test-feed .test-feed__switches .ts-row:has(:disabled) {
+  cursor: default;
+}
+
+[data-pm] .test-feed .task-settings__panel .ts-row__label {
+  font: var(--type-body);
+}
+
+[data-pm] .test-feed .task-settings__panel .ts-info-rows {
+  row-gap: var(--document-copy);
+}
+
+[data-pm] .test-feed .ts-info-rows .ts-row {
+  align-items: baseline;
+}
+
+[data-pm] .test-feed .ts-info-rows .ts-row__label {
+  color: var(--text-secondary);
+}
+
+.test-feed .ts-info-rows .ts-row__value {
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
 }
 
 [data-pm] .test-settings .test-feed .test-feed__page .ts-row::before {
@@ -214,6 +257,7 @@
 }
 
 .test-feed .task-settings__prose.ts-scale__list {
+  gap: var(--document-item);
   font: var(--type-body);
   line-height: var(--line-height-read);
 }
@@ -250,7 +294,25 @@
   line-height: var(--line-height-read);
 }
 
+[data-pm] .test-feed .task-settings__prose .ts-card__paragraph + .ts-card__paragraph {
+  margin-top: var(--document-copy);
+}
+
+.test-feed .ts-card__list li + li,
+.test-feed .ts-card__paragraph p + .ts-card__list {
+  margin-top: var(--document-item);
+}
+
+.test-feed .ts-card__list li {
+  position: relative;
+  padding-inline-start: var(--space-5);
+}
+
 .test-feed .ts-card__list li::before {
+  position: absolute;
+  inset-inline-start: var(--space-1);
+  top: calc((var(--line-height-read) - var(--space-2)) / 2);
+  margin: 0;
   color: var(--text-link);
 }
 

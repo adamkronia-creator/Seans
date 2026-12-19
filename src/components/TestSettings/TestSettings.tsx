@@ -428,16 +428,19 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
           <>
             <FormChoice stateStyle forms={data.forms} value={form} onChange={setForm} locked={locked} />
             <SettingsPanel title="Прохождение">
-              <ul className="ts-rows">
-                <Row label="Слепое тестирование">
-                  <Switch checked={blind} disabled={locked} onChange={setBlind} label="Слепое тестирование" />
-                </Row>
-                <Row label="Перемешать вопросы">
-                  <Switch checked={shuffle} disabled={locked} onChange={setShuffle} label="Перемешать вопросы" />
-                </Row>
-                <Row label={SAVE_BLANK_LABEL}>
-                  <Switch checked={saveBlank} disabled={locked} onChange={setSaveBlank} label={SAVE_BLANK_LABEL} />
-                </Row>
+              <ul className="ts-rows test-feed__switches">
+                {[
+                  { label: 'Слепое тестирование', checked: blind, onChange: setBlind },
+                  { label: 'Перемешать вопросы', checked: shuffle, onChange: setShuffle },
+                  { label: SAVE_BLANK_LABEL, checked: saveBlank, onChange: setSaveBlank },
+                ].map(option => (
+                  <li key={option.label}>
+                    <label className="ts-row">
+                      <span className="ts-row__label">{option.label}</span>
+                      <Switch {...option} disabled={locked} />
+                    </label>
+                  </li>
+                ))}
               </ul>
             </SettingsPanel>
 

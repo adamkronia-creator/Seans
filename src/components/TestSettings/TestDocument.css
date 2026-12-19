@@ -2,7 +2,12 @@
    поэтому все изменения оформления ограничены экраном теста. */
 [data-pm] .test-document,
 [data-pm] .sheet--bare .tp__phone.test-document {
-  --header-content-gap: var(--space-5);
+  /* Одна колонка для чтения. От текста к группе и от группы к разделу — шаг 4. */
+  --document-width: 680px;
+  --document-item: var(--space-2);
+  --document-copy: var(--space-3);
+  --document-control: var(--space-4);
+  --header-content-gap: var(--space-6);
   --document-gap: var(--space-8);
   background: var(--bg-raised);
 }
@@ -12,8 +17,14 @@
 }
 
 [data-pm] .test-document .test-settings__scroll {
-  gap: var(--document-gap);
   background: transparent;
+}
+
+/* Лента отвечает за расстояния между секциями сама. */
+[data-pm] .test-document .test-settings__scroll:not(.test-feed__page) {
+  gap: var(--document-gap);
+  width: min(100%, var(--document-width));
+  align-self: center;
 }
 
 [data-pm] .test-document .test-settings__scroll .tf-entry-panel[data-diary] {
@@ -31,7 +42,7 @@
 }
 
 [data-pm] .test-document .task-settings__panel[data-diary] > .tf-entry-panel__body:has(> .ts-rows) {
-  padding-block: var(--space-3) 0;
+  padding-block: var(--document-copy) 0;
 }
 
 [data-pm] .test-document .test-settings__scroll .ts-card.task-settings__materials {
@@ -96,8 +107,12 @@
   width: calc(100% + 2 * var(--page-gutter));
   height: clamp(var(--space-16), 32vw, calc(var(--space-16) * 2));
   object-fit: cover;
-  margin: calc(-1 * var(--header-content-gap)) calc(-1 * var(--page-gutter)) calc(-1 * var(--space-5));
+  margin: calc(-1 * var(--header-content-gap)) calc(-1 * var(--page-gutter)) calc(var(--header-content-gap) - var(--document-gap));
   mask-image: linear-gradient(black 42%, transparent);
+}
+
+.test-document .blank-rules {
+  gap: var(--document-copy);
 }
 
 .test-document .blank-questions {
@@ -110,8 +125,33 @@
   letter-spacing: normal;
 }
 
+/* Номер относится к вопросу. Перед группой ответов оставляем больше места. */
+[data-pm] .test-document .assessment-question[data-diary] > .tf-entry-panel__body {
+  padding-top: var(--document-item);
+  gap: var(--document-item);
+}
+
+.test-document .pass-q__body .blank-heading {
+  margin-bottom: var(--document-item);
+}
+
+.test-document .blank-question {
+  gap: var(--document-control);
+}
+
 .test-document .blank-question__prompt {
   font: var(--type-headline);
+  text-wrap: pretty;
+}
+
+.test-document .pass-q__body .blank-question__prompt {
+  font: var(--type-title);
+  letter-spacing: -.015em;
+}
+
+.test-document .blank-answer__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 
@@ -147,6 +187,7 @@
 }
 
 .test-document .cc-chart--flat :is(.cc-bar, .cc-axis--flat),
+.test-document .cc-validity,
 .test-document .cc-legend,
 .test-document .cc-scale {
   padding-inline: 0;
@@ -193,10 +234,64 @@
   color: var(--tone);
 }
 
-.test-report .cc-scale__text,
-.test-report .cc-level p {
+.test-document .conclusion-panel .tf-entry-panel__head {
+  align-items: baseline;
+  column-gap: var(--document-copy);
+}
+
+.test-document .cc-badge,
+.test-document .cc-sort {
+  line-height: var(--line-height-sm);
+}
+
+.test-document .cc-bars {
+  gap: var(--document-control);
+}
+
+.test-document .cc-bar__name {
+  line-height: var(--line-height-sm);
+  text-wrap: pretty;
+}
+
+.test-document :is(.cc-value, .cc-axis, .cc-badge, .ts-row__value) {
+  font-variant-numeric: tabular-nums;
+}
+
+.test-document .cc-value {
+  line-height: var(--line-height-md);
+}
+
+.test-document .cc-axis {
+  line-height: var(--line-height-xs);
+}
+
+.test-document .cc-chart + :is(.cc-legend, .cc-validity) {
+  padding-block: 0;
+}
+
+.test-document .cc-legend {
+  justify-content: flex-start;
+  font: var(--type-label);
+}
+
+.test-document .cc-scale__text,
+.test-document .cc-level p {
   font: var(--type-body);
   line-height: var(--line-height-read);
+}
+
+.test-document .cc-scale .cc-scale__text + .cc-scale__text,
+.test-document .conclusion-panel .cc-level p + p {
+  margin-top: var(--document-copy);
+}
+
+.test-document .cc-single--flat {
+  margin-block: var(--document-control) var(--document-copy);
+}
+
+.test-document .cc-level--flat .cc-level__head {
+  margin-bottom: var(--document-item);
+  text-wrap: pretty;
 }
 
 .test-report :is(.cc-legend, .cc-validity, .cc-level, .cc-scale) {
