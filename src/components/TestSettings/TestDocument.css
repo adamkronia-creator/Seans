@@ -46,22 +46,9 @@
   padding-inline: 0;
 }
 
-[data-pm] .test-document .test-settings__scroll :is(.task-settings__panel, .task-settings__materials) .ts-row::before {
-  inset-inline-start: calc(var(--task-option-icon) + var(--task-option-inset));
-}
-
-[data-pm] .test-document .task-settings__panel .ts-row__icon {
-  color: var(--text-link);
-}
-
 [data-pm] .test-document .task-settings__message-field {
   margin-top: var(--space-3);
-  padding-block: var(--space-3);
-  border-bottom: var(--hairline) solid var(--divider);
-}
-
-[data-pm] .test-document .task-settings__message-field:focus-within {
-  border-bottom-color: var(--text-link);
+  border: none;
 }
 
 /* Иллюстрация и переключатель образуют одну мишень с подписью. */

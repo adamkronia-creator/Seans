@@ -5,8 +5,12 @@ import { reducedMotion } from '../../utils/swipe';
 import { typo } from '../../utils/typography';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { FavoriteButton } from '../LibraryCard/FavoriteButton';
-import '@fontsource/pt-serif/cyrillic-400.css';
-import '@fontsource/pt-serif/latin-400.css';
+import { Chip } from '../Chip/Chip';
+import { useChipPill } from '../../utils/useChipPill';
+import { IconClock } from '../ChatParts/ChatIcons';
+import IconQuestions from '../../assets/icons/solar/checklist-minimalistic.svg?react';
+import IconAge from '../../assets/icons/solar/user.svg?react';
+import '../LibraryCard/LibraryCard.css';
 import './TestSettingsFeed.css';
 
 interface FeedProps {
@@ -26,16 +30,18 @@ export function TestSettingsFeed({ test, facts, locked, position, onBack, setup,
   const favorite = useFavorites().has(test.id);
   const scroll = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
-  const nav = useRef<HTMLElement>(null);
+  const { row: nav, onPosition } = useChipPill();
   const [active, setActive] = useState(0);
   const { questions, duration, age } = facts;
+
+  useLayoutEffect(() => onPosition(active), [active, onPosition]);
 
   // Все координаты считаем от начала ленты. У последнего раздела
   // может не хватить высоты, чтобы подняться до строки навигации.
   useLayoutEffect(() => {
     const page = scroll.current!;
     const head = bar.current!;
-    const links = nav.current!;
+    const links = page.querySelector<HTMLElement>('.test-feed__links')!;
     const intro = page.querySelector<HTMLElement>('.test-feed__intro')!;
     const parts = Array.from(page.querySelectorAll<HTMLElement>('[data-feed-part]'));
     const sync = () => {
@@ -75,17 +81,23 @@ export function TestSettingsFeed({ test, facts, locked, position, onBack, setup,
       <div className="test-settings__scroll test-feed__page" ref={scroll}>
         <div className="test-feed__intro">
           {test.catalogCover && <img className="test-feed__cover" src={test.catalogCover} alt="" />}
-          <div className="test-feed__kicker">{test.abbr}{locked && ' · Отправленный тест'}</div>
-          <h1>{typo(test.title)}</h1>
-          <div className="test-feed__facts">
-            {questions !== undefined && <span>{questions} {plural(questions, ['вопрос', 'вопроса', 'вопросов'])}</span>}
-            {duration && <span>{duration}</span>}
-            {age && <span>{age}</span>}
+          <h1>{typo(test.title)}{test.abbr && <span> {test.abbr}</span>}</h1>
+          <div className="test-feed__facts lib-card__fact-list">
+            {duration && <span><IconClock aria-hidden="true" />{duration}</span>}
+            {questions !== undefined && (
+              <span><IconQuestions aria-hidden="true" />{questions} {plural(questions, ['вопрос', 'вопроса', 'вопросов'])}</span>
+            )}
+            {age && <span><IconAge aria-hidden="true" />{age}</span>}
+            {locked && <span>Отправленный тест</span>}
           </div>
         </div>
-        <nav ref={nav} className="test-feed__links" aria-label="Разделы настройки теста">
-          {sections.map((name, i) => <button key={name} type="button" aria-current={active === i ? 'location' : undefined}
-            onClick={() => jump(i)}>{name}</button>)}
+        <nav className="test-feed__links" aria-label="Разделы настройки теста">
+          <div ref={nav} className="screen-header__chips ts-settings-chips" data-hscroll>
+            <span className="chips-pill" aria-hidden="true" />
+            {sections.map((name, i) => (
+              <Chip key={name} tone="chat" follow active={active === i} onClick={() => jump(i)}>{name}</Chip>
+            ))}
+          </div>
         </nav>
         {[setup, description, materials].map((content, i) => (
           <section key={sections[i]} data-feed-part={i} aria-label={sections[i]}>{content}</section>
