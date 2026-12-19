@@ -479,9 +479,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
                   {items.map(({ range, label, tone }) => (
                     <li key={label}>
                       <span className={`ts-dot ts-dot--${tone}`} aria-hidden="true" />
-                      <span>{tone === 'text' ? `${label} — ${range}` : (
-                        <>{range} — <span className={`cc-tone--${tone} test-range`}>{label}</span></>
-                      )}</span>
+                      <span>{tone === 'text' ? `${label} — ${range}` : `${range} — ${label}`}</span>
                     </li>
                   ))}
                 </ul>

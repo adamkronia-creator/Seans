@@ -50,6 +50,14 @@
   background: var(--bg-raised);
 }
 
+.test-feed__bar[data-solid]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: var(--controls-outline);
+  pointer-events: none;
+}
+
 .test-feed__bar[data-solid] .test-feed__badge {
   background: var(--controls-fill);
   color: var(--text-primary);
@@ -157,7 +165,7 @@
   width: min(100%, 680px);
   margin-inline: auto;
   padding-top: var(--controls-gap);
-  background: linear-gradient(var(--bg-raised) 40%, transparent);
+  background: transparent;
 }
 
 [data-pm] .test-feed__links .screen-header__chips.ts-settings-chips {

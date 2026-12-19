@@ -184,9 +184,7 @@
   min-width: 0;
 }
 
-.test-document .cc-level__head,
-.test-document .test-range {
-  color: var(--tone-dot);
+.test-document .cc-level__head {
   font-weight: var(--font-weight-semibold);
 }
 

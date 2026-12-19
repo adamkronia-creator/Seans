@@ -286,43 +286,28 @@
   background: color-mix(in srgb, var(--tone) 14%, transparent);
 }
 
-/* Цвет уровня в тексте: тёмные оттенки (светлые на белом не читаются), точка остаётся яркой */
 .cc-tone--yellow {
-  --tone-dot: var(--color-yellow);
-  color: var(--color-yellow-text);
+  color: var(--color-yellow);
 }
 
 .cc-tone--green {
-  --tone-dot: var(--color-green);
-  color: var(--color-green-text);
+  color: var(--color-green);
 }
 
 .cc-tone--orange {
-  --tone-dot: var(--color-orange);
-  color: var(--color-orange-text);
+  color: var(--color-orange);
 }
 
 .cc-tone--accent {
-  --tone-dot: var(--color-accent);
   color: var(--color-accent);
 }
 
 .cc-tone--red {
-  --tone-dot: var(--color-red);
-  color: var(--color-red-text);
+  color: var(--color-red);
 }
 
 .cc-tone--darkred {
-  --tone-dot: var(--color-darkred);
   color: var(--color-darkred);
-}
-
-/* На тёмном стекле (белый текст) текст уровня того же цвета, что и точка, а не тусклее её: светлым оттенкам на тёмном читаемости хватает */
-:root[data-ink='light'] .cc-tone--yellow,
-:root[data-ink='light'] .cc-tone--green,
-:root[data-ink='light'] .cc-tone--orange,
-:root[data-ink='light'] .cc-tone--red {
-  color: var(--tone-dot);
 }
 
 /* Метка «Шкала Hs» в заголовке карточки */
@@ -340,43 +325,21 @@
   line-height: var(--line-height-xs);
 }
 
-/* Порядок полос в «Основных шкалах»: чипс в заголовке; когда порядок выбран — мягкая подсветка акцентом.
-   Узкий экран: подпись скрыта (она в подписи кнопки), направление видно по значку */
 .cc-sort {
-  display: inline-flex;
   flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-2);
-  height: var(--size-chip-h);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-fill);
+  min-height: var(--size-chip-h);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-sm);
   white-space: nowrap;
 }
 
 .cc-sort--on {
-  background: var(--color-accent-soft);
   color: var(--color-accent);
-}
-
-.cc-sort__icon {
-  font-size: var(--size-icon);
-}
-
-@media (max-width: 359px) {
-  .cc-sort {
-    justify-content: center;
-    width: var(--size-chip-h);
-    padding: 0;
-  }
-
-  .cc-sort__label {
-    display: none;
-  }
 }
 
 /* Карточка шкалы: тексты 16/20 с полями 16, абзацы через 12 */
@@ -443,7 +406,7 @@
   width: var(--space-2);
   height: var(--space-2);
   border-radius: var(--radius-full);
-  background: var(--tone-dot, currentColor);
+  background: currentColor;
 }
 
 .cc-level__chip {
@@ -504,7 +467,7 @@
   flex: none;
   width: var(--size-icon);
   height: var(--size-icon);
-  color: var(--color-green-text);
+  color: var(--color-green);
 }
 
 .cc-validity--warn svg {
