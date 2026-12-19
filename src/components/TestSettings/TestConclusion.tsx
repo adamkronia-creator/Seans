@@ -390,7 +390,7 @@ interface TestConclusionProps {
   onOpenDescription?: () => void;
   /** Заключение для клиента без служебных данных и действий специалиста */
   clientView?: boolean;
-  report?: FeedNavigation & { status: string };
+  report?: FeedNavigation & { status?: string };
 }
 
 export function TestConclusionActions({ onOpenBlank, onOpenDescription }: Pick<TestConclusionProps, 'onOpenBlank' | 'onOpenDescription'>) {

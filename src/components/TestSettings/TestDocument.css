@@ -7,7 +7,7 @@
   --document-item: var(--space-2);
   --document-copy: var(--space-3);
   --document-control: var(--space-4);
-  --header-content-gap: var(--space-6);
+  --header-content-gap: var(--space-3);
   --document-gap: var(--space-8);
   background: var(--bg-raised);
 }
@@ -203,19 +203,22 @@
   overflow-wrap: anywhere;
 }
 
-/* Край страницы плавно исчезает под нижней навигацией. */
-[data-pm] .test-settings.test-document:not(:has(> .test-settings__cta))::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: var(--scroll-bottom-tabbar);
-  background: linear-gradient(transparent, var(--bg-raised) var(--space-4));
-  pointer-events: none;
+[data-pm] .test-settings.test-document > .test-settings__cta {
+  background: transparent;
 }
 
-[data-pm] .test-settings.test-document > .test-settings__cta {
-  background: linear-gradient(transparent, var(--bg-raised) var(--space-5));
-  padding-top: var(--space-5);
+[data-pm] .test-document .scroll-host__down {
+  bottom: var(--page-bottom, var(--scroll-bottom-tabbar));
+  width: var(--size-control);
+  height: var(--size-control);
+  background: var(--glass-strong);
+  color: var(--text-link);
+  font-size: var(--size-icon-lg);
+}
+
+.test-document .cc-legend .cc-chip__dot {
+  width: var(--space-3);
+  height: var(--space-3);
 }
 
 .test-report {
@@ -270,7 +273,7 @@
 }
 
 .test-document .cc-legend {
-  justify-content: flex-start;
+  justify-content: center;
   font: var(--type-label);
 }
 

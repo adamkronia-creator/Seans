@@ -63,22 +63,8 @@
   color: var(--text-primary);
 }
 
-/* Резервируем место рядом с действиями, чтобы стрелка не закрывала поля. */
-.test-feed .scroll-host__down {
-  --page-bottom: var(--actions-bottom);
-  z-index: 3;
-  width: var(--size-touch);
-  height: var(--size-touch);
-}
-
-[data-pm] .test-document > .test-feed:has(.scroll-host__down.is-shown) + .test-settings__cta {
-  padding-inline-end: calc(var(--page-gutter) + var(--size-touch) + var(--space-2));
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .test-document > .test-feed + .test-settings__cta {
-    transition: padding-inline-end .2s ease;
-  }
+.test-document .test-feed:has(+ .test-settings__cta) {
+  --page-bottom: var(--scroll-bottom-actions);
 }
 
 @media (max-width: 352px) {
@@ -86,10 +72,6 @@
     padding-inline: var(--space-1);
     font-size: var(--font-size-caption);
   }
-}
-
-:is(.test-settings--sent, .test-report) .test-feed .scroll-host__down {
-  --page-bottom: var(--scroll-bottom-tabbar);
 }
 
 .test-feed__bar > button {
@@ -127,7 +109,7 @@
 
 .test-feed__intro {
   padding-top: var(--safe-top);
-  padding-bottom: var(--space-3);
+  padding-bottom: var(--space-5);
 }
 
 .test-feed__intro:not(:has(.test-feed__cover)) {
@@ -145,16 +127,10 @@
 
 .test-feed__intro h1 {
   margin: var(--space-4) 0 0;
-  font: 650 var(--font-size-2xl)/var(--line-height-xl) var(--font-sans);
+  font: 650 var(--font-size-xl)/var(--line-height-lg) var(--font-sans);
   letter-spacing: -.02em;
   text-wrap: balance;
   overflow-wrap: anywhere;
-}
-
-@media (max-width: 359px) {
-  .test-feed__intro h1 {
-    font-size: var(--font-size-xl);
-  }
 }
 
 .test-feed__status {
@@ -197,7 +173,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--document-gap);
-  padding-top: var(--header-content-gap);
+  padding-top: var(--space-6);
 }
 
 /* Граница разделов ленты — 16 после предыдущего и 24 перед следующим. */

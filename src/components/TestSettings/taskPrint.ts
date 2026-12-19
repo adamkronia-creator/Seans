@@ -1,3 +1,4 @@
+import type { TestBlankData } from '../../data/testBlank';
 import type { Content } from 'pdfmake/interfaces';
 import { TASK_SCALE_LOW, TASK_SCALE_HIGH, type TaskField, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
 
@@ -5,11 +6,12 @@ export type TaskFileFormat = 'docx' | 'pdf';
 
 type PrintItem =
   | { kind: 'title' | 'heading' | 'prompt' | 'body' | 'example' | 'option'; text: string }
-  | { kind: 'lines'; count: number };
+  | { kind: 'lines'; count: number }
+  | { kind: 'question'; text: string; answers: string[] };
 
 function makeWorksheet(title: string, data: TaskSettingsData, form: string, options: TaskFormOptions) {
   const items: PrintItem[] = [];
-  const text = (kind: Exclude<PrintItem, { kind: 'lines' }>['kind'], value?: string) => {
+  const text = (kind: Exclude<PrintItem, { kind: 'lines' | 'question' }>['kind'], value?: string) => {
     if (value) items.push({ kind, text: value });
   };
   const lines = (count: number) => items.push({ kind: 'lines', count });
@@ -119,6 +121,12 @@ async function makePdf(title: string, items: PrintItem[]): Promise<Blob> {
       const y = (index + 1) * 21;
       return { type: 'line', x1: 0, y1: y, x2: 499, y2: y, lineWidth: 0.6, lineColor: '#949494' };
     }),
+  } : item.kind === 'question' ? {
+    unbreakable: true,
+    stack: [
+      { text: item.text, style: 'prompt' },
+      ...item.answers.map(text => ({ text, style: 'option' })),
+    ],
   } : {
     text: item.text,
     style: item.kind,
@@ -154,6 +162,14 @@ async function makeDocx(title: string, items: PrintItem[]): Promise<Blob> {
         children: [new TextRun(' ')],
       }));
     }
+    if (item.kind === 'question') {
+      return [item.text, ...item.answers].map((text, i) => new Paragraph({
+        keepNext: i < item.answers.length,
+        keepLines: true,
+        spacing: { before: i === 0 ? 160 : 0, after: 80 },
+        children: [new TextRun({ text, bold: i === 0 })],
+      }));
+    }
     const heading = item.kind === 'heading' ? HeadingLevel.HEADING_1 : item.kind === 'title' ? HeadingLevel.TITLE : undefined;
     return new Paragraph({
       heading,
@@ -173,7 +189,25 @@ async function makeDocx(title: string, items: PrintItem[]): Promise<Blob> {
 }
 
 export async function downloadTask(format: TaskFileFormat, title: string, data: TaskSettingsData, form: string, options: TaskFormOptions) {
-  const items = makeWorksheet(title, data, form, options);
+  return downloadFile(format, title, makeWorksheet(title, data, form, options));
+}
+
+export function downloadTest(format: TaskFileFormat, title: string, blank: TestBlankData, form: string) {
+  const items: PrintItem[] = [{ kind: 'title', text: title }];
+  if (form && form !== 'Единая') items.push({ kind: 'body', text: 'Форма бланка: ' + form });
+  items.push({ kind: 'heading', text: 'Регламент выполнения' });
+  blank.rules.forEach(text => items.push({ kind: 'body', text }));
+  blank.questions.forEach((q, index) => {
+    if (q.heading) items.push({ kind: 'heading', text: q.heading });
+    const answers = q.opposite !== undefined
+      ? [q.answers.map(value => '[   ] ' + value).join('     '), q.opposite]
+      : q.answers.map((value, i) => '[   ]  ' + (blank.numbered === false ? '' : (i + 1) + '. ') + value);
+    items.push({ kind: 'question', text: `№ ${index + 1}. ${q.prompt}`.trim(), answers });
+  });
+  return downloadFile(format, title, items);
+}
+
+async function downloadFile(format: TaskFileFormat, title: string, items: PrintItem[]) {
   const blob = await (format === 'docx' ? makeDocx(title, items) : makePdf(title, items));
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

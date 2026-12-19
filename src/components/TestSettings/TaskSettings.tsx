@@ -16,7 +16,7 @@ import { HelpContext } from '../OptionHelp/HelpScenes';
 import { ConfirmSheet, TaskPassHeader } from './PassParts';
 import { FavoriteButton } from '../LibraryCard/FavoriteButton';
 import { TaskForm } from './TaskForm';
-import { TaskDownloadSheet } from './TaskDownloadSheet';
+import { DownloadButton, TaskDownloadSheet } from './TaskDownloadSheet';
 import { Paragraphs } from './TaskParts';
 import { TaskPass } from './TaskPass';
 import { TaskScheduleFields } from './TaskScheduleFields';
@@ -460,13 +460,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           <button type="button" className="test-settings__cta-button" disabled={missingText} onClick={() => setSheet('send')}>
             Использовать
           </button>
-          <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost task-settings__download"
-            aria-label="Скачать задание" aria-haspopup="dialog" onClick={() => setSheet('download')}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
-              <path d="M7 3v6h9V3M7 21v-8h10v8M13 5v2" />
-            </svg>
-          </button>
+          <DownloadButton label="Скачать задание" onClick={() => setSheet('download')} />
         </div>
       )}
 

@@ -1,3 +1,4 @@
+import { DownloadButton, TaskDownloadSheet } from './TaskDownloadSheet';
 import { ClientMessagePanel, SettingsPanel } from './SettingsPanels';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { TestDescription } from './TestDescription';
@@ -316,7 +317,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   const missingText = needsCompletionText(completion);
   const [shuffle, setShuffle] = useState(sentOptions?.shuffle ?? passRequest?.shuffle ?? false);
   const [saveBlank, setSaveBlank] = useState(sentOptions?.saveBlank ?? passRequest?.saveBlank ?? true);
-  const [sheet, setSheet] = useState<'preview' | 'send' | null>(null);
+  const [sheet, setSheet] = useState<'preview' | 'send' | 'download' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   // Вместо настроек можно открыть бланк, пример заключения или прохождение
   const [view, setView] = useState<View>(passRequest && testBlank(test.id) ? 'pass' : 'settings');
@@ -412,7 +413,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         />
       ) : view === 'conclusion' && conclusion ? (
         <TestConclusion data={conclusion} form={form}
-          report={{ test, status: 'Пример заключения', position: reportPosition, onBack: stepBack }} />
+          report={{ test, position: reportPosition, onBack: stepBack }} />
       ) : view === 'blank' && blank ? (
         <ScrollHost className="test-settings__scroll ts-material-page" key="blank">
           <TestBlank data={blank} />
@@ -515,6 +516,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
           <button type="button" className="test-settings__cta-button" disabled={missingText} onClick={() => setSheet('send')}>
             Использовать
           </button>
+          {blank && <DownloadButton label="Скачать бланк" onClick={() => setSheet('download')} />}
         </div>
       )}
       </>
@@ -522,6 +524,9 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
 
       {toast && <Toast text={toast} className={view === 'settings' ? 'test-settings__toast--cta' : undefined} />}
 
+      {sheet === 'download' && blank && (
+        <TaskDownloadSheet title={test.title} form={form} blank={blank} onClose={() => setSheet(null)} />
+      )}
       {sheet === 'preview' && blank && (
         <PreviewSheet title={test.title} onClose={() => setSheet(null)}>
           <TestPreview test={test} blank={blank} blind={blind} {...completionOptions(completion)} duration={data.duration} message={messageOn ? message : ''} screen />
