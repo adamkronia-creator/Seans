@@ -36,8 +36,9 @@
 }
 
 [data-pm] .test-document .tf-entry-panel__title {
-  font: var(--type-title);
-  letter-spacing: -0.02em;
+  font: var(--type-body);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: normal;
   text-wrap: pretty;
 }
 
@@ -304,4 +305,50 @@
 .test-report [data-feed-part] > .conclusion-panel {
   min-width: 0;
   scroll-margin-top: var(--space-4);
+}
+
+/* Панель действий занимает место нижней навигации только в тестах. */
+[data-pm] .app__content:has(.test-settings.test-document) + .tabbar-glass {
+  display: none;
+}
+
+[data-pm] .test-settings.test-document {
+  --actions-bottom: var(--bottom-dock-inset);
+  --scroll-bottom-actions: calc(var(--bottom-dock-top) + var(--block-gap));
+  --scroll-bottom-tabbar: calc(var(--safe-bottom) + var(--block-gap));
+  --page-bottom: calc(var(--bottom-dock-inset) + var(--space-2));
+}
+
+[data-pm] .test-settings.test-document > .test-settings__cta :is(.test-settings__cta-button, .test-pass__back) {
+  height: var(--size-bar);
+  box-shadow: var(--glass-shadow-panel);
+}
+
+[data-pm] .test-settings.test-document > .test-settings__cta .task-settings__download {
+  width: var(--size-bar);
+  flex-basis: var(--size-bar);
+}
+
+.test-document .cc-more .ts-desc__toggle {
+  gap: var(--space-2);
+  background: transparent;
+}
+
+.test-document .cc-more svg {
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.test-document .cc-more [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .test-document .cc-more svg {
+    transition: transform var(--collapse-time) var(--collapse-ease);
+  }
+}
+
+.test-document .cc-rest {
+  overflow-anchor: none;
 }

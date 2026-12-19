@@ -188,18 +188,33 @@
 }
 
 /* Данные читаются парами. У переключателей вся строка доступна для касания. */
-[data-pm] .test-feed .task-settings__panel .ts-rows {
-  row-gap: 0;
+[data-pm] .test-document .test-feed .task-settings__panel:has(.ts-rows) {
+  overflow: visible;
 }
 
-[data-pm] .test-feed .test-feed__switches {
-  margin-top: calc(-1 * var(--space-2));
+[data-pm] .test-feed .task-settings__panel .ts-rows {
+  row-gap: calc(var(--task-option-divider-gap) * 2 + var(--hairline));
+}
+
+.test-feed .ts-rows > li {
+  position: relative;
+}
+
+[data-pm] .test-feed .task-settings__panel .ts-rows > li + li::before {
+  content: '';
+  position: absolute;
+  display: block;
+  inset: auto 0 auto calc(-1 * var(--page-gutter));
+  top: calc(-1 * (var(--task-option-divider-gap) + var(--hairline)));
+  height: var(--hairline);
+  background: var(--divider);
 }
 
 [data-pm] .test-feed .test-feed__switches .ts-row {
-  min-height: var(--size-touch);
+  min-height: 0;
   gap: var(--document-control);
-  padding-block: 0;
+  padding-block: var(--space-2);
+  margin-block: calc(-1 * var(--space-2));
   cursor: pointer;
 }
 
@@ -211,14 +226,6 @@
   font: var(--type-body);
 }
 
-[data-pm] .test-feed .task-settings__panel .ts-info-rows {
-  row-gap: var(--document-copy);
-}
-
-[data-pm] .test-feed .ts-info-rows .ts-row {
-  align-items: baseline;
-}
-
 [data-pm] .test-feed .ts-info-rows .ts-row__label {
   color: var(--text-secondary);
 }
@@ -228,8 +235,10 @@
   overflow-wrap: anywhere;
 }
 
-[data-pm] .test-settings .test-feed .test-feed__page .ts-row::before {
-  content: none;
+.test-feed .blank-answer__radio {
+  order: 1;
+  margin-inline-start: auto;
+  margin-top: 0;
 }
 
 .test-feed .task-settings__prose.ts-scale__list {
@@ -302,9 +311,6 @@
   background: color-mix(in srgb, var(--action-primary) 12%, var(--palette-white));
 }
 
-.test-feed .blank-answer__radio {
-  margin-top: 0;
-}
 
 .test-feed .blank-answer:has(:disabled) {
   cursor: default;

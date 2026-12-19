@@ -51,12 +51,20 @@ export function TestFeed({ test, status, position, onBack, sections }: FeedNavig
     const links = page.querySelector<HTMLElement>('.test-feed__links')!;
     const intro = page.querySelector<HTMLElement>('.test-feed__intro')!;
     const parts = Array.from(page.querySelectorAll<HTMLElement>('[data-feed-part]'));
+    const down = page.parentElement?.querySelector<HTMLElement>('.scroll-host__down');
+    const controls = Array.from(page.querySelectorAll<HTMLElement>('.blank-answer__radio, .switch'));
     const sync = () => {
       const y = page.scrollTop;
       position.current = y;
       head.toggleAttribute('data-solid', y > head.offsetHeight);
       const edge = y + head.offsetHeight + links.offsetHeight + 1;
-      setFar(page.scrollHeight - page.clientHeight - y > SHOW_FROM);
+      // Не перекрываем правые метки и переключатели плавающей стрелкой.
+      const far = page.scrollHeight - page.clientHeight - y > SHOW_FROM;
+      const blocked = far && down && controls.some(control => {
+        const top = control.getBoundingClientRect().top - page.getBoundingClientRect().top;
+        return top < down.offsetTop + down.offsetHeight && top + control.offsetHeight > down.offsetTop;
+      });
+      setFar(far && !blocked);
       const end = y + page.clientHeight >= page.scrollHeight - 1;
       setActive(end ? parts.length - 1 : parts.reduce((current, part, i) => edge >= part.offsetTop ? i : current, 0));
     };

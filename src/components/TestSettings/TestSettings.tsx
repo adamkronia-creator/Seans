@@ -1,3 +1,9 @@
+import EyeIcon from '../../assets/icons/solar/eye.svg?react';
+import ShuffleIcon from '../../assets/icons/solar/shuffle.svg?react';
+import ArchiveIcon from '../../assets/icons/solar/archive-minimalistic.svg?react';
+import ClockIcon from '../../assets/icons/solar/history.svg?react';
+import ListIcon from '../../assets/icons/solar/clipboard-list.svg?react';
+import AgeIcon from '../../assets/icons/solar/balloon.svg?react';
 import { DownloadButton, TaskDownloadSheet } from './TaskDownloadSheet';
 import { ClientMessagePanel, SettingsPanel } from './SettingsPanels';
 import { EmptyState } from '../EmptyState/EmptyState';
@@ -431,12 +437,13 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
             <SettingsPanel title="Прохождение">
               <ul className="ts-rows test-feed__switches">
                 {[
-                  { label: 'Слепое тестирование', checked: blind, onChange: setBlind },
-                  { label: 'Перемешать вопросы', checked: shuffle, onChange: setShuffle },
-                  { label: SAVE_BLANK_LABEL, checked: saveBlank, onChange: setSaveBlank },
-                ].map(option => (
+                  { label: 'Слепое тестирование', Icon: EyeIcon, checked: blind, onChange: setBlind },
+                  { label: 'Перемешать вопросы', Icon: ShuffleIcon, checked: shuffle, onChange: setShuffle },
+                  { label: SAVE_BLANK_LABEL, Icon: ArchiveIcon, checked: saveBlank, onChange: setSaveBlank },
+                ].map(({ Icon, ...option }) => (
                   <li key={option.label}>
                     <label className="ts-row">
+                      <Icon className="ts-row__icon" aria-hidden="true" />
                       <span className="ts-row__label">{option.label}</span>
                       <Switch {...option} disabled={locked} />
                     </label>
@@ -457,9 +464,9 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
             {(data.duration || data.questions !== undefined || data.age) && (
               <SettingsPanel title="Общая информация:">
                 <ul className="ts-rows ts-info-rows">
-                  {data.duration && <Row label="Время прохождения" value={data.duration} />}
-                  {data.questions !== undefined && <Row label="Количество вопросов" value={data.questions} />}
-                  {data.age && <Row label="Возраст" value={data.age} />}
+                  {data.duration && <Row Icon={ClockIcon} label="Время прохождения" value={data.duration} />}
+                  {data.questions !== undefined && <Row Icon={ListIcon} label="Количество вопросов" value={data.questions} />}
+                  {data.age && <Row Icon={AgeIcon} label="Возраст" value={data.age} />}
                 </ul>
               </SettingsPanel>
             )}

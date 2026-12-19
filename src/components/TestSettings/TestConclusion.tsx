@@ -1,5 +1,10 @@
+import ArrowDownIcon from '../../assets/icons/solar/arrow-down.svg?react';
+import CalendarIcon from '../../assets/icons/solar/calendar.svg?react';
+import ClockIcon from '../../assets/icons/solar/history.svg?react';
+import DurationIcon from '../../assets/icons/solar/stopwatch-play.svg?react';
+import AgeIcon from '../../assets/icons/solar/balloon.svg?react';
+import FormIcon from '../../assets/icons/solar/clipboard.svg?react';
 import { ReadMoreLabel } from './ReadMoreLabel';
-import { anchorToggle } from '../../utils/anchorToggle';
 import { useMemo, useState, type ReactNode } from 'react';
 import { IconTestReportExtra, IconTestReportMain } from '../icons';
 import { levelOf, levelsOf, showsCode, type ConclusionData, type ConclusionScale } from '../../data/conclusions';
@@ -292,16 +297,6 @@ function ScaleBlock({
 
 function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: ConclusionScale; onChart?: () => void }) {
   const [open, setOpen] = useState(false);
-  const toggleDetails = (trigger: HTMLButtonElement) => {
-    const body = trigger.closest('.tf-entry-panel__body');
-    const rest = body?.querySelector<HTMLElement>(':scope > .cc-rest');
-    anchorToggle(
-      trigger,
-      rest ?? null,
-      () => setOpen(!open),
-      !open && rest ? { reveal: rest } : undefined,
-    );
-  };
   // Вид как у СМОЛ: полоса с границами диапазонов, расшифровка с «Читать далее»
   const flat = data.overview || !!data.flat;
   const pct = Math.round((scale.score / scale.max) * 100);
@@ -368,13 +363,14 @@ function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: Conc
       </div>
       {flat && order.length > 1 && (
         <>
+          <div className="cc-more">
+            <button type="button" className="ts-desc__toggle" aria-expanded={open} onClick={() => setOpen(value => !value)}>
+              <ReadMoreLabel open={open} />
+              <ArrowDownIcon aria-hidden="true" />
+            </button>
+          </div>
           <div className={`cc-rest${open ? ' cc-rest--open' : ''}`} aria-hidden={!open}>
             <div className="cc-rest__inner">{order.slice(1).map(renderLevel)}</div>
-          </div>
-          <div className="cc-more">
-            <button type="button" className="ts-desc__toggle" aria-expanded={open} onClick={(event) => toggleDetails(event.currentTarget)}>
-              <ReadMoreLabel open={open} />
-            </button>
           </div>
         </>
       )}
@@ -422,13 +418,14 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, cli
           {() => (
             <ul className="ts-rows ts-info-rows">
               {[
-                { label: 'Дата прохождения', value: info.date },
-                { label: 'Время прохождения', value: info.time },
-                { label: 'Длительность', value: info.duration },
-                { label: 'Возраст', value: info.age },
-                { label: 'Форма бланка', value: form === 'Единая' ? '' : form },
-              ].map(({ label, value }) => value && (
+                { Icon: CalendarIcon, label: 'Дата прохождения', value: info.date },
+                { Icon: ClockIcon, label: 'Время прохождения', value: info.time },
+                { Icon: DurationIcon, label: 'Длительность', value: info.duration },
+                { Icon: AgeIcon, label: 'Возраст', value: info.age },
+                { Icon: FormIcon, label: 'Форма бланка', value: form === 'Единая' ? '' : form },
+              ].map(({ Icon, label, value }) => value && (
                 <li className="ts-row ts-row--info" key={label}>
+                  <Icon className="ts-row__icon" aria-hidden="true" />
                   <span className="ts-row__label">{label}</span>
                   <span className="ts-row__value">{value}</span>
                 </li>
