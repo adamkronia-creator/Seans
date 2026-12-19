@@ -51,7 +51,7 @@
   background: var(--bg-raised);
 }
 
-.test-feed__bar[data-solid]::after {
+.test-feed__bar[data-solid]:not(:has(.test-pass__bar))::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
@@ -111,7 +111,7 @@
 
 .test-feed__intro {
   padding-top: var(--safe-top);
-  padding-bottom: calc(var(--space-4) - var(--controls-gap));
+  padding-bottom: calc(var(--space-3) - var(--controls-gap));
 }
 
 .test-feed__intro:not(:has(.test-feed__cover)) {
@@ -127,16 +127,8 @@
   object-fit: cover;
 }
 
-.test-feed__intro h1 {
-  margin: var(--space-4) 0 0;
-  font: 650 var(--font-size-xl)/var(--line-height-lg) var(--font-sans);
-  letter-spacing: -.02em;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-
 .test-feed__status {
-  margin: var(--document-item) 0 0;
+  margin: 0;
   color: var(--text-secondary);
   font: var(--font-size-sm)/var(--line-height-sm) var(--font-sans);
 }
@@ -382,4 +374,47 @@
 
 @media (prefers-reduced-motion: reduce) {
   .test-feed__bar { transition: none; }
+}
+
+.test-document .test-feed__bar:not(.test-feed > *) {
+  position: relative;
+  inset: auto;
+  flex: none;
+  height: calc(var(--safe-top) + var(--size-bar));
+  display: grid;
+  grid-template-columns: var(--size-touch) minmax(0, 1fr) var(--size-touch);
+  justify-items: center;
+}
+
+.test-feed__bar > .test-feed__back { justify-self: start; }
+.test-feed__bar > button:not(.test-feed__back) { justify-self: end; }
+
+.test-feed__bar .test-feed__badge {
+  max-width: 100%;
+}
+
+.test-document .test-feed__bar:has(.task-pass-header__steps) {
+  grid-template-columns: var(--space-16) minmax(0, 1fr) var(--space-16);
+}
+
+.test-feed__bar:has(.task-pass-header__steps) .test-feed__badge {
+  padding-inline: var(--space-1);
+}
+
+@media (max-width: 359px) {
+  .test-feed__bar:has(.task-pass-header__steps) .test-feed__badge {
+    font-size: var(--font-size-sm);
+  }
+}
+
+.test-feed__bar > .task-pass-header__steps {
+  width: auto;
+  min-width: var(--size-touch);
+  font: var(--type-label);
+  white-space: nowrap;
+  padding-inline: var(--space-1);
+}
+
+.test-feed__bar > .task-pass-header__steps::after {
+  content: none;
 }

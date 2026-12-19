@@ -147,7 +147,7 @@
   grid-column: span 2;
 }
 
-.task-pass-header .test-pass__bar {
+.test-feed__bar .test-pass__bar {
   position: absolute;
   inset: auto 0 0;
   height: calc(var(--space-1) / 2);

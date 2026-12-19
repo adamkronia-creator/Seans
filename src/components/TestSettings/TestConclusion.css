@@ -546,15 +546,6 @@
   margin-top: var(--space-2);
 }
 
-.cc-more {
-  margin: 0;
-  padding-top: var(--space-1);
-}
-
-.cc-more .ts-desc__toggle {
-  margin: 0;
-}
-
 .cc-rest {
   display: grid;
   grid-template-rows: 0fr;

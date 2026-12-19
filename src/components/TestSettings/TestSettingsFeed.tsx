@@ -1,9 +1,7 @@
 import { useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent, type ReactNode } from 'react';
-import { type LibraryTest, toggleFavorite, useFavorites } from '../../data/library';
+import { type LibraryTest } from '../../data/library';
 import { edgeTouch, reducedMotion, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
-import { typo } from '../../utils/typography';
-import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
-import { FavoriteButton } from '../LibraryCard/FavoriteButton';
+import { TestHeader } from './TestHeader';
 import { Chip } from '../Chip/Chip';
 import { useChipPill } from '../../utils/useChipPill';
 import { ScrollDownButton, SHOW_FROM } from '../ScrollHost/ScrollHost';
@@ -48,7 +46,7 @@ export function TestFeed({ test, phase, status, position, onBack, sections }: Fe
   status?: string;
   sections: [string, ReactNode][];
 }) {
-  const favorite = useFavorites().has(test.id);
+  const jumping = useRef(false);
   const scroll = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
   const { row: nav, onPosition } = useChipPill();
@@ -69,6 +67,11 @@ export function TestFeed({ test, phase, status, position, onBack, sections }: Fe
     const parts = Array.from(page.querySelectorAll<HTMLElement>('[data-feed-part]'));
     const down = page.parentElement?.querySelector<HTMLElement>('.scroll-host__down');
     const controls = Array.from(page.querySelectorAll<HTMLElement>('.blank-answer__radio, .switch'));
+    let settle: number | undefined;
+    const release = () => {
+      window.clearTimeout(settle);
+      jumping.current = false;
+    };
     const sync = () => {
       const y = page.scrollTop;
       position.current = y;
@@ -81,6 +84,12 @@ export function TestFeed({ test, phase, status, position, onBack, sections }: Fe
         return top < down.offsetTop + down.offsetHeight && top + control.offsetHeight > down.offsetTop;
       });
       setFar(far && !blocked);
+      // При переходе через несколько разделов не подсвечиваем промежуточные.
+      if (jumping.current) {
+        window.clearTimeout(settle);
+        settle = window.setTimeout(() => { release(); sync(); }, 140);
+        return;
+      }
       const end = y + page.clientHeight >= page.scrollHeight - 1;
       setActive(end ? parts.length - 1 : parts.reduce((current, part, i) => edge >= part.offsetTop ? i : current, 0));
     };
@@ -88,16 +97,24 @@ export function TestFeed({ test, phase, status, position, onBack, sections }: Fe
     sync();
     const observer = new ResizeObserver(sync);
     [page, head, intro, links, ...parts].forEach(part => observer.observe(part));
+    page.addEventListener('wheel', release, { passive: true });
+    page.addEventListener('pointerdown', release);
     page.addEventListener('scroll', sync, { passive: true });
     return () => {
       page.removeEventListener('scroll', sync);
+      release();
+      page.removeEventListener('wheel', release);
+      page.removeEventListener('pointerdown', release);
       observer.disconnect();
     };
   }, [position]);
 
   function jump(index: number) {
     const part = scroll.current?.querySelector<HTMLElement>(`[data-feed-part="${index}"]`);
-    part?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'instant' : 'smooth' });
+    if (!part) return;
+    jumping.current = true;
+    setActive(index);
+    part.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'instant' : 'smooth' });
   }
 
   // Жест от края обрабатывает приложение. Вертикальная прокрутка и редактирование
@@ -140,13 +157,7 @@ export function TestFeed({ test, phase, status, position, onBack, sections }: Fe
 
   return (
     <div className="test-feed">
-      <header ref={bar} className="test-feed__bar">
-        <button type="button" className="test-feed__back" aria-label="Назад" onClick={onBack}>
-          <IconBack aria-hidden="true" />
-        </button>
-        <span className="test-feed__badge">{test.abbr || test.title}: {phase}</span>
-        <FavoriteButton plain title={test.title} favorite={favorite} onToggle={() => toggleFavorite(test.id)} />
-      </header>
+      <TestHeader test={test} status={phase} barRef={bar} onBack={onBack} />
       <div className="test-settings__scroll test-feed__page" ref={scroll} data-no-swipe-back
         onPointerDownCapture={startSwipe} onPointerMoveCapture={trackSwipe}
         onPointerUpCapture={finishSwipe} onPointerCancelCapture={() => { gesture.current = null; }}
@@ -158,8 +169,6 @@ export function TestFeed({ test, phase, status, position, onBack, sections }: Fe
         }}>
         <div className="test-feed__intro">
           {test.catalogCover && <img className="test-feed__cover" src={test.catalogCover} alt="" />}
-          <h1>{typo(test.title)}</h1>
-          {status && <p className="test-feed__status">{status}</p>}
         </div>
         <nav className="test-feed__links" aria-label="Разделы теста">
           <div ref={nav} className="screen-header__chips ts-settings-chips">
@@ -170,7 +179,10 @@ export function TestFeed({ test, phase, status, position, onBack, sections }: Fe
           </div>
         </nav>
         {sections.map(([name, content], i) => (
-          <section key={name} data-feed-part={i} aria-label={name}>{content}</section>
+          <section key={name} data-feed-part={i} aria-label={name}>
+            {i === 0 && status && <p className="test-feed__status">{status}</p>}
+            {content}
+          </section>
         ))}
       </div>
       <ScrollDownButton far={far} label="Отмотать вниз" onClick={() => {

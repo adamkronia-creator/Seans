@@ -1,6 +1,4 @@
-import { anchorToggle } from '../../utils/anchorToggle';
 import ArrowDownIcon from '../../assets/icons/solar/arrow-down.svg?react';
-import { ReadMoreLabel } from './ReadMoreLabel';
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { IconTestReportExtra, IconTestReportMain } from '../icons';
 import { levelOf, levelsOf, showsCode, type ConclusionLevel, type ConclusionData, type ConclusionScale } from '../../data/conclusions';
@@ -306,36 +304,21 @@ function ScaleRange({ level, title, paragraphs, current }: {
       <span className="cc-range__bounds">{rangeText(level.range)}</span>
     </>
   );
-  const remaining = current ? paragraphs.slice(1) : paragraphs;
+  const copy = paragraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>);
   const disclosure = { 'aria-expanded': open, 'aria-controls': id };
   return (
     <section className="cc-range">
       <h3 className="cc-range__title">
-        {current || !remaining.length ? heading : (
+        {current || !paragraphs.length ? heading : (
           <button type="button" {...disclosure} onClick={() => setOpen(!open)}>
             {heading}
             <ArrowDownIcon aria-hidden="true" />
           </button>
         )}
       </h3>
-      {current && paragraphs[0] && <p>{paragraphs[0]}</p>}
-      {remaining.length > 0 && (
+      {current ? copy : (
         <div id={id} className={`cc-rest${open ? ' cc-rest--open' : ''}`} aria-hidden={!open}>
-          <div className="cc-rest__inner">
-            {remaining.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
-          </div>
-        </div>
-      )}
-      {current && remaining.length > 0 && (
-        <div className="cc-more">
-          <button type="button" className="ts-desc__toggle" {...disclosure} onClick={({ currentTarget }) => {
-            if (!open) return setOpen(true);
-            const rest = currentTarget.parentElement?.previousElementSibling;
-            anchorToggle(currentTarget, rest instanceof HTMLElement ? rest : null, () => setOpen(false), { pinTrigger: true });
-          }}>
-            <ReadMoreLabel open={open} />
-            <ArrowDownIcon aria-hidden="true" />
-          </button>
+          <div className="cc-rest__inner">{copy}</div>
         </div>
       )}
     </section>

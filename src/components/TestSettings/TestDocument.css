@@ -36,8 +36,7 @@
 }
 
 [data-pm] .test-document .tf-entry-panel__title {
-  font: var(--type-body);
-  font-weight: var(--font-weight-medium);
+  font: var(--font-weight-medium) var(--font-size-lg)/var(--line-height-lg) var(--font-sans);
   letter-spacing: normal;
   text-wrap: pretty;
 }
@@ -316,32 +315,6 @@
   flex-basis: var(--size-bar);
 }
 
-.test-document .cc-more .ts-desc__toggle {
-  gap: var(--space-2);
-  background: transparent;
-}
-
-.test-document .cc-more svg {
-  width: var(--size-icon);
-  height: var(--size-icon);
-}
-
-.test-document .cc-more [aria-expanded="true"] svg {
-  transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .test-document .cc-more svg {
-    transition: transform var(--collapse-time) var(--collapse-ease);
-  }
-}
-
 .test-document .cc-rest {
   overflow-anchor: none;
-}
-
-
-.test-document .task-pass-header__subtitle {
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
 }
