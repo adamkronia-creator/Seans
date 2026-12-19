@@ -6,7 +6,6 @@ import { SwipePager } from '../SwipePager/SwipePager';
 import { useLayer } from '../../utils/layer';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { IconBookmarkMk } from '../ChatItem/ChatIcons';
-import { TaskHeart } from '../LibraryCard/FavoriteButton';
 import { Badge } from '../Badge/Badge';
 import { Chip } from '../Chip/Chip';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
@@ -18,9 +17,8 @@ type Entry = {
   name: string;
   short?: string;
   image?: string;
-  note: string;
+  note?: string;
   kind?: 'channel' | 'group' | 'person' | 'saved';
-  favorite?: boolean;
   unread?: number;
 };
 
@@ -138,10 +136,9 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
       ) : (
         <>
           <Picture item={entry} />
-          <span className="hub-caption"><strong>{entry.name}</strong><span>{entry.note}</span></span>
+          <span className="hub-caption"><strong>{entry.name}</strong>{entry.note && <span>{entry.note}</span>}</span>
         </>
       )}
-      {entry.favorite && <TaskHeart favorite />}
     </button>
   );
 

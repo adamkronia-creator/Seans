@@ -175,7 +175,7 @@ function LibraryList(p: ListProps) {
   const describe = (n: number) => `${n} ${plural(n, p.noun)}`;
   const marked = hasMarks(ctx.marks);
   const setFavorites = p.onSetFavorites;
-  const illustratedTests = catalog.kind === 'test' && p.catalogLayout === 'cards';
+  const illustratedFeed = p.catalogLayout === 'cards';
 
   const cards = (
     <ul ref={rows} className={`library-page__list${p.catalogLayout === 'cards' ? ' library-page__list--cards catalog-cards' : ''}`}>
@@ -194,7 +194,7 @@ function LibraryList(p: ListProps) {
             test={entry.item}
             cover={p.catalogLayout === 'cards' ? entry.item.catalogCover : undefined}
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
-            description={illustratedTests ? testCardDescription(id) : undefined}
+            description={illustratedFeed && catalog.kind === 'test' ? testCardDescription(id) : undefined}
             favorite={favorite}
             inlineFavorite={p.catalogLayout === 'list'}
             hasVariant={entry.d.facets.authorship?.includes('custom')}
@@ -249,7 +249,7 @@ function LibraryList(p: ListProps) {
   }
 
   return (
-    <div ref={scroller} className="library-page__page" data-test-feed={illustratedTests && total > 0 ? '' : undefined} data-filter-removal={p.animateFilterRemoval ? '' : undefined}>
+    <div ref={scroller} className="library-page__page" data-material-feed={illustratedFeed && total > 0 ? '' : undefined} data-filter-removal={p.animateFilterRemoval ? '' : undefined}>
       {(ctx.scope.length > 0 || marked) && <ResultsBar tokens={p.tokens} onResetFilters={p.onResetFilters} notes={notes} />}
       {(total > 0 || p.catalogLayout) && cards}
       {empty}
@@ -563,7 +563,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           heading={title}
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}
-          aside={<CatalogLayoutSwitch illustratedLabel={kind === 'test' ? 'Лента' : 'Карточки'} layout={layout} onLayout={setLayout} />}
+          aside={<CatalogLayoutSwitch illustratedLabel="Лента" layout={layout} onLayout={setLayout} />}
           onAvatarClick={() => switchTab('profile')}
           inlineSearch={
             <div ref={catalogSearch} className="catalog-search floating-search" {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
@@ -603,8 +603,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
             const item = byItem.get(id)!;
             return {
               id, name: item.title, image: item.icon,
-              note: (kind === 'test' ? item.abbr : taskApproachLabel(id)) ?? '',
-              favorite: favorites.has(id),
             };
           })}
           tools={<SearchFilters catalog={catalog} matches={matches} tokens={tokens} onOpen={openFilters} />}

@@ -62,7 +62,7 @@
   background: color-mix(in srgb, var(--palette-black) 62%, transparent);
   color: var(--palette-white);
   font: var(--type-meta);
-  font-weight: 700;
+  font-weight: var(--font-weight-medium);
 }
 
 [data-pm] .catalog-cards > li .test-card__body {

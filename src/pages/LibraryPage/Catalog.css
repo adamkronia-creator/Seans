@@ -47,6 +47,7 @@
 
 [data-pm] .catalog-library.messages .library-page__page {
   --pm-top: 0px;
+  --header-content-gap: var(--space-4);
   gap: var(--block-gap);
   padding: calc(var(--floating-controls-space) + var(--header-content-gap)) var(--page-gutter) var(--pm-bottom);
   scroll-padding-top: calc(var(--floating-controls-space) + var(--header-content-gap) - var(--floating-shift));
@@ -335,46 +336,45 @@
   color: var(--text-link);
 }
 
-/* Иллюстрированная лента тестов. Обложка следующего теста разделяет записи. */
-[data-pm] .catalog-library.messages .library-page__page[data-test-feed] {
-  --header-content-gap: 0px;
+/* Иллюстрированная лента. Обложка следующего материала разделяет записи. */
+[data-pm] .catalog-library.messages .library-page__page[data-material-feed] {
   background: var(--glass-card);
 }
 
-[data-pm] .catalog-library.messages [data-test-feed] > .catalog-cards {
+[data-pm] .catalog-library.messages [data-material-feed] > .catalog-cards {
   margin-inline: calc(-1 * var(--page-gutter));
   gap: 0;
 }
 
-[data-pm] .catalog-library [data-test-feed] .catalog-cards > li {
+[data-pm] .catalog-library [data-material-feed] .catalog-cards > li {
   background: none;
   border-radius: 0;
   outline: none;
   contain-intrinsic-size: auto 300px;
 }
 
-[data-pm] .catalog-library [data-test-feed] .test-card__avatar {
+[data-pm] .catalog-library [data-material-feed] .test-card__avatar {
   height: auto;
   aspect-ratio: 960 / 317;
   min-height: calc(2 * var(--space-16));
 }
 
-[data-pm] .catalog-library [data-test-feed] .test-card__body {
+[data-pm] .catalog-library [data-material-feed] .test-card__body {
   padding: var(--space-4) var(--page-gutter) var(--space-5);
 }
 
-[data-pm] .catalog-library [data-test-feed] .catalog-cards .test-card__title {
+[data-pm] .catalog-library [data-material-feed] .catalog-cards .test-card__title {
   font-size: var(--font-size-xl);
   line-height: var(--line-height-lg);
   -webkit-line-clamp: unset;
   text-wrap: balance;
 }
 
-[data-pm] .catalog-library [data-test-feed] .test-card__description {
+[data-pm] .catalog-library [data-material-feed] .test-card__description {
   text-wrap: pretty;
 }
 
-[data-pm] .catalog-library [data-test-feed] .catalog-cards .lib-card__facts {
+[data-pm] .catalog-library [data-material-feed] .catalog-cards .lib-card__facts {
   border: 0;
   padding-top: 0;
 }

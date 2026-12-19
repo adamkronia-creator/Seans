@@ -62,6 +62,10 @@
   --hub-offset: var(--floating-controls-space);
 }
 
+.screen .search-hub .hub-strip * {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
 .search-hub .hub-strip {
   display: flex;
   overflow-x: auto;
@@ -103,20 +107,26 @@
 }
 
 .hub-filters {
-  display: flex;
-  align-items: center;
+  position: absolute;
+  z-index: 1;
+  inset: calc(var(--hub-offset) + var(--floating-gap)) var(--floating-inset) auto;
   gap: var(--space-2);
-  margin-top: var(--hub-offset);
-  padding: var(--space-3) 0 var(--space-1) var(--chip-capsule-inset);
+  padding: 0;
+  border: var(--chip-capsule-pad) solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--controls-fill);
+  -webkit-backdrop-filter: var(--controls-blur);
+  backdrop-filter: var(--controls-blur);
 }
 
 .hub-filters + .hub-results {
-  --hub-offset: 0px;
+  --hub-offset: calc(var(--floating-controls-space) + var(--space-1));
 }
 
-.hub-filters .hub-strip {
+.hub-options {
+  padding-inline-end: var(--space-2);
+  display: flex;
   gap: var(--space-2);
-  padding: 0 var(--page-gutter) 0 0;
 }
 
 .hub-filters button {
@@ -137,7 +147,7 @@
 }
 
 .hub-time {
-  background: var(--controls-fill);
+  background: transparent;
   color: var(--text-secondary);
 }
 
@@ -253,7 +263,6 @@ span.hub-picture {
 }
 
 .hub-row {
-  --favorite-icon-size: var(--space-4);
   display: flex;
   align-items: center;
   width: 100%;
