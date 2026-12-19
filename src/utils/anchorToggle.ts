@@ -16,6 +16,7 @@ interface ToggleAnchor {
   inset?: number;
   /** Двигать прокрутку только там, где текст или кнопка уходят за видимую область. */
   keepVisible?: boolean;
+  pinTrigger?: boolean;
 }
 
 /** Пока меняется высота блока, держим видимым нажатый элемент или начало нового текста. */
@@ -23,7 +24,7 @@ export function anchorToggle(
   trigger: HTMLElement,
   animated: HTMLElement | null,
   update: () => void,
-  { reveal, inset = 0, keepVisible = false }: ToggleAnchor = {},
+  { reveal, inset = 0, keepVisible = false, pinTrigger = false }: ToggleAnchor = {},
 ) {
   const scroller = scrollContainer(trigger);
   if (!scroller || !animated) {
@@ -41,7 +42,7 @@ export function anchorToggle(
   const height = Math.max(0, bottom - top);
   const pressed = trigger.getBoundingClientRect();
   const from = pressed.top + pressed.height / 2;
-  const target = Math.max(top + height * 0.35, Math.min(from, bottom - height * 0.35));
+  const target = pinTrigger ? from : Math.max(top + height * 0.35, Math.min(from, bottom - height * 0.35));
   const previous = scroller.style.overflowAnchor;
   scroller.style.overflowAnchor = 'none';
   const interrupts = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;

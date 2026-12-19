@@ -1,3 +1,4 @@
+import { anchorToggle } from '../../utils/anchorToggle';
 import ArrowDownIcon from '../../assets/icons/solar/arrow-down.svg?react';
 import CalendarIcon from '../../assets/icons/solar/calendar.svg?react';
 import ClockIcon from '../../assets/icons/solar/history.svg?react';
@@ -299,7 +300,9 @@ function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: Conc
   const [open, setOpen] = useState(false);
   // Вид как у СМОЛ: полоса с границами диапазонов, расшифровка с «Читать далее»
   const flat = data.overview || !!data.flat;
-  const pct = Math.round((scale.score / scale.max) * 100);
+  const pct = scale.score / scale.max * 100;
+  const bands = scale.leveled ? levelsOf(data, scale) : [];
+  const ticks = scale.leveled ? (scale.ticks ?? data.ticks) : percentTicks(scale.max);
   const level = scale.leveled ? levelOf(data, scale.score, scale) : undefined;
   // Сначала диапазон клиента, затем остальные по возрастанию
   const order = level ? [level, ...levelsOf(data, scale).filter((l) => l.key !== level.key)] : [];
@@ -325,52 +328,45 @@ function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: Conc
       <div className="cc-part">
       <div className="cc-scale">
         <p className="cc-scale__text">{sentence(scale.about)}</p>
-        <p className="cc-scale__text">
-          Шкала имеет{' '}
-          <strong className={level ? `cc-tone--${level.tone}` : 'cc-tone--accent'}>
-            {fmt(scale.score)} {pointsWord(scale.score)}
-          </strong>{' '}
-          из {fmt(scale.max)} <span className="cc-muted">({pct}%)</span>
-          {level ? (
-            <>
-              , что {level.verdictPre}
-              <strong className={`cc-tone--${level.tone}`}>{level.verdict}</strong>
-              {level.verdictPost}
-            </>
-          ) : null}
-          .
-        </p>
-        {flat ? (
-          <div
-            className={`cc-single cc-single--flat${onChart ? ' cc-row' : ''}`}
-            {...(onChart ? { role: 'button', tabIndex: 0, 'aria-label': 'К диаграмме шкал', onClick: onChart, onKeyDown: (e: React.KeyboardEvent) => e.key === 'Enter' && onChart() } : {})}
-          >
-            <div className="cc-bar">
-              <Bar data={data} scale={scale} />
-            </div>
-            <Axis kind="single" ticks={scale.leveled ? (scale.ticks ?? data.ticks) : percentTicks(scale.max)} max={scale.max} percent={!scale.leveled} flat />
+        <div className={`cc-score cc-tone--${level?.tone ?? 'accent'}${onChart ? ' cc-row' : ''}`}
+          {...(onChart ? { role: 'button', tabIndex: 0, onClick: onChart,
+            onKeyDown: (e: React.KeyboardEvent) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onChart();
+              }
+            } } : {})}>
+          <div className="cc-score__summary">
+            <strong>{fmt(scale.score)}</strong>
+            <span>{pointsWord(scale.score)} из {fmt(scale.max)}</span>
+            <span>{fmt(Math.round(pct * 10) / 10)}%</span>
           </div>
-        ) : (
-          <div className={`cc-single${data.overview ? '' : ' cc-single--plain'}`}>
-            <div className="cc-bar">
-              <Bar data={data} scale={scale} />
-            </div>
-            <Axis kind="single" ticks={scale.leveled ? (scale.ticks ?? data.ticks) : [0, scale.max]} max={scale.max} />
+          <div className="cc-score__track" aria-hidden="true">
+            {bands.map((band, i) => (
+              <span key={band.key} className={`cc-tone--${band.tone}`}
+                style={{ flexGrow: ((bands[i + 1]?.from ?? scale.max) - (i ? band.from : 0)) }} />
+            ))}
+            <i style={{ left: `${pct}%` }} />
           </div>
-        )}
+          <Axis kind="single" ticks={ticks} max={scale.max} percent={!scale.leveled} flat />
+        </div>
       </div>
       {(flat ? order.slice(0, 1) : order).map(renderLevel)}
       </div>
       {flat && order.length > 1 && (
         <>
+          <div className={`cc-rest${open ? ' cc-rest--open' : ''}`} aria-hidden={!open}>
+            <div className="cc-rest__inner">{order.slice(1).map(renderLevel)}</div>
+          </div>
           <div className="cc-more">
-            <button type="button" className="ts-desc__toggle" aria-expanded={open} onClick={() => setOpen(value => !value)}>
+            <button type="button" className="ts-desc__toggle" aria-expanded={open} onClick={({ currentTarget }) => {
+              if (!open) return setOpen(true);
+              const rest = currentTarget.parentElement?.previousElementSibling;
+              anchorToggle(currentTarget, rest instanceof HTMLElement ? rest : null, () => setOpen(false), { pinTrigger: true });
+            }}>
               <ReadMoreLabel open={open} />
               <ArrowDownIcon aria-hidden="true" />
             </button>
-          </div>
-          <div className={`cc-rest${open ? ' cc-rest--open' : ''}`} aria-hidden={!open}>
-            <div className="cc-rest__inner">{order.slice(1).map(renderLevel)}</div>
           </div>
         </>
       )}
@@ -523,7 +519,7 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, cli
   sections.push(['Заключение', details]);
   return (
     <div className="test-report">
-      <TestFeed {...report} sections={sections} />
+      <TestFeed {...report} phase={report.status ? 'Результат' : 'Пример'} sections={sections} />
     </div>
   );
 }

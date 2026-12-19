@@ -21,18 +21,48 @@
 }
 
 .test-feed__bar {
+  position: relative;
+  flex: none;
+  background: var(--bg-raised) center top / 100% auto no-repeat;
+  z-index: 3;
+  height: calc(var(--safe-top) + var(--size-bar));
+  padding: var(--safe-top) var(--space-3) 0;
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--size-touch) minmax(0, 1fr) var(--size-touch);
+}
+.test-feed > .test-feed__bar {
   position: absolute;
   inset: 0 0 auto;
-  z-index: 3;
-  height: var(--feed-bar);
-  padding: var(--safe-top) var(--space-3) 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  transition: background-color .18s ease;
+}
+.test-feed__bar:has(.task-pass-header__steps) {
+  grid-template-columns: var(--size-touch) minmax(0, 1fr) auto;
+  column-gap: var(--space-1);
+}
+.test-feed__bar .task-pass-header__steps {
+  font: var(--type-label);
+  color: #233346;
+  width: auto;
+  min-width: var(--size-touch);
+  justify-self: end;
+  white-space: nowrap;
+  padding-inline: var(--space-2);
+}
+.test-feed__bar .task-pass-header__steps::after {
+  inset-inline: 0;
+  border-radius: var(--radius-full);
+}
+.test-feed__bar .test-pass__bar {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--space-1) / 2);
+  border-radius: 0;
+  background: var(--divider);
 }
 
 .test-feed__badge {
+  justify-self: center;
+  max-width: 100%;
   min-width: 0;
   padding-inline: var(--space-3);
   border-radius: var(--radius-full);
@@ -46,21 +76,13 @@
   text-overflow: ellipsis;
 }
 
-.test-feed__bar[data-solid] {
-  background: var(--bg-raised);
-}
-
-.test-feed__bar[data-solid]::after {
+.test-feed__bar[data-solid]::after,
+.test-feed__bar:not(.test-feed > *):not(:has(.test-pass__bar))::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
   border-block-end: var(--controls-outline);
   pointer-events: none;
-}
-
-.test-feed__bar[data-solid] .test-feed__badge {
-  background: var(--controls-fill);
-  color: var(--text-primary);
 }
 
 .test-document .test-feed:has(+ .test-settings__cta) {

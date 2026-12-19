@@ -133,7 +133,6 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
               },
             }} />
           <div className="test-settings__scroll tp__screen" key={stage} ref={screenRef}>
-            {stage === 'start' && !blind && test.catalogCover && <img className="test-document__cover" src={test.catalogCover} alt="" />}
             {stage === 'start' && <ClientIntro message={message} rules={blank.rules} facts={testFacts(total, duration)} />}
             {stage === 'progress' && (
               <PassQuestion
