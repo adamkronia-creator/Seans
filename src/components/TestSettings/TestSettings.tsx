@@ -1,9 +1,7 @@
 import { ClientMessagePanel, SettingsPanel } from './SettingsPanels';
 import { EmptyState } from '../EmptyState/EmptyState';
-import { ScaleChips } from './ScaleChips';
 import { TestDescription } from './TestDescription';
 import { TestSettingsFeed } from './TestSettingsFeed';
-import { SettingsMaterials } from './SettingsMaterials';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentType, type SVGProps } from 'react';
 import { IconTestChevronDown } from '../icons';
 import { Switch } from '../Switch/Switch';
@@ -51,6 +49,19 @@ const STATUS: Record<View, string> = {
   conclusion: 'Пример заключения',
   pass: 'Прохождение теста',
 };
+
+function ScaleList({ title, scales, groupSize }: { title: string; scales: string[]; groupSize?: number }) {
+  if (!scales.length) return null;
+  return (
+    <SettingsPanel title={title}>
+      <ul className="task-settings__prose ts-card__list">
+        {scales.map((scale, index) => (
+          <li key={scale} data-start-group={Boolean(groupSize && index % groupSize === 0) || undefined}>{scale}</li>
+        ))}
+      </ul>
+    </SettingsPanel>
+  );
+}
 
 interface TestSettingsProps {
   test: LibraryTest;
@@ -454,61 +465,38 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
               <div className="task-settings__prose">
                 <TestDescription intro={data.intro} lead={data.lead} />
               </div>
-              {data.scales && (
-                <ul className="ts-rows">
-                  <li className="ts-row ts-row--top">
-                    <div className="ts-scale">
-                      <p className="ts-scale__title">Основные шкалы:</p>
-                      <ScaleChips testId={test.id} scales={data.scales.main} />
-                    </div>
-                  </li>
-                  {data.scales.extra.length > 0 && (
-                  <li className="ts-row ts-row--top">
-                    <div className="ts-scale">
-                      <p className="ts-scale__title">Дополнительные шкалы:</p>
-                      <ScaleChips testId={test.id} scales={data.scales.extra} groupSize={data.extraGroup} />
-                    </div>
-                  </li>
-                  )}
-                  {(
-                    [
-                      [data.scoring, data.scoringExtra ? 'Система баллов (Осн. шкалы):' : 'Система баллов:'],
-                      [data.scoringExtra, 'Система баллов (Доп. шкалы):'],
-                    ] as const
-                  ).map(
-                    ([items, title]) =>
-                      items && (
-                        <li key={title} className="ts-row ts-row--top">
-                          <div className="ts-scale">
-                            <p className="ts-scale__title">{title}</p>
-                            <ul className="ts-scale__list">
-                              {items.map(({ range, label, tone }) => (
-                                <li key={label}>
-                                  <span className={`ts-dot ts-dot--${tone}`} />
-                                  {tone === 'text' ? `${label} — ${range}` : `${range} — ${label}`}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </li>
-                      ),
-                  )}
-                </ul>
-              )}
             </SettingsPanel>
+            {data.scales && (
+              <>
+                <ScaleList title="Основные шкалы" scales={data.scales.main} />
+                <ScaleList title="Дополнительные шкалы" scales={data.scales.extra} groupSize={data.extraGroup} />
+              </>
+            )}
+            {([
+              [data.scoring, data.scoringExtra ? 'Система баллов (основные шкалы)' : 'Система баллов'],
+              [data.scoringExtra, 'Система баллов (дополнительные шкалы)'],
+            ] as const).map(([items, title]) => items && (
+              <SettingsPanel key={title} title={title}>
+                <ul className="task-settings__prose ts-scale__list">
+                  {items.map(({ range, label, tone }) => (
+                    <li key={label}>
+                      <span className={`ts-dot ts-dot--${tone}`} aria-hidden="true" />
+                      {tone === 'text' ? `${label} — ${range}` : `${range} — ${label}`}
+                    </li>
+                  ))}
+                </ul>
+              </SettingsPanel>
+            ))}
           </>
         }
         materials={
           <>
             {(blank || conclusion) && (
               <SettingsPanel title="Материалы">
-                <SettingsMaterials
-                  className="task-settings__materials"
-                  blankLabel="Бланк тестирования"
-                  exampleLabel="Пример заключения"
-                  onBlank={blank ? openBlank : undefined}
-                  onExample={conclusion ? openConclusion : undefined}
-                />
+                <div className="blank-answers test-feed__materials">
+                  {blank && <button className="blank-answer" type="button" onClick={openBlank}>Бланк тестирования</button>}
+                  {conclusion && <button className="blank-answer" type="button" onClick={openConclusion}>Пример заключения</button>}
+                </div>
               </SettingsPanel>
             )}
             {!blank && !conclusion && <EmptyState icon={<IconRowForm />} title="Материалы пока недоступны" />}

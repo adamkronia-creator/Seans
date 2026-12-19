@@ -118,11 +118,12 @@ export function ResultChoice({ value, text, onChange, onText, locked, canScore, 
                 <input className={stateStyle ? "blank-answer__input" : undefined} type="radio" name={name} value={id} checked={value === id}
                   disabled={locked || (!canScore && (id === 'score' || id === 'full'))}
                   onChange={() => onChange(id)} />
-                {stateStyle && <span className="blank-answer__radio" aria-hidden="true" />}
-                <span className={stateStyle ? "test-feed__art" : "completion__picture"} data-mode={id} aria-hidden="true">
-                  <Miniature mode={id} />
-                  {!stateStyle && <span className="completion__radio" />}
-                </span>
+                {stateStyle ? <span className="blank-answer__radio" aria-hidden="true" /> : (
+                  <span className="completion__picture" data-mode={id} aria-hidden="true">
+                    <Miniature mode={id} />
+                    <span className="completion__radio" />
+                  </span>
+                )}
                 {title}
               </label>
             ))}
@@ -212,11 +213,12 @@ export function FormChoice({ forms, value, locked, onChange, stateStyle }: {
             <label key={form} className={stateStyle ? "blank-answer" : "completion__option"}>
               <input className={stateStyle ? "blank-answer__input" : undefined} type="radio" name={name} value={form} checked={value === form}
                 disabled={locked} onChange={() => onChange(form)} />
-              {stateStyle && <span className="blank-answer__radio" aria-hidden="true" />}
-              <span className={stateStyle ? "test-feed__art form-picture" : "completion__picture form-picture"} data-female={form === 'Женская'} aria-hidden="true">
-                <FormPortrait female={form === 'Женская'} />
-                {!stateStyle && <span className="completion__radio" />}
-              </span>
+              {stateStyle ? <span className="blank-answer__radio" aria-hidden="true" /> : (
+                <span className="completion__picture form-picture" data-female={form === 'Женская'} aria-hidden="true">
+                  <FormPortrait female={form === 'Женская'} />
+                  <span className="completion__radio" />
+                </span>
+              )}
               {formatTestForm(form)}
             </label>
           ))}
