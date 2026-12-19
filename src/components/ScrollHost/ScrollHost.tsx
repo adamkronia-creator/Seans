@@ -4,7 +4,7 @@ import { reducedMotion } from '../../utils/swipe';
 import './ScrollHost.css';
 
 /** Кнопка появляется, когда до конца страницы больше этого числа пикселей (как «к последним сообщениям» в чате) */
-const SHOW_FROM = 240;
+export const SHOW_FROM = 240;
 
 /**
  * Прокручиваемый блок с кнопкой «вниз», как в переписке: если страница объемная и конец далеко, внизу справа
@@ -64,16 +64,26 @@ export function ScrollHost({ className, children, anchorEnd = false, resetKey }:
       <div ref={scroller} className={className}>
         {children}
       </div>
-      <button
-        type="button"
-        className={`scroll-host__down${far ? ' is-shown' : ''}`}
-        aria-label="В конец страницы"
-        aria-hidden={!far}
-        tabIndex={far ? 0 : -1}
-        onClick={() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' })}
-      >
-        <IconChevronDown />
-      </button>
+      <ScrollDownButton far={far} onClick={() => scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' })} />
     </div>
+  );
+}
+
+export function ScrollDownButton({ far, onClick, label = 'В конец страницы' }: {
+  far: boolean;
+  onClick: () => void;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      className={`scroll-host__down${far ? ' is-shown' : ''}`}
+      aria-label={label}
+      aria-hidden={!far}
+      tabIndex={far ? 0 : -1}
+      onClick={onClick}
+    >
+      <IconChevronDown />
+    </button>
   );
 }

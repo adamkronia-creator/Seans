@@ -6,6 +6,7 @@ import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { FavoriteButton } from '../LibraryCard/FavoriteButton';
 import { Chip } from '../Chip/Chip';
 import { useChipPill } from '../../utils/useChipPill';
+import { ScrollDownButton, SHOW_FROM } from '../ScrollHost/ScrollHost';
 import './TestSettingsFeed.css';
 
 interface FeedProps {
@@ -25,6 +26,7 @@ export function TestSettingsFeed({ test, locked, position, onBack, setup, descri
   const scroll = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
   const { row: nav, onPosition } = useChipPill();
+  const [far, setFar] = useState(false);
   const [active, setActive] = useState(0);
   const swiped = useRef(false);
   const gesture = useRef<{ id: number; x: number; y: number; speed: VelocityTracker } | null>(null);
@@ -43,8 +45,8 @@ export function TestSettingsFeed({ test, locked, position, onBack, setup, descri
       const y = page.scrollTop;
       position.current = y;
       head.toggleAttribute('data-solid', y > head.offsetHeight);
-      head.toggleAttribute('data-compact', y + head.offsetHeight >= intro.offsetHeight);
       const edge = y + head.offsetHeight + links.offsetHeight + 1;
+      setFar(page.scrollHeight - page.clientHeight - y > SHOW_FROM);
       const end = y + page.clientHeight >= page.scrollHeight - 1;
       setActive(end || edge >= parts[2].offsetTop ? 2 : edge >= parts[1].offsetTop ? 1 : 0);
     };
@@ -108,7 +110,7 @@ export function TestSettingsFeed({ test, locked, position, onBack, setup, descri
         <button type="button" className="test-feed__back" aria-label="Назад" onClick={onBack}>
           <IconBack aria-hidden="true" />
         </button>
-        <span>{locked ? 'Отправленный тест' : 'Настройка теста'} · {test.abbr || test.title}</span>
+        <span className="test-feed__badge">{test.abbr || test.title}</span>
         <FavoriteButton plain title={test.title} favorite={favorite} onToggle={() => toggleFavorite(test.id)} />
       </header>
       <div className="test-settings__scroll test-feed__page" ref={scroll} data-no-swipe-back
@@ -122,7 +124,7 @@ export function TestSettingsFeed({ test, locked, position, onBack, setup, descri
         }}>
         <div className="test-feed__intro">
           {test.catalogCover && <img className="test-feed__cover" src={test.catalogCover} alt="" />}
-          <h1>{typo(test.title)}{test.abbr && <span> {test.abbr}</span>}</h1>
+          <h1>{typo(test.title)}</h1>
           {locked && <p className="test-feed__status">Отправленный тест</p>}
         </div>
         <nav className="test-feed__links" aria-label="Разделы настройки теста">
@@ -137,6 +139,10 @@ export function TestSettingsFeed({ test, locked, position, onBack, setup, descri
           <section key={sections[i]} data-feed-part={i} aria-label={sections[i]}>{content}</section>
         ))}
       </div>
+      <ScrollDownButton far={far} label="Отмотать вниз" onClick={() => {
+        const page = scroll.current;
+        page?.scrollTo({ top: page.scrollHeight, behavior: reducedMotion() ? 'instant' : 'smooth' });
+      }} />
     </div>
   );
 }

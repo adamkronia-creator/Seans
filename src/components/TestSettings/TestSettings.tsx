@@ -33,9 +33,6 @@ import { Toast } from '../Toast/Toast';
 import { useBackHandler } from '../../utils/backHandler';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { transition } from '../../utils/transition';
-import IconQuestions from '../../assets/icons/solar/checklist-minimalistic.svg?react';
-import IconTime from '../../assets/icons/solar/clock-circle.svg?react';
-import IconAge from '../../assets/icons/solar/user.svg?react';
 import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
 import { FormChoice, ResultChoice } from './ResultChoice';
 import './TestSettings.css';
@@ -420,7 +417,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         onBack={onBack}
         setup={
           <>
-            <FormChoice forms={data.forms} value={form} onChange={setForm} locked={locked} />
+            <FormChoice stateStyle forms={data.forms} value={form} onChange={setForm} locked={locked} />
             <SettingsPanel title="Прохождение">
               <ul className="ts-rows">
                 <Row label="Слепое тестирование">
@@ -435,7 +432,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
               </ul>
             </SettingsPanel>
 
-            <ResultChoice value={result} text={completionText} onChange={setResult} onText={setCompletionText}
+            <ResultChoice stateStyle value={result} text={completionText} onChange={setResult} onText={setCompletionText}
               locked={locked} canScore={Boolean(conclusion)} />
 
             <ClientMessagePanel message={message} enabled={messageOn} locked={locked} limit={MESSAGE_LIMIT}
@@ -447,9 +444,9 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
             {(data.duration || data.questions !== undefined || data.age) && (
               <SettingsPanel title="Общая информация">
                 <ul className="ts-rows ts-info-rows">
-                  {data.duration && <Row Icon={IconTime} label="Время прохождения" value={data.duration} />}
-                  {data.questions !== undefined && <Row Icon={IconQuestions} label="Количество вопросов" value={data.questions} />}
-                  {data.age && <Row Icon={IconAge} label="Возраст" value={data.age} />}
+                  {data.duration && <Row label="Время прохождения" value={data.duration} />}
+                  {data.questions !== undefined && <Row label="Количество вопросов" value={data.questions} />}
+                  {data.age && <Row label="Возраст" value={data.age} />}
                 </ul>
               </SettingsPanel>
             )}
@@ -457,24 +454,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
               <div className="task-settings__prose">
                 <TestDescription intro={data.intro} lead={data.lead} />
               </div>
-            </SettingsPanel>
-          </>
-        }
-        materials={
-          <>
-            {(blank || conclusion) && (
-              <SettingsPanel title="Материалы">
-                <SettingsMaterials
-                  className="task-settings__materials"
-                  blankLabel="Бланк тестирования"
-                  exampleLabel="Пример заключения"
-                  onBlank={blank ? openBlank : undefined}
-                  onExample={conclusion ? openConclusion : undefined}
-                />
-              </SettingsPanel>
-            )}
-            {data.scales && (
-              <SettingsPanel title="Шкалы и баллы">
+              {data.scales && (
                 <ul className="ts-rows">
                   <li className="ts-row ts-row--top">
                     <div className="ts-scale">
@@ -514,10 +494,24 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
                       ),
                   )}
                 </ul>
+              )}
+            </SettingsPanel>
+          </>
+        }
+        materials={
+          <>
+            {(blank || conclusion) && (
+              <SettingsPanel title="Материалы">
+                <SettingsMaterials
+                  className="task-settings__materials"
+                  blankLabel="Бланк тестирования"
+                  exampleLabel="Пример заключения"
+                  onBlank={blank ? openBlank : undefined}
+                  onExample={conclusion ? openConclusion : undefined}
+                />
               </SettingsPanel>
             )}
-
-            {!blank && !conclusion && !data.scales && <EmptyState icon={<IconRowForm />} title="Материалы пока недоступны" />}
+            {!blank && !conclusion && <EmptyState icon={<IconRowForm />} title="Материалы пока недоступны" />}
           </>
         }
       />

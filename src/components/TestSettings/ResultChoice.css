@@ -133,22 +133,22 @@
   --art-ink: #9560d2;
 }
 
-.completion__picture[data-mode="thanks"] {
+:is(.completion__picture, .test-feed__art)[data-mode="thanks"] {
   --art-light: #ff9a93;
   --art-ink: #ea3567;
 }
 
-.completion__picture[data-mode="score"] {
+:is(.completion__picture, .test-feed__art)[data-mode="score"] {
   --art-light: #78ccff;
   --art-ink: #2764dd;
 }
 
-.completion__picture[data-mode="full"] {
+:is(.completion__picture, .test-feed__art)[data-mode="full"] {
   --art-light: #66e4ce;
   --art-ink: #078e89;
 }
 
-.completion__picture[data-mode="custom"] {
+:is(.completion__picture, .test-feed__art)[data-mode="custom"] {
   --art-light: #c2a0ff;
   --art-ink: #7541cd;
 }

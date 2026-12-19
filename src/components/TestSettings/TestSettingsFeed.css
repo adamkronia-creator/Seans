@@ -32,10 +32,15 @@
   transition: background-color .18s ease;
 }
 
-.test-feed__bar > span {
-  font: var(--type-label);
-  opacity: 0;
-  transition: opacity .18s ease;
+.test-feed__badge {
+  min-width: 0;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--palette-white) 90%, transparent);
+  color: #233346;
+  font: var(--type-meta);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--space-8);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -45,8 +50,38 @@
   background: var(--bg-raised);
 }
 
-.test-feed__bar[data-compact] > span {
-  opacity: 1;
+.test-feed__bar[data-solid] .test-feed__badge {
+  background: var(--controls-fill);
+  color: var(--text-primary);
+}
+
+/* Резервируем место рядом с действиями, чтобы стрелка не закрывала поля. */
+.test-feed .scroll-host__down {
+  --page-bottom: var(--actions-bottom);
+  z-index: 3;
+  width: var(--size-touch);
+  height: var(--size-touch);
+}
+
+[data-pm] .test-document > .test-feed:has(.scroll-host__down.is-shown) + .test-settings__cta {
+  padding-inline-end: calc(var(--page-gutter) + var(--size-touch) + var(--space-2));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .test-document > .test-feed + .test-settings__cta {
+    transition: padding-inline-end .2s ease;
+  }
+}
+
+@media (max-width: 352px) {
+  [data-pm] .test-document > .test-feed + .test-settings__cta .test-settings__cta-button {
+    padding-inline: var(--space-1);
+    font-size: var(--font-size-caption);
+  }
+}
+
+.test-settings--sent .test-feed .scroll-host__down {
+  --page-bottom: var(--scroll-bottom-tabbar);
 }
 
 .test-feed__bar > button {
@@ -101,11 +136,6 @@
   letter-spacing: -.02em;
   text-wrap: balance;
   overflow-wrap: anywhere;
-}
-
-.test-feed__intro h1 span {
-  color: var(--text-secondary);
-  white-space: nowrap;
 }
 
 .test-feed__status {
@@ -175,8 +205,24 @@
   content: none;
 }
 
-[data-pm] .test-feed .ts-info-rows .ts-row__icon {
-  color: var(--text-link);
+/* Разделитель посередине промежутка между группами. */
+.test-feed [data-feed-part] > .tf-entry-panel {
+  position: relative;
+  overflow: visible;
+}
+
+.test-feed [data-feed-part] > .tf-entry-panel + .tf-entry-panel::before,
+.test-feed [data-feed-part] + [data-feed-part] > .tf-entry-panel:first-child::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--document-gap) / -2);
+  height: var(--hairline);
+  background: var(--divider);
+}
+
+.test-feed .task-settings__prose + .ts-rows {
+  margin-top: var(--space-3);
 }
 
 [data-pm] .test-feed .task-settings__panel .ts-materials.task-settings__materials {
@@ -202,83 +248,57 @@
   color: var(--text-link);
 }
 
-/* У бланка два коротких варианта. В завершении варианты идут списком. */
-.test-feed .completion__options {
+.test-feed .tf-entry-panel--state:not(.completion) .blank-answers {
+  display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
 }
 
-.test-feed .completion .completion__options {
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-}
-
-.test-feed .completion__options .completion__option {
-  display: flex;
-  padding-inline-end: var(--space-7);
-  min-height: var(--size-touch);
-  gap: var(--space-2);
+.test-feed .blank-answer {
   align-items: center;
-  font: var(--type-list-preview);
-  font-size: var(--font-size-md);
-  text-align: left;
-  color: var(--text-primary);
+  font: var(--type-body);
 }
 
-.test-feed .completion__option:has(:checked) {
-  color: var(--text-link);
+/* Полупрозрачную заливку кладём на белый фон ответа и в тёмной теме. */
+.test-feed .tf-entry-panel--state .blank-answer:has(.blank-answer__input:checked) {
+  background: color-mix(in srgb, var(--action-primary) 12%, var(--palette-white));
 }
 
-.test-feed .completion__option input + .completion__picture {
-  position: static;
+.test-feed .blank-answer__radio {
+  margin-top: 0;
+}
+
+.test-feed__art {
+  display: grid;
+  place-items: center;
   flex: none;
-  width: var(--space-10);
-  height: var(--space-10);
-  background: none;
-  outline: 0;
+  width: var(--space-7);
+  height: var(--space-6);
 }
 
-.test-feed .completion__picture svg {
-  width: 100%;
-  transform: scale(1.3);
+.test-feed__art svg {
+  width: 140%;
+  height: 100%;
 }
 
-.test-feed .completion__picture .completion__radio {
-  inset: 50% 0 auto auto;
-  translate: 0 -50%;
-  color: var(--text-icon);
+.test-feed .blank-answer:has(:disabled) {
+  cursor: default;
 }
 
-.test-feed input:checked + .completion__picture .completion__radio {
-  color: var(--text-link);
+.test-feed .blank-answer:has(:disabled:not(:checked)) {
+  opacity: .6;
 }
 
-.test-feed .completion__option input:focus-visible {
-  opacity: 1;
-  appearance: none;
-  outline: 2px solid var(--text-link);
-}
-
-.test-feed .completion__option input {
-  z-index: 1;
-}
-
-@media (max-width: 352px) {
-  .test-feed .completion__options:has(.form-picture) {
-    gap: var(--space-3);
-  }
-
-  .test-feed .completion__option:has(.form-picture) {
+@media (max-width: 396px) {
+  .test-feed .tf-entry-panel--state:not(.completion) .blank-answer {
+    gap: var(--space-1);
+    padding-inline: var(--space-2);
     font-size: var(--font-size-sm);
-    padding-inline-end: var(--space-6);
   }
-
-  .test-feed .completion__option input + .form-picture {
-    width: var(--space-8);
-    height: var(--space-8);
+  .test-feed .form-picture {
+    width: var(--space-6);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .test-feed__bar, .test-feed__bar > span { transition: none; }
+  .test-feed__bar { transition: none; }
 }

@@ -83,9 +83,10 @@ interface ResultChoiceProps {
   locked?: boolean;
   canScore?: boolean;
   task?: boolean;
+  stateStyle?: boolean;
 }
 
-export function ResultChoice({ value, text, onChange, onText, locked, canScore, task }: ResultChoiceProps) {
+export function ResultChoice({ value, text, onChange, onText, locked, canScore, task, stateStyle }: ResultChoiceProps) {
   const name = useId();
   const help = useHelpTest();
   const custom = value === 'custom';
@@ -107,19 +108,20 @@ export function ResultChoice({ value, text, onChange, onText, locked, canScore, 
   }, [custom, locked]);
 
   return (
-    <FormPanel title="Завершение" diary className="task-settings__panel completion"
-      action={help?.blank && <OptionHelp id="result" text="Помощь" />}>
+    <FormPanel title="Завершение" diary className={stateStyle ? "task-settings__panel completion tf-entry-panel--state" : "task-settings__panel completion"}
+      action={!stateStyle && help?.blank && <OptionHelp id="result" text="Помощь" />}>
       {() => (
         <div>
-          <div className="completion__options" role="radiogroup" aria-label="Завершение">
+          <div className={stateStyle ? "blank-answers" : "completion__options"} role="radiogroup" aria-label="Завершение">
             {RESULT_MODES.filter(({ id }) => !task || id === 'thanks' || id === 'custom').map(({ id, title }) => (
-              <label className="completion__option" key={id}>
-                <input type="radio" name={name} value={id} checked={value === id}
+              <label className={stateStyle ? "blank-answer" : "completion__option"} key={id}>
+                <input className={stateStyle ? "blank-answer__input" : undefined} type="radio" name={name} value={id} checked={value === id}
                   disabled={locked || (!canScore && (id === 'score' || id === 'full'))}
                   onChange={() => onChange(id)} />
-                <span className="completion__picture" data-mode={id} aria-hidden="true">
+                {stateStyle && <span className="blank-answer__radio" aria-hidden="true" />}
+                <span className={stateStyle ? "test-feed__art" : "completion__picture"} data-mode={id} aria-hidden="true">
                   <Miniature mode={id} />
-                  <span className="completion__radio" />
+                  {!stateStyle && <span className="completion__radio" />}
                 </span>
                 {title}
               </label>
@@ -193,8 +195,9 @@ function FormPortrait({ female }: { female: boolean }) {
   );
 }
 
-export function FormChoice({ forms, value, locked, onChange }: {
+export function FormChoice({ forms, value, locked, onChange, stateStyle }: {
   forms?: string[];
+  stateStyle?: boolean;
   value: string;
   locked?: boolean;
   onChange: (form: string) => void;
@@ -202,16 +205,17 @@ export function FormChoice({ forms, value, locked, onChange }: {
   const name = useId();
   if (!forms || forms.length < 2) return null;
   return (
-    <FormPanel title="Форма бланка" diary className="task-settings__panel">
+    <FormPanel title="Форма бланка" diary className={stateStyle ? "task-settings__panel tf-entry-panel--state" : "task-settings__panel"}>
       {() => (
-        <div className="completion__options" role="radiogroup" aria-label="Форма бланка">
+        <div className={stateStyle ? "blank-answers" : "completion__options"} role="radiogroup" aria-label="Форма бланка">
           {forms.map(form => (
-            <label key={form} className="completion__option">
-              <input type="radio" name={name} value={form} checked={value === form}
+            <label key={form} className={stateStyle ? "blank-answer" : "completion__option"}>
+              <input className={stateStyle ? "blank-answer__input" : undefined} type="radio" name={name} value={form} checked={value === form}
                 disabled={locked} onChange={() => onChange(form)} />
-              <span className="completion__picture form-picture" data-female={form === 'Женская'} aria-hidden="true">
+              {stateStyle && <span className="blank-answer__radio" aria-hidden="true" />}
+              <span className={stateStyle ? "test-feed__art form-picture" : "completion__picture form-picture"} data-female={form === 'Женская'} aria-hidden="true">
                 <FormPortrait female={form === 'Женская'} />
-                <span className="completion__radio" />
+                {!stateStyle && <span className="completion__radio" />}
               </span>
               {formatTestForm(form)}
             </label>
