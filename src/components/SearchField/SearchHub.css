@@ -298,7 +298,17 @@ span.hub-picture {
 .hub-results .chat-empty { margin-block: var(--space-6); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hub-filters, .hub-results > .hub-strip, .hub-token {
+  .hub-content > .hub-heading, .hub-content > .hub-strip, .hub-content > .chat-empty, .hub-content > .hub-matches {
+    animation: hub-reveal 180ms var(--ease-ios) backwards;
+  }
+
+  .hub-token:not(.row-ghost), .hub-time {
+    animation: hub-chip-in 200ms var(--ease-ios) backwards;
+  }
+
+  .hub-options .row-ghost { animation-duration: 200ms; }
+
+  .hub-filters {
     animation: fade-in var(--dur-base) var(--ease-ios);
   }
   .hub-topic { transition: transform var(--dur-base) var(--ease-ios); }
@@ -309,4 +319,12 @@ span.hub-picture {
   .messages > .chats-header > .floating-search,
   .messages > .chats-header > .chats-header__top,
   .search-hub { transition: none; animation: none; }
+}
+
+@keyframes hub-reveal {
+  from { opacity: 0; transform: translateY(var(--space-2)); }
+}
+
+@keyframes hub-chip-in {
+  from { opacity: 0; transform: scale(0.9); }
 }

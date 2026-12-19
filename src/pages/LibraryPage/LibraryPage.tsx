@@ -598,7 +598,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       )}
 
       {catalogDesign && searching && (
-        <SearchHub onClose={closeSearch} scope={kind} query={view.query} initial={recent}
+        <SearchHub onClose={closeSearch} scope={kind} query={searchQuery} initial={recent}
           entries={matches.map((id) => {
             const item = byItem.get(id)!;
             return {

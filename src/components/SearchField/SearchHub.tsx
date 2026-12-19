@@ -1,3 +1,4 @@
+import { useListMotion } from '../../utils/listMotion';
 import { guardBack } from '../../router';
 import { useBackHandler } from '../../utils/backHandler';
 import { followChips, type PositionVia } from '../../utils/followChips';
@@ -48,6 +49,12 @@ export function recordVisit(scope: Scope, id: string, initial: string[] = []) {
 function Picture({ item }: { item: Entry }) {
   return item.image ? <img className="hub-picture" src={item.image} alt="" /> :
     <span className="hub-picture"><IconBookmarkMk /></span>;
+}
+
+function ResultRows({ children }: { children: ReactNode }) {
+  const list = useRef<HTMLDivElement>(null);
+  useListMotion(list);
+  return <div ref={list} className="hub-matches">{children}</div>;
 }
 
 interface Props {
@@ -122,7 +129,7 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
     setRecent([]);
   };
   const button = (entry: Entry, shortcut: boolean) => (
-    <button type="button" className={shortcut ? 'hub-shortcut' : 'hub-row'} key={entry.id}
+    <button type="button" className={shortcut ? 'hub-shortcut' : 'hub-row'} key={entry.id} data-row={shortcut ? undefined : entry.id}
       aria-label={entry.name} aria-description={shortcut && entry.unread ? `Непрочитанных сообщений: ${entry.unread}` : entry.note}
       onClick={(event) => onOpen(entry.id, event.currentTarget)}>
       {shortcut ? (
@@ -145,31 +152,35 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
   const results = (id = 'all') => {
     const recentMode = !typed && id === 'all';
     const rows = recentMode ? visits : entries.filter((entry) => id === 'all' || entry.kind === id);
+    // При уточнении запроса двигаем только изменившиеся строки.
+    const mode = recentMode ? 'recent' : typed ? 'search' : 'category';
     return (
       <div className="hub-results">
-        {recentMode && topics}
-        {recentMode && shortcuts.length > 0 && (
-          <>
-            <h2 className="hub-heading">Контакты</h2>
-            <div className="hub-strip" data-hscroll aria-label="Контакты">
-              {shortcuts.map((entry) => button(entry, true))}
+        <div className="hub-content" key={mode}>
+          {recentMode && topics}
+          {recentMode && shortcuts.length > 0 && (
+            <>
+              <h2 className="hub-heading">Контакты</h2>
+              <div className="hub-strip" data-hscroll aria-label="Контакты">
+                {shortcuts.map((entry) => button(entry, true))}
+              </div>
+            </>
+          )}
+          {(recentMode || typed) && (
+            <div className="hub-heading">
+              <h2 aria-live="polite">
+                {recentMode ? 'Недавние' : 'Результаты'}
+                {!recentMode && <Badge count={rows.length} variant="neutral" showZero />}
+              </h2>
+              {recentMode && visits.length > 0 && <button type="button" className="hub-clear" onClick={clear}>Очистить</button>}
+              {filterKey && <button type="button" className="hub-clear" onClick={onReset}>Сбросить фильтры</button>}
             </div>
-          </>
-        )}
-        {(recentMode || typed) && (
-          <div className="hub-heading">
-            <h2 aria-live="polite">
-              {recentMode ? 'Недавние' : 'Результаты'}
-              {!recentMode && <Badge count={rows.length} variant="neutral" showZero />}
-            </h2>
-            {recentMode && visits.length > 0 && <button type="button" className="hub-clear" onClick={clear}>Очистить</button>}
-            {filterKey && <button type="button" className="hub-clear" onClick={onReset}>Сбросить фильтры</button>}
-          </div>
-        )}
-        {rows.length ? rows.map((entry) => button(entry, false)) : (
-          <ChatEmpty scene="search" title={recentMode ? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
-            text={filterKey ? 'Измените запрос или снимите фильтры.' : recentMode ? 'Откройте результат поиска, чтобы сохранить его здесь.' : typed ? 'Попробуйте другой запрос.' : 'Попробуйте выбрать другой раздел.'} />
-        )}
+          )}
+          {rows.length ? <ResultRows>{rows.map((entry) => button(entry, false))}</ResultRows> : (
+            <ChatEmpty scene="search" title={recentMode ? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
+              text={filterKey ? 'Измените запрос или снимите фильтры.' : recentMode ? 'Откройте результат поиска, чтобы сохранить его здесь.' : typed ? 'Попробуйте другой запрос.' : 'Попробуйте выбрать другой раздел.'} />
+          )}
+        </div>
       </div>
     );
   };

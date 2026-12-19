@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { useListMotion } from '../../utils/listMotion';
 import { Badge } from '../Badge/Badge';
 import { IconClose } from '../ChatParts/ChatIcons';
 import { IconSliders } from './FilterIcons';
@@ -14,6 +16,8 @@ interface SearchFiltersProps {
 }
 
 export function SearchFilters({ catalog, matches, tokens, onOpen }: SearchFiltersProps) {
+  const options = useRef<HTMLDivElement>(null);
+  useListMotion(options, { axis: 'x', enter: false, leave: true });
   const times = catalog.facets.find((f) => f.id === 'time')?.options;
   return (
     <div className="hub-filters hub-strip" data-hscroll>
@@ -21,10 +25,10 @@ export function SearchFilters({ catalog, matches, tokens, onOpen }: SearchFilter
         <IconSliders aria-hidden="true" />Фильтры
         <Badge variant="inverse" count={tokens.length} />
       </button>
-      <div className="hub-options" key={tokens.length ? 'selected' : 'time'} role="group"
+      <div ref={options} className="hub-options" role="group"
         aria-label={tokens.length ? 'Выбранные фильтры' : 'По времени'}>
         {tokens.length ? tokens.map((token) => (
-          <button type="button" key={token.key} className="hub-token" onClick={token.onRemove}
+          <button type="button" key={token.key} data-row={token.key} className="hub-token" onClick={token.onRemove}
             aria-label={`Убрать фильтр: ${token.group} — ${token.label}`}>
             {token.label}<IconClose aria-hidden="true" />
           </button>
