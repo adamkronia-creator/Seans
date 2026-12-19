@@ -25,6 +25,7 @@ const built = esbuild.buildSync({
       export { findClientResult } from './src/data/clientResults';
       export * from './src/data/waiting';
       export * from './src/data/resultGlance';
+      export { conclusionFor, levelsOf } from './src/data/conclusions';
     `,
     resolveDir: root,
     loader: 'ts',
@@ -148,7 +149,7 @@ test('итог результата в карточке: у одной шкал�
   const phq = glance('phq9');
   assert.ok(phq.single);
   assert.deepEqual([phq.rows[0].score, phq.rows[0].max, phq.rows[0].tone, phq.rows[0].legend], [8, 27, 'yellow', 'Легкая']);
-  assert.equal(phq.rows[0].chip, 'Легкая депрессия');
+  assert.equal(phq.rows[0].chip, 'Лёгкие проявления');
   assert.ok(phq.rows[0].marks.every((m) => m > 0 && m < 1));
   assert.deepEqual([glance('gad7').rows[0].tone, glance('rses').rows[0].tone], ['orange', 'green']);
   // SCL-90: сначала красные основные (по доле от максимума), затем красные дополнительные
@@ -201,5 +202,21 @@ test('периодические дневники сохраняют один с
     const fields = (form) => data.blank.sections(form).flatMap(({ fields }) => fields).filter(({ kind }) => kind === 'entries');
     assert.deepEqual(fields(JOURNAL_FORM).map(({ count, max }) => [count, max]), [[1, 1]], id);
     assert.ok(fields('3').every(({ count, max }) => count === 3 && max > 3), id);
+  }
+});
+
+test('в заключениях есть описания шкал и тексты для каждого заданного диапазона', () => {
+  for (const id of ['smol', 'bdi', 'bhs', 'itt', 'ocr', 'gad7', 'rses', 'phq9', 'sq', 'ito', 'scl90', '5pfq']) {
+    const data = lib.conclusionFor(id);
+    for (const scale of data.scales) {
+      const key = id + '/' + scale.code;
+      assert.ok(scale.about.trim(), key);
+      if (!scale.leveled) continue;
+      const profile = scale.group === 'extra' && data.extra ? { ...data, ...data.extra } : data;
+      for (const { key: band } of lib.levelsOf(profile, scale)) {
+        const paragraphs = data.interpretation[scale.code]?.[band];
+        assert.ok(paragraphs?.length && paragraphs.every(text => text.trim()), key + '/' + band);
+      }
+    }
   }
 });
