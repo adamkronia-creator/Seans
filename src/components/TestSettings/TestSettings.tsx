@@ -46,6 +46,7 @@ import IconRowExtra from '../../assets/icons/solar/clipboard-add.svg?react';
 import IconRowPoints from '../../assets/icons/solar/calculator.svg?react';
 import './TestSettings.css';
 import './TestSettings.pm.css';
+import './TestDocument.css';
 
 type Svg = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -384,13 +385,14 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
 
   return (
     <HelpContext.Provider value={{ test, blank: blank ?? null, conclusion: conclusion ?? null, form, testForms: data.forms, formDetails: formHint(test.id), duration: data.duration }}>
-    <section className={`test-settings test-settings--compact${locked ? ' test-settings--sent' : ''}`}>
+    <section className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
       {(view !== 'pass' || !blank) && header()}
 
       {view === 'pass' && blank ? (
         <TestPass
           header={header}
           testId={test.id}
+          cover={passRequest?.blind ? undefined : test.catalogCover}
           blank={blank}
           form={form}
           saveBlank={saveBlank}

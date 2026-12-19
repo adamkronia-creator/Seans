@@ -1,0 +1,221 @@
+/* Общее полотно теста. Настройки заданий используют те же компоненты,
+   поэтому все изменения оформления ограничены экраном теста. */
+[data-pm] .test-document,
+[data-pm] .sheet--bare .tp__phone.test-document {
+  --header-content-gap: var(--space-5);
+  --document-gap: var(--space-8);
+  background: var(--bg-raised);
+}
+
+[data-pm] .test-settings.test-document::before {
+  opacity: 0.08;
+}
+
+[data-pm] .test-document .test-settings__scroll {
+  gap: var(--document-gap);
+  background: transparent;
+}
+
+[data-pm] .test-document .test-settings__scroll .tf-entry-panel[data-diary] {
+  --diary-pad: 0px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-pm] .test-document .tf-entry-panel__title {
+  font: var(--type-title);
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+
+[data-pm] .test-document .task-settings__panel[data-diary] > .tf-entry-panel__body:has(> .ts-rows) {
+  padding-block: var(--space-4) 0;
+}
+
+[data-pm] .test-document .test-settings__scroll .ts-card.task-settings__materials {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+[data-pm] .test-document :is(.task-settings__panel, .task-settings__materials) .ts-row {
+  padding-inline: 0;
+}
+
+[data-pm] .test-document .test-settings__scroll :is(.task-settings__panel, .task-settings__materials) .ts-row::before {
+  inset-inline-start: calc(var(--task-option-icon) + var(--task-option-inset));
+}
+
+[data-pm] .test-document .task-settings__panel .ts-row__icon {
+  color: var(--text-link);
+}
+
+[data-pm] .test-document .task-settings__message-field {
+  margin-top: var(--space-3);
+  padding-block: var(--space-3);
+  border-bottom: var(--hairline) solid var(--divider);
+}
+
+[data-pm] .test-document .task-settings__message-field:focus-within {
+  border-bottom-color: var(--text-link);
+}
+
+/* Иллюстрация и переключатель образуют одну мишень с подписью. */
+.test-document .completion[data-diary] > .tf-entry-panel__head {
+  align-items: center;
+}
+
+.test-document .completion__option {
+  gap: var(--space-1);
+  color: var(--text-secondary);
+}
+
+.test-document .completion__option:has(:checked) {
+  color: var(--text-link);
+}
+
+.test-document .completion__option .completion__picture {
+  position: relative;
+  width: var(--space-16);
+  height: var(--space-16);
+  padding: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--art-ink) 8%, transparent);
+}
+
+.test-document .completion__picture svg {
+  height: 100%;
+}
+
+.test-document .completion__radio {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: var(--bg-raised);
+  box-shadow: 0 0 0 2px var(--bg-raised);
+}
+
+.test-document .completion__option input:checked + .completion__picture {
+  outline-color: var(--text-link);
+}
+
+/* Обложка переходит в фон регламента. При пролистывании вопросов её нет. */
+.test-document__cover {
+  flex: none;
+  width: calc(100% + 2 * var(--page-gutter));
+  height: clamp(var(--space-16), 32vw, calc(var(--space-16) * 2));
+  object-fit: cover;
+  margin: calc(-1 * var(--header-content-gap)) calc(-1 * var(--page-gutter)) calc(-1 * var(--space-5));
+  mask-image: linear-gradient(black 42%, transparent);
+}
+
+.test-document .blank-questions {
+  gap: var(--document-gap);
+}
+
+[data-pm] .test-document .assessment-question .tf-entry-panel__title {
+  color: var(--text-link);
+  font: var(--type-label);
+  letter-spacing: normal;
+}
+
+.test-document .blank-question__prompt {
+  font: var(--type-headline);
+  text-wrap: pretty;
+}
+
+.test-document .assessment-question .blank-answers {
+  gap: 0;
+}
+
+[data-pm] .test-document .assessment-question .blank-answer {
+  padding: var(--space-3) 0;
+  min-height: var(--row-h);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--text-primary);
+}
+
+.test-document .blank-answers li + li .blank-answer::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto var(--space-8);
+  height: var(--hairline);
+  background: var(--divider);
+}
+
+[data-pm] .test-document .assessment-question .blank-answer:has(:checked) {
+  outline: none;
+  color: var(--text-link);
+}
+
+[data-pm] .test-document .assessment-question .blank-answer:not(.blank-answer--locked):active {
+  background: var(--bg-subtle);
+}
+
+[data-pm] .test-document .assessment-question .blank-answer__input:not(:checked) + .blank-answer__radio {
+  border-color: var(--text-icon);
+}
+
+[data-pm] .test-document .assessment-question .blank-question--missing .blank-answer__input + .blank-answer__radio {
+  border-color: var(--color-red);
+}
+
+.test-document .blank-scale .blank-scale__item {
+  background: none;
+  border-color: transparent;
+}
+
+.test-document .blank-scale .blank-scale__item:has(:checked) .blank-scale__value {
+  color: var(--text-link);
+}
+
+/* Заключение и предупреждения остаются в потоке документа. */
+[data-pm] .test-document .test-settings__scroll .cc-alert[role="alert"] {
+  align-items: flex-start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.test-document .cc-alert svg {
+  margin-top: var(--space-1);
+}
+
+.test-document .cc-chart--flat :is(.cc-bar, .cc-axis--flat),
+.test-document .cc-legend,
+.test-document .cc-scale {
+  padding-inline: 0;
+}
+
+.test-document .cc-chart--flat .cc-row .cc-axis__scale,
+.test-document .cc-chart--flat .cc-bar__name,
+.test-document .cc-level {
+  margin-inline: 0;
+}
+
+.test-document .cc-bar__name--polar > span {
+  overflow-wrap: anywhere;
+}
+
+/* Край страницы плавно исчезает под нижней навигацией. */
+[data-pm] .test-settings.test-document:not(:has(> .test-settings__cta))::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--scroll-bottom-tabbar);
+  background: linear-gradient(transparent, var(--bg-raised) var(--space-4));
+  pointer-events: none;
+}
+
+[data-pm] .test-settings.test-document > .test-settings__cta {
+  background: linear-gradient(transparent, var(--bg-raised) var(--space-5));
+  padding-top: var(--space-5);
+}

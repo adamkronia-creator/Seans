@@ -17,6 +17,7 @@ import { TestHeader } from './TestHeader';
 import { TestConclusion, TestConclusionActions } from './TestConclusion';
 import './TestSettings.css';
 import './TestSettings.pm.css';
+import './TestDocument.css';
 
 interface TestResultProps {
   resultId: string;
@@ -48,7 +49,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   // Результаты живут, пока открыта страница: после перезагрузки по прямой ссылке их уже нет
   if (!result || !test) {
     return (
-      <section className="test-settings test-settings--compact">
+      <section className="test-settings test-settings--compact test-document">
         <ActivityHeader title="Результат тестирования" subtitle="Диагностика" onBack={onBack} />
         <EmptyState icon={<IconSearch />} title="Результат не найден" text="Результаты хранятся, пока приложение открыто: после перезагрузки страницы они пропадают." />
       </section>
@@ -61,7 +62,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   if (detail === 'description') {
     const description = testSettings(test);
     return (
-      <section className="test-settings test-settings--compact">
+      <section className="test-settings test-settings--compact test-document">
         <TestHeader test={test} status="Описание теста" onBack={closeDetail} />
         <div className="test-settings__scroll" key="description">
           <SettingsPanel title="Описание теста">
@@ -76,7 +77,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   // Для некоторых тестов (RSES) в приложении ещё нет шкал и подсчёта: заключение построить не из чего
   if (!data) {
     return (
-      <section className="test-settings test-settings--compact">
+      <section className="test-settings test-settings--compact test-document">
         <TestHeader test={test} status={status} onBack={onBack} />
         <TestConclusionActions onOpenDescription={openDescription} />
         <EmptyState icon={<IconTabTests />} title="Заключение пока недоступно" text="Для этого теста в приложении ещё нет шкал и подсчёта баллов." />
@@ -88,7 +89,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   const showBlank = detail === 'blank' && blank && result.answers;
 
   return (
-    <section className="test-settings test-settings--compact">
+    <section className="test-settings test-settings--compact test-document">
       <TestHeader
         test={test}
         status={showBlank ? 'Бланк тестирования' : status}

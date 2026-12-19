@@ -10,6 +10,7 @@ import { TestDone } from './TestDone';
 import { TestHeader } from './TestHeader';
 import { ADVANCE_MS, JumpSheet, PassQuestion } from './TestPassSingle';
 import './TestPreview.css';
+import './TestDocument.css';
 
 type Stage = 'start' | 'progress' | 'end';
 
@@ -119,7 +120,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
           </div>
         )}
 
-        <div className="tp__phone" data-hscroll>
+        <div className="tp__phone test-document" data-hscroll>
           <div className="tp__status" aria-hidden="true">
             <span className="tp__notch" />
           </div>
@@ -132,6 +133,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
               },
             }} />
           <div className="test-settings__scroll tp__screen" key={stage} ref={screenRef}>
+            {stage === 'start' && !blind && test.catalogCover && <img className="test-document__cover" src={test.catalogCover} alt="" />}
             {stage === 'start' && <ClientIntro message={message} rules={blank.rules} facts={testFacts(total, duration)} />}
             {stage === 'progress' && (
               <PassQuestion

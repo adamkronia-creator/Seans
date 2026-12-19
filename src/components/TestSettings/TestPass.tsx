@@ -29,6 +29,7 @@ interface TestClient extends Completion {
 interface TestPassProps {
   header: (progress?: TestProgress) => ReactNode;
   testId: string;
+  cover?: string;
   blank: TestBlankData;
   /** Форма бланка выбрана заранее в настройках теста: при прохождении её не спрашивают */
   form: string;
@@ -70,7 +71,7 @@ function ResetSheet({ answered, onConfirm, onClose }: { answered: number; onConf
  * Вопросы идут по одному: сначала инструкция, затем вопрос за вопросом с кнопками «Назад» и «Далее».
  * У клиента тот же экран: на первом шаге добавляются сообщение специалиста и сведения, после завершения — «Спасибо».
  */
-export function TestPass({ header, testId, blank: source, form, saveBlank, shuffle = false, onDone, client }: TestPassProps) {
+export function TestPass({ header, testId, cover, blank: source, form, saveBlank, shuffle = false, onDone, client }: TestPassProps) {
   const selfRun = useSelfRun(testId);
   const total = source.questions.length;
   // Вопросы показываются по порядку order; ответы и баллы по-прежнему привязаны к исходному номеру вопроса.
@@ -181,6 +182,7 @@ export function TestPass({ header, testId, blank: source, form, saveBlank, shuff
     <>
       {header(finished ? undefined : { at: step + 1, total, answered, onOpen: openAll })}
       <div className="test-settings__scroll" key={finished ? 'thanks' : 'pass'} ref={scrollRef} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        {!finished && step < 0 && cover && <img className="test-document__cover" src={cover} alt="" />}
         {finished && client ? (
           <TestDone data={finished.data} result={client.result} completionText={client.completionText} />
         ) : step < 0 ? (
