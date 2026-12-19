@@ -378,3 +378,57 @@
   border: 0;
   padding-top: 0;
 }
+
+/* Список тестов. В миниатюре оставляем главный сюжет широкой обложки. */
+[data-pm] .catalog-library .catalog-test-list {
+  --list-avatar-size: calc(var(--space-16) + var(--space-4));
+}
+
+@media (max-width: 360px) {
+  [data-pm] .catalog-library .catalog-test-list {
+    --list-avatar-size: var(--space-16);
+  }
+}
+
+[data-pm] .catalog-test-list > .lib-card {
+  contain-intrinsic-size: auto calc(var(--list-avatar-size) + 2 * var(--row-pad-y));
+}
+
+[data-pm] .catalog-test-list .test-card__avatar {
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.catalog-test-list .test-card__icon {
+  object-fit: cover;
+  object-position: var(--cover-focus, 50%) center;
+}
+
+.catalog-test-list [data-item="smol"] { --cover-focus: 31%; }
+.catalog-test-list [data-item="itt"] { --cover-focus: 18%; }
+.catalog-test-list [data-item="gad7"] { --cover-focus: 20%; }
+.catalog-test-list [data-item="scl90"] { --cover-focus: 32%; }
+
+[data-pm] .catalog-test-list .test-card__body {
+  gap: var(--space-1);
+}
+
+[data-pm] .catalog-test-list .lib-card__top {
+  gap: var(--space-2);
+}
+
+.catalog-test-list .lib-card__code {
+  color: var(--text-link);
+  font: var(--type-label);
+}
+
+[data-pm] .catalog-test-list .lib-card .test-card__title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  -webkit-line-clamp: unset;
+}
+
+.catalog-test-list .lib-card__fact-list {
+  padding-block-start: 0;
+}

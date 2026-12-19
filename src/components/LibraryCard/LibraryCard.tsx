@@ -27,6 +27,7 @@ function useLeavingMark(active: boolean) {
 interface LibraryCardProps {
   test: LibraryItem;
   inlineFavorite?: boolean;
+  testList?: boolean;
   hasVariant?: boolean;
   cover?: string;
   coverBadge?: string;
@@ -50,14 +51,16 @@ interface LibraryCardProps {
   onLongPress?: (test: LibraryItem) => void;
 }
 
-/** Строка теста или задания в библиотеке: вид как у чата в списке «Диалогов», сердечко отмечает избранное (см. LibraryCard.css) */
-export function LibraryCard({ test, trailing, inlineFavorite, hasVariant, cover, coverBadge, description, favorite, onFavoriteChange, selecting, onClick, facts, why, marks, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
+/** Материал в библиотеке. В списке тестов сначала показываем сокращение, затем полное название. */
+export function LibraryCard({ test, trailing, testList, inlineFavorite, hasVariant, cover, coverBadge, description, favorite, onFavoriteChange, selecting, onClick, facts, why, marks, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
   const { handlers, swallow } = useLongPress(onLongPress ? () => onLongPress(test) : undefined);
   // Отметили избранным или закрепили, пока строка на экране: значок выскакивает с пружинкой
   const newFav = useJustOn(favorite && (inlineFavorite || !onFavoriteChange));
   const leavingFav = useLeavingMark(Boolean(inlineFavorite && favorite));
   const leavingPin = useLeavingMark(pinned);
   const newPin = useJustOn(pinned);
+  const image = (testList ? test.catalogCover : cover) ?? test.icon;
+  const title = <span className="test-card__title"><Highlight text={test.title} words={marks} /></span>;
   const CardTag = inlineFavorite ? 'div' : 'button';
   const openProps = {
     type: 'button' as const,
@@ -71,9 +74,9 @@ export function LibraryCard({ test, trailing, inlineFavorite, hasVariant, cover,
   return (
     <li className={`lib-card${favorite && !onFavoriteChange ? ' lib-card--fav' : ''}${selected ? ' lib-card--selected' : ''}${newFav ? ' lib-card--fav-new' : ''}${newPin ? ' lib-card--pin-new' : ''}`} data-item={test.id} data-unfavorite={leavingFav || undefined} data-unpin={leavingPin || undefined}>
       <CardTag className="test-card" {...(inlineFavorite ? {} : openProps)}>
-        {inlineFavorite && <button className="lib-card__open" aria-label={test.title} {...openProps} />}
+        {inlineFavorite && <button className="lib-card__open" aria-label={testList && test.abbr ? `${test.abbr} — ${test.title}` : test.title} {...openProps} />}
         <span className="test-card__avatar" style={{ '--tint': test.tint } as CSSProperties}>
-          <img className={cover ? 'lib-card__cover' : 'test-card__icon'} src={cover ?? test.icon} alt="" loading="lazy" decoding="async" />
+          <img className={cover ? 'lib-card__cover' : 'test-card__icon'} src={image} alt="" loading="lazy" decoding="async" />
           {cover && coverBadge && <span className="lib-card__abbr">{coverBadge}</span>}
         </span>
         <span className="lib-card__check" aria-hidden="true">
@@ -83,18 +86,21 @@ export function LibraryCard({ test, trailing, inlineFavorite, hasVariant, cover,
         </span>
         <span className="test-card__body">
           <span className="test-card__top lib-card__top">
-            <span className="test-card__title">
-              <Highlight text={test.title} words={marks} />
-            </span>
+            {testList && test.abbr && (
+              <span className="lib-card__code"><Highlight text={test.abbr} words={marks} /></span>
+            )}
+            {!testList && title}
             {inlineFavorite && (favorite || leavingFav) && onFavoriteChange && (
               <FavoriteButton plain title={test.title} favorite disabled={selecting || leavingFav} onToggle={() => onFavoriteChange(!favorite)} />
             )}
             {hasVariant && <Variant className="lib-task-variant" role="img" aria-label="Есть свой вариант" />}
             {(pinned || leavingPin) && <span className="lib-card__pin task-pin" aria-hidden={leavingPin} role="img" aria-label="Закреплено" />}
           </span>
-          <span className="test-card__description">
-            <Highlight text={description ?? test.catalogDescription ?? test.description} words={marks} />
-          </span>
+          {testList ? title : (
+            <span className="test-card__description">
+              <Highlight text={description ?? test.catalogDescription ?? test.description} words={marks} />
+            </span>
+          )}
           {facts && <span className="lib-card__facts">{facts}</span>}
           {why && <span className="lib-card__why">{why}</span>}
         </span>

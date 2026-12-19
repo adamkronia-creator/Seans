@@ -176,15 +176,16 @@ function LibraryList(p: ListProps) {
   const marked = hasMarks(ctx.marks);
   const setFavorites = p.onSetFavorites;
   const illustratedFeed = p.catalogLayout === 'cards';
+  const testList = p.catalogLayout === 'list' && catalog.kind === 'test';
 
   const cards = (
-    <ul ref={rows} className={`library-page__list${p.catalogLayout === 'cards' ? ' library-page__list--cards catalog-cards' : ''}`}>
+    <ul ref={rows} className={`library-page__list${illustratedFeed ? ' library-page__list--cards catalog-cards' : testList ? ' catalog-test-list' : ''}`}>
       {listing.ids.slice(0, shown).map((id) => {
         const entry = catalog.byId.get(id);
         if (!entry) return null;
         const hit = search?.hits.get(id);
-        const facts = p.catalogLayout === 'cards'
-          ? <MaterialFacts kind={catalog.kind} item={entry.item} details={entry.d} />
+        const facts = illustratedFeed || testList
+          ? <MaterialFacts kind={catalog.kind} item={entry.item} details={entry.d} compact={testList} />
           : !p.catalogLayout ? entry.d.line.join(' · ') || undefined : undefined;
         const favorite = ctx.favorites.has(id);
         const why = hit ? (hit.via ? `Близко по смыслу: ${hit.via}` : hit.visible ? undefined : `${hit.fieldLabel}: ${hit.text}`) : undefined;
@@ -192,7 +193,8 @@ function LibraryList(p: ListProps) {
           <LibraryCard
             key={id}
             test={entry.item}
-            cover={p.catalogLayout === 'cards' ? entry.item.catalogCover : undefined}
+            cover={illustratedFeed ? entry.item.catalogCover : undefined}
+            testList={testList}
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
             description={illustratedFeed && catalog.kind === 'test' ? testCardDescription(id) : undefined}
             favorite={favorite}
