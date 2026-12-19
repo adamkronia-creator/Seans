@@ -108,15 +108,15 @@
   white-space: nowrap;
 }
 
-.test-feed .test-feed__facts {
-  gap: var(--space-2) var(--space-4);
-  padding: 0 0 var(--space-3);
+.test-feed__status {
+  margin: 0 0 var(--space-2);
   color: var(--text-secondary);
   font: var(--type-caption);
 }
 
-.test-feed__facts svg {
-  color: var(--text-link);
+.screen .test-feed__links .screen-header__chips,
+.screen .test-feed__links .screen-header__chips * {
+  touch-action: pan-y pinch-zoom;
 }
 
 .test-feed__links {
@@ -146,11 +146,21 @@
 
 .test-feed [data-feed-part] {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--document-gap);
+  padding-top: var(--document-gap);
+}
+
+.test-feed [data-feed-part="0"] {
   padding-top: var(--space-6);
 }
 
-[data-pm] .test-feed :is(.tf-entry-panel__title, .test-feed__heading) {
+/* Даже короткий последний раздел можно прокрутить до строки чипсов. */
+.test-feed [data-feed-part]:last-child {
+  min-height: calc(100% - var(--feed-bar) - var(--feed-index));
+  align-content: start;
+}
+
+[data-pm] .test-feed .tf-entry-panel__title {
   margin: 0;
   font: var(--type-headline);
   color: var(--text-primary);
@@ -165,12 +175,22 @@
   content: none;
 }
 
-.test-feed .test-feed__heading + .ts-materials {
-  margin-block-start: calc(-1 * var(--space-5));
+[data-pm] .test-feed .ts-info-rows .ts-row__icon {
+  color: var(--text-link);
+}
+
+[data-pm] .test-feed .task-settings__panel .ts-materials.task-settings__materials {
+  row-gap: 0;
+}
+
+[data-pm] .test-feed .task-settings__panel .ts-materials .ts-row--link {
+  padding-block: 0;
+  min-height: var(--size-touch);
 }
 
 .test-feed .completion__editor {
   border: none;
+  margin-top: var(--space-3);
   padding-top: 0;
 }
 
@@ -184,13 +204,13 @@
 
 /* У бланка два коротких варианта. В завершении варианты идут списком. */
 .test-feed .completion__options {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr));
-  gap: var(--space-1) var(--space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
 }
 
 .test-feed .completion .completion__options {
   grid-template-columns: minmax(0, 1fr);
-  gap: 0;
+  gap: var(--space-2);
 }
 
 .test-feed .completion__options .completion__option {
@@ -243,8 +263,20 @@
   z-index: 1;
 }
 
-.test-feed .completion .completion__option {
-  min-height: var(--row-h);
+@media (max-width: 352px) {
+  .test-feed .completion__options:has(.form-picture) {
+    gap: var(--space-3);
+  }
+
+  .test-feed .completion__option:has(.form-picture) {
+    font-size: var(--font-size-sm);
+    padding-inline-end: var(--space-6);
+  }
+
+  .test-feed .completion__option input + .form-picture {
+    width: var(--space-8);
+    height: var(--space-8);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

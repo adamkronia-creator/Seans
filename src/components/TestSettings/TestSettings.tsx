@@ -33,6 +33,9 @@ import { Toast } from '../Toast/Toast';
 import { useBackHandler } from '../../utils/backHandler';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { transition } from '../../utils/transition';
+import IconQuestions from '../../assets/icons/solar/checklist-minimalistic.svg?react';
+import IconTime from '../../assets/icons/solar/clock-circle.svg?react';
+import IconAge from '../../assets/icons/solar/user.svg?react';
 import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
 import { FormChoice, ResultChoice } from './ResultChoice';
 import './TestSettings.css';
@@ -413,7 +416,6 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       <TestSettingsFeed
         test={test}
         locked={locked}
-        facts={data}
         position={feedPosition}
         onBack={onBack}
         setup={
@@ -441,22 +443,36 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
           </>
         }
         description={
-          <SettingsPanel title="Описание теста">
-            <div className="task-settings__prose">
-              <TestDescription intro={data.intro} lead={data.lead} />
-            </div>
-          </SettingsPanel>
+          <>
+            {(data.duration || data.questions !== undefined || data.age) && (
+              <SettingsPanel title="Общая информация">
+                <ul className="ts-rows ts-info-rows">
+                  {data.duration && <Row Icon={IconTime} label="Время прохождения" value={data.duration} />}
+                  {data.questions !== undefined && <Row Icon={IconQuestions} label="Количество вопросов" value={data.questions} />}
+                  {data.age && <Row Icon={IconAge} label="Возраст" value={data.age} />}
+                </ul>
+              </SettingsPanel>
+            )}
+            <SettingsPanel title="Описание теста">
+              <div className="task-settings__prose">
+                <TestDescription intro={data.intro} lead={data.lead} />
+              </div>
+            </SettingsPanel>
+          </>
         }
         materials={
           <>
-            <h2 className="test-feed__heading">Материалы</h2>
-            <SettingsMaterials
-              className="task-settings__materials"
-              blankLabel="Бланк тестирования"
-              exampleLabel="Пример заключения"
-              onBlank={blank ? openBlank : undefined}
-              onExample={conclusion ? openConclusion : undefined}
-            />
+            {(blank || conclusion) && (
+              <SettingsPanel title="Материалы">
+                <SettingsMaterials
+                  className="task-settings__materials"
+                  blankLabel="Бланк тестирования"
+                  exampleLabel="Пример заключения"
+                  onBlank={blank ? openBlank : undefined}
+                  onExample={conclusion ? openConclusion : undefined}
+                />
+              </SettingsPanel>
+            )}
             {data.scales && (
               <SettingsPanel title="Шкалы и баллы">
                 <ul className="ts-rows">

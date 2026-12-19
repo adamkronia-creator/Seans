@@ -31,7 +31,7 @@
 }
 
 [data-pm] .test-document .task-settings__panel[data-diary] > .tf-entry-panel__body:has(> .ts-rows) {
-  padding-block: var(--space-4) 0;
+  padding-block: var(--space-3) 0;
 }
 
 [data-pm] .test-document .test-settings__scroll .ts-card.task-settings__materials {

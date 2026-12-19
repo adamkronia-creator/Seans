@@ -1,21 +1,15 @@
-import { useLayoutEffect, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent, type ReactNode } from 'react';
 import { type LibraryTest, toggleFavorite, useFavorites } from '../../data/library';
-import { plural } from '../../data/taskValues';
-import { reducedMotion } from '../../utils/swipe';
+import { edgeTouch, reducedMotion, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
 import { typo } from '../../utils/typography';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { FavoriteButton } from '../LibraryCard/FavoriteButton';
 import { Chip } from '../Chip/Chip';
 import { useChipPill } from '../../utils/useChipPill';
-import { IconClock } from '../ChatParts/ChatIcons';
-import IconQuestions from '../../assets/icons/solar/checklist-minimalistic.svg?react';
-import IconAge from '../../assets/icons/solar/user.svg?react';
-import '../LibraryCard/LibraryCard.css';
 import './TestSettingsFeed.css';
 
 interface FeedProps {
   test: LibraryTest;
-  facts: { questions?: number; duration?: string; age?: string };
   locked: boolean;
   position: MutableRefObject<number>;
   onBack: () => void;
@@ -26,13 +20,14 @@ interface FeedProps {
 
 const sections = ['Настройки', 'Описание', 'Материалы'];
 
-export function TestSettingsFeed({ test, facts, locked, position, onBack, setup, description, materials }: FeedProps) {
+export function TestSettingsFeed({ test, locked, position, onBack, setup, description, materials }: FeedProps) {
   const favorite = useFavorites().has(test.id);
   const scroll = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
   const { row: nav, onPosition } = useChipPill();
   const [active, setActive] = useState(0);
-  const { questions, duration, age } = facts;
+  const swiped = useRef(false);
+  const gesture = useRef<{ id: number; x: number; y: number; speed: VelocityTracker } | null>(null);
 
   useLayoutEffect(() => onPosition(active), [active, onPosition]);
 
@@ -69,6 +64,44 @@ export function TestSettingsFeed({ test, facts, locked, position, onBack, setup,
     part?.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'instant' : 'smooth' });
   }
 
+  // Жест от края обрабатывает приложение. Вертикальная прокрутка и редактирование
+  // текста не должны переключать раздел, даже если палец затем ушёл в сторону.
+  function startSwipe(e: PointerEvent<HTMLDivElement>) {
+    gesture.current = null;
+    swiped.current = false;
+    if (!e.isPrimary || e.button !== 0 || edgeTouch.active || !(e.target instanceof Element)) return;
+    if (e.target.closest('textarea, select, [contenteditable], input:not([type="radio"], [type="checkbox"]), [data-no-swipe], [data-hscroll], [role="dialog"]')) return;
+    const speed = new VelocityTracker();
+    speed.push(e.timeStamp, e.clientX);
+    gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, speed };
+  }
+
+  function trackSwipe(e: PointerEvent<HTMLDivElement>) {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    const dy = Math.abs(e.clientY - g.y);
+    if (dy > SWIPE_SLOP && dy * SWIPE_DOMINANCE >= Math.abs(e.clientX - g.x)) {
+      gesture.current = null;
+      return;
+    }
+    g.speed.push(e.timeStamp, e.clientX);
+  }
+
+  function finishSwipe(e: PointerEvent<HTMLDivElement>) {
+    const g = gesture.current;
+    gesture.current = null;
+    if (!g || g.id !== e.pointerId || edgeTouch.active || window.getSelection()?.isCollapsed === false) return;
+    const dx = e.clientX - g.x;
+    const distance = Math.abs(dx);
+    if (distance <= SWIPE_SLOP * 2 || distance <= Math.abs(e.clientY - g.y) * SWIPE_DOMINANCE) return;
+    swiped.current = true;
+    const direction = Math.sign(dx);
+    const next = active - direction;
+    if (next >= 0 && next < sections.length && swipeCommits(distance, direction * g.speed.velocity(e.timeStamp), e.currentTarget.clientWidth)) {
+      jump(next);
+    }
+  }
+
   return (
     <div className="test-feed">
       <header ref={bar} className="test-feed__bar">
@@ -78,21 +111,22 @@ export function TestSettingsFeed({ test, facts, locked, position, onBack, setup,
         <span>{locked ? 'Отправленный тест' : 'Настройка теста'} · {test.abbr || test.title}</span>
         <FavoriteButton plain title={test.title} favorite={favorite} onToggle={() => toggleFavorite(test.id)} />
       </header>
-      <div className="test-settings__scroll test-feed__page" ref={scroll}>
+      <div className="test-settings__scroll test-feed__page" ref={scroll} data-no-swipe-back
+        onPointerDownCapture={startSwipe} onPointerMoveCapture={trackSwipe}
+        onPointerUpCapture={finishSwipe} onPointerCancelCapture={() => { gesture.current = null; }}
+        onClickCapture={e => {
+          if (swiped.current && e.detail > 0) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }}>
         <div className="test-feed__intro">
           {test.catalogCover && <img className="test-feed__cover" src={test.catalogCover} alt="" />}
           <h1>{typo(test.title)}{test.abbr && <span> {test.abbr}</span>}</h1>
-          <div className="test-feed__facts lib-card__fact-list">
-            {duration && <span><IconClock aria-hidden="true" />{duration}</span>}
-            {questions !== undefined && (
-              <span><IconQuestions aria-hidden="true" />{questions} {plural(questions, ['вопрос', 'вопроса', 'вопросов'])}</span>
-            )}
-            {age && <span><IconAge aria-hidden="true" />{age}</span>}
-            {locked && <span>Отправленный тест</span>}
-          </div>
+          {locked && <p className="test-feed__status">Отправленный тест</p>}
         </div>
         <nav className="test-feed__links" aria-label="Разделы настройки теста">
-          <div ref={nav} className="screen-header__chips ts-settings-chips" data-hscroll>
+          <div ref={nav} className="screen-header__chips ts-settings-chips">
             <span className="chips-pill" aria-hidden="true" />
             {sections.map((name, i) => (
               <Chip key={name} tone="chat" follow active={active === i} onClick={() => jump(i)}>{name}</Chip>
