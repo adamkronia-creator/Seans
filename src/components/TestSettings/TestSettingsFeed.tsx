@@ -9,19 +9,29 @@ import { useChipPill } from '../../utils/useChipPill';
 import { ScrollDownButton, SHOW_FROM } from '../ScrollHost/ScrollHost';
 import './TestSettingsFeed.css';
 
-interface FeedProps {
+export interface FeedNavigation {
   test: LibraryTest;
-  locked: boolean;
   position: MutableRefObject<number>;
   onBack: () => void;
+}
+
+interface FeedProps extends FeedNavigation {
+  locked: boolean;
   setup: ReactNode;
   description: ReactNode;
   materials: ReactNode;
 }
 
-const sections = ['Настройки', 'Описание', 'Материалы'];
+export function TestSettingsFeed({ setup, description, materials, locked, ...navigation }: FeedProps) {
+  return <TestFeed {...navigation} status={locked ? 'Отправленный тест' : undefined} sections={[
+    ['Настройки', setup], ['Описание', description], ['Материалы', materials],
+  ]} />;
+}
 
-export function TestSettingsFeed({ test, locked, position, onBack, setup, description, materials }: FeedProps) {
+export function TestFeed({ test, status, position, onBack, sections }: FeedNavigation & {
+  status?: string;
+  sections: [string, ReactNode][];
+}) {
   const favorite = useFavorites().has(test.id);
   const scroll = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
@@ -48,7 +58,7 @@ export function TestSettingsFeed({ test, locked, position, onBack, setup, descri
       const edge = y + head.offsetHeight + links.offsetHeight + 1;
       setFar(page.scrollHeight - page.clientHeight - y > SHOW_FROM);
       const end = y + page.clientHeight >= page.scrollHeight - 1;
-      setActive(end || edge >= parts[2].offsetTop ? 2 : edge >= parts[1].offsetTop ? 1 : 0);
+      setActive(end ? parts.length - 1 : parts.reduce((current, part, i) => edge >= part.offsetTop ? i : current, 0));
     };
     page.scrollTop = position.current;
     sync();
@@ -125,18 +135,18 @@ export function TestSettingsFeed({ test, locked, position, onBack, setup, descri
         <div className="test-feed__intro">
           {test.catalogCover && <img className="test-feed__cover" src={test.catalogCover} alt="" />}
           <h1>{typo(test.title)}</h1>
-          {locked && <p className="test-feed__status">Отправленный тест</p>}
+          {status && <p className="test-feed__status">{status}</p>}
         </div>
-        <nav className="test-feed__links" aria-label="Разделы настройки теста">
+        <nav className="test-feed__links" aria-label="Разделы теста">
           <div ref={nav} className="screen-header__chips ts-settings-chips">
             <span className="chips-pill" aria-hidden="true" />
-            {sections.map((name, i) => (
+            {sections.map(([name], i) => (
               <Chip key={name} tone="chat" follow active={active === i} onClick={() => jump(i)}>{name}</Chip>
             ))}
           </div>
         </nav>
-        {[setup, description, materials].map((content, i) => (
-          <section key={sections[i]} data-feed-part={i} aria-label={sections[i]}>{content}</section>
+        {sections.map(([name, content], i) => (
+          <section key={name} data-feed-part={i} aria-label={name}>{content}</section>
         ))}
       </div>
       <ScrollDownButton far={far} label="Отмотать вниз" onClick={() => {

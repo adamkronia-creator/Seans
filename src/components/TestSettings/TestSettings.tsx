@@ -323,6 +323,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   // Результат только что пройденного теста: открывается вместо настроек, «назад» возвращает к ним
   const [resultId, setResultId] = useState<string | null>(null);
   const feedPosition = useRef(0);
+  const reportPosition = useRef(0);
   const blank = testBlank(test.id);
   const conclusion = conclusionFor(test.id);
   const toastTimer = useRef<number>();
@@ -388,7 +389,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   return (
     <HelpContext.Provider value={{ test, blank: blank ?? null, conclusion: conclusion ?? null, form, testForms: data.forms, formDetails: formHint(test.id), duration: data.duration }}>
     <section className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
-      {view !== 'settings' && (view !== 'pass' || !blank) && header()}
+      {view !== 'settings' && !(view === 'conclusion' && conclusion) && (view !== 'pass' || !blank) && header()}
 
       {view === 'pass' && blank ? (
         <TestPass
@@ -410,11 +411,8 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
           }}
         />
       ) : view === 'conclusion' && conclusion ? (
-        <div className="cc-wrap" key="conclusion">
-          <ScrollHost className="test-settings__scroll ts-material-page">
-            <TestConclusion data={conclusion} form={form} />
-          </ScrollHost>
-        </div>
+        <TestConclusion data={conclusion} form={form}
+          report={{ test, status: 'Пример заключения', position: reportPosition, onBack: stepBack }} />
       ) : view === 'blank' && blank ? (
         <ScrollHost className="test-settings__scroll ts-material-page" key="blank">
           <TestBlank data={blank} />
@@ -453,7 +451,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         description={
           <>
             {(data.duration || data.questions !== undefined || data.age) && (
-              <SettingsPanel title="Общая информация">
+              <SettingsPanel title="Общая информация:">
                 <ul className="ts-rows ts-info-rows">
                   {data.duration && <Row label="Время прохождения" value={data.duration} />}
                   {data.questions !== undefined && <Row label="Количество вопросов" value={data.questions} />}
@@ -468,20 +466,22 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
             </SettingsPanel>
             {data.scales && (
               <>
-                <ScaleList title="Основные шкалы" scales={data.scales.main} />
-                <ScaleList title="Дополнительные шкалы" scales={data.scales.extra} groupSize={data.extraGroup} />
+                <ScaleList title="Основные шкалы:" scales={data.scales.main} />
+                <ScaleList title="Дополнительные шкалы:" scales={data.scales.extra} groupSize={data.extraGroup} />
               </>
             )}
             {([
               [data.scoring, data.scoringExtra ? 'Система баллов (основные шкалы)' : 'Система баллов'],
               [data.scoringExtra, 'Система баллов (дополнительные шкалы)'],
             ] as const).map(([items, title]) => items && (
-              <SettingsPanel key={title} title={title}>
+              <SettingsPanel key={title} title={title + ':'}>
                 <ul className="task-settings__prose ts-scale__list">
                   {items.map(({ range, label, tone }) => (
                     <li key={label}>
                       <span className={`ts-dot ts-dot--${tone}`} aria-hidden="true" />
-                      {tone === 'text' ? `${label} — ${range}` : `${range} — ${label}`}
+                      <span>{tone === 'text' ? `${label} — ${range}` : (
+                        <>{range} — <span className={`cc-tone--${tone} test-range`}>{label}</span></>
+                      )}</span>
                     </li>
                   ))}
                 </ul>

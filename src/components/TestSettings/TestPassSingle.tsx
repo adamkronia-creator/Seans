@@ -128,7 +128,7 @@ export function JumpSheet({ total, answers, current, rulesLabel, onPick, onRules
                       type="button"
                       ref={i === current ? currentRef : undefined}
                       className={`pass-jump__cell${done ? ' pass-jump__cell--done' : ''}${i === current ? ' pass-jump__cell--current' : ''}`}
-                      aria-label={`Вопрос ${i + 1}${done ? ', есть ответ' : ''}`}
+                      aria-label={`Вопрос № ${i + 1}${done ? ', есть ответ' : ''}`}
                       aria-current={i === current ? 'true' : undefined}
                       onClick={() => onPick(i)}
                     >

@@ -174,7 +174,7 @@ export function BlankQuestionBody({ data, index, answer, locked, waves, onChoose
 
 export function QuestionPanel({ index, children }: { index: number; children: ReactNode }) {
   return (
-    <FormPanel title={`Вопрос ${index + 1}`} className="assessment-question" diary>
+    <FormPanel title={`Вопрос № ${index + 1}`} className="assessment-question" diary>
       {() => children}
     </FormPanel>
   );

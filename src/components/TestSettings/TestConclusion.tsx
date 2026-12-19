@@ -1,19 +1,12 @@
 import { ReadMoreLabel } from './ReadMoreLabel';
 import { anchorToggle } from '../../utils/anchorToggle';
-import IconLinkDescription from '../../assets/icons/solar/document-text.svg?react';
-import IconLinkBlank from '../../assets/icons/solar/clipboard-list.svg?react';
 import { useMemo, useState, type ReactNode } from 'react';
-import IconDate from '../../assets/icons/solar/calendar.svg?react';
-import IconTime from '../../assets/icons/solar/clock-circle.svg?react';
-import IconDuration from '../../assets/icons/solar/stopwatch.svg?react';
-import IconAge from '../../assets/icons/solar/user.svg?react';
-import IconForm from '../../assets/icons/solar/document-text.svg?react';
 import { IconTestReportExtra, IconTestReportMain } from '../icons';
 import { levelOf, levelsOf, showsCode, type ConclusionData, type ConclusionScale } from '../../data/conclusions';
 import { useRevealOnce } from '../../utils/useRevealOnce';
 import { ScaleSortButton, type ScaleOrder } from './ScaleSort';
 import { FormPanel } from './FormPanel';
-import { SettingsLinkRow } from './SettingsMaterials';
+import { TestFeed, type FeedNavigation } from './TestSettingsFeed';
 import './TestSettings.css';
 import './TestConclusion.css';
 
@@ -397,25 +390,21 @@ interface TestConclusionProps {
   onOpenDescription?: () => void;
   /** Заключение для клиента без служебных данных и действий специалиста */
   clientView?: boolean;
+  report?: FeedNavigation & { status: string };
 }
 
 export function TestConclusionActions({ onOpenBlank, onOpenDescription }: Pick<TestConclusionProps, 'onOpenBlank' | 'onOpenDescription'>) {
   if (!onOpenBlank && !onOpenDescription) return null;
-  const actions = [
-    { label: 'Посмотреть бланк тестирования', Icon: IconLinkBlank, onOpen: onOpenBlank },
-    { label: 'Посмотреть описание теста', Icon: IconLinkDescription, onOpen: onOpenDescription },
-  ];
   return (
-    <ul className="ts-card ts-materials task-settings__materials">
-      {actions.map(({ label, Icon, onOpen }) => onOpen && (
-        <SettingsLinkRow key={label} Icon={Icon} label={label} onOpen={onOpen} />
-      ))}
-    </ul>
+    <div className="blank-answers test-feed__materials">
+      {onOpenBlank && <button className="blank-answer" type="button" onClick={onOpenBlank}>Бланк тестирования</button>}
+      {onOpenDescription && <button className="blank-answer" type="button" onClick={onOpenDescription}>Описание теста</button>}
+    </div>
   );
 }
 
 /** Заключение: общая информация, диаграммы шкал и карточка с расшифровкой каждой шкалы */
-export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, clientView }: TestConclusionProps) {
+export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, clientView, report }: TestConclusionProps) {
   const { info, scales } = data;
   const main = scales.filter((s) => s.group === 'main');
   const extra = scales.filter((s) => s.group === 'extra');
@@ -426,21 +415,20 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, cli
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block });
   };
 
-  return (
+  const overview = (
     <>
       {!clientView && (
-        <FormPanel title="Общая информация" id="cc-info" className="task-settings__panel" diary>
+        <FormPanel title="Общая информация:" id="cc-info" className="task-settings__panel" diary>
           {() => (
             <ul className="ts-rows ts-info-rows">
               {[
-                { Icon: IconDate, label: 'Дата прохождения', value: info.date },
-                { Icon: IconTime, label: 'Время прохождения', value: info.time },
-                { Icon: IconDuration, label: 'Длительность', value: info.duration },
-                { Icon: IconAge, label: 'Возраст', value: info.age },
-                { Icon: IconForm, label: 'Форма бланка', value: form === 'Единая' ? '' : form },
-              ].map(({ Icon, label, value }) => value && (
+                { label: 'Дата прохождения', value: info.date },
+                { label: 'Время прохождения', value: info.time },
+                { label: 'Длительность', value: info.duration },
+                { label: 'Возраст', value: info.age },
+                { label: 'Форма бланка', value: form === 'Единая' ? '' : form },
+              ].map(({ label, value }) => value && (
                 <li className="ts-row ts-row--info" key={label}>
-                  <Icon className="ts-row__icon" aria-hidden="true" />
                   <span className="ts-row__label">{label}</span>
                   <span className="ts-row__value">{value}</span>
                 </li>
@@ -459,6 +447,11 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, cli
 
       {!clientView && <TestConclusionActions onOpenBlank={onOpenBlank} onOpenDescription={onOpenDescription} />}
 
+    </>
+  );
+
+  const charts = (
+    <>
       {data.summary &&
         (data.flat ? (
           <ScaleCharts data={data} title="Шкалы тестирования" id="cc-summary" scales={scales} axisEach onOpen={(c) => scrollTo(`cc-scale-${c}`)} />
@@ -494,13 +487,18 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, cli
 
       {data.overview && (
         <>
-          <ScaleCharts data={data} title="Основные шкалы" id="cc-main" scales={main} legend sortable onOpen={(c) => scrollTo(`cc-scale-${c}`)} />
+          <ScaleCharts data={data} title="Основные шкалы:" id="cc-main" scales={main} legend sortable onOpen={(c) => scrollTo(`cc-scale-${c}`)} />
           {extra.length > 0 && (
-            <ScaleCharts data={extraData} title="Дополнительные шкалы" id="cc-extra" scales={extra} validity onOpen={(c) => scrollTo(`cc-scale-${c}`)} />
+            <ScaleCharts data={extraData} title="Дополнительные шкалы:" id="cc-extra" scales={extra} validity onOpen={(c) => scrollTo(`cc-scale-${c}`)} />
           )}
         </>
       )}
 
+    </>
+  );
+
+  const details = (
+    <>
       {data.blocks ? (
         // Карточки идут в порядке блоков: основная шкала блока и её дополнительные
         scales.map((s) => <ScaleCard key={s.code} data={data} scale={s} onChart={s.block ? () => (data.flat ? scrollTo(`cc-bar-${s.code}`, 'center') : scrollTo(`cc-block-${s.block}`)) : undefined} />)
@@ -520,5 +518,15 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, cli
         диагнозом.
       </p>
     </>
+  );
+
+  if (!report) return <>{overview}{charts}{details}</>;
+  const sections: [string, ReactNode][] = [['Обзор', overview]];
+  if (data.summary || data.blocks?.length || data.overview) sections.push(['Шкалы', charts]);
+  sections.push(['Заключение', details]);
+  return (
+    <div className="test-report">
+      <TestFeed {...report} sections={sections} />
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 .test-feed {
-  --feed-bar: var(--header-h);
+  --feed-bar: calc(var(--safe-top) + var(--size-touch) + var(--space-3));
   --feed-index: calc(var(--controls-gap) + var(--space-8) + 2 * var(--chip-capsule-pad));
   position: relative;
   min-height: 0;
@@ -16,7 +16,7 @@
   scroll-padding-block: calc(var(--feed-bar) + var(--feed-index)) var(--feed-bottom);
 }
 
-[data-pm] .test-settings--sent .test-feed__page {
+[data-pm] :is(.test-settings--sent, .test-report) .test-feed__page {
   --feed-bottom: var(--scroll-bottom-tabbar);
 }
 
@@ -80,7 +80,7 @@
   }
 }
 
-.test-settings--sent .test-feed .scroll-host__down {
+:is(.test-settings--sent, .test-report) .test-feed .scroll-host__down {
   --page-bottom: var(--scroll-bottom-tabbar);
 }
 
@@ -160,7 +160,7 @@
   background: linear-gradient(var(--bg-raised) 40%, transparent);
 }
 
-[data-pm] .test-feed__links .ts-settings-chips {
+[data-pm] .test-feed__links .screen-header__chips.ts-settings-chips {
   margin-block: 0;
 }
 
@@ -218,15 +218,18 @@
   margin-top: var(--space-4);
 }
 
-.test-feed .test-feed__materials .blank-answer {
+.test-document .test-feed__materials .blank-answer {
   justify-content: center;
   border: 1px solid var(--action-primary);
-  background: var(--palette-white);
-  color: var(--palette-black);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--text-link) 14%, transparent),
+    color-mix(in srgb, var(--text-link) 6%, transparent));
+  color: var(--text-link);
+  font: var(--type-body);
 }
 
-.test-feed .test-feed__materials .blank-answer:active {
-  background: color-mix(in srgb, var(--action-primary) 12%, var(--palette-white));
+.test-document .test-feed__materials .blank-answer:active {
+  background: var(--accent-gradient-soft);
 }
 
 .test-feed .completion__editor {
@@ -249,7 +252,7 @@
 }
 
 /* Полупрозрачную заливку кладём на белый фон ответа и в тёмной теме. */
-.test-feed .tf-entry-panel--state .blank-answer:has(.blank-answer__input:checked) {
+.test-document :is(.tf-entry-panel--state, .assessment-question) .blank-answer:has(.blank-answer__input:checked) {
   background: color-mix(in srgb, var(--action-primary) 12%, var(--palette-white));
 }
 

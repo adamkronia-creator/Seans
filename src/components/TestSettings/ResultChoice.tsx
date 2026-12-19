@@ -131,7 +131,7 @@ export function ResultChoice({ value, text, onChange, onText, locked, canScore, 
           <Collapse open={custom} className="completion__reveal">
             <div ref={editor} className="completion__editor">
               <DiaryAnswer id={name + '-text'} label="Сообщение после завершения"
-                placeholder={task ? "Что увидит клиент после задания?" : "Что увидит клиент после теста?"} rows={2} limit={MESSAGE_LIMIT}
+                placeholder={task ? "Что увидит клиент после задания?" : "Что видит клиент после прохождения теста?"} rows={2} limit={MESSAGE_LIMIT}
                 readOnly={locked || !custom} value={text} onChange={onText} />
             </div>
           </Collapse>

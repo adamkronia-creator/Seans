@@ -2,7 +2,7 @@ import { ActivityHeader } from './ActivityHeader';
 import { SettingsPanel } from './SettingsPanels';
 import { TestDescription } from './TestDescription';
 import { testSettings } from '../../data/testSettings';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { IconSearch, IconTabTests } from '../icons';
 import { findClientResult } from '../../data/clientResults';
@@ -38,6 +38,7 @@ interface ShownResult {
  * Если сохранены ответы (у результатов клиента они есть всегда, у своих — при включённой «Сохранить бланк»), в заключении есть кнопка к бланку со всеми ответами.
  */
 export function TestResult({ resultId, onBack }: TestResultProps) {
+  const position = useRef(0);
   const own = useSelfResult(resultId);
   const result: ShownResult | undefined = own ?? findClientResult(resultId);
   const [detail, setDetail] = useState<'blank' | 'description' | null>(null);
@@ -90,21 +91,15 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
 
   return (
     <section className="test-settings test-settings--compact test-document">
-      <TestHeader
-        test={test}
-        status={showBlank ? 'Бланк тестирования' : status}
-        onBack={showBlank ? closeDetail : onBack}
-      />
+      {showBlank && <TestHeader test={test} status="Бланк тестирования" onBack={closeDetail} />}
       {showBlank ? (
         <div className="test-settings__scroll" key="blank">
           <TestBlank data={blank} fill={{ answers: result.answers! }} />
         </div>
       ) : (
-        <div className="cc-wrap" key="result">
-          <div className="test-settings__scroll">
-            <TestConclusion data={data} form={result.form} onOpenDescription={openDescription} onOpenBlank={blank ? () => transition(() => setDetail('blank'), 'forward') : undefined} />
-          </div>
-        </div>
+        <TestConclusion data={data} form={result.form} report={{ test, status, onBack, position }}
+          onOpenDescription={openDescription}
+          onOpenBlank={blank ? () => transition(() => setDetail('blank'), 'forward') : undefined} />
       )}
     </section>
   );
