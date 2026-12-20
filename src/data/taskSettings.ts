@@ -25,7 +25,7 @@ function groupText(group: EntryGroup): TaskVariantPrompt {
   return {
     title: group.title ?? (field && 'label' in field ? field.label : undefined) ?? 'Запись',
     description: group.instructions?.join('\n\n') ?? (field && 'hint' in field ? field.hint : undefined) ?? '',
-    example: group.example ?? (field?.kind === 'text' ? field.example : undefined) ?? '',
+    example: group.example ?? (field?.kind === 'text' ? field.example : undefined) ?? group.callout ?? '',
   };
 }
 
@@ -38,11 +38,43 @@ const specialBlocks = (draft: TaskVariantDraft, base: TaskSettingsData, form: st
   { id: 'state', kind: 'state', title: base.blank.stateTitle ?? 'Как вы себя чувствуете?', description: base.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.', example: '' },
 ];
 
+// В прежних вариантах несколько полей редактировались как одна группа.
+// Разворачиваем её в том же месте, сохраняя собственный текст у первого поля.
+export function currentTaskDraft(draft: TaskVariantDraft, base: TaskSettingsData): TaskVariantDraft {
+  if (draft.structureVersion === 2) return draft;
+  const sections = base.blank.sections(base.defaultForm ?? '');
+  const blocks = draft.blocks.flatMap((block): TaskVariantBlock[] => {
+    if (block.kind !== 'original') return [block];
+    const id = block.sourceId ?? block.id;
+    const extra = draft.baseId === 'should' && id === 'sentences' ? 'selection'
+      : draft.baseId === 'worry' && id === 'plan' ? 'minutes' : undefined;
+    if (extra) {
+      const section = sections.find(item => item.id === extra);
+      if (!section) return [block];
+      return [block, {
+        kind: 'original', title: section.title, ...sectionText(section),
+        id: block.sourceId ? block.id + '-' + extra : extra, sourceId: block.sourceId ? extra : undefined,
+      }];
+    }
+    const split = draft.baseId === 'activation' && id === 'plan' ? [[0, 1, 2], [3, 4, 5]]
+      : draft.baseId === 'worry' && id === 'worries' ? [[0, 1], [2, 3, 4]] : undefined;
+    const entry = sections.find(section => section.id === id)?.fields[0];
+    if (!split || !block.groups || entry?.kind !== 'entries') return [block];
+    const groups = block.groups.flatMap((group, i) =>
+      (split[group.sourceIndex ?? i] ?? []).map((sourceIndex, index) => ({
+        ...(index ? groupText(entry.groups[sourceIndex]) : group), sourceIndex, copyId: group.copyId,
+      })));
+    return [{ ...block, groups }];
+  });
+  return { ...draft, structureVersion: 2, blocks };
+}
+
 export function taskVariantDraft(task: Pick<LibraryItem, 'title' | 'id' | 'description' | 'catalogDescription'>, data: TaskSettingsData, form: string): TaskVariantDraft {
   const saved = getTaskVariant(task.id);
   const base = (saved && TASKS[saved.baseId]) ?? data;
   const original = base.blank.sections(form);
-  const draft: TaskVariantDraft = saved ?? {
+  const draft: TaskVariantDraft = saved ? currentTaskDraft(saved, base) : {
+    structureVersion: 2,
     baseId: task.id,
     title: `${task.title} — мой вариант`,
     cardDescription: task.catalogDescription ?? task.description,
@@ -139,7 +171,7 @@ export function variantSection(block: TaskVariantBlock, state: string[], origina
               ...(edited?.title ? { title: prompt.title } : {}),
               ...(edited?.description ? { instructions: paragraphs(prompt.description) } :
                 repeat ? { instructions: group.instructions ?? sourceField?.instructions ?? sourceField?.hint?.split('\n\n') } : {}),
-              ...(edited?.example ? { example: prompt.example } : repeat ? { example: group.example ?? sourceField?.example } : {}),
+              ...(edited?.example ? (group.callout && !group.example ? { callout: prompt.example } : { example: prompt.example }) : repeat ? { example: group.example ?? sourceField?.example } : {}),
               fields: fields.map((item) => {
                 if (item.kind !== 'text') return item;
                 const text = {
@@ -168,7 +200,7 @@ export function variantSection(block: TaskVariantBlock, state: string[], origina
       ...(block.edited?.title ? { title: block.title } : {}),
       ...(block.edited?.description ? { instructions, hint: undefined } :
         singleText && hasRepeatAnswers(block) ? { instructions: original.instructions ?? field.instructions ?? (original.hint ?? field.hint)?.split('\n\n') } : {}),
-      ...(block.edited?.example ? { example: block.example, callout: undefined } :
+      ...(block.edited?.example ? (original.callout && !original.example ? { callout: block.example } : { example: block.example }) :
         singleText && hasRepeatAnswers(block) ? { example: original.example ?? field.example } : {}),
       layout: singleText && (block.edited || hasRepeatAnswers(block)) ? 'entry' : original.layout,
       fields: block.sourceId ? fields.map((item) => copyField(item, block.id)) : fields,
@@ -190,7 +222,8 @@ export function taskSettings(task: Pick<LibraryItem, 'id'>): TaskSettingsData | 
   if (!variant) return TASKS[task.id];
   const base = TASKS[variant.baseId];
   if (!base) return undefined;
-  const blocks = variant.ordered ? variant.blocks : specialBlocks(variant, base, base.defaultForm ?? '');
+  const draft = currentTaskDraft(variant, base);
+  const blocks = draft.ordered ? draft.blocks : specialBlocks(draft, base, base.defaultForm ?? '');
   const firstRules = blocks[0]?.kind === 'rules' ? blocks[0] : undefined;
   const entrySteps = new Set(base.blank.pages?.flat().filter((step) => step.startsWith('each:')).map((step) => step.slice(5)));
   const lateSteps = new Set(base.blank.pages?.flat().filter((step) => step.startsWith('late:')).map((step) => step.slice(5)));
@@ -216,7 +249,7 @@ export function taskSettings(task: Pick<LibraryItem, 'id'>): TaskSettingsData | 
       },
       sections: (form, medium) => {
         const original = base.blank.sections(form, medium);
-        const ordered = variant.ordered ? blocks : specialBlocks(variant, base, form);
+        const ordered = draft.ordered ? blocks : specialBlocks(draft, base, form);
         return ordered.flatMap((block) => {
           const source = original.find((entry) => entry.id === (block.sourceId ?? block.id));
           const current = block.kind === 'rules' && !block.edited?.description

@@ -33,12 +33,12 @@ function makeWorksheet(title: string, data: TaskSettingsData, form: string, opti
         lines(Math.max(2, entry.rows ?? 3));
         break;
       case 'sentence':
-        text('body', `Начало на выбор: ${entry.starters.join(' / ')}`);
+        text('body', entry.fixed ? entry.starters[entry.defaultStarter] : `Начало на выбор: ${entry.starters.join(' / ')}`);
         lines(2);
         break;
       case 'percent':
-        text('option', entry.display === 'ten-point' ? 'Оценка от 1 до 10: ______ из 10' : 'Оценка от 0 до 100%: ______ %');
-        if (entry.display === 'ten-point') scaleEnds('1', '10');
+        text('option', entry.display ? (entry.display === 'ten-point' ? 'Оценка от 1 до 10: ______ из 10' : 'Оценка от 0 до 10: ______ из 10') : 'Оценка от 0 до 100%: ______ %');
+        if (entry.display) scaleEnds(entry.display === 'ten-point' ? '1' : '0', '10');
         else scaleEnds('0%', '100%');
         break;
       case 'scale':
@@ -73,6 +73,7 @@ function makeWorksheet(title: string, data: TaskSettingsData, form: string, opti
             text('prompt', group.title);
             group.instructions?.forEach((value) => text('body', value));
             example(group.example);
+            text('example', group.callout);
             group.fields.forEach((value) => field(value, group.title));
           }
         }

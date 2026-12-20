@@ -1,3 +1,4 @@
+import { ActivityReminder } from './components/TestSettings/ActivitySchedule';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TabBar, type TabId } from './components/TabBar/TabBar';
 import { registerTabSwitch } from './utils/tabNav';
@@ -496,6 +497,7 @@ export default function App() {
 
   return (
     <div className="app" ref={appRef}>
+      <ActivityReminder />
       {layers.map(({ screen, top: onTop }) => (
         <Layer key={screen.key} top={onTop} pm={screen.pm}>
           {screen.node}

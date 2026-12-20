@@ -408,6 +408,11 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
                     <Paragraphs text={data.intro} lead={data.lead} />
                   </div>
                 </SettingsPanel>
+                {data.sequence && (
+                  <SettingsPanel title="Последовательность выполнения">
+                    <div className="task-settings__prose"><Paragraphs text={data.sequence.join('\n')} /></div>
+                  </SettingsPanel>
+                )}
                 <SettingsPanel title="Цель задания">
                   <div className="task-settings__prose"><Paragraphs text={data.goal} /></div>
                 </SettingsPanel>

@@ -18,3 +18,9 @@
 .test-settings__toast--cta {
   bottom: calc(var(--size-tab) + var(--safe-bottom) + var(--size-touch) + var(--space-4) + var(--hairline) + var(--space-2));
 }
+
+.test-settings__toast.activity-reminder {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+}

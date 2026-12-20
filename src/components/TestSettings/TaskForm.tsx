@@ -1,4 +1,6 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ActivityClock, ActivitySchedule } from './ActivitySchedule';
+import { activityTime } from '../../data/activityTime';
+import { useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { IconPlus, IconTestChevronDown } from '../icons';
 import IconTrash from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
@@ -410,7 +412,7 @@ function Choice({ field, picked, onChange, scope, descriptionId }: {
         ))}
       </ul>
     ) : (
-      <p className="task-answer">{field.options[picked[0]]}</p>
+      <p className="task-answer">{field.options[field.values?.indexOf(picked[0]) ?? picked[0]]}</p>
     );
   }
   if (field.multiple) {
@@ -438,7 +440,7 @@ function Choice({ field, picked, onChange, scope, descriptionId }: {
     <ul className="tf-options" role="radiogroup" aria-label={label} aria-describedby={descriptionId}>
       {field.options.map((option, i) => (
         <li key={option}>
-          <Option name={group} checked={picked[0] === i} onSelect={() => onChange([i])}>
+          <Option name={group} checked={picked[0] === (field.values?.[i] ?? i)} onSelect={() => onChange([field.values?.[i] ?? i])}>
             {option}
           </Option>
         </li>
@@ -495,7 +497,7 @@ function List({ field, rows, onChange, scope, ratings }: { field: ListField; row
 export type RenderTaskPanel = (action?: ReactNode, textEditor?: PanelTextEditor) => ReactNode;
 function isQuestion(fields: TaskField[]): boolean {
   const [field] = fields;
-  return fields.length === 1 && (field.kind === 'text' || (field.kind === 'list' && Boolean(field.response)));
+  return fields.length === 1 && ((field.kind === 'text' && !field.schedule) || (field.kind === 'list' && Boolean(field.response)));
 }
 
 export type TaskBlockDecorator = (id: string, title: string, renderPanel: RenderTaskPanel, group?: number, question?: boolean) => ReactNode;
@@ -504,7 +506,7 @@ type DecorateGroup = (index: number, title: string, renderPanel: RenderTaskPanel
 function Entries({ field, values, onChange, showExamples, decorateGroup }: { field: EntriesField; values: TaskValues; onChange?: (next: TaskValues) => void; showExamples?: boolean; decorateGroup?: DecorateGroup }) {
   const list = entriesOf(field, values);
   const shown = onChange ? list : filledEntries(field, values);
-  const panels = field.layout === 'panels' && Boolean(onChange) && (!decorateGroup || Boolean(field.stepByGroup));
+  const panels = field.layout === 'panels';
   const set = (next: TaskValues[]) => onChange?.({ ...values, entries: { ...values.entries, [field.id]: next } });
   if (shown.length === 0) return <p className="tf-empty">Не заполнено</p>;
   return (
@@ -544,28 +546,25 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false,
   groupIndex?: number;
   decorateGroup?: DecorateGroup;
 }) {
+  const now = useContext(ActivityClock);
+  const scheduled = field.groups.some(group => group.fields.some(f => f.kind === 'text' && f.schedule));
+  const when = activityTime(entry.text.when);
+  const waiting = now !== null && scheduled && (when === undefined || when > now);
   return (
     <>
       {field.groups.map((group, g) => {
+        if (waiting && group.afterSchedule) return null;
         if (groupIndex !== undefined && groupIndex !== g) return null;
         const fields = group.fields.filter((inner) => !skip.includes(inner.id));
         const [first, ...rest] = fields;
         const groupTitle = group.title ?? (first && 'label' in first ? first.label : undefined) ?? 'Запись';
-        if (panels && !field.stepByGroup) {
-          return (
-            <FormPanel key={g} title={groupTitle} diary instructions={group.instructions}
-              example={showExamples === false ? undefined : group.example}>
-              {() => <div className="tf-body tf-body--outlined">
-                {fields.map(inner => (
-                  <FieldBody key={inner.id} field={inner} number={0} values={entry} scope={title} onChange={onChange} outlined />
-                ))}
-              </div>}
-            </FormPanel>
+        if (!first) return null;
+        if (panels) {
+          const panel: RenderTaskPanel = (action, textEditor) => (
+            <EntryPanel key={first.id} action={action} textEditor={textEditor} field={first} outlined
+              section={{ ...group, id: first.id, title: groupTitle, fields }}
+              letter={group.letter} showExamples={showExamples} rest={rest} entry={entry} scope={title} onChange={onChange} />
           );
-        }
-        if (panels && (first?.kind === 'text' || first?.kind === 'list')) {
-          const panel: RenderTaskPanel = (action, textEditor) => <EntryPanel textEditor={textEditor} key={first.id} action={action} title={group.title} field={first} instructions={group.instructions} letter={group.letter} example={group.example} showExamples={showExamples}
-            rest={rest} entry={entry} scope={title} onChange={onChange} />;
           return decorateGroup ? decorateGroup(g, groupTitle, panel, isQuestion(fields)) : panel();
         }
         const body = (
@@ -692,7 +691,10 @@ function EntryPanel({ title, field, section, instructions, letter, example, show
       </Collapse>
     )}>
       {(descriptionId) => <>
-        {field.kind === 'text' ? (
+        {field.kind === 'text' && field.schedule ? (
+          <ActivitySchedule label={named(scope, label)} value={textAnswerOf(field, entry)}
+            onChange={onChange && ((text) => onChange(withTextAnswer(field, entry, text)))} />
+        ) : field.kind === 'text' ? (
           onChange ? (
             <DiaryAnswer id={inputId} label={named(scope, label)} value={textAnswerOf(field, entry)} limit={MAX_TEXT}
               placeholder="Ваш ответ" descriptionId={descriptionId} rows={outlined ? 2 : 1}
@@ -785,9 +787,9 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
             {/* Начало предложения: выбранное показано сразу, остальные — в списке */}
             <label className="tf-starter">
               <span className="tf-starter__value">{field.starters[picked]}</span>
-              <IconTestChevronDown className="tf-starter__chevron" />
+              {!field.fixed && <IconTestChevronDown className="tf-starter__chevron" />}
               <select
-                className="tf-starter__native"
+                disabled={field.fixed} className="tf-starter__native"
                 aria-label={`Начало предложения ${number}`}
                 value={picked}
                 onChange={(e) => onChange({ ...values, starter: { ...values.starter, [field.id]: Number(e.target.value) } })}
@@ -835,12 +837,13 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
     case 'percent': {
       const value = values.percent[field.id];
       const setPercent = (percent: number) => onChange?.({ ...values, percent: { ...values.percent, [field.id]: percent } });
-      if (field.display === 'ten-point') {
-        const score = value === undefined ? undefined : tenPointRating(value);
+      if (field.display) {
+        const min = field.display === 'ten-point' ? 1 : 0;
+        const score = value === undefined ? undefined : min ? tenPointRating(value) : Math.round(value / 10);
         const format = (rating: number) => `${rating}/10`;
         return onChange ? (
           <div className="tf-diary-rating">
-            <Slider min={1} top={10} step={1} value={score} label={named(scope, field.label)} descriptionId={descriptionId}
+            <Slider min={min} top={10} step={1} value={score} label={named(scope, field.label)} descriptionId={descriptionId}
               text={format} onChange={(next) => setPercent(next * 10)} />
           </div>
         ) : score === undefined ? <p className="tf-empty">Не заполнено</p> : <p className="task-answer">{format(score)}</p>;
@@ -929,13 +932,13 @@ function TaskSectionCard({ section, values, onChange, outlined, showExamples, de
   decorate?: TaskBlockDecorator;
 }) {
   const [first] = section.fields;
-  if (!decorate && onChange && section.fields.length === 1 && first.kind === 'entries' && first.layout === 'panels') {
+  if (!decorate && section.fields.length === 1 && first.kind === 'entries' && first.layout === 'panels') {
     return <div className="tf-entry-flow">
       {section.hint && <FormPanel title={section.title} diary className="tf-entry-panel--information"
         instructions={[section.hint]}>{() => null}</FormPanel>}
       <Entries field={first} values={values} onChange={onChange} showExamples={showExamples} /></div>;
   }
-  let sentence = 0;
+  let sentence = section.id === 'selection' ? 3 : 0;
   const fields = section.fields.map((field) => field.kind === 'entries' && decorate ? (
     <Entries key={field.id} field={field} values={values} onChange={onChange} showExamples={showExamples}
       decorateGroup={(index, title, panel, question) => decorate(section.id, title, panel, index, question)} />

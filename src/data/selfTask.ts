@@ -1,3 +1,4 @@
+import { activityTimes } from './activityTime';
 import { useSyncExternalStore } from 'react';
 import { getMessages, receiveMessage } from './chatStore';
 import { findClientTaskResult } from './clientTaskResults';
@@ -56,7 +57,7 @@ export const assignmentRunKey = (id: string) => `assignment:${id}`;
 
 function saveJournal(next = results) {
   return writeTaskStorage(JOURNAL, {
-    drafts: [...runs].filter(([key]) => key.startsWith('assignment:')),
+    drafts: [...runs].filter(([key, run]) => key.startsWith('assignment:') || run.values.entries.activities),
     results: next.filter((item) => item.assignment),
   });
 }
@@ -67,6 +68,13 @@ const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
+
+// Снимок меняется только при переносе, добавлении или удалении запланированного дела.
+const plannedTimes = () => [...runs.values()].flatMap(run => activityTimes(run.values)).sort((a, b) => a - b).join(',');
+export function usePlannedTimes() {
+  const snapshot = useSyncExternalStore(subscribe, plannedTimes);
+  return snapshot ? snapshot.split(',').map(Number) : [];
+}
 
 const getTaskRun = (taskId: string): TaskRun => runs.get(taskId) ?? EMPTY;
 
@@ -96,7 +104,7 @@ export const isTaskResultId = (id: string): boolean => isSelfTaskId(id) || findC
 export function editTaskRun(taskId: string, change: (values: TaskValues) => TaskValues, step?: string) {
   const run = getTaskRun(taskId);
   runs.set(taskId, { ...run, ...(step && { step }), startedAt: run.startedAt ?? Date.now(), values: change(run.values) });
-  if (taskId.startsWith('assignment:')) saveJournal();
+  if (taskId.startsWith('assignment:') || runs.get(taskId)?.values.entries.activities) saveJournal();
   emit();
 }
 
@@ -105,14 +113,15 @@ export function setTaskRunStep(key: string, step: string) {
   const run = runs.get(key);
   if (!run || run.step === step) return;
   runs.set(key, { ...run, step });
-  if (key.startsWith('assignment:')) saveJournal();
+  if (key.startsWith('assignment:') || run.values.entries.activities) saveJournal();
   emit();
 }
 
 /** Сбросить начатое выполнение; готовые результаты остаются */
 export function resetTaskRun(taskId: string) {
+  const stored = taskId.startsWith('assignment:') || runs.get(taskId)?.values.entries.activities;
   runs.delete(taskId);
-  if (taskId.startsWith('assignment:')) saveJournal();
+  if (stored) saveJournal();
   emit();
 }
 
@@ -160,7 +169,7 @@ export function finishTaskRun(taskId: string, form: string, assignment?: string,
   };
   runs.delete(key);
   const next = [result, ...results];
-  if (assignment && !saveJournal(next)) {
+  if ((assignment || run.values.entries.activities) && !saveJournal(next)) {
     runs.set(key, run);
     return { error: 'Не удалось сохранить запись. Освободите место и попробуйте снова.' };
   }

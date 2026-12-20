@@ -13,17 +13,17 @@ interface QuestionResponse {
 /** Одно поле бланка */
 export type TaskField =
   /** Предложение: начало на выбор («Я должен…») и продолжение, которое пишет клиент */
-  | { kind: 'sentence'; id: string; starters: string[]; defaultStarter: number }
+  | { kind: 'sentence'; id: string; starters: string[]; defaultStarter: number; fixed?: boolean }
   /** Свободный текст */
-  | { kind: 'text'; id: string; label?: string; hint?: string; instructions?: string[]; example?: string; placeholder?: string; rows?: number; response?: QuestionResponse }
+  | { kind: 'text'; id: string; label?: string; hint?: string; instructions?: string[]; example?: string; placeholder?: string; rows?: number; schedule?: boolean; response?: QuestionResponse }
   /** Оценка в процентах ползунком */
-  | { kind: 'percent'; id: string; label: string; hint?: string; display?: 'ten-point' }
+  | { kind: 'percent'; id: string; label: string; hint?: string; display?: 'ten-point' | 'zero-to-ten' }
   /** Доли ответственности: у каждого фактора название и процент, остаток до 100 — доля самого клиента */
   | { kind: 'factors'; id: string; label: string; hint?: string; addLabel: string; namePlaceholder: string; ownLabel: string }
   /** Оценка до 10 ползунком, с указанием нижней границы и подписей при необходимости */
   | { kind: 'scale'; id: string; label: string; hint?: string; min?: 1; low?: string; high?: string }
   /** Выбор из вариантов: один (список) или несколько (чипсы) */
-  | { kind: 'choice'; id: string; label: string; hint?: string; options: string[]; multiple?: boolean }
+  | { kind: 'choice'; id: string; label: string; hint?: string; options: string[]; values?: number[]; multiple?: boolean }
   /** Список коротких строк, который клиент пополняет: доказательства «за» и «против». Сначала показано `count` строк, добавить можно до `max`; `item` — подпись строки на рамке («Факт» → «Факт 1»), без неё берётся короткое название списка */
   | { kind: 'list'; id: string; label: string; item?: string; hint?: string; placeholder: string; addLabel: string; count: number; max: number; rating?: { legacyPercentId: string }; response?: QuestionResponse }
   /** Повторяющаяся запись из нескольких полей (запись дневника, дело плана, беспокойство): сначала показано `count` записей, добавить можно до `max` */
@@ -42,6 +42,8 @@ export interface EntryGroup {
   title?: string;
   instructions?: string[];
   letter?: string;
+  afterSchedule?: boolean;
+  callout?: string;
   example?: string;
   fields: TaskField[];
 }
@@ -136,6 +138,7 @@ export interface TaskSummaryRow {
 export interface TaskSettingsData {
   /** Описание задания; пустая строка между абзацами */
   intro: string;
+  sequence?: string[];
   /** Начало описания, выделенное полужирным */
   lead?: string;
   /** «Цель задания» */

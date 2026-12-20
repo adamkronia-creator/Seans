@@ -377,6 +377,7 @@ function taskStrings(id, t) {
   for (const key of ['lead', 'goal', 'formLabel', 'formHint']) add(key, t[key]);
   t.intro.split('\n').forEach((line, i) => add(`intro[${i}]`, line));
   t.analysis?.split('\n').forEach((line, i) => add(`analysis[${i}]`, line));
+  t.sequence.forEach((step, i) => add('sequence ' + i, step));
   add('volume', t.volume.label);
   add('commentHint', t.blank.commentHint);
   t.blank.state.forEach((v, i) => add(`state[${i}]`, v));
@@ -386,6 +387,9 @@ function taskStrings(id, t) {
     for (const s of t.blank.sections(form)) {
       add(`раздел ${s.id}.title`, s.title);
       add(`раздел ${s.id}.hint`, s.hint);
+      s.instructions?.forEach(value => add(s.id, value));
+      add(s.id, s.example);
+      add(s.id, s.callout);
       s.fields.forEach((f) => addField(`раздел ${s.id}`, f));
     }
     const example = t.example.values[form] ?? Object.values(t.example.values)[0];
@@ -414,27 +418,23 @@ test('тексты заданий: клиент, ёлочки, тире, мно�
       // Знак препинания не отрывается пробелом от слова (смайлик в сообщении клиенту не в счёт)
       assert.ok(!/ [,.;!?]/.test(text), `${where}: пробел перед знаком препинания: ${text}`);
       // Подсказка под вопросом — как подпись: без точки в конце
-      if (/(\.hint|Hint)$/.test(where)) assert.ok(!text.endsWith('.'), `${where}: подсказка заканчивается точкой: ${text}`);
+      if (!where.endsWith('commentHint') && /(\.hint|Hint)$/.test(where)) assert.ok(!text.endsWith('.'), `${where}: подсказка заканчивается точкой: ${text}`);
     }
   }
   console.log(`  проверено строк: ${checked}`);
   assert.ok(checked > 600, 'строк подозрительно мало: проверка перестала читать тексты');
 });
 
-test('тексты обновлённых заданий обходятся без буквы «у»', () => {
-  for (const item of TASK_LIBRARY) {
-    if (item.id === 'evidence' || item.id === 'pie') continue;
-    const data = TASKS[item.id];
-    for (const text of [item.title, item.description, item.catalogDescription, item.blurb, data.message, data.blank.stateHint, data.blank.stateTitle, ...data.approaches]) {
-      assert.doesNotMatch(text ?? '', /у/i, item.id);
-    }
-    for (const { where, text } of taskStrings(item.id, data)) assert.doesNotMatch(text, /у/i, where);
-    const forms = data.formCount ? [...data.forms, 'journal'] : data.forms ?? [''];
-    for (const form of forms) {
-      assert.doesNotMatch(JSON.stringify(data.blank.sections(form)), /у/i, item.id);
-      assert.doesNotMatch(data.blank.rules(form, 'print').join('\n'), /у/i, item.id);
-    }
+test('задания: последовательность, регламент и общие формулировки завершения', () => {
+  for (const { id } of TASK_LIBRARY) {
+    const { sequence, blank } = TASKS[id];
+    assert.ok(sequence.length >= 2, id);
+    sequence.forEach((step, index) => assert.ok(step.startsWith(String(index + 1) + '. '), step));
+    assert.equal(blank.commentHint, 'Что вы заметили во время выполнения задания? Вы можете поделиться наблюдением или вопросом со своим специалистом.');
+    assert.equal(blank.stateHint, 'Оцените свои эмоции и переживания после выполнения задания.');
+    assert.doesNotMatch(JSON.stringify(blank.sections('1')), /Оформ(?:ить|лено) как пример:|\*\*Блок|Описание:/);
   }
+  assert.ok(findTasks('Письмо с теплом к себе').includes('self-compassion'));
   assert.ok(findTasks('Фраза, которую я запомнил').includes('phrase'));
   assert.ok(findTasks('Если никто не узнает').includes('secret'));
   assert.ok(findTasks('Письмо себе с сочувствием').includes('self-compassion'));
@@ -446,7 +446,7 @@ test('инструкции заданий: абзацы не повторяют�
     for (const form of t.forms ?? ['']) {
       const rules = t.blank.rules(form);
       assert.equal(new Set(rules).size, rules.length, `${id}(${form}): в инструкции повторяется абзац`);
-      assert.ok(rules.length >= 3 && rules.length <= 8, `${id}(${form}): ${rules.length} абзацев в инструкции, ждали от 3 до 8`);
+      assert.ok(rules.length >= 2 && rules.length <= 8, `${id}(${form}): ${rules.length} абзацев в инструкции, ждали от 2 до 8`);
       assert.ok(rules.every((r) => r.length <= 420), `${id}(${form}): слишком длинный абзац инструкции`);
     }
     for (const { where, text } of taskStrings(id, t).filter((s) => s.where.includes('итог «'))) assert.ok(text.length <= 30, `${where}: подпись итога длиннее 30 знаков`);

@@ -35,6 +35,7 @@ export interface TaskVariantSettings {
 }
 
 export interface TaskVariantDraft {
+  structureVersion?: 2;
   baseId: string;
   title: string;
   cardDescription: string;

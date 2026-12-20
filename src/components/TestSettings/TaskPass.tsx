@@ -1,8 +1,10 @@
+import { ActivityClock, useActivityClock } from './ActivitySchedule';
+import { activityTime, activityTimes } from '../../data/activityTime';
 import type { LibraryTask } from '../../data/library';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, setTaskRunStep, useTaskRun } from '../../data/selfTask';
-import { JOURNAL_FORM, progressOf, TASK_DEADLINES, type PermanentRule, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
+import { valuesFilled, JOURNAL_FORM, progressOf, TASK_DEADLINES, type PermanentRule, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
 import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
 import { ConfirmSheet, FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, entryStep, taskSteps, unfilledText, type TaskStep } from './PassParts';
@@ -52,6 +54,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   const blankForm = client?.assignment && data.formCount ? JOURNAL_FORM : form;
   const sections = data.blank.sections(blankForm);
   const { done, total } = progressOf(sections, run.values);
+  const now = useActivityClock(activityTimes(run.values));
   const started = run.startedAt !== undefined;
   // Если что-то уже написано (вышли и вернулись), открываем бланк, а не инструкцию
   const steps = taskSteps(options, data.blank.pages, sections, run.values, data.blank.variantLayout);
@@ -111,6 +114,18 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
     timer.current = window.setTimeout(() => setToast(null), 3000);
   };
   const tryFinish = () => {
+    const pending = run.values.entries.activities?.findIndex(entry =>
+      valuesFilled(entry) && (activityTime(entry.text.when) ?? Infinity) > Date.now());
+    if (pending !== undefined && pending >= 0 && sections.some(section =>
+      section.fields.some(field => field.kind === 'entries' && field.id === 'activities' &&
+        field.groups.some(group => group.fields.some(f => f.kind === 'text' && f.schedule))))) {
+      const target = entryStep('plan', pending);
+      if (steps.includes(target)) goTo(target);
+      notify(activityTime(run.values.entries.activities[pending].text.when)
+        ? 'План сохранён. Завершите задание после запланированного дела.'
+        : 'Укажите дату и время выполнения дела.');
+      return;
+    }
     if (total > 0 && done === 0) {
       notify('Заполните хотя бы одно поле');
       return;
@@ -149,7 +164,9 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
             <RegulationPanel task rules={rules} title={data.blank.rulesTitle} />
           )
         ) : (
-          <TaskForm data={data} form={blankForm} options={options} only={step} onEntryStep={(sectionId, index, group) => goTo(entryStep(sectionId, index, group))} values={run.values} onChange={(next) => editTaskRun(runKey, () => next, step)} />
+          <ActivityClock.Provider value={now}>
+            <TaskForm data={data} form={blankForm} options={options} only={step} onEntryStep={(sectionId, index, group) => goTo(entryStep(sectionId, index, group))} values={run.values} onChange={(next) => editTaskRun(runKey, () => next, step)} />
+          </ActivityClock.Provider>
         )}
       </div>
 

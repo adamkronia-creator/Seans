@@ -38,6 +38,7 @@ function validDraft(value: unknown): value is TaskVariantDraft {
   if (!['title', 'cardDescription', 'description', 'goal', 'rules'].every((key) => isText(value[key]))) return false;
   if (!['duration', 'age'].every((key) => optional(value[key], isText))) return false;
   if (!['ordered', 'rulesEdited'].every((key) => optional(value[key], isFlag))) return false;
+  if (value.structureVersion !== undefined && value.structureVersion !== 2) return false;
   if (!optional(value.settings, validSettings)) return false;
   if (!Array.isArray(value.blocks) || !value.blocks.length) return false;
   return new Set(value.blocks.map((block: unknown) => isRecord(block) ? block.id : undefined)).size === value.blocks.length &&
@@ -77,7 +78,7 @@ async function inflate(bytes: Uint8Array): Promise<Uint8Array> {
 
 function snapshot(variant: TaskVariantDraft): TaskVariantDraft {
   const { baseId, title, cardDescription, description, goal, rules, rulesEdited, ordered, duration, age, settings, blocks } = variant;
-  return { baseId, title, cardDescription, description, goal, rules, rulesEdited, ordered, duration, age, settings, blocks };
+  return { structureVersion: variant.structureVersion, baseId, title, cardDescription, description, goal, rules, rulesEdited, ordered, duration, age, settings, blocks };
 }
 
 /** Ссылка хранит только бланк. Ответы, получатели и сообщения остаются в исходном браузере. */

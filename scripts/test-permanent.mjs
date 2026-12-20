@@ -17,6 +17,8 @@ const built = esbuild.buildSync({
   stdin: {
     contents: `
       export * from './src/data/taskValues';
+      export * from './src/data/activityTime';
+      export { currentTaskDraft, variantSection } from './src/data/taskSettings';
       export * from './src/data/taskJournal';
       export { TASKS } from './src/data/taskContent';
       export * from './src/data/resultLinks';
@@ -219,4 +221,42 @@ test('в заключениях есть описания шкал и текст
       }
     }
   }
+});
+
+test('план дел: напоминания по времени каждой записи, без текста ответов в календаре', () => {
+  const values = lib.emptyValues();
+  const dates = ['2027-01-02T09:30', 'Во вторник после обеда', '', '2027-01-03T17:00'];
+  values.entries.activities = dates.map(when => lib.fullValues({ text: { when, what: 'Личные данные' } }));
+  const first = new Date(2027, 0, 2, 9, 30).getTime();
+  assert.deepEqual(lib.activityTimes(values), [first, new Date(2027, 0, 3, 17).getTime()]);
+  assert.equal(lib.REMINDER_LEAD, 600000);
+  const event = lib.activityCalendar(first);
+  assert.match(event, /BEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:-PT10M/);
+  assert.ok(event.includes('DTSTART:' + new Date(first).toISOString().replace(/[-:]|\.\d{3}/g, '')));
+  assert.doesNotMatch(event, /Личные данные/);
+  const [plan] = lib.TASKS.activation.blank.sections('journal');
+  const groups = plan.fields[0].groups;
+  assert.equal(groups[1].fields[0].schedule, true);
+  assert.deepEqual(groups.filter(group => group.afterSchedule).map(group => group.fields[0].id), ['moodAfter', 'pleasure', 'importance']);
+});
+
+test('прежние варианты сохраняют все поля после разделения блоков и пользовательские правки', () => {
+  for (const [baseId, id, fields] of [
+    ['activation', 'plan', ['what', 'when', 'moodBefore', 'moodAfter', 'pleasure', 'importance']],
+    ['worry', 'worries', ['worry', 'before', 'kind', 'step', 'after']],
+  ]) {
+    const base = lib.TASKS[baseId];
+    const draft = lib.currentTaskDraft({ baseId, blocks: [{ id, kind: 'original', groups: [
+      { title: 'Мой заголовок', edited: { title: true } }, { title: 'Вторая часть' },
+    ] }] }, base);
+    assert.deepEqual(lib.currentTaskDraft(draft, base), draft);
+    const section = base.blank.sections('1').find(item => item.id === id);
+    const [field] = lib.variantSection(draft.blocks[0], base.blank.state, section).fields;
+    assert.equal(field.groups[0].title, 'Мой заголовок');
+    assert.deepEqual(lib.entryFields(field).map(item => item.id), fields);
+  }
+  const sentences = lib.TASKS.should.blank.sections('Женская').flatMap(section => section.fields);
+  assert.equal(sentences.length, 10);
+  assert.deepEqual(sentences.filter(field => field.fixed).map(field => field.id), ['s1', 's2', 's3']);
+  assert.equal(sentences[0].starters[0], 'Я должна…');
 });
