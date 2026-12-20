@@ -205,15 +205,16 @@
   bottom: var(--reading-bottom);
 }
 
-/* У панели своя полоса над действиями, чтобы она не закрывала поля и шкалы. */
+/* Содержимое проходит под кнопками. Запас нужен только в конце прокрутки. */
 [data-pm] .test-document:has(> .question-size) .test-settings__scroll {
-  margin-bottom: calc(var(--reading-bottom) + var(--space-12));
-  padding-bottom: var(--space-2);
-  scroll-padding-bottom: var(--space-2);
+  --reading-inset: calc(var(--reading-bottom) + var(--size-bar));
+  padding-bottom: var(--reading-inset);
+  scroll-padding-bottom: var(--reading-inset);
 }
 
+/* В предпросмотре нижняя панель уже занимает место в потоке. */
 [data-pm] .tp__phone.test-document:has(> .question-size) .tp__screen {
-  margin-bottom: var(--size-bar);
+  --reading-inset: var(--space-16);
 }
 
 .question-size button {
