@@ -5,7 +5,7 @@ import IconMaterialExample from '../../assets/icons/solar/chart-square.svg?react
 import IconMaterialChevron from '../../assets/icons/solar/alt-arrow-right.svg?react';
 
 export function SettingsLinkRow({ Icon, label, hint, onOpen, rowId, onMenu, moveWithRows }: {
-  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+  Icon?: ComponentType<SVGProps<SVGSVGElement>>;
   label: string;
   hint?: string;
   onOpen?: () => void;
@@ -16,7 +16,7 @@ export function SettingsLinkRow({ Icon, label, hint, onOpen, rowId, onMenu, move
   const { handlers, swallow } = useLongPress(onMenu);
   return (
     <li data-row={rowId} data-flip={moveWithRows ? '' : undefined}>
-      <button type="button" className="ts-row ts-row--link" disabled={!onOpen} {...handlers}
+      <button type="button" className={Icon ? 'ts-row ts-row--link' : 'blank-answer'} disabled={!onOpen} {...handlers}
         aria-haspopup={onMenu ? 'menu' : undefined}
         onClick={(event) => { if (!swallow(event)) onOpen?.(); }}
         onKeyDown={(event) => {
@@ -24,12 +24,16 @@ export function SettingsLinkRow({ Icon, label, hint, onOpen, rowId, onMenu, move
           event.preventDefault();
           onMenu(event.currentTarget);
         }}>
-        <Icon className="ts-row__icon" aria-hidden="true" />
-        <span className="ts-row__link">
-          {label}
-          {hint && <span className="ts-row__hint ts-row__link-hint">{hint}</span>}
-        </span>
-        {onOpen && <IconMaterialChevron className="ts-row__chevron" aria-hidden="true" />}
+        {Icon ? (
+          <>
+            <Icon className="ts-row__icon" aria-hidden="true" />
+            <span className="ts-row__link">
+              {label}
+              {hint && <span className="ts-row__hint ts-row__link-hint">{hint}</span>}
+            </span>
+            {onOpen && <IconMaterialChevron className="ts-row__chevron" aria-hidden="true" />}
+          </>
+        ) : label}
       </button>
     </li>
   );

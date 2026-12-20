@@ -418,7 +418,6 @@ const smerSections = (form: string): TaskSection[] => [
   {
     id: 'diary',
     title: 'Записи дневника',
-    hint: 'В каждой записи четыре шага: событие, мысли, эмоции и реакции',
     fields: [
       {
         kind: 'entries',

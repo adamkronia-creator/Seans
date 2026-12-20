@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { journalDays, TASK_DEADLINES, type PermanentRule, type TaskSettingsData } from '../../data/taskValues';
 import { taskProse, typo } from '../../utils/typography';
+import { SettingsPanel } from './SettingsPanels';
 import { FormPanel } from './FormPanel';
 import { RegulationPanel } from './TestBlank';
 import './ClientParts.css';
@@ -63,6 +64,7 @@ const IconCalendar = () => (
 
 interface ClientFact {
   icon: ReactNode;
+  value?: string;
   text: string;
 }
 
@@ -86,13 +88,13 @@ export function testFacts(total: number, duration: string | undefined): ClientFa
 /** То же для задания: время, срок (у постоянного — что оно постоянное), кто видит ответы */
 export function taskFacts(data: TaskSettingsData, deadline: string, permanent?: PermanentRule): ClientFact[] {
   return [
-    { icon: <IconClock />, text: data.duration },
+    { icon: <IconClock />, text: 'Время выполнения', value: data.duration },
     ...(permanent
-      ? [{ icon: <IconRepeat />, text: permanent.limit ? `Постоянное задание: всего записей — ${permanent.limit}` : 'Постоянное задание: можно выполнять снова' }]
+      ? [{ icon: <IconRepeat />, text: 'Постоянное задание', value: permanent.limit ? 'Записей — ' + permanent.limit : 'Без лимита' }]
       : deadline !== TASK_DEADLINES[0]
-        ? [{ icon: <IconCalendar />, text: `Срок выполнения: ${deadline.toLowerCase()}` }]
+        ? [{ icon: <IconCalendar />, text: 'Срок выполнения', value: deadline }]
         : []),
-    ...(permanent?.days ? [{ icon: <IconCalendar />, text: `Период ведения: ${journalDays(permanent.days)}` }] : []),
+    ...(permanent?.days ? [{ icon: <IconCalendar />, text: 'Период ведения', value: journalDays(permanent.days) }] : []),
     { icon: <IconLock />, text: 'Ответы видит только специалист' },
   ];
 }
@@ -117,18 +119,32 @@ export function ClientIntro({ message, rules, rulesTitle, facts, task = false }:
       {(!task || rules.length > 0) && (
         <RegulationPanel rules={rules} task={task} title={rulesTitle} />
       )}
-      <FormPanel title="Параметры" diary>
-        {() => (
-          <ul className="tp__facts">
-            {facts.map((fact) => (
-              <li key={fact.text}>
-                {fact.icon}
-                <span>{fact.text}</span>
+      {task ? (
+        <SettingsPanel title="Параметры">
+          <ul className="ts-rows ts-info-rows task-facts">
+            {facts.map(({ text, icon, value }) => (
+              <li className="ts-row ts-row--info" key={text}>
+                <span className="ts-row__icon" aria-hidden="true">{icon}</span>
+                <span className="ts-row__label">{text}</span>
+                {value && <span className="ts-row__value">{value}</span>}
               </li>
             ))}
           </ul>
-        )}
-      </FormPanel>
+        </SettingsPanel>
+      ) : (
+        <FormPanel title="Параметры" diary>
+          {() => (
+            <ul className="tp__facts">
+              {facts.map((fact) => (
+                <li key={fact.text}>
+                  {fact.icon}
+                  <span>{fact.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </FormPanel>
+      )}
     </>
   );
 }

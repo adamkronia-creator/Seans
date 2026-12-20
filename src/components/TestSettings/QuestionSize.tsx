@@ -46,8 +46,8 @@ export function QuestionSize() {
 
   return (
     <span ref={ref} className="question-size" role="group" aria-label="Размер текста">
-      <button type="button" aria-label="Уменьшить текст" disabled={size === sizes[0]} onClick={() => resize(size - 2)}>−</button>
-      <button type="button" aria-label="Увеличить текст" disabled={size === sizes[sizes.length - 1]} onClick={() => resize(size + 2)}>+</button>
+      <button type="button" aria-label="Уменьшить текст" disabled={size === sizes[0]} onClick={() => resize(size - 2)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+      <button type="button" aria-label="Увеличить текст" disabled={size === sizes[sizes.length - 1]} onClick={() => resize(size + 2)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg></button>
     </span>
   );
 }

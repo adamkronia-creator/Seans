@@ -113,7 +113,6 @@ function ParameterRow({ label, value, icon, onSave }: {
               event.currentTarget.blur();
             }
           }} />
-        <span className="profile__field-label">{label}</span>
       </span>
     </label>
   );

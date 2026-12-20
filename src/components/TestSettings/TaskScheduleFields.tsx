@@ -1,3 +1,4 @@
+import { Collapse } from '../Collapse/Collapse';
 import IconRepeat from '../../assets/icons/solar/restart.svg?react';
 import IconCalendar from '../../assets/icons/solar/calendar.svg?react';
 import IconList from '../../assets/icons/solar/list-ordered.svg?react';
@@ -25,16 +26,18 @@ export function TaskScheduleFields({ schedule, diary, onChange, disabled = false
       <Row Icon={IconRepeat} label={label}>
         <Switch checked={permanent} disabled={disabled} onChange={(value) => onChange({ permanent: value })} label={label} />
       </Row>
-      {permanent && (
-        <>
-          {diary && <SettingChoice checkmark Icon={IconCalendar} label="Период ведения" value={String(days)} active={active} disabled={disabled}
-            options={JOURNAL_PERIODS.map((value) => ({ value: String(value), label: value ? journalDays(value) : 'Без срока' }))}
-            onChange={(value) => onChange({ days: Number(value) })} />}
-          <SettingChoice checkmark Icon={IconList} label="Лимит записей" value={String(limit)} active={active} disabled={disabled}
-            options={PERMANENT_LIMITS.map((value) => ({ value: String(value), label: limitText(value) }))}
-            onChange={(value) => onChange({ limit: Number(value) })} />
-        </>
-      )}
+      <li className="task-schedule-options">
+        <Collapse open={permanent}>
+          <ul className="ts-rows">
+            <SettingChoice checkmark Icon={IconList} label="Лимит записей" value={String(limit)} active={active && permanent} disabled={disabled || !permanent}
+              options={PERMANENT_LIMITS.map((value) => ({ value: String(value), label: limitText(value) }))}
+              onChange={(value) => onChange({ limit: Number(value) })} />
+            <SettingChoice checkmark Icon={IconCalendar} label="Период ведения" value={String(days)} active={active && permanent} disabled={disabled || !permanent}
+              options={JOURNAL_PERIODS.map((value) => ({ value: String(value), label: value ? journalDays(value) : 'Без срока' }))}
+              onChange={(value) => onChange({ days: Number(value) })} />
+          </ul>
+        </Collapse>
+      </li>
     </>
   );
 }

@@ -32,6 +32,7 @@ interface TestOpts extends Completion {
 interface TaskOpts extends TaskSchedule {
   completionText?: string;
   singlePage: boolean;
+  examples: boolean;
   form: string;
   comment: boolean;
   state: boolean;
@@ -48,7 +49,7 @@ const initialTest = (item: LibraryItem): TestOpts => {
 
 const initialTask = (item: LibraryItem): TaskOpts => {
   const data = taskSettings(item);
-  return { form: data?.defaultForm ?? data?.forms?.[0] ?? '', comment: true, state: true, singlePage: false, permanent: Boolean(data?.formCount), limit: 0, days: data?.formCount ? 7 : 0, messageOn: true, message: data?.message ?? '' };
+  return { form: data?.defaultForm ?? data?.forms?.[0] ?? '', comment: true, state: true, singlePage: false, examples: true, permanent: Boolean(data?.formCount), limit: 0, days: data?.formCount ? 7 : 0, messageOn: true, message: data?.message ?? '' };
 };
 
 interface Props {
@@ -87,7 +88,7 @@ export function SendBatchSheet({ kind, items, recipients, onBack, onSent }: Prop
           const t = o as TaskOpts;
           const data = taskSettings(item);
           if (!data) return;
-          const rule: PermanentRule | undefined = t.permanent ? { ...(t.limit ? { limit: t.limit } : {}), ...(data.formCount && t.days ? { days: t.days } : {}) } : undefined;
+          const rule: PermanentRule | undefined = t.permanent ? { ...(t.limit ? { limit: t.limit } : {}), ...(t.days ? { days: t.days } : {}) } : undefined;
           const note = t.messageOn ? t.message.trim() : '';
           const outgoing = [note, rule ? permanentNote(rule) : ''].filter(Boolean).join('\n\n');
           const messageId = sendMessage(to, outgoing, undefined, {
@@ -97,6 +98,7 @@ export function SendBatchSheet({ kind, items, recipients, onBack, onSent }: Prop
               ...(data.forms ? { form: data.formCount && rule ? '1' : t.form, ...(data.formLabel ? { formLabel: data.formLabel } : {}) } : {}),
               completionText: t.completionText?.trim(),
               singlePage: t.singlePage,
+              examples: t.examples,
               comment: t.comment,
               state: t.state,
               deadline: TASK_DEADLINES[0],
@@ -209,23 +211,34 @@ function TaskFields({ item, o, onChange }: { item: LibraryItem; o: TaskOpts; onC
   const formLabel = data.formLabel ?? 'Форма бланка';
   return (
     <>
-      <CollapseCard title="Особенности задания">
+      <CollapseCard title="Отправка">
+        <ul className="ts-rows">
+          <TaskScheduleFields schedule={o} diary={Boolean(data.formCount)} onChange={onChange} />
+        </ul>
+      </CollapseCard>
+      <CollapseCard title="Прохождение">
         <ul className="ts-rows">
           {data.forms && !data.formCount && (
             <Row label={formLabel} info value={data.forms.length === 1 ? formText(data, data.forms[0]) : undefined}>
               {data.forms.length > 1 && <FormMenu forms={data.forms} value={o.form} title={formLabel} hint={data.formHint} format={(form) => formText(data, form)} onChange={(form) => onChange({ form })} />}
             </Row>
           )}
+          <Row label="Показывать страницей">
+            <Switch checked={o.singlePage} onChange={(singlePage) => onChange({ singlePage })} label={`Показывать страницей: ${item.title}`} />
+          </Row>
+          <Row label="Добавить примеры">
+            <Switch checked={o.examples} onChange={(examples) => onChange({ examples })} label="Добавить примеры" />
+          </Row>
+        </ul>
+      </CollapseCard>
+      <CollapseCard title="Дополнительно">
+        <ul className="ts-rows">
           <Row label="Комментарий клиента" help="comment">
             <Switch checked={o.comment} onChange={(comment) => onChange({ comment })} label={`Комментарий клиента: ${item.title}`} />
           </Row>
           <Row label="Оценить состояние" help="state">
             <Switch checked={o.state} onChange={(state) => onChange({ state })} label={`Оценить состояние: ${item.title}`} />
           </Row>
-          <Row label="Показывать страницей">
-            <Switch checked={o.singlePage} onChange={(singlePage) => onChange({ singlePage })} label={`Показывать страницей: ${item.title}`} />
-          </Row>
-          <TaskScheduleFields schedule={o} diary={Boolean(data.formCount)} onChange={onChange} />
         </ul>
       </CollapseCard>
       <TaskResultChoice text={o.completionText} onChange={(completionText) => onChange({ completionText })} />

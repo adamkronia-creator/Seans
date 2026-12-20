@@ -2,7 +2,8 @@ import { QuestionSize } from './QuestionSize';
 import { TaskResultChoice } from './ResultChoice';
 import { ClientMessagePanel, SettingsPanel } from './SettingsPanels';
 import { TASK_META } from '../../data/libraryMeta';
-import { useEffect, useRef, useState } from 'react';
+import { taskProse } from '../../utils/typography';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Switch } from '../Switch/Switch';
 import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { ChipMenu } from '../FolderMenu/ChipMenu';
@@ -61,8 +62,7 @@ import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
 import IconRowPage from '../../assets/icons/solar/checklist-minimalistic.svg?react';
 import IconRowComment from '../../assets/icons/solar/chat-round.svg?react';
 import IconRowState from '../../assets/icons/solar/smile-circle.svg?react';
-import IconCreateVariant from '../../assets/icons/solar/clipboard-add.svg?react';
-import IconVariantBlank from '../../assets/icons/solar/clipboard-text.svg?react';
+
 
 /** Что показано под шапкой: настройки, бланк, пример выполнения или выполнение самому */
 type View = 'settings' | 'blank' | 'example' | 'pass';
@@ -240,7 +240,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   // Настройки журнала передаются вместе с карточкой назначения.
   const rule: PermanentRule | undefined = schedule.permanent ? {
     ...(schedule.limit ? { limit: schedule.limit } : {}),
-    ...(data.formCount && schedule.days ? { days: schedule.days } : {}),
+    ...(schedule.days ? { days: schedule.days } : {}),
   } : undefined;
   const assignmentForm = data.formCount && rule ? '1' : form;
 
@@ -293,13 +293,17 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
 
   const settingsPanels = (
     <>
-      <SettingsPanel title="Прохождение">
+      <SettingsPanel title="Отправка">
         <ul className="ts-rows">
           <TaskScheduleFields schedule={schedule} diary={Boolean(data.formCount)} disabled={locked}
             onChange={(patch) => {
               if (variantBlank) saveSettings({ schedule: { ...schedule, ...patch } });
               else setSchedule((current) => ({ ...current, ...patch }));
             }} />
+        </ul>
+      </SettingsPanel>
+      <SettingsPanel title="Прохождение">
+        <ul className="ts-rows">
           {data.forms && !data.formCount && (
             <SettingChoice
               Icon={IconRowForm}
@@ -323,6 +327,10 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
               <Switch checked={examples} disabled={locked} onChange={variantBlank ? (examples) => saveSettings({ examples }) : setExamples} label="Добавить примеры" />
             </Row>
           )}
+        </ul>
+      </SettingsPanel>
+      <SettingsPanel title="Дополнительно">
+        <ul className="ts-rows">
           <Row Icon={IconRowComment} label="Комментарий клиента">
             <Switch checked={comment} disabled={locked} onChange={variantBlank ? (comment) => saveSettings({ comment }) : setComment} label="Комментарий клиента" />
           </Row>
@@ -410,7 +418,12 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
                 </SettingsPanel>
                 {data.sequence && (
                   <SettingsPanel title="Последовательность выполнения">
-                    <div className="task-settings__prose"><Paragraphs text={data.sequence.join('\n')} /></div>
+                    <div className="blank-rules task-prose task-sequence">
+                      {data.sequence.map((line) => {
+                        const number = line.split(' ', 1)[0];
+                        return <p key={number}><span>{number}</span>{' '}{taskProse(line.slice(number.length).trim())}</p>;
+                      })}
+                    </div>
                   </SettingsPanel>
                 )}
                 <SettingsPanel title="Цель задания">
@@ -423,9 +436,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
                 )}
                 {phrases && phrases.length > 0 && (
                   <SettingsPanel title="Поисковые фразы">
-                    <ul className="task-search-phrases">
-                      {phrases.map((phrase) => <li key={phrase}>{phrase}</li>)}
-                    </ul>
+                    <SearchPhrases phrases={phrases} />
                   </SettingsPanel>
                 )}
               </>
@@ -439,14 +450,16 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
                   </div>
                 </section>
                 {!variant && (
-                  <ul ref={variantRows} className="tf-entry-panel ts-materials task-settings__materials task-settings__variant-list" data-diary aria-label="Варианты задания">
-                    {taskVariants.map((item) => (
-                      <SettingsLinkRow key={item.id} rowId={item.id} Icon={IconVariantBlank} label={item.title}
-                        onOpen={() => openVariant(item.id)}
-                        onMenu={(opener) => setVariantMenu({ item, opener, anchor: opener.getBoundingClientRect() })} />
-                    ))}
-                    <SettingsLinkRow Icon={IconCreateVariant} label="Создать свой вариант" onOpen={createVariant} moveWithRows />
-                  </ul>
+                  <section className="tf-entry-panel test-materials" data-diary aria-label="Варианты задания">
+                    <ul ref={variantRows} className="blank-answers test-feed__materials task-settings__variant-list">
+                      {taskVariants.map((item) => (
+                        <SettingsLinkRow key={item.id} rowId={item.id} label={item.title}
+                          onOpen={() => openVariant(item.id)}
+                          onMenu={(opener) => setVariantMenu({ item, opener, anchor: opener.getBoundingClientRect() })} />
+                      ))}
+                      <SettingsLinkRow label="Создать свой вариант" onOpen={createVariant} moveWithRows />
+                    </ul>
+                  </section>
                 )}
               </>
             }
@@ -511,4 +524,32 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     </section>
     </HelpContext.Provider>
   );
+}
+
+// Сохраняем исходный порядок внутри строки, заполняя свободное место короткими фразами.
+function SearchPhrases({ phrases }: { phrases: readonly string[] }) {
+  const ref = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    const list = ref.current!;
+    const items = Array.from(list.children) as HTMLElement[];
+    const observer = new ResizeObserver(() => {
+      const gap = parseFloat(getComputedStyle(list).columnGap);
+      const width = list.getBoundingClientRect().width;
+      const available: number[] = [];
+      const widths = items.map(item => item.getBoundingClientRect().width);
+      items.forEach((item, index) => {
+        const size = widths[index];
+        let row = available.findIndex(space => space >= size);
+        if (row < 0) row = available.push(width) - 1;
+        available[row] -= size + gap;
+        item.style.order = String(row);
+      });
+    });
+    observer.observe(list);
+    items.forEach(item => observer.observe(item));
+    return () => observer.disconnect();
+  }, [phrases]);
+  return <ul ref={ref} className="task-search-phrases">
+    {phrases.map(phrase => <li key={phrase}>{phrase}</li>)}
+  </ul>;
 }
