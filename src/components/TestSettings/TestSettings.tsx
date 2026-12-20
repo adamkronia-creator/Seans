@@ -36,6 +36,7 @@ import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
 import { FormChoice, ResultChoice } from './ResultChoice';
 import './TestSettings.css';
 import './TestSettings.pm.css';
+import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
 
 type Svg = ComponentType<SVGProps<SVGSVGElement>>;
@@ -390,6 +391,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   return (
     <HelpContext.Provider value={{ test, blank: blank ?? null, conclusion: conclusion ?? null, form, testForms: data.forms, formDetails: formHint(test.id), duration: data.duration }}>
     <section className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
+      <TestWallpaper testId={live && passRequest?.blind ? undefined : test.id} />
       {view !== 'settings' && !(view === 'conclusion' && conclusion) && (view !== 'pass' || !blank) && header()}
 
       {view === 'pass' && blank ? (

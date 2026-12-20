@@ -3,6 +3,7 @@
 [data-pm] .test-document,
 [data-pm] .sheet--bare .tp__phone.test-document {
   /* Одна колонка для чтения. От текста к группе и от группы к разделу — шаг 4. */
+  position: relative;
   --document-width: 680px;
   --document-item: var(--space-2);
   --document-copy: var(--space-3);
@@ -13,7 +14,55 @@
 }
 
 [data-pm] .test-settings.test-document::before {
-  opacity: 0.08;
+  content: none;
+}
+
+.test-wallpaper {
+  --wash-a: #d7f3ef;
+  --wash-b: #e8e3fc;
+  --wash-c: #dcedff;
+  --line: #3974a3;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--line);
+  background:
+    radial-gradient(ellipse at 0% 38%, var(--wash-a), transparent 72%),
+    radial-gradient(ellipse at 100% 95%, var(--wash-b), transparent 72%),
+    var(--wash-c);
+}
+
+.test-wallpaper svg,
+.test-wallpaper:empty::after {
+  display: block;
+  opacity: .18;
+}
+
+.test-wallpaper:empty::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  mask: url('../../assets/chat-pattern.svg') center top repeat;
+}
+
+:root[data-ink="light"] .test-wallpaper {
+  color: var(--wash-a);
+  background:
+    radial-gradient(ellipse at 0% 38%, color-mix(in srgb, var(--line) 42%, #101a28), transparent 72%),
+    radial-gradient(ellipse at 100% 95%, color-mix(in srgb, var(--wash-b) 16%, #121528), transparent 72%),
+    #111f2e;
+}
+
+:root[data-ink="light"] .test-wallpaper svg,
+:root[data-ink="light"] .test-wallpaper:empty::after {
+  opacity: .12;
+}
+
+/* Плотная бумага отделяет текст от контура даже в полупрозрачных темах. */
+[data-pm] .test-document .tf-entry-panel[data-diary] {
+  background: color-mix(in srgb, var(--bg-raised) 97%, transparent);
 }
 
 [data-pm] .test-document .test-settings__scroll {

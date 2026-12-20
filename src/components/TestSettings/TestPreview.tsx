@@ -10,6 +10,7 @@ import { TestDone } from './TestDone';
 import { TestHeader } from './TestHeader';
 import { ADVANCE_MS, JumpSheet, PassQuestion } from './TestPassSingle';
 import './TestPreview.css';
+import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
 
 type Stage = 'start' | 'progress' | 'end';
@@ -121,6 +122,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
         )}
 
         <div className="tp__phone test-document" data-hscroll>
+          <TestWallpaper testId={blind ? undefined : test.id} />
           <div className="tp__status" aria-hidden="true">
             <span className="tp__notch" />
           </div>

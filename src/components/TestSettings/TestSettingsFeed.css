@@ -5,7 +5,7 @@
   min-height: 0;
   display: flex;
   flex: 1;
-  background: var(--bg-canvas);
+  background: transparent;
 }
 
 [data-pm] .test-feed .test-feed__page {

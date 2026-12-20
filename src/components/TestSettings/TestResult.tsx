@@ -17,6 +17,7 @@ import { TestHeader } from './TestHeader';
 import { TestConclusion, TestConclusionActions } from './TestConclusion';
 import './TestSettings.css';
 import './TestSettings.pm.css';
+import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
 
 interface TestResultProps {
@@ -64,6 +65,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
     const description = testSettings(test);
     return (
       <section className="test-settings test-settings--compact test-document">
+        <TestWallpaper testId={test.id} />
         <TestHeader test={test} status="Описание теста" onBack={closeDetail} />
         <div className="test-settings__scroll" key="description">
           <SettingsPanel title="Описание теста">
@@ -79,6 +81,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   if (!data) {
     return (
       <section className="test-settings test-settings--compact test-document">
+        <TestWallpaper testId={test.id} />
         <TestHeader test={test} status={status} onBack={onBack} />
         <TestConclusionActions onOpenDescription={openDescription} />
         <EmptyState icon={<IconTabTests />} title="Заключение пока недоступно" text="Для этого теста в приложении ещё нет шкал и подсчёта баллов." />
@@ -91,6 +94,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
 
   return (
     <section className="test-settings test-settings--compact test-document">
+      <TestWallpaper testId={test.id} />
       {showBlank && <TestHeader test={test} status="Бланк тестирования" onBack={closeDetail} />}
       {showBlank ? (
         <div className="test-settings__scroll" key="blank">
