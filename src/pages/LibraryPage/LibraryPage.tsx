@@ -163,7 +163,7 @@ function LibraryList(p: ListProps) {
     return () => io.disconnect();
   }, [shown, total]);
 
-  const tiles = p.catalogLayout === 'list' && catalog.kind === 'test';
+  const tiles = p.catalogLayout === 'list';
   useListMotion(rows, {
     attr: 'data-item', view: p.resetKey, enter: p.animateFilterRemoval, leave: !tiles, animateViewChange: p.animateFilterRemoval,
   });
@@ -195,11 +195,10 @@ function LibraryList(p: ListProps) {
             test={entry.item}
             cover={illustratedFeed ? entry.item.catalogCover : undefined}
             tile={tiles}
-            plainFavorite={catalog.kind === 'test'}
+            plainFavorite
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
             description={illustratedFeed && catalog.kind === 'test' ? testCardDescription(id) : undefined}
             favorite={favorite}
-            inlineFavorite={p.catalogLayout === 'list' && !tiles}
             hasVariant={entry.d.facets.authorship?.includes('custom')}
             onFavoriteChange={setFavorites ? (on) => setFavorites([id], on) : undefined}
             selecting={p.selecting}
@@ -566,7 +565,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           heading={title}
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}
-          aside={<CatalogLayoutSwitch illustratedLabel="Лента" tiles={kind === 'test'} layout={layout} onLayout={setLayout} />}
+          aside={<CatalogLayoutSwitch illustratedLabel="Лента" layout={layout} onLayout={setLayout} />}
           onAvatarClick={() => switchTab('profile')}
           inlineSearch={
             <div ref={catalogSearch} className="catalog-search floating-search" {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>

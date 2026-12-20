@@ -2,6 +2,10 @@ import { memo, useId, type CSSProperties } from 'react';
 
 // Контурные миниатюры с центром в (0, 0). Сюжеты продолжают иллюстрации обложек.
 const art = {
+  pie: 'M-2-14A14 14 0 1 0 14 2H-2ZM2-16V-2H16A14 14 0 0 0 2-16ZM-2 2L-10 11M-2 2L-13-5M-2 2L4 13',
+  letter: 'M-16-11H16V11H-16ZM-16-10L0 3L16-10M-16 11L-5 0M16 11L5 0',
+  clock: 'M-13 1a13 13 0 1 0 26 0a13 13 0 1 0-26 0M0-7V1L6 4M-15-9L-8-15M15-9L8-15M-8 12L-11 16M8 12L11 16',
+  path: 'M-17 13Q12 10 0 4T1-8M-5-8L2-15L10-8M9 10L16 5M10 5H16V11',
   sprig: 'M-6 16Q0 5 4-10M-2 7Q1-4 14-4Q12 7-2 7ZM1 1Q-11 0-11-12Q0-10 1 1ZM3-6Q1-14 10-17Q12-8 3-6Z',
   flower: 'M-3-6C-4-18 9-17 6-5C17-11 19 3 8 3C18 12 4 18 2 7C-3 19-14 10-6 4C-19 5-15-9-5-4ZM-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
   leaf: 'M-10 10Q-21-9 12-15Q18 15-10 10ZM-14 15L6-8M-5 5L-6-4M-2 1L6 0',
@@ -65,6 +69,18 @@ type Theme = {
 
 // Три акварельных пятна и цвет линий.
 const themes: Record<string, Theme> = {
+  evidence: { colors: ['#d3ecdf','#ffe1c1','#f5efd7','#637951'], motifs: ['lens','fern','book','sprig','leaf','puzzle'] },
+  pie: { colors: ['#ffdcac','#ffcfc0','#fff0d6','#a85a37'], motifs: ['pie','berry','mug','leaf','bowl','cookie'] },
+  smer: { colors: ['#c5e3ef','#ffe4bb','#e6efe1','#416f80'], motifs: ['book','flower','sun','cloud','sprig','moon'] },
+  activation: { colors: ['#dcf1c1','#ffdab2','#fbf3d9','#65853d'], motifs: ['pot','path','sunrise','leaf','hills','swallow'] },
+  worry: { colors: ['#ffdfb4','#d6e5fa','#fff1d8','#866a51'], motifs: ['clock','cloud','letter','sunrise','moon','jar'] },
+  should: { colors: ['#d0eee4','#e3d7fa','#eef3dc','#4a8374'], motifs: ['book','breeze','butterfly','leaf','pebble','sprig'] },
+  choice: { colors: ['#dcf2d5','#ffe1c1','#e6f4f3','#5a8360'], motifs: ['path','hills','pine','sun','cloud','swallow'] },
+  phrase: { colors: ['#fbdcc0','#efdbef','#fff0da','#946052'], motifs: ['letter','tulip','bow','flower','heart','crane'] },
+  secret: { colors: ['#f9d6c9','#dbdef9','#fff1d3','#826389'], motifs: ['bow','letter','diamond','loop','star','moon'] },
+  'self-compassion': { colors: ['#ffdbdb','#d1eddb','#fff1de','#997254'], motifs: ['letter','heart','leaf','mug','flower','sprig'] },
+  'assertive-no': { colors: ['#d0e7f8','#ffebc4','#f3e5de','#577687'], motifs: ['mug','breeze','jug','pebble','pot','leaf'] },
+  'good-enough': { colors: ['#ffe2be','#d5e9d5','#fff1d9','#97774b'], motifs: ['bowl','sprig','vase','leaf','button','flower'] },
   smol: { colors: ['#d3efe3','#ffe8cb','#edf3d7','#36765f'], motifs: ['sprig','flower','butterfly','leaf','berry','pot'] },
   bhs: { colors: ['#d5ecff','#ffdfbb','#fff2d6','#507b9a'], motifs: ['window','sunrise','swallow','cloud','kite','pot'] },
   sq: { colors: ['#ffdccb','#ffefc4','#f4e3d8','#a05e41'], motifs: ['blocks','cube','puzzle','spinner','star','butterfly'] },

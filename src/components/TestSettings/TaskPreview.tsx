@@ -1,3 +1,6 @@
+import { TestWallpaper } from './TestWallpaper';
+import { getTaskVariant } from '../../data/taskVariants';
+import './TestDocument.css';
 import { useState } from 'react';
 import type { LibraryTask } from '../../data/library';
 import { JOURNAL_FORM, emptyValues, progressOf, type PermanentRule, type TaskFormOptions, type TaskSettingsData, type TaskValues } from '../../data/taskValues';
@@ -43,7 +46,8 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
 
   return (
     <div id="preview" className="tp tp--inline">
-      <div className="tp__phone">
+      <div className="tp__phone test-document task-document" data-hscroll>
+        <TestWallpaper testId={getTaskVariant(task.id)?.baseId ?? task.id} />
         <div className="tp__status" aria-hidden="true">
           <span className="tp__notch" />
         </div>

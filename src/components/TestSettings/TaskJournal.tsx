@@ -1,3 +1,6 @@
+import { TestWallpaper } from './TestWallpaper';
+import { getTaskVariant } from '../../data/taskVariants';
+import './TestDocument.css';
 import { useEffect, useState } from 'react';
 import IconRepeat from '../../assets/icons/solar/restart.svg?react';
 import IconInfo from '../../assets/icons/solar/info-circle.svg?react';
@@ -9,7 +12,7 @@ import IconStop from '../../assets/icons/solar/close-circle.svg?react';
 import IconSettings from '../../assets/icons/solar/settings.svg?react';
 import { ConfirmSheet } from './PassParts';
 import { SettingsLinkRow } from './SettingsMaterials';
-import { CollapseCard } from './TestBlank';
+import { SettingsPanel } from './SettingsPanels';
 import { TestHeader } from './TestHeader';
 import { setAssignmentClosed } from '../../data/chatStore';
 import type { LibraryTask } from '../../data/library';
@@ -74,10 +77,11 @@ export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }
   }
 
   return (
-    <section className="test-settings">
+    <section className="test-settings test-settings--compact test-document task-document">
+      <TestWallpaper testId={getTaskVariant(task.id)?.baseId ?? task.id} />
       <TestHeader test={task} kind="task" client={{}} status="Журнал задания" onBack={onBack} />
       <div className="test-settings__scroll task-journal">
-        <CollapseCard title="Сведения о журнале">
+        <SettingsPanel title="Сведения о журнале">
           <ul className="ts-rows ts-info-rows">
             <li className="ts-row ts-row--info">
               <IconInfo className="ts-row__icon" aria-hidden="true" />
@@ -99,18 +103,18 @@ export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }
               </li>
             )}
           </ul>
-        </CollapseCard>
+        </SettingsPanel>
 
         {(!status || (!message.toSelf && canResume)) && (
-          <ul className="ts-card ts-materials">
+          <ul className="tf-entry-panel ts-materials task-settings__materials" data-diary>
             {!status && <SettingsLinkRow Icon={IconStop} label="Завершить приём записей" onOpen={() => setConfirm(true)} />}
             {!message.toSelf && canResume && <SettingsLinkRow Icon={IconSettings} label="Настройки назначения" onOpen={openSettings} />}
           </ul>
         )}
 
-        <CollapseCard title="Записи">
+        <SettingsPanel title="Записи">
           {records.length ? (
-            <ul className="ts-rows ts-materials task-journal__records">
+            <ul className="ts-materials task-journal__records">
               {records.map(({ number, date, href }) => (
                 <SettingsLinkRow key={number} Icon={IconRecord} label={`Запись №${number}`} hint={date} onOpen={href ? () => navigate(href) : undefined} />
               ))}
@@ -121,10 +125,10 @@ export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }
               <span className="ts-row__label">Записей пока нет</span>
             </div>
           )}
-        </CollapseCard>
+        </SettingsPanel>
       </div>
       {primary && (
-        <div className="test-settings__cta">
+        <div className="test-settings__cta test-settings__cta--capsule">
           <button type="button" className="test-settings__cta-button task-journal__cta" onClick={primary.run}>
             <primary.Icon aria-hidden="true" />
             {primary.label}

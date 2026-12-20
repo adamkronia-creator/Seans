@@ -1,3 +1,4 @@
+import { materialLabel } from '../../data/materialLabel';
 import Variant from '../../assets/icons/solar/pen-new-round.svg?react';
 import { useState, useLayoutEffect, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { useLongPress } from '../../utils/useLongPress';
@@ -76,7 +77,8 @@ export function LibraryCard({ test, trailing, tile, plainFavorite, inlineFavorit
       {tile ? (
         <button className="test-tile" aria-label={test.abbr ? `${test.abbr} — ${test.title}` : test.title} {...openProps}>
           <img className="test-tile__image" src={test.catalogCover ?? test.icon} alt="" loading="lazy" decoding="async" />
-          <span className="test-tile__badge">{test.abbr ?? test.title}</span>
+          <span className="test-tile__badge" data-task={!test.abbr || undefined}>{materialLabel(test)}</span>
+          {hasVariant && <Variant className="lib-task-variant" role="img" aria-label="Есть свой вариант" />}
           {pin}
         </button>
       ) : (

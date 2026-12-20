@@ -1,5 +1,4 @@
-/* Общее полотно теста. Настройки заданий используют те же компоненты,
-   поэтому все изменения оформления ограничены экраном теста. */
+/* Общее оформление экранов тестов и заданий. */
 [data-pm] .test-document,
 [data-pm] .sheet--bare .tp__phone.test-document {
   /* Одна колонка для чтения. От текста к группе и от группы к разделу — шаг 4. */
@@ -352,8 +351,9 @@
   scroll-margin-top: var(--space-4);
 }
 
-/* Панель действий занимает место нижней навигации только в тестах. */
-[data-pm] .app__content:has(.test-settings.test-document) + .tabbar-glass {
+/* Панель действий заменяет нижнюю навигацию в библиотеке и внутри чата. */
+[data-pm] .app__content:has(.test-settings.test-document) + .tabbar-glass,
+[data-pm] .chat:has(> .test-settings.test-document) > .tabbar-glass {
   display: none;
 }
 
@@ -376,4 +376,21 @@
 
 .test-document .cc-rest {
   overflow-anchor: none;
+}
+
+[data-pm] .task-document .tf-entry-panel[data-readable] :is(.tf-hint, .tf-entry-panel__example, .tf-option__text, .task-answer, .blank-answer__text, .ts-message__input) {
+  font-size: var(--question-size);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+[data-pm] .task-document .tf-entry-panel[data-readable] .tf-entry-panel__title {
+  color: var(--text-link);
+}
+
+[data-pm] .task-document .ts-materials.task-settings__materials[data-diary] {
+  padding: var(--space-1) var(--diary-pad);
+  gap: var(--hairline);
+  list-style: none;
+  margin: 0;
 }

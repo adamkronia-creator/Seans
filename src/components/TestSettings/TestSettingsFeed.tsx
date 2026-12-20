@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent, type ReactNode } from 'react';
-import { type LibraryTest } from '../../data/library';
+import { type LibraryItem } from '../../data/library';
 import { edgeTouch, reducedMotion, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
 import { TestHeader } from './TestHeader';
 import { Chip } from '../Chip/Chip';
@@ -23,7 +23,8 @@ export function TestInfoRow({ icon, label, value }: {
 }
 
 export interface FeedNavigation {
-  test: LibraryTest;
+  test: LibraryItem;
+  kind?: 'test' | 'task';
   position: MutableRefObject<number>;
   onBack: () => void;
 }
@@ -36,12 +37,12 @@ interface FeedProps extends FeedNavigation {
 }
 
 export function TestSettingsFeed({ setup, description, materials, locked, ...navigation }: FeedProps) {
-  return <TestFeed {...navigation} phase="Настройка" hideCover status={locked ? 'Отправленный тест' : undefined} sections={[
+  return <TestFeed {...navigation} phase="Настройка" hideCover status={locked ? (navigation.kind === 'task' ? 'Отправленное задание' : 'Отправленный тест') : undefined} sections={[
     ['Настройки', setup], ['Описание', description], ['Материалы', materials],
   ]} />;
 }
 
-export function TestFeed({ test, phase, hideCover, status, position, onBack, sections }: FeedNavigation & {
+export function TestFeed({ test, kind = 'test', phase, hideCover, status, position, onBack, sections }: FeedNavigation & {
   phase: string;
   hideCover?: boolean;
   status?: string;
@@ -159,7 +160,7 @@ export function TestFeed({ test, phase, hideCover, status, position, onBack, sec
 
   return (
     <div className="test-feed" data-settings={hideCover || undefined}>
-      <TestHeader test={test} status={phase} barRef={bar} onBack={onBack} />
+      <TestHeader test={test} kind={kind} status={phase} barRef={bar} onBack={onBack} />
       <div className="test-settings__scroll test-feed__page" ref={scroll} data-no-swipe-back
         onPointerDownCapture={startSwipe} onPointerMoveCapture={trackSwipe}
         onPointerUpCapture={finishSwipe} onPointerCancelCapture={() => { gesture.current = null; }}
@@ -172,7 +173,7 @@ export function TestFeed({ test, phase, hideCover, status, position, onBack, sec
         <div className="test-feed__intro">
           {cover && <img className="test-feed__cover" src={cover} alt="" />}
         </div>
-        <nav className="test-feed__links" aria-label="Разделы теста">
+        <nav className="test-feed__links" aria-label={kind === 'task' ? 'Разделы задания' : 'Разделы теста'}>
           <div ref={nav} className="screen-header__chips ts-settings-chips">
             <span className="chips-pill" aria-hidden="true" />
             {sections.map(([name], i) => (

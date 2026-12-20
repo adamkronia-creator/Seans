@@ -1,5 +1,7 @@
-[data-pm] .test-settings__scroll.task-journal :is(.ts-card, .blank-card) {
-  border: 0;
+.task-journal__records {
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
 .task-journal__progress-row {

@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { entriesOf, plural, type EntriesField, type TaskFormOptions, type TaskSection, type TaskValues } from '../../data/taskValues';
 import IconSteps from '../../assets/icons/solar/list-ordered.svg?react';
-import { ActivityHeader } from './ActivityHeader';
+import { TestHeader } from './TestHeader';
 import IconBackStep from '../../assets/icons/solar/alt-arrow-left.svg?react';
 import IconNextStep from '../../assets/icons/solar/alt-arrow-right.svg?react';
 import { Frame } from '../Frame/Frame';
@@ -111,25 +111,16 @@ function PassProgress({ at, total }: { at: number; total: number }) {
   );
 }
 
-export function TaskPassHeader({ task, subtitle, onBack, progress, trailing, variantEditor }: {
+export function TaskPassHeader({ task, subtitle, onBack, progress }: {
   task: LibraryTask;
   subtitle: string;
   onBack: () => void;
   progress?: { at: number; total: number; onSteps: () => void };
-  trailing?: ReactNode;
-  variantEditor?: boolean;
 }) {
   return (
-    <ActivityHeader item={task} title={task.title} subtitle={subtitle} onBack={onBack} variantEditor={variantEditor}
-      trailing={progress ? (
-        <button type="button" className="task-pass-header__action task-pass-header__steps" aria-haspopup="dialog"
-          aria-label={`Все шаги. ${progress.at === 0 ? `${REGULATION_TITLE}. Шагов: ${progress.total}` : `Шаг ${progress.at} из ${progress.total}`}`}
-          onClick={progress.onSteps}>
-          {progress.at} / {progress.total}
-        </button>
-      ) : trailing}>
-      {progress && <PassProgress at={progress.at} total={progress.total} />}
-    </ActivityHeader>
+    <TestHeader kind="task" test={task} status={subtitle}
+      onBack={onBack} client={{}}
+      progress={progress && { at: progress.at, total: progress.total, answered: progress.at, onOpen: progress.onSteps }} />
   );
 }
 

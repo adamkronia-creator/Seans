@@ -1,7 +1,7 @@
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import './TestSettingsFeed.css';
-import { ActivityHeader } from './ActivityHeader';
+import { materialLabel } from '../../data/materialLabel';
 import { FavoriteButton } from '../LibraryCard/FavoriteButton';
 import { toggleFavorite, toggleTaskFavorite, useFavorites, useTaskFavorites, type LibraryItem } from '../../data/library';
 import { BLIND_FALLBACK_TITLE } from '../../data/resultMode';
@@ -19,6 +19,7 @@ export interface TestProgress {
 
 interface TestHeaderProps {
   progress?: TestProgress;
+  actions?: ReactNode;
   barRef?: Ref<HTMLElement>;
   test: LibraryItem;
   /** Задание или тест: у них отдельные «избранные» */
@@ -34,27 +35,26 @@ interface TestHeaderProps {
   client?: { blind?: boolean; /** Название слепого теста («Тест №131020261007») */ title?: string };
 }
 
-export function TestHeader({ test, kind = 'test', status, onBack, client, progress, barRef }: TestHeaderProps) {
+export function TestHeader({ test, kind = 'test', status, onBack, client, progress, barRef, actions }: TestHeaderProps) {
   const testFavorites = useFavorites();
   const taskFavorites = useTaskFavorites();
   const favorite = (kind === 'task' ? taskFavorites : testFavorites).has(test.id);
   const toggle = kind === 'task' ? toggleTaskFavorite : toggleFavorite;
   const hidden = Boolean(client?.blind);
   const title = hidden ? (client?.title ?? BLIND_FALLBACK_TITLE) : shortTitle(test.title);
-  const trailing = progress ? (
+  const trailing = actions ?? (progress ? (
     <button type="button" className="task-pass-header__steps" aria-haspopup="dialog"
-      aria-label={`Все вопросы. ${progress.at} из ${progress.total}`} onClick={progress.onOpen}>
+      aria-label={`${kind === 'task' ? 'Все шаги' : 'Все вопросы'}. ${progress.at} из ${progress.total}`} onClick={progress.onOpen}>
       {progress.at} / {progress.total}
     </button>
   ) : !client && (
     <FavoriteButton plain title={title} favorite={favorite} onToggle={() => toggle(test.id)} />
-  );
-  if (kind === 'task') {
-    return <ActivityHeader item={hidden ? undefined : test} title={title} subtitle={status} onBack={onBack} trailing={trailing} />;
-  }
+  ));
 
-  const phase = progress ? 'Прохождение' : client ? 'Завершение' : status.split(' ')[0];
-  const label = hidden ? title : `${test.abbr || title}: ${phase}`;
+  const phase = kind === 'task'
+    ? status.replace(/ (задания|выполнения)$/, '')
+    : progress ? 'Прохождение' : client ? 'Завершение' : status.split(' ')[0];
+  const label = hidden ? title : phase ? `${materialLabel(test)}: ${phase}` : test.title;
   return (
     <header ref={barRef} className="test-feed__bar" data-solid={!barRef || undefined} aria-label={hidden ? title : test.title}>
       <button type="button" className="test-feed__back task-pass-header__back" aria-label="Назад" disabled={!onBack} onClick={onBack}>
@@ -63,9 +63,9 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, progre
       <span className="test-feed__badge" title={label}>{label}</span>
       {trailing}
       {progress && (
-        <div className="test-pass__bar" role="progressbar" aria-label="Отвечено" aria-valuemin={0}
+        <div className="test-pass__bar" role="progressbar" aria-label={kind === 'task' ? 'Шаги задания' : 'Отвечено'} aria-valuemin={0}
           aria-valuemax={progress.total} aria-valuenow={progress.answered}>
-          <span style={{ width: `${progress.answered / progress.total * 100}%` }} />
+          <span style={{ width: `${progress.answered / Math.max(progress.total, 1) * 100}%` }} />
         </div>
       )}
     </header>

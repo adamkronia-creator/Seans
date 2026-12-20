@@ -415,6 +415,7 @@
 .catalog-test-tiles [data-item="scl90"] { --cover-focus: 32%; }
 
 .test-tile {
+  container-type: inline-size;
   position: absolute;
   inset: 0;
   display: grid;
@@ -441,6 +442,21 @@
   font: var(--type-body);
   font-weight: var(--font-weight-medium);
   line-height: var(--space-8);
+}
+
+.test-tile__badge[data-task] {
+  font-size: min(var(--font-size-sm), 12cqw);
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
+
+.test-tile .lib-task-variant {
+  position: absolute;
+  bottom: var(--space-3);
+  left: var(--space-3);
+  margin: 0;
+  color: #233346;
+  filter: drop-shadow(0 0 2px white);
 }
 
 .test-tile .task-pin {

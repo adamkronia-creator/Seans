@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from 'react';
+import { TaskReadingContext } from './QuestionSize';
+import { useContext, useId, type ReactNode } from 'react';
 import { taskProse, typo } from '../../utils/typography';
 import './FormPanel.css';
 
@@ -27,15 +28,16 @@ export function FormPanel({ title, instructions, letter, diary = Boolean(letter)
   id?: string;
 }) {
   const headingId = useId();
+  const reading = useContext(TaskReadingContext);
   const descriptionId = textEditor || instructions?.length || example || callout ? `${headingId}-hint` : undefined;
   return (
-    <section id={id} className={className ? `tf-entry-panel ${className}` : 'tf-entry-panel'} data-diary={diary || undefined} aria-labelledby={headingId}>
+    <section id={id} style={reading?.style} data-readable={reading ? true : undefined} className={className ? `tf-entry-panel ${className}` : 'tf-entry-panel'} data-diary={diary || undefined} aria-labelledby={headingId}>
       <header className="tf-entry-panel__head">
         <h2 className="tf-entry-panel__title" id={headingId}>
           {letter && <span className="tf-entry-panel__letter" aria-hidden="true">{letter}</span>}
           {textEditor?.title ?? <span className="tf-entry-panel__title-text">{typo(title)}</span>}
         </h2>
-        {action}
+        {action ?? reading?.controls}
       </header>
       <div className="tf-entry-panel__body ts-message">
         {(descriptionId || beforeDivider) && (

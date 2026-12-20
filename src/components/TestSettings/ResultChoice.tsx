@@ -148,7 +148,7 @@ export function TaskResultChoice({ text, locked, onChange }: {
 }) {
   const [draft, setDraft] = useState('');
   return (
-    <ResultChoice task locked={locked} value={text === undefined ? 'thanks' : 'custom'}
+    <ResultChoice task stateStyle locked={locked} value={text === undefined ? 'thanks' : 'custom'}
       text={text ?? draft} onText={onChange} onChange={(mode) => {
         if (mode === 'thanks') setDraft(text ?? '');
         onChange(mode === 'custom' ? draft : undefined);

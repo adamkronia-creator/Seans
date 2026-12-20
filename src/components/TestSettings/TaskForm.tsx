@@ -1,3 +1,4 @@
+import { TaskReadingContext, useQuestionSize } from './QuestionSize';
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { IconPlus, IconTestChevronDown } from '../icons';
@@ -1084,8 +1085,9 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
     <StateScale labels={data.blank.state} value={values.state} descriptionId={descriptionId}
       onChange={onChange && ((state) => onChange({ ...values, state }))} />
   );
+  const reading = useQuestionSize();
   return (
-    <>
+    <TaskReadingContext.Provider value={decorate ? null : reading}>
       {rules && !data.blank.variantLayout && <RegulationPanel task rules={data.blank.rules(form)} />}
       {sections.map((section) => {
         const entries = section.fields.find((f): f is EntriesField => f.kind === 'entries');
@@ -1175,6 +1177,6 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         </CollapseCard>
       ))}
       {(!only || only === 'form' || sections.some((section) => ids.includes(section.id))) && after}
-    </>
+    </TaskReadingContext.Provider>
   );
 }

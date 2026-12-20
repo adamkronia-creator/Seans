@@ -1,3 +1,6 @@
+import { TestWallpaper } from './TestWallpaper';
+import { getTaskVariant } from '../../data/taskVariants';
+import './TestDocument.css';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { IconBack, IconSearch } from '../icons';
 import { findClientTaskResult } from '../../data/clientTaskResults';
@@ -6,7 +9,8 @@ import { useTaskResult } from '../../data/selfTask';
 import { formText, progressOf, taskSettings } from '../../data/taskSettings';
 import { SmerResult } from './SmerResult';
 import { TaskForm } from './TaskForm';
-import { CollapseCard } from './TestBlank';
+import { SettingsPanel } from './SettingsPanels';
+import { TestInfoRow } from './TestSettingsFeed';
 import { TestHeader } from './TestHeader';
 import './TestSettings.css';
 import './TestSettings.pm.css';
@@ -48,31 +52,29 @@ export function TaskResult({ resultId, onBack }: TaskResultProps) {
   const progress = isSmer ? undefined : progressOf(data.blank.sections(form), values);
   const rows = progress ? [
     ...(result.record ? [{ label: 'Запись задания', value: `№${result.record}` }] : []),
-    { label: 'Дата выполнения', value: info.date },
-    { label: 'Время выполнения', value: info.time },
-    { label: 'Длительность', value: info.duration },
-    ...(info.age ? [{ label: 'Возраст', value: info.age }] : []),
+    { icon: 'calendar' as const, label: 'Дата выполнения', value: info.date },
+    { icon: 'history' as const, label: 'Время выполнения', value: info.time },
+    { icon: 'stopwatch-play' as const, label: 'Длительность', value: info.duration },
+    ...(info.age ? [{ icon: 'balloon' as const, label: 'Возраст', value: info.age }] : []),
     ...(form ? [{ label: data.formLabel ?? 'Форма бланка', value: formText(data, form) }] : []),
     { label: 'Заполнено полей', value: `${progress.done} из ${progress.total}` },
     ...(data.summary?.(values) ?? []),
   ] : [];
 
   return (
-    <section className="test-settings">
+    <section className="test-settings test-settings--compact test-document task-document">
+      <TestWallpaper testId={getTaskVariant(task.id)?.baseId ?? task.id} />
       <TestHeader test={task} kind="task" status={own ? 'Результат задания' : 'Результат клиента'} onBack={onBack} />
       <div className="cc-wrap" key="result">
         <div className={`test-settings__scroll${isSmer ? ' task-form-page smer-result' : ''}`}>
           {isSmer ? <SmerResult info={info} values={values} record={result.record} /> : (
-            <CollapseCard title="Общая информация" id="cc-info">
-              <ul className="cc-info">
-                {rows.map(({ label, value }) => (
-                  <li key={label}>
-                    <span className="cc-info__label">{label}</span>
-                    <span className="cc-info__value">{value}</span>
-                  </li>
+            <SettingsPanel title="Общая информация:">
+              <ul className="ts-rows ts-info-rows">
+                {rows.map(row => (
+                  <TestInfoRow key={row.label} icon={'icon' in row ? row.icon : 'clipboard'} label={row.label} value={row.value} />
                 ))}
               </ul>
-            </CollapseCard>
+            </SettingsPanel>
           )}
 
           <TaskForm data={data} form={form} options={{ comment: values.comment.trim() !== '', state: values.state !== undefined }}

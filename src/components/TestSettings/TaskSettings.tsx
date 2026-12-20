@@ -10,11 +10,13 @@ import { SELF_ID } from './TestActions';
 import { PreviewSheet, SendSheet } from './SendSheet';
 import { copyText } from '../../utils/clipboard';
 import { Row, SettingChoice } from './TestSettings';
-import { SettingsTabs } from './SettingsTabs';
-import { SettingsLinkRow, SettingsMaterials } from './SettingsMaterials';
+import { TestInfoRow, TestSettingsFeed } from './TestSettingsFeed';
+import { TestWallpaper } from './TestWallpaper';
+import './TestDocument.css';
+import { SettingsLinkRow } from './SettingsMaterials';
 import { HelpContext } from '../OptionHelp/HelpScenes';
-import { ConfirmSheet, TaskPassHeader } from './PassParts';
-import { FavoriteButton } from '../LibraryCard/FavoriteButton';
+import { ConfirmSheet } from './PassParts';
+import { TestHeader } from './TestHeader';
 import { TaskForm } from './TaskForm';
 import { DownloadButton, TaskDownloadSheet } from './TaskDownloadSheet';
 import { Paragraphs } from './TaskParts';
@@ -29,7 +31,7 @@ import IconVariantCopy from '../../assets/icons/solar/copy.svg?react';
 import IconVariantDelete from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
 import { sendMessage } from '../../data/chatStore';
 import { logStep } from '../../data/clientStore';
-import { findLibraryTask, toggleTaskFavorite, useTaskFavorites, type LibraryTask } from '../../data/library';
+import { findLibraryTask, type LibraryTask } from '../../data/library';
 import { taskVariantShareUrl } from '../../data/taskVariantLinks';
 import type { Message } from '../../data/messages';
 import { getTaskVariant, removeTaskVariant, saveTaskVariant, useTaskVariants, type TaskVariant, type TaskVariantSettings } from '../../data/taskVariants';
@@ -54,8 +56,6 @@ import { transition } from '../../utils/transition';
 import { navigate } from '../../router';
 import './TestSettings.css';
 import './TestSettings.pm.css';
-import IconRowTime from '../../assets/icons/solar/clock-circle.svg?react';
-import IconRowAge from '../../assets/icons/solar/user.svg?react';
 import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
 import IconRowPage from '../../assets/icons/solar/checklist-minimalistic.svg?react';
 import IconRowComment from '../../assets/icons/solar/chat-round.svg?react';
@@ -101,11 +101,6 @@ function ExampleView({ task, form, options }: { task: LibraryTask; form: string;
       }
     />
   );
-}
-
-function TaskFavorite({ task }: { task: LibraryTask }) {
-  const favorite = useTaskFavorites().has(task.id);
-  return <FavoriteButton plain title={task.title} favorite={favorite} onToggle={() => toggleTaskFavorite(task.id)} />;
 }
 
 interface TaskSettingsProps {
@@ -179,7 +174,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   // Результат только что выполненного задания: открывается вместо настроек, «назад» возвращает к ним
   const [resultId, setResultId] = useState<string | null>(null);
   const toastTimer = useRef<number>();
-  const [settingsTab, setSettingsTab] = useState(0);
+  const position = useRef(0);
   const notify = (text: string) => {
     setToast(text);
     window.clearTimeout(toastTimer.current);
@@ -299,7 +294,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     <>
       <SettingsPanel title="Прохождение">
         <ul className="ts-rows">
-          <TaskScheduleFields schedule={schedule} diary={Boolean(data.formCount)} disabled={locked} active={variantBlank || settingsTab === 0}
+          <TaskScheduleFields schedule={schedule} diary={Boolean(data.formCount)} disabled={locked}
             onChange={(patch) => {
               if (variantBlank) saveSettings({ schedule: { ...schedule, ...patch } });
               else setSchedule((current) => ({ ...current, ...patch }));
@@ -314,7 +309,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
                 label: formText(data, value),
               }))}
               disabled={locked}
-              active={variantBlank || settingsTab === 0}
+              active
               onChange={variantBlank ? (form) => saveSettings({ form }) : setForm}
             />
           )}
@@ -342,15 +337,16 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
 
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
-    <section className={`test-settings test-settings--compact${locked ? ' test-settings--sent' : ''}`}>
-      {view !== 'pass' && (
-        <TaskPassHeader task={task} onBack={stepBack}
-          subtitle={variantBlank ? 'Свой вариант' : view === 'blank' ? 'Бланк задания' : view === 'example' ? 'Пример выполнения' : locked ? 'Отправленное задание' : 'Настройка задания'} variantEditor={variantBlank} trailing={variantBlank ? (
+    <section className={`test-settings test-settings--compact test-document task-document${locked ? ' test-settings--sent' : ''}`}>
+      <TestWallpaper testId={variant?.baseId ?? task.id} />
+      {(view === 'blank' || view === 'example') && (
+        <TestHeader kind="task" test={task} onBack={stepBack}
+          status={variantBlank ? '' : view === 'blank' ? 'Бланк' : 'Пример'} actions={variantBlank ? (
           <div className="task-settings__variant-actions" role="group" aria-label="Действия с вариантом">
             <button type="button" className="chats-header__action" aria-label="Отменить изменение" disabled={!history.canUndo} onClick={history.undo}><IconFmtUndo aria-hidden="true" /></button>
             <button type="button" className="chats-header__action" aria-label="Вернуть изменение" disabled={!history.canRedo} onClick={history.redo}><IconFmtRedo aria-hidden="true" /></button>
           </div>
-        ) : <TaskFavorite task={task} />} />
+        ) : undefined} />
       )}
 
       {view === 'pass' ? (
@@ -382,10 +378,11 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
         </ScrollHost>
       ) : (
         <>
-          <SettingsTabs
-            label="Разделы настройки задания"
-            index={settingsTab}
-            onIndexChange={setSettingsTab}
+          <TestSettingsFeed
+            test={task}
+            kind="task"
+            locked={locked}
+            position={position}
             onBack={onBack}
             setup={
               <>
@@ -397,10 +394,10 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
             }
             description={
               <>
-                <SettingsPanel title="Общая информация">
+                <SettingsPanel title="Общая информация:">
                   <ul className="ts-rows ts-info-rows">
-                    <Row Icon={IconRowTime} label="Время выполнения" value={data.duration} />
-                    <Row Icon={IconRowAge} label="Возраст" value={data.age} />
+                    <TestInfoRow icon="history" label="Время выполнения" value={data.duration} />
+                    <TestInfoRow icon="balloon" label="Возраст" value={data.age} />
                   </ul>
                 </SettingsPanel>
 
@@ -428,15 +425,14 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
             }
             materials={
               <>
-                <SettingsMaterials
-                  className="task-settings__materials"
-                  blankLabel="Бланк задания"
-                  exampleLabel="Пример выполнения"
-                  onBlank={() => openView('blank')}
-                  onExample={() => openView('example')}
-                />
+                <section className="tf-entry-panel test-materials" data-diary aria-label="Материалы">
+                  <div className="blank-answers test-feed__materials">
+                    <button className="blank-answer" type="button" onClick={() => openView('blank')}>Бланк задания</button>
+                    <button className="blank-answer" type="button" onClick={() => openView('example')}>Пример выполнения</button>
+                  </div>
+                </section>
                 {!variant && (
-                  <ul ref={variantRows} className="ts-card ts-materials task-settings__materials task-settings__variant-list" aria-label="Варианты задания">
+                  <ul ref={variantRows} className="tf-entry-panel ts-materials task-settings__materials task-settings__variant-list" data-diary aria-label="Варианты задания">
                     {taskVariants.map((item) => (
                       <SettingsLinkRow key={item.id} rowId={item.id} Icon={IconVariantBlank} label={item.title}
                         onOpen={() => openVariant(item.id)}
