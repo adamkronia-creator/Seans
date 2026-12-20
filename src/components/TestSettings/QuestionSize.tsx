@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../utils/swipe';
 import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 
 const sizeKey = 'seans-question-size';
@@ -20,28 +21,42 @@ export function QuestionSize() {
   useLayoutEffect(() => {
     const page = ref.current?.closest<HTMLElement>('.test-document');
     if (!page) return;
-    page.style.setProperty('--reading-size', size + 'px');
-    page.style.setProperty('--reading-factor', String(size / 16));
+    const scroll = page.querySelector<HTMLElement>('.test-settings__scroll');
+    const edge = scroll?.getBoundingClientRect().top ?? 0;
+    const anchor = Array.from(scroll?.querySelectorAll('.tf-entry-panel__head, .tf-q, .tf-hint, textarea, .blank-answer, .blank-rules p') ?? [])
+      .find(el => el.getBoundingClientRect().top >= edge && el.getBoundingClientRect().top < edge + (scroll?.clientHeight ?? 0));
+    const from = parseFloat(page.style.getPropertyValue('--reading-size')) || size;
+    const start = performance.now();
+    const areas = page.querySelectorAll('textarea');
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = from === size || reducedMotion() ? 1 : Math.min(1, Math.max(0, now - start) / 200);
+      const current = size + (from - size) * (1 - t) ** 3;
+      const before = anchor?.getBoundingClientRect().top;
+      page.style.setProperty('--reading-size', current + 'px');
+      page.style.setProperty('--reading-factor', String(current / 16));
+      areas.forEach(el => el.dispatchEvent(new Event('reading-resize')));
+      if (scroll && anchor?.isConnected && before !== undefined)
+        scroll.scrollTop += anchor.getBoundingClientRect().top - before;
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    tick(start);
+    return () => cancelAnimationFrame(frame);
+  }, [size]);
+  useLayoutEffect(() => {
+    const page = ref.current?.closest<HTMLElement>('.test-document');
+    if (!page) return;
     return () => {
       page.style.removeProperty('--reading-size');
       page.style.removeProperty('--reading-factor');
     };
-  }, [size]);
+  }, []);
 
   function resize(next: number) {
     if (!sizes.includes(next)) return;
-    const scroll = ref.current?.closest('.test-document')?.querySelector('.test-settings__scroll');
-    const edge = scroll?.getBoundingClientRect().top ?? 0;
-    const anchor = Array.from(scroll?.querySelectorAll('.tf-entry-panel, .tf-q, .blank-answer, .blank-rules p') ?? [])
-      .find(el => el.getBoundingClientRect().top >= edge);
-    const before = anchor?.getBoundingClientRect().top;
     questionSize = next;
     try { localStorage.setItem(sizeKey, String(next)); } catch { /* До перезагрузки. */ }
     listeners.forEach(refresh => refresh());
-    requestAnimationFrame(() => {
-      if (scroll && anchor?.isConnected && before !== undefined && before < edge + scroll.clientHeight)
-        scroll.scrollTop += anchor.getBoundingClientRect().top - before;
-    });
   }
 
   return (

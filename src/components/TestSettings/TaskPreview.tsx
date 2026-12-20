@@ -1,8 +1,9 @@
+import { baseExercise, Exercise, ExerciseFinish, useExerciseMotion } from './TaskMotion';
 import { QuestionSize } from './QuestionSize';
 import { TestWallpaper } from './TestWallpaper';
 import { getTaskVariant } from '../../data/taskVariants';
 import './TestDocument.css';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { LibraryTask } from '../../data/library';
 import { JOURNAL_FORM, emptyValues, progressOf, type PermanentRule, type TaskFormOptions, type TaskSettingsData, type TaskValues } from '../../data/taskValues';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
@@ -34,6 +35,8 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
   const step = steps.includes(current) ? current : steps[1];
   const at = steps.indexOf(step);
   const [finished, setFinished] = useState(false);
+  const scroll = useRef<HTMLDivElement>(null);
+  useExerciseMotion(scroll, finished ? 'thanks' : step, at);
   const last = at === steps.length - 1;
   const compact = data.blank.layout === 'outlined';
   const progress = !compact && last && !finished ? progressOf(sections, values) : null;
@@ -61,14 +64,16 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
             {!finished && <PassStrip {...stepProgress} />}
           </>
         )}
-        <div className="test-settings__scroll task-form-page tp__screen" key={finished ? 'thanks' : step} {...swipe}>
+        <div ref={scroll} className="test-settings__scroll task-form-page tp__screen exercise-stage" key={finished ? 'thanks' : step} {...swipe}>
           {finished ? (
-            <TaskDone text={options.completionText} record={permanent ? 1 : undefined} limit={permanent?.limit} />
+            <TaskDone art={<ExerciseFinish id={task.id} values={values} />} text={options.completionText} record={permanent ? 1 : undefined} limit={permanent?.limit} />
           ) : step === 'rules' ? (
             <ClientIntro task message={message} rules={data.blank.rules(blankForm)} rulesTitle={data.blank.rulesTitle} facts={taskFacts(data, deadline, permanent)} />
           ) : (
-            <TaskForm data={data} form={blankForm} options={options} only={step} values={values} onChange={setValues}
-              onEntryStep={(sectionId, index, group) => setStep(entryStep(sectionId, index, group))} />
+            <Exercise.Provider value={{ id: baseExercise(task.id), values }}>
+              <TaskForm data={data} form={blankForm} options={options} only={step} values={values} onChange={setValues}
+                onEntryStep={(sectionId, index, group) => setStep(entryStep(sectionId, index, group))} />
+            </Exercise.Provider>
           )}
         </div>
         <div className="test-settings__cta test-pass__cta tp__footer">

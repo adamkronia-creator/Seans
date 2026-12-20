@@ -8,6 +8,8 @@ interface Recognition {
   abort: () => void;
   onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
+  onspeechstart?: (() => void) | null;
+  onspeechend?: (() => void) | null;
   onend: (() => void) | null;
 }
 
@@ -21,6 +23,7 @@ export function useDictation(insert: (text: string) => void, readOnly: boolean) 
   const disabled = readOnly || !top;
   const recognition = useRef<Recognition | null>(null);
   const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const [notice, setNotice] = useState('');
   const insertLatest = useRef(insert);
   insertLatest.current = insert;
@@ -31,7 +34,7 @@ export function useDictation(insert: (text: string) => void, readOnly: boolean) 
       const session = recognition.current;
       if (!session) return;
       recognition.current = null;
-      session.onend = session.onerror = session.onresult = null;
+      session.onspeechstart = session.onspeechend = session.onend = session.onerror = session.onresult = null;
       session.abort();
     };
   }, [disabled]);
@@ -51,6 +54,8 @@ export function useDictation(insert: (text: string) => void, readOnly: boolean) 
     const session = new Speech();
     recognition.current = session;
     session.lang = 'ru-RU';
+    session.onspeechstart = () => setSpeaking(true);
+    session.onspeechend = () => setSpeaking(false);
     session.onresult = (event) => insertLatest.current(event.results[0]?.[0]?.transcript.trim() ?? '');
     session.onerror = ({ error }) => {
       if (error === 'aborted') return;
@@ -61,6 +66,7 @@ export function useDictation(insert: (text: string) => void, readOnly: boolean) 
       setListening(false);
     };
     try {
+      setSpeaking(false);
       session.start();
       setNotice('');
       setListening(true);
@@ -70,5 +76,5 @@ export function useDictation(insert: (text: string) => void, readOnly: boolean) 
     }
   };
 
-  return { listening, notice, setNotice, toggleMic };
+  return { listening, speaking, notice, setNotice, toggleMic };
 }

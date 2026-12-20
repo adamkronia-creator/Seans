@@ -152,11 +152,13 @@ export function ClientIntro({ message, rules, rulesTitle, facts, task = false }:
 /** Экран клиента после выполнения: блок с благодарностью; под ним то, что клиент увидит дальше */
 export function ClientDone({
   title,
+  art,
   handover = true,
   centered = false,
   children,
 }: {
   title: string;
+  art?: ReactNode;
   /** Строка «Ответы переданы вашему специалисту» под названием */
   handover?: boolean;
   /** По центру свободного места, как пустое состояние («Архивы», «Избранное»); без него блок стоит под шапкой */
@@ -165,11 +167,11 @@ export function ClientDone({
 }) {
   return (
     <section className={`tp__done${centered ? ' blank-card tp__done--center' : ''}`}>
-      <span className="tp__done-mark" aria-hidden="true">
+      {art ?? <span className="tp__done-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
           <path d="M5 12.5l4.5 4.5L19 7.5" />
         </svg>
-      </span>
+      </span>}
       <h2 className="tp__done-title">{title}</h2>
       {handover && <p className="tp__done-text">Ответы переданы вашему специалисту</p>}
       {children}
@@ -178,23 +180,23 @@ export function ClientDone({
 }
 
 /** Окончание задания: благодарность и что будет дальше; у постоянного — запись добавлена, вернуться можно, когда нужно */
-export function TaskDone({ record, limit, text }: { record?: number; limit?: number; text?: string }) {
+export function TaskDone({ record, limit, text, art }: { art?: ReactNode; record?: number; limit?: number; text?: string }) {
   if (text?.trim()) {
     return (
-      <ClientDone title={record ? 'Запись добавлена' : 'Задание выполнено'} handover={false}>
+      <ClientDone art={art} title={record ? 'Запись добавлена' : 'Задание выполнено'} handover={false}>
         <p className="tp__completion-text">{text}</p>
       </ClientDone>
     );
   }
   if (record) {
     return (
-      <ClientDone title="Спасибо, запись добавлена" centered>
+      <ClientDone art={art} title="Спасибо, запись добавлена" centered>
         <p className="tp__done-text">{limit && record >= limit ? 'Все записи выполнены' : 'Новую запись можно добавить, когда это понадобится'}</p>
       </ClientDone>
     );
   }
   return (
-    <ClientDone title="Спасибо, задание выполнено" centered>
+    <ClientDone art={art} title="Спасибо, задание выполнено" centered>
       <p className="tp__done-text">Вы обсудите их на ближайшей встрече</p>
     </ClientDone>
   );

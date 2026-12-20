@@ -45,6 +45,11 @@ export function ActivitySchedule({ label, value, onChange }: {
 }) {
   const now = useContext(ActivityClock);
   const time = activityTime(value);
+  const lock = <svg viewBox="0 0 24 24" className="activity-lock" data-open={now !== null && time !== undefined && time <= now}
+    fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+    <rect x="4" y="10" width="16" height="12" rx="3" /><path d="M12 14v4" />
+  </svg>;
   if (!onChange) return <p className="task-answer">{time ? activityDate(time) : value || 'Не заполнено'}</p>;
   return (
     <div className="tf-activity">
@@ -52,12 +57,12 @@ export function ActivitySchedule({ label, value, onChange }: {
       <input type="datetime-local" aria-label={label} value={time ? value : ''}
         onChange={event => onChange(event.currentTarget.value)} />
       {now !== null && time !== undefined && time > now && <>
-        <p className="tf-hint" role="status">Вторая часть откроется {activityDate(time)}. Напоминание появится в открытом приложении за 10 минут. Если закроете его, сохраните событие в календаре.</p>
+        <p className="tf-hint" role="status">{lock}Вторая часть откроется {activityDate(time)}. Напоминание появится в открытом приложении за 10 минут. Если закроете его, сохраните событие в календаре.</p>
         <a download="plan.ics" href={'data:text/calendar;charset=utf-8,' + encodeURIComponent(activityCalendar(time))}>
           Добавить в календарь
         </a>
       </>}
-      {now !== null && time !== undefined && time <= now && <p className="tf-hint" role="status">Вторая часть открыта. Заполните её после дела.</p>}
+      {now !== null && time !== undefined && time <= now && <p className="tf-hint" role="status">{lock}Вторая часть открыта. Заполните её после дела.</p>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { RollingValue } from './RollingValue';
 import type { ReactNode, Ref } from 'react';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import './TestSettingsFeed.css';
@@ -45,7 +46,7 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, progre
   const trailing = actions ?? (progress ? (
     <button type="button" className="task-pass-header__steps" aria-haspopup="dialog"
       aria-label={`${kind === 'task' ? 'Все шаги' : 'Все вопросы'}. ${progress.at} из ${progress.total}`} onClick={progress.onOpen}>
-      {progress.at} / {progress.total}
+      <span>{kind === 'task' ? <RollingValue value={progress.at} format={String} /> : progress.at} / {progress.total}</span>
     </button>
   ) : !client && (
     <FavoriteButton plain title={title} favorite={favorite} onToggle={() => toggle(test.id)} />

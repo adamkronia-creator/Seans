@@ -45,6 +45,7 @@ interface TaskRun {
   /** Время первого ответа: от него считается длительность */
   startedAt?: number;
   step?: string;
+  panel?: number;
 }
 
 const EMPTY: TaskRun = { values: emptyValues() };
@@ -101,18 +102,20 @@ const isSelfTaskId = (id: string): boolean => /^t\d+$/.test(id);
 export const isTaskResultId = (id: string): boolean => isSelfTaskId(id) || findClientTaskResult(id) !== undefined;
 
 /** Изменить заполненное: время начала ставится при первой правке */
-export function editTaskRun(taskId: string, change: (values: TaskValues) => TaskValues, step?: string) {
+export function editTaskRun(taskId: string, change: (values: TaskValues) => TaskValues, step?: string, panel?: number) {
   const run = getTaskRun(taskId);
-  runs.set(taskId, { ...run, ...(step && { step }), startedAt: run.startedAt ?? Date.now(), values: change(run.values) });
-  if (taskId.startsWith('assignment:') || runs.get(taskId)?.values.entries.activities) saveJournal();
+  runs.set(taskId, { ...run, panel, ...(step && { step }), startedAt: run.startedAt ?? Date.now(), values: change(run.values) });
+  const stored = taskId.startsWith('assignment:') || runs.get(taskId)?.values.entries.activities;
+  const accepted = !stored || saveJournal();
   emit();
+  return accepted;
 }
 
 /** Запоминаем, где остановились, после появления ответов в черновике. */
 export function setTaskRunStep(key: string, step: string) {
   const run = runs.get(key);
   if (!run || run.step === step) return;
-  runs.set(key, { ...run, step });
+  runs.set(key, { ...run, step, panel: 0 });
   if (key.startsWith('assignment:') || run.values.entries.activities) saveJournal();
   emit();
 }

@@ -1,10 +1,11 @@
+import { baseExercise, Exercise, ExerciseFinish, useExerciseMotion } from './TaskMotion';
 import { ActivityClock, useActivityClock } from './ActivitySchedule';
 import { activityTime, activityTimes } from '../../data/activityTime';
 import type { LibraryTask } from '../../data/library';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, setTaskRunStep, useTaskRun } from '../../data/selfTask';
-import { valuesFilled, JOURNAL_FORM, progressOf, TASK_DEADLINES, type PermanentRule, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
+import { valuesFilled, JOURNAL_FORM, progressOf, TASK_DEADLINES, type PermanentRule, type TaskValues, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
 import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
 import { ConfirmSheet, FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, entryStep, taskSteps, unfilledText, type TaskStep } from './PassParts';
@@ -73,12 +74,13 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   const [record, setRecord] = useState<number>();
   const scrollRef = useRef<HTMLDivElement>(null);
   const timer = useRef<number>();
-  /** Куда ушли с прошлого шага: новый выезжает с той стороны (у первого показа и после «Спасибо» — без движения) */
-  const [moved, setMoved] = useState<'next' | 'prev' | null>(null);
+  const panel = useExerciseMotion(scrollRef, finished ? 'thanks' : step, at, started ? run.panel ?? 0 : undefined);
+  const [saved, setSaved] = useState(true);
+  const [completed, setCompleted] = useState<TaskValues>();
+  const base = baseExercise(taskId);
   const goTo = (target: TaskStep) => {
     const to = steps.indexOf(target);
     if (to === at) return;
-    setMoved(to === -1 || to > at ? 'next' : 'prev');
     setStep(target);
     setTaskRunStep(runKey, target);
   };
@@ -89,11 +91,9 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   });
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
-  // Новый экран всегда открывается с начала
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: 0 });
-    if (moved) scrollRef.current?.focus({ preventScroll: true });
-  }, [step, finished, moved]);
+    if (document.activeElement === document.body) scrollRef.current?.focus({ preventScroll: true });
+  }, [step, finished]);
 
   const finish = () => {
     setSheet(null);
@@ -103,6 +103,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
       return;
     }
     if (client) {
+      setCompleted(result.values);
       setRecord(result.record);
       setFinished(true);
     } else onDone?.(result.id);
@@ -146,7 +147,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
     <>
       {header ? <TaskPassHeader {...header} subtitle={finished ? 'Завершение задания' : 'Выполнение задания'} progress={finished ? undefined : progress} /> : !finished && strip}
       <div
-        className={`test-settings__scroll task-form-page task-pass__content${moved && !finished ? ` pass-step pass-step--${moved}` : ''}`}
+        className="test-settings__scroll task-form-page task-pass__content exercise-stage"
         key={finished ? 'thanks' : step}
         ref={scrollRef}
         tabIndex={-1}
@@ -155,7 +156,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
         onTouchEnd={swipe.onTouchEnd}
       >
         {finished ? (
-          <TaskDone text={options.completionText} record={record} limit={client?.permanent?.limit} />
+          <TaskDone art={completed && <ExerciseFinish id={taskId} values={completed} />} text={options.completionText} record={record} limit={client?.permanent?.limit} />
         ) : step === 'rules' ? (
           client || rules.length === 0 ? (
             <ClientIntro task message={client?.message ?? ''} rules={rules} rulesTitle={data.blank.rulesTitle}
@@ -164,9 +165,15 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
             <RegulationPanel task rules={rules} title={data.blank.rulesTitle} />
           )
         ) : (
-          <ActivityClock.Provider value={now}>
-            <TaskForm data={data} form={blankForm} options={options} only={step} onEntryStep={(sectionId, index, group) => goTo(entryStep(sectionId, index, group))} values={run.values} onChange={(next) => editTaskRun(runKey, () => next, step)} />
-          </ActivityClock.Provider>
+          <Exercise.Provider value={{ id: base, values: run.values, saved }}>
+            <ActivityClock.Provider value={now}>
+              <TaskForm data={data} form={blankForm} options={options} only={step} onEntryStep={(sectionId, index, group) => goTo(entryStep(sectionId, index, group))} values={run.values} onChange={(next) => {
+                const ok = editTaskRun(runKey, () => next, step, panel.current);
+                setSaved(ok);
+                if (!ok) notify('Не удалось сохранить черновик на устройстве');
+              }} />
+            </ActivityClock.Provider>
+          </Exercise.Provider>
         )}
       </div>
 
@@ -203,7 +210,6 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
           onConfirm={() => {
             resetTaskRun(runKey);
             setSheet(null);
-            setMoved(null);
             setStep('rules');
           }}
         />

@@ -1,3 +1,4 @@
+import { ExerciseFinish } from './TaskMotion';
 import { QuestionSize } from './QuestionSize';
 import { TestWallpaper } from './TestWallpaper';
 import { getTaskVariant } from '../../data/taskVariants';
@@ -18,6 +19,7 @@ import './TestSettings.pm.css';
 import './TestConclusion.css';
 
 interface TaskResultProps {
+  justFinished?: boolean;
   resultId: string;
   onBack: () => void;
 }
@@ -28,7 +30,7 @@ interface TaskResultProps {
  * (кнопка «Посмотреть» под сообщением, карточка во вкладке «Задания», «События», «История взаимодействия»).
  * У постоянного задания так же открывается каждая запись: в общей информации у неё указан номер.
  */
-export function TaskResult({ resultId, onBack }: TaskResultProps) {
+export function TaskResult({ resultId, onBack, justFinished }: TaskResultProps) {
   const own = useTaskResult(resultId);
   const result = own ?? findClientTaskResult(resultId);
   const task = result && findLibraryTask(result.taskId);
@@ -69,6 +71,7 @@ export function TaskResult({ resultId, onBack }: TaskResultProps) {
       <TestHeader test={task} kind="task" status={own ? 'Результат задания' : 'Результат клиента'} onBack={onBack} />
       <div className="cc-wrap" key="result">
         <div className={`test-settings__scroll${isSmer ? ' task-form-page smer-result' : ''}`}>
+          {justFinished && <ExerciseFinish id={task.id} values={values} />}
           {isSmer ? <SmerResult info={info} values={values} record={result.record} /> : (
             <SettingsPanel title="Общая информация:">
               <ul className="ts-rows ts-info-rows">

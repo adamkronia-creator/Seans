@@ -276,7 +276,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   if (resultId) {
     return (
       <>
-        <TaskResult resultId={resultId} onBack={() => transition(() => setResultId(null), 'back')} />
+        <TaskResult justFinished resultId={resultId} onBack={() => transition(() => setResultId(null), 'back')} />
         {toast && <Toast text={toast} />}
       </>
     );

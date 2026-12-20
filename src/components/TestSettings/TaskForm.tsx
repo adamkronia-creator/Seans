@@ -1,3 +1,5 @@
+import { DeferredThought, Exercise, PredictionReview, SmerTrail, tap } from './TaskMotion';
+import { RollingValue } from './RollingValue';
 import { ActivityClock, ActivitySchedule } from './ActivitySchedule';
 import { activityTime } from '../../data/activityTime';
 import { useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -159,19 +161,6 @@ function Answer({ text }: { text?: string }) {
  * Ползунок оценки на плитке: дорожка, справа число. `top` — верхний край шкалы, `cap` — выше чего поднять бегунок нельзя;
  * пока оценку не выбрали, бегунок пустое кольцо, а вместо числа тире. `ends` — подписи краёв под дорожкой.
  */
-function RollingValue({ value, format }: { value?: number; format: (value: number) => string }) {
-  const prior = useRef(value);
-  const previous = prior.current;
-  useLayoutEffect(() => { prior.current = value; }, [value]);
-  const changed = previous !== undefined && value !== undefined && previous !== value;
-  return (
-    <span className="tf-rolling-value" key={value} data-roll={changed ? (value > previous ? 'up' : 'down') : undefined}>
-      {changed && <span className="tf-rolling-value__old" data-previous={format(previous)} aria-hidden="true" />}
-      <span className="tf-rolling-value__new">{value === undefined ? '—' : format(value)}</span>
-    </span>
-  );
-}
-
 function Slider({
   value,
   onChange,
@@ -180,6 +169,7 @@ function Slider({
   top,
   step,
   cap = top,
+  initial,
   text,
   ends = [TASK_SCALE_LOW, TASK_SCALE_HIGH],
   tone,
@@ -192,6 +182,7 @@ function Slider({
   top: number;
   step: number;
   cap?: number;
+  initial?: number;
   text: (v: number) => string;
   ends?: [string, string];
   /** Цвет заливки дорожки, если не акцентный: у доли «пирога» — цвет её куска */
@@ -199,6 +190,7 @@ function Slider({
   descriptionId?: string;
 }) {
   const endsId = useId();
+  const exercise = useContext(Exercise);
   const shown = Math.max(min, Math.min(value ?? min, cap));
   return (
     <div className={`tf-slider${value === undefined ? ' tf-slider--unset' : ''}`} style={tone ? ({ '--tone': tone } as CSSProperties) : undefined}>
@@ -213,18 +205,26 @@ function Slider({
         aria-describedby={descriptionId ? `${descriptionId} ${endsId}` : endsId}
         aria-valuetext={value === undefined ? 'Не выбрано' : text(shown)}
         style={{ '--fill': ((shown - min) / (top - min)) * 100 } as CSSProperties}
-        onChange={(e) => onChange(Math.min(Number(e.target.value), cap))}
+        onChange={(e) => {
+          const number = Math.min(Number(e.target.value), cap);
+          if (exercise && number !== value && (number === min || number === cap)) tap();
+          onChange(number);
+        }}
         // Нажатие на начальную позицию не меняет значение input, но считается выбором.
         onPointerUp={(e) => value === undefined && onChange(Math.min(Number(e.currentTarget.value), cap))}
         onKeyDown={(e) => {
           if (e.key === 'Home' && value === undefined) onChange(min);
         }}
       />
+      {initial !== undefined && <span className="prior-track" aria-hidden="true">
+        <i style={{ left: (tenPointRating(initial) - min) / (top - min) * 100 + '%' }} />
+      </span>}
       <output className="tf-slider__value"><RollingValue value={value === undefined ? undefined : shown} format={text} /></output>
       <div className="tf-slider__ends" id={endsId}>
         <span>{ends[0]}</span>
         <span>{ends[1]}</span>
       </div>
+      {initial !== undefined && <small className="prior-score">Первая оценка · {tenPointRating(initial)}/10</small>}
     </div>
   );
 }
@@ -247,26 +247,28 @@ function PieChart({ factors, ownLabel }: { factors: PieFactor[]; ownLabel: strin
   const R = 46;
   const C = 2 * Math.PI * R;
   const own = ownShare(factors);
-  const slices = [...factors.map((f, i) => ({ percent: f.percent, color: colorOf(i) })), { percent: own, color: 'var(--action-primary)' }].filter((s) => s.percent > 0);
-  const gap = slices.length > 1 ? 1.2 : 0;
+  const slices = [...factors.map((f, i) => ({ key: i, percent: f.percent, color: colorOf(i) })), { key: 'own', percent: own, color: 'var(--action-primary)' }];
+  const gap = slices.filter(s => s.percent > 0).length > 1 ? 1.2 : 0;
   let offset = 0;
   return (
     <figure className="tf-pie">
       <div className="tf-pie__ring">
         <svg className="tf-pie__svg" viewBox="0 0 120 120" role="img" aria-label={`${ownLabel}: ${own}%`}>
           <circle className="tf-pie__track" cx="60" cy="60" r={R} fill="none" strokeWidth="20" />
-          {slices.map((s, i) => {
+          {slices.map((s) => {
             const len = (C * s.percent) / 100;
             const circle = (
               <circle
-                key={i}
+                key={s.key}
+                className="pie-slice"
+                data-filled={s.percent > 0}
                 cx="60"
                 cy="60"
                 r={R}
                 fill="none"
                 stroke={s.color}
                 strokeWidth="20"
-                strokeDasharray={`${Math.max(len - gap, 0.01)} ${C}`}
+                strokeDasharray={`${Math.max(len - gap, 0)} ${C}`}
                 strokeDashoffset={-offset}
                 transform="rotate(-90 60 60)"
               />
@@ -549,9 +551,11 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false,
   const now = useContext(ActivityClock);
   const scheduled = field.groups.some(group => group.fields.some(f => f.kind === 'text' && f.schedule));
   const when = activityTime(entry.text.when);
+  const exercise = useContext(Exercise);
   const waiting = now !== null && scheduled && (when === undefined || when > now);
   return (
     <>
+      {exercise?.id === 'smer' && groupIndex !== undefined && <SmerTrail index={groupIndex} />}
       {field.groups.map((group, g) => {
         if (waiting && group.afterSchedule) return null;
         if (groupIndex !== undefined && groupIndex !== g) return null;
@@ -667,6 +671,7 @@ function EntryPanel({ title, field, section, instructions, letter, example, show
   onChange?: (next: TaskValues) => void;
 }) {
   const inputId = useId();
+  const exercise = useContext(Exercise);
   const paragraphs = section?.instructions ?? instructions ?? (field.kind === 'text' ? field.instructions : undefined)
     ?? ('hint' in field ? field.hint?.split('\n\n') : undefined);
   const label = 'label' in field ? field.label ?? 'Ваш ответ' : 'Ваш ответ';
@@ -691,14 +696,17 @@ function EntryPanel({ title, field, section, instructions, letter, example, show
       </Collapse>
     )}>
       {(descriptionId) => <>
+        {exercise?.id === 'good-enough' && field.id === 'takeaway' && <PredictionReview values={entry} />}
         {field.kind === 'text' && field.schedule ? (
           <ActivitySchedule label={named(scope, label)} value={textAnswerOf(field, entry)}
             onChange={onChange && ((text) => onChange(withTextAnswer(field, entry, text)))} />
         ) : field.kind === 'text' ? (
           onChange ? (
-            <DiaryAnswer id={inputId} label={named(scope, label)} value={textAnswerOf(field, entry)} limit={MAX_TEXT}
-              placeholder="Ваш ответ" descriptionId={descriptionId} rows={outlined ? 2 : 1}
-              onChange={(text) => onChange(withTextAnswer(field, entry, text))} />
+            <DeferredThought value={textAnswerOf(field, entry)} enabled={exercise?.id === 'worry' && field.id === 'worry'}>
+              <DiaryAnswer id={inputId} label={named(scope, label)} value={textAnswerOf(field, entry)} limit={MAX_TEXT}
+                placeholder="Ваш ответ" descriptionId={descriptionId} rows={outlined ? 2 : 1}
+                onChange={(text) => onChange(withTextAnswer(field, entry, text))} />
+            </DeferredThought>
           ) : <Answer text={textAnswerOf(field, entry)} />
         ) : field.kind === 'list' && list && onChange ? (
           <DiaryList field={field} entry={entry} scope={scope} descriptionId={descriptionId} onChange={onChange} />
@@ -719,7 +727,7 @@ function StateScale({ labels, value, onChange, descriptionId }: {
 }) {
   const name = useId();
   const icon = (level: number) => descriptionId
-    ? <span className="tf-option__emoji" aria-hidden="true">{DIARY_STATE_EMOJI[level]}</span>
+    ? <span className="tf-option__emoji" data-mood={level} aria-hidden="true">{DIARY_STATE_EMOJI[level]}</span>
     : <IconTaskState level={level} className="tf-option__icon" />;
   if (!onChange) {
     return value !== undefined ? (
@@ -760,6 +768,7 @@ interface FieldProps {
 
 function FieldBody({ field, number, values, onChange, scope, outlined, panel, descriptionId }: FieldProps) {
   const inputId = useId();
+  const exercise = useContext(Exercise);
   const text = field.kind === 'text' ? textAnswerOf(field, values) : values.text[field.id] ?? '';
   const setText = (value: string) => onChange?.(field.kind === 'text'
     ? withTextAnswer(field, values, value)
@@ -844,6 +853,7 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
         return onChange ? (
           <div className="tf-diary-rating">
             <Slider min={min} top={10} step={1} value={score} label={named(scope, field.label)} descriptionId={descriptionId}
+              initial={exercise?.id === 'evidence' && field.id === 'after' ? values.percent.before : undefined}
               text={format} onChange={(next) => setPercent(next * 10)} />
           </div>
         ) : score === undefined ? <p className="tf-empty">Не заполнено</p> : <p className="task-answer">{format(score)}</p>;

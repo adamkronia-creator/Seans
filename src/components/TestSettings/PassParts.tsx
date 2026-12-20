@@ -1,3 +1,4 @@
+import { reducedMotion } from '../../utils/swipe';
 import { useLayoutEffect, useRef } from 'react';
 import { entriesOf, plural, type EntriesField, type TaskFormOptions, type TaskSection, type TaskValues } from '../../data/taskValues';
 import IconSteps from '../../assets/icons/solar/list-ordered.svg?react';
@@ -184,9 +185,20 @@ export function TaskStepMenu({ steps, sections, active, stateTitle, onSelect, on
 }) {
   const trigger = useRef(document.activeElement);
   const current = useRef<HTMLButtonElement>(null);
+  const glide = useRef<Animation>();
+  function select(step: TaskStep, target: HTMLButtonElement) {
+    const mark = current.current?.querySelector('.step-glide');
+    if (!mark || reducedMotion() || active === step) return onSelect(step);
+    glide.current?.cancel();
+    const dy = target.getBoundingClientRect().top - mark.getBoundingClientRect().top;
+    glide.current = mark.animate([{ translate: '0 0' }, { translate: '0 ' + dy + 'px' }],
+      { duration: 175, easing: 'ease-out', fill: 'forwards' });
+    glide.current.onfinish = () => onSelect(step);
+  }
   useLayoutEffect(() => {
     current.current?.focus();
     return () => {
+      glide.current?.cancel();
       if (trigger.current instanceof HTMLElement && trigger.current.isConnected) trigger.current.focus({ preventScroll: true });
     };
   }, []);
@@ -202,7 +214,8 @@ export function TaskStepMenu({ steps, sections, active, stateTitle, onSelect, on
           return (
             <li key={step}>
               <button type="button" className="sheet__row task-step-menu__button" ref={active === step ? current : undefined}
-                aria-current={active === step ? 'step' : undefined} onClick={() => onSelect(step)}>
+                aria-current={active === step ? 'step' : undefined} onClick={e => select(step, e.currentTarget)}>
+                {active === step && <span className="step-glide" aria-hidden="true" />}
                 <span className="task-step-menu__number" aria-hidden="true">{index || '–'}</span>
                 <span>
                   {stepTitle(main, sections, stateTitle)}
