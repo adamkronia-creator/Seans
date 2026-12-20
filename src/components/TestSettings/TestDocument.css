@@ -139,16 +139,6 @@
   outline-color: var(--text-link);
 }
 
-/* Обложка переходит в фон регламента. При пролистывании вопросов её нет. */
-.test-document__cover {
-  flex: none;
-  width: calc(100% + 2 * var(--page-gutter));
-  height: clamp(var(--space-16), 32vw, calc(var(--space-16) * 2));
-  object-fit: cover;
-  margin: calc(-1 * var(--header-content-gap)) calc(-1 * var(--page-gutter)) calc(var(--header-content-gap) - var(--document-gap));
-  mask-image: linear-gradient(black 42%, transparent);
-}
-
 .test-document .blank-rules {
   gap: var(--document-copy);
 }
@@ -176,24 +166,38 @@
   gap: var(--document-control);
 }
 
-.test-document .blank-question__prompt {
-  font: var(--type-headline);
-  text-wrap: pretty;
+.question-copy {
+  display: contents;
 }
 
-.test-document .pass-q__body .blank-question__prompt {
-  font: var(--type-title);
-  letter-spacing: -.015em;
+.test-document .assessment-question :is(.blank-question__prompt, .blank-answer, .blank-heading, .blank-scale__value) {
+  font: var(--type-body);
+  font-size: var(--question-size);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
+
+.question-size {
+  display: flex;
+  flex: none;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
+}
+
+.question-size button {
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: 50%;
+  font-size: var(--size-icon-lg);
+  color: var(--text-link);
+}
+
+.question-size button:active { background: var(--bg-subtle); }
+.question-size button:disabled { color: var(--text-secondary); opacity: .5; }
 
 .test-document .blank-answer__text {
   min-width: 0;
   overflow-wrap: anywhere;
   text-wrap: pretty;
-}
-
-.test-document .assessment-question .blank-answer {
-  font: var(--type-body);
 }
 
 [data-pm] .test-document .assessment-question .blank-question--missing .blank-answer__input + .blank-answer__radio {

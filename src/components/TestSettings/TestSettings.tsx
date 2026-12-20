@@ -398,7 +398,6 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         <TestPass
           header={header}
           testId={test.id}
-          cover={passRequest?.blind ? undefined : test.catalogCover}
           blank={blank}
           form={form}
           saveBlank={saveBlank}

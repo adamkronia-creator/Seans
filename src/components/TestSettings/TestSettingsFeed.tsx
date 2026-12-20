@@ -36,16 +36,18 @@ interface FeedProps extends FeedNavigation {
 }
 
 export function TestSettingsFeed({ setup, description, materials, locked, ...navigation }: FeedProps) {
-  return <TestFeed {...navigation} phase="Настройка" status={locked ? 'Отправленный тест' : undefined} sections={[
+  return <TestFeed {...navigation} phase="Настройка" hideCover status={locked ? 'Отправленный тест' : undefined} sections={[
     ['Настройки', setup], ['Описание', description], ['Материалы', materials],
   ]} />;
 }
 
-export function TestFeed({ test, phase, status, position, onBack, sections }: FeedNavigation & {
+export function TestFeed({ test, phase, hideCover, status, position, onBack, sections }: FeedNavigation & {
   phase: string;
+  hideCover?: boolean;
   status?: string;
   sections: [string, ReactNode][];
 }) {
+  const cover = !hideCover && test.catalogCover;
   const jumping = useRef(false);
   const scroll = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
@@ -75,7 +77,7 @@ export function TestFeed({ test, phase, status, position, onBack, sections }: Fe
     const sync = () => {
       const y = page.scrollTop;
       position.current = y;
-      head.toggleAttribute('data-solid', y > head.offsetHeight);
+      head.toggleAttribute('data-solid', !cover || y > head.offsetHeight);
       const edge = y + head.offsetHeight + links.offsetHeight + 1;
       // Не перекрываем правые метки и переключатели плавающей стрелкой.
       const far = page.scrollHeight - page.clientHeight - y > SHOW_FROM;
@@ -107,7 +109,7 @@ export function TestFeed({ test, phase, status, position, onBack, sections }: Fe
       page.removeEventListener('pointerdown', release);
       observer.disconnect();
     };
-  }, [position]);
+  }, [position, cover]);
 
   function jump(index: number) {
     const part = scroll.current?.querySelector<HTMLElement>(`[data-feed-part="${index}"]`);
@@ -156,7 +158,7 @@ export function TestFeed({ test, phase, status, position, onBack, sections }: Fe
   }
 
   return (
-    <div className="test-feed">
+    <div className="test-feed" data-settings={hideCover || undefined}>
       <TestHeader test={test} status={phase} barRef={bar} onBack={onBack} />
       <div className="test-settings__scroll test-feed__page" ref={scroll} data-no-swipe-back
         onPointerDownCapture={startSwipe} onPointerMoveCapture={trackSwipe}
@@ -168,7 +170,7 @@ export function TestFeed({ test, phase, status, position, onBack, sections }: Fe
           }
         }}>
         <div className="test-feed__intro">
-          {test.catalogCover && <img className="test-feed__cover" src={test.catalogCover} alt="" />}
+          {cover && <img className="test-feed__cover" src={cover} alt="" />}
         </div>
         <nav className="test-feed__links" aria-label="Разделы теста">
           <div ref={nav} className="screen-header__chips ts-settings-chips">

@@ -93,6 +93,13 @@
   height: var(--size-icon-lg);
 }
 
+.test-feed[data-settings] > .test-feed__bar {
+  --bg-raised: var(--palette-white);
+  --text-primary: #202832;
+  --controls-fill: #f2f4f7;
+  background: var(--bg-raised);
+}
+
 .test-feed__bar > button::after {
   content: '';
   position: absolute;
