@@ -304,6 +304,19 @@
 }
 
 /* Маркировка на обложке и название материала. */
+.catalog-cards .lib-card__favorite.is-plain {
+  --favorite-icon-size: var(--size-icon-lg);
+}
+
+.catalog-cards .lib-card__favorite.is-plain::after {
+  content: '';
+  position: absolute;
+  inset: var(--space-1);
+  border-radius: 50%;
+  z-index: -1;
+  background: color-mix(in srgb, var(--bg-raised) 94%, transparent);
+}
+
 [data-pm] .catalog-library .catalog-cards .lib-card__abbr,
 [data-pm] .catalog-library .catalog-cards .lib-card__favorite:not([aria-pressed='true'])::before {
   background: color-mix(in srgb, var(--palette-white) 90%, transparent);

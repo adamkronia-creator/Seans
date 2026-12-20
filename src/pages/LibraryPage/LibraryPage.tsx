@@ -195,6 +195,7 @@ function LibraryList(p: ListProps) {
             test={entry.item}
             cover={illustratedFeed ? entry.item.catalogCover : undefined}
             tile={tiles}
+            plainFavorite={catalog.kind === 'test'}
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
             description={illustratedFeed && catalog.kind === 'test' ? testCardDescription(id) : undefined}
             favorite={favorite}

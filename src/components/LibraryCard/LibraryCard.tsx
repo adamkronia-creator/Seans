@@ -28,6 +28,7 @@ interface LibraryCardProps {
   test: LibraryItem;
   inlineFavorite?: boolean;
   tile?: boolean;
+  plainFavorite?: boolean;
   hasVariant?: boolean;
   cover?: string;
   coverBadge?: string;
@@ -52,7 +53,7 @@ interface LibraryCardProps {
 }
 
 /** Материал в ленте, списке или сетке. Кнопка избранного действует независимо от открытия материала. */
-export function LibraryCard({ test, trailing, tile, inlineFavorite, hasVariant, cover, coverBadge, description, favorite, onFavoriteChange, selecting, onClick, facts, why, marks, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
+export function LibraryCard({ test, trailing, tile, plainFavorite, inlineFavorite, hasVariant, cover, coverBadge, description, favorite, onFavoriteChange, selecting, onClick, facts, why, marks, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
   const { handlers, swallow } = useLongPress(onLongPress ? () => onLongPress(test) : undefined);
   // Отметили избранным или закрепили, пока строка на экране: значок выскакивает с пружинкой
   const newFav = useJustOn(favorite && (inlineFavorite || !onFavoriteChange));
@@ -111,7 +112,7 @@ export function LibraryCard({ test, trailing, tile, inlineFavorite, hasVariant, 
       )}
       {trailing}
       {inlineFavorite ? null : onFavoriteChange ? (
-        <FavoriteButton plain={tile} title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />
+        <FavoriteButton plain={plainFavorite} title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />
       ) : favorite && <span className="lib-card__heart" aria-hidden="true"><IconHeartRed /></span>}
     </li>
   );

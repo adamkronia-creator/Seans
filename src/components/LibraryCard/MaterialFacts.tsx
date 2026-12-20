@@ -1,9 +1,10 @@
 import IconTaskDiary from '../../assets/icons/solar/notebook.svg?react';
 import IconTaskSteps from '../../assets/icons/solar/list-ordered.svg?react';
 import IconTaskShort from '../../assets/icons/solar/pen-new-round.svg?react';
-import IconQuestionCount from '../../assets/icons/solar/checklist-minimalistic.svg?react';
+import IconQuestionCount from '../../assets/icons/solar/clipboard-list.svg?react';
 import { IconClock } from '../ChatParts/ChatIcons';
-import { IconScaleProfile, IconTotalScore } from '../icons';
+import IconTable from '../../assets/icons/solar/chat-square-2.svg?react';
+import IconScale from '../../assets/icons/solar/pulse-2.svg?react';
 import type { LibraryItem } from '../../data/library';
 import { describe, TASK_META, type Kind, type Described } from '../../data/libraryMeta';
 import { getTaskVariant } from '../../data/taskVariants';
@@ -21,7 +22,7 @@ export function MaterialFacts({ kind, item, details = describe(kind, item) }: { 
     ? variant?.duration || task?.duration
     : min === undefined ? undefined : `${min === max ? min : `${min}–${max}`} мин`;
   const questions = kind === 'test' ? testSettings(item).questions : undefined;
-  const ResultIcon = details.facets.result?.includes('profile') ? IconScaleProfile : IconTotalScore;
+  const ResultIcon = details.facets.result?.includes('profile') ? IconTable : IconScale;
   const FormatIcon = task ? TASK_FORMAT_ICONS[task.shape] : ResultIcon;
   if (!duration && questions === undefined && !details.format) return null;
   return (

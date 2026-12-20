@@ -9,4 +9,4 @@
 
 arrow-left.svg — Solar Linear от 480 Design, источник https://github.com/iconify/icon-sets/blob/master/json/solar.json (arrow-left-linear).
 
-archive-minimalistic.svg, balloon.svg, clipboard.svg, stopwatch-play.svg, arrow-down.svg — Solar Linear (480 Design), https://github.com/iconify/icon-sets/blob/master/json/solar.json (CC BY 4.0).
+chat-square-2.svg, pulse-2.svg, archive-minimalistic.svg, balloon.svg, clipboard.svg, stopwatch-play.svg, arrow-down.svg — Solar Linear (480 Design), https://github.com/iconify/icon-sets/blob/master/json/solar.json (CC BY 4.0).

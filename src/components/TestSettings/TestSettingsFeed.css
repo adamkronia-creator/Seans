@@ -303,6 +303,10 @@
   margin-top: var(--space-4);
 }
 
+.test-document .test-materials {
+  padding: var(--diary-pad);
+}
+
 .test-document .test-feed__materials .blank-answer {
   justify-content: center;
   border: 1px solid var(--action-primary);

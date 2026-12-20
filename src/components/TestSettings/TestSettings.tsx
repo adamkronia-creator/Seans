@@ -495,12 +495,12 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         materials={
           <>
             {(blank || conclusion) && (
-              <SettingsPanel title="Материалы">
+              <section className="tf-entry-panel test-materials" data-diary aria-label="Материалы">
                 <div className="blank-answers test-feed__materials">
                   {blank && <button className="blank-answer" type="button" onClick={openBlank}>Бланк тестирования</button>}
                   {conclusion && <button className="blank-answer" type="button" onClick={openConclusion}>Пример заключения</button>}
                 </div>
-              </SettingsPanel>
+              </section>
             )}
             {!blank && !conclusion && <EmptyState icon={<IconRowForm />} title="Материалы пока недоступны" />}
           </>
