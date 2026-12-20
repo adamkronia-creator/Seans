@@ -1,4 +1,3 @@
-import { useQuestionSize } from './QuestionSize';
 import { useState, type ReactNode } from 'react';
 import type { TestBlankData } from '../../data/testBlank';
 import { taskProse, typo } from '../../utils/typography';
@@ -175,10 +174,9 @@ export function BlankQuestionBody({ data, index, answer, locked, waves, numbered
 }
 
 export function QuestionPanel({ index, children }: { index: number; children: ReactNode }) {
-  const { controls, style } = useQuestionSize();
   return (
-    <FormPanel title={`Вопрос № ${index + 1}`} className="assessment-question" action={controls} diary>
-      {() => <div className="question-copy" style={style}>{children}</div>}
+    <FormPanel title={`Вопрос № ${index + 1}`} className="assessment-question" diary>
+      {() => children}
     </FormPanel>
   );
 }

@@ -1,3 +1,4 @@
+import { QuestionSize } from './QuestionSize';
 import { TaskResultChoice } from './ResultChoice';
 import { ClientMessagePanel, SettingsPanel } from './SettingsPanels';
 import { TASK_META } from '../../data/libraryMeta';
@@ -339,6 +340,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
     <section className={`test-settings test-settings--compact test-document task-document${locked ? ' test-settings--sent' : ''}`}>
       <TestWallpaper testId={variant?.baseId ?? task.id} />
+      {view !== 'settings' && !(view === 'blank' && variantBlank) && <QuestionSize />}
       {(view === 'blank' || view === 'example') && (
         <TestHeader kind="task" test={task} onBack={stepBack}
           status={variantBlank ? '' : view === 'blank' ? 'Бланк' : 'Пример'} actions={variantBlank ? (

@@ -626,6 +626,7 @@ const worrySections = (form: string): TaskSection[] => [
     fields: [
       {
         kind: 'entries',
+        layout: 'panels',
         id: 'items',
         title: 'Беспокойство',
         addLabel: 'Добавить беспокойство',
@@ -763,6 +764,7 @@ const activationSections = (form: string): TaskSection[] => [
     fields: [
       {
         kind: 'entries',
+        layout: 'panels',
         id: 'activities',
         title: 'Дело',
         addLabel: 'Добавить дело',

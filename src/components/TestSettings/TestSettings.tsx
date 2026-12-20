@@ -1,3 +1,4 @@
+import { QuestionSize } from './QuestionSize';
 import { DownloadButton, TaskDownloadSheet } from './TaskDownloadSheet';
 import { ClientMessagePanel, SettingsPanel } from './SettingsPanels';
 import { EmptyState } from '../EmptyState/EmptyState';
@@ -392,6 +393,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
     <HelpContext.Provider value={{ test, blank: blank ?? null, conclusion: conclusion ?? null, form, testForms: data.forms, formDetails: formHint(test.id), duration: data.duration }}>
     <section className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
       <TestWallpaper testId={live && passRequest?.blind ? undefined : test.id} />
+      {view !== 'settings' && <QuestionSize />}
       {view !== 'settings' && !(view === 'conclusion' && conclusion) && (view !== 'pass' || !blank) && header()}
 
       {view === 'pass' && blank ? (

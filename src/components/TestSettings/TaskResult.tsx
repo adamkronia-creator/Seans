@@ -1,3 +1,4 @@
+import { QuestionSize } from './QuestionSize';
 import { TestWallpaper } from './TestWallpaper';
 import { getTaskVariant } from '../../data/taskVariants';
 import './TestDocument.css';
@@ -64,6 +65,7 @@ export function TaskResult({ resultId, onBack }: TaskResultProps) {
   return (
     <section className="test-settings test-settings--compact test-document task-document">
       <TestWallpaper testId={getTaskVariant(task.id)?.baseId ?? task.id} />
+      <QuestionSize />
       <TestHeader test={task} kind="task" status={own ? 'Результат задания' : 'Результат клиента'} onBack={onBack} />
       <div className="cc-wrap" key="result">
         <div className={`test-settings__scroll${isSmer ? ' task-form-page smer-result' : ''}`}>

@@ -1,3 +1,4 @@
+import { QuestionSize } from './QuestionSize';
 import { ActivityHeader } from './ActivityHeader';
 import { SettingsPanel } from './SettingsPanels';
 import { TestDescription } from './TestDescription';
@@ -66,6 +67,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
     return (
       <section className="test-settings test-settings--compact test-document">
         <TestWallpaper testId={test.id} />
+        <QuestionSize />
         <TestHeader test={test} status="Описание теста" onBack={closeDetail} />
         <div className="test-settings__scroll" key="description">
           <SettingsPanel title="Описание теста">
@@ -95,6 +97,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   return (
     <section className="test-settings test-settings--compact test-document">
       <TestWallpaper testId={test.id} />
+      <QuestionSize />
       {showBlank && <TestHeader test={test} status="Бланк тестирования" onBack={closeDetail} />}
       {showBlank ? (
         <div className="test-settings__scroll" key="blank">

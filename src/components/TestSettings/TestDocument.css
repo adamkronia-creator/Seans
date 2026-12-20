@@ -165,21 +165,55 @@
   gap: var(--document-control);
 }
 
-.question-copy {
-  display: contents;
-}
 
 .test-document .assessment-question :is(.blank-question__prompt, .blank-answer, .blank-heading, .blank-scale__value) {
   font: var(--type-body);
-  font-size: var(--question-size);
+  font-size: var(--reading-size, var(--font-size-md));
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 .question-size {
+  position: absolute;
+  z-index: 4;
+  right: var(--space-4);
+  bottom: var(--reading-bottom);
   display: flex;
-  flex: none;
-  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-raised);
+  box-shadow: var(--shadow-float);
+}
+
+.test-document:has(> .question-size) {
+  --reading-bottom: calc(var(--safe-bottom) + var(--space-4));
+}
+
+.test-document:has(> .question-size):has(> .test-settings__cta) {
+  --reading-bottom: var(--scroll-bottom-actions);
+}
+
+.tp__phone.test-document:has(> .question-size) {
+  --reading-bottom: var(--space-3);
+}
+
+.tp__phone.test-document:has(> .question-size):has(> .tp__footer) {
+  --reading-bottom: calc(var(--size-touch) + var(--space-6));
+}
+
+[data-pm] .test-document:has(> .question-size) .scroll-host__down {
+  right: calc(var(--space-4) + 2 * var(--space-10) + var(--space-2));
+  bottom: var(--reading-bottom);
+}
+
+/* У панели своя полоса над действиями, чтобы она не закрывала поля и шкалы. */
+[data-pm] .test-document:has(> .question-size) .test-settings__scroll {
+  margin-bottom: calc(var(--reading-bottom) + var(--space-12));
+  padding-bottom: var(--space-2);
+  scroll-padding-bottom: var(--space-2);
+}
+
+[data-pm] .tp__phone.test-document:has(> .question-size) .tp__screen {
+  margin-bottom: var(--size-bar);
 }
 
 .question-size button {
@@ -378,13 +412,23 @@
   overflow-anchor: none;
 }
 
-[data-pm] .task-document .tf-entry-panel[data-readable] :is(.tf-hint, .tf-entry-panel__example, .tf-option__text, .task-answer, .blank-answer__text, .ts-message__input) {
-  font-size: var(--question-size);
+[data-pm] .test-document:has(> .question-size) .test-settings__scroll :is(
+  .tf-entry-panel__title, .tf-hint, .tf-prompt, .tf-option__text, .task-answer, .blank-answer__text,
+  .ts-message__input, .blank-rules p, .tf-group__title, .tf-entry__title, .tf-state-answer,
+  .tf-quote, .task-notes, .task-hint, .tp__done-text, .tp__completion-text, .cc-scale__text,
+  .ts-card__paragraph, .tf-starter__value, .tf-chip, .tf-empty
+) {
+  font-size: var(--reading-size);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-[data-pm] .task-document .tf-entry-panel[data-readable] .tf-entry-panel__title {
+[data-pm] .task-document:has(> .question-size) .tf-entry-panel__example {
+  font-size: calc(var(--font-size-caption) * var(--reading-factor));
+  line-height: calc(var(--line-height-caption) * var(--reading-factor));
+}
+
+[data-pm] .task-document:has(> .question-size) .tf-entry-panel:not(.task-settings__panel) .tf-entry-panel__title {
   color: var(--text-link);
 }
 
@@ -393,4 +437,9 @@
   gap: var(--hairline);
   list-style: none;
   margin: 0;
+}
+
+.task-document:has(> .question-size) .tf-slider__ends {
+  font-size: calc(var(--font-size-xs) * var(--reading-factor));
+  line-height: calc(var(--line-height-xs) * var(--reading-factor));
 }

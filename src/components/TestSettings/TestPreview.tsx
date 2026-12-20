@@ -1,3 +1,4 @@
+import { QuestionSize } from './QuestionSize';
 import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import type { LibraryTest } from '../../data/library';
 import { conclusionFor } from '../../data/conclusions';
@@ -123,6 +124,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
 
         <div className="tp__phone test-document" data-hscroll>
           <TestWallpaper testId={blind ? undefined : test.id} />
+          <QuestionSize />
           <div className="tp__status" aria-hidden="true">
             <span className="tp__notch" />
           </div>

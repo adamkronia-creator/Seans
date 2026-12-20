@@ -1,4 +1,4 @@
-import { createContext, useSyncExternalStore, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 
 const sizeKey = 'seans-question-size';
 const sizes = [14, 16, 18, 20, 22, 24, 26, 28];
@@ -14,27 +14,40 @@ function subscribeSize(refresh: () => void) {
   return () => { listeners.delete(refresh); };
 }
 
-export function useQuestionSize() {
+export function QuestionSize() {
   const size = useSyncExternalStore(subscribeSize, () => questionSize);
-  function resize(button: HTMLButtonElement, next: number) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const page = ref.current?.closest<HTMLElement>('.test-document');
+    if (!page) return;
+    page.style.setProperty('--reading-size', size + 'px');
+    page.style.setProperty('--reading-factor', String(size / 16));
+    return () => {
+      page.style.removeProperty('--reading-size');
+      page.style.removeProperty('--reading-factor');
+    };
+  }, [size]);
+
+  function resize(next: number) {
     if (!sizes.includes(next)) return;
-    const scroll = button.closest('.test-settings__scroll');
-    const before = button.getBoundingClientRect().top;
+    const scroll = ref.current?.closest('.test-document')?.querySelector('.test-settings__scroll');
+    const edge = scroll?.getBoundingClientRect().top ?? 0;
+    const anchor = Array.from(scroll?.querySelectorAll('.tf-entry-panel, .tf-q, .blank-answer, .blank-rules p') ?? [])
+      .find(el => el.getBoundingClientRect().top >= edge);
+    const before = anchor?.getBoundingClientRect().top;
     questionSize = next;
     try { localStorage.setItem(sizeKey, String(next)); } catch { /* До перезагрузки. */ }
     listeners.forEach(refresh => refresh());
-    // При изменении высоты предыдущих вопросов удерживаем текущую строку на месте.
     requestAnimationFrame(() => {
-      if (scroll && button.isConnected) scroll.scrollTop += button.getBoundingClientRect().top - before;
+      if (scroll && anchor?.isConnected && before !== undefined && before < edge + scroll.clientHeight)
+        scroll.scrollTop += anchor.getBoundingClientRect().top - before;
     });
   }
-  const controls = (
-    <span className="question-size" role="group" aria-label="Размер текста">
-      <button type="button" aria-label="Уменьшить текст" disabled={size === sizes[0]} onClick={e => resize(e.currentTarget, size - 2)}>−</button>
-      <button type="button" aria-label="Увеличить текст" disabled={size === sizes[sizes.length - 1]} onClick={e => resize(e.currentTarget, size + 2)}>+</button>
+
+  return (
+    <span ref={ref} className="question-size" role="group" aria-label="Размер текста">
+      <button type="button" aria-label="Уменьшить текст" disabled={size === sizes[0]} onClick={() => resize(size - 2)}>−</button>
+      <button type="button" aria-label="Увеличить текст" disabled={size === sizes[sizes.length - 1]} onClick={() => resize(size + 2)}>+</button>
     </span>
   );
-  return { controls, style: { '--question-size': `${size}px` } as CSSProperties };
 }
-
-export const TaskReadingContext = createContext<ReturnType<typeof useQuestionSize> | null>(null);
