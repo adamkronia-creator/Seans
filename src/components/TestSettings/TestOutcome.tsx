@@ -1,3 +1,4 @@
+import { CompletionCheck } from './TestMotion';
 import { useEffect, useState } from 'react';
 import { reducedMotion } from '../../utils/swipe';
 import { useRevealOnce } from '../../utils/useRevealOnce';
@@ -29,7 +30,7 @@ export function ScoreCount({ score }: { score: number }) {
 }
 
 export function OutcomeArt({ mode }: { mode: ResultMode }) {
-  return <svg className="outcome-art" aria-hidden="true" viewBox="0 0 96 88" fill="none" strokeLinecap="round" strokeLinejoin="round">
+  return <div className="outcome-figure"><svg className="outcome-art" aria-hidden="true" viewBox="0 0 96 88" fill="none" strokeLinecap="round" strokeLinejoin="round">
     <circle cx="48" cy="44" r="40" fill="currentColor" opacity=".09" />
     {mode === 'thanks' && <>
       <g className="outcome-stars" stroke="#f8a72d" strokeWidth="3">
@@ -56,5 +57,5 @@ export function OutcomeArt({ mode }: { mode: ResultMode }) {
       <path d="M13 38L48 60L83 38V68Q83 75 76 75H20Q13 75 13 68Z" fill="#86c7ff"/>
       <path d="M14 72L48 50L82 72Q81 75 76 75H20Q15 75 14 72" fill="#59a9f6"/>
     </>}
-  </svg>;
+  </svg><CompletionCheck /></div>;
 }

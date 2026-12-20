@@ -22,7 +22,8 @@ const built = esbuild.buildSync({
       export * from './src/data/libraryMeta';
       export * from './src/data/libraryQuery';
       export { TASKS } from './src/data/taskContent';
-      export { hasTaskSettings } from './src/data/taskValues';
+      export { completedSteps } from './src/data/taskProgress';
+      export { hasTaskSettings, fullValues } from './src/data/taskValues';
       export { findClientResult } from './src/data/clientResults';
       export { readClientData, itemsWithStatus, historyEvents } from './src/data/clientStore';
     `,
@@ -546,4 +547,25 @@ test('авторство сочетается с параметрами зада
   assert.deepEqual(findTasks('', { authorship: ['custom'] }), []);
   assert.equal(ids(custom, allTasks, view('', { authorship: ['standard'] })).length, allTasks.length - 1);
   assert.equal(lib.withTaskVariants(tests, new Set(allTests)), tests);
+});
+
+test('Прогресс задания зависит от ответов, включая нулевую оценку, а не от позиции в бланке', () => {
+  const sections = TASKS.evidence.blank.sections('');
+  const steps = ['rules', 'thought', 'before', 'comment', 'state'];
+  const answers = lib.fullValues({ percent: { before: 0 }, text: { thought: ' ' }, state: 0 });
+  assert.equal(lib.completedSteps(steps, sections, lib.fullValues()).size, 0);
+  assert.deepEqual([...lib.completedSteps(steps, sections, answers)], ['before', 'state']);
+  assert.equal(lib.completedSteps(['rules', 'page'], sections, answers).size, 0);
+  answers.comment = 'Пример';
+  assert.ok(lib.completedSteps(steps, sections, answers).has('comment'));
+});
+
+test('Каждый этап каждой записи СМЭР учитывается отдельно', () => {
+  const sections = TASKS.smer.blank.sections('2');
+  const steps = ['each:diary:0:0', 'each:diary:0:1', 'each:diary:1:0', 'each:diary:1:1'];
+  const answers = lib.fullValues({ entries: { records: [
+    lib.fullValues({ text: { situation: 'Событие' } }),
+    lib.fullValues({ text: { thought: 'Мысль' } }),
+  ] } });
+  assert.deepEqual([...lib.completedSteps(steps, sections, answers)], [steps[0], steps[3]]);
 });

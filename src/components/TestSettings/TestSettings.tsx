@@ -1,12 +1,11 @@
 import { QuestionSize } from './QuestionSize';
 import { DownloadButton, TaskDownloadSheet } from './TaskDownloadSheet';
-import { ClientMessagePanel, SettingsPanel } from './SettingsPanels';
+import { ClientMessagePanel, MaterialLinks, SettingsPanel, SettingsSwitch } from './SettingsPanels';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { TestDescription } from './TestDescription';
 import { TestSettingsFeed, TestInfoRow } from './TestSettingsFeed';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentType, type SVGProps } from 'react';
 import { IconTestChevronDown } from '../icons';
-import { Switch } from '../Switch/Switch';
 import { OptionHelp } from '../OptionHelp/OptionHelp';
 import { HelpContext } from '../OptionHelp/HelpScenes';
 import { SELF_ID } from './TestActions';
@@ -26,6 +25,7 @@ import { TestHeader, type TestProgress } from './TestHeader';
 import { TestPreview } from './TestPreview';
 import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { TestPass } from './TestPass';
+import { CompletionCheck } from './TestMotion';
 import { TestResult } from './TestResult';
 import { conclusionFor } from '../../data/conclusions';
 import { consumePass, formHint, getPendingPass, getRun } from '../../data/selfTest';
@@ -100,7 +100,7 @@ export function Row({
   info,
   children,
 }: {
-  Icon?: Svg;
+  Icon?: Svg | 'limit' | 'period' | 'form';
   label: string;
   /** Пояснение мелким шрифтом под подписью: что делает настройка */
   hint?: string;
@@ -114,7 +114,8 @@ export function Row({
   const title = help ? labelWithHelp(label, help) : label;
   return (
     <li className={`ts-row${info || value !== undefined ? ' ts-row--info' : ''}`}>
-      {Icon && <Icon className="ts-row__icon" aria-hidden="true" />}
+      {typeof Icon === 'string' ? <span className="ts-row__icon" data-icon={Icon} aria-hidden="true" /> :
+        Icon && <Icon className="ts-row__icon" aria-hidden="true" />}
       {hint ? (
         <span className="ts-row__text">
           <span className="ts-row__label">{title}</span>
@@ -131,7 +132,7 @@ export function Row({
 
 export function SettingChoice<T extends string>({ Icon, label, hint, value, options, disabled, active, onChange, checkmark }: {
   checkmark?: boolean;
-  Icon: Svg;
+  Icon: 'limit' | 'period' | 'form';
   label: string;
   hint?: string;
   value: T;
@@ -389,7 +390,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
     return (
       <>
         <TestResult resultId={resultId} onBack={() => transition(() => setResultId(null), 'back')} />
-        {toast && <Toast text={toast} />}
+        {toast && <Toast className="saved-report" text={<><CompletionCheck />{toast}</>} />}
       </>
     );
   }
@@ -430,7 +431,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
             transition(() => {
               setView('settings');
               setResultId(id);
-              notify('Заключение теста сохранено в избранном');
+              notify('Заключение сохранено в избранном');
             }, 'forward');
           }}
         />
@@ -452,20 +453,10 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
           <>
             <FormChoice stateStyle forms={data.forms} value={form} onChange={setForm} locked={locked} />
             <SettingsPanel title="Прохождение">
-              <ul className="ts-rows test-feed__switches">
-                {[
-                  { label: 'Слепое тестирование', icon: 'eye', checked: blind, onChange: setBlind },
-                  { label: 'Перемешать вопросы', icon: 'shuffle', checked: shuffle, onChange: setShuffle },
-                  { label: SAVE_BLANK_LABEL, icon: 'archive-minimalistic', checked: saveBlank, onChange: setSaveBlank },
-                ].map(({ icon, ...option }) => (
-                  <li key={option.label}>
-                    <label className="ts-row">
-                      <span className="ts-row__icon" data-icon={icon} aria-hidden="true" />
-                      <span className="ts-row__label">{option.label}</span>
-                      <Switch {...option} disabled={locked} />
-                    </label>
-                  </li>
-                ))}
+              <ul className="ts-rows">
+                <SettingsSwitch icon="eye" label="Слепое тестирование" checked={blind} onChange={setBlind} disabled={locked} />
+                <SettingsSwitch icon="shuffle" label="Перемешать вопросы" checked={shuffle} onChange={setShuffle} disabled={locked} />
+                <SettingsSwitch icon="archive-minimalistic" label={SAVE_BLANK_LABEL} checked={saveBlank} onChange={setSaveBlank} disabled={locked} />
               </ul>
             </SettingsPanel>
 
@@ -517,14 +508,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         }
         materials={
           <>
-            {(blank || conclusion) && (
-              <section className="tf-entry-panel test-materials" data-diary aria-label="Материалы">
-                <div className="blank-answers test-feed__materials">
-                  {blank && <button className="blank-answer" type="button" onClick={openBlank}>Бланк тестирования</button>}
-                  {conclusion && <button className="blank-answer" type="button" onClick={openConclusion}>Пример заключения</button>}
-                </div>
-              </section>
-            )}
+            <MaterialLinks onBlank={blank ? openBlank : undefined} onExample={conclusion ? openConclusion : undefined} />
             {!blank && !conclusion && <EmptyState icon={<IconRowForm />} title="Материалы пока недоступны" />}
           </>
         }

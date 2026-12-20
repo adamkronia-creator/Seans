@@ -1,3 +1,4 @@
+import { feedback } from './usePassSwipe';
 import { useTestMotion } from './TestMotion';
 import { QuestionSize } from './QuestionSize';
 import { useEffect, useRef, useState } from 'react';
@@ -55,7 +56,6 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
   const [title] = useState(() => blindTitle());
   const [stage, setStage] = useState<Stage>(initialStage);
   const [index, setIndex] = useState(0);
-  const [dir, setDir] = useState<'next' | 'prev'>('next');
   const [picked, setPicked] = useState<Record<number, number>>({});
   const [jumpOpen, setJumpOpen] = useState(false);
   const total = blank.questions.length;
@@ -73,9 +73,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
   const goTo = (target: number) => {
     window.clearTimeout(advance.current);
     const next = Math.min(Math.max(target, 0), total - 1);
-    if (next === index || motion.busy) return;
-    motion.leave(next);
-    setDir(next > index ? 'next' : 'prev');
+    if (next === index) return;
     setIndex(next);
   };
   /** Вариант нажат: чуть погодя открываем следующий вопрос, как при самостоятельном прохождении */
@@ -86,14 +84,15 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
   };
   const toStage = (next: Stage) => {
     window.clearTimeout(advance.current);
+    if (next === 'end') feedback([10, 55, 10]);
     setStage(next);
   };
 
-  const motion = useTestMotion(screenRef, stage === 'start' ? -1 : stage === 'end' ? -2 : index,
+  const swipe = useTestMotion(screenRef, stage === 'start' ? -1 : stage === 'end' ? -2 : index,
     !jumpOpen, delta => {
       if (stage === 'progress' && delta < 0 && index > 0) goTo(index - 1);
-      else if (stage === 'progress' && delta > 0 && !last) goTo(index + 1);
-      else if (stage === 'progress') toStage(delta < 0 ? 'start' : 'end');
+      else if (stage === 'progress' && delta > 0 && !last && picked[index] !== undefined) goTo(index + 1);
+      else if (stage === 'progress' && delta < 0) toStage('start');
       else if ((stage === 'start' && delta > 0) || (stage === 'end' && delta < 0)) toStage('progress');
     }, blind ? undefined : test.catalogCover ?? test.icon);
 
@@ -124,14 +123,13 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
                 setJumpOpen(true);
               },
             }} />
-          <div className="test-settings__scroll tp__screen test-run" data-finished={stage === 'end'} {...motion.swipe} key={stage} ref={screenRef}>
+          <div className="test-settings__scroll tp__screen test-run" data-finished={stage === 'end'} {...swipe} key={stage} ref={screenRef}>
             {stage === 'start' && <ClientIntro message={message} rules={blank.rules} facts={testFacts(total, duration)} />}
             {stage === 'progress' && (
               <PassQuestion
                 data={blank}
                 index={index}
                 answer={picked[index]}
-                dir={dir}
                 missing={false}
                 onChoose={(answer) => setPicked({ ...picked, [index]: answer })}
                 onPick={onPick}
@@ -143,12 +141,12 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
           {stage !== 'end' && (
             <div className="test-settings__cta test-pass__cta tp__footer">
               {stage === 'start' ? (
-                <TaskPassButtons capsule label="Начать" onNext={() => toStage('progress')} />
+                <TaskPassButtons capsule advance label="Начать" onNext={() => toStage('progress')} />
               ) : (
-                <TaskPassButtons capsule busy={motion.busy} label={last ? 'Завершить тест' : 'Далее'} advance={!last}
+                <TaskPassButtons capsule label={last ? 'Завершить тест' : 'Далее'} advance={!last}
                   disabled={!last && picked[index] === undefined}
                   onBack={() => index === 0 ? toStage('start') : goTo(index - 1)}
-                  onNext={() => last ? motion.finish(() => toStage('end')) : goTo(index + 1)} />
+                  onNext={() => last ? toStage('end') : goTo(index + 1)} />
               )}
             </div>
           )}

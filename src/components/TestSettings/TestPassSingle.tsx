@@ -1,3 +1,4 @@
+import { StepStatus } from './PassParts';
 import { useAnswerMotion, ripple } from './TestMotion';
 import { reducedMotion } from '../../utils/swipe';
 import { useEffect, useRef } from 'react';
@@ -30,8 +31,6 @@ interface PassQuestionProps {
   index: number;
   /** Номер выбранного ответа */
   answer: number | undefined;
-  /** Куда идёт прохождение: от этого зависит, с какой стороны выезжает вопрос */
-  dir: 'next' | 'prev';
   /** Вопрос без ответа, к которому привела кнопка «Завершить тест»: он подсвечивается */
   missing: boolean;
   onChoose: (answer: number) => void;
@@ -40,7 +39,7 @@ interface PassQuestionProps {
 }
 
 /** Тот же блок вопроса, что и в полном бланке. */
-export function PassQuestion({ data, index, answer, dir, missing, onChoose, onPick }: PassQuestionProps) {
+export function PassQuestion({ data, index, answer, missing, onChoose, onPick }: PassQuestionProps) {
   const full = headingOf(data, index);
   // Длинная инструкция («Выберите ответ, который наиболее точно…») клиент уже прочитал перед началом, она доступна в «Все вопросы»;
   // на каждом экране она съедает пол-экрана, и вопрос с ответами приходится прокручивать. Короткие пояснения («Сейчас, в данный момент:») остаются
@@ -51,7 +50,7 @@ export function PassQuestion({ data, index, answer, dir, missing, onChoose, onPi
 
   return (
     <QuestionPanel index={index} rolling>
-      <div aria-live="polite" className={`pass-q__body pass-q__body--${dir}`} key={index}>
+      <div aria-live="polite" className="pass-q__body" key={index}>
         {heading && <p className="blank-heading">{heading}</p>}
         <div
           ref={question}
@@ -138,25 +137,27 @@ export function JumpSheet({ total, answers, current, highlightMissing, rulesLabe
           </ul>
           <section className="sheet__card pass-jump">
             <p className="test-pass__hint">
-              Отвечено: {answered} из {total}. {highlightMissing ? 'Пропущенные вопросы выделены оранжевым.' : 'Вопросы с ответом выделены синим.'}
+              Отвечено: {answered} из {total}. Галочкой отмечены вопросы с ответом, восклицательным знаком — пропущенные.
             </p>
             <ul className="pass-jump__grid">
               {Array.from({ length: total }, (_, i) => {
                 const done = answers[i] !== undefined;
+                const missing = !done && (Boolean(highlightMissing) || i < current);
                 return (
                   <li key={i}>
                     <button
                       type="button"
                       ref={i === current ? currentRef : undefined}
                       className={`pass-jump__cell${done ? ' pass-jump__cell--done' : ''}${i === current ? ' pass-jump__cell--current' : ''}`}
-                      aria-label={`Вопрос № ${i + 1}${done ? ', есть ответ' : ''}`}
+                      aria-label={`Вопрос № ${i + 1}${done ? ', есть ответ' : missing ? ', пропущен' : ''}`}
                       aria-current={i === current ? 'true' : undefined}
-                      data-missing={highlightMissing && !done || undefined}
+                      data-missing={missing || undefined}
                       style={{ animationDelay: Math.min(done ? i : emptyIndex++, 10) * 40 + 'ms' }}
                       onClick={e => pick(e.currentTarget, i)}
                     >
                       {i === current && <span className="jump-focus" aria-hidden="true" />}
                       {i + 1}
+                      <StepStatus done={done} missing={missing} />
                     </button>
                   </li>
                 );

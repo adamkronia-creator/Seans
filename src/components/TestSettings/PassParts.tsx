@@ -1,4 +1,4 @@
-import { FinishMark } from './TestMotion';
+import Check from '../../assets/icons/solar/check.svg?react';
 import { reducedMotion } from '../../utils/swipe';
 import { useLayoutEffect, useRef } from 'react';
 import { entriesOf, plural, type EntriesField, type TaskFormOptions, type TaskSection, type TaskValues } from '../../data/taskValues';
@@ -117,12 +117,12 @@ export function TaskPassHeader({ task, subtitle, onBack, progress }: {
   task: LibraryTask;
   subtitle: string;
   onBack: () => void;
-  progress?: { at: number; total: number; onSteps: () => void };
+  progress?: { at: number; total: number; answered: number; onSteps: () => void };
 }) {
   return (
     <TestHeader kind="task" test={task} status={subtitle}
       onBack={onBack} client={{}}
-      progress={progress && { at: progress.at, total: progress.total, answered: progress.at, onOpen: progress.onSteps }} />
+      progress={progress && { at: progress.at, total: progress.total, answered: progress.answered, onOpen: progress.onSteps }} />
   );
 }
 
@@ -175,7 +175,8 @@ function stepTitle(step: TaskStep, sections: TaskSection[], stateTitle?: string)
   return sections.find(({ id }) => id === first)?.title ?? 'Вопросы задания';
 }
 
-export function TaskStepMenu({ steps, sections, active, stateTitle, onSelect, onClose, onReset }: {
+export function TaskStepMenu({ completed, steps, sections, active, stateTitle, onSelect, onClose, onReset }: {
+  completed: Set<string>;
   steps: TaskStep[];
   sections: TaskSection[];
   active: TaskStep;
@@ -210,13 +211,17 @@ export function TaskStepMenu({ steps, sections, active, stateTitle, onSelect, on
     )}>
       <ol className="sheet__card task-step-menu">
         {steps.map((step, index) => {
+          const done = completed.has(step);
+          const missing = index > 0 && index < steps.indexOf(active) && !done;
           const [main, ...rest] = step.split('+');
           const detail = rest.map((part) => stepTitle(part, sections, stateTitle)).join(' · ');
           return (
             <li key={step}>
               <button type="button" className="sheet__row task-step-menu__button" ref={active === step ? current : undefined}
+                data-done={done || undefined} data-missing={missing || undefined}
                 aria-current={active === step ? 'step' : undefined} onClick={e => select(step, e.currentTarget)}>
                 {active === step && <span className="step-glide" aria-hidden="true" />}
+                <StepStatus done={done} missing={missing} />
                 <span className="task-step-menu__number" aria-hidden="true">{index || '–'}</span>
                 <span>
                   {stepTitle(main, sections, stateTitle)}
@@ -231,25 +236,31 @@ export function TaskStepMenu({ steps, sections, active, stateTitle, onSelect, on
   );
 }
 
-export function TaskPassButtons({ busy, label, onNext, onBack, disabled, advance = false, capsule = false }: {
+export function TaskPassButtons({ label, onNext, onBack, disabled, advance = false, capsule = false }: {
   label: string;
   onNext: () => void;
   onBack?: () => void;
   disabled?: boolean;
-  busy?: boolean;
   advance?: boolean;
   capsule?: boolean;
 }) {
   return (
-    <div aria-busy={busy || undefined} className={`test-pass__buttons task-pass__buttons${capsule ? ' task-pass__buttons--capsule' : ''}`}>
+    <div className={`test-pass__buttons task-pass__buttons${capsule ? ' task-pass__buttons--capsule' : ''}`}>
       {onBack && (
-        <button type="button" className="test-pass__back" disabled={busy} onClick={onBack}>
+        <button type="button" className="test-pass__back" onClick={onBack}>
           <IconBackStep aria-hidden="true" />Назад
         </button>
       )}
-      <button type="button" className="test-settings__cta-button" disabled={disabled || busy} aria-label={busy ? 'Завершение теста' : undefined} onClick={onNext}>
-        {busy ? <FinishMark /> : <><span key={label}>{label}</span>{advance && <IconNextStep aria-hidden="true" />}</>}
+      <button type="button" className="test-settings__cta-button" disabled={disabled} onClick={onNext}>
+        <span key={label}>{label}</span>{advance && <IconNextStep aria-hidden="true" />}
       </button>
     </div>
   );
+}
+
+export function StepStatus({ done, missing }: { done: boolean; missing: boolean }) {
+  if (!done && !missing) return null;
+  return <span className="step-status" role="img" aria-label={done ? 'Выполнено' : 'Пропущено'}>
+    {done ? <Check aria-hidden="true" /> : '!'}
+  </span>;
 }

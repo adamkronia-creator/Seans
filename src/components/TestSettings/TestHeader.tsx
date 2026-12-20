@@ -44,14 +44,14 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, progre
     const next = progress?.answered ?? 0;
     const before = prior.current;
     prior.current = next;
-    if (kind !== 'test' || !progress || !fill.current || next <= before || reducedMotion()) return;
+    if (!progress || !fill.current || next <= before || reducedMotion()) return;
     const bar = fill.current;
     bar.animate([{ scale: '1 1' }, { scale: '1 1.65' }, { scale: '1 1' }], { duration: 360 });
     if ([.25, .5, .75].some(p => before < progress.total * p && next >= progress.total * p)) {
       bar.querySelector('i')?.animate([{ backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0' }],
         { duration: 650, easing: 'ease-in-out' });
     }
-  }, [progress?.answered, progress?.total, kind]);
+  }, [progress?.answered, progress?.total]);
   const testFavorites = useFavorites();
   const taskFavorites = useTaskFavorites();
   const favorite = (kind === 'task' ? taskFavorites : testFavorites).has(test.id);
@@ -79,9 +79,9 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, progre
       <span className="test-feed__badge" title={label}>{label}</span>
       {trailing}
       {progress && (
-        <div className="test-pass__bar" role="progressbar" aria-label={kind === 'task' ? 'Шаги задания' : 'Отвечено'} aria-valuemin={0}
+        <div className="test-pass__bar" role="progressbar" aria-label={kind === 'task' ? 'Завершено шагов' : 'Отвечено'} aria-valuemin={0}
           aria-valuemax={progress.total} aria-valuenow={progress.answered}>
-          <span ref={fill} data-active={progress.answered > 0 || undefined} className={kind === 'test' ? 'test-progress-fill' : undefined} style={{ width: `${progress.answered / Math.max(progress.total, 1) * 100}%` }}>{kind === 'test' && <i />}</span>
+          <span ref={fill} data-active={progress.answered > 0 || undefined} className="test-progress-fill" style={{ width: `${progress.answered / Math.max(progress.total, 1) * 100}%` }}><i /></span>
         </div>
       )}
     </header>

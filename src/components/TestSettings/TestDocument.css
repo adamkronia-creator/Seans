@@ -95,6 +95,7 @@
   box-shadow: none;
 }
 
+[data-pm] .test-document .task-settings__panel .ts-rows > .ts-row,
 [data-pm] .test-document :is(.task-settings__panel, .task-settings__materials) .ts-row {
   padding-inline: 0;
 }
@@ -146,7 +147,7 @@
   gap: var(--document-gap);
 }
 
-[data-pm] .test-document .assessment-question .tf-entry-panel__title {
+[data-pm] .test-document :is(.assessment-question, .regulation-panel) .tf-entry-panel__title {
   color: var(--text-link);
   letter-spacing: normal;
 }

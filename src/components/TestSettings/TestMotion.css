@@ -1,21 +1,15 @@
-.test-run {
+.test-run, .exercise-stage {
   position: relative;
   touch-action: pan-y pinch-zoom;
   overflow-anchor: none;
   overflow-x: hidden;
 }
-.test-run .pass-q__body { animation: none; }
 .test-document[data-saving] > :not(.test-settings__toast) { pointer-events: none; }
 .test-run .blank-question--missing {
   --color-red: var(--palette-orange);
   background: transparent;
 }
 .pass-jump__cell[data-missing] .jump-focus { background: transparent; }
-.test-run .question-ghost {
-  pointer-events: none;
-  z-index: 1;
-}
-.question-ghost *, .question-ghost *::after { animation: none !important; }
 .test-resume {
   position: absolute;
   bottom: calc(100% + var(--space-3) + var(--space-10));
@@ -29,7 +23,7 @@
   font: var(--type-label);
   pointer-events: none;
 }
-.test-document:has(> .test-run[data-finished=false]) > .test-wallpaper { overflow: hidden; }
+.test-document:has(> :is(.test-run[data-finished=false], .exercise-stage)) > .test-wallpaper { overflow: hidden; }
 .test-dissolve {
   position: absolute;
   inset: 0;
@@ -38,7 +32,7 @@
   object-fit: cover;
   mask-image: radial-gradient(ellipse at 50% 65%, black, transparent 80%);
 }
-.test-run .blank-answer, .test-run .wave-scale__zone, .pass-jump .pass-jump__cell {
+:is(.test-run, .exercise-stage) .blank-answer, .test-run .wave-scale__zone, .pass-jump .pass-jump__cell {
   position: relative;
 }
 .answer-wave, .answer-glide, .jump-focus {
@@ -68,26 +62,43 @@
   background-size: 250% 100%;
   background-position: 100% 0;
 }
-.test-settings.test-document > .test-pass__cta { --finish-size: var(--size-bar); }
-.test-document:has(> .test-run + .test-pass__cta [aria-busy=true]) > :is(.test-feed__bar,.test-run,.question-size) {
-  pointer-events: none;
+.outcome-figure {
+  position: relative;
+  width: 96px;
+  margin: 0 auto var(--space-3);
 }
-.test-pass__buttons[aria-busy=true] .test-pass__back { opacity: .4; }
-.test-pass__buttons[aria-busy=true] .test-settings__cta-button:disabled {
-  opacity: 1;
-  background: var(--accent-gradient);
-  color: var(--action-primary-text);
-}
-.test-pass__buttons svg.test-finish-mark {
+.completion-check {
+  display: grid;
+  place-items: center;
   width: var(--space-8);
   height: var(--space-8);
+  border-radius: 50%;
+  background: var(--accent-gradient-badge);
+  color: var(--action-primary-text);
 }
-.test-finish-mark circle { transform-origin: center; }
+.completion-check svg { width: var(--space-6); height: var(--space-6); stroke-width: 2; }
+:is(.outcome-figure, .finish-art) > .completion-check {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+.test-settings__toast.saved-report {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+}
+.saved-report .completion-check {
+  flex: none;
+  width: var(--space-5);
+  height: var(--space-5);
+}
+.saved-report .completion-check svg { width: 100%; height: 100%; }
 .outcome-art {
   width: 96px;
   height: 88px;
   color: var(--action-primary);
-  margin: 0 auto var(--space-3);
+  display: block;
 }
 .cc-score__track .score-history {
   position: absolute;
@@ -110,36 +121,41 @@
 .cc-score__summary strong { font-variant-numeric: tabular-nums; }
 .cc-score__track:has(.score-history) span:nth-child(2):nth-last-child(2) { border-radius: var(--radius-xs); }
 @media (prefers-reduced-motion: no-preference) {
-  .test-document:has(> .test-run[data-finished=false]) > .test-wallpaper {
+  .test-document:has(> :is(.test-run[data-finished=false], .exercise-stage)) > .test-wallpaper {
     inset: calc(-1 * var(--space-5));
     animation: test-paper 18s ease-in-out infinite alternate;
   }
-  .test-document:has(> .test-run[data-finished=false]) > .test-wallpaper > svg,
-  .test-document:has(> .test-run[data-finished=false]) > .test-wallpaper:empty::after {
+  .test-document:has(> :is(.test-run[data-finished=false], .exercise-stage)) > .test-wallpaper > svg,
+  .test-document:has(> :is(.test-run[data-finished=false], .exercise-stage)) > .test-wallpaper:empty::after {
     animation: test-motifs 22s ease-in-out infinite alternate;
   }
-  .test-run .assessment-question li, .test-run .wave-scale__zone {
+  .exercise-stage .blank-answers > li, .test-run .assessment-question li, .test-run .wave-scale__zone {
     animation: response-enter 180ms ease-out backwards;
     animation-delay: var(--answer-delay);
   }
-  .test-run :is(.blank-answers, .wave-scale) > :nth-child(2) { --answer-delay: 35ms; }
-  .test-run :is(.blank-answers, .wave-scale) > :nth-child(3) { --answer-delay: 70ms; }
-  .test-run :is(.blank-answers, .wave-scale) > :nth-child(4) { --answer-delay: 105ms; }
-  .test-run :is(.blank-answers, .wave-scale) > :nth-child(5) { --answer-delay: 140ms; }
-  .test-run :is(.blank-answers, .wave-scale) > :nth-child(n+6) { --answer-delay: 175ms; }
-  .test-run .blank-answer__input:checked + .blank-answer__radio::after {
+  :is(.exercise-stage, .test-run) :is(.blank-answers, .wave-scale) > :nth-child(2) { --answer-delay: 35ms; }
+  :is(.exercise-stage, .test-run) :is(.blank-answers, .wave-scale) > :nth-child(3) { --answer-delay: 70ms; }
+  :is(.exercise-stage, .test-run) :is(.blank-answers, .wave-scale) > :nth-child(4) { --answer-delay: 105ms; }
+  :is(.exercise-stage, .test-run) :is(.blank-answers, .wave-scale) > :nth-child(5) { --answer-delay: 140ms; }
+  :is(.exercise-stage, .test-run) :is(.blank-answers, .wave-scale) > :nth-child(n+6) { --answer-delay: 175ms; }
+  .test-document .blank-answer__input:checked + .blank-answer__radio::after {
     transition: transform 220ms cubic-bezier(.15,1.9,.45,1);
   }
   .test-run .wave-scale__zone--on .wave-scale__label { animation: test-spring 220ms ease-out; }
-  .test-run .blank-answer { transition: background-color 180ms ease-out, border-color 180ms; }
+  .test-document .blank-answer { transition: background-color 180ms ease-out, border-color 180ms; }
   .test-resume { animation: resume-notice 2300ms ease both; }
-  .test-run + .test-pass__cta button { transition: scale 100ms, opacity 180ms; }
-  .test-run + .test-pass__cta button:enabled:active { scale: .96; }
-  .test-run + .test-pass__cta .test-settings__cta-button > span { animation: response-enter 210ms ease-out; }
+  .test-document :is(.test-settings__cta, .question-size) button {
+    transition: scale 160ms ease-out, opacity 180ms, background-color 160ms;
+  }
+  .test-document :is(.test-settings__cta, .question-size) button:enabled:active {
+    scale: .96;
+    transition: scale 90ms ease-out;
+  }
+  .test-pass__cta .test-settings__cta-button > span { animation: response-enter 210ms ease-out; }
   .pass-jump .pass-jump__cell--done, .pass-jump .pass-jump__cell[data-missing] {
     animation: number-fill 260ms ease-out backwards;
   }
-  .test-pass__bar .test-progress-fill { transition: width 350ms cubic-bezier(.2,.8,.25,1); }
+  .test-pass__bar .test-progress-fill { transition: width 300ms cubic-bezier(.2,.8,.25,1); }
   .test-progress-fill[data-active]::after {
     content: '';
     position: absolute;
@@ -151,12 +167,8 @@
     height: var(--space-1);
     border-radius: var(--radius-pill);
   }
-  .test-pass__buttons[aria-busy=true] .test-settings__cta-button:disabled {
-    animation: finish-contract 230ms ease-in-out both;
-  }
-  .test-finish-mark circle { animation: finish-spin 570ms ease-out both; }
-  .test-finish-mark path { animation: ink-line 200ms 530ms ease-out both; }
-  .test-pass__buttons svg.test-finish-mark { animation: test-spring 235ms 610ms ease-out; }
+  .completion-check { animation: test-spring 360ms 160ms ease-out backwards; }
+  .completion-check path { animation: check-draw 270ms 160ms ease-out backwards; }
   .outcome-art { animation: response-enter 275ms ease-out; }
   .outcome-heart, .outcome-stars { transform-origin: center; animation: heart-beat 1050ms ease-in-out; }
   .outcome-stars { animation: stars-out 1100ms ease-out both; }
@@ -187,14 +199,9 @@
 }
 @keyframes number-fill { from { background: var(--color-bg-panel); box-shadow: none; scale: .95; } }
 @keyframes test-spring { 55% { scale: 1.16; } }
-@keyframes finish-contract {
-  from { clip-path: inset(0 round var(--radius-pill)); }
-  to { clip-path: inset(0 calc(50% - var(--finish-size, var(--size-touch)) / 2) round var(--radius-pill)); }
-}
-@keyframes finish-spin {
-  0% { opacity: 0; rotate: -90deg; stroke-dasharray: 8 100; }
-  36% { opacity: 1; stroke-dasharray: 30 100; }
-  100% { opacity: 0; rotate: 270deg; stroke-dasharray: 100 100; }
+@keyframes check-draw {
+  from { stroke-dasharray: 28; stroke-dashoffset: 28; }
+  to { stroke-dasharray: 28; stroke-dashoffset: 0; }
 }
 @keyframes ink-line {
   from { stroke-dasharray: 100; stroke-dashoffset: 100; }

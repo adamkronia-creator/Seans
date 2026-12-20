@@ -1,34 +1,84 @@
-import { useRef, type TouchEvent } from 'react';
+import { useLayoutEffect, useRef, type RefObject, type TouchEvent } from 'react';
+import { reducedMotion } from '../../utils/swipe';
 
-/*
- * Свайп по экрану прохождения (теста и задания): влево — дальше, вправо — назад. Засчитывается по отпусканию: от 60 px и с перевесом
- * по горизонтали в 1,8 раза — это не навигация между экранами, а листание шагов внутри одного (общие пороги swipe.ts для него жёстче:
- * вопрос с ответами нельзя пролистать случайным движением при прокрутке). От левого края жест остаётся «назад» из экрана (edgeBack),
- * в полях ввода, ползунках и там, где помечено data-no-swipe, не работает.
- * Что значит «дальше» и «назад» (можно ли без ответа, есть ли ещё шаг), решает экран.
- */
 const MIN_DX = 60;
 const DOMINANCE = 1.8;
 const EDGE = 28;
+const ease = 'cubic-bezier(.2,.8,.25,1)';
 
-export function usePassSwipe(enabled: boolean, onSwipe: (dir: 'next' | 'prev') => void) {
-  const start = useRef<{ x: number; y: number } | null>(null);
-  const live = useRef({ enabled, onSwipe });
-  live.current = { enabled, onSwipe };
+export function feedback(pattern: number | number[] = 8) {
+  if (!reducedMotion() && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(pattern);
+}
 
-  const onTouchStart = (e: TouchEvent) => {
-    const t = e.touches[0];
-    const blocked = (e.target as Element).closest('input, textarea, select, [data-no-swipe]') || t.clientX < EDGE;
-    start.current = e.touches.length === 1 && !blocked ? { x: t.clientX, y: t.clientY } : null;
+// Двигаем всю область чтения. Шапка, масштабирование и кнопки остаются неподвижными.
+export function usePassSwipe(ref: RefObject<HTMLDivElement>, step: number, enabled: boolean,
+  onSwipe: (delta: number) => void) {
+  const prior = useRef(step);
+  const touch = useRef<{ x: number; y: number; dx: number }>();
+  const spring = useRef<Animation>();
+
+  useLayoutEffect(() => {
+    const host = ref.current;
+    const previous = prior.current;
+    prior.current = step;
+    touch.current = undefined;
+    spring.current?.cancel();
+    if (!host) return;
+    host.style.removeProperty('translate');
+    if (previous === step) return;
+    host.scrollTop = 0;
+    host.scrollLeft = 0;
+    if (reducedMotion() || !enabled) return;
+    feedback(5);
+    const dir = step > previous ? 1 : -1;
+    const enter = host.animate([{ opacity: 0, transform: 'translateX(' + dir * 12 + '%)' },
+      { opacity: 1, transform: 'none' }], { duration: 260, easing: ease });
+    const paper = host.parentElement?.querySelector<HTMLElement>(':scope > .test-wallpaper');
+    const drift = paper?.animate([{ translate: dir * 10 + 'px 0' }, { translate: '0 0' }], { duration: 360, easing: ease });
+    return () => { enter.cancel(); drift?.cancel(); };
+  }, [ref, step, enabled]);
+
+  function restore() {
+    touch.current = undefined;
+    const host = ref.current;
+    if (!host?.style.translate) return;
+    const from = host.style.translate;
+    host.style.removeProperty('translate');
+    if (!reducedMotion()) spring.current = host.animate([{ translate: from }, { translate: '0 0' }],
+      { duration: 220, easing: ease });
+  }
+
+  return {
+    onTouchStart(e: TouchEvent) {
+      const t = e.touches[0];
+      const blocked = (e.target as Element).closest(
+        'textarea,select,input:not([type=radio]),[contenteditable]:not([contenteditable=false]),[data-no-swipe],[data-hscroll],.tf-slider',
+      );
+      if (!enabled || e.touches.length !== 1 || t.clientX < EDGE ||
+        (blocked && e.currentTarget.contains(blocked))) return restore();
+      touch.current = { x: t.clientX, y: t.clientY, dx: 0 };
+    },
+    onTouchMove(e: TouchEvent) {
+      const start = touch.current;
+      if (!start) return;
+      if (e.touches.length !== 1) return restore();
+      const dx = e.touches[0].clientX - start.x;
+      const dy = e.touches[0].clientY - start.y;
+      if (Math.abs(dy) > 8 && Math.abs(dx) < Math.abs(dy) * DOMINANCE) return restore();
+      if (Math.abs(dx) < 6 && !start.dx) return;
+      start.dx = dx;
+      spring.current?.cancel();
+      if (ref.current && !reducedMotion()) ref.current.style.translate = 104 * Math.tanh(dx / 155) + 'px 0';
+    },
+    onTouchCancel: restore,
+    onTouchEnd(e: TouchEvent) {
+      const start = touch.current;
+      if (!start) return;
+      const dx = e.changedTouches[0].clientX - start.x;
+      const dy = e.changedTouches[0].clientY - start.y;
+      if (enabled && Math.abs(dx) >= MIN_DX && Math.abs(dx) >= Math.abs(dy) * DOMINANCE)
+        onSwipe(dx < 0 ? 1 : -1);
+      restore();
+    },
   };
-  const onTouchEnd = (e: TouchEvent) => {
-    const s = start.current;
-    start.current = null;
-    if (!s || !live.current.enabled) return;
-    const dx = e.changedTouches[0].clientX - s.x;
-    const dy = e.changedTouches[0].clientY - s.y;
-    if (Math.abs(dx) < MIN_DX || Math.abs(dx) < Math.abs(dy) * DOMINANCE) return;
-    live.current.onSwipe(dx < 0 ? 'next' : 'prev');
-  };
-  return { onTouchStart, onTouchEnd };
 }

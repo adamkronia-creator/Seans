@@ -3,6 +3,7 @@
   overflow: visible;
 }
 .step-glide {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -110,20 +111,6 @@
 .finish-art { position: relative; width: 96px; }
 .finish-art img, .finish-art .letter-fold { display: block; width: 100%; }
 .finish-art img { aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
-.finish-art > span svg { width: var(--space-6); height: var(--space-6); stroke-width: 2; }
-.finish-art > span {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: grid;
-  place-items: center;
-  width: var(--space-8);
-  height: var(--space-8);
-  border-radius: 50%;
-  background: var(--accent-gradient-badge);
-  color: var(--action-primary-text);
-  font: var(--type-body);
-}
 .letter-sheet { transform: translateY(36px) scaleY(.65); }
 .letter-flap { transform-origin: 60px 34px; }
 .letter-seal { transform-origin: 60px 74px; }
@@ -140,15 +127,10 @@
 .finish-choices li::marker { color: var(--text-link); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .task-document:has(> .exercise-stage) > .test-wallpaper {
-    inset: calc(-1 * var(--space-6));
-    animation: paper-float 14s ease-in-out infinite alternate;
-  }
   .task-document:has(> .exercise-stage) > .test-wallpaper svg,
   .task-document:has(> .exercise-stage) > .test-wallpaper:empty::after {
     transform: translateY(var(--drift, 0px));
   }
-  .task-document .test-pass__bar > span { transition: width 380ms cubic-bezier(.2,.8,.25,1); }
   .task-document .pass-strip__seg { transition: background-color 260ms, opacity 260ms; }
   .exercise-stage .tf-entry-panel__head,
   .exercise-stage .tf-entry-panel__description > .tf-hint,
@@ -160,20 +142,15 @@
   .exercise-stage .tf-entry-panel__description > .tf-hint { animation-delay: 35ms; }
   .exercise-stage .tf-entry-panel__example, .prediction-review > div + div { animation-delay: 70ms; }
   .exercise-stage .tf-entry-panel__body > :not(.tf-entry-panel__description, .collapse) { animation-delay: 105ms; }
-  .task-document :is(.task-pass__buttons, .question-size) button,
   .exercise-stage :is(.ts-message__mic, .tf-chip, .thought-pill) {
     transition: scale 270ms cubic-bezier(.24,1.8,.4,1), background-color 160ms;
   }
-  .task-document :is(.task-pass__buttons, .question-size) button:enabled:active,
   .exercise-stage :is(.ts-message__mic, .tf-chip, .thought-pill):active {
     scale: .95;
     transition: scale 80ms ease-out;
   }
-  .exercise-stage :is(.blank-answer, .tf-option) { transition: background-color 200ms, border-color 200ms; }
-  .exercise-stage .tf-entry-panel--state[data-diary] .blank-answer:has(.blank-answer__input:checked) {
-    background-color: color-mix(in srgb, var(--text-link) 9%, var(--palette-white));
-  }
-  .exercise-stage input:checked + :is(.blank-answer__radio, .tf-option__mark),
+  .exercise-stage .tf-option { transition: background-color 180ms ease-out, border-color 180ms; }
+  .exercise-stage input:checked + .tf-option__mark { animation: task-pop 220ms ease-out; }
   .exercise-stage .tf-chip--on, .prior-track i, .exercise-stage .tf-entry-panel__letter,
   .smer-trail [data-lit=true] { animation: task-pop 365ms ease-out backwards; }
   .smer-trail span:nth-child(2) { animation-delay: 90ms; }
@@ -200,7 +177,6 @@
   .dictation-wave i:nth-child(5) { animation-delay: -350ms; }
   .activity-lock[data-open=true] path:first-child { animation: unlock 480ms ease-out backwards; }
   .finish-art { animation: task-pop 520ms ease-out backwards; }
-  .finish-art > span { animation: task-pop 415ms 375ms ease-out backwards; }
   .letter-sheet { animation: letter-in 600ms 250ms ease-in-out backwards; }
   .letter-flap { animation: fold-down 450ms 780ms ease-in-out backwards; }
   .letter-seal, .finish-art .letter-fold + span { animation: task-pop 360ms 1200ms backwards; }
@@ -214,7 +190,7 @@
   60% { scale: 1.09; }
   82% { scale: .98; }
 }
-@keyframes paper-float { to { scale: 1.035; } }
+
 @keyframes slice-open { from { scale: 0; opacity: .3; } }
 @keyframes mood-blink {
   30% { scale: 1.14; rotate: -8deg; }

@@ -95,38 +95,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* Вопрос выезжает: вперёд справа, назад слева */
-.pass-q__body {
-  animation: pass-q-in-next 0.2s ease;
-}
-
-.pass-q__body--prev {
-  animation-name: pass-q-in-prev;
-}
-
-@keyframes pass-q-in-next {
-  from {
-    opacity: 0;
-    transform: translateX(24px);
-  }
-}
-
-@keyframes pass-q-in-prev {
-  from {
-    opacity: 0;
-    transform: translateX(-24px);
-  }
-}
-
-/* Шаг задания (инструкция, поля, «как вы себя чувствуете») выезжает так же, как вопрос теста: вперёд справа, назад слева */
-.pass-step {
-  animation: pass-q-in-next 0.2s ease;
-}
-
-.pass-step--prev {
-  animation-name: pass-q-in-prev;
-}
-
 /* Окно «Все вопросы»: строка с правилами и сетка номеров 44×44 с промежутком 8 */
 .pass-jump__rules {
   width: 100%;
@@ -268,6 +236,7 @@
 .task-step-menu .task-step-menu__button {
   display: flex;
   gap: var(--space-3);
+  padding-inline: var(--space-2);
   width: 100%;
   min-height: var(--size-touch);
   text-align: start;
@@ -297,8 +266,8 @@
 }
 
 .task-step-menu__button[aria-current='step'] .task-step-menu__number {
-  background: var(--accent-gradient-badge);
-  color: var(--action-primary-text);
+  color: var(--text-link);
+  background: transparent;
 }
 
 .task-pass-header .pass-strip__bar {
@@ -339,9 +308,31 @@
   .test-pass__bar > span {
     transition: none;
   }
-
-  .pass-q__body,
-  .pass-step {
-    animation: none;
-  }
 }
+
+.pass-jump__cell > .step-status {
+  top: calc(-1 * var(--space-1));
+  right: calc(-1 * var(--space-1));
+}
+.step-status {
+  position: absolute;
+  right: var(--space-1);
+  top: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: 50%;
+  color: var(--action-primary-text);
+  background: var(--action-primary);
+  font: var(--type-meta);
+  pointer-events: none;
+}
+.step-status svg { width: 100%; height: 100%; stroke-width: 2; }
+[data-missing] > .step-status { background: var(--palette-orange); color: var(--palette-black); }
+.task-step-menu__button .step-status {
+  top: 50%;
+  transform: translateY(-50%);
+}
+.task-step-menu .task-step-menu__button:has(.step-status) { padding-right: var(--space-6); }
+.task-step-menu__button[data-done] .task-step-menu__number { color: var(--text-link); }

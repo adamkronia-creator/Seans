@@ -207,10 +207,10 @@
   background: var(--divider);
 }
 
-[data-pm] .test-feed .test-feed__switches .ts-row {
+[data-pm] .test-document .task-settings__panel .ts-rows .settings-switch {
   min-height: 0;
   gap: var(--document-control);
-  padding-block: var(--space-2);
+  padding: var(--space-2) 0;
   margin-block: calc(-1 * var(--space-2));
   cursor: pointer;
 }
@@ -276,7 +276,7 @@
   --row-end: #008d91;
 }
 
-.test-feed .test-feed__switches .ts-row:has(:disabled) {
+.test-document .task-settings__panel .ts-rows .settings-switch:has(:disabled) {
   cursor: default;
 }
 
@@ -410,7 +410,7 @@
 }
 
 @media (max-width: 359px) {
-  .test-feed__bar:has(.task-pass-header__steps) .test-feed__badge {
+  .test-feed__bar .test-feed__badge {
     font-size: var(--font-size-sm);
   }
 }
@@ -432,18 +432,66 @@
 }
 
 .task-document .test-feed__bar:has(.task-settings__variant-actions) .test-feed__badge,
-.tp__phone.task-document .test-feed__bar .test-feed__badge {
+.tp__phone .test-feed__bar .test-feed__badge {
+  font-size: var(--font-size-sm);
+}
+
+.task-document .test-feed__bar:has(.task-settings__variant-actions) .test-feed__badge,
+.tp__phone .test-feed__bar .test-feed__badge,
+.test-feed__bar:has(.task-pass-header__steps) .test-feed__badge {
   white-space: normal;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   text-align: center;
-  font-size: var(--font-size-sm);
   line-height: var(--space-5);
   overflow-wrap: anywhere;
 }
 
-.task-document .task-settings__panel .ts-rows > li:nth-child(4n+1) svg.ts-row__icon { color: #268cff; }
-.task-document .task-settings__panel .ts-rows > li:nth-child(4n+2) svg.ts-row__icon { color: #9663f7; }
-.task-document .task-settings__panel .ts-rows > li:nth-child(4n+3) svg.ts-row__icon { color: #05ae91; }
-.task-document .task-settings__panel .ts-rows > li:nth-child(4n) svg.ts-row__icon { color: #f88735; }
+.ts-row__icon[data-icon="repeat"] {
+  --row-icon: url('../../assets/icons/solar/restart.svg');
+  --row-start: #46c7fe;
+  --row-end: #1957df;
+}
+
+.ts-row__icon[data-icon="limit"] {
+  --row-icon: url('../../assets/icons/solar/list-ordered.svg');
+  --row-start: #ffb84c;
+  --row-end: #ef5515;
+}
+
+.ts-row__icon[data-icon="period"] {
+  --row-icon: url('../../assets/icons/solar/calendar.svg');
+  --row-start: #ff8c91;
+  --row-end: #ed2764;
+}
+
+.ts-row__icon[data-icon="form"] {
+  --row-icon: url('../../assets/icons/solar/document-text.svg');
+  --row-start: #5fdbea;
+  --row-end: #00769f;
+}
+
+.ts-row__icon[data-icon="page"] {
+  --row-icon: url('../../assets/icons/solar/checklist-minimalistic.svg');
+  --row-start: #bd82ff;
+  --row-end: #6036e6;
+}
+
+.ts-row__icon[data-icon="examples"] {
+  --row-icon: url('../../assets/icons/solar/document-text.svg');
+  --row-start: #30d798;
+  --row-end: #008672;
+}
+
+.ts-row__icon[data-icon="comment"] {
+  --row-icon: url('../../assets/icons/solar/chat-round.svg');
+  --row-start: #ff93ce;
+  --row-end: #db2789;
+}
+
+.ts-row__icon[data-icon="state"] {
+  --row-icon: url('../../assets/icons/solar/smile-circle.svg');
+  --row-start: #ffc443;
+  --row-end: #f35b1b;
+}

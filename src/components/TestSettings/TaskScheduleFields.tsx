@@ -1,10 +1,7 @@
 import { Collapse } from '../Collapse/Collapse';
-import IconRepeat from '../../assets/icons/solar/restart.svg?react';
-import IconCalendar from '../../assets/icons/solar/calendar.svg?react';
-import IconList from '../../assets/icons/solar/list-ordered.svg?react';
-import { Switch } from '../Switch/Switch';
+import { SettingsSwitch } from './SettingsPanels';
 import { JOURNAL_PERIODS, journalDays, limitText, PERMANENT_LIMITS } from '../../data/taskValues';
-import { Row, SettingChoice } from './TestSettings';
+import { SettingChoice } from './TestSettings';
 
 export interface TaskSchedule {
   permanent: boolean;
@@ -23,16 +20,14 @@ export function TaskScheduleFields({ schedule, diary, onChange, disabled = false
   const label = diary ? 'Вести дневник' : 'Назначить постоянным';
   return (
     <>
-      <Row Icon={IconRepeat} label={label}>
-        <Switch checked={permanent} disabled={disabled} onChange={(value) => onChange({ permanent: value })} label={label} />
-      </Row>
+      <SettingsSwitch icon="repeat" checked={permanent} disabled={disabled} onChange={(value) => onChange({ permanent: value })} label={label} />
       <li className="task-schedule-options">
         <Collapse open={permanent}>
           <ul className="ts-rows">
-            <SettingChoice checkmark Icon={IconList} label="Лимит записей" value={String(limit)} active={active && permanent} disabled={disabled || !permanent}
+            <SettingChoice checkmark Icon="limit" label="Лимит записей" value={String(limit)} active={active && permanent} disabled={disabled || !permanent}
               options={PERMANENT_LIMITS.map((value) => ({ value: String(value), label: limitText(value) }))}
               onChange={(value) => onChange({ limit: Number(value) })} />
-            <SettingChoice checkmark Icon={IconCalendar} label="Период ведения" value={String(days)} active={active && permanent} disabled={disabled || !permanent}
+            <SettingChoice checkmark Icon="period" label="Период ведения" value={String(days)} active={active && permanent} disabled={disabled || !permanent}
               options={JOURNAL_PERIODS.map((value) => ({ value: String(value), label: value ? journalDays(value) : 'Без срока' }))}
               onChange={(value) => onChange({ days: Number(value) })} />
           </ul>

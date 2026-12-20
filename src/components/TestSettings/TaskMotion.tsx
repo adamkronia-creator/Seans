@@ -1,4 +1,5 @@
-import Check from '../../assets/icons/solar/check.svg?react';
+import { feedback } from './usePassSwipe';
+import { CompletionCheck } from './TestMotion';
 import { Collapse } from '../Collapse/Collapse';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { reducedMotion } from '../../utils/swipe';
@@ -11,12 +12,11 @@ export const Exercise = createContext<{ id: string; values: TaskValues; saved?: 
 export const baseExercise = (id: string) => getTaskVariant(id)?.baseId ?? id;
 
 export function tap() {
-  if (!reducedMotion() && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(8);
+  feedback();
 }
 
 // The same scroll surface is used in the client view and phone preview.
 export function useExerciseMotion(ref: RefObject<HTMLDivElement>, step: string, at: number, resume?: number) {
-  const prior = useRef(at);
   const initial = useRef({ step, resume });
   const panel = useRef(resume ?? 0);
   useLayoutEffect(() => {
@@ -25,9 +25,6 @@ export function useExerciseMotion(ref: RefObject<HTMLDivElement>, step: string, 
     const page = host.closest('.task-document');
     const paper = page?.querySelector<HTMLElement>(':scope > .test-wallpaper');
     const next = page?.querySelector<HTMLElement>(':scope > .test-pass__cta .task-pass__buttons .test-settings__cta-button');
-    const direction = at < prior.current ? -1 : 1;
-    if (at !== prior.current) tap();
-    prior.current = at;
     const panels = () => Array.from(host.querySelectorAll<HTMLElement>('.tf-entry-panel'));
     if (initial.current.step !== step) {
       initial.current = { step, resume: undefined };
@@ -41,18 +38,13 @@ export function useExerciseMotion(ref: RefObject<HTMLDivElement>, step: string, 
         { boxShadow: '0 0 0 0 transparent' },
       ], { duration: 1250, easing: 'ease-out' });
     }
-    if (!reducedMotion() && !restored) {
-      host.animate([{ opacity: .25, transform: 'translateX(' + direction * 8 + '%)' }, { opacity: 1, transform: 'none' }],
-        { duration: 320, easing: 'cubic-bezier(.18,.8,.24,1)' });
-      paper?.animate([{ translate: direction * 10 + 'px 0' }, { translate: '0 0' }], { duration: 360, easing: 'ease-out' });
-    }
     let timer = 0;
     let pulsed = false;
     function remember(event: Event) {
       const target = event.target as HTMLElement;
       const block = target.closest<HTMLElement>('.tf-entry-panel');
       if (block) panel.current = panels().indexOf(block);
-      if (event.type === 'input' && target.matches('input[type=radio]')) tap();
+      if (event.type === 'input' && target.matches('.tf-option__input')) tap();
       const chip = event.type === 'click' && target.closest('.tf-chip[aria-pressed]');
       if (chip) tap();
       if ((!chip && event.type !== 'input') || !next || reducedMotion()) return;
@@ -152,7 +144,7 @@ export function ExerciseFinish({ id, values }: { id: string; values: TaskValues 
           <path className="letter-seal" d="M60 83C35 67 54 58 60 68C66 58 85 67 60 83" fill="#fa637c"/>
         </svg>
       ) : task && <img src={task.icon} alt="" />}
-      <span aria-hidden="true"><Check /></span>
+      <CompletionCheck />
     </div>
     {lines.some(Boolean) && <ol className="finish-choices">{lines.map((line, i) => line?.trim() && <li key={i} value={i + 1}>{line}</li>)}</ol>}
   </div>;

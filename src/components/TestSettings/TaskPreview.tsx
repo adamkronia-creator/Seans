@@ -1,3 +1,4 @@
+import { useTaskProgress } from './useTaskProgress';
 import { baseExercise, Exercise, ExerciseFinish, useExerciseMotion } from './TaskMotion';
 import { QuestionSize } from './QuestionSize';
 import { TestWallpaper } from './TestWallpaper';
@@ -10,7 +11,7 @@ import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
 import { FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, entryStep, taskSteps } from './PassParts';
 import { TaskForm } from './TaskForm';
 import { TestHeader } from './TestHeader';
-import { usePassSwipe } from './usePassSwipe';
+import { feedback, usePassSwipe } from './usePassSwipe';
 import './TestPreview.css';
 
 interface TaskPreviewProps {
@@ -34,19 +35,20 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
   const steps = taskSteps(options, data.blank.pages, sections, values, data.blank.variantLayout);
   const step = steps.includes(current) ? current : steps[1];
   const at = steps.indexOf(step);
+  const { completed: doneSteps, advance, resetProgress } = useTaskProgress(steps, sections, values, data.blank.late, at, setStep);
   const [finished, setFinished] = useState(false);
   const scroll = useRef<HTMLDivElement>(null);
   useExerciseMotion(scroll, finished ? 'thanks' : step, at);
   const last = at === steps.length - 1;
   const compact = data.blank.layout === 'outlined';
   const progress = !compact && last && !finished ? progressOf(sections, values) : null;
-  const swipe = usePassSwipe(!choosing, (direction) => {
-    if (finished && direction === 'prev') setFinished(false);
-    else if (!finished && direction === 'prev' && at > 0) setStep(steps[at - 1]);
-    else if (!finished && direction === 'next' && !last) setStep(steps[at + 1]);
+  const swipe = usePassSwipe(scroll, at, !choosing, (direction) => {
+    if (finished && direction < 0) setFinished(false);
+    else if (!finished && direction < 0 && at > 0) setStep(steps[at - 1]);
+    else if (!finished && direction > 0 && !last) advance();
   });
   const label = step === 'rules' ? 'Начать' : last ? (permanent ? 'Сохранить запись' : 'Завершить задание') : 'Далее';
-  const stepProgress = { at, total: steps.length - 1, onSteps: () => setChoosing(true) };
+  const stepProgress = { at, total: steps.length - 1, answered: doneSteps.size, onSteps: () => setChoosing(true) };
 
   return (
     <div id="preview" className="tp tp--inline">
@@ -57,7 +59,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
           <span className="tp__notch" />
         </div>
         {compact ? (
-          <TaskPassHeader task={task} subtitle="Предпросмотр задания" onBack={onClose} progress={finished ? undefined : stepProgress} />
+          <TaskPassHeader task={task} subtitle={finished ? 'Завершение' : 'Прохождение'} onBack={onClose} progress={finished ? undefined : stepProgress} />
         ) : (
           <>
             <TestHeader test={task} kind="task" client={{}} status="Предпросмотр задания" />
@@ -79,16 +81,16 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
         <div className="test-settings__cta test-pass__cta tp__footer">
           {progress && <FillMeter {...progress} />}
           {finished ? (
-            <TaskPassButtons capsule={compact} label="К регламенту" onNext={() => { setFinished(false); setStep('rules'); }} />
+            <TaskPassButtons capsule={compact} label="К регламенту" onNext={() => { setFinished(false); resetProgress(); setValues(emptyValues()); setStep('rules'); }} />
           ) : (
             <TaskPassButtons capsule={compact} label={label} advance={!last}
               onBack={at > 0 ? () => setStep(steps[at - 1]) : undefined}
-              onNext={last ? () => setFinished(true) : () => setStep(steps[at + 1])} />
+              onNext={last ? () => { feedback([10, 55, 10]); setFinished(true); } : () => advance()} />
           )}
         </div>
       </div>
       {choosing && (
-        <TaskStepMenu steps={steps} sections={sections} active={step} stateTitle={data.blank.stateTitle} onClose={() => setChoosing(false)}
+        <TaskStepMenu completed={doneSteps} steps={steps} sections={sections} active={step} stateTitle={data.blank.stateTitle} onClose={() => setChoosing(false)}
           onSelect={(next) => { setChoosing(false); setStep(next); }} />
       )}
     </div>

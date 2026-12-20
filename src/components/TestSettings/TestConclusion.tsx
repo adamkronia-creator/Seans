@@ -1,3 +1,4 @@
+import { MaterialLinks } from './SettingsPanels';
 import { useAnimatedScore, ScoreCount } from './TestOutcome';
 import { reducedMotion } from '../../utils/swipe';
 import ArrowDownIcon from '../../assets/icons/solar/arrow-down.svg?react';
@@ -421,17 +422,6 @@ interface TestConclusionProps {
   report?: FeedNavigation & { result?: boolean };
 }
 
-export function TestConclusionActions({ onOpenBlank }: Pick<TestConclusionProps, 'onOpenBlank'>) {
-  if (!onOpenBlank) return null;
-  return (
-    <section className="tf-entry-panel test-materials" data-diary aria-label="Материалы">
-      <div className="blank-answers test-feed__materials">
-        <button className="blank-answer" type="button" onClick={onOpenBlank}>Бланк тестирования</button>
-      </div>
-    </section>
-  );
-}
-
 export function TestConclusion({ data, form, previous, onOpenBlank, clientView, report }: TestConclusionProps) {
   const { info, scales } = data;
   const main = scales.filter((s) => s.group === 'main');
@@ -466,7 +456,7 @@ export function TestConclusion({ data, form, previous, onOpenBlank, clientView, 
         </p>
       )}
 
-      {!clientView && <TestConclusionActions onOpenBlank={onOpenBlank} />}
+      {!clientView && <MaterialLinks onBlank={onOpenBlank} />}
 
     </>
   );
@@ -547,7 +537,7 @@ export function TestConclusion({ data, form, previous, onOpenBlank, clientView, 
   sections.push(['Заключение', details]);
   return (
     <div className="test-report">
-      <TestFeed {...report} phase={report.result ? 'Результат' : 'Пример'} sections={sections} />
+      <TestFeed {...report} phase={report.result ? 'Заключение' : 'Пример'} sections={sections} />
     </div>
   );
 }

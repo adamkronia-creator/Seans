@@ -1,3 +1,4 @@
+import { useAnswerMotion, ripple } from './TestMotion';
 import { DeferredThought, Exercise, PredictionReview, SmerTrail, tap } from './TaskMotion';
 import { RollingValue } from './RollingValue';
 import { ActivityClock, ActivitySchedule } from './ActivitySchedule';
@@ -726,11 +727,13 @@ function StateScale({ labels, value, onChange, descriptionId }: {
   labels: string[]; value?: number; onChange?: (i: number) => void; descriptionId?: string;
 }) {
   const name = useId();
+  const motion = useAnswerMotion<HTMLUListElement>(0, onChange ? value : undefined);
   const icon = (level: number) => descriptionId
     ? <span className="tf-option__emoji" data-mood={level} aria-hidden="true">{DIARY_STATE_EMOJI[level]}</span>
     : <IconTaskState level={level} className="tf-option__icon" />;
   return (
-    <ul className="blank-answers" role="radiogroup"
+    <ul ref={motion} className="blank-answers" role="radiogroup"
+      onPointerDown={onChange && (e => ripple(e.target as HTMLElement, e.clientX, e.clientY))}
       aria-label="Оценка состояния" aria-describedby={descriptionId}>
       {labels.map((label, i) => !onChange && value !== undefined && value !== i ? null : (
         <li key={label}>

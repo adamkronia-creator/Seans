@@ -42,7 +42,7 @@ export function TaskResult({ resultId, onBack, justFinished }: TaskResultProps) 
           <button type="button" className="test-settings__button" aria-label="Назад" onClick={onBack}>
             <IconBack />
           </button>
-          <h1 className="test-settings__name">Результат задания</h1>
+          <h1 className="test-settings__name">Заключение</h1>
         </header>
         <EmptyState icon={<IconSearch />} title="Результат не найден" text="Запись недоступна на этом устройстве." />
       </section>
@@ -66,7 +66,7 @@ export function TaskResult({ resultId, onBack, justFinished }: TaskResultProps) 
   return (
     <section className="test-settings test-settings--compact test-document result-document task-document">
       <TestWallpaper testId={getTaskVariant(task.id)?.baseId ?? task.id} />
-      <TestHeader test={task} kind="task" status={own ? 'Результат задания' : 'Результат клиента'} onBack={onBack} />
+      <TestHeader test={task} kind="task" status="Заключение" onBack={onBack} />
       <div className="cc-wrap" key="result">
         <div className={`test-settings__scroll${isSmer ? ' task-form-page smer-result' : ''}`}>
           {justFinished && <ExerciseFinish id={task.id} values={values} />}

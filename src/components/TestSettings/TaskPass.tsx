@@ -1,3 +1,4 @@
+import { useTaskProgress } from './useTaskProgress';
 import { baseExercise, Exercise, ExerciseFinish, useExerciseMotion } from './TaskMotion';
 import { ActivityClock, useActivityClock } from './ActivitySchedule';
 import { activityTime, activityTimes } from '../../data/activityTime';
@@ -12,7 +13,7 @@ import { ConfirmSheet, FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, Ta
 import { TaskForm } from './TaskForm';
 import { RegulationPanel } from './TestBlank';
 import { REGULATION_TITLE } from './FormPanel';
-import { usePassSwipe } from './usePassSwipe';
+import { feedback, usePassSwipe } from './usePassSwipe';
 import './TestPass.css';
 
 /** Экран клиента: задание, присланное специалистом (или отправленное себе). Прохождение то же, что у специалиста, только с его сообщением и «Спасибо» в конце */
@@ -66,6 +67,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   });
   const step = steps.includes(current) ? current : steps[1];
   const at = steps.indexOf(step);
+  const { completed: doneSteps, advance, resetProgress } = useTaskProgress(steps, sections, run.values, data.blank.late, at, goTo);
   const lastStep = at === steps.length - 1;
   const [sheet, setSheet] = useState<'steps' | 'reset' | 'finish' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -78,16 +80,16 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   const [saved, setSaved] = useState(true);
   const [completed, setCompleted] = useState<TaskValues>();
   const base = baseExercise(taskId);
-  const goTo = (target: TaskStep) => {
+  function goTo(target: TaskStep) {
     const to = steps.indexOf(target);
     if (to === at) return;
     setStep(target);
     setTaskRunStep(runKey, target);
-  };
+  }
   // Свайп листает шаги, как кнопки «Далее» и «Назад»: влево — дальше, вправо — назад (на последнем шаге «Завершить» свайпом не нажимается)
-  const swipe = usePassSwipe(!finished && sheet === null, (direction) => {
-    if (direction === 'next' && !lastStep) goTo(steps[at + 1]);
-    else if (direction === 'prev' && step !== 'rules') goTo(steps[at - 1]);
+  const swipe = usePassSwipe(scrollRef, at, !finished && sheet === null, (direction) => {
+    if (direction > 0 && !lastStep) advance();
+    else if (direction < 0 && step !== 'rules') goTo(steps[at - 1]);
   });
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -102,6 +104,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
       notify(result.error);
       return;
     }
+    feedback([10, 55, 10]);
     if (client) {
       setCompleted(result.values);
       setRecord(result.record);
@@ -137,7 +140,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   };
 
   const rules = data.blank.rules(blankForm);
-  const progress = { at, total: steps.length - 1, onSteps: () => setSheet('steps') };
+  const progress = { at, total: steps.length - 1, answered: doneSteps.size, onSteps: () => setSheet('steps') };
   const stripEl = <PassStrip {...progress} />;
   const continueLabel = client?.assignment ? 'Сохранить запись' : 'Завершить задание';
   const nextLabel = step === 'rules' ? (started ? 'Продолжить' : 'Начать') : lastStep ? continueLabel : 'Далее';
@@ -145,15 +148,14 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
 
   return (
     <>
-      {header ? <TaskPassHeader {...header} subtitle={finished ? 'Завершение задания' : 'Выполнение задания'} progress={finished ? undefined : progress} /> : !finished && strip}
+      {header ? <TaskPassHeader {...header} subtitle={finished ? 'Завершение' : 'Прохождение'} progress={finished ? undefined : progress} /> : !finished && strip}
       <div
         className="test-settings__scroll task-form-page task-pass__content exercise-stage"
         key={finished ? 'thanks' : step}
         ref={scrollRef}
         tabIndex={-1}
         aria-label={finished ? 'Завершение задания' : step === 'rules' ? REGULATION_TITLE : `Шаг ${at} из ${steps.length - 1}`}
-        onTouchStart={swipe.onTouchStart}
-        onTouchEnd={swipe.onTouchEnd}
+        {...swipe}
       >
         {finished ? (
           <TaskDone art={completed && <ExerciseFinish id={taskId} values={completed} />} text={options.completionText} record={record} limit={client?.permanent?.limit} />
@@ -184,14 +186,14 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
         ) : (
           <TaskPassButtons capsule={Boolean(header)} label={nextLabel} advance={!lastStep}
             onBack={at > 0 ? () => goTo(steps[at - 1]) : undefined}
-            onNext={lastStep ? tryFinish : () => goTo(steps[at + 1])} />
+            onNext={lastStep ? tryFinish : () => advance()} />
         )}
 
         {toast && <Toast text={toast} className="test-pass__toast" />}
       </div>
 
       {sheet === 'steps' && (
-        <TaskStepMenu steps={steps} sections={sections} active={step} stateTitle={data.blank.stateTitle} onClose={() => setSheet(null)}
+        <TaskStepMenu completed={doneSteps} steps={steps} sections={sections} active={step} stateTitle={data.blank.stateTitle} onClose={() => setSheet(null)}
           onReset={started ? () => setSheet('reset') : undefined}
           onSelect={(next) => {
             setSheet(null);
@@ -208,6 +210,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
           confirm="Сбросить"
           onClose={() => setSheet(null)}
           onConfirm={() => {
+            resetProgress();
             resetTaskRun(runKey);
             setSheet(null);
             setStep('rules');

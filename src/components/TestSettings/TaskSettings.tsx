@@ -1,17 +1,16 @@
 import { QuestionSize } from './QuestionSize';
 import { TaskResultChoice } from './ResultChoice';
-import { ClientMessagePanel, SettingsPanel } from './SettingsPanels';
+import { ClientMessagePanel, MaterialLinks, SettingsPanel, SettingsSwitch } from './SettingsPanels';
 import { TASK_META } from '../../data/libraryMeta';
 import { taskProse } from '../../utils/typography';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Switch } from '../Switch/Switch';
 import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { ChipMenu } from '../FolderMenu/ChipMenu';
 import { Toast } from '../Toast/Toast';
 import { SELF_ID } from './TestActions';
 import { PreviewSheet, SendSheet } from './SendSheet';
 import { copyText } from '../../utils/clipboard';
-import { Row, SettingChoice } from './TestSettings';
+import { SettingChoice } from './TestSettings';
 import { TestInfoRow, TestSettingsFeed } from './TestSettingsFeed';
 import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
@@ -58,10 +57,6 @@ import { transition } from '../../utils/transition';
 import { navigate } from '../../router';
 import './TestSettings.css';
 import './TestSettings.pm.css';
-import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
-import IconRowPage from '../../assets/icons/solar/checklist-minimalistic.svg?react';
-import IconRowComment from '../../assets/icons/solar/chat-round.svg?react';
-import IconRowState from '../../assets/icons/solar/smile-circle.svg?react';
 
 
 /** Что показано под шапкой: настройки, бланк, пример выполнения или выполнение самому */
@@ -306,7 +301,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
         <ul className="ts-rows">
           {data.forms && !data.formCount && (
             <SettingChoice
-              Icon={IconRowForm}
+              Icon="form"
               label={formLabel}
               value={form}
               options={data.forms.map((value) => ({
@@ -318,25 +313,17 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
               onChange={variantBlank ? (form) => saveSettings({ form }) : setForm}
             />
           )}
-          <Row Icon={IconRowPage} label="Показывать страницей">
-            <Switch checked={singlePage} disabled={locked} label="Показывать страницей"
+          <SettingsSwitch icon="page" checked={singlePage} disabled={locked} label="Показывать страницей"
               onChange={variantBlank ? (singlePage) => saveSettings({ singlePage }) : setPage} />
-          </Row>
           {(variantBlank || hasExamples) && (
-            <Row Icon={IconRowForm} label="Добавить примеры">
-              <Switch checked={examples} disabled={locked} onChange={variantBlank ? (examples) => saveSettings({ examples }) : setExamples} label="Добавить примеры" />
-            </Row>
+            <SettingsSwitch icon="examples" checked={examples} disabled={locked} onChange={variantBlank ? (examples) => saveSettings({ examples }) : setExamples} label="Добавить примеры" />
           )}
         </ul>
       </SettingsPanel>
       <SettingsPanel title="Дополнительно">
         <ul className="ts-rows">
-          <Row Icon={IconRowComment} label="Комментарий клиента">
-            <Switch checked={comment} disabled={locked} onChange={variantBlank ? (comment) => saveSettings({ comment }) : setComment} label="Комментарий клиента" />
-          </Row>
-          <Row Icon={IconRowState} label="Оценить состояние">
-            <Switch checked={state} disabled={locked} onChange={variantBlank ? (state) => saveSettings({ state }) : setState} label="Оценить состояние" />
-          </Row>
+          <SettingsSwitch icon="comment" checked={comment} disabled={locked} onChange={variantBlank ? (comment) => saveSettings({ comment }) : setComment} label="Комментарий клиента" />
+          <SettingsSwitch icon="state" checked={state} disabled={locked} onChange={variantBlank ? (state) => saveSettings({ state }) : setState} label="Оценить состояние" />
         </ul>
       </SettingsPanel>
       <TaskResultChoice text={completionText} locked={locked}
@@ -372,7 +359,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
             transition(() => {
               setView(homeView);
               setResultId(id);
-              notify('Результат задания сохранён в избранном');
+              notify('Заключение сохранено в избранном');
             }, 'forward');
           }}
         />
@@ -443,12 +430,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
             }
             materials={
               <>
-                <section className="tf-entry-panel test-materials" data-diary aria-label="Материалы">
-                  <div className="blank-answers test-feed__materials">
-                    <button className="blank-answer" type="button" onClick={() => openView('blank')}>Бланк задания</button>
-                    <button className="blank-answer" type="button" onClick={() => openView('example')}>Пример выполнения</button>
-                  </div>
-                </section>
+                <MaterialLinks task onBlank={() => openView('blank')} onExample={() => openView('example')} />
                 {!variant && (
                   <section className="tf-entry-panel test-materials" data-diary aria-label="Варианты задания">
                     <ul ref={variantRows} className="blank-answers test-feed__materials task-settings__variant-list">

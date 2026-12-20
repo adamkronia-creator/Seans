@@ -11,7 +11,8 @@ import { RegulationPanel } from './TestBlank';
 import { REGULATION_TITLE } from './FormPanel';
 import { TestDone } from './TestDone';
 import { ADVANCE_MS, JumpSheet, PassQuestion } from './TestPassSingle';
-import { feedback, useTestMotion } from './TestMotion';
+import { feedback } from './usePassSwipe';
+import { useTestMotion } from './TestMotion';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import '../EditSheet/EditSheet.css';
 import './TestPass.css';
@@ -105,7 +106,6 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
     const timeout = setTimeout(() => setResumed(false), 2300);
     return () => clearTimeout(timeout);
   }, [resumed]);
-  const [dir, setDir] = useState<'next' | 'prev'>('next');
   // Вопрос, с которого ушли к правилам: «Продолжить» вернёт на него
   const [returnTo, setReturnTo] = useState<number | null>(null);
   const [jumpOpen, setJumpOpen] = useState(false);
@@ -122,7 +122,7 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
     [],
   );
 
-  const motion = useTestMotion(scrollRef, finished ? -2 : step, !finished && !jumpOpen && !resetOpen, delta => {
+  const swipe = useTestMotion(scrollRef, finished ? -2 : step, !finished && !jumpOpen && !resetOpen, delta => {
     if (delta < 0 && step >= 0) goTo(step - 1);
     if (delta > 0 && step < 0) start();
     else if (delta > 0 && step < total - 1 && run.answers[step] !== undefined) goTo(step + 1);
@@ -133,11 +133,9 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
   const goTo = (target: number) => {
     window.clearTimeout(advance.current);
     const next = Math.min(Math.max(target, -1), total - 1);
-    if (next === step || motion.busy) return;
-    motion.leave(next);
+    if (next === step) return;
     setResumed(false);
     if (next >= 0) rememberQuestion(runKey, order[next]);
-    setDir(next > step ? 'next' : 'prev');
     if (next < 0) setReturnTo(step);
     setStep(next);
   };
@@ -159,17 +157,14 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
       later(() => setToast(null), 2600);
       return;
     }
-    const at = Date.now();
-    motion.finish(() => {
-      const result = finishRun(testId, total, form, saveBlank, runKey, at);
-      if (!result) return;
-      if (client) setFinished(result);
-      else onDone?.(result.id);
-    });
+    const result = finishRun(testId, total, form, saveBlank, runKey);
+    if (!result) return;
+    feedback([10, 55, 10]);
+    if (client) setFinished(result);
+    else onDone?.(result.id);
   };
 
   const onAnswer = (question: number, answer: number) => {
-    if (motion.busy) return;
     setResumed(false);
     setMissing(null);
     answerQuestion(runKey, order[question], answer);
@@ -177,13 +172,12 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
 
   /** Вариант нажат пальцем или мышью: чуть погодя открываем следующий вопрос; на последнем остаёмся — дальше «Завершить тест» */
   const picked = (question: number) => {
-    if (motion.busy || question >= total - 1) return;
+    if (question >= total - 1) return;
     window.clearTimeout(advance.current);
     advance.current = window.setTimeout(() => goTo(question + 1), ADVANCE_MS);
   };
 
   const openAll = () => {
-    if (motion.busy) return;
     window.clearTimeout(advance.current);
     setJumpOpen(true);
   };
@@ -191,7 +185,7 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
   return (
     <>
       {header(finished ? undefined : { at: step + 1, total, answered, onOpen: openAll })}
-      <div className="test-settings__scroll test-run" data-finished={!!finished} key={finished ? 'thanks' : 'pass'} ref={scrollRef} {...motion.swipe}>
+      <div className="test-settings__scroll test-run" data-finished={!!finished} key={finished ? 'thanks' : 'pass'} ref={scrollRef} {...swipe}>
         {finished && client ? (
           <TestDone data={finished.data} previous={finished.previous} result={client.result} completionText={client.completionText} />
         ) : step < 0 ? (
@@ -205,7 +199,6 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
             data={blank}
             index={step}
             answer={run.answers[step]}
-            dir={dir}
             missing={missing === step}
             onChoose={(answer) => onAnswer(step, answer)}
             onPick={() => picked(step)}
@@ -217,9 +210,9 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
         {finished && client ? (
           <TaskPassButtons capsule label="Завершить" onNext={client.onExit} />
         ) : step < 0 ? (
-          <TaskPassButtons capsule label={answered > 0 || returnTo !== null ? 'Продолжить' : 'Начать'} onNext={start} />
+          <TaskPassButtons capsule advance label={answered > 0 || returnTo !== null ? 'Продолжить' : 'Начать'} onNext={start} />
         ) : (
-          <TaskPassButtons capsule busy={motion.busy} label={step < total - 1 ? 'Далее' : 'Завершить тест'} advance={step < total - 1}
+          <TaskPassButtons capsule label={step < total - 1 ? 'Далее' : 'Завершить тест'} advance={step < total - 1}
             onBack={() => goTo(step - 1)} disabled={step < total - 1 && run.answers[step] === undefined}
             onNext={step < total - 1 ? () => goTo(step + 1) : finish} />
         )}

@@ -11,7 +11,8 @@ import { useBackHandler } from '../../utils/backHandler';
 import { transition } from '../../utils/transition';
 import { TestBlank } from './TestBlank';
 import { TestHeader } from './TestHeader';
-import { TestConclusion, TestConclusionActions } from './TestConclusion';
+import { MaterialLinks } from './SettingsPanels';
+import { TestConclusion } from './TestConclusion';
 import './TestSettings.css';
 import './TestSettings.pm.css';
 import { TestWallpaper } from './TestWallpaper';
@@ -49,13 +50,12 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   if (!result || !test) {
     return (
       <section className="test-settings test-settings--compact test-document result-document">
-        <ActivityHeader title="Результат тестирования" subtitle="Диагностика" onBack={onBack} />
+        <ActivityHeader title="Заключение" subtitle="Диагностика" onBack={onBack} />
         <EmptyState icon={<IconSearch />} title="Результат не найден" text="Результаты хранятся, пока приложение открыто: после перезагрузки страницы они пропадают." />
       </section>
     );
   }
 
-  const status = own ? 'Результат тестирования' : 'Результат клиента';
   const { data } = result;
 
   // Для некоторых тестов (RSES) в приложении ещё нет шкал и подсчёта: заключение построить не из чего
@@ -65,8 +65,8 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
     return (
       <section className="test-settings test-settings--compact test-document result-document">
         <TestWallpaper testId={test.id} />
-        <TestHeader test={test} status={status} onBack={onBack} />
-        <TestConclusionActions onOpenBlank={openBlank} />
+        <TestHeader test={test} status="Заключение" onBack={onBack} />
+        <MaterialLinks onBlank={openBlank} />
         <EmptyState icon={<IconTabTests />} title="Заключение пока недоступно" text="Для этого теста в приложении ещё нет шкал и подсчёта баллов." />
       </section>
     );

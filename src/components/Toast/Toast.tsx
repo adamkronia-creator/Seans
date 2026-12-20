@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useExitAnimation } from '../../utils/exitAnimation';
 import './Toast.css';
 
@@ -6,7 +6,7 @@ import './Toast.css';
  * Короткая подсказка внизу экрана: выплывает снизу и так же уходит.
  * Вид задают класс .test-settings__toast (Toast.css, движение в styles/motion.css) и дополнительный className от экрана.
  */
-export function Toast({ text, className }: { text: string; className?: string }) {
+export function Toast({ text, className }: { text: ReactNode; className?: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   useExitAnimation(ref, 'parent');
   return (
