@@ -350,6 +350,8 @@ html[data-transition='back']:not([data-vt-chat]) .screen[data-layer='top'] .tabb
   backdrop-filter: blur(24px);
 }
 
+/* Если навигацию заменили действия, у старого снимка не должно оставаться стекла. */
+html:has(.screen[data-layer="top"] :is(.test-settings.test-document:not(.result-document), .skeleton-screen--settings))::view-transition-group(tabbar),
 ::view-transition-old(tabbar) {
   display: none;
 }

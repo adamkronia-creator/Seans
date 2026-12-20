@@ -6,7 +6,7 @@ const Loaded = lazy(() => import('./TaskSettings').then((m) => ({ default: m.Tas
 /** Настройки задания грузятся отдельным файлом при первом открытии; пока он идет — заготовка экрана */
 export function TaskSettings(props: ComponentProps<typeof Loaded>) {
   return (
-    <Suspense fallback={<ScreenSkeleton />}>
+    <Suspense fallback={<ScreenSkeleton settings />}>
       <Loaded {...props} />
     </Suspense>
   );

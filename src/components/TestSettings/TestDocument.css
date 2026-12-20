@@ -397,13 +397,24 @@
   scroll-margin-top: var(--space-4);
 }
 
-/* Панель действий заменяет нижнюю навигацию в библиотеке и внутри чата. */
-[data-pm] .app__content:has(.test-settings.test-document) + .tabbar-glass,
-[data-pm] .chat:has(> .test-settings.test-document) > .tabbar-glass {
+[data-pm] .test-settings.result-document {
+  --page-bottom: var(--scroll-bottom-tabbar);
+  --reading-bottom: var(--scroll-bottom-tabbar);
+}
+[data-pm] .result-document .test-settings__scroll {
+  padding-bottom: var(--scroll-bottom-tabbar);
+}
+.test-document:has(> .test-settings__scroll .tp__done) > .question-size {
   display: none;
 }
 
-[data-pm] .test-settings.test-document {
+/* Панель действий заменяет нижнюю навигацию в библиотеке и внутри чата. */
+[data-pm] .app__content:has(.test-settings.test-document:not(.result-document)) + .tabbar-glass,
+[data-pm] .chat:has(> .test-settings.test-document:not(.result-document)) > .tabbar-glass {
+  display: none;
+}
+
+[data-pm] .test-settings.test-document:not(.result-document) {
   --actions-bottom: var(--bottom-dock-inset);
   --scroll-bottom-actions: calc(var(--bottom-dock-top) + var(--block-gap));
   --scroll-bottom-tabbar: calc(var(--safe-bottom) + var(--block-gap));
@@ -426,7 +437,7 @@
 
 [data-pm] .test-document:has(> .question-size) .test-settings__scroll :is(
   .tf-entry-panel__title, .tf-hint, .tf-prompt, .tf-option__text, .task-answer, .blank-answer__text,
-  .ts-message__input, .blank-rules p, .tf-group__title, .tf-entry__title, .tf-state-answer,
+  .ts-message__input, .blank-rules p, .tf-group__title, .tf-entry__title,
   .tf-quote, .task-notes, .task-hint, .tp__done-text, .tp__completion-text, .cc-scale__text,
   .ts-card__paragraph, .tf-starter__value, .tf-chip, .tf-empty
 ) {

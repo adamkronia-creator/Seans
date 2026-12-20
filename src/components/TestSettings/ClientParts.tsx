@@ -1,3 +1,4 @@
+import Check from '../../assets/icons/solar/check.svg?react';
 import type { ReactNode } from 'react';
 import { journalDays, TASK_DEADLINES, type PermanentRule, type TaskSettingsData } from '../../data/taskValues';
 import { taskProse, typo } from '../../utils/typography';
@@ -168,9 +169,7 @@ export function ClientDone({
   return (
     <section className={`tp__done${centered ? ' blank-card tp__done--center' : ''}`}>
       {art ?? <span className="tp__done-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
+        <Check />
       </span>}
       <h2 className="tp__done-title">{title}</h2>
       {handover && <p className="tp__done-text">Ответы переданы вашему специалисту</p>}

@@ -729,18 +729,13 @@ function StateScale({ labels, value, onChange, descriptionId }: {
   const icon = (level: number) => descriptionId
     ? <span className="tf-option__emoji" data-mood={level} aria-hidden="true">{DIARY_STATE_EMOJI[level]}</span>
     : <IconTaskState level={level} className="tf-option__icon" />;
-  if (!onChange) {
-    return value !== undefined ? (
-      <p className="tf-state-answer">{icon(value)}{labels[value]}</p>
-    ) : <Answer />;
-  }
   return (
     <ul className="blank-answers" role="radiogroup"
       aria-label="Оценка состояния" aria-describedby={descriptionId}>
-      {labels.map((label, i) => (
+      {labels.map((label, i) => !onChange && value !== undefined && value !== i ? null : (
         <li key={label}>
-          <label className="blank-answer">
-            <input type="radio" className="blank-answer__input" name={name} checked={value === i} onChange={() => onChange(i)} />
+          <label className={onChange ? "blank-answer" : "blank-answer blank-answer--locked"}>
+            <input type="radio" className="blank-answer__input" name={name} checked={value === i} disabled={!onChange} onChange={() => onChange?.(i)} />
             <span className="blank-answer__radio" aria-hidden="true" />
             {icon(i)}
             <span className="blank-answer__text">{label}</span>

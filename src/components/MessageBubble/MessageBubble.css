@@ -272,10 +272,10 @@
   margin-left: auto;
 }
 
+.bubble--in .tcard__done > svg { color: #15ad74; }
+
 .tcard__done > svg {
-  background: #15ad74;
-  color: white;
-  border-radius: 50%;
+  color: inherit;
   font-size: var(--size-icon);
   --icon-stroke: 2px;
 }

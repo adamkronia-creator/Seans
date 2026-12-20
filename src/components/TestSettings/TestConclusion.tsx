@@ -137,17 +137,17 @@ function Bar({ data, scale, max = scale.max }: { data: ConclusionData; scale: Co
 function StatusIcon({ ok }: { ok: boolean }) {
   const [ref, seen] = useRevealOnce<SVGSVGElement>();
   return (
-    <svg ref={ref} data-confirmed={ok && seen} viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+    <svg ref={ref} data-confirmed={ok && seen} viewBox={ok ? "0 0 24 24" : "0 0 32 32"} fill="currentColor" aria-hidden="true">
       {ok ? (
-        <path d="M11 16l3.5 3.5L21 13" pathLength="100" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M5 13L9 17L19 7" pathLength="100" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       ) : (
         <path d="M15 9.5a1 1 0 0 1 2 0v7a1 1 0 0 1-2 0v-7ZM16 19.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z" />
       )}
-      <path
+      {!ok && <path
         fillRule="evenodd"
         clipRule="evenodd"
         d="M15.9998 1.66675C8.08376 1.66675 1.6665 8.084 1.6665 16.0001C1.6665 23.9162 8.08376 30.3334 15.9998 30.3334C23.916 30.3334 30.3332 23.9162 30.3332 16.0001C30.3332 8.084 23.916 1.66675 15.9998 1.66675ZM3.6665 16.0001C3.6665 9.18857 9.18833 3.66675 15.9998 3.66675C22.8113 3.66675 28.3332 9.18857 28.3332 16.0001C28.3332 22.8115 22.8113 28.3334 15.9998 28.3334C9.18833 28.3334 3.6665 22.8115 3.6665 16.0001Z"
-      />
+      />}
     </svg>
   );
 }
@@ -416,24 +416,23 @@ interface TestConclusionProps {
   form: string;
   /** Есть сохранённый бланк: между общей информацией и шкалами появляется кнопка «Посмотреть бланк тестирования» */
   onOpenBlank?: () => void;
-  onOpenDescription?: () => void;
   /** Заключение для клиента без служебных данных и действий специалиста */
   clientView?: boolean;
-  report?: FeedNavigation & { status?: string };
+  report?: FeedNavigation & { result?: boolean };
 }
 
-export function TestConclusionActions({ onOpenBlank, onOpenDescription }: Pick<TestConclusionProps, 'onOpenBlank' | 'onOpenDescription'>) {
-  if (!onOpenBlank && !onOpenDescription) return null;
+export function TestConclusionActions({ onOpenBlank }: Pick<TestConclusionProps, 'onOpenBlank'>) {
+  if (!onOpenBlank) return null;
   return (
-    <div className="blank-answers test-feed__materials">
-      {onOpenBlank && <button className="blank-answer" type="button" onClick={onOpenBlank}>Бланк тестирования</button>}
-      {onOpenDescription && <button className="blank-answer" type="button" onClick={onOpenDescription}>Описание теста</button>}
-    </div>
+    <section className="tf-entry-panel test-materials" data-diary aria-label="Материалы">
+      <div className="blank-answers test-feed__materials">
+        <button className="blank-answer" type="button" onClick={onOpenBlank}>Бланк тестирования</button>
+      </div>
+    </section>
   );
 }
 
-/** Заключение: общая информация, диаграммы шкал и карточка с расшифровкой каждой шкалы */
-export function TestConclusion({ data, form, previous, onOpenBlank, onOpenDescription, clientView, report }: TestConclusionProps) {
+export function TestConclusion({ data, form, previous, onOpenBlank, clientView, report }: TestConclusionProps) {
   const { info, scales } = data;
   const main = scales.filter((s) => s.group === 'main');
   const extra = scales.filter((s) => s.group === 'extra');
@@ -467,7 +466,7 @@ export function TestConclusion({ data, form, previous, onOpenBlank, onOpenDescri
         </p>
       )}
 
-      {!clientView && <TestConclusionActions onOpenBlank={onOpenBlank} onOpenDescription={onOpenDescription} />}
+      {!clientView && <TestConclusionActions onOpenBlank={onOpenBlank} />}
 
     </>
   );
@@ -548,7 +547,7 @@ export function TestConclusion({ data, form, previous, onOpenBlank, onOpenDescri
   sections.push(['Заключение', details]);
   return (
     <div className="test-report">
-      <TestFeed {...report} phase={report.status ? 'Результат' : 'Пример'} sections={sections} />
+      <TestFeed {...report} phase={report.result ? 'Результат' : 'Пример'} sections={sections} />
     </div>
   );
 }

@@ -110,6 +110,7 @@
 .finish-art { position: relative; width: 96px; }
 .finish-art img, .finish-art .letter-fold { display: block; width: 100%; }
 .finish-art img { aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+.finish-art > span svg { width: var(--space-6); height: var(--space-6); stroke-width: 2; }
 .finish-art > span {
   position: absolute;
   right: 0;
@@ -120,7 +121,6 @@
   height: var(--space-8);
   border-radius: 50%;
   background: var(--accent-gradient-badge);
-  box-shadow: 0 0 0 3px var(--palette-white);
   color: var(--action-primary-text);
   font: var(--type-body);
 }

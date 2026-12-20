@@ -194,7 +194,7 @@
 @keyframes finish-spin {
   0% { opacity: 0; rotate: -90deg; stroke-dasharray: 8 100; }
   36% { opacity: 1; stroke-dasharray: 30 100; }
-  100% { rotate: 270deg; stroke-dasharray: 100 100; }
+  100% { opacity: 0; rotate: 270deg; stroke-dasharray: 100 100; }
 }
 @keyframes ink-line {
   from { stroke-dasharray: 100; stroke-dashoffset: 100; }

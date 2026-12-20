@@ -271,11 +271,7 @@
   width: var(--space-16);
   height: var(--space-16);
   margin-bottom: var(--space-2);
-  border: 1px solid transparent;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--palette-mix-pistachio) 96%, transparent), color-mix(in srgb, var(--palette-green) 92%, transparent));
-  color: var(--action-primary-text);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
+  color: var(--palette-green);
 }
 
 [data-pm] .tp__done-mark svg {

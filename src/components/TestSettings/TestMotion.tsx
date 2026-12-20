@@ -183,6 +183,6 @@ export function FinishMark() {
   return <svg className="test-finish-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor"
     strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <circle cx="16" cy="16" r="12" pathLength="100" />
-    <path d="M10 16l4 4 8-9" pathLength="100" />
+    <path d="M6 17L11 22L26 8" pathLength="100" />
   </svg>;
 }

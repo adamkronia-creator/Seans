@@ -9,7 +9,7 @@ const Loaded = lazy(() => import('./TestSettings').then((m) => ({ default: m.Tes
 
 export function TestSettings(props: ComponentProps<typeof Loaded>) {
   return (
-    <Suspense fallback={<ScreenSkeleton />}>
+    <Suspense fallback={<ScreenSkeleton settings />}>
       <Loaded {...props} />
     </Suspense>
   );

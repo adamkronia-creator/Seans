@@ -1,3 +1,4 @@
+import Check from '../../assets/icons/solar/check.svg?react';
 import { Collapse } from '../Collapse/Collapse';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { reducedMotion } from '../../utils/swipe';
@@ -151,7 +152,7 @@ export function ExerciseFinish({ id, values }: { id: string; values: TaskValues 
           <path className="letter-seal" d="M60 83C35 67 54 58 60 68C66 58 85 67 60 83" fill="#fa637c"/>
         </svg>
       ) : task && <img src={task.icon} alt="" />}
-      <span>✓</span>
+      <span aria-hidden="true"><Check /></span>
     </div>
     {lines.some(Boolean) && <ol className="finish-choices">{lines.map((line, i) => line?.trim() && <li key={i} value={i + 1}>{line}</li>)}</ol>}
   </div>;
