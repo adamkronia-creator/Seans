@@ -13,7 +13,7 @@ import './LibraryCard.css';
 
 const TASK_FORMAT_ICONS = { diary: IconTaskDiary, steps: IconTaskSteps, short: IconTaskShort };
 
-export function MaterialFacts({ kind, item, details = describe(kind, item), compact = false }: { kind: Kind; item: LibraryItem; details?: Described; compact?: boolean }) {
+export function MaterialFacts({ kind, item, details = describe(kind, item) }: { kind: Kind; item: LibraryItem; details?: Described }) {
   const [min, max] = details.minutes ?? [];
   const variant = kind === 'task' ? getTaskVariant(item.id) : undefined;
   const task = kind === 'task' ? TASK_META[variant?.baseId ?? item.id] : undefined;
@@ -23,8 +23,7 @@ export function MaterialFacts({ kind, item, details = describe(kind, item), comp
   const questions = kind === 'test' ? testSettings(item).questions : undefined;
   const ResultIcon = details.facets.result?.includes('profile') ? IconScaleProfile : IconTotalScore;
   const FormatIcon = task ? TASK_FORMAT_ICONS[task.shape] : ResultIcon;
-  const format = !compact && details.format;
-  if (!duration && questions === undefined && !format) return null;
+  if (!duration && questions === undefined && !details.format) return null;
   return (
     <span className="lib-card__fact-list">
       {duration && <span><IconClock aria-hidden="true" />{duration}</span>}
@@ -34,7 +33,7 @@ export function MaterialFacts({ kind, item, details = describe(kind, item), comp
           {questions} {plural(questions, ['вопрос', 'вопроса', 'вопросов'])}
         </span>
       )}
-      {format && <span><FormatIcon aria-hidden="true" />{format}</span>}
+      {details.format && <span><FormatIcon aria-hidden="true" />{details.format}</span>}
     </span>
   );
 }

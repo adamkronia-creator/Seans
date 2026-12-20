@@ -104,7 +104,7 @@
 }
 
 /* Внешние поля списка совпадают с карточками, если вычесть поля крайних строк. */
-[data-pm] .catalog-library.messages .library-page__list:not(.library-page__list--cards) {
+[data-pm] .catalog-library.messages .library-page__list:not(.library-page__list--cards, .catalog-test-tiles) {
   margin-block: calc(-1 * var(--row-pad-y));
 }
 
@@ -379,56 +379,110 @@
   padding-top: 0;
 }
 
-/* Список тестов. В миниатюре оставляем главный сюжет широкой обложки. */
-[data-pm] .catalog-library .catalog-test-list {
-  --list-avatar-size: calc(var(--space-16) + var(--space-4));
+/* Сетка тестов до краёв экрана. В квадрате оставляем главный сюжет обложки. */
+[data-pm] .catalog-library .library-page__list.catalog-test-tiles:not(:empty) {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
 }
 
-@media (max-width: 360px) {
-  [data-pm] .catalog-library .catalog-test-list {
-    --list-avatar-size: var(--space-16);
-  }
+.catalog-test-tiles > .lib-card {
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: var(--radius-xs);
+  overflow: clip;
+  content-visibility: visible;
+  contain-intrinsic-size: none;
 }
 
-[data-pm] .catalog-test-list > .lib-card {
-  contain-intrinsic-size: auto calc(var(--list-avatar-size) + 2 * var(--row-pad-y));
+.catalog-test-tiles [data-item="smol"] { --cover-focus: 31%; }
+.catalog-test-tiles [data-item="itt"] { --cover-focus: 18%; }
+.catalog-test-tiles [data-item="gad7"] { --cover-focus: 20%; }
+.catalog-test-tiles [data-item="scl90"] { --cover-focus: 32%; }
+
+.test-tile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--bg-subtle);
 }
 
-[data-pm] .catalog-test-list .test-card__avatar {
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-}
-
-.catalog-test-list .test-card__icon {
+.test-tile__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: var(--cover-focus, 50%) center;
 }
 
-.catalog-test-list [data-item="smol"] { --cover-focus: 31%; }
-.catalog-test-list [data-item="itt"] { --cover-focus: 18%; }
-.catalog-test-list [data-item="gad7"] { --cover-focus: 20%; }
-.catalog-test-list [data-item="scl90"] { --cover-focus: 32%; }
-
-[data-pm] .catalog-test-list .test-card__body {
-  gap: var(--space-1);
+.test-tile__badge {
+  position: relative;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--palette-white) 90%, transparent);
+  color: #233346;
+  font: var(--type-body);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--space-8);
 }
 
-[data-pm] .catalog-test-list .lib-card__top {
-  gap: var(--space-2);
+.test-tile .task-pin {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
 }
 
-.catalog-test-list .lib-card__code {
-  color: var(--text-link);
-  font: var(--type-label);
+.catalog-test-tiles .lib-card__favorite.is-plain {
+  --tile-inset: calc(var(--space-3) - (var(--favorite-target-size) - var(--favorite-icon-size)) / 2);
+  top: var(--tile-inset);
+  right: var(--tile-inset);
 }
 
-[data-pm] .catalog-test-list .lib-card .test-card__title {
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-wrap: pretty;
-  -webkit-line-clamp: unset;
+.catalog-test-tiles .lib-card__favorite.is-plain::before {
+  content: '';
+  background: color-mix(in srgb, var(--palette-white) 90%, transparent);
 }
 
-.catalog-test-list .lib-card__fact-list {
-  padding-block-start: 0;
+.catalog-test-tiles .task-heart:not(.is-filled) {
+  background: #233346;
+}
+
+.catalog-test-tiles .lib-card__favorite:disabled {
+  pointer-events: none;
+}
+
+.test-tile:active .test-tile__image {
+  filter: brightness(.9);
+}
+
+.catalog-test-tiles .lib-card--selected .test-tile__badge {
+  z-index: 1;
+  background: var(--accent-gradient-chip);
+  color: var(--action-primary-text);
+}
+
+.catalog-test-tiles .lib-card--selected .test-tile::after,
+.test-tile:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--text-link);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--text-link) 14%, transparent);
+}
+
+@media (max-width: 359px) {
+  .catalog-test-tiles .lib-card__favorite.is-plain {
+    --favorite-badge-size: var(--space-7);
+  }
+
+  .test-tile__badge {
+    padding-inline: var(--space-2);
+    font-size: var(--font-size-sm);
+    line-height: var(--space-7);
+  }
 }

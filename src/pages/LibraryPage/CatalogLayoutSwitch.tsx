@@ -4,8 +4,9 @@ import IconList from '../../assets/icons/solar/list.svg?react';
 
 export type CatalogLayout = 'cards' | 'list';
 
-export function CatalogLayoutSwitch({ illustratedLabel, layout, onLayout }: {
+export function CatalogLayoutSwitch({ illustratedLabel, tiles, layout, onLayout }: {
   illustratedLabel: string;
+  tiles: boolean;
   layout: CatalogLayout;
   onLayout: (layout: CatalogLayout) => void;
 }) {
@@ -22,8 +23,15 @@ export function CatalogLayoutSwitch({ illustratedLabel, layout, onLayout }: {
           <path d="M4 14h16" />
         </svg>
       </button>
-      <button className="segmented-control__item" type="button" aria-label="Список" aria-pressed={layout === 'list'} onClick={() => onLayout('list')}>
-        <IconList aria-hidden="true" />
+      <button className="segmented-control__item" type="button" aria-label={tiles ? 'Плитки' : 'Список'} aria-pressed={layout === 'list'} onClick={() => onLayout('list')}>
+        {tiles ? (
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+            <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+            <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+            <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+          </svg>
+        ) : <IconList aria-hidden="true" />}
       </button>
     </div>
   );
