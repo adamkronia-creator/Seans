@@ -8,8 +8,8 @@
   --document-copy: var(--space-3);
   --document-control: var(--space-4);
   --header-content-gap: var(--space-3);
-  --document-gap: var(--space-8);
-  background: var(--bg-raised);
+  --document-gap: var(--space-3);
+  background: var(--bg-canvas);
 }
 
 [data-pm] .test-settings.test-document::before {
@@ -22,27 +22,21 @@
 
 /* Лента отвечает за расстояния между секциями сама. */
 [data-pm] .test-document .test-settings__scroll:not(.test-feed__page) {
+  --page-gutter: var(--space-3);
+  padding-inline: var(--page-gutter);
   gap: var(--document-gap);
   width: min(100%, var(--document-width));
   align-self: center;
 }
 
-[data-pm] .test-document .test-settings__scroll .tf-entry-panel[data-diary] {
-  --diary-pad: 0px;
-  background: none;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-}
-
 [data-pm] .test-document .tf-entry-panel__title {
-  font: var(--font-weight-medium) var(--font-size-lg)/var(--line-height-lg) var(--font-sans);
+  font: var(--font-weight-medium) var(--font-size-md)/var(--line-height-lg) var(--font-sans);
   letter-spacing: normal;
   text-wrap: pretty;
 }
 
 [data-pm] .test-document .task-settings__panel[data-diary] > .tf-entry-panel__body:has(> .ts-rows) {
-  padding-block: var(--document-copy) 0;
+  padding: var(--document-copy) var(--diary-pad) var(--diary-pad);
 }
 
 [data-pm] .test-document .test-settings__scroll .ts-card.task-settings__materials {
@@ -55,11 +49,6 @@
 
 [data-pm] .test-document :is(.task-settings__panel, .task-settings__materials) .ts-row {
   padding-inline: 0;
-}
-
-[data-pm] .test-document .task-settings__message-field {
-  margin-top: var(--space-3);
-  border: none;
 }
 
 /* Иллюстрация и переключатель образуют одну мишень с подписью. */
@@ -121,13 +110,12 @@
 
 [data-pm] .test-document .assessment-question .tf-entry-panel__title {
   color: var(--text-link);
-  font: var(--type-label);
   letter-spacing: normal;
 }
 
 /* Номер относится к вопросу. Перед группой ответов оставляем больше места. */
 [data-pm] .test-document .assessment-question[data-diary] > .tf-entry-panel__body {
-  padding-top: var(--document-item);
+  padding-top: var(--document-copy);
   gap: var(--document-item);
 }
 
@@ -262,13 +250,35 @@
   line-height: var(--line-height-xs);
 }
 
-.test-document .cc-chart + :is(.cc-legend, .cc-validity) {
-  padding-block: 0;
+[data-pm] .test-document .conclusion-panel[data-diary] > .tf-entry-panel__body {
+  padding: 0 var(--diary-pad) var(--diary-pad);
+}
+
+.test-document .conclusion-panel .cc-chart:last-child,
+.test-document .conclusion-panel .cc-scale {
+  padding-bottom: 0;
+}
+
+.test-document .conclusion-panel :is(.cc-legend, .cc-validity) {
+  margin-inline: calc(-1 * var(--diary-pad));
+  padding: var(--diary-pad) var(--diary-pad) 0;
+  border-top: var(--hairline) solid var(--divider);
 }
 
 .test-document .cc-legend {
   justify-content: center;
   font: var(--type-label);
+}
+
+@media (max-width: 359px) {
+  .test-document .conclusion-panel .cc-legend {
+    gap: var(--space-1);
+  }
+
+  .test-document .cc-legend .cc-chip {
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+  }
 }
 
 .test-document .cc-scale__text {
@@ -282,10 +292,6 @@
 
 .test-document .cc-single--flat {
   margin-block: var(--document-control) var(--document-copy);
-}
-
-.test-report :is(.cc-legend, .cc-validity, .cc-scale) {
-  border: none;
 }
 
 .test-report [data-feed-part] > .conclusion-panel {

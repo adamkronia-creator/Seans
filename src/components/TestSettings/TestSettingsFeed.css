@@ -5,7 +5,7 @@
   min-height: 0;
   display: flex;
   flex: 1;
-  background: var(--bg-raised);
+  background: var(--bg-canvas);
 }
 
 [data-pm] .test-feed .test-feed__page {
@@ -166,13 +166,9 @@
 .test-feed [data-feed-part] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  padding-inline: var(--space-3);
   gap: var(--document-gap);
   padding-top: var(--space-4);
-}
-
-/* Граница разделов ленты — 24 после предыдущего и 16 перед следующим. */
-.test-feed [data-feed-part]:not(:last-child) {
-  padding-bottom: var(--space-6);
 }
 
 /* Даже короткий последний раздел можно прокрутить до строки чипсов. */
