@@ -24,6 +24,8 @@ import { scoreSmol } from './smolScoring';
 export const FAVORITES_CHAT = 'favorites';
 
 interface SelfResult {
+  runKey: string;
+  previous?: Record<string, number>;
   id: string;
   testId: string;
   data: ConclusionData;
@@ -36,6 +38,7 @@ interface SelfResult {
 }
 
 interface SelfRun {
+  position?: number;
   /** Номер вопроса (с 0) → номер выбранного ответа */
   answers: Record<number, number>;
   /** Время первого ответа: от него считается длительность */
@@ -55,7 +58,7 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-const getRun = (testId: string): SelfRun => runs.get(testId) ?? EMPTY;
+export const getRun = (testId: string): SelfRun => runs.get(testId) ?? EMPTY;
 
 /** Состояние прохождения теста; обновляется при каждом ответе */
 export const useSelfRun = (testId: string): SelfRun => useSyncExternalStore(subscribe, () => getRun(testId));
@@ -67,9 +70,16 @@ export const useSelfResults = (): SelfResult[] => useSyncExternalStore(subscribe
 export const useSelfResult = (id: string): SelfResult | undefined =>
   useSyncExternalStore(subscribe, () => results.find((r) => r.id === id));
 
+export function rememberQuestion(key: string, position: number) {
+  const run = runs.get(key);
+  if (!run || position < 0 || run.position === position) return;
+  runs.set(key, { ...run, position });
+  emit();
+}
+
 export function answerQuestion(testId: string, question: number, answer: number) {
   const run = getRun(testId);
-  runs.set(testId, { startedAt: run.startedAt ?? Date.now(), answers: { ...run.answers, [question]: answer } });
+  runs.set(testId, { position: question, startedAt: run.startedAt ?? Date.now(), answers: { ...run.answers, [question]: answer } });
   emit();
 }
 
@@ -186,15 +196,18 @@ const passedText = (testId: string) =>
  * сохраняются ответы (по ним в заключении открывается бланк). В «Избранное» приходит сообщение с кнопкой к результату.
  * Вернёт undefined, если ответили не на все вопросы.
  */
-export function finishRun(testId: string, total: number, form: string, saveBlank: boolean): SelfResult | undefined {
-  const run = getRun(testId);
+export function finishRun(testId: string, total: number, form: string, saveBlank: boolean, runKey = testId, finishedAt = Date.now()): SelfResult | undefined {
+  const run = getRun(runKey);
   const score = SCORERS[testId];
   const answers = Array.from({ length: total }, (_, i) => run.answers[i]);
   if (!score || answers.some((a) => a === undefined)) return undefined;
 
-  const now = Date.now();
+  const previous = results.find(item => item.runKey === runKey && item.form === form);
+  const now = finishedAt;
   const day = new Date(run.startedAt ?? now);
   const result: SelfResult = {
+    runKey,
+    previous: previous && Object.fromEntries(previous.data.scales.map(s => [s.code, s.score])),
     id: `r${nextResultId++}`,
     testId,
     data: score(answers, form, runInfo(run.startedAt ?? now, now)),
@@ -203,7 +216,8 @@ export function finishRun(testId: string, total: number, form: string, saveBlank
     ...(saveBlank ? { answers: { ...run.answers } } : {}),
   };
   results = [result, ...results];
-  runs.delete(testId);
+  runs.delete(runKey);
+  orders.delete(runKey);
   emit();
 
   receiveMessage(FAVORITES_CHAT, {
@@ -217,14 +231,13 @@ export function finishRun(testId: string, total: number, form: string, saveBlank
 
 /** Кнопка «Пройти» открывает тест с настройками из полученного сообщения. */
 interface PassRequest extends SentTestOptions {
+  runKey: string;
   testId: string;
   message: string;
 }
 let pendingPass: PassRequest | null = null;
 export const requestPass = (request: PassRequest) => {
   pendingPass = request;
-  // Клиент начинает с чистого листа: черновик собственного прохождения этого теста ему не показывают
-  resetRun(request.testId);
 };
 // Рендер может повториться. Сбрасываем запрос только после открытия экрана.
 export function getPendingPass(testId: string) {

@@ -28,7 +28,7 @@ import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { TestPass } from './TestPass';
 import { TestResult } from './TestResult';
 import { conclusionFor } from '../../data/conclusions';
-import { consumePass, formHint, getPendingPass } from '../../data/selfTest';
+import { consumePass, formHint, getPendingPass, getRun } from '../../data/selfTest';
 import { Toast } from '../Toast/Toast';
 import { useBackHandler } from '../../utils/backHandler';
 import { useSwipeBack } from '../../utils/swipeBack';
@@ -358,7 +358,25 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   const openConclusion = () => (conclusion ? openView('conclusion') : notify('Пример заключения этого теста пока недоступен'));
   const openBlank = () => (blank ? openView('blank') : notify('Бланк этого теста пока недоступен'));
   // Жест «назад» из результата, бланка, заключения или прохождения ведёт к настройкам, как кнопка в шапке
-  const stepBack = () => (passRequest && view === 'pass' ? onBack() : openView('settings'));
+  const runKey = passRequest ? JSON.stringify([chatId, passRequest.runKey]) : test.id;
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+  const stepBack = () => {
+    if (leaving) return;
+    if (view === 'pass' && getRun(runKey).startedAt) {
+      const text = 'Ответы сохранены до закрытия страницы';
+      if (passRequest) {
+        setLeaving(true);
+        clearTimeout(toastTimer.current);
+        setToast(text);
+        toastTimer.current = window.setTimeout(onBack, 700);
+        return;
+      }
+      notify(text);
+    }
+    if (passRequest && view === 'pass') onBack();
+    else openView('settings');
+  };
   useBackHandler(Boolean(resultId) || view !== 'settings', () =>
     resultId ? transition(() => setResultId(null), 'back') : stepBack(),
   );
@@ -391,7 +409,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
 
   return (
     <HelpContext.Provider value={{ test, blank: blank ?? null, conclusion: conclusion ?? null, form, testForms: data.forms, formDetails: formHint(test.id), duration: data.duration }}>
-    <section className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
+    <section data-saving={leaving || undefined} className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
       <TestWallpaper testId={live && passRequest?.blind ? undefined : test.id} />
       {view !== 'settings' && <QuestionSize />}
       {view !== 'settings' && !(view === 'conclusion' && conclusion) && (view !== 'pass' || !blank) && header()}
@@ -399,6 +417,8 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       {view === 'pass' && blank ? (
         <TestPass
           header={header}
+          cover={live && passRequest?.blind ? undefined : test.catalogCover ?? test.icon}
+          runKey={runKey}
           testId={test.id}
           blank={blank}
           form={form}

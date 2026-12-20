@@ -530,7 +530,7 @@ export function MessageBubble({
                   return message.toSelf || (!passed && message.taskOptions) ? onTestSettings(message) : onOpenTask(message.task!);
                 }
                 if (clientTest) {
-                  requestPass({ ...DEFAULT_SENT_OPTIONS, ...message.testOptions, testId: message.test!, message: message.text });
+                  requestPass({ ...DEFAULT_SENT_OPTIONS, ...message.testOptions, runKey: 'sent:' + message.test + ':' + message.id, testId: message.test!, message: message.text });
                 }
                 onOpenTest(message.test!);
               }}

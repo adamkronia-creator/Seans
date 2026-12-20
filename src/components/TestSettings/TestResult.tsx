@@ -104,7 +104,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
           <TestBlank data={blank} fill={{ answers: result.answers! }} />
         </div>
       ) : (
-        <TestConclusion data={data} form={result.form} report={{ test, status, onBack, position }}
+        <TestConclusion previous={own?.previous} data={data} form={result.form} report={{ test, status, onBack, position }}
           onOpenDescription={openDescription}
           onOpenBlank={blank ? () => transition(() => setDetail('blank'), 'forward') : undefined} />
       )}

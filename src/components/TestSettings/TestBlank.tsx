@@ -1,3 +1,4 @@
+import { RollingValue } from './RollingValue';
 import { useState, type ReactNode } from 'react';
 import type { TestBlankData } from '../../data/testBlank';
 import { taskProse, typo } from '../../utils/typography';
@@ -173,9 +174,9 @@ export function BlankQuestionBody({ data, index, answer, locked, waves, numbered
   );
 }
 
-export function QuestionPanel({ index, children }: { index: number; children: ReactNode }) {
+export function QuestionPanel({ index, children, rolling }: { rolling?: boolean; index: number; children: ReactNode }) {
   return (
-    <FormPanel title={`Вопрос № ${index + 1}`} className="assessment-question" diary>
+    <FormPanel title={rolling ? <>Вопрос № <RollingValue value={index + 1} format={String} /></> : `Вопрос № ${index + 1}`} className="assessment-question" diary>
       {() => children}
     </FormPanel>
   );

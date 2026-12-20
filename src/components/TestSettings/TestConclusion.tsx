@@ -1,5 +1,7 @@
+import { useAnimatedScore, ScoreCount } from './TestOutcome';
+import { reducedMotion } from '../../utils/swipe';
 import ArrowDownIcon from '../../assets/icons/solar/arrow-down.svg?react';
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useContext, useId, useMemo, useRef, useLayoutEffect, useState, type ReactNode } from 'react';
 import { IconTestReportExtra, IconTestReportMain } from '../icons';
 import { levelOf, levelsOf, showsCode, type ConclusionLevel, type ConclusionData, type ConclusionScale } from '../../data/conclusions';
 import { useRevealOnce } from '../../utils/useRevealOnce';
@@ -103,7 +105,10 @@ function Legend({ data }: { data: ConclusionData }) {
 }
 
 /** Полоса шкалы: заливка цвета диапазона, значение у конца полосы, белые линии на границах диапазонов */
+const PriorScores = createContext<Record<string, number> | undefined>(undefined);
+
 function Bar({ data, scale, max = scale.max }: { data: ConclusionData; scale: ConclusionScale; max?: number }) {
+  const previous = useContext(PriorScores)?.[scale.code];
   const pct = (scale.score / max) * 100;
   const tone = scale.leveled ? levelOf(data, scale.score, scale).tone : 'accent';
   // Заливка вырастает, когда полоса впервые попала на экран (стили data-reveal в TestConclusion.css)
@@ -115,12 +120,14 @@ function Bar({ data, scale, max = scale.max }: { data: ConclusionData; scale: Co
           .filter((l) => l.from > 0)
           .map((l) => <span key={l.key} className="cc-norm" style={{ left: `${(l.from / max) * 100}%` }} aria-hidden="true" />)}
       <span className={`cc-fill cc-fill--${tone}`} style={{ width: `${pct}%` }} />
+      {previous !== undefined && <span className="bar-history" aria-label={'В прошлый раз ' + fmt(previous)}
+        style={{ left: 100 * previous / max + '%' }} />}
       {/* У почти полной полосы справа не остаётся места: значение уходит внутрь полосы */}
       <span
         className={`cc-value${pct > 88 ? ` cc-value--inside${tone === 'yellow' ? ' cc-value--dark' : ''}` : ''}`}
         style={pct > 88 ? { right: `calc(${100 - pct}% + 6px)` } : { left: `calc(${pct}% + 4px)` }}
       >
-        {fmt(scale.score)}
+        <ScoreCount score={scale.score} />
       </span>
     </span>
   );
@@ -128,10 +135,11 @@ function Bar({ data, scale, max = scale.max }: { data: ConclusionData; scale: Co
 
 /** Значок статуса: галочка в круге (всё в порядке) или восклицательный знак (нужно внимание) */
 function StatusIcon({ ok }: { ok: boolean }) {
+  const [ref, seen] = useRevealOnce<SVGSVGElement>();
   return (
-    <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+    <svg ref={ref} data-confirmed={ok && seen} viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
       {ok ? (
-        <path d="M21.3739 13.3738C21.7644 12.9833 21.7644 12.3502 21.3739 11.9596C20.9834 11.5691 20.3503 11.5691 19.9598 11.9596L14.0002 17.9191L12.0406 15.9597C11.6501 15.5691 11.0169 15.5691 10.6264 15.9597C10.2359 16.3502 10.2359 16.9833 10.6264 17.3738L13.2931 20.0405C13.6836 20.431 14.3167 20.431 14.7072 20.0405L21.3739 13.3738Z" />
+        <path d="M11 16l3.5 3.5L21 13" pathLength="100" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       ) : (
         <path d="M15 9.5a1 1 0 0 1 2 0v7a1 1 0 0 1-2 0v-7ZM16 19.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z" />
       )}
@@ -171,6 +179,26 @@ function ScaleCharts({
   onOpen: (code: string) => void;
 }) {
   const [order, setOrder] = useState<ScaleOrder>('none');
+  const list = useRef<HTMLUListElement>(null);
+  const positions = useRef(new Map<Element, number>());
+  const sort = (next: ScaleOrder) => {
+    if (list.current && !reducedMotion()) {
+      for (const row of list.current.children) positions.current.set(row, row.getBoundingClientRect().top);
+    }
+    setOrder(next);
+  };
+  useLayoutEffect(() => {
+    if (!positions.current.size) return;
+    const changes = Array.from(positions.current, ([row, top]) => {
+      row.getAnimations().forEach(a => a.cancel());
+      return { row, dy: top - row.getBoundingClientRect().top };
+    });
+    positions.current.clear();
+    for (const { row, dy } of changes) if (dy) {
+      row.animate([{ translate: '0 ' + dy + 'px' }, { translate: '0 0' }],
+        { duration: 400, easing: 'cubic-bezier(.2,.8,.25,1)' });
+    }
+  }, [order]);
   const canSort = !!sortable && scales.length >= SORT_FROM;
   // Порядок по длине полосы (доля от максимума шкалы); у равных остаётся порядок теста
   const rows = useMemo(() => {
@@ -183,9 +211,9 @@ function ScaleCharts({
       .map(({ s }) => s);
   }, [scales, canSort, order]);
   return (
-    <ConclusionPanel title={title} id={id} badge={canSort ? <ScaleSortButton order={order} onChange={setOrder} /> : undefined}>
+    <ConclusionPanel title={title} id={id} badge={canSort ? <ScaleSortButton order={order} onChange={sort} /> : undefined}>
       <div className="cc-chart cc-chart--flat">
-        <ul className="cc-bars cc-bars--main">
+        <ul ref={list} className="cc-bars cc-bars--main">
           {rows.map((s, i) => (
             <li key={s.code} id={`cc-bar-${s.code}`}>
               {/* Строка целиком ведёт к описанию шкалы; из карточки та же полоса ведёт обратно */}
@@ -325,13 +353,17 @@ function ScaleRange({ level, title, paragraphs, current }: {
   );
 }
 
-function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: ConclusionScale; onChart?: () => void }) {
-  const pct = scale.score / scale.max * 100;
+function ScaleCard({ data, scale, onChart, previous }: { previous?: number; data: ConclusionData; scale: ConclusionScale; onChart?: () => void }) {
+  const [meter, seen] = useRevealOnce<HTMLDivElement>();
+  const current = useAnimatedScore(scale.score, seen);
+  const display = Number.isInteger(scale.score) ? Math.round(current) : current;
+  const pct = current / scale.max * 100;
   const bands = scale.leveled ? levelsOf(data, scale) : [];
   const ticks = scale.leveled ? (scale.ticks ?? data.ticks) : percentTicks(scale.max);
   const level = scale.leveled ? levelOf(data, scale.score, scale) : undefined;
   // Сначала диапазон клиента, затем остальные по возрастанию
   const order = level ? [level, ...bands.filter((l) => l.key !== level.key)] : [];
+  const tone = bands.reduce((tone, band) => current >= band.from ? band.tone : tone, bands[0]?.tone);
   const texts = data.interpretation[scale.code] ?? {};
   return (
     <ConclusionPanel
@@ -342,7 +374,7 @@ function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: Conc
       <div className="cc-part">
       <div className="cc-scale">
         <p className="cc-scale__text">{sentence(scale.about)}</p>
-        <div className={`cc-score cc-tone--${level?.tone ?? 'accent'}${onChart ? ' cc-row' : ''}`}
+        <div ref={meter} data-reveal={seen ? 'in' : 'out'} className={`cc-score cc-tone--${tone ?? 'accent'}${onChart ? ' cc-row' : ''}`}
           {...(onChart ? { role: 'button', tabIndex: 0, onClick: onChart,
             onKeyDown: (e: React.KeyboardEvent) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -350,12 +382,14 @@ function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: Conc
                 onChart();
               }
             } } : {})}>
-          <div className="cc-score__summary">
-            <strong>{fmt(scale.score)}</strong>
-            <span>{pointsWord(scale.score)} из {fmt(scale.max)}</span>
+          <div className="cc-score__summary" aria-hidden="true">
+            <strong>{fmt(display)}</strong>
+            <span>{pointsWord(display)} из {fmt(scale.max)}</span>
             <span>{fmt(Math.round(pct * 10) / 10)}%</span>
           </div>
+          <span className="visually-hidden">{fmt(scale.score)} {pointsWord(scale.score)} из {fmt(scale.max)}</span>
           <div className="cc-score__track" aria-hidden="true">
+            {previous !== undefined && <b className="score-history" style={{ left: 100 * previous / scale.max + '%' }} />}
             {bands.map((band, i) => (
               <span key={band.key} className={`cc-fill--${band.tone}`}
                 style={{ flexGrow: ((bands[i + 1]?.from ?? scale.max) - (i ? band.from : 0)) }} />
@@ -363,6 +397,7 @@ function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: Conc
             <i style={{ left: `${pct}%` }} />
           </div>
           <Axis kind="single" ticks={ticks} max={scale.max} percent={!scale.leveled} flat />
+          {previous !== undefined && <p className="previous-score">В прошлый раз · {fmt(previous)} {pointsWord(previous)}</p>}
         </div>
       </div>
       {order.map((band, index) => (
@@ -376,6 +411,7 @@ function ScaleCard({ data, scale, onChart }: { data: ConclusionData; scale: Conc
 }
 
 interface TestConclusionProps {
+  previous?: Record<string, number>;
   data: ConclusionData;
   form: string;
   /** Есть сохранённый бланк: между общей информацией и шкалами появляется кнопка «Посмотреть бланк тестирования» */
@@ -397,7 +433,7 @@ export function TestConclusionActions({ onOpenBlank, onOpenDescription }: Pick<T
 }
 
 /** Заключение: общая информация, диаграммы шкал и карточка с расшифровкой каждой шкалы */
-export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, clientView, report }: TestConclusionProps) {
+export function TestConclusion({ data, form, previous, onOpenBlank, onOpenDescription, clientView, report }: TestConclusionProps) {
   const { info, scales } = data;
   const main = scales.filter((s) => s.group === 'main');
   const extra = scales.filter((s) => s.group === 'extra');
@@ -437,7 +473,7 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, cli
   );
 
   const charts = (
-    <>
+    <PriorScores.Provider value={previous}>
       {data.summary &&
         (data.flat ? (
           <ScaleCharts data={data} title="Шкалы тестирования" id="cc-summary" scales={scales} axisEach onOpen={(c) => scrollTo(`cc-scale-${c}`)} />
@@ -480,21 +516,21 @@ export function TestConclusion({ data, form, onOpenBlank, onOpenDescription, cli
         </>
       )}
 
-    </>
+    </PriorScores.Provider>
   );
 
   const details = (
     <>
       {data.blocks ? (
         // Карточки идут в порядке блоков: основная шкала блока и её дополнительные
-        scales.map((s) => <ScaleCard key={s.code} data={data} scale={s} onChart={s.block ? () => (data.flat ? scrollTo(`cc-bar-${s.code}`, 'center') : scrollTo(`cc-block-${s.block}`)) : undefined} />)
+        scales.map((s) => <ScaleCard key={s.code} previous={previous?.[s.code]} data={data} scale={s} onChart={s.block ? () => (data.flat ? scrollTo(`cc-bar-${s.code}`, 'center') : scrollTo(`cc-block-${s.block}`)) : undefined} />)
       ) : (
         <>
           {main.map((s) => (
-            <ScaleCard key={s.code} data={data} scale={s} onChart={data.overview || (data.summary && data.flat) ? () => scrollTo(`cc-bar-${s.code}`, 'center') : undefined} />
+            <ScaleCard key={s.code} previous={previous?.[s.code]} data={data} scale={s} onChart={data.overview || (data.summary && data.flat) ? () => scrollTo(`cc-bar-${s.code}`, 'center') : undefined} />
           ))}
           {extra.map((s) => (
-            <ScaleCard key={s.code} data={extraData} scale={s} onChart={data.overview || (data.summary && data.flat) ? () => scrollTo(`cc-bar-${s.code}`, 'center') : undefined} />
+            <ScaleCard key={s.code} previous={previous?.[s.code]} data={extraData} scale={s} onChart={data.overview || (data.summary && data.flat) ? () => scrollTo(`cc-bar-${s.code}`, 'center') : undefined} />
           ))}
         </>
       )}

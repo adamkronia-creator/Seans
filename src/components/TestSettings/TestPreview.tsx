@@ -1,5 +1,6 @@
+import { useTestMotion } from './TestMotion';
 import { QuestionSize } from './QuestionSize';
-import { useEffect, useRef, useState, type TouchEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { LibraryTest } from '../../data/library';
 import { conclusionFor } from '../../data/conclusions';
 import { blindTitle, type Completion } from '../../data/resultMode';
@@ -72,7 +73,8 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
   const goTo = (target: number) => {
     window.clearTimeout(advance.current);
     const next = Math.min(Math.max(target, 0), total - 1);
-    if (next === index) return;
+    if (next === index || motion.busy) return;
+    motion.leave(next);
     setDir(next > index ? 'next' : 'prev');
     setIndex(next);
   };
@@ -87,31 +89,17 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
     setStage(next);
   };
 
-  // Свайпы переключают этапы целиком, как вкладки «Начало / В процессе / Конец»; на первом этапе вправо — ничего (экран настроек остаётся на месте)
-  const touch = useRef<{ x: number; y: number } | null>(null);
-  const step = (way: 1 | -1) => {
-    const order: Stage[] = ['start', 'progress', 'end'];
-    const next = order.indexOf(stage) + way;
-    if (next < 0) return;
-    if (next < order.length) toStage(order[next]);
-  };
-  const onTouchStart = (e: TouchEvent) => {
-    const onField = (e.target as Element).closest('input, textarea, select, [data-no-swipe]');
-    touch.current = e.touches.length === 1 && !onField ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
-  };
-  const onTouchEnd = (e: TouchEvent) => {
-    const s = touch.current;
-    touch.current = null;
-    if (!s) return;
-    const dx = e.changedTouches[0].clientX - s.x;
-    const dy = e.changedTouches[0].clientY - s.y;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-    step(dx < 0 ? 1 : -1);
-  };
+  const motion = useTestMotion(screenRef, stage === 'start' ? -1 : stage === 'end' ? -2 : index,
+    !jumpOpen, delta => {
+      if (stage === 'progress' && delta < 0 && index > 0) goTo(index - 1);
+      else if (stage === 'progress' && delta > 0 && !last) goTo(index + 1);
+      else if (stage === 'progress') toStage(delta < 0 ? 'start' : 'end');
+      else if ((stage === 'start' && delta > 0) || (stage === 'end' && delta < 0)) toStage('progress');
+    }, blind ? undefined : test.catalogCover ?? test.icon);
 
   return (
     <>
-            <div id={bare ? undefined : 'preview'} className={`tp tp--inline${bare ? ' tp--bare' : ''}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div id={bare ? undefined : 'preview'} className={`tp tp--inline${bare ? ' tp--bare' : ''}`}>
         {!bare && !screen && (
           <div className="tp__tabs" role="group" aria-label="Этап прохождения">
             {STAGES.map(({ id, label }) => (
@@ -136,7 +124,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
                 setJumpOpen(true);
               },
             }} />
-          <div className="test-settings__scroll tp__screen" key={stage} ref={screenRef}>
+          <div className="test-settings__scroll tp__screen test-run" data-finished={stage === 'end'} {...motion.swipe} key={stage} ref={screenRef}>
             {stage === 'start' && <ClientIntro message={message} rules={blank.rules} facts={testFacts(total, duration)} />}
             {stage === 'progress' && (
               <PassQuestion
@@ -157,10 +145,10 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
               {stage === 'start' ? (
                 <TaskPassButtons capsule label="Начать" onNext={() => toStage('progress')} />
               ) : (
-                <TaskPassButtons capsule label={last ? 'Завершить тест' : 'Далее'} advance={!last}
+                <TaskPassButtons capsule busy={motion.busy} label={last ? 'Завершить тест' : 'Далее'} advance={!last}
                   disabled={!last && picked[index] === undefined}
                   onBack={() => index === 0 ? toStage('start') : goTo(index - 1)}
-                  onNext={() => last ? toStage('end') : goTo(index + 1)} />
+                  onNext={() => last ? motion.finish(() => toStage('end')) : goTo(index + 1)} />
               )}
             </div>
           )}

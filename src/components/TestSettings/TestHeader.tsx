@@ -1,5 +1,6 @@
+import { reducedMotion } from '../../utils/swipe';
 import { RollingValue } from './RollingValue';
-import type { ReactNode, Ref } from 'react';
+import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import './TestSettingsFeed.css';
 import { materialLabel } from '../../data/materialLabel';
@@ -37,6 +38,20 @@ interface TestHeaderProps {
 }
 
 export function TestHeader({ test, kind = 'test', status, onBack, client, progress, barRef, actions }: TestHeaderProps) {
+  const fill = useRef<HTMLSpanElement>(null);
+  const prior = useRef(progress?.answered ?? 0);
+  useLayoutEffect(() => {
+    const next = progress?.answered ?? 0;
+    const before = prior.current;
+    prior.current = next;
+    if (kind !== 'test' || !progress || !fill.current || next <= before || reducedMotion()) return;
+    const bar = fill.current;
+    bar.animate([{ scale: '1 1' }, { scale: '1 1.65' }, { scale: '1 1' }], { duration: 360 });
+    if ([.25, .5, .75].some(p => before < progress.total * p && next >= progress.total * p)) {
+      bar.querySelector('i')?.animate([{ backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0' }],
+        { duration: 650, easing: 'ease-in-out' });
+    }
+  }, [progress?.answered, progress?.total, kind]);
   const testFavorites = useFavorites();
   const taskFavorites = useTaskFavorites();
   const favorite = (kind === 'task' ? taskFavorites : testFavorites).has(test.id);
@@ -46,7 +61,7 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, progre
   const trailing = actions ?? (progress ? (
     <button type="button" className="task-pass-header__steps" aria-haspopup="dialog"
       aria-label={`${kind === 'task' ? 'Все шаги' : 'Все вопросы'}. ${progress.at} из ${progress.total}`} onClick={progress.onOpen}>
-      <span>{kind === 'task' ? <RollingValue value={progress.at} format={String} /> : progress.at} / {progress.total}</span>
+      <span><RollingValue value={progress.at} format={String} /> / {progress.total}</span>
     </button>
   ) : !client && (
     <FavoriteButton plain title={title} favorite={favorite} onToggle={() => toggle(test.id)} />
@@ -66,7 +81,7 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, progre
       {progress && (
         <div className="test-pass__bar" role="progressbar" aria-label={kind === 'task' ? 'Шаги задания' : 'Отвечено'} aria-valuemin={0}
           aria-valuemax={progress.total} aria-valuenow={progress.answered}>
-          <span style={{ width: `${progress.answered / Math.max(progress.total, 1) * 100}%` }} />
+          <span ref={fill} data-active={progress.answered > 0 || undefined} className={kind === 'test' ? 'test-progress-fill' : undefined} style={{ width: `${progress.answered / Math.max(progress.total, 1) * 100}%` }}>{kind === 'test' && <i />}</span>
         </div>
       )}
     </header>

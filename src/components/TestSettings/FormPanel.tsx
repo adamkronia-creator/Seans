@@ -12,7 +12,7 @@ export interface PanelTextEditor {
 export const REGULATION_TITLE = 'Регламент выполнения';
 
 export function FormPanel({ title, instructions, letter, diary = Boolean(letter), example, callout, beforeDivider, action, children, footer, className, id, textEditor }: {
-  title: string;
+  title: ReactNode;
   textEditor?: PanelTextEditor;
   instructions?: string[];
   letter?: string;
@@ -33,7 +33,7 @@ export function FormPanel({ title, instructions, letter, diary = Boolean(letter)
       <header className="tf-entry-panel__head">
         <h2 className="tf-entry-panel__title" id={headingId}>
           {letter && <span className="tf-entry-panel__letter" aria-hidden="true">{letter}</span>}
-          {textEditor?.title ?? <span className="tf-entry-panel__title-text">{typo(title)}</span>}
+          {textEditor?.title ?? <span className="tf-entry-panel__title-text">{typeof title === 'string' ? typo(title) : title}</span>}
         </h2>
         {action}
       </header>

@@ -1,3 +1,4 @@
+import { FinishMark } from './TestMotion';
 import { reducedMotion } from '../../utils/swipe';
 import { useLayoutEffect, useRef } from 'react';
 import { entriesOf, plural, type EntriesField, type TaskFormOptions, type TaskSection, type TaskValues } from '../../data/taskValues';
@@ -230,23 +231,24 @@ export function TaskStepMenu({ steps, sections, active, stateTitle, onSelect, on
   );
 }
 
-export function TaskPassButtons({ label, onNext, onBack, disabled, advance = false, capsule = false }: {
+export function TaskPassButtons({ busy, label, onNext, onBack, disabled, advance = false, capsule = false }: {
   label: string;
   onNext: () => void;
   onBack?: () => void;
   disabled?: boolean;
+  busy?: boolean;
   advance?: boolean;
   capsule?: boolean;
 }) {
   return (
-    <div className={`test-pass__buttons task-pass__buttons${capsule ? ' task-pass__buttons--capsule' : ''}`}>
+    <div aria-busy={busy || undefined} className={`test-pass__buttons task-pass__buttons${capsule ? ' task-pass__buttons--capsule' : ''}`}>
       {onBack && (
-        <button type="button" className="test-pass__back" onClick={onBack}>
+        <button type="button" className="test-pass__back" disabled={busy} onClick={onBack}>
           <IconBackStep aria-hidden="true" />Назад
         </button>
       )}
-      <button type="button" className="test-settings__cta-button" disabled={disabled} onClick={onNext}>
-        {label}{advance && <IconNextStep aria-hidden="true" />}
+      <button type="button" className="test-settings__cta-button" disabled={disabled || busy} aria-label={busy ? 'Завершение теста' : undefined} onClick={onNext}>
+        {busy ? <FinishMark /> : <><span key={label}>{label}</span>{advance && <IconNextStep aria-hidden="true" />}</>}
       </button>
     </div>
   );

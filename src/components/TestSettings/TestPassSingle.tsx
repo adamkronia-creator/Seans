@@ -1,3 +1,5 @@
+import { useAnswerMotion, ripple } from './TestMotion';
+import { reducedMotion } from '../../utils/swipe';
 import { useEffect, useRef } from 'react';
 import { IconTestChevron } from '../icons';
 import type { TestBlankData } from '../../data/testBlank';
@@ -44,15 +46,18 @@ export function PassQuestion({ data, index, answer, dir, missing, onChoose, onPi
   // на каждом экране она съедает пол-экрана, и вопрос с ответами приходится прокручивать. Короткие пояснения («Сейчас, в данный момент:») остаются
   const heading = full && full.length <= HEADING_MAX ? full : undefined;
   // Время последнего нажатия пальцем или мышью: по нему отличаем нажатие от выбора клавишей
+  const question = useAnswerMotion(index, answer);
   const pointerAt = useRef(-Infinity);
 
   return (
-    <QuestionPanel index={index}>
+    <QuestionPanel index={index} rolling>
       <div aria-live="polite" className={`pass-q__body pass-q__body--${dir}`} key={index}>
         {heading && <p className="blank-heading">{heading}</p>}
         <div
+          ref={question}
           className={`blank-question${missing ? ' blank-question--missing' : ''}`}
-          onPointerDown={() => {
+          onPointerDown={(e) => {
+            ripple(e.target as HTMLElement, e.clientX, e.clientY);
             pointerAt.current = performance.now();
           }}
           onClick={(e) => {
@@ -84,6 +89,7 @@ interface JumpSheetProps {
   current: number;
   /** Подпись строки с инструкцией */
   rulesLabel: string;
+  highlightMissing?: boolean;
   onPick: (index: number) => void;
   onRules: () => void;
   onClose: () => void;
@@ -91,16 +97,30 @@ interface JumpSheetProps {
 }
 
 /** Окно «Все вопросы»: строка «Инструкция» и сетка номеров; с ответом — синие, открытый обведён */
-export function JumpSheet({ total, answers, current, rulesLabel, onPick, onRules, onClose, onReset }: JumpSheetProps) {
+export function JumpSheet({ total, answers, current, highlightMissing, rulesLabel, onPick, onRules, onClose, onReset }: JumpSheetProps) {
   useSheet(onClose);
   const answered = Object.keys(answers).length;
+  const glide = useRef<Animation>();
   const currentRef = useRef<HTMLButtonElement>(null);
 
   // Открытый вопрос виден сразу, даже если их несколько сотен
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: 'center' });
+    return () => glide.current?.cancel();
   }, []);
 
+  function pick(button: HTMLButtonElement, index: number) {
+    const highlight = currentRef.current?.querySelector('.jump-focus');
+    glide.current?.cancel();
+    if (!highlight || index === current || reducedMotion()) return onPick(index);
+    const from = highlight.getBoundingClientRect();
+    const to = button.getBoundingClientRect();
+    glide.current = highlight.animate([{ translate: '0 0' },
+      { translate: (to.left - from.left) + 'px ' + (to.top - from.top) + 'px' }],
+      { duration: 175, easing: 'ease-out', fill: 'forwards' });
+    glide.current.onfinish = () => onPick(index);
+  }
+  let emptyIndex = 0;
   return (
     <SheetOverlay onClose={onClose}>
       <div className="sheet pass-jump-sheet" role="dialog" aria-modal="true" aria-label="Все вопросы">
@@ -118,7 +138,7 @@ export function JumpSheet({ total, answers, current, rulesLabel, onPick, onRules
           </ul>
           <section className="sheet__card pass-jump">
             <p className="test-pass__hint">
-              Отвечено: {answered} из {total}. Вопросы с ответом выделены синим.
+              Отвечено: {answered} из {total}. {highlightMissing ? 'Пропущенные вопросы выделены оранжевым.' : 'Вопросы с ответом выделены синим.'}
             </p>
             <ul className="pass-jump__grid">
               {Array.from({ length: total }, (_, i) => {
@@ -131,8 +151,11 @@ export function JumpSheet({ total, answers, current, rulesLabel, onPick, onRules
                       className={`pass-jump__cell${done ? ' pass-jump__cell--done' : ''}${i === current ? ' pass-jump__cell--current' : ''}`}
                       aria-label={`Вопрос № ${i + 1}${done ? ', есть ответ' : ''}`}
                       aria-current={i === current ? 'true' : undefined}
-                      onClick={() => onPick(i)}
+                      data-missing={highlightMissing && !done || undefined}
+                      style={{ animationDelay: Math.min(done ? i : emptyIndex++, 10) * 40 + 'ms' }}
+                      onClick={e => pick(e.currentTarget, i)}
                     >
+                      {i === current && <span className="jump-focus" aria-hidden="true" />}
                       {i + 1}
                     </button>
                   </li>

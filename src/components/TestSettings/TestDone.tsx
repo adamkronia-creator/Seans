@@ -1,3 +1,4 @@
+import { OutcomeArt, ScoreCount } from './TestOutcome';
 import type { ConclusionData } from '../../data/conclusions';
 import type { Completion } from '../../data/resultMode';
 import { ClientDone } from './ClientParts';
@@ -5,13 +6,14 @@ import { TestConclusion } from './TestConclusion';
 
 const fmt = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
 
-export function TestDone({ result, completionText, data, preview }: Completion & {
+export function TestDone({ result, completionText, data, preview, previous }: Completion & {
   data?: ConclusionData;
   preview?: boolean;
+  previous?: Record<string, number>;
 }) {
   if (result === 'custom' && completionText?.trim()) {
     return (
-      <ClientDone title="Тест завершён" handover={false}>
+      <ClientDone art={<OutcomeArt mode="custom" />} title="Тест завершён" handover={false}>
         <p className="tp__completion-text">{completionText}</p>
       </ClientDone>
     );
@@ -19,7 +21,7 @@ export function TestDone({ result, completionText, data, preview }: Completion &
 
   return (
     <>
-      <ClientDone title="Спасибо за прохождение теста!" handover={false}>
+      <ClientDone art={<OutcomeArt mode={result === 'custom' ? 'thanks' : result} />} title="Спасибо за прохождение теста!" handover={false}>
         {preview && (result === 'score' || result === 'full') && <p className="tp__done-text">Пример результата</p>}
         {result === 'score' && data && (
           <div className="tp__sample">
@@ -28,7 +30,7 @@ export function TestDone({ result, completionText, data, preview }: Completion &
                 <li key={scale.code} className="tp__sample-row">
                   <span className="tp__sample-name">{scale.name}</span>
                   <span className="tp__sample-score">
-                    {fmt(scale.score)} <span className="tp__sample-max">из {fmt(scale.max)}</span>
+                    <ScoreCount score={scale.score} /> <span className="tp__sample-max">из {fmt(scale.max)}</span>
                   </span>
                 </li>
               ))}
@@ -36,7 +38,7 @@ export function TestDone({ result, completionText, data, preview }: Completion &
           </div>
         )}
       </ClientDone>
-      {result === 'full' && data && <TestConclusion data={data} form="" clientView />}
+      {result === 'full' && data && <TestConclusion previous={previous} data={data} form="" clientView />}
     </>
   );
 }
