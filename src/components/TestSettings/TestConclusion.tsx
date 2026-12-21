@@ -318,28 +318,33 @@ function ScaleBlock({
   );
 }
 
-// Разметка остаётся нативной. Первая строка видна сразу, остальные открываются за один короткий проход.
-function RangeParagraph({ text }: { text: string }) {
-  const ref = useRef<HTMLParagraphElement>(null);
+// Одна мягкая граница проходит по всем строкам, включая промежутки между абзацами.
+function RangeCopy({ paragraphs, visible }: { paragraphs: string[]; visible: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const node = ref.current;
-    if (!node || reducedMotion()) return;
+    if (!node || !visible || reducedMotion()) return;
     let animation: Animation | undefined;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      const height = entry.boundingClientRect.height;
-      const lines = Math.round(height / parseFloat(getComputedStyle(node).lineHeight));
-      if (lines < 2 || entry.intersectionRect.height >= height) return;
+      const height = node.offsetHeight;
+      const first = node.querySelector('p');
+      if (!first || !height || entry.intersectionRect.height >= height) return;
+      const line = parseFloat(getComputedStyle(first).lineHeight);
+      if (!Number.isFinite(line) || height <= line) return;
+      // Маска вдвое выше текста. Первая строка остаётся видимой с начала прохода.
+      const edge = Math.min(line, height / 2);
+      const maskImage = `linear-gradient(#000 50%, transparent calc(50% + ${edge}px))`;
       animation = node.animate([
-        { clipPath: 'inset(0 0 ' + (100 - 100 / lines) + '%)' },
-        { clipPath: 'inset(0 0 0%)' },
-      ], { duration: 400, easing: 'steps(' + (lines - 1) + ', end)' });
+        { maskImage, maskSize: '100% 200%', maskPosition: `0 ${edge - height}px` },
+        { maskImage, maskSize: '100% 200%', maskPosition: '0 0px' },
+      ], { duration: 600, easing: 'cubic-bezier(.25,.15,.25,1)' });
     });
     observer.observe(node);
     return () => { observer.disconnect(); animation?.cancel(); };
-  }, [text]);
-  return <p ref={ref}>{text}</p>;
+  }, [visible]);
+  return <div ref={ref}>{paragraphs.map((text, i) => <p key={i}>{text}</p>)}</div>;
 }
 
 function ScaleRange({ level, title, paragraphs, current }: {
@@ -357,7 +362,7 @@ function ScaleRange({ level, title, paragraphs, current }: {
       <span className="cc-range__bounds">{rangeText(level.range)}</span>
     </>
   );
-  const copy = paragraphs.map((paragraph, i) => <RangeParagraph key={i} text={paragraph} />);
+  const copy = <RangeCopy paragraphs={paragraphs} visible={current || open} />;
   const disclosure = { 'aria-expanded': open, 'aria-controls': id };
   return (
     <section className="cc-range">
