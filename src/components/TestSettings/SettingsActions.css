@@ -1,11 +1,20 @@
-/* Центр остаётся свободным для приподнятой кнопки «Пройти». */
-[data-pm] .test-document > .test-settings__cta.settings-actions {
+/* Все три состояния используют одну сетку. Пространство между кнопками пропускает касания. */
+.settings-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--tabbar-height);
-  padding-bottom: var(--bottom-dock-top);
-  background: linear-gradient(transparent, var(--palette-white) calc(var(--space-8) + var(--space-3)));
-  padding-top: var(--space-8);
+  pointer-events: none;
+}
+
+[data-pm] .test-document > .test-settings__cta.settings-actions,
+[data-pm] .test-document > .test-pass__cta:not(.tp__footer) {
+  padding: 0 var(--page-gutter) var(--bottom-dock-top);
+  background: transparent;
+}
+
+[data-pm] .test-document > .test-settings__cta.settings-actions {
+  display: grid;
+  gap: var(--tabbar-height);
 }
 
 .settings-actions > button {
@@ -14,7 +23,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  min-width: 0;
   height: var(--size-touch);
+  white-space: nowrap;
   border-radius: var(--radius-pill);
   background: var(--palette-white);
   box-shadow: 0 3px 12px rgb(0 40 85 / 10%);
@@ -40,9 +51,34 @@
 }
 
 @media (max-width: 352px) {
-  .settings-actions > button { gap: var(--space-1); }
+  .settings-actions > button { gap: var(--space-1); font-size: 13px; }
+  .send-sheet__dock .settings-actions { gap: var(--size-control); }
 }
 
 @media (max-width: 312px) {
   .settings-actions svg { display: none; }
+}
+
+.send-sheet__dock .settings-actions > button:not(:focus-visible) {
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .settings-actions > button { animation: action-rise 270ms var(--ease-ios) both; }
+  .settings-actions > button + button { animation-delay: 35ms; }
+  .settings-actions.is-leaving > button,
+  .sheet-overlay.is-leaving .settings-actions > button {
+    animation: action-rise 160ms ease-in reverse both;
+    pointer-events: none;
+  }
+  @keyframes action-rise {
+    from { opacity: 0; translate: 0 var(--space-3); scale: .92; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .test-document:has(> .test-pass__cta) > .question-size {
+    transition: bottom 240ms var(--ease-ios);
+  }
 }

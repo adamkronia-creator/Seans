@@ -45,6 +45,7 @@ export function SheetOverlay({ onClose, children }: { onClose: () => void; child
     const fit = () => {
       if (el.classList.contains('is-leaving')) return;
       const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      el.toggleAttribute('data-keyboard', covered > 80);
       el.style.bottom = covered > 80 ? `${covered}px` : '';
       // Окно парит в --sheet-inset от краёв (сверху тоже): высота видимой части минус отступы сверху и снизу
       el.style.setProperty('--sheet-max', covered > 80 ? `calc(${vv.height}px - var(--sheet-inset, 4px) * 2 - var(--safe-bottom, 0px))` : '');

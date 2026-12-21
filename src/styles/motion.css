@@ -351,16 +351,22 @@ html[data-transition]:not([data-vt-chat]) .screen[data-layer='top']:not([data-ac
   html[data-transition]:not([data-vt-chat]) .screen[data-layer='top']:not([data-action-dock]) .tabbar__symbol {
     view-transition-name: tab-plus;
   }
-  html[data-transition]:not([data-vt-chat]) .screen[data-layer='top'] .tabbar__symbol[data-play] {
-    view-transition-name: tab-play;
+  html[data-transition]:not([data-vt-chat]) .screen[data-layer='top'] [data-action="send"] .tabbar__symbol {
+    view-transition-name: tab-send;
+  }
+  html[data-transition]:not([data-vt-chat]) .screen[data-layer='top'] [data-action="next"] .tabbar__symbol {
+    view-transition-name: tab-next;
   }
   ::view-transition-group(tabbar) { z-index: 3; }
   ::view-transition-group(tab-plus),
-  ::view-transition-group(tab-play) { z-index: 4; animation: none; }
+  ::view-transition-group(tab-send),
+  ::view-transition-group(tab-next) { z-index: 4; animation: none; }
   ::view-transition-old(tab-plus):only-child,
-  ::view-transition-old(tab-play):only-child { animation: symbol-out 150ms ease-in both; }
+  ::view-transition-old(tab-send):only-child,
+  ::view-transition-old(tab-next):only-child { animation: symbol-out 150ms ease-in both; }
   ::view-transition-new(tab-plus):only-child,
-  ::view-transition-new(tab-play):only-child { animation: symbol-in 260ms var(--ease-ios) 80ms both; }
+  ::view-transition-new(tab-send):only-child,
+  ::view-transition-new(tab-next):only-child { animation: symbol-in 260ms var(--ease-ios) 80ms both; }
 
   @keyframes symbol-out {
     to { opacity: 0; transform: rotate(45deg) scale(.5); }
@@ -370,7 +376,20 @@ html[data-transition]:not([data-vt-chat]) .screen[data-layer='top']:not([data-ac
     65% { transform: rotate(3deg) scale(1.06); }
   }
 
-  @supports not (view-transition-name: tab-play) {
-    .tabbar__symbol[data-play] { animation: symbol-in 260ms var(--ease-ios) both; }
+  html[data-transition] .sheet-overlay:not(.is-leaving) > .send-sheet__dock .tabbar {
+    view-transition-name: tabbar;
+  }
+  html[data-transition] .sheet-overlay:not(.is-leaving) > .send-sheet__dock .tabbar__symbol {
+    view-transition-name: tab-play;
+  }
+  html[data-transition] .sheet-overlay:not(.is-leaving) > .send-sheet[data-with-tabs] {
+    view-transition-name: send-contacts;
+  }
+  ::view-transition-group(tab-play) { z-index: 4; animation: none; }
+  ::view-transition-old(tab-play) { animation: symbol-out 150ms ease-in both; }
+  ::view-transition-group(send-contacts) { z-index: 2; animation: none; }
+  ::view-transition-old(send-contacts) { animation: dock-exit 260ms ease-in both; }
+  .sheet-overlay.is-leaving .send-sheet__dock .tabbar__symbol {
+    animation: symbol-out 150ms ease-in both;
   }
 }

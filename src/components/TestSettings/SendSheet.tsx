@@ -1,12 +1,17 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { getChat, useChat, useChats } from '../../data/chatStore';
 import { useFolderSections, useFolders } from '../../data/folders';
 import { canWrite, getGroup } from '../../data/groups';
 import { useAvatarSrc } from '../../data/profile';
 import { roleOf } from '../../data/roles';
+import { transition } from '../../utils/transition';
 import { navigate } from '../../router';
-import { CopyIcon } from '../CopyIcon/CopyIcon';
+import Link from '../../assets/icons/solar/link-minimalistic-2.svg?react';
+import { copyText } from '../../utils/clipboard';
+import { Toast } from '../Toast/Toast';
+import { useToast } from '../Toast/useToast';
+import { useTabAction } from './SettingsActions';
 import { IconShareLine } from '../GroupUi/GroupIcons';
 import { Frame } from '../Frame/Frame';
 import { SearchField } from '../SearchField/SearchField';
@@ -19,7 +24,6 @@ import { pinSheetForExit } from '../../utils/exitAnimation';
 import { normalize } from '../../utils/ruText';
 import { Badge } from '../Badge/Badge';
 import { CHATS } from '../../data/chats';
-import { IconPass } from '../icons/IconPass';
 import { SELF_ID } from './TestActions';
 import './SendSheet.css';
 
@@ -40,11 +44,9 @@ interface DeliveryProps {
   chatId?: string;
   /** Обводка заполнилась: отправить получателю */
   onDeliver: (chatId: string) => void;
-  /** Скопировать ссылку */
-  onCopy: (url: string) => void;
   linkError?: boolean;
   /** Пройти самому: окно закрывается, открывается прохождение */
-  onPass?: () => void;
+  onPass: () => void;
   passLabel?: string;
   onClose: () => void;
 }
@@ -63,8 +65,9 @@ type SendSheetProps = DeliveryProps | {
 export function SendSheet(props: SendSheetProps) {
   const { noun, batch, onClose } = props;
   const isBatch = Boolean(batch);
+  const dockId = useId();
   const delivery = batch ? undefined : props;
-  const { url, title, chatId, onDeliver, onCopy, linkError, onPass, passLabel = 'Пройти' } = delivery ?? {};
+  const { url, title, chatId, onDeliver, linkError } = delivery ?? {};
   const [picked, setPicked] = useState(batch?.initial ?? []);
   const sheet = useRef<HTMLDivElement>(null);
   const timers = useRef<Record<string, number>>({});
@@ -156,14 +159,18 @@ export function SendSheet(props: SendSheetProps) {
     delete timers.current[id];
     set(id, 'idle');
   };
+  const [notice, notify] = useToast();
+  const copy = () => {
+    if (url) void copyText(url).then(ok => notify(ok ? 'Ссылка скопирована' : 'Не удалось скопировать'));
+  };
   const share = () => {
-    if (!url || !onCopy) return;
+    if (!url) return;
     if (typeof navigator.share === 'function') {
       void navigator.share({ title, url }).catch((error: unknown) => {
-        if (!(error instanceof DOMException && error.name === 'AbortError')) onCopy(url);
+        if (!(error instanceof DOMException && error.name === 'AbortError')) copy();
       });
     } else {
-      onCopy(url);
+      copy();
     }
   };
 
@@ -239,7 +246,7 @@ export function SendSheet(props: SendSheetProps) {
 
   return (
     <SheetOverlay onClose={dismiss}>
-      <div ref={sheet} className="sheet send-sheet" role="dialog" aria-modal="true" aria-label={batch ? 'Выберите получателей' : 'Отправить'}>
+      <div ref={sheet} className="sheet send-sheet" aria-owns={delivery ? dockId : undefined} data-with-tabs={delivery ? '' : undefined} role="dialog" aria-modal="true" aria-label={batch ? 'Выберите получателей' : 'Отправить'}>
         <div className="send-sheet__filters sheet-menu-search">
           <div className="send-sheet__search">
             <SearchField value={query} onChange={setQuery} placeholder="Поиск чатов" onClear={() => setQuery('')} />
@@ -257,34 +264,51 @@ export function SendSheet(props: SendSheetProps) {
         <div className="send-sheet__content">
           <SwipePager key={folderKey} className="send-sheet__pager" onPosition={onPosition} index={index} pages={pages} onIndexChange={(tab) => setFolder(sections[tab].id)} />
           {linkError && <p className="task-hint send-tools__error" role="status">Не удалось подготовить ссылку на вариант</p>}
-          {batch ? (
+          {batch && (
             <div className="sheet__footer send-sheet__batch">
               <button type="button" className="sheet__button" onClick={dismiss}>Отмена</button>
               <button type="button" className="sheet__button sheet__button--primary" disabled={!picked.length} onClick={() => batch.onContinue(picked)}>
                 Далее <Badge count={picked.length} variant="inverse" showZero />
               </button>
             </div>
-          ) : (
-            <div className="send-tools">
-              <button type="button" className="send-tools__item" disabled={!url} onClick={() => url && onCopy?.(url)}>
-                <span className="send-tools__disc"><CopyIcon /></span>
-                Скопировать ссылку
-              </button>
-              {onPass && (
-                <button type="button" className="send-tools__item" onClick={onPass}>
-                  <span className="send-tools__disc send-tools__disc--accent"><IconPass /></span>
-                  {passLabel}
-                </button>
-              )}
-              <button type="button" className="send-tools__item" disabled={!url} onClick={share}>
-                <span className="send-tools__disc"><IconShareLine /></span>
-                Поделиться через…
-              </button>
-            </div>
           )}
         </div>
       </div>
+      {delivery && (
+        <SendDock id={dockId} delivery={delivery} copy={copy} share={share} notice={notice} />
+      )}
     </SheetOverlay>
+  );
+}
+
+/** Панель вне движущегося листа. При перетаскивании окна вкладки остаются на месте. */
+function SendDock({ id, delivery, copy, share, notice }: {
+  id: string;
+  delivery: DeliveryProps; copy: () => void; share: () => void; notice: string | null;
+}) {
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  useTabAction({
+    icon: 'play', label: delivery.passLabel ?? 'Пройти', host, disabled: false,
+    onClick: () => {
+      // Закрытие и открытие инструкции идут одним переходом, без промежуточного самолётика.
+      host?.parentElement?.setAttribute('data-no-exit', '');
+      transition(delivery.onPass, 'forward');
+    },
+    onLeave: delivery.onClose,
+  });
+
+  return (
+    <div id={id} ref={setHost} className="send-sheet__dock" data-no-swipe="">
+      <div className="settings-actions">
+        <button type="button" aria-label="Скопировать ссылку" disabled={!delivery.url} onClick={copy}>
+          <Link aria-hidden="true" />Ссылка
+        </button>
+        <button type="button" disabled={!delivery.url} onClick={share}>
+          <IconShareLine aria-hidden="true" />Поделиться
+        </button>
+      </div>
+      {notice && <Toast text={notice} className="test-settings__toast--cta" />}
+    </div>
   );
 }
 

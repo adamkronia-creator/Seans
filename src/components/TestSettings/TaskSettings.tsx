@@ -10,7 +10,6 @@ import { ChipMenu } from '../FolderMenu/ChipMenu';
 import { Toast } from '../Toast/Toast';
 import { SELF_ID } from './TestActions';
 import { PreviewSheet, SendSheet } from './SendSheet';
-import { copyText } from '../../utils/clipboard';
 import { SettingChoice } from './TestSettings';
 import { TestInfoRow, TestSettingsFeed } from './TestSettingsFeed';
 import { TestWallpaper } from './TestWallpaper';
@@ -114,7 +113,7 @@ interface TaskSettingsProps {
  * Экран «Настройка задания»: шапка с названием и сердечком, описание, бланк, пример выполнения и предпросмотр,
  * информация, интерпретация (в начале подходы), особенности (комментарий, состояние), правила назначения
  * (постоянное задание с числом записей, а у обычного срок и напоминание), сообщение клиенту
- * и кнопка «Пройти» в центре нижней панели.
+ * и кнопка «Отправить» в центре нижней панели.
  */
 export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack }: TaskSettingsProps) {
   const variants = useTaskVariants();
@@ -275,7 +274,6 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const taskUrl = variant
     ? shared?.variant === variant ? shared.url : undefined
     : `${window.location.href.split('#')[0]}#/tasks/${task.id}`;
-  const copyUrl = (url: string) => void copyText(url).then((ok) => notify(ok ? 'Ссылка скопирована' : 'Не удалось скопировать'));
 
   if (resultId) {
     return (
@@ -459,7 +457,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           {locked && <div className="ts-watermark ts-watermark--task" aria-hidden="true" />}
         </>
       )}
-      {showActions && (
+      {showActions && sheet !== 'send' && (
         <SettingsActions open={setSheet} disabled={missingText} />
       )}
 
@@ -497,7 +495,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
             setSheet(null);
           }} />
       )}
-      {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver} onCopy={copyUrl}
+      {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver}
         linkError={Boolean(variant && shared?.variant === variant && !shared.url)} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {
         setSheet(null);
         if (!rule) return openView('pass');

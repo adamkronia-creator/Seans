@@ -415,8 +415,8 @@
   --page-bottom: var(--scroll-bottom-tabbar);
 }
 
-[data-pm] .test-settings.test-document:has(> .test-settings__cta):has(> .question-size) {
-  --reading-bottom: calc(var(--bottom-dock-top) + var(--space-4));
+[data-pm] .test-settings.test-document:has(> .test-pass__cta > .settings-actions:not(.is-leaving)):has(> .question-size) {
+  --reading-bottom: var(--scroll-bottom-actions);
 }
 
 [data-pm] .test-settings.test-document:has(> .question-size) .test-settings__scroll {

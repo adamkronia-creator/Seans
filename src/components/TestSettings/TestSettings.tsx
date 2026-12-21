@@ -11,7 +11,6 @@ import { OptionHelp } from '../OptionHelp/OptionHelp';
 import { HelpContext } from '../OptionHelp/HelpScenes';
 import { SELF_ID } from './TestActions';
 import { PreviewSheet, SendSheet } from './SendSheet';
-import { copyText } from '../../utils/clipboard';
 import { sendMessage } from '../../data/chatStore';
 import { logStep } from '../../data/clientStore';
 import type { LibraryTest } from '../../data/library';
@@ -353,7 +352,6 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
     if (id === 'maxim') logStep('test', test.id, 'sent');
   };
   const testUrl = `${window.location.href.split('#')[0]}#/tests/${test.id}`;
-  const copyUrl = (url: string) => void copyText(url).then((ok) => notify(ok ? 'Ссылка скопирована' : 'Не удалось скопировать'));
 
   // Бланк, заключение и прохождение открываются как следующий экран: выезжают справа, «назад» возвращает к настройкам
   const openView = (next: View) => transition(() => setView(next), next === 'settings' ? 'back' : 'forward');
@@ -518,7 +516,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       {locked ? (
         <div className="ts-watermark" aria-hidden="true" />
       ) : (
-        <SettingsActions open={setSheet} disabled={missingText} hasBlank={Boolean(blank)} />
+        sheet !== 'send' && <SettingsActions open={setSheet} disabled={missingText} hasBlank={Boolean(blank)} />
       )}
       </>
       )}
@@ -534,7 +532,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         </PreviewSheet>
       )}
       {sheet === 'send' && (
-        <SendSheet noun="тест" title={test.title} url={testUrl} chatId={chatId} onDeliver={deliver} onCopy={copyUrl} onPass={() => { setSheet(null); if (testBlank(test.id)) openView('pass'); else notify('Прохождение этого теста пока недоступно'); }} onClose={() => setSheet(null)} />
+        <SendSheet noun="тест" title={test.title} url={testUrl} chatId={chatId} onDeliver={deliver} onPass={() => { setSheet(null); if (testBlank(test.id)) openView('pass'); else notify('Прохождение этого теста пока недоступно'); }} onClose={() => setSheet(null)} />
       )}
     </section>
     </HelpContext.Provider>

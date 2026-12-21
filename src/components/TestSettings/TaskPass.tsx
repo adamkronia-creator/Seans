@@ -1,4 +1,4 @@
-import { DockHandle } from '../TabBar/DockHandle';
+import { PassActions } from './SettingsActions';
 import { useTaskProgress } from './useTaskProgress';
 import { baseExercise, Exercise, ExerciseFinish, useExerciseMotion } from './TaskMotion';
 import { ActivityClock, useActivityClock } from './ActivitySchedule';
@@ -10,7 +10,7 @@ import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, setTaskRunS
 import { valuesFilled, JOURNAL_FORM, progressOf, TASK_DEADLINES, type PermanentRule, type TaskValues, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
 import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
-import { ConfirmSheet, FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, entryStep, taskSteps, unfilledText, type TaskStep } from './PassParts';
+import { ConfirmSheet, FillMeter, PassStrip, TaskPassHeader, TaskStepMenu, entryStep, taskSteps, unfilledText, type TaskStep } from './PassParts';
 import { TaskForm } from './TaskForm';
 import { RegulationPanel } from './TestBlank';
 import { REGULATION_TITLE } from './FormPanel';
@@ -181,12 +181,11 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
       </div>
 
       <div className="test-settings__cta test-pass__cta">
-        <DockHandle />
         {!header && !finished && lastStep && <FillMeter done={done} total={total} />}
         {finished && client ? (
-          <TaskPassButtons capsule={Boolean(header)} label={client.assignment ? 'К журналу' : 'Завершить'} onNext={client.onExit} />
+          <PassActions label={client.assignment ? 'К журналу' : 'Завершить'} onNext={client.onExit} />
         ) : (
-          <TaskPassButtons capsule={Boolean(header)} label={nextLabel} advance={!lastStep}
+          <PassActions label={nextLabel} last={lastStep}
             onBack={at > 0 ? () => goTo(steps[at - 1]) : undefined}
             onNext={lastStep ? tryFinish : () => advance()} />
         )}

@@ -178,26 +178,7 @@
   }
 }
 
-.send-tools {
-  display: flex;
-  flex: none;
-  justify-content: center;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--sheet-gutter);
-}
-
-.send-tools__item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  width: 96px;
-  min-width: 0;
-  color: var(--text-primary);
-  font: var(--type-caption);
-  text-align: center;
-}
-
+/* Эти же круги используются в меню вложений. */
 .send-tools__disc {
   display: flex;
   align-items: center;
@@ -215,9 +196,26 @@
   outline-offset: var(--controls-outline-offset);
 }
 
-.send-tools__disc--accent {
-  background: var(--accent-gradient-circle);
-  color: var(--action-primary-text);
+[data-pm] .sheet.send-sheet[data-with-tabs] {
+  padding-bottom: var(--scroll-bottom-actions);
+}
+
+.send-sheet__dock {
+  position: absolute;
+  bottom: 0;
+  width: min(100%, 480px);
+  height: var(--bottom-dock-top);
+  z-index: 3;
+}
+
+.send-sheet__dock .settings-actions {
+  position: absolute;
+  inset-inline: var(--page-gutter);
+  bottom: 100%;
+}
+
+.sheet-overlay.is-leaving[aria-hidden] .send-sheet__dock {
+  display: none;
 }
 
 [data-pm] .sheet:not(.send-sheet) .search-field {
@@ -228,10 +226,6 @@
 .send-tools__error {
   margin: 0;
   text-align: center;
-}
-
-.send-tools__item:disabled {
-  opacity: 0.5;
 }
 
 .send-row__pick {
@@ -286,4 +280,24 @@
 [data-pm] .send-sheet .send-list button.send-row__pick[aria-pressed]:not(:focus-visible) {
   outline: none;
   background: transparent;
+}
+
+/* Над клавиатурой нет нижней системной полосы. Оставляем место хотя бы для одной строки. */
+.sheet-overlay[data-keyboard]:has(> .send-sheet__dock) {
+  --safe-bottom: 0px;
+}
+.sheet-overlay:has(> .send-sheet__dock) {
+  container: send-viewport / size;
+}
+@container send-viewport (max-height: 480px) {
+  [data-pm] .sheet.send-sheet[data-with-tabs] {
+    max-height: calc(100% - var(--space-6));
+    padding-bottom: calc(var(--bottom-dock-top) + var(--size-touch) + var(--space-2));
+  }
+  .send-sheet__filters { padding-bottom: var(--space-2); }
+  .send-sheet__search { padding-top: var(--space-2); }
+  .send-list { gap: var(--space-2); }
+}
+@container send-viewport (max-height: 340px) {
+  .send-sheet__folders { display: none; }
 }

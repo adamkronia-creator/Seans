@@ -1,3 +1,6 @@
+import { createPortal } from 'react-dom';
+import Plane from '../../assets/icons/solar/plane-bold.svg?react';
+import Right from '../../assets/icons/solar/arrow-right.svg?react';
 import type { CSSProperties } from 'react';
 import chat from '../../assets/icons/solar/tabs/Linear/chat-round-dots.svg?url';
 import fire from '../../assets/icons/solar/tabs/Linear/fire-square.svg?url';
@@ -24,6 +27,16 @@ const ITEMS = [
   { id: 'profile', label: 'Профиль' },
 ] as const;
 
+// Открытие и закрытие листа не всегда используют View Transitions.
+function enterSymbol(node: HTMLSpanElement | null) {
+  if (!node || document.documentElement.hasAttribute('data-transition') || reducedMotion()) return;
+  node.animate([
+    { opacity: 0, transform: 'rotate(-40deg) scale(.5)' },
+    { opacity: 1, transform: 'rotate(3deg) scale(1.06)', offset: .7 },
+    { transform: 'none' },
+  ], { duration: 250, easing: 'ease-out' });
+}
+
 function TabGlyph({ src }: { src: string }) {
   return <span className="tabbar__glyph" style={{ '--glyph': `url("${src}")` } as CSSProperties} />;
 }
@@ -43,16 +56,21 @@ export function TabBar({ active, onChange }: TabBarProps) {
   const unread = useUnreadTotal();
   const { action } = useLayer();
 
+  const symbol = action?.icon ?? 'plus';
+  const Icon = { plus: IconPlus, send: Plane, play: IconPass, next: Right }[symbol];
+
   function select(id: TabId | 'create') {
     if (id !== active && !reducedMotion() && matchMedia('(pointer: coarse)').matches) {
       navigator.vibrate?.(8);
     }
-    if (id !== 'create') onChange(id);
-    else if (action) action.onClick?.();
+    if (id !== 'create') {
+      action?.onLeave?.();
+      onChange(id);
+    } else if (action) action.onClick?.();
     else navigate('/new', 'forward', active);
   }
 
-  return (
+  const bar = (
     <nav className="tabbar" aria-label="Разделы">
       {ITEMS.map((item) => (
         <button
@@ -61,15 +79,16 @@ export function TabBar({ active, onChange }: TabBarProps) {
           className={item.id === 'create' ? 'tabbar__create' : 'tabbar__item'}
           onClick={() => select(item.id)}
           aria-label={item.id === 'create' && action ? action.label : item.label}
-          aria-haspopup={item.id === 'create' && action ? 'dialog' : undefined}
+          data-action={item.id === 'create' ? symbol : undefined}
+          aria-haspopup={item.id === 'create' && symbol === 'send' ? 'dialog' : undefined}
           aria-busy={item.id === 'create' && action && !action.onClick ? true : undefined}
           disabled={item.id === 'create' && action?.disabled}
           aria-current={item.id === active ? 'page' : undefined}
           aria-description={item.id === 'messages' && unread > 0 ? `Непрочитанных чатов: ${unread}` : undefined}
         >
           {item.id === 'create' ? (
-            <span className="tabbar__symbol" data-play={action ? '' : undefined}>
-              {action ? <IconPass /> : <IconPlus aria-hidden="true" />}
+            <span key={symbol} ref={action ? enterSymbol : undefined} className="tabbar__symbol">
+              <Icon aria-hidden="true" />
             </span>
           ) : (
             <span className="tabbar__icon" aria-hidden="true">
@@ -85,4 +104,5 @@ export function TabBar({ active, onChange }: TabBarProps) {
       ))}
     </nav>
   );
+  return action?.host ? createPortal(bar, action.host) : bar;
 }

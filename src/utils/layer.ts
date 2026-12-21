@@ -6,6 +6,10 @@ import { createContext, useContext } from 'react';
  */
 
 export interface TabAction {
+  icon: 'send' | 'play' | 'next';
+  /** В окне отправки тот же ряд вкладок переезжает в нижнюю часть окна. */
+  host?: HTMLElement | null;
+  onLeave?: () => void;
   label: string;
   disabled: boolean;
   onClick?: () => void;

@@ -1,4 +1,4 @@
-import { DockHandle } from '../TabBar/DockHandle';
+import { PassActions } from './SettingsActions';
 import type { TestProgress } from './TestHeader';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { Completion } from '../../data/resultMode';
@@ -7,7 +7,6 @@ import type { TestBlankData } from '../../data/testBlank';
 import { Toast } from '../Toast/Toast';
 import { useSheet } from '../EditSheet/useSheet';
 import { ClientIntro, testFacts } from './ClientParts';
-import { TaskPassButtons } from './PassParts';
 import { RegulationPanel } from './TestBlank';
 import { REGULATION_TITLE } from './FormPanel';
 import { TestDone } from './TestDone';
@@ -208,13 +207,12 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
       </div>
 
       <div className="test-settings__cta test-pass__cta">
-        <DockHandle />
         {finished && client ? (
-          <TaskPassButtons capsule label="Завершить" onNext={client.onExit} />
+          <PassActions label="Завершить" onNext={client.onExit} />
         ) : step < 0 ? (
-          <TaskPassButtons capsule advance label={answered > 0 || returnTo !== null ? 'Продолжить' : 'Начать'} onNext={start} />
+          <PassActions label={answered > 0 || returnTo !== null ? 'Продолжить' : 'Начать'} onNext={start} />
         ) : (
-          <TaskPassButtons capsule label={step < total - 1 ? 'Далее' : 'Завершить тест'} advance={step < total - 1}
+          <PassActions label={step < total - 1 ? 'Далее' : 'Завершить тест'} last={step === total - 1}
             onBack={() => goTo(step - 1)} disabled={step < total - 1 && run.answers[step] === undefined}
             onNext={step < total - 1 ? () => goTo(step + 1) : finish} />
         )}

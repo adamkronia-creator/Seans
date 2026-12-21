@@ -24,7 +24,7 @@ export function useExerciseMotion(ref: RefObject<HTMLDivElement>, step: string, 
     if (!host) return;
     const page = host.closest('.task-document');
     const paper = page?.querySelector<HTMLElement>(':scope > .test-wallpaper');
-    const next = page?.querySelector<HTMLElement>(':scope > .test-pass__cta .task-pass__buttons .test-settings__cta-button');
+    const next = page?.querySelector<HTMLElement>(':scope > .test-pass__cta [data-step-next]');
     const panels = () => Array.from(host.querySelectorAll<HTMLElement>('.tf-entry-panel'));
     if (initial.current.step !== step) {
       initial.current = { step, resume: undefined };

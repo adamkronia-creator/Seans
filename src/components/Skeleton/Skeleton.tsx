@@ -12,7 +12,7 @@ export function ScreenSkeleton({ settings = false }: { settings?: boolean }) {
   const { setAction } = useLayer();
   useLayoutEffect(() => {
     if (!settings) return;
-    setAction?.({ label: 'Пройти', disabled: true });
+    setAction?.({ icon: 'send', label: 'Отправить', disabled: true });
     return () => setAction?.(undefined);
   }, [setAction, settings]);
 
