@@ -1,23 +1,39 @@
-import { useEffect, useState, type ComponentType, type CSSProperties, type SVGProps } from 'react';
-import {
-  IconMessages,
-  IconProfile,
-  IconTasks,
-  IconTests,
-} from '../icons';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import chatLinear from '../../assets/icons/solar/tabs/Linear/chat-round-dots.svg?url';
+import chatBoldDuotone from '../../assets/icons/solar/tabs/BoldDuotone/chat-round-dots.svg?url';
+import fireLinear from '../../assets/icons/solar/tabs/Linear/fire-square.svg?url';
+import fireBoldDuotone from '../../assets/icons/solar/tabs/BoldDuotone/fire-square.svg?url';
+import documentLinear from '../../assets/icons/solar/tabs/Linear/document-text.svg?url';
+import documentBoldDuotone from '../../assets/icons/solar/tabs/BoldDuotone/document-text.svg?url';
+import userLinear from '../../assets/icons/solar/tabs/Linear/user.svg?url';
+import userBoldDuotone from '../../assets/icons/solar/tabs/BoldDuotone/user.svg?url';
+import { Avatar } from '../Avatar/Avatar';
+import { useProfile } from '../../data/profile';
+import { useLayer } from '../../utils/layer';
+import { reducedMotion } from '../../utils/swipe';
 import { Badge } from '../Badge/Badge';
 import { useUnreadTotal } from '../../data/chatStore';
 import './TabBar.css';
 
 export type TabId = 'messages' | 'tests' | 'tasks' | 'profile';
 
-// label — название для экранных читалок (подписей под значками нет)
-const TABS: { id: TabId; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
-  { id: 'tasks', label: 'Задания', Icon: IconTasks },
-  { id: 'tests', label: 'Диагностика', Icon: IconTests },
-  { id: 'messages', label: 'Диалоги', Icon: IconMessages },
-  { id: 'profile', label: 'Профиль', Icon: IconProfile },
-];
+const TABS = [
+  { id: 'tasks', label: 'Задания', linear: fireLinear, selected: fireBoldDuotone },
+  { id: 'tests', label: 'Диагностика', linear: documentLinear, selected: documentBoldDuotone },
+  { id: 'messages', label: 'Чаты', linear: chatLinear, selected: chatBoldDuotone },
+  { id: 'profile', label: 'Профиль', linear: userLinear, selected: userBoldDuotone },
+] as const;
+
+function TabGlyph({ src }: { src: string }) {
+  // Маска сохраняет обе степени прозрачности Solar Bold Duotone.
+  return <span className="tabbar__glyph" style={{ '--glyph': `url("${src}")` } as CSSProperties} />;
+}
+
+function ProfileIcon({ fallback }: { fallback: string }) {
+  const { avatarId, thumbs } = useProfile();
+  const photo = avatarId && thumbs[avatarId];
+  return photo ? <Avatar src={photo} size={28} /> : <TabGlyph src={fallback} />;
+}
 
 interface TabBarProps {
   active: TabId;
@@ -30,36 +46,46 @@ let lastIndex: number | null = null;
 export function TabBar({ active, onChange }: TabBarProps) {
   const unread = useUnreadTotal();
   const target = TABS.findIndex((t) => t.id === active);
-  const [shown, setShown] = useState(lastIndex ?? target);
-  useEffect(() => {
+  const { top } = useLayer();
+  const pill = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    if (!top) return;
+    const previous = lastIndex;
     lastIndex = target;
-    if (shown === target) return;
-    // Плашка сначала рисуется на старом месте, и только потом получает новое: тогда переход виден
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => setShown(target)));
-    return () => cancelAnimationFrame(id);
-  }, [target, shown]);
+    if (previous === null || previous === target || reducedMotion()) return;
+    // У каждого экрана своя панель. Переносим только плашку, сразу показывая верный раздел.
+    pill.current?.animate([
+      { transform: `translateX(${previous * 100}%)` },
+      { transform: `translateX(${target * 100}%)` },
+    ], { duration: 300, easing: 'cubic-bezier(.22,.8,.26,1)' });
+  }, [target, top]);
+
   return (
-    // Внешняя обёртка — стекло: размывает то, что под капсулой, и больше ничего. Само имя для перехода (view-transition-name) получает
-    // внутренняя панель (заливка, рамка, значки, плашка): у элемента с таким именем собственное размытие в Chrome пропадает, и на время
-    // перехода капсула мигала бы чёткими строками под ней (стили — в pm-chats.css и motion.css)
     <div className="tabbar-glass">
-      <nav className="tabbar" aria-label="Разделы" style={{ '--tab-index': shown } as CSSProperties}>
-        {/* Подвижная плашка выбранного раздела (видна у плавающей капсулы, см. pm-chats.css): при смене раздела скользит к новому */}
-        <span className="tabbar__pill" aria-hidden="true" />
-        {TABS.map(({ id, label, Icon }) => (
+      <nav className="tabbar" aria-label="Разделы" style={{ '--tab-index': target } as CSSProperties}>
+        <span ref={pill} className="tabbar__pill" aria-hidden="true" />
+        {TABS.map(({ id, label, linear, selected }) => (
           <button
             key={id}
             type="button"
             className={`tabbar__item${id === active ? ' tabbar__item--active' : ''}`}
-            onClick={() => onChange(id)}
+            onClick={() => {
+              if (id !== active && !reducedMotion() && matchMedia('(pointer: coarse)').matches) {
+                navigator.vibrate?.(8);
+              }
+              onChange(id);
+            }}
             aria-label={label}
             aria-current={id === active ? 'page' : undefined}
             aria-description={id === 'messages' && unread > 0 ? `Непрочитанных чатов: ${unread}` : undefined}
           >
-            <span className="tabbar__icon">
-              <Icon aria-hidden="true" />
-              {id === 'messages' && unread > 0 && (
-                <span className="tabbar__badge" aria-hidden="true">
+            <span className="tabbar__icon" aria-hidden="true">
+              {id === 'profile'
+                ? <ProfileIcon fallback={id === active ? selected : linear} />
+                : <TabGlyph src={id === active ? selected : linear} />}
+              {id === 'messages' && (
+                <span className="tabbar__badge">
                   <Badge count={unread} />
                 </span>
               )}

@@ -43,7 +43,7 @@
 }
 
 .screen[data-action-dock] .tabbar-glass {
-  translate: 0 calc((1 - var(--dock-progress)) * 100%);
+  translate: 0 calc((1 - var(--dock-progress)) * var(--bottom-dock-top));
 }
 
 .screen[data-action-dock]:not([data-dock-open]) .tabbar-glass {

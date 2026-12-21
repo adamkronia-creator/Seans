@@ -1,6 +1,7 @@
 import { ActivityReminder } from './components/TestSettings/ActivitySchedule';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TabBar, type TabId } from './components/TabBar/TabBar';
+import { reducedMotion } from './utils/swipe';
 import { registerTabSwitch } from './utils/tabNav';
 import { ChatPage } from './pages/ChatPage/ChatPage';
 import { ChatJournalScreen, ChatResultScreen, ChatSentTestScreen, ChatTaskScreen, ChatTestScreen } from './pages/ChatPage/ChatScreens';
@@ -150,7 +151,16 @@ export default function App() {
     // Нажатие на «Сообщения» ведёт на список чатов; открытая настройка теста закрывается
     const toRoot = current !== '/' && (id === 'messages' || current.startsWith('/tests/') || current.startsWith('/tasks/')
       || Boolean(appRef.current?.querySelector('.screen[data-layer=top][data-dock-open]')));
-    if (id === active && !toRoot) return;
+    if (id === active && !toRoot) {
+      if (current === '/' && !kind) {
+        const screen = appRef.current?.querySelector('.screen[data-layer=top]');
+        const list = screen?.querySelector<HTMLElement>(
+          '.swipe-pager__page:not([inert]) > :is(.messages__list, .library-page__page), .profile__scroll',
+        );
+        list?.scrollTo({ top: 0, behavior: reducedMotion() ? 'instant' : 'smooth' });
+      }
+      return;
+    }
     // Уходя из раздела, запоминаем, что в нём открыто; вернувшись, открываем это же
     if (id !== active) {
       const library = active === 'tests' || active === 'tasks';

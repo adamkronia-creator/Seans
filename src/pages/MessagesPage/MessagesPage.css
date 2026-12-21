@@ -1,11 +1,11 @@
 /*
  * Экран «Диалоги» по макету: белая шапка без линии (фото, «Чаты» и «Ваши диалоги», значки поиска и уведомлений, чипсы), список прямо на фоне,
- * белая нижняя панель. Размеры — токены сетки 4: высота шапки и поля списка складываются из них, измерять в скрипте нечего.
+ * плавающая панель разделов. Размеры — токены сетки 4: высота шапки и поля списка складываются из них, измерять в скрипте нечего.
  */
 .messages {
   /* Шапка: безопасная зона и space-4 до фото, строка с фото (size-avatar-sm), space-4 до чипсов, чипсы (space-8), space-3 и линия, как у нижней панели */
   --pm-top: calc(var(--safe-top) + var(--space-4) + var(--size-avatar-sm) + var(--space-4) + var(--space-8) + var(--space-3));
-  /* Плавающая нижняя панель: высота, отступ над безопасной зоной space-3 и запас space-4 под последней строкой */
+  /* Плавающая нижняя панель: высота, отступ над безопасной зоной --tabbar-gap и запас space-4 под последней строкой */
   --pm-bottom: var(--scroll-bottom-tabbar);
   /* Подсказка (уведомления папки, чат в архиве) стоит над нижней панелью */
   --toast-bottom: calc(var(--pm-bottom) + var(--space-4));
@@ -293,11 +293,23 @@
   overflow-anchor: none;
 }
 
-/* Новый чат: круглая кнопка справа над нижней панелью, как в Telegram (низ = верх панели + space-4) */
+/* В конце списка вся последняя строка доступна даже при видимой кнопке. */
+.messages--dialogs:has(> .messages__fab) .messages__list {
+  --pm-bottom: calc(var(--actions-bottom) + var(--size-bar) + var(--block-gap));
+}
+
+/* За краем кнопки не должны торчать фрагменты времени и счётчиков. */
+.messages--dialogs:not([data-hide-fab]):has(> .messages__fab) .messages__list {
+  --fab-x: calc(var(--page-gutter) + var(--size-bar) / 2);
+  --fab-y: calc(var(--actions-bottom) + var(--size-bar) / 2);
+  mask-image: radial-gradient(circle at right var(--fab-x) bottom var(--fab-y), transparent var(--space-10), black var(--size-bar));
+}
+
+/* Новый чат */
 .messages__fab {
   position: absolute;
-  right: var(--space-4);
-  bottom: var(--pm-bottom);
+  right: var(--page-gutter);
+  bottom: var(--actions-bottom);
   z-index: 4;
   display: flex;
   align-items: center;
@@ -308,7 +320,7 @@
   background: var(--accent-gradient-circle);
   color: var(--palette-white); /* grid:ok — белый знак на синем круге */
   font-size: var(--size-icon-lg);
-  box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 20%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 24%), 0 4px 16px rgb(0 12 32 / 22%);
   animation: fade-in var(--dur-base) ease-out backwards;
 }
 

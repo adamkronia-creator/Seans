@@ -335,15 +335,14 @@ html[data-transition]:not([data-vt-chat]) .screen[data-layer='top']:not([data-ac
 
 ::view-transition-group(tabbar) {
   animation: none;
-  border-radius: 24px 24px 0 0;
-  overflow: clip;
+  border-radius: var(--radius-pill);
 }
 
-::view-transition-old(tabbar):not(:only-child) { display: none; }
-::view-transition-new(tabbar) { animation: none; }
+::view-transition-old(tabbar):not(:only-child) { animation: none; opacity: 0; }
+::view-transition-new(tabbar) { animation: none; mix-blend-mode: normal; }
 
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(tabbar):only-child { animation: dock-exit 240ms ease-in both; }
   ::view-transition-new(tabbar):only-child { animation: dock-exit 280ms ease-in reverse both; }
-  @keyframes dock-exit { to { translate: 0 100%; } }
+  @keyframes dock-exit { to { translate: 0 calc(100% + var(--safe-bottom) + var(--space-2)); } }
 }

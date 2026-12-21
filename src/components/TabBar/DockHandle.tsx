@@ -59,10 +59,10 @@ export function DockHandle({ standalone }: { standalone?: TabId }) {
     if (!element || !e.isPrimary || e.button !== 0 || drag.current) return;
     const bar = element.querySelector<HTMLElement>('.tabbar-glass');
     if (!bar || !bar.offsetHeight) return;
-    // Системный отступ входит в фон панели, но не в ход кнопок.
-    const style = getComputedStyle(bar.querySelector('nav')!);
-    const height = bar.offsetHeight - parseFloat(style.paddingBottom) + parseFloat(style.paddingTop);
-    const start = (element.getBoundingClientRect().bottom - bar.getBoundingClientRect().top) / bar.offsetHeight;
+    // Панель уезжает за безопасную зону, а действия сдвигаются только на капсулу и зазор.
+    const style = getComputedStyle(bar);
+    const height = bar.offsetHeight + parseFloat(style.marginBottom);
+    const start = (element.getBoundingClientRect().bottom - bar.getBoundingClientRect().top) / (height + parseFloat(style.bottom));
     const speed = new VelocityTracker();
     speed.push(e.timeStamp, -e.clientY);
     ignoreClick.current = false;

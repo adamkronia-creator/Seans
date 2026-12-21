@@ -1,51 +1,165 @@
-/* Обёртка панели не участвует в раскладке: панель лежит там же, где лежала бы без неё. Стеклом обёртка становится только у плавающей
-   капсулы (pm-chats.css) */
+/* Размытие вынесено
+   за пределы nav, чтобы снимок View Transition не отключал его в Chrome. */
 .tabbar-glass {
-  display: contents;
+  /* У крайних вкладок дуги капсулы и индикатора имеют общий центр. */
+  --tab-inset: calc(var(--space-3) / 2);
+  --tab-width: calc(var(--space-16) + var(--space-2));
+  --bar-margin: max(var(--space-3), 50% - 2 * var(--tab-width) - var(--tab-inset));
+  --tab-accent: color-mix(in srgb, var(--palette-blue) 67%, var(--palette-black));
+  --tab-muted: color-mix(in srgb, var(--text-primary) 76%, var(--bg-raised));
+  --tab-rim: rgb(0 28 64 / 12%);
+  --tab-highlight: rgb(255 255 255 / 84%);
+  --tab-blur: blur(28px) saturate(110%);
+  --tab-edge: var(--bg-raised);
+  position: absolute;
+  z-index: 3;
+  bottom: var(--safe-bottom);
+  margin-bottom: var(--tabbar-gap);
+  inset-inline: var(--bar-margin);
+  height: var(--tabbar-height);
+  border-radius: var(--radius-pill);
+  -webkit-backdrop-filter: var(--tab-blur);
+  backdrop-filter: var(--tab-blur);
 }
 
-/* Нижняя панель разделов: четыре равных кнопок со значком 24 без подписей, выбранный — акцентным цветом, без рамок и кружков */
+:root[data-ink='light'] .tabbar-glass {
+  --tab-accent: color-mix(in srgb, var(--text-link) 85%, white);
+  --tab-edge: color-mix(in srgb, var(--bg-raised) 55%, var(--palette-black));
+  --tab-rim: rgb(255 255 255 / 13%);
+  --tab-highlight: rgb(255 255 255 / 17%);
+}
+
+/* Плавно гасим строки в просвете под капсулой, в том числе у индикатора «Домой». */
+.tabbar-glass::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: calc(-1 * var(--space-4)) calc(-1 * (var(--safe-bottom) + var(--tabbar-gap)));
+  width: min(100vw, 480px);
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--tab-edge) 70%, transparent) var(--tabbar-height),
+    var(--tab-edge) calc(var(--tabbar-height) + var(--space-6))
+  );
+}
+
 .tabbar {
-  display: flex;
-  flex-shrink: 0;
-  padding: 0 var(--space-1) var(--safe-bottom);
-  border-top: var(--hairline) solid var(--color-divider);
-  background: var(--color-bg-panel);
-}
-
-.tabbar__item {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  height: var(--size-tab);
-  color: var(--color-text-caption);
-  font-size: var(--size-icon);
-  transition: color 0.15s;
-}
-
-.tabbar__item--active {
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-  color: var(--color-accent);
-}
-
-/* Значок вкладки: число непрочитанных «Диалогов» сидит на его правом верхнем углу */
-.tabbar__icon {
   position: relative;
   display: flex;
+  align-items: center;
+  height: var(--tabbar-height);
+  padding-inline: var(--tab-inset);
+  border-radius: var(--radius-pill);
+  background: var(--bg-raised);
+  box-shadow:
+    inset 0 0 0 1px var(--tab-rim),
+    inset 0 1px 0 var(--tab-highlight),
+    0 2px 6px rgb(0 12 32 / 9%),
+    0 8px 28px rgb(0 12 32 / 19%);
 }
 
-.tabbar__badge {
-  position: absolute;
-  bottom: calc(100% - var(--size-badge) / 2);
-  left: calc(100% - var(--size-badge) / 2);
-  line-height: 0;
-  pointer-events: none;
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .tabbar {
+      background: linear-gradient(165deg, rgb(255 255 255 / 5%), transparent 58%),
+        color-mix(in srgb, var(--bg-raised) 82%, transparent);
+    }
+  }
 }
 
 .tabbar__pill {
-  display: none;
+  position: absolute;
+  left: var(--tab-inset);
+  width: calc((100% - 2 * var(--tab-inset)) / 4);
+  transform: translateX(calc(var(--tab-index) * 100%));
+  pointer-events: none;
+}
+
+.tabbar__pill::before {
+  content: '';
+  display: block;
+  height: calc(var(--tabbar-height) - 2 * var(--tab-inset));
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--text-link) 14%, transparent);
+  box-shadow: inset 0 1px var(--tab-highlight), inset 0 0 0 1px color-mix(in srgb, var(--tab-accent) 9%, transparent);
+}
+
+.tabbar__item {
+  --press-scale: .94;
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--space-12);
+  color: var(--tab-muted);
+  border-radius: var(--radius-pill);
+  touch-action: manipulation;
+}
+
+.tabbar__item--active {
+  --glyph-gradient: var(--accent-gradient-circle);
+  color: var(--tab-accent);
+}
+
+.tabbar__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--space-7);
+  height: var(--space-7);
+}
+
+.tabbar__glyph {
+  background: var(--glyph-gradient, linear-gradient(155deg, var(--text-icon), var(--tab-muted)));
+  -webkit-mask: var(--glyph) center / contain no-repeat;
+  mask: var(--glyph) center / contain no-repeat;
+  width: 100%;
+  height: 100%;
+}
+
+.tabbar__item--active .avatar {
+  scale: .86;
+  box-shadow: 0 0 0 1px var(--bg-raised), 0 0 0 3px currentColor;
+}
+
+.tabbar__item[data-pressed] { opacity: .8; }
+
+.tabbar__badge {
+  position: absolute;
+  top: calc(-1 * var(--space-1));
+  left: calc(100% - var(--space-2));
+  display: flex;
+  pointer-events: none;
+}
+
+.tabbar .tabbar__badge .badge {
+  height: var(--space-4);
+  min-width: var(--space-4);
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 650;
+  box-shadow: 0 0 0 1.5px var(--bg-raised);
+  background: var(--accent-gradient-badge);
+  color: var(--palette-white);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tabbar__item--active .tabbar__icon {
+    animation: tab-select 300ms ease-out;
+  }
+  @keyframes tab-select {
+    0% { scale: .94; }
+    52% { scale: 1.07; }
+    100% { scale: 1; }
+  }
+}
+
+@media (forced-colors: active) {
+  .tabbar__glyph { background: ButtonText; forced-color-adjust: none; }
+  .tabbar__item--active { outline: 2px solid Highlight; }
 }

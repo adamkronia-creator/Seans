@@ -79,18 +79,6 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* ——— Нижняя панель: белая, сверху линия 0,5 border-subtle; значки 24, неактивные text-icon, выбранный акцентный ——— */
-[data-pm] .tabbar {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 3;
-  padding: 0 var(--space-1) var(--safe-bottom);
-  border-top: var(--hairline) solid var(--divider);
-  background: var(--bg-canvas);
-}
-
 /* ——— Чипсы папок: отдельные пилюли высотой space-8 (32), зазор space-2; выбранный — градиент акцента, невыбранные без заливки, подпись text-chip ——— */
 /* Зазор задаёт ряд, а не чипс. Если экран на новой системе оставит «капсулу» (Chip с split), ряду там нужен gap: 0 */
 /* Ряд прокручивается вбок и обрезает всё, что выходит за него по вертикали: кольцу фокуса (4 снаружи) оставлено место, высота ряда прежняя */
@@ -251,23 +239,6 @@ html:has([data-pm]) body {
   background: var(--grad-circle);
   color: var(--action-primary-text);
   font-size: var(--size-icon-lg);
-}
-
-/* ——— Нижняя панель разделов: значки 24, выбранный — text-link ——— */
-[data-pm] .tabbar__item {
-  height: var(--size-bar);
-  color: var(--text-icon);
-  font-size: var(--size-icon-lg);
-}
-
-[data-pm] .tabbar__item--active {
-  color: var(--text-link);
-}
-
-/* Кружок накладывается на значок справа сверху: центр чуть правее верхнего правого угла и на 6 ниже верха значка */
-[data-pm] .tabbar__badge {
-  bottom: calc(100% - var(--space-4));
-  left: calc(100% - var(--space-2));
 }
 
 /* ——— Фокус с клавиатуры: focus-ring, не убирать ——— */
@@ -518,71 +489,10 @@ html:has([data-pm]) body {
   backdrop-filter: var(--glass-filter);
 }
 
-/* Нижний ряд на всю ширину. Безопасная зона входит в фон панели. */
-.screen[data-pm] .tabbar-glass {
-  display: block;
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  z-index: 3;
-  border-radius: var(--space-6) var(--space-6) 0 0;
-  -webkit-backdrop-filter: var(--glass-filter-panel);
-  backdrop-filter: var(--glass-filter-panel);
-}
-
-.screen[data-pm] .tabbar {
-  position: relative;
-  right: auto;
-  bottom: auto;
-  left: auto;
-  z-index: auto;
-  padding: var(--space-2) var(--space-3) calc(var(--space-2) + var(--safe-bottom));
-  height: var(--bottom-dock-top);
-  align-items: center;
-  border: 0;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--glass-fill-panel) 75%, var(--bg-raised));
-  box-shadow: 0 calc(-1 * var(--space-1)) var(--space-6) rgb(0 0 0 / 6%);
-}
-
-.screen[data-pm] .tabbar__item {
-  height: calc(var(--size-bar) - var(--space-2));
-  border-radius: var(--radius-full);
-}
-
-.screen[data-pm] .tabbar__item--active {
-  background: none;
-  box-shadow: none;
-}
-
 /* Закреплённые действия над панелью разделов используют её обводку. */
 [data-pm] :is(.test-settings__cta button:not(.dock-handle), .library-send__button, .folder-edit__done):not(:focus-visible) {
   outline: var(--controls-outline);
   outline-offset: var(--controls-outline-offset);
-}
-
-/* Плашка выбранного раздела одна на всю панель и скользит к новому разделу: ширина — четверть внутренней ширины, сдвиг — на номер раздела */
-.screen[data-pm] .tabbar__pill {
-  position: absolute;
-  left: var(--space-3);
-  display: block;
-  width: calc((100% - 2 * var(--space-3)) / 4);
-  height: calc(var(--size-bar) - var(--space-2));
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--text-link) 10%, transparent);
-  transform: translateX(calc(var(--tab-index, 0) * 100%));
-  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
-  pointer-events: none;
-}
-
-.screen[data-pm] .tabbar__item {
-  position: relative;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .screen[data-pm] .tabbar__pill {
-    transition: none;
-  }
 }
 
 /* В окне пересылки пустой элемент после «Избранного» оставляет промежуток перед остальными чатами. */
