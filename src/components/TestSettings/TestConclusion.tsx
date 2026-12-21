@@ -334,7 +334,7 @@ function RangeParagraph({ text }: { text: string }) {
       animation = node.animate([
         { clipPath: 'inset(0 0 ' + (100 - 100 / lines) + '%)' },
         { clipPath: 'inset(0 0 0%)' },
-      ], { duration: Math.min(180, (lines - 1) * 35), easing: 'steps(' + (lines - 1) + ', end)' });
+      ], { duration: 400, easing: 'steps(' + (lines - 1) + ', end)' });
     });
     observer.observe(node);
     return () => { observer.disconnect(); animation?.cancel(); };
