@@ -34,6 +34,7 @@
   --dock-height: calc(var(--tabbar-height) + var(--tabbar-rise));
   --bottom-dock-top: calc(var(--safe-bottom) + var(--dock-height));
   --scroll-bottom-tabbar: calc(var(--bottom-dock-top) + var(--block-gap));
+  --scroll-bottom-floating: calc(var(--scroll-bottom-tabbar) + var(--size-touch));
   --actions-gap: var(--space-3);
   --actions-bottom: calc(var(--bottom-dock-top) + var(--actions-gap));
   --scroll-bottom-actions: calc(var(--actions-bottom) + var(--size-touch) + var(--block-gap));
@@ -121,4 +122,19 @@
   gap: var(--block-gap);
   padding-bottom: var(--scroll-bottom-tabbar);
   scroll-padding-bottom: var(--scroll-bottom-tabbar);
+}
+
+/* Под парящими кнопками список затухает, последняя строка остаётся полностью видимой. */
+[data-pm] :is(.catalog-library .hub-results, .sheet.filter-sheet > .sheet__body,
+    .send-sheet[data-with-tabs] .send-sheet__recipients, .fp--settings:has(.fp__actions) .fp__scroll) {
+  padding-bottom: var(--scroll-bottom-floating);
+  scroll-padding-bottom: var(--scroll-bottom-floating);
+  --floating-list-mask: linear-gradient(to bottom,
+    transparent var(--fade-start, 0px),
+    black var(--fade-end, 0px),
+    black calc(100% - var(--scroll-bottom-floating)),
+    rgb(0 0 0 / 15%) calc(100% - var(--bottom-dock-top) - var(--space-8)),
+    transparent calc(100% - var(--bottom-dock-top)));
+  -webkit-mask-image: var(--floating-list-mask);
+  mask-image: var(--floating-list-mask);
 }

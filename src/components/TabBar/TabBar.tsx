@@ -1,4 +1,6 @@
 import { createPortal } from 'react-dom';
+import Check from '../../assets/icons/solar/check.svg?react';
+import Filter from '../../assets/icons/solar/filter-bold.svg?react';
 import Plane from '../../assets/icons/solar/plane-bold.svg?react';
 import Right from '../../assets/icons/solar/arrow-right.svg?react';
 import type { CSSProperties } from 'react';
@@ -16,6 +18,7 @@ import { reducedMotion } from '../../utils/swipe';
 import { Badge } from '../Badge/Badge';
 import { useUnreadTotal } from '../../data/chatStore';
 import './TabBar.css';
+import '../TestSettings/SettingsActions.css';
 
 export type TabId = 'messages' | 'tests' | 'tasks' | 'profile';
 
@@ -57,7 +60,7 @@ export function TabBar({ active, onChange }: TabBarProps) {
   const { action } = useLayer();
 
   const symbol = action?.icon ?? 'plus';
-  const Icon = { plus: IconPlus, send: Plane, play: IconPass, next: Right }[symbol];
+  const Icon = { plus: IconPlus, send: Plane, play: IconPass, next: Right, done: Check, filter: Filter }[symbol];
 
   function select(id: TabId | 'create') {
     if (id !== active && !reducedMotion() && matchMedia('(pointer: coarse)').matches) {
@@ -80,7 +83,7 @@ export function TabBar({ active, onChange }: TabBarProps) {
           onClick={() => select(item.id)}
           aria-label={item.id === 'create' && action ? action.label : item.label}
           data-action={item.id === 'create' ? symbol : undefined}
-          aria-haspopup={item.id === 'create' && symbol === 'send' ? 'dialog' : undefined}
+          aria-haspopup={item.id === 'create' && (symbol === 'send' || symbol === 'filter') ? 'dialog' : undefined}
           aria-busy={item.id === 'create' && action && !action.onClick ? true : undefined}
           disabled={item.id === 'create' && action?.disabled}
           aria-current={item.id === active ? 'page' : undefined}

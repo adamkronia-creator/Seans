@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react';
-import { Badge } from '../Badge/Badge';
+import { useId, useMemo, useState } from 'react';
+import { FilterDock } from './SearchFilters';
 import { Chip } from '../Chip/Chip';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
 import { countFilters, facetCounts, listIds, type Catalog, type Filters, type ViewQuery } from '../../data/libraryQuery';
-import { plural } from '../../data/taskValues';
 import '../EditSheet/EditSheet.css';
 import './LibraryFilters.css';
 
@@ -19,14 +18,16 @@ interface FilterSheetProps {
   noun: [string, string, string];
   onApply: (filters: Filters) => void;
   onClose: () => void;
+  onLeave: () => void;
 }
 
 /**
  * Окно фильтров. У каждого пункта число материалов, которое он даст при остальных выбранных условиях и запросе;
  * пункт, который даст ноль, недоступен. Внизу сразу видно итог («Показать 3 теста»), применяется по кнопке.
  */
-export function FilterSheet({ catalog, view, scope, favorites, noun, onApply, onClose }: FilterSheetProps) {
+export function FilterSheet({ catalog, view, scope, favorites, noun, onApply, onClose, onLeave }: FilterSheetProps) {
   useSheet(onClose);
+  const dockId = useId();
   const [draft, setDraft] = useState<Filters>(view.filters);
   const counts = useMemo(() => facetCounts(catalog, { ...view, filters: draft }, scope), [catalog, view, draft, scope]);
   const total = useMemo(() => listIds(catalog, { ...view, filters: draft }, scope, favorites).ids.length, [catalog, view, draft, scope, favorites]);
@@ -42,7 +43,7 @@ export function FilterSheet({ catalog, view, scope, favorites, noun, onApply, on
 
   return (
     <SheetOverlay onClose={onClose}>
-      <div className="sheet filter-sheet" role="dialog" aria-modal="true" aria-label="Фильтры">
+      <div className="sheet filter-sheet" aria-owns={dockId} role="dialog" aria-modal="true" aria-label="Фильтры">
         <div className="sheet__body">
           {catalog.facets.map((facet) => (
             <section key={facet.id} className="sheet__card filter-group" aria-label={facet.label}>
@@ -61,24 +62,14 @@ export function FilterSheet({ catalog, view, scope, favorites, noun, onApply, on
             </section>
           ))}
         </div>
-        <div className="sheet__footer">
-          <button type="button" className="sheet__button" disabled={countFilters(draft) === 0} onClick={() => setDraft({})}>
-            Сбросить
-          </button>
-          <button
-            type="button"
-            className="sheet__button sheet__button--primary filter-sheet__apply"
-            aria-label={`Показать ${total} ${plural(total, noun)}`}
-            disabled={total === 0}
-            onClick={() => {
-              onApply(draft);
-              onClose();
-            }}
-          >
-            Показать <Badge count={total} variant="inverse" showZero />
-          </button>
-        </div>
       </div>
+      <FilterDock id={dockId} total={total} noun={noun} canReset={countFilters(draft) > 0}
+        onReset={() => setDraft({})} onFilter={onClose} onLeave={onLeave}
+        onShow={() => {
+          onApply(draft);
+          onClose();
+        }}
+      />
     </SheetOverlay>
   );
 }

@@ -98,38 +98,3 @@
   flex-direction: column;
   min-width: 0;
 }
-
-/* «Готово» в режиме перестановки чипсов: активная кнопка во всю ширину над капсулой разделов, как «Пройти или отправить» */
-.folder-edit__actions {
-  position: absolute;
-  inset-inline: var(--page-gutter);
-  bottom: var(--actions-bottom);
-  z-index: 15;
-}
-
-.folder-edit__done {
-  width: 100%;
-  height: var(--size-touch, 44px);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--glass-chip-active, var(--accent-gradient));
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  color: var(--action-primary-text, var(--color-accent-on));
-  font: var(--type-label);
-  font-weight: 600;
-  animation: folder-done-in 0.22s var(--ease-ios, ease-out) backwards;
-}
-
-@keyframes folder-done-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .folder-edit__done {
-    animation: none;
-  }
-}

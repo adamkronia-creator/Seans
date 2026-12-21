@@ -68,10 +68,11 @@ interface Props {
   tools?: ReactNode;
   topics?: ReactNode;
   filterKey?: string;
-  onReset?: () => void;
+  dock?: ReactNode;
+  showAll?: boolean;
 }
 
-export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen, tools, topics, filterKey, onReset }: Props) {
+export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen, tools, topics, filterKey, dock, showAll }: Props) {
   const { top } = useLayer();
   useBackHandler(true, onClose);
   useEffect(() => top ? guardBack(onClose) : undefined, [top, onClose]);
@@ -84,7 +85,7 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
   }, [scope, top]);
   const root = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
-  const typed = !!query.trim() || Boolean(filterKey);
+  const typed = showAll || !!query.trim() || Boolean(filterKey);
   const categories = [['all', 'Чаты'], ['group', 'Общие чаты'], ['channel', 'Каналы']];
   const position = useRef(0);
   const onPosition = useCallback((value: number, via?: PositionVia) => {
@@ -111,7 +112,9 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
     if (!viewport || !node) return;
     const fit = () => {
       const bottom = node.parentElement?.getBoundingClientRect().bottom ?? innerHeight;
-      node.style.bottom = Math.max(0, bottom - viewport.offsetTop - viewport.height) + 'px';
+      const covered = Math.max(0, bottom - viewport.offsetTop - viewport.height);
+      node.style.bottom = covered + 'px';
+      node.toggleAttribute('data-keyboard', covered > 80);
     };
     fit();
     viewport.addEventListener('resize', fit);
@@ -156,6 +159,7 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
     const mode = recentMode ? 'recent' : typed ? 'search' : 'category';
     return (
       <div className="hub-results">
+        {tools}
         <div className="hub-content" key={mode}>
           {recentMode && topics}
           {recentMode && shortcuts.length > 0 && (
@@ -173,7 +177,6 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
                 {!recentMode && <Badge count={rows.length} variant="neutral" showZero />}
               </h2>
               {recentMode && visits.length > 0 && <button type="button" className="hub-clear" onClick={clear}>Очистить</button>}
-              {filterKey && <button type="button" className="hub-clear" onClick={onReset}>Сбросить фильтры</button>}
             </div>
           )}
           {rows.length ? <ResultRows>{rows.map((entry) => button(entry, false))}</ResultRows> : (
@@ -188,8 +191,8 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
   if (scope !== 'chats') {
     return (
       <section ref={root} className="search-hub" aria-label="Поиск">
-        {tools}
         {results()}
+        {dock}
       </section>
     );
   }

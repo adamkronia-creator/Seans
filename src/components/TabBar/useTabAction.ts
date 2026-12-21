@@ -1,0 +1,17 @@
+import { useLayoutEffect, useRef } from 'react';
+import { type TabAction, useLayer } from '../../utils/layer';
+
+// Обработчики меняются вместе с содержимым экрана, а саму панель обновляем только при смене состояния.
+export function useTabAction(action: TabAction) {
+  const { setAction } = useLayer();
+  const latest = useRef(action);
+  useLayoutEffect(() => { latest.current = action; });
+  const { icon, label, disabled, host } = action;
+  useLayoutEffect(() => {
+    setAction?.({ icon, label, disabled, host,
+      onClick: () => latest.current.onClick?.(),
+      onLeave: () => latest.current.onLeave?.(),
+    });
+    return () => setAction?.(undefined);
+  }, [setAction, icon, label, disabled, host]);
+}

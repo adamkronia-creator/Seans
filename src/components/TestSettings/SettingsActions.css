@@ -1,4 +1,19 @@
-/* Все три состояния используют одну сетку. Пространство между кнопками пропускает касания. */
+/* Неподвижная панель внутри поиска и поверх прокручиваемого листа. */
+.action-dock {
+  position: absolute;
+  bottom: 0;
+  width: min(100%, 480px);
+  height: var(--bottom-dock-top);
+  z-index: 3;
+}
+
+.action-dock .settings-actions {
+  position: absolute;
+  inset-inline: var(--page-gutter);
+  bottom: 100%;
+}
+
+/* Пространство между кнопками пропускает касания. */
 .settings-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -52,14 +67,14 @@
 
 @media (max-width: 352px) {
   .settings-actions > button { gap: var(--space-1); font-size: 13px; }
-  .send-sheet__dock .settings-actions { gap: var(--size-control); }
+  .action-dock .settings-actions { gap: var(--size-control); }
 }
 
 @media (max-width: 312px) {
   .settings-actions svg { display: none; }
 }
 
-.send-sheet__dock .settings-actions > button:not(:focus-visible) {
+:is(.action-dock, .fp) .settings-actions > button:not(:focus-visible) {
   outline: var(--controls-outline);
   outline-offset: var(--controls-outline-offset);
 }

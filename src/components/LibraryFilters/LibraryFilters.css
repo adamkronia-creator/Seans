@@ -87,17 +87,21 @@
 
 
 [data-pm] .sheet.filter-sheet:has(> .sheet__close) {
-  --sheet-top: calc(var(--safe-top) + var(--header-h) + var(--size-control) + var(--controls-gap));
-  --sheet-max-h: calc(100dvh - var(--sheet-top) - var(--sheet-inset) - var(--safe-bottom));
-  padding-block-start: 0;
+  --sheet-top: calc(var(--safe-top) + var(--size-touch) + var(--controls-gap) + var(--sheet-handle-area));
+  --sheet-max-h: calc(100% - var(--sheet-top));
+  padding-block: 0;
 }
 
 [data-pm] .filter-sheet > .sheet__close {
   inset-block-start: calc((var(--space-4) + var(--sheet-handle-area)) / -2);
 }
 
-[data-pm] .filter-sheet .sheet__body {
+[data-pm] .sheet.filter-sheet > .sheet__body {
   scrollbar-width: none;
+}
+
+.sheet-overlay.is-leaving[aria-hidden] .filter-dock {
+  display: none;
 }
 
 [data-pm] .filter-sheet .sheet__card.filter-group {
@@ -204,26 +208,4 @@
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
   font-weight: var(--font-weight-medium);
-}
-
-[data-pm] .sheet.filter-sheet .sheet__button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-1);
-  border-radius: var(--radius-pill);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-  box-shadow: none;
-}
-
-[data-pm] .sheet.filter-sheet .filter-sheet__apply {
-  background: var(--accent-gradient);
-}
-
-[data-pm] .filter-sheet__apply .badge {
-  width: var(--size-icon-lg);
-  height: var(--size-icon-lg);
-  padding: 0;
 }

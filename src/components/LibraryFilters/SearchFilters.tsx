@@ -1,30 +1,58 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useListMotion } from '../../utils/listMotion';
 import { Badge } from '../Badge/Badge';
 import { IconClose } from '../ChatParts/ChatIcons';
-import { IconSliders } from './FilterIcons';
+import Restart from '../../assets/icons/solar/restart.svg?react';
+import { useTabAction } from '../TabBar/useTabAction';
+import { plural } from '../../data/taskValues';
 import type { FilterToken } from './ResultsBar';
 import { NONE } from '../../data/libraryMeta';
 import type { Catalog } from '../../data/libraryQuery';
 import { toggleOption } from '../../data/libraryView';
 
+interface FilterDockProps {
+  id?: string;
+  total: number;
+  noun: [string, string, string];
+  canReset: boolean;
+  onReset: () => void;
+  onShow: () => void;
+  onFilter: () => void;
+  onLeave: () => void;
+}
+
+export function FilterDock({ id, total, noun, canReset, onReset, onShow, onFilter, onLeave }: FilterDockProps) {
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  useTabAction({
+    icon: 'filter', label: id ? 'Закрыть фильтры' : 'Фильтры', host, disabled: false,
+    onClick: onFilter, onLeave,
+  });
+  return (
+    <div id={id} ref={setHost} className="action-dock filter-dock" data-no-swipe="">
+      <div className="settings-actions">
+        <button type="button" disabled={!canReset} onClick={onReset}>
+          <Restart aria-hidden="true" />Сбросить
+        </button>
+        <button type="button" aria-label={`Показать ${total} ${plural(total, noun)}`} disabled={!total} onClick={onShow}>
+          Показать <Badge count={total} showZero />
+        </button>
+      </div>
+    </div>
+  );
+}
+
 interface SearchFiltersProps {
   catalog: Catalog;
   matches: string[];
   tokens: FilterToken[];
-  onOpen: () => void;
 }
 
-export function SearchFilters({ catalog, matches, tokens, onOpen }: SearchFiltersProps) {
+export function SearchFilters({ catalog, matches, tokens }: SearchFiltersProps) {
   const options = useRef<HTMLDivElement>(null);
-  useListMotion(options, { axis: 'x', enter: false, leave: true });
+  useListMotion(options, { enter: false, leave: true });
   const times = catalog.facets.find((f) => f.id === 'time')?.options;
   return (
-    <div className="hub-filters hub-strip" data-hscroll>
-      <button className="hub-filter-open" type="button" aria-haspopup="dialog" onClick={onOpen}>
-        <IconSliders aria-hidden="true" />Фильтры
-        <Badge variant="inverse" count={tokens.length} />
-      </button>
+    <div className="hub-filters">
       <div ref={options} className="hub-options" role="group"
         aria-label={tokens.length ? 'Выбранные фильтры' : 'По времени'}>
         {tokens.length ? tokens.map((token) => (

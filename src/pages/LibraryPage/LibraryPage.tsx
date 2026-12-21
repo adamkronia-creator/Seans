@@ -1,7 +1,7 @@
 import { getFolder } from '../../data/folders';
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type UIEvent } from 'react';
-import { SearchFilters, SearchTopics } from '../../components/LibraryFilters/SearchFilters';
+import { FilterDock, SearchFilters, SearchTopics } from '../../components/LibraryFilters/SearchFilters';
 import { Badge } from '../../components/Badge/Badge';
 import { Chip } from '../../components/Chip/Chip';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
@@ -19,7 +19,7 @@ import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { recentIds, useClientData } from '../../data/clientStore';
-import { useFolderEditing, useFrozenWhile } from '../../data/folderEdit';
+import { stopFolderEdit, useFolderEditing, useFrozenWhile } from '../../data/folderEdit';
 import { useFolderSections, useFolders } from '../../data/folders';
 import type { LibraryItem } from '../../data/library';
 import { taskApproachLabel, type Kind } from '../../data/libraryMeta';
@@ -279,6 +279,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const [sheet, setSheet] = useState<null | 'filters'>(null);
 
   const [toast, say] = useToast();
+  const [showAll, setShowAll] = useState(false);
   const [searching, setSearching] = useState(() => {
     const saved = readLibraryView(kind);
     return saved.query !== '' || countFilters(saved.filters) > 0;
@@ -287,6 +288,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     input.current?.blur();
     setQuery(kind, '');
     clearFilters(kind);
+    setShowAll(false);
     setSearching(false);
   }, [kind]);
   const client = useClientData();
@@ -511,6 +513,12 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     }
   };
 
+  const showResults = () => {
+    input.current?.blur();
+    setShowAll(!view.query.trim() && !activeCount);
+    const list = root.current?.querySelector<HTMLElement>('.hub-results');
+    if (list) list.scrollTop = list.querySelector('.hub-filters')?.clientHeight ?? 0;
+  };
   const openFilters = () => {
     input.current?.blur();
     setSheet('filters');
@@ -576,7 +584,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
                 placeholder={searchPlaceholder}
                 onClear={() => setQuery(kind, '')}
                 inputRef={input}
-                onFocus={() => setSearching(true)}
+                onFocus={() => { stopFolderEdit(); setSearching(true); setShowAll(false); }}
                 onDismiss={searching ? closeSearch : undefined}
                 onKeyDown={onKeyDown}
               />
@@ -608,10 +616,16 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
               id, name: item.title, image: item.icon,
             };
           })}
-          tools={<SearchFilters catalog={catalog} matches={matches} tokens={tokens} onOpen={openFilters} />}
+          tools={<SearchFilters catalog={catalog} matches={matches} tokens={tokens} />}
           topics={<SearchTopics catalog={catalog} />}
           filterKey={tokens.map((t) => t.key).join('|')}
-          onReset={() => clearFilters(kind)}
+          showAll={showAll}
+          dock={!sheet && (
+            <FilterDock total={matches.length} noun={labels.noun} canReset={activeCount > 0}
+              onFilter={openFilters} onLeave={closeSearch} onShow={showResults}
+              onReset={() => { clearFilters(kind); setShowAll(false); }}
+            />
+          )}
           onOpen={(id, origin) => tap(byItem.get(id)!, origin)}
         />
       )}
@@ -626,7 +640,11 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           scope={catalogDesign ? everything : scopes[index]}
           favorites={favorites}
           noun={labels.noun}
-          onApply={(next) => setFilters(kind, next)}
+          onApply={(next) => {
+            setFilters(kind, next);
+            setShowAll(!view.query.trim() && !countFilters(next));
+          }}
+          onLeave={() => { setSheet(null); closeSearch(); }}
           onClose={() => setSheet(null)}
         />
       )}

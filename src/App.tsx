@@ -151,7 +151,7 @@ export default function App() {
     const inChat = current.startsWith('/chat/') || current === '/events';
     const deep = current !== '/' && !inChat;
     // Нажатие на «Сообщения» ведёт на список чатов; открытая настройка теста закрывается
-    const toRoot = current !== '/' && (id === 'messages' || current.startsWith('/tests/') || current.startsWith('/tasks/')
+    const toRoot = current !== '/' && (id === 'messages' || current.startsWith('/folder/') || current.startsWith('/tests/') || current.startsWith('/tasks/')
       || Boolean(appRef.current?.querySelector('.screen[data-layer=top][data-dock-open]')));
     if (id === active && !toRoot) {
       if (current === '/' && !kind) {
@@ -186,7 +186,7 @@ export default function App() {
     registerTabSwitch(handleTabChange);
   }, [handleTabChange]);
 
-  /** Настройки папки на весь экран, без нижней панели (как редактирование профиля); если такой папки нет, экран не строится */
+  /** Настройки папки с кнопкой готовности в нижней панели; если такой папки нет, экран не строится */
   const folderScreen = (path: string, scope: FolderScope): Resolved | null => {
     if (path === foldersPath) {
       return {
@@ -205,9 +205,12 @@ export default function App() {
       key: `folder/${id}`,
       pm: true,
       build: () => (
-        <main className="app__content">
-          <FolderPage scope={scope} id={id} />
-        </main>
+        <>
+          <main className="app__content">
+            <FolderPage scope={scope} id={id} />
+          </main>
+          <TabBar active={scope === 'chats' ? 'messages' : scope} onChange={handleTabChange} />
+        </>
       ),
     };
   };

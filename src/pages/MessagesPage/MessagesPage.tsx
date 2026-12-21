@@ -20,7 +20,7 @@ import { useChatSelection } from './ChatSelection';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
 import type { Chat } from '../../data/chats';
-import { useFolderEditing, useFrozenWhile } from '../../data/folderEdit';
+import { stopFolderEdit, useFolderEditing, useFrozenWhile } from '../../data/folderEdit';
 import { useFolderSections, useFolders } from '../../data/folders';
 import { guardBack, navigate } from '../../router';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
@@ -379,7 +379,7 @@ export function MessagesPage() {
           <div className="floating-search" ref={floatingSearch} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
             <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"
               inputRef={searchInput} onClear={() => setQuery('')}
-              onFocus={() => setSearching(true)}
+              onFocus={() => { stopFolderEdit(); setSearching(true); }}
               onDismiss={searching ? closeSearch : undefined}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') closeSearch();

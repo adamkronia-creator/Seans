@@ -62,7 +62,7 @@
   transition-delay: 0s, var(--dock-time);
 }
 
-.screen[data-action-dock] :is(.test-settings__cta:not(.tp__footer), .library-send, .folder-edit__actions,
+.screen[data-action-dock] :is(.test-settings__cta:not(.tp__footer), .library-send,
   .pe__footer, .fp__footer, .test-settings > .question-size, .test-settings .scroll-host__down) {
   translate: 0 var(--dock-rise);
 }
@@ -71,17 +71,8 @@
   padding-top: 0;
 }
 
-.screen[data-action-dock] .fp[data-task-folders] .fp__footer {
-  position: absolute;
-  background: transparent;
-}
-
 .screen[data-action-dock] :is(.fp:not([data-emoji]) > .fp__scroll, .pe__scroll) {
   padding-bottom: calc(var(--scroll-bottom-actions) + var(--space-1));
-}
-
-.screen[data-action-dock] .messages:has(.folder-edit__actions) {
-  --pm-bottom: var(--scroll-bottom-actions);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -93,7 +84,7 @@
     transition: var(--dock-motion), visibility 0s;
   }
   .screen[data-action-dock] :is(.test-settings__cta:not(.tp__footer), .library-send,
-    .folder-edit__actions, .pe__footer, .fp__footer, .test-settings > .question-size) {
+    .pe__footer, .fp__footer, .test-settings > .question-size) {
     transition: var(--dock-motion);
   }
   .screen[data-action-dock] .test-settings .scroll-host__down {
@@ -105,7 +96,7 @@
   }
 }
 
-.screen[data-dock-drag] :is(.tabbar, .test-settings__cta, .library-send, .folder-edit__actions,
+.screen[data-dock-drag] :is(.tabbar, .test-settings__cta, .library-send,
   .pe__footer, .fp__footer, .test-settings > .question-size, .test-settings .scroll-host__down) {
   transition: none;
 }

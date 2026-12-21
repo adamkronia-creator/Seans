@@ -11,7 +11,8 @@ import Link from '../../assets/icons/solar/link-minimalistic-2.svg?react';
 import { copyText } from '../../utils/clipboard';
 import { Toast } from '../Toast/Toast';
 import { useToast } from '../Toast/useToast';
-import { useTabAction } from './SettingsActions';
+import { useTabAction } from '../TabBar/useTabAction';
+import { useFloatingSearch } from '../../utils/floatingRow';
 import { IconShareLine } from '../GroupUi/GroupIcons';
 import { Frame } from '../Frame/Frame';
 import { SearchField } from '../SearchField/SearchField';
@@ -94,13 +95,16 @@ export function SendSheet(props: SendSheetProps) {
   useLayoutEffect(() => {
     const panel = sheet.current;
     const screen = document.querySelector('.screen[data-layer="top"]');
-    const chips = screen?.querySelector(isBatch ? '.catalog-library .screen-header__chips' : '.ts-settings-chips');
-    if (!panel || !chips) return;
-    const alignTop = () => panel.style.setProperty('--sheet-top', `${chips.getBoundingClientRect().top}px`);
+    const anchor = screen?.querySelector(isBatch ? '.catalog-library .screen-header__chips' : '.test-feed__bar, .test-settings__header');
+    if (!panel || !anchor) return;
+    const alignTop = () => {
+      const bounds = anchor.getBoundingClientRect();
+      panel.style.setProperty('--sheet-top', `${isBatch ? bounds.top : bounds.bottom}px`);
+    };
     const observer = new ResizeObserver(alignTop);
-    if (chips.parentElement) observer.observe(chips.parentElement);
-    if (chips.previousElementSibling) observer.observe(chips.previousElementSibling);
-    observer.observe(chips);
+    if (anchor.parentElement) observer.observe(anchor.parentElement);
+    if (anchor.previousElementSibling) observer.observe(anchor.previousElementSibling);
+    observer.observe(anchor);
     window.addEventListener('resize', alignTop);
     alignTop();
     return () => {
@@ -134,6 +138,12 @@ export function SendSheet(props: SendSheetProps) {
   ];
   if (chatId) rows.sort((a, b) => Number(b.id === chatId) - Number(a.id === chatId));
   const [query, setQuery] = useState('');
+  const { search, collapsed, sync } = useFloatingSearch(sheet);
+  useLayoutEffect(() => {
+    if (isBatch) return;
+    const active = sheet.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) .send-sheet__recipients');
+    sync(active ?? null);
+  }, [isBatch, folderKey, index, query, sync]);
   const [state, setState] = useState<Record<string, State>>({});
   const deliver = useRef(onDeliver);
   deliver.current = onDeliver;
@@ -205,13 +215,14 @@ export function SendSheet(props: SendSheetProps) {
 
   const q = normalize(query);
   const found = q ? rows.filter((row) => normalize(row.name).includes(q)) : rows;
-  const pages = sections.map(({ id, ids }) => {
+  const pages = sections.map(({ id, ids }, tab) => {
     const members = ids && new Set(ids);
     const shown = members ? found.filter((row) => members.has(row.id)) : found;
     return {
       key: id,
       node: (
-        <div className="send-sheet__recipients" data-sheet-scroll>
+        <div className="send-sheet__recipients" data-sheet-scroll
+          onScroll={!batch && tab === index ? (event) => sync(event.currentTarget) : undefined}>
           <ul className="send-list" aria-label={`Кому отправить ${noun}`}>
             {shown.map((r) => {
               const sent = state[r.id] === 'sent';
@@ -248,7 +259,7 @@ export function SendSheet(props: SendSheetProps) {
     <SheetOverlay onClose={dismiss}>
       <div ref={sheet} className="sheet send-sheet" aria-owns={delivery ? dockId : undefined} data-with-tabs={delivery ? '' : undefined} role="dialog" aria-modal="true" aria-label={batch ? 'Выберите получателей' : 'Отправить'}>
         <div className="send-sheet__filters sheet-menu-search">
-          <div className="send-sheet__search">
+          <div className="send-sheet__search" ref={search} {...({ inert: collapsed ? '' : undefined } as object)}>
             <SearchField value={query} onChange={setQuery} placeholder="Поиск чатов" onClear={() => setQuery('')} />
           </div>
           <div className="screen-header__chips send-sheet__folders" role="group" aria-label="Папки чатов" ref={folderRow} data-hscroll>
@@ -298,7 +309,7 @@ function SendDock({ id, delivery, copy, share, notice }: {
   });
 
   return (
-    <div id={id} ref={setHost} className="send-sheet__dock" data-no-swipe="">
+    <div id={id} ref={setHost} className="send-sheet__dock action-dock" data-no-swipe="">
       <div className="settings-actions">
         <button type="button" aria-label="Скопировать ссылку" disabled={!delivery.url} onClick={copy}>
           <Link aria-hidden="true" />Ссылка

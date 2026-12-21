@@ -1,4 +1,4 @@
-/* «Настроить папку»: экран без нижней панели разделов, устроен как «Редактирование» профиля. Подсказки на нём нет */
+/* Общая раскладка экранов настроек. */
 .fp {
   position: relative;
   display: flex;
@@ -217,24 +217,6 @@
   font-size: var(--size-icon-sm);
 }
 
-/* ---------- Удалить ---------- */
-
-.fp__delete {
-  --press-scale: 1;
-  width: 100%;
-  min-height: var(--row-h);
-  padding: 0 var(--row-pad-x);
-  color: var(--color-red-text);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-md);
-  text-align: left;
-}
-
-.fp__delete[data-pressed] {
-  background: var(--color-bg-pressed);
-}
-
 /* ---------- Значок теста и задания: круг 48 цвета материала, как в карточках библиотеки ---------- */
 
 .fp-icon {
@@ -403,8 +385,7 @@
   font-weight: 500;
 }
 
-[data-pm] .fp__add[data-pressed],
-[data-pm] .fp__delete[data-pressed] {
+[data-pm] .fp__add[data-pressed] {
   background: var(--glass);
 }
 
@@ -413,13 +394,6 @@
   color: var(--text-primary);
   font: var(--type-label);
   font-weight: 500;
-}
-
-[data-pm] .fp__delete {
-  color: var(--color-red-text);
-  font: var(--type-label);
-  font-weight: 500;
-  text-align: center;
 }
 
 /* Панель цвета как у заметок и сведений: строка с переключателем, под ней сетка 8 × 2 кругов по 36, выбранный в кольце */
@@ -797,26 +771,27 @@
 
 
 
-[data-pm] .fp[data-task-folders] .fp__footer {
-  position: relative;
-  background: var(--glass-card);
-  padding-block-start: var(--space-4);
+.screen:has(.fp--settings[data-emoji]) .tabbar {
+  display: none;
 }
 
-[data-pm] .fp[data-task-folders]:not([data-emoji]) .fp__scroll {
+[data-pm] .fp.fs[data-task-folders] .fp__scroll {
   padding-bottom: var(--space-4);
 }
 
-[data-pm] .fp[data-task-folders] .fp__done {
-  border-radius: var(--radius-pill);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-  box-shadow: none;
+[data-pm] .fp--settings:not([data-emoji]) .fp__scroll {
+  padding-bottom: var(--scroll-bottom-tabbar);
 }
 
-[data-pm] .fp[data-task-folders] .fp__done {
-  background: var(--accent-gradient);
-  color: var(--palette-white);
+.fp__actions {
+  position: absolute;
+  inset-inline: var(--page-gutter);
+  bottom: var(--bottom-dock-top);
+  z-index: 3;
+}
+
+.fp__actions.settings-actions svg {
+  color: var(--color-red);
 }
 
 [data-pm] .folder-picker .fp-icon img {
@@ -1015,25 +990,4 @@
 
 [data-pm] .fp[data-task-folders] #fp-selected {
   border-bottom: var(--hairline) solid var(--divider);
-}
-
-[data-pm] .fp[data-task-folders] .fp__footer {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
-[data-pm] .fp[data-task-folders] .fp__footer .fp__delete {
-  pointer-events: auto;
-  min-height: var(--size-touch);
-  border-radius: var(--radius-pill);
-  background: var(--glass-card);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-  font: var(--type-label);
-  font-weight: 600;
-}
-
-[data-pm] .fp[data-task-folders] .fp__footer:not(:has(.fp__delete)) .fp__done {
-  grid-column: 1 / -1;
 }

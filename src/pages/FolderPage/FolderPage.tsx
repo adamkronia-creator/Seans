@@ -1,4 +1,5 @@
-import { DockHandle } from '../../components/TabBar/DockHandle';
+import { useTabAction } from '../../components/TabBar/useTabAction';
+import Trash from '../../assets/icons/solar/trash-bin-trash.svg?react';
 import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
@@ -408,6 +409,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
   // Свайп вправо — назад; поля ввода жест не трогает (см. utils/swipeBack.ts)
   useSwipeBack('.fp', !picking && !asking, () => goBack('/'));
 
+  useTabAction({ icon: 'done', label: 'Готово', disabled: false, onClick: () => goBack('/') });
   if (!folder) return null;
   const text = TEXTS[scope];
   const inFolder = new Set(folder.ids);
@@ -460,7 +462,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
     </>
   );
   return (
-    <section className="fp" data-task-folders={scope !== 'chats' || undefined} data-emoji={emojiOpen ? '' : undefined}>
+    <section className="fp fp--settings" data-task-folders={scope !== 'chats' || undefined} data-emoji={emojiOpen ? '' : undefined}>
       <header className="fp__header">
         <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
           {scope !== 'chats' ? <ArrowLeft /> : <IconBack />}
@@ -545,21 +547,15 @@ export function FolderPage({ scope, id }: FolderPageProps) {
             </ul>
           ))}
         </section>}
-
-        {!automatic && scope === 'chats' && <button type="button" className="fp__card fp__delete" onClick={() => setAsking(true)}>
-          Удалить
-        </button>}
       </div>
 
-      <div className="fp__footer">
-        <DockHandle standalone={scope === 'chats' ? 'messages' : scope} />
-        {!automatic && scope !== 'chats' && (
-          <button type="button" className="fp__delete" onClick={() => setAsking(true)}>Удалить</button>
-        )}
-        <button type="button" className="fp__done" onClick={() => goBack('/')}>
-          Готово
-        </button>
-      </div>
+      {!automatic && !emojiOpen && (
+        <div className="fp__actions settings-actions">
+          <button type="button" aria-haspopup="dialog" onClick={() => setAsking(true)}>
+            <Trash aria-hidden="true" />Удалить
+          </button>
+        </div>
+      )}
 
       {emojiOpen && (
         <div className="fp__emoji-panel">

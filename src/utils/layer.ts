@@ -6,8 +6,8 @@ import { createContext, useContext } from 'react';
  */
 
 export interface TabAction {
-  icon: 'send' | 'play' | 'next';
-  /** В окне отправки тот же ряд вкладок переезжает в нижнюю часть окна. */
+  icon: 'send' | 'play' | 'next' | 'done' | 'filter';
+  /** В поиске и окнах отправки и фильтров вкладки переезжают в нижнюю часть активного окна. */
   host?: HTMLElement | null;
   onLeave?: () => void;
   label: string;

@@ -1,4 +1,4 @@
-import { DockHandle } from '../TabBar/DockHandle';
+import { useTabAction } from '../TabBar/useTabAction';
 import Left from '../../assets/icons/solar/alt-arrow-left.svg?react';
 import Right from '../../assets/icons/solar/alt-arrow-right.svg?react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
@@ -16,6 +16,11 @@ import { ChipMenu, type ChipMenuItem } from './ChipMenu';
 import { IconBellOff, IconBellOn, IconReorder } from './FolderIcons';
 import { useFolderDrag } from './useFolderDrag';
 import { removeFolderText } from './folderTexts';
+
+function ReorderDone() {
+  useTabAction({ icon: 'done', label: 'Готово', disabled: false, onClick: stopFolderEdit, onLeave: stopFolderEdit });
+  return null;
+}
 
 /** Адрес экрана настроек папки: раздел определяется вкладкой, на которой он открыт */
 export const folderPath = (id: string) => `/folder/${id}`;
@@ -98,12 +103,7 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
   const node = (
     <>
       {menu && items.length > 0 && <ChipMenu anchor={menu.rect} opener={menu.chip} items={items} onClose={close} />}
-      {editing && (
-        <div className="folder-edit__actions">
-          <DockHandle />
-          <button type="button" className="folder-edit__done" onClick={stopFolderEdit}>Готово</button>
-        </div>
-      )}
+      {editing && <ReorderDone />}
       {sheet?.kind === 'remove' && (
         <RemoveSheet
           title="Удалить папку?"

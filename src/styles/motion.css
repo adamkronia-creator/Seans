@@ -354,7 +354,7 @@ html[data-transition]:not([data-vt-chat]) .screen[data-layer='top']:not([data-ac
   html[data-transition]:not([data-vt-chat]) .screen[data-layer='top'] [data-action="send"] .tabbar__symbol {
     view-transition-name: tab-send;
   }
-  html[data-transition]:not([data-vt-chat]) .screen[data-layer='top'] [data-action="next"] .tabbar__symbol {
+  html[data-transition]:not([data-vt-chat]) .screen[data-layer='top'] :is([data-action="next"], [data-action="done"]) .tabbar__symbol {
     view-transition-name: tab-next;
   }
   ::view-transition-group(tabbar) { z-index: 3; }

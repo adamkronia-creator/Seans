@@ -138,17 +138,14 @@
 .tabbar__symbol svg { width: 100%; height: 100%; }
 .tabbar__create:disabled:not([aria-busy]) { filter: grayscale(1); box-shadow: none; cursor: default; }
 
-.tabbar__create[data-action="next"] {
-  background: var(--palette-white);
-  color: #0ba966;
-  border-color: #b8efd5;
-  box-shadow: 0 4px 16px rgb(3 151 87 / 20%);
+.tabbar__create:is([data-action="next"], [data-action="done"]) {
+  --accent-gradient-from: #22d577;
+  --accent-gradient-to: #00ae70;
+  background: linear-gradient(155deg, var(--accent-gradient-from), var(--accent-gradient-to) 90%);
   --icon-stroke: 1.5;
 }
-.tabbar__create[data-action="next"]:disabled {
-  color: #75cba6;
-  filter: none;
-}
+.tabbar__create[data-action="done"] svg { stroke-width: 2; }
+.tabbar__create[data-action="filter"] svg { width: var(--size-icon-lg); height: var(--size-icon-lg); }
 
 @media (prefers-reduced-motion: no-preference) {
   .tabbar__create { transition: color .2s, box-shadow .2s, border-color .2s; }

@@ -1,25 +1,9 @@
-import { useLayoutEffect, useRef } from 'react';
-import { type TabAction, useLayer } from '../../utils/layer';
+import { useRef } from 'react';
+import { useTabAction } from '../TabBar/useTabAction';
 import Left from '../../assets/icons/solar/arrow-left.svg?react';
 import Right from '../../assets/icons/solar/arrow-right.svg?react';
 import { useExitAnimation } from '../../utils/exitAnimation';
 import { IconEye } from '../GroupUi/GroupIcons';
-import './SettingsActions.css';
-
-// Обработчики меняются вместе с ответами, а саму панель обновляем только при смене состояния.
-export function useTabAction(action: TabAction) {
-  const { setAction } = useLayer();
-  const latest = useRef(action);
-  useLayoutEffect(() => { latest.current = action; });
-  const { icon, label, disabled, host } = action;
-  useLayoutEffect(() => {
-    setAction?.({ icon, label, disabled, host,
-      onClick: () => latest.current.onClick?.(),
-      onLeave: () => latest.current.onLeave?.(),
-    });
-    return () => setAction?.(undefined);
-  }, [setAction, icon, label, disabled, host]);
-}
 
 interface SettingsActionsProps {
   open: (sheet: 'preview' | 'send' | 'download') => void;

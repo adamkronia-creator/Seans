@@ -490,7 +490,7 @@ html:has([data-pm]) body {
 }
 
 /* Закреплённые действия над панелью разделов используют её обводку. */
-[data-pm] :is(.test-settings__cta button:not(.dock-handle), .library-send__button, .folder-edit__done):not(:focus-visible) {
+[data-pm] :is(.test-settings__cta button:not(.dock-handle), .library-send__button):not(:focus-visible) {
   outline: var(--controls-outline);
   outline-offset: var(--controls-outline-offset);
 }
