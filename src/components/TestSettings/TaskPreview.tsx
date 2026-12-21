@@ -55,9 +55,6 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
       <div className="tp__phone test-document task-document" data-hscroll>
         <TestWallpaper testId={getTaskVariant(task.id)?.baseId ?? task.id} />
         <QuestionSize />
-        <div className="tp__status" aria-hidden="true">
-          <span className="tp__notch" />
-        </div>
         {compact ? (
           <TaskPassHeader task={task} subtitle={finished ? 'Завершение' : 'Прохождение'} onBack={onClose} progress={finished ? undefined : stepProgress} />
         ) : (

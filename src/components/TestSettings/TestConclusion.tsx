@@ -318,6 +318,30 @@ function ScaleBlock({
   );
 }
 
+// Разметка остаётся нативной. Первая строка видна сразу, остальные открываются за один короткий проход.
+function RangeParagraph({ text }: { text: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node || reducedMotion()) return;
+    let animation: Animation | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const height = entry.boundingClientRect.height;
+      const lines = Math.round(height / parseFloat(getComputedStyle(node).lineHeight));
+      if (lines < 2 || entry.intersectionRect.height >= height) return;
+      animation = node.animate([
+        { clipPath: 'inset(0 0 ' + (100 - 100 / lines) + '%)' },
+        { clipPath: 'inset(0 0 0%)' },
+      ], { duration: Math.min(180, (lines - 1) * 35), easing: 'steps(' + (lines - 1) + ', end)' });
+    });
+    observer.observe(node);
+    return () => { observer.disconnect(); animation?.cancel(); };
+  }, [text]);
+  return <p ref={ref}>{text}</p>;
+}
+
 function ScaleRange({ level, title, paragraphs, current }: {
   level: ConclusionLevel;
   title: string;
@@ -333,7 +357,7 @@ function ScaleRange({ level, title, paragraphs, current }: {
       <span className="cc-range__bounds">{rangeText(level.range)}</span>
     </>
   );
-  const copy = paragraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>);
+  const copy = paragraphs.map((paragraph, i) => <RangeParagraph key={i} text={paragraph} />);
   const disclosure = { 'aria-expanded': open, 'aria-controls': id };
   return (
     <section className="cc-range">

@@ -636,16 +636,6 @@
   scroll-padding-bottom: calc(var(--scroll-bottom-actions) + var(--pass-meter-h));
 }
 
-/* В рамке телефона (предпросмотр) кнопки стоят в потоке у низа экрана телефона */
-[data-pm] .tp__phone .test-settings__cta.test-pass__cta {
-  position: relative;
-}
-
-[data-pm] .tp__phone .test-settings__scroll:has(+ .test-pass__cta),
-[data-pm] .tp__phone .test-settings__scroll:has(+ .test-pass__cta .test-pass__meta) {
-  padding-bottom: var(--space-4);
-}
-
 [data-pm] .tp__fact-icon {
   width: var(--size-icon-lg);
   height: var(--size-icon-lg);
@@ -654,14 +644,14 @@
 
 /* Над предпросмотром оставляем место для индикатора */
 .sheet-overlay[data-pm]:has(.sheet--bare) {
-  padding: calc(var(--space-4) + var(--safe-top)) 0 0;
+  padding: calc(var(--space-4) + var(--safe-top)) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
 }
 
 .sheet-overlay[data-pm] > .sheet.sheet--bare {
   display: flex;
   flex-direction: column;
   height: 100%;
-  max-width: 480px;
+  max-width: calc(480px - 2 * var(--space-4));
   max-height: var(--sheet-max, none);
   padding: 0;
   background: none;

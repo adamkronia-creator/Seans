@@ -187,7 +187,6 @@
   .cc-score[data-reveal=in] .cc-score__track span:nth-of-type(4) { animation-delay: 300ms; }
   .cc-score[data-reveal=in] .cc-score__track span:nth-of-type(n+5) { animation-delay: 400ms; }
   .cc-score[data-reveal=in] .cc-score__track i { animation: test-spring 280ms ease-out; }
-  .cc-scale:has(.cc-score[data-reveal=in]) ~ .cc-range { animation: response-enter 270ms 800ms backwards; }
   .cc-validity [data-confirmed=true] path:first-child { animation: ink-line 440ms 100ms ease-out backwards; }
 }
 @keyframes test-paper { to { scale: 1.035; } }

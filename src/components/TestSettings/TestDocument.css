@@ -198,7 +198,7 @@
 }
 
 .tp__phone.test-document:has(> .question-size):has(> .tp__footer) {
-  --reading-bottom: calc(var(--size-touch) + var(--space-6));
+  --reading-bottom: calc(var(--size-bar) + var(--space-3) + var(--space-4));
 }
 
 [data-pm] .test-document:has(> .question-size) .scroll-host__down {
@@ -211,11 +211,6 @@
   --reading-inset: calc(var(--reading-bottom) + var(--size-bar));
   padding-bottom: var(--reading-inset);
   scroll-padding-bottom: var(--reading-inset);
-}
-
-/* В предпросмотре нижняя панель уже занимает место в потоке. */
-[data-pm] .tp__phone.test-document:has(> .question-size) .tp__screen {
-  --reading-inset: var(--space-16);
 }
 
 .question-size button {
@@ -422,7 +417,14 @@
   --page-bottom: calc(var(--bottom-dock-inset) + var(--space-2));
 }
 
-[data-pm] .test-settings.test-document > .test-settings__cta :is(.test-settings__cta-button, .test-pass__back) {
+[data-pm] .tp__phone.test-document > .tp__footer {
+  padding: 0 var(--page-gutter) var(--space-3);
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+[data-pm] .test-document > .test-settings__cta :is(.test-settings__cta-button, .test-pass__back) {
   height: var(--size-bar);
   box-shadow: var(--glass-shadow-panel);
 }

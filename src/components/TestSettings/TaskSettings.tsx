@@ -54,7 +54,7 @@ import { useBackHandler } from '../../utils/backHandler';
 import { useListMotion } from '../../utils/listMotion';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { transition } from '../../utils/transition';
-import { navigate } from '../../router';
+import { navigate, replace, useRoute } from '../../router';
 import './TestSettings.css';
 import './TestSettings.pm.css';
 
@@ -180,7 +180,15 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
 
   // Бланк, пример, выполнение и предпросмотр открываются как следующий экран: выезжают справа, «назад» возвращает к настройкам
   const openView = (next: View) => transition(() => setView(next), next === homeView ? 'back' : 'forward');
-  const stepBack = () => (view === homeView || (incoming && view === 'pass') ? onBack() : openView(homeView));
+  const { prev } = useRoute();
+  const stepBack = () => {
+    if (view !== homeView && !(incoming && view === 'pass')) return openView(homeView);
+    if (variantBlank && variant) {
+      const parent = (chatId ? '/chat/' + chatId : '') + '/tasks/' + variant.baseId;
+      if (prev !== parent) return replace(parent, 'back');
+    }
+    onBack();
+  };
   useBackHandler(Boolean(resultId) || view !== homeView, () => (resultId ? transition(() => setResultId(null), 'back') : stepBack()));
   // Свайп вправо на настройках, бланке и примере — тот же «назад», что стрелка в шапке
   useBackHandler(Boolean(variantMenu), () => setVariantMenu(undefined));
@@ -338,7 +346,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
       {view !== 'settings' && !(view === 'blank' && variantBlank) && <QuestionSize />}
       {(view === 'blank' || view === 'example') && (
         <TestHeader kind="task" test={task} onBack={stepBack}
-          status={variantBlank ? '' : view === 'blank' ? 'Бланк' : 'Пример'} actions={variantBlank ? (
+          status={variantBlank ? 'Настройка' : view === 'blank' ? 'Бланк' : 'Пример'} actions={variantBlank ? (
           <div className="task-settings__variant-actions" role="group" aria-label="Действия с вариантом">
             <button type="button" className="chats-header__action" aria-label="Отменить изменение" disabled={!history.canUndo} onClick={history.undo}><IconFmtUndo aria-hidden="true" /></button>
             <button type="button" className="chats-header__action" aria-label="Вернуть изменение" disabled={!history.canRedo} onClick={history.redo}><IconFmtRedo aria-hidden="true" /></button>

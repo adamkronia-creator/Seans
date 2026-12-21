@@ -537,7 +537,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       )}
       {sheet === 'preview' && blank && (
         <PreviewSheet title={test.title} onClose={() => setSheet(null)}>
-          <TestPreview test={test} blank={blank} blind={blind} {...completionOptions(completion)} duration={data.duration} message={messageOn ? message : ''} screen />
+          <TestPreview onClose={() => setSheet(null)} test={test} blank={blank} blind={blind} {...completionOptions(completion)} duration={data.duration} message={messageOn ? message : ''} screen />
         </PreviewSheet>
       )}
       {sheet === 'send' && (
