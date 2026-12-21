@@ -53,16 +53,15 @@
 }
 .skeleton-card__row { min-height: var(--space-8); }
 .skeleton-card__row > :last-child { margin-left: auto; }
+.skeleton-screen--settings {
+  padding-bottom: var(--bottom-dock-top);
+  padding-inline: var(--page-gutter);
+}
 .skeleton-screen__actions {
   display: grid;
-  grid-template-columns: 1fr 1fr var(--size-bar);
-  gap: var(--space-2);
+  grid-template-columns: 1fr 1fr;
+  gap: var(--tabbar-height);
 }
 .skeleton-screen__actions > .skeleton {
-  height: var(--size-bar);
-  border-radius: var(--size-bar);
-}
-[data-pm] :is(.app__content, .chat):has(.skeleton-screen--settings) + .tabbar,
-[data-pm] .chat:has(> .skeleton-screen--settings) > .tabbar {
-  display: none;
+  border-radius: var(--radius-pill);
 }

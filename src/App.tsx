@@ -33,7 +33,7 @@ import { GroupScreen, groupParentOf, groupSubOf } from './pages/GroupPages/Group
 import { JoinPage } from './pages/GroupPages/JoinPage';
 import { goBack, keepTabbarOnNextShow, navigate, rememberRootTab, useRoute } from './router';
 import { useEdgeBack } from './utils/edgeBack';
-import { LayerContext } from './utils/layer';
+import { LayerContext, type TabAction } from './utils/layer';
 import { transition, type TransitionKind } from './utils/transition';
 
 /** Что показывает адрес: key один и тот же, пока на экране тот же экран, поэтому при смене слоёв он не рисуется заново */
@@ -110,7 +110,9 @@ function parentOf(path: string): string | null {
  */
 function Layer({ top, pm, children }: { top: boolean; pm?: boolean; children: ReactNode }) {
   const [element, setElement] = useState<HTMLDivElement | null>(null);
-  const info = useMemo(() => ({ top, element }), [top, element]);
+  // Действие принадлежит конкретному экрану, в том числе при свайпе назад.
+  const [action, setAction] = useState<TabAction>();
+  const info = useMemo(() => ({ top, element, action, setAction }), [top, element, action]);
   // Нижний экран не получает нажатий и фокуса, даже когда виден при жесте
   useLayoutEffect(() => {
     if (element) element.inert = !top;

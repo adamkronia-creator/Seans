@@ -127,3 +127,13 @@
   .tabbar__item .tabbar__icon .tabbar__glyph { background: ButtonText; forced-color-adjust: none; }
   .tabbar__item[aria-current] { outline: 2px solid Highlight; }
 }
+
+.tabbar__symbol {
+  display: grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+}
+
+.tabbar__symbol svg { width: 100%; height: 100%; }
+.tabbar__create:disabled:not([aria-busy]) { filter: grayscale(1); box-shadow: none; cursor: default; }

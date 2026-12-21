@@ -125,34 +125,6 @@
   border-block-start: var(--hairline) solid var(--divider);
 }
 
-[data-pm] .test-settings__cta.task-settings__cta:not(.test-pass__cta) {
-  gap: var(--space-2);
-}
-
-[data-pm] .test-settings__cta.task-settings__cta > .test-settings__cta-button {
-  box-shadow: none;
-}
-
-[data-pm] .task-settings__cta > .test-settings__cta-button:not(:focus-visible) {
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-}
-
-[data-pm] .test-settings__cta.task-settings__cta > .test-settings__cta-button.task-settings__download {
-  width: var(--size-touch);
-  height: var(--size-touch);
-  border-radius: var(--radius-full);
-  display: grid;
-  flex: 0 0 var(--size-touch);
-  place-items: center;
-  padding: 0;
-}
-
-.task-settings__download svg {
-  width: var(--size-icon);
-  height: var(--size-icon);
-}
-
 .task-settings__variant-actions {
   display: flex;
   align-items: center;

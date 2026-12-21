@@ -1,3 +1,5 @@
+import { useLayoutEffect } from 'react';
+import { useLayer } from '../../utils/layer';
 import './Skeleton.css';
 
 /** Серая заготовка на месте содержимого, которое ещё загружается: мягко мерцает (при «уменьшении движения» стоит) */
@@ -6,6 +8,14 @@ export function Skeleton({ width, height = 16, radius, className = '' }: { width
 }
 
 export function ScreenSkeleton({ settings = false }: { settings?: boolean }) {
+  // При первой загрузке модуля переход уже начался. Сохраняем кнопку на месте до готовности настроек.
+  const { setAction } = useLayer();
+  useLayoutEffect(() => {
+    if (!settings) return;
+    setAction?.({ label: 'Пройти', disabled: true });
+    return () => setAction?.(undefined);
+  }, [setAction, settings]);
+
   return (
     <div className={settings ? 'skeleton-screen skeleton-screen--settings' : 'skeleton-screen'} role="status" aria-label="Загрузка">
       <div className="skeleton-screen__bar">
@@ -29,7 +39,7 @@ export function ScreenSkeleton({ settings = false }: { settings?: boolean }) {
         ))}
       </div>
       {settings && <div className="skeleton-screen__actions">
-        <Skeleton /><Skeleton /><Skeleton />
+        <Skeleton height="var(--size-touch)" /><Skeleton height="var(--size-touch)" />
       </div>}
     </div>
   );

@@ -1,6 +1,6 @@
-import { DockHandle } from '../TabBar/DockHandle';
+import { SettingsActions } from './SettingsActions';
 import { QuestionSize } from './QuestionSize';
-import { DownloadButton, TaskDownloadSheet } from './TaskDownloadSheet';
+import { TaskDownloadSheet } from './TaskDownloadSheet';
 import { ClientMessagePanel, MaterialLinks, SettingsPanel, SettingsSwitch } from './SettingsPanels';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { TestDescription } from './TestDescription';
@@ -518,16 +518,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       {locked ? (
         <div className="ts-watermark" aria-hidden="true" />
       ) : (
-        <div className="test-settings__cta test-settings__cta--capsule task-settings__cta">
-          <DockHandle />
-          <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost" disabled={missingText} onClick={() => setSheet('preview')}>
-            Предпросмотр
-          </button>
-          <button type="button" className="test-settings__cta-button" disabled={missingText} onClick={() => setSheet('send')}>
-            Использовать
-          </button>
-          {blank && <DownloadButton label="Скачать бланк" onClick={() => setSheet('download')} />}
-        </div>
+        <SettingsActions open={setSheet} disabled={missingText} hasBlank={Boolean(blank)} />
       )}
       </>
       )}

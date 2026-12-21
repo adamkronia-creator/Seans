@@ -66,15 +66,8 @@
   color: var(--text-primary);
 }
 
-.test-document .test-feed:has(+ .test-settings__cta) {
-  --page-bottom: calc(var(--bottom-dock-top) + var(--space-4));
-}
-
-@media (max-width: 352px) {
-  [data-pm] .test-document > .test-settings__cta.task-settings__cta .test-settings__cta-button {
-    padding-inline: var(--space-1);
-    font-size: var(--font-size-caption);
-  }
+.test-document .test-feed:has(+ .settings-actions) {
+  --page-bottom: var(--scroll-bottom-actions);
 }
 
 .test-feed__bar > button {

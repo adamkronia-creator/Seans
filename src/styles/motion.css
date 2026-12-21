@@ -345,3 +345,32 @@ html[data-transition]:not([data-vt-chat]) .screen[data-layer='top']:not([data-ac
   ::view-transition-new(tabbar):only-child { animation: dock-exit 280ms ease-in reverse both; }
   @keyframes dock-exit { to { translate: 0 100%; } }
 }
+
+/* Сама кнопка остаётся на месте. Только при смене знака у снимка нет пары. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-transition]:not([data-vt-chat]) .screen[data-layer='top']:not([data-action-dock]) .tabbar__symbol {
+    view-transition-name: tab-plus;
+  }
+  html[data-transition]:not([data-vt-chat]) .screen[data-layer='top'] .tabbar__symbol[data-play] {
+    view-transition-name: tab-play;
+  }
+  ::view-transition-group(tabbar) { z-index: 3; }
+  ::view-transition-group(tab-plus),
+  ::view-transition-group(tab-play) { z-index: 4; animation: none; }
+  ::view-transition-old(tab-plus):only-child,
+  ::view-transition-old(tab-play):only-child { animation: symbol-out 150ms ease-in both; }
+  ::view-transition-new(tab-plus):only-child,
+  ::view-transition-new(tab-play):only-child { animation: symbol-in 260ms var(--ease-ios) 80ms both; }
+
+  @keyframes symbol-out {
+    to { opacity: 0; transform: rotate(45deg) scale(.5); }
+  }
+  @keyframes symbol-in {
+    from { opacity: 0; transform: rotate(-45deg) scale(.5); }
+    65% { transform: rotate(3deg) scale(1.06); }
+  }
+
+  @supports not (view-transition-name: tab-play) {
+    .tabbar__symbol[data-play] { animation: symbol-in 260ms var(--ease-ios) both; }
+  }
+}

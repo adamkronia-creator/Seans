@@ -1,0 +1,48 @@
+/* Центр остаётся свободным для приподнятой кнопки «Пройти». */
+[data-pm] .test-document > .test-settings__cta.settings-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--tabbar-height);
+  padding-bottom: var(--bottom-dock-top);
+  background: linear-gradient(transparent, var(--palette-white) calc(var(--space-8) + var(--space-3)));
+  padding-top: var(--space-8);
+}
+
+.settings-actions > button {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--size-touch);
+  border-radius: var(--radius-pill);
+  background: var(--palette-white);
+  box-shadow: 0 3px 12px rgb(0 40 85 / 10%);
+  color: color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
+  font: var(--type-label);
+  --press-scale: .96;
+}
+
+.settings-actions svg {
+  color: var(--palette-blue);
+  width: var(--size-icon);
+  height: var(--size-icon);
+}
+
+.settings-actions > button:disabled {
+  color: color-mix(in srgb, var(--palette-black) 45%, var(--palette-white));
+  filter: grayscale(1);
+  cursor: default;
+}
+
+.settings-actions ~ .test-settings__toast--cta {
+  bottom: var(--scroll-bottom-actions);
+}
+
+@media (max-width: 352px) {
+  .settings-actions > button { gap: var(--space-1); }
+}
+
+@media (max-width: 312px) {
+  .settings-actions svg { display: none; }
+}

@@ -1,4 +1,4 @@
-import { DockHandle } from '../TabBar/DockHandle';
+import { SettingsActions } from './SettingsActions';
 import { QuestionSize } from './QuestionSize';
 import { TaskResultChoice } from './ResultChoice';
 import { ClientMessagePanel, MaterialLinks, SettingsPanel, SettingsSwitch } from './SettingsPanels';
@@ -20,7 +20,7 @@ import { HelpContext } from '../OptionHelp/HelpScenes';
 import { ConfirmSheet } from './PassParts';
 import { TestHeader } from './TestHeader';
 import { TaskForm } from './TaskForm';
-import { DownloadButton, TaskDownloadSheet } from './TaskDownloadSheet';
+import { TaskDownloadSheet } from './TaskDownloadSheet';
 import { Paragraphs } from './TaskParts';
 import { TaskPass } from './TaskPass';
 import { TaskScheduleFields } from './TaskScheduleFields';
@@ -114,7 +114,7 @@ interface TaskSettingsProps {
  * Экран «Настройка задания»: шапка с названием и сердечком, описание, бланк, пример выполнения и предпросмотр,
  * информация, интерпретация (в начале подходы), особенности (комментарий, состояние), правила назначения
  * (постоянное задание с числом записей, а у обычного срок и напоминание), сообщение клиенту
- * и кнопка «Пройти или отправить» над нижней панелью.
+ * и кнопка «Пройти» в центре нижней панели.
  */
 export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack }: TaskSettingsProps) {
   const variants = useTaskVariants();
@@ -460,16 +460,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
         </>
       )}
       {showActions && (
-        <div className="test-settings__cta test-settings__cta--capsule task-settings__cta">
-          <DockHandle />
-          <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost" disabled={missingText} onClick={() => setSheet('preview')}>
-            Предпросмотр
-          </button>
-          <button type="button" className="test-settings__cta-button" disabled={missingText} onClick={() => setSheet('send')}>
-            Использовать
-          </button>
-          <DownloadButton label="Скачать задание" onClick={() => setSheet('download')} />
-        </div>
+        <SettingsActions open={setSheet} disabled={missingText} />
       )}
 
       {toast && <Toast text={toast} className={showActions ? 'test-settings__toast--cta' : undefined} />}

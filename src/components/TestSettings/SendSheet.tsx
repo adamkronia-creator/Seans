@@ -19,14 +19,9 @@ import { pinSheetForExit } from '../../utils/exitAnimation';
 import { normalize } from '../../utils/ruText';
 import { Badge } from '../Badge/Badge';
 import { CHATS } from '../../data/chats';
+import { IconPass } from '../icons/IconPass';
 import { SELF_ID } from './TestActions';
 import './SendSheet.css';
-
-const IconPass = () => (
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">
-    <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
-  </svg>
-);
 
 /** Сколько заполняется обводка кнопки: пока она идёт, отправку можно отменить */
 export const SEND_MS = 3000;
@@ -293,10 +288,10 @@ export function SendSheet(props: SendSheetProps) {
   );
 }
 
-/** «Предпросмотр»: то, что увидит клиент, с вкладками «Начало / В процессе / Конец» */
+/** «Просмотр»: то, что увидит клиент, с вкладками «Начало / В процессе / Конец» */
 export function PreviewSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
-    <Frame title={`Предпросмотр: ${title}`} bare onClose={onClose}>
+    <Frame title={`Просмотр: ${title}`} bare onClose={onClose}>
       {children}
     </Frame>
   );

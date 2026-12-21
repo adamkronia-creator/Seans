@@ -405,7 +405,7 @@
 }
 
 /* Отступ для ручки и кнопок. При раскрытии добавляется место в конце прокрутки. */
-[data-pm] .test-settings.test-document:has(> .test-settings__cta) {
+[data-pm] .test-settings.test-document:has(> .test-settings__cta > .dock-handle) {
   --scroll-bottom-actions: calc(var(--bottom-dock-top) + var(--dock-handle-space) + var(--dock-extra));
   --page-bottom: calc(var(--bottom-dock-top) + var(--space-4));
 }
@@ -433,12 +433,6 @@
 [data-pm] .test-document > .test-settings__cta :is(.test-settings__cta-button, .test-pass__back) {
   height: var(--size-bar);
   box-shadow: var(--glass-shadow-panel);
-}
-
-[data-pm] .test-settings.test-document > .test-settings__cta .task-settings__download {
-  height: var(--size-bar);
-  width: var(--size-bar);
-  flex-basis: var(--size-bar);
 }
 
 .test-document .cc-rest {

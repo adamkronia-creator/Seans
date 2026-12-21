@@ -365,7 +365,7 @@
   background: var(--grad-chip-active);
 }
 
-[data-pm] .test-settings__cta:not(:is(.test-pass__cta, .task-settings__cta)) .test-settings__cta-button {
+[data-pm] .test-settings__cta:not(.test-pass__cta) .test-settings__cta-button {
   box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 12%, transparent);
 }
 
@@ -540,7 +540,7 @@
   padding: var(--field-pad-y) var(--row-pad-x);
 }
 
-/* Две кнопки в ряд: слева «Предпросмотр» (стекло), справа «Использовать» (синее стекло); зазор 12 */
+/* Закреплённые действия внизу экрана */
 [data-pm] .test-settings__cta:not(.test-pass__cta) {
   display: flex;
   gap: var(--actions-gap);
@@ -553,11 +553,6 @@
 
 [data-pm] :is(.test-settings__cta--capsule, .task-pass__buttons--capsule) > :is(.test-settings__cta-button, .test-pass__back) {
   border-radius: var(--radius-pill);
-}
-
-[data-pm] .test-settings__cta .test-settings__cta-button.test-settings__cta-button--ghost {
-  background: var(--glass-solid);
-  color: var(--text-primary);
 }
 
 /* ——— Полоса шагов задания: продолжение стеклянной подложки шапки вниз, текст на ней читается на любом фоне-сцене ——— */

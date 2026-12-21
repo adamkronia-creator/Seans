@@ -59,7 +59,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
           <TaskPassHeader task={task} subtitle={finished ? 'Завершение' : 'Прохождение'} onBack={onClose} progress={finished ? undefined : stepProgress} />
         ) : (
           <>
-            <TestHeader test={task} kind="task" client={{}} status="Предпросмотр задания" />
+            <TestHeader test={task} kind="task" client={{}} status="Просмотр задания" />
             {!finished && <PassStrip {...stepProgress} />}
           </>
         )}
