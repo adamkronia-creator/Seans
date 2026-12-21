@@ -33,8 +33,9 @@
 .chip-menu__gap::before {
   content: '';
   display: block;
-  height: 8px;
-  background: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 10%, transparent);
+  height: var(--hairline);
+  margin: var(--space-1) var(--space-4);
+  background: var(--divider);
 }
 
 .chip-menu__backdrop.is-leaving .chip-menu {

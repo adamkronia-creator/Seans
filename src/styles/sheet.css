@@ -1,31 +1,7 @@
-/*
- * Нижние окна («листы») на системе мессенджера: «парящее стекло».
- *
- * Лист не прижат к краям экрана, а парит над ними на --sheet-inset (8), как капсулы нижней панели и поля ввода: углы скруглены со всех сторон
- * (--sheet-radius 28, как у капсул), по бокам и снизу виден фон. Материал — то же матовое стекло, что у шапки и карточек, только плотнее
- * (лист закрывает много содержимого): заливка 0,58 и размытие из токена стекла (--glass-filter, 16). Плотность даёт заливка, а не радиус.
- * (Безголовый Chromium стенда проверки у краёв листа оставляет чёткие обрывки текста страницы под ним, и тем чётче, чем больше радиус, см. README;
- * при 16 дымка ровнее.)
- * Верх чуть светлее низа (свет сверху) и по верхнему краю кромка света в 1 физический пиксель — не рамка: рамок у стекла нет,
- * край задают заливка, размытие и кромка.
- *
- * Слои светлеют вверх: лист — смоляное стекло, плитки внутри него (--sheet-tile) — светлее листа, кнопки — те же плитки. Так лист не
- * «темнеет вглубь» (плитка тёмного стекла на тёмном листе), и контраст держит яркость слоя, а не рамки и линии. Линии тонкие (--sheet-line),
- * яркого и сплошного белого в листе нет: отключённая кнопка — тихая плитка, «Удалить» — тональная, основная кнопка — единственный
- * насыщенный элемент.
- *
- * Сетка 4 и ритм 16. Сверху вниз: заголовок (16 сверху, строка 24, подпись 16) → 16 → блоки через 16 → 16 → кнопки 44 → 16.
- * Индикатор закрытия находится над заголовком по центру окна.
- *
- * Внутри листа токены стекла переопределены на --sheet-*: всё, что читает --glass-card, --glass-fill, --divider и т. п. (строки, карточки,
- * поля, чипсы), ложится светлой плиткой на лист без правки отдельных файлов. Размеры — токены --sheet-* в layout.css, цвета — в pm-chats.css.
- */
-
-/* ——— Затемнение: мягкое, подкрашенное; сквозь него видна страница ———
-   Цвет — токен, а прозрачность — --sheet-dim: свайп вниз (useSheetDrag) убавляет её вместе с отъездом листа */
+/* Панель доходит до края, безопасная зона остаётся под кнопками. */
 .sheet-overlay[data-pm] {
   box-sizing: border-box;
-  padding: 0 var(--sheet-inset) calc(var(--sheet-inset) + var(--safe-bottom));
+  padding: 0;
   background-color: color-mix(in srgb, var(--sheet-scrim) calc(var(--sheet-dim, 1) * 100%), transparent);
 }
 
@@ -53,7 +29,8 @@
   max-height: min(var(--sheet-max-h), var(--sheet-max, var(--sheet-max-h)));
   padding: 0;
   border: 0;
-  border-radius: var(--sheet-radius);
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  padding-bottom: var(--safe-bottom);
   background: linear-gradient(to bottom, var(--sheet-sheen), transparent calc(var(--space-16) * 2)), var(--sheet-fill);
   box-shadow:
     inset 0 var(--hairline) 0 var(--sheet-rim),
@@ -149,7 +126,7 @@
   display: flex;
   flex-shrink: 0;
   gap: var(--actions-gap);
-  padding: 0 var(--sheet-gutter) var(--sheet-gutter);
+  padding: 0 var(--page-gutter) var(--space-3);
   border: 0;
   background: none;
 }
@@ -217,4 +194,14 @@
   [data-pm] .sheet .sheet__button--danger[data-pressed] {
     filter: none;
   }
+}
+
+
+[data-pm] .sheet:not(.sheet--bare) .sheet__footer .sheet__button {
+  min-height: var(--size-bar);
+  border-radius: var(--radius-full);
+  box-shadow: var(--glass-shadow-panel);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+  backdrop-filter: var(--glass-filter-panel);
 }

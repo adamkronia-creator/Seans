@@ -45,6 +45,14 @@ const builtInSections = {
   tasks: ['all', 'favorites'],
 };
 
+// Системные разделы хранят только оформление. Состав вычисляется на экране.
+const standard = new Map<string, Folder>();
+for (const [scope, ids] of Object.entries(builtInSections)) {
+  for (const id of ids) standard.set(scope + '/' + id, {
+    id, name: id === 'all' ? 'Все' : 'Избранное', ids: [], muted: false,
+  });
+}
+
 const sectionOrder = {
   chats: [...builtInSections.chats, ...state.chats.map(({ id }) => id)],
   tests: [...builtInSections.tests, ...state.tests.map(({ id }) => id)],
@@ -84,6 +92,13 @@ export function moveFolderSection(scope: FolderScope, id: string, step: -1 | 1) 
 }
 
 function patch(scope: FolderScope, id: string, change: Partial<Folder>) {
+  const key = scope + '/' + id;
+  const system = standard.get(key);
+  if (system) {
+    standard.set(key, { ...system, ...change });
+    commit(scope, state[scope].slice());
+    return;
+  }
   const folder = state[scope].find((f) => f.id === id);
   if (!folder) return;
   commit(scope, state[scope].map((f) => (f === folder ? { ...folder, ...change } : f)));
@@ -96,10 +111,10 @@ export function useFolders(scope: FolderScope): readonly Folder[] {
 
 /** Одна папка; undefined, если её уже нет (удалили) */
 export function useFolder(scope: FolderScope, id: string): Folder | undefined {
-  return useSyncExternalStore(subscribe, () => state[scope].find((f) => f.id === id));
+  return useSyncExternalStore(subscribe, () => getFolder(scope, id));
 }
 
-export const getFolder = (scope: FolderScope, id: string): Folder | undefined => state[scope].find((f) => f.id === id);
+export const getFolder = (scope: FolderScope, id: string): Folder | undefined => standard.get(scope + '/' + id) ?? state[scope].find((f) => f.id === id);
 
 /** Весь ряд папок раздела вне React (обработчики и проверки) */
 export const getFolders = (scope: FolderScope): readonly Folder[] => state[scope];
@@ -188,7 +203,7 @@ export function moveFolder(scope: FolderScope, id: string, step: -1 | 1) {
 
 export function deleteFolder(scope: FolderScope, id: string) {
   fresh.delete(id);
-  if (!getFolder(scope, id)) return;
+  if (standard.has(scope + '/' + id) || !getFolder(scope, id)) return;
   sectionOrder[scope] = sectionOrder[scope].filter((key) => key !== id);
   commit(scope, state[scope].filter((f) => f.id !== id));
 }

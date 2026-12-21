@@ -85,9 +85,6 @@
 
 /* ——— Окно фильтров ——— */
 
-.sheet-overlay:has(> .filter-sheet) {
-  --sheet-inset: var(--space-4);
-}
 
 [data-pm] .sheet.filter-sheet:has(> .sheet__close) {
   --sheet-top: calc(var(--safe-top) + var(--header-h) + var(--size-control) + var(--controls-gap));

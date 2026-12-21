@@ -1,6 +1,3 @@
-.sheet-overlay:has(> .send-sheet) {
-  --sheet-inset: var(--space-4);
-}
 
 @media (prefers-reduced-motion: no-preference) {
   .sheet-overlay:not(.is-leaving):has(> .send-sheet) {

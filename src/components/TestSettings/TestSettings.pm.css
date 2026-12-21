@@ -652,16 +652,16 @@
   color: var(--text-secondary);
 }
 
-/* Телефон растянут на всю высоту: по 16 до верхнего и нижнего краёв экрана (с безопасными зонами) */
+/* Над предпросмотром оставляем место для индикатора */
 .sheet-overlay[data-pm]:has(.sheet--bare) {
-  padding: calc(var(--space-4) + var(--safe-top)) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
+  padding: calc(var(--space-4) + var(--safe-top)) 0 0;
 }
 
 .sheet-overlay[data-pm] > .sheet.sheet--bare {
   display: flex;
   flex-direction: column;
   height: 100%;
-  max-width: calc(480px - var(--space-4) * 2);
+  max-width: 480px;
   max-height: var(--sheet-max, none);
   padding: 0;
   background: none;

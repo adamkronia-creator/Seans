@@ -1,3 +1,4 @@
+import { getFolder } from '../../data/folders';
 import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
 import { useRef, useState } from 'react';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
@@ -6,7 +7,8 @@ import { removeFolderText, FOLDER_NOUNS } from '../../components/FolderMenu/fold
 import { IconTrash } from '../../components/ChatParts/ChatIcons';
 import { Collapse } from '../../components/Collapse/Collapse';
 import { IconBack } from '../../components/icons';
-import { IconPencil, IconPlusLine } from '../../components/Profile/ProfileIcons';
+import Settings from '../../assets/icons/solar/settings.svg?react';
+import { IconPlusLine } from '../../components/Profile/ProfileIcons';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { useChats } from '../../data/chatStore';
 import { addFolderWith, createFolder, deleteFolder, moveFolderSection, useFolderSections, useFolders, type Folder, type FolderScope } from '../../data/folders';
@@ -105,8 +107,8 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
 
   const items: ChipMenuItem[] = menu
     ? [
-        { key: 'edit', label: 'Настроить папку', Icon: IconPencil, run: () => navigate(folderPath(menu.folder.id)) },
-        { key: 'delete', label: 'Удалить', Icon: IconTrash, danger: true, run: () => setAsking(menu.folder) },
+        { key: 'edit', label: 'Настроить папку', Icon: Settings, run: () => navigate(folderPath(menu.folder.id)) },
+        { key: 'delete', gap: true, label: 'Удалить', Icon: IconTrash, danger: true, run: () => setAsking(menu.folder) },
       ]
     : [];
 
@@ -171,13 +173,13 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
             {sections.map((id) => {
               const folder = folders.find((item) => item.id === id);
               if (!folder) {
-                const label = id === 'all' ? text.all : 'Избранное';
+                const label = getFolder(scope, id)?.name ?? text.all;
                 return (
                   <li key={id} className="fs-row" data-id={id}>
                     <span className="fs-row__grip" role="button" aria-label={`Переставить «${label}»`} onPointerDown={(e) => grab(e, id)}>
                       <Grip />
                     </span>
-                    <span className="fs-row__name">{label}</span>
+                    <button type="button" className="fs-row__body" onClick={() => navigate(folderPath(id))}><span className="fs-row__name">{label}</span></button>
                   </li>
                 );
               }

@@ -41,7 +41,7 @@ import { useSheet } from '../../components/EditSheet/useSheet';
 import { useChipPill } from '../../utils/useChipPill';
 import { normalize } from '../../utils/ruText';
 import '../../components/TestSettings/SendSheet.css';
-import { useTaskFavorites, useTaskPinned, usePinned, useFavorites, LIBRARY, TASK_LIBRARY } from '../../data/library';
+import { setFavorites, setTaskFavorites, useTaskFavorites, useTaskPinned, usePinned, useFavorites, LIBRARY, TASK_LIBRARY } from '../../data/library';
 import { goBack, guardBack, navigate } from '../../router';
 import { useSwipeBack } from '../../utils/swipeBack';
 import './FolderPage.css';
@@ -150,7 +150,9 @@ function FolderItems({ folder, scope }: { folder: Folder; scope: LibraryScope })
           <LibraryCard key={item.id} test={item} favorite={false}
             onClick={() => navigate(`/${scope}/${item.id}`)}
             trailing={<button type="button" className="fp__remove" aria-label={`Убрать «${item.title}» из папки`}
-              onClick={() => removeFromFolder(scope, folder.id, item.id)}><IconClose /></button>} />
+              onClick={() => folder.id === 'favorites'
+                ? (scope === 'tests' ? setFavorites : setTaskFavorites)([item.id], false)
+                : removeFromFolder(scope, folder.id, item.id)}><IconClose /></button>} />
         ))}
       </ul>
     </div>
@@ -236,11 +238,14 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
     });
 
   const save = () => {
-    setFolderItems(
-      scope,
-      folder.id,
-      entries.map((e) => e.id).filter((id) => chosen.has(id)),
-    );
+    const ids = entries.map((e) => e.id).filter((id) => chosen.has(id));
+    if (folder.id === 'favorites') {
+      const set = scope === 'tests' ? setFavorites : setTaskFavorites;
+      set(folder.ids.filter(id => !chosen.has(id)), false);
+      set(ids, true);
+    } else {
+      setFolderItems(scope, folder.id, ids);
+    }
     onClose();
   };
 
@@ -361,10 +366,15 @@ interface FolderPageProps {
  */
 export function FolderPage({ scope, id }: FolderPageProps) {
   const stored = useFolder(scope, id);
+  const automatic = id === 'all' || id === 'favorites';
+  const testFavorites = useFavorites();
+  const taskFavorites = useTaskFavorites();
+  const favorites = scope === 'tests' ? testFavorites : taskFavorites;
   // Папку удалили на этом экране, а он ещё уезжает: пока идёт переход, показываем её последний вид
   const last = useRef(stored);
   if (stored) last.current = stored;
-  const folder = stored ?? last.current;
+  const current = stored ?? last.current;
+  const folder = current && id === 'favorites' ? { ...current, ids: Array.from(favorites) } : current;
 
   const [name, setName] = useState(folder?.name ?? '');
   const [picking, setPicking] = useState(false);
@@ -400,7 +410,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
   if (!folder) return null;
   const text = TEXTS[scope];
   const inFolder = new Set(folder.ids);
-  const selected = entries.filter((e) => inFolder.has(e.id));
+  const selected = entries.filter((e) => id === 'all' || inFolder.has(e.id));
 
   const rename = (value: string) => {
     // Лишнее за пределом обрезается по знакам: эмодзи не рвётся пополам
@@ -505,7 +515,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
         </section>
 
         {scope === 'chats' && colors}
-        <section className="fp__card" aria-labelledby="fp-selected">
+        {id !== 'all' && <section className="fp__card" aria-labelledby="fp-selected">
           <h2 id="fp-selected" className="fp__heading fp__heading--pad">
             {text.selected}
           </h2>
@@ -533,15 +543,15 @@ export function FolderPage({ scope, id }: FolderPageProps) {
               ))}
             </ul>
           ))}
-        </section>
+        </section>}
 
-        {scope === 'chats' && <button type="button" className="fp__card fp__delete" onClick={() => setAsking(true)}>
+        {!automatic && scope === 'chats' && <button type="button" className="fp__card fp__delete" onClick={() => setAsking(true)}>
           Удалить
         </button>}
       </div>
 
       <div className="fp__footer">
-        {scope !== 'chats' && (
+        {!automatic && scope !== 'chats' && (
           <button type="button" className="fp__delete" onClick={() => setAsking(true)}>Удалить</button>
         )}
         <button type="button" className="fp__done" onClick={() => goBack('/')}>

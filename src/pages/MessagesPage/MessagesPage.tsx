@@ -1,3 +1,4 @@
+import { getFolder } from '../../data/folders';
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -375,7 +376,7 @@ export function MessagesPage() {
           <>
             {liveSections.map((id) => {
               const folder = folders.find((item) => item.id === id);
-              const { name, muted, color, ink, badge } = folder ?? {};
+              const { name, muted, color, ink, badge } = folder ?? getFolder('chats', id) ?? {};
               return (
                 <Chip
                   key={id}

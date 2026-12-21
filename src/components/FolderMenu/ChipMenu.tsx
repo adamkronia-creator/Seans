@@ -113,7 +113,7 @@ export function ChipMenu({ anchor, opener, items, label = 'Меню папки',
               role="menuitem"
               className={`chip-menu__item${danger ? ' chip-menu__item--danger' : ''}`}
               onClick={() => {
-                if (key === 'edit' || key === 'create') {
+                if (key === 'edit' || key === 'manage' || key === 'create') {
                   // Переход на экран папки: меню и затемнение остаются в снимке прежнего экрана и уезжают вместе с ним.
                   // Если закрыть меню сразу, затемнение исчезает рывком до начала перехода — это и был блик
                   // Копию-«уход» после перехода не оставляем: на новом экране она мелькала бы окошком

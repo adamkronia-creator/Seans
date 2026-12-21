@@ -539,7 +539,9 @@
 }
 
 [data-pm] .fp__preview {
-  border: 1px solid var(--preview-bg, var(--glass-border-blue));
+  border: 0;
+  outline: none;
+  box-shadow: none;
   background: var(--preview-bg, var(--glass-chip-active));
   color: var(--preview-ink, var(--action-primary-text));
   -webkit-backdrop-filter: var(--glass-filter);
@@ -1030,4 +1032,8 @@
   outline-offset: var(--controls-outline-offset);
   font: var(--type-label);
   font-weight: 600;
+}
+
+[data-pm] .fp[data-task-folders] .fp__footer .fp__done:only-child {
+  grid-column: 1 / -1;
 }

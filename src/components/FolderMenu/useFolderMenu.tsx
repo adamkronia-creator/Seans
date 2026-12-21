@@ -6,12 +6,13 @@ import { moveFolderSection, getFolderSections, getFolders } from '../../data/fol
 import { createFolder, deleteFolder, toggleFolderMuted, useFolders, type Folder, type FolderScope } from '../../data/folders';
 import { navigate } from '../../router';
 import { IconTrash } from '../ChatParts/ChatIcons';
-import { IconPencil } from '../Profile/ProfileIcons';
+import Settings from '../../assets/icons/solar/settings.svg?react';
+import { IconPlusLine } from '../Profile/ProfileIcons';
 import { RemoveSheet } from '../Profile/ProfileSheets';
 import { Toast } from '../Toast/Toast';
 import { useToast } from '../Toast/useToast';
 import { ChipMenu, type ChipMenuItem } from './ChipMenu';
-import { IconBellOff, IconBellOn, IconFolderCog, IconFolderPlus, IconReorder } from './FolderIcons';
+import { IconBellOff, IconBellOn, IconReorder } from './FolderIcons';
 import { useFolderDrag } from './useFolderDrag';
 import { removeFolderText } from './folderTexts';
 
@@ -63,12 +64,20 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
   }
 
   let items: ChipMenuItem[] = [];
-  if (menu?.id === 'all') {
-    items = [{ key: 'edit', label: 'Настроить папки', Icon: IconFolderCog, run: () => navigate('/folders') }, { key: 'create', label: 'Создать папку', Icon: IconFolderPlus, run: () => navigate(folderPath(createFolder(scope))) }, ...reorder];
+  if (reorder.length) reorder[0].gap = true;
+  if (menu && !folder) {
+    const id = menu.id;
+    items = [
+      { key: 'edit', label: 'Настроить папку', Icon: Settings, run: () => navigate(folderPath(id)) },
+      ...(id === 'all' ? [
+        { key: 'manage', label: 'Настроить папки', Icon: Settings, run: () => navigate('/folders') },
+        { key: 'create', label: 'Создать папку', Icon: IconPlusLine, run: () => navigate(folderPath(createFolder(scope))) },
+      ] : []),
+      ...reorder,
+    ];
   } else if (folder) {
     items = [
-      ...reorder,
-      { key: 'edit', label: 'Настроить папку', Icon: IconPencil, run: () => navigate(folderPath(folder.id)) },
+      { key: 'edit', label: 'Настроить папку', Icon: Settings, run: () => navigate(folderPath(folder.id)) },
       ...(scope === 'chats'
         ? [
             {
@@ -79,10 +88,10 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
             },
           ]
         : []),
-      { key: 'delete', label: 'Удалить', Icon: IconTrash, danger: true, run: () => setSheet({ kind: 'remove', folder }) },
+      ...reorder,
+      { key: 'delete', gap: true, label: 'Удалить', Icon: IconTrash, danger: true, run: () => setSheet({ kind: 'remove', folder }) },
     ];
-  } else if (menu) {
-    items = reorder;
+
   }
 
   const node = (

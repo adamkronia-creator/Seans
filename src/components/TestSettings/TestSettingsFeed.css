@@ -450,13 +450,13 @@
 }
 
 .ts-row__icon[data-icon="repeat"] {
-  --row-icon: url('../../assets/icons/solar/restart.svg');
+  --row-icon: url('../../assets/icons/solar/calendar-plus.svg');
   --row-start: #46c7fe;
   --row-end: #1957df;
 }
 
 .ts-row__icon[data-icon="limit"] {
-  --row-icon: url('../../assets/icons/solar/list-ordered.svg');
+  --row-icon: url('../../assets/icons/solar/calendar-date.svg');
   --row-start: #ffb84c;
   --row-end: #ef5515;
 }
@@ -474,7 +474,7 @@
 }
 
 .ts-row__icon[data-icon="page"] {
-  --row-icon: url('../../assets/icons/solar/checklist-minimalistic.svg');
+  --row-icon: url('../../assets/icons/solar/slider-vertical-minimalistic.svg');
   --row-start: #bd82ff;
   --row-end: #6036e6;
 }

@@ -1,6 +1,6 @@
 import IconTaskDiary from '../../assets/icons/solar/notebook.svg?react';
-import IconTaskSteps from '../../assets/icons/solar/list-ordered.svg?react';
-import IconTaskShort from '../../assets/icons/solar/pen-new-round.svg?react';
+import IconTaskSteps from '../../assets/icons/solar/routing-3.svg?react';
+import IconTaskShort from '../../assets/icons/solar/chat-round-dots.svg?react';
 import IconQuestionCount from '../../assets/icons/solar/clipboard-list.svg?react';
 import { IconClock } from '../ChatParts/ChatIcons';
 import IconTable from '../../assets/icons/solar/chat-square-2.svg?react';
@@ -20,7 +20,7 @@ export function MaterialFacts({ kind, item, details = describe(kind, item) }: { 
   const task = kind === 'task' ? TASK_META[variant?.baseId ?? item.id] : undefined;
   const duration = kind === 'task'
     ? variant?.duration || task?.duration
-    : min === undefined ? undefined : `${min === max ? min : `${min}–${max}`} мин`;
+    : min === undefined ? undefined : `${min === max ? min : `${min}–${max}`} мин.`;
   const questions = kind === 'test' ? testSettings(item).questions : undefined;
   const ResultIcon = details.facets.result?.includes('profile') ? IconTable : IconScale;
   const FormatIcon = task ? TASK_FORMAT_ICONS[task.shape] : ResultIcon;
