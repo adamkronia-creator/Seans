@@ -25,3 +25,12 @@ export function completedSteps(steps: string[], sections: TaskSection[], values:
   }
   return new Set(steps.filter(step => step !== 'rules' && step.split('+').every(answered)));
 }
+
+/** Поля учитываются по одному даже на общей странице. Отдельные необязательные шаги
+ * засчитываются после ответа или пропуска. Последний из них можно пропустить при завершении. */
+export function taskFill(steps: string[], completed: ReadonlySet<string>, done: number, total: number, last: boolean) {
+  if (last && done === total) return 1;
+  if (!total) return completed.size / Math.max(1, steps.length - 1);
+  const optional = steps.filter(step => step === 'comment' || step === 'state');
+  return (done + optional.filter(step => completed.has(step)).length) / (total + optional.length);
+}

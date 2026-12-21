@@ -1,4 +1,5 @@
 import { PassActions } from './SettingsActions';
+import { taskFill } from '../../data/taskProgress';
 import { useTaskProgress } from './useTaskProgress';
 import { baseExercise, Exercise, ExerciseFinish, useExerciseMotion } from './TaskMotion';
 import { ActivityClock, useActivityClock } from './ActivitySchedule';
@@ -142,6 +143,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
 
   const rules = data.blank.rules(blankForm);
   const progress = { at, total: steps.length - 1, answered: doneSteps.size, onSteps: () => setSheet('steps') };
+  const fill = step === 'rules' ? undefined : taskFill(steps, doneSteps, done, total, lastStep);
   const stripEl = <PassStrip {...progress} />;
   const continueLabel = client?.assignment ? 'Сохранить запись' : 'Завершить задание';
   const nextLabel = step === 'rules' ? (started ? 'Продолжить' : 'Начать') : lastStep ? continueLabel : 'Далее';
@@ -183,9 +185,10 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
       <div className="test-settings__cta test-pass__cta">
         {!header && !finished && lastStep && <FillMeter done={done} total={total} />}
         {finished && client ? (
-          <PassActions label={client.assignment ? 'К журналу' : 'Завершить'} onNext={client.onExit} />
+          <PassActions label={client.assignment ? 'К журналу' : 'Завершить'} progress={1} last onNext={client.onExit} />
         ) : (
           <PassActions label={nextLabel} last={lastStep}
+            progress={fill} finish={fill === 1 ? { label: continueLabel, onClick: tryFinish } : undefined}
             onBack={at > 0 ? () => goTo(steps[at - 1]) : undefined}
             onNext={lastStep ? tryFinish : () => advance()} />
         )}

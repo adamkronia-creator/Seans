@@ -6,12 +6,12 @@ export function useTabAction(action: TabAction) {
   const { setAction } = useLayer();
   const latest = useRef(action);
   useLayoutEffect(() => { latest.current = action; });
-  const { icon, label, disabled, host } = action;
+  const { icon, label, disabled, host, progress } = action;
   useLayoutEffect(() => {
-    setAction?.({ icon, label, disabled, host,
+    setAction?.({ icon, label, disabled, host, progress,
       onClick: () => latest.current.onClick?.(),
       onLeave: () => latest.current.onLeave?.(),
     });
     return () => setAction?.(undefined);
-  }, [setAction, icon, label, disabled, host]);
+  }, [setAction, icon, label, disabled, host, progress]);
 }

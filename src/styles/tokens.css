@@ -163,6 +163,7 @@
   --radius-full: 50%;
 
   /* Тени: только у того, что парит над страницей */
+  --shadow-floating-action: 0 3px 12px rgb(0 40 85 / 10%);
   --shadow-float: 0 4px 16px color-mix(in srgb, var(--palette-black) 14%, transparent), 0 1px 3px color-mix(in srgb, var(--palette-black) 8%, transparent);
   --glass-shadow-panel:
     0 var(--space-1) var(--space-2) color-mix(in srgb, var(--palette-black) 14%, transparent),

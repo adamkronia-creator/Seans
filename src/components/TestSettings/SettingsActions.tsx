@@ -39,10 +39,17 @@ interface PassActionsProps {
   onBack?: () => void;
   disabled?: boolean;
   last?: boolean;
+  progress?: number;
+  /** На заполненном бланке галочка доступна даже при просмотре предыдущих ответов. */
+  finish?: { label: string; onClick: () => void };
 }
 
-export function PassActions({ label, onNext, onBack, disabled = false, last }: PassActionsProps) {
-  useTabAction({ icon: 'next', label, disabled, onClick: onNext });
+export function PassActions({ label, onNext, onBack, disabled = false, last, progress, finish }: PassActionsProps) {
+  const ready = progress === 1 && (last || finish);
+  useTabAction({
+    icon: ready ? 'done' : progress === undefined ? 'next' : 'bowl',
+    progress, label: finish?.label ?? label, disabled, onClick: finish?.onClick ?? onNext,
+  });
   return onBack ? <StepButtons label={label} onNext={onNext} onBack={onBack} disabled={disabled} last={last} /> : null;
 }
 

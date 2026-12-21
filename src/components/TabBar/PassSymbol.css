@@ -1,0 +1,49 @@
+.tabbar__symbol:has(> .pass-symbol) {
+  width: var(--space-9);
+  height: var(--space-9);
+}
+
+.pass-symbol__cup { transform-origin: center; }
+.pass-symbol__body { transform-origin: 50% 33.333%; }
+.pass-symbol__head { transform-origin: 83.333% 50%; }
+.pass-symbol__check { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.pass-symbol:not([data-phase="start"]) .pass-symbol__head { opacity: 0; transform: scale(.1); }
+.pass-symbol[data-phase="start"] .pass-symbol__rim { transform: translateY(6px); }
+.pass-symbol[data-phase="start"] .pass-symbol__body { opacity: 0; transform: scaleY(.05); }
+.pass-symbol[data-phase="done"] .pass-symbol__cup { opacity: 0; transform: scale(.5); }
+.pass-symbol[data-phase="done"] .pass-symbol__check { stroke-dashoffset: 0; }
+.pass-symbol:not([data-phase="done"]) .pass-symbol__check { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pass-symbol__rim { transition: transform 280ms var(--ease-ios); }
+  .pass-symbol__head { transition: transform 180ms ease, opacity 130ms; }
+  .pass-symbol__body { transition: transform 320ms var(--ease-ios), opacity 150ms; }
+  .pass-symbol__level { transition: transform 380ms var(--ease-ios); }
+  .pass-symbol__cup { transition: opacity 180ms, transform 200ms var(--ease-ios); }
+  .pass-symbol[data-phase="done"] .pass-symbol__cup { transition-delay: 240ms; }
+  .pass-symbol[data-phase="done"] .pass-symbol__check {
+    transition: stroke-dashoffset 330ms var(--ease-ios) 390ms, opacity 80ms 360ms;
+  }
+  .pass-symbol[data-phase="fill"] .pass-symbol__wave {
+    animation: cup-wave 3.2s linear infinite;
+  }
+  .pass-symbol[data-phase="fill"] .pass-symbol__spark {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: cup-sparkle 2.4s ease-in-out infinite;
+  }
+  .pass-symbol[data-phase="fill"] .pass-symbol__bubble {
+    animation: cup-rise 2s ease-out infinite;
+  }
+  .pass-symbol[data-phase="fill"] .pass-symbol__bubble:last-child { animation-delay: -1s; }
+
+  @keyframes cup-wave { to { transform: translateX(-28px); } }
+  @keyframes cup-sparkle {
+    50% { transform: scale(.62) rotate(25deg); opacity: .7; }
+  }
+  @keyframes cup-rise {
+    0% { opacity: 0; transform: translateY(3px); }
+    30%, 60% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-4px); }
+  }
+}

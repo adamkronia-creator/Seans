@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 import Check from '../../assets/icons/solar/check.svg?react';
 import Filter from '../../assets/icons/solar/filter-bold.svg?react';
 import Plane from '../../assets/icons/solar/plane-bold.svg?react';
-import Right from '../../assets/icons/solar/arrow-right.svg?react';
+import { PassSymbol } from './PassSymbol';
 import type { CSSProperties } from 'react';
 import chat from '../../assets/icons/solar/tabs/Linear/chat-round-dots.svg?url';
 import fire from '../../assets/icons/solar/tabs/Linear/fire-square.svg?url';
@@ -60,7 +60,10 @@ export function TabBar({ active, onChange }: TabBarProps) {
   const { action } = useLayer();
 
   const symbol = action?.icon ?? 'plus';
-  const Icon = { plus: IconPlus, send: Plane, play: IconPass, next: Right, done: Check, filter: Filter }[symbol];
+  const Icon = symbol === 'next' || symbol === 'bowl' || (symbol === 'done' && action?.progress !== undefined)
+    ? null
+    : { plus: IconPlus, send: Plane, play: IconPass, done: Check, filter: Filter }[symbol];
+  const percent = action?.progress === undefined ? undefined : Math.round(action.progress * 100);
 
   function select(id: TabId | 'create') {
     if (id !== active && !reducedMotion() && matchMedia('(pointer: coarse)').matches) {
@@ -87,11 +90,12 @@ export function TabBar({ active, onChange }: TabBarProps) {
           aria-busy={item.id === 'create' && action && !action.onClick ? true : undefined}
           disabled={item.id === 'create' && action?.disabled}
           aria-current={item.id === active ? 'page' : undefined}
-          aria-description={item.id === 'messages' && unread > 0 ? `Непрочитанных чатов: ${unread}` : undefined}
+          aria-description={item.id === 'create' && percent !== undefined ? `Выполнено ${percent}%`
+            : item.id === 'messages' && unread > 0 ? `Непрочитанных чатов: ${unread}` : undefined}
         >
           {item.id === 'create' ? (
-            <span key={symbol} ref={action ? enterSymbol : undefined} className="tabbar__symbol">
-              <Icon aria-hidden="true" />
+            <span key={Icon ? symbol : 'pass'} ref={action ? enterSymbol : undefined} className="tabbar__symbol">
+              {Icon ? <Icon aria-hidden="true" /> : <PassSymbol progress={action?.progress} complete={symbol === 'done'} />}
             </span>
           ) : (
             <span className="tabbar__icon" aria-hidden="true">

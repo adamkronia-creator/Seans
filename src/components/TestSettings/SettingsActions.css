@@ -43,7 +43,7 @@
   white-space: nowrap;
   border-radius: var(--radius-pill);
   background: var(--palette-white);
-  box-shadow: 0 3px 12px rgb(0 40 85 / 10%);
+  box-shadow: var(--shadow-floating-action);
   color: color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
   font: var(--type-label);
   --press-scale: .96;
@@ -57,8 +57,11 @@
 
 .settings-actions > button:disabled {
   color: color-mix(in srgb, var(--palette-black) 45%, var(--palette-white));
-  filter: grayscale(1);
   cursor: default;
+}
+
+.settings-actions > button:disabled :is(svg, .badge) {
+  filter: grayscale(1);
 }
 
 .settings-actions ~ .test-settings__toast--cta {
@@ -74,7 +77,7 @@
   .settings-actions svg { display: none; }
 }
 
-:is(.action-dock, .fp) .settings-actions > button:not(:focus-visible) {
+.settings-actions > button:not(:focus-visible) {
   outline: var(--controls-outline);
   outline-offset: var(--controls-outline-offset);
 }

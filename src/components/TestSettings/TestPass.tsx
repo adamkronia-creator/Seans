@@ -148,6 +148,7 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
   };
 
   const finish = () => {
+    window.clearTimeout(advance.current);
     if (firstOpen >= 0) {
       feedback([10, 70, 10]);
       setMissing(firstOpen);
@@ -172,7 +173,7 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
 
   /** Вариант нажат пальцем или мышью: чуть погодя открываем следующий вопрос; на последнем остаёмся — дальше «Завершить тест» */
   const picked = (question: number) => {
-    if (question >= total - 1) return;
+    if (question >= total - 1 || answered === total || (answered === total - 1 && run.answers[question] === undefined)) return;
     window.clearTimeout(advance.current);
     advance.current = window.setTimeout(() => goTo(question + 1), ADVANCE_MS);
   };
@@ -208,11 +209,12 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
 
       <div className="test-settings__cta test-pass__cta">
         {finished && client ? (
-          <PassActions label="Завершить" onNext={client.onExit} />
+          <PassActions label="Завершить" progress={1} last onNext={client.onExit} />
         ) : step < 0 ? (
           <PassActions label={answered > 0 || returnTo !== null ? 'Продолжить' : 'Начать'} onNext={start} />
         ) : (
           <PassActions label={step < total - 1 ? 'Далее' : 'Завершить тест'} last={step === total - 1}
+            progress={answered / total} finish={answered === total ? { label: 'Завершить тест', onClick: finish } : undefined}
             onBack={() => goTo(step - 1)} disabled={step < total - 1 && run.answers[step] === undefined}
             onNext={step < total - 1 ? () => goTo(step + 1) : finish} />
         )}

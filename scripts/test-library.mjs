@@ -22,7 +22,7 @@ const built = esbuild.buildSync({
       export * from './src/data/libraryMeta';
       export * from './src/data/libraryQuery';
       export { TASKS } from './src/data/taskContent';
-      export { completedSteps } from './src/data/taskProgress';
+      export { completedSteps, taskFill } from './src/data/taskProgress';
       export { hasTaskSettings, fullValues } from './src/data/taskValues';
       export { findClientResult } from './src/data/clientResults';
       export { readClientData, itemsWithStatus, historyEvents } from './src/data/clientStore';
@@ -568,4 +568,17 @@ test('Каждый этап каждой записи СМЭР учитывае�
     lib.fullValues({ text: { thought: 'Мысль' } }),
   ] } });
   assert.deepEqual([...lib.completedSteps(steps, sections, answers)], [steps[0], steps[3]]);
+});
+
+test('Чаша учитывает частично заполненную страницу и пропуск необязательных шагов', () => {
+  const page = ['rules', 'page'];
+  assert.equal(lib.taskFill(page, new Set(), 2, 4, true), .5);
+  assert.equal(lib.taskFill(page, new Set(), 0, 4, true), 0);
+  const steps = ['rules', 'answer', 'comment', 'state'];
+  const completed = new Set(['answer']);
+  assert.equal(lib.taskFill(steps, completed, 1, 1, false), 1 / 3);
+  completed.add('comment');
+  assert.equal(lib.taskFill(steps, completed, 1, 1, false), 2 / 3);
+  assert.equal(lib.taskFill(steps, completed, 1, 1, true), 1);
+  assert.equal(lib.taskFill(steps, completed, 0, 1, true), 1 / 3);
 });

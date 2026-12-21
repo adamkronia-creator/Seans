@@ -6,9 +6,11 @@ import { createContext, useContext } from 'react';
  */
 
 export interface TabAction {
-  icon: 'send' | 'play' | 'next' | 'done' | 'filter';
+  icon: 'send' | 'play' | 'next' | 'bowl' | 'done' | 'filter';
   /** В поиске и окнах отправки и фильтров вкладки переезжают в нижнюю часть активного окна. */
   host?: HTMLElement | null;
+  /** Доля заполненного бланка от 0 до 1, без учёта номера открытой страницы. */
+  progress?: number;
   onLeave?: () => void;
   label: string;
   disabled: boolean;
