@@ -117,3 +117,12 @@ test('После удаления нескольких сообщений в п�
   assert.equal(next.getChat(chat).outgoing, 'read');
   assert.deepEqual(Array.from(next.getMessages(chat).flatMap(g => g.messages), m => m.id).filter(id => ids.includes(id)), [ids[1]]);
 });
+
+test('Поиск показывает последнее совпадение с границы слова, независимо от регистра', () => {
+  const store = fixture()();
+  store.sendMessage('vera', 'Психоанализ');
+  store.sendMessage('vera', 'Здравствуйте. Я хотел бы попробовать психоанализ,\nесть вопрос.');
+  assert.equal(store.latestMatchPreview('vera', ' ПСИХОАНАЛИЗ '), '…попробовать психоанализ, есть вопрос.');
+  assert.equal(store.latestMatchPreview('vera', 'анализ'), '…психоанализ, есть вопрос.');
+  assert.equal(store.latestMatchPreview('vera', '    '), undefined);
+});

@@ -120,6 +120,26 @@ export const getMessages = (chatId: string): MessageGroup[] => messages[chatId] 
 
 const NO_MESSAGES: MessageGroup[] = [];
 
+/** Показать совпадение в начале строки, захватив до 12 символов контекста с границы слова. */
+export function latestMatchPreview(chatId: string, query: string): string | undefined {
+  const search = query.trim().toLowerCase();
+  if (!search) return;
+  const history = getMessages(chatId);
+  for (let i = history.length - 1; i >= 0; i--) {
+    const { messages } = history[i];
+    for (let j = messages.length - 1; j >= 0; j--) {
+      const text = messages[j].text;
+      const at = text.toLowerCase().indexOf(search);
+      if (at < 0) continue;
+      const left = Math.max(0, at - 12);
+      const boundary = left ? text.slice(left - 1, at).search(/\s/u) : 0;
+      const start = boundary < 0 ? at : left + boundary;
+      const excerpt = text.slice(start).trimStart().replace(/\s+/g, ' ');
+      return start ? '…' + excerpt : excerpt;
+    }
+  }
+}
+
 export function useMessages(chatId: string): MessageGroup[] {
   return useSyncExternalStore(subscribe, () => messages[chatId] ?? NO_MESSAGES);
 }

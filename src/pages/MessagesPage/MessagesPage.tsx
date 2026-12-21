@@ -4,7 +4,7 @@ import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { presenceLabel } from '../../data/contacts';
-import { getMessages, setArchivedMany, useChats } from '../../data/chatStore';
+import { latestMatchPreview, setArchivedMany, useChats } from '../../data/chatStore';
 import { countText, isMember, useAllGroups } from '../../data/groups';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { useFloatingSearch } from '../../utils/floatingRow';
@@ -202,20 +202,8 @@ export function MessagesPage() {
     if (!search) return results;
     for (const chat of chats) {
       if (chat.name.toLowerCase().includes(search)) continue;
-      const history = getMessages(chat.id);
-      for (let i = history.length - 1; i >= 0 && !results.has(chat.id); i--) {
-        const { messages } = history[i];
-        for (let j = messages.length - 1; j >= 0; j--) {
-          const text = messages[j].text;
-          const at = text.toLowerCase().indexOf(search);
-          if (at < 0) continue;
-          const before = text.slice(0, at);
-          const context = before.match(/\S{1,8}\s+$/u)?.[0] ?? '';
-          const start = at <= 12 ? 0 : at - context.length;
-          results.set(chat.id, (start > 0 ? '…' : '') + text.slice(start).replace(/\s+/g, ' '));
-          break;
-        }
-      }
+      const preview = latestMatchPreview(chat.id, search);
+      if (preview) results.set(chat.id, preview);
     }
     return results;
   }, [chats, search]);
