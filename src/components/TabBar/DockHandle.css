@@ -1,0 +1,106 @@
+/* Область жеста шире видимой полоски. Она заканчивается у верхней границы кнопок. */
+.screen[data-pm] .dock-handle {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: calc(2 * var(--size-bar));
+  height: var(--space-8);
+  border-radius: var(--radius-pill);
+  touch-action: none;
+  user-select: none;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.dock-handle::after {
+  content: '';
+  width: var(--size-touch);
+  height: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--text-secondary) 72%, transparent);
+  box-shadow: 0 0 0 var(--hairline) var(--glass-fill-panel);
+}
+
+.screen[data-dock-drag] .dock-handle { cursor: grabbing; }
+.screen[data-dock-drag] .dock-handle::after,
+.dock-handle:focus-visible::after { background: var(--text-link); }
+
+.screen[data-action-dock] {
+  --dock-progress: 0;
+  --dock-rise: calc(-1 * var(--dock-progress) * var(--dock-height));
+  --actions-bottom: var(--bottom-dock-inset);
+  --dock-extra: 0px;
+  --dock-handle-space: var(--space-8);
+  --scroll-bottom-actions: calc(var(--actions-bottom) + var(--size-touch) + var(--dock-handle-space) + var(--dock-extra));
+}
+
+.screen[data-dock-open] {
+  --dock-progress: 1;
+  --dock-extra: var(--dock-height);
+}
+
+.screen[data-action-dock] .tabbar-glass {
+  translate: 0 calc((1 - var(--dock-progress)) * 100%);
+}
+
+.screen[data-action-dock]:not([data-dock-open]) .tabbar-glass {
+  pointer-events: none;
+}
+.screen[data-action-dock]:not([data-dock-open], [data-dock-drag]) .tabbar-glass {
+  visibility: hidden;
+  transition-delay: 0s, var(--dock-time);
+}
+
+.screen[data-action-dock] :is(.test-settings__cta:not(.tp__footer), .library-send, .folder-edit__actions,
+  .pe__footer, .fp__footer, .test-settings > .question-size, .test-settings .scroll-host__down) {
+  translate: 0 var(--dock-rise);
+}
+
+.screen[data-action-dock] :is(.test-pass__cta:not(.tp__footer), .pe__footer, .fp__footer):has(> .dock-handle) {
+  padding-top: 0;
+}
+
+.screen[data-action-dock] .fp[data-task-folders] .fp__footer {
+  position: absolute;
+  background: transparent;
+}
+
+.screen[data-action-dock] :is(.fp:not([data-emoji]) > .fp__scroll, .pe__scroll) {
+  padding-bottom: calc(var(--scroll-bottom-actions) + var(--space-1));
+}
+
+.screen[data-action-dock] .messages:has(.folder-edit__actions) {
+  --pm-bottom: var(--scroll-bottom-actions);
+}
+.screen[data-action-dock] .messages:has(.folder-edit__actions) .messages__fab {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .screen {
+    --dock-time: 300ms;
+    --dock-motion: translate var(--dock-time) cubic-bezier(.22,.75,.2,1);
+  }
+  .screen .tabbar-glass {
+    transition: var(--dock-motion), visibility 0s;
+  }
+  .screen[data-action-dock] :is(.test-settings__cta:not(.tp__footer), .library-send,
+    .folder-edit__actions, .pe__footer, .fp__footer, .test-settings > .question-size) {
+    transition: var(--dock-motion);
+  }
+  .screen[data-action-dock] .test-settings .scroll-host__down {
+    transition: var(--dock-motion), opacity var(--dur-base), transform var(--dur-base);
+  }
+  .screen .dock-handle::after { animation: handle-in 240ms ease-out both; }
+  @keyframes handle-in {
+    from { opacity: 0; scale: .6 1; }
+  }
+}
+
+.screen[data-dock-drag] :is(.tabbar-glass, .test-settings__cta, .library-send, .folder-edit__actions,
+  .pe__footer, .fp__footer, .test-settings > .question-size, .test-settings .scroll-host__down) {
+  transition: none;
+}

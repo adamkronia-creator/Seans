@@ -1,3 +1,4 @@
+import { DockHandle } from '../../components/TabBar/DockHandle';
 import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
@@ -551,6 +552,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
       </div>
 
       <div className="fp__footer">
+        <DockHandle standalone={scope === 'chats' ? 'messages' : scope} />
         {!automatic && scope !== 'chats' && (
           <button type="button" className="fp__delete" onClick={() => setAsking(true)}>Удалить</button>
         )}

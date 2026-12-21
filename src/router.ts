@@ -82,17 +82,19 @@ interface Guard {
   onBack: () => void;
   silent: boolean;
   dead?: boolean;
+  systemOnly?: boolean;
+  afterBack?: () => void;
 }
 const guards: Guard[] = [];
 
 /** Ставит запись-«заглушку»; вернёт функцию, снимающую её, когда режим закончился другим способом */
-export function guardBack(onBack: () => void): () => void {
+export function guardBack(onBack: () => void, options?: { systemOnly?: boolean }): () => void {
   if (pending) {
     // Прежняя заглушка ещё уходит (history.back не отработал): новую ставим после того, как он завершится, иначе «назад» съест не ту запись
     let released = false;
     let real: (() => void) | undefined;
     queued.push(() => {
-      if (!released) real = guardBack(onBack);
+      if (!released) real = guardBack(onBack, options);
     });
     return () => {
       released = true;
@@ -101,7 +103,7 @@ export function guardBack(onBack: () => void): () => void {
   }
   step += 1;
   window.history.pushState({ i: step, prev: target }, '', `#${target}`);
-  const mine: Guard = { step, onBack, silent: false };
+  const mine: Guard = { step, onBack, silent: false, systemOnly: options?.systemOnly };
   guards.push(mine);
   return () => {
     const at = guards.indexOf(mine);
@@ -140,6 +142,7 @@ function onHistory(event: Event) {
     guards.pop();
     step = readState().i ?? step - 1;
     top.onBack();
+    top.afterBack?.();
     return;
   }
   const path = readPath();
@@ -273,6 +276,16 @@ export function replace(path: string, kind: TransitionKind = 'none') {
  * `kind` — как показать переход: жест «назад» уже сам увёл экран за край, и второй анимации не нужно ('none').
  */
 export function goBack(fallback = '/', kind?: TransitionKind) {
+  // Системный «назад» сворачивает навигацию. Явные «Готово» и стрелка
+  // продолжают переход после снятия её записи из истории.
+  const current = guards[guards.length - 1];
+  if (current?.systemOnly) {
+    if (!current.afterBack) {
+      current.afterBack = () => goBack(fallback, kind);
+      window.history.back();
+    }
+    return;
+  }
   if (step > 0) {
     forced = kind ? { kind, until: performance.now() + 1500 } : undefined;
     window.history.back();

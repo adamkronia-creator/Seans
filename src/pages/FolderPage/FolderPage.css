@@ -798,7 +798,7 @@
 
 
 [data-pm] .fp[data-task-folders] .fp__footer {
-  position: static;
+  position: relative;
   background: var(--glass-card);
   padding-block-start: var(--space-4);
 }
@@ -1034,6 +1034,6 @@
   font-weight: 600;
 }
 
-[data-pm] .fp[data-task-folders] .fp__footer .fp__done:only-child {
+[data-pm] .fp[data-task-folders] .fp__footer:not(:has(.fp__delete)) .fp__done {
   grid-column: 1 / -1;
 }

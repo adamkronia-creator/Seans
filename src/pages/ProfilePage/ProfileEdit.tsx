@@ -1,3 +1,4 @@
+import { DockHandle } from '../../components/TabBar/DockHandle';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { FieldIcon } from '../../components/Profile/FieldIcons';
@@ -372,6 +373,7 @@ export function ProfileEditPage() {
       </div>
 
       <div className="pe__footer">
+        <DockHandle standalone="profile" />
         <button type="button" className="pe__done" onClick={() => goBack('/')}>
           Готово
         </button>

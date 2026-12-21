@@ -1,3 +1,4 @@
+import { DockHandle } from '../TabBar/DockHandle';
 import type { TestProgress } from './TestHeader';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { Completion } from '../../data/resultMode';
@@ -207,6 +208,7 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
       </div>
 
       <div className="test-settings__cta test-pass__cta">
+        <DockHandle />
         {finished && client ? (
           <TaskPassButtons capsule label="Завершить" onNext={client.onExit} />
         ) : step < 0 ? (

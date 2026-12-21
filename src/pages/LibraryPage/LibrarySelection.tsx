@@ -1,3 +1,4 @@
+import { DockHandle } from '../../components/TabBar/DockHandle';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { TaskHeart } from '../../components/LibraryCard/FavoriteButton';
 import IconPin from '../../assets/icons/solar/pin.svg?react';
@@ -37,6 +38,7 @@ function SendBar({ label, disabled, onClick }: { label: string; disabled: boolea
   useExitAnimation(ref, 'parent');
   return (
     <div ref={ref} className="library-send">
+      <DockHandle />
       <button type="button" className="library-send__button" disabled={disabled} onClick={onClick}>
         {label}
       </button>

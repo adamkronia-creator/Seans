@@ -148,7 +148,8 @@ export default function App() {
     const inChat = current.startsWith('/chat/') || current === '/events';
     const deep = current !== '/' && !inChat;
     // Нажатие на «Сообщения» ведёт на список чатов; открытая настройка теста закрывается
-    const toRoot = (id === 'messages' || current.startsWith('/tests/') || current.startsWith('/tasks/')) && current !== '/';
+    const toRoot = current !== '/' && (id === 'messages' || current.startsWith('/tests/') || current.startsWith('/tasks/')
+      || Boolean(appRef.current?.querySelector('.screen[data-layer=top][data-dock-open]')));
     if (id === active && !toRoot) return;
     // Уходя из раздела, запоминаем, что в нём открыто; вернувшись, открываем это же
     if (id !== active) {

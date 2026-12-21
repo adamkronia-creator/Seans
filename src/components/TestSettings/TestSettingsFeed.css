@@ -67,7 +67,7 @@
 }
 
 .test-document .test-feed:has(+ .test-settings__cta) {
-  --page-bottom: var(--scroll-bottom-actions);
+  --page-bottom: calc(var(--bottom-dock-top) + var(--space-4));
 }
 
 @media (max-width: 352px) {

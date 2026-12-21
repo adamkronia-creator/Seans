@@ -100,11 +100,15 @@
 }
 
 /* «Готово» в режиме перестановки чипсов: активная кнопка во всю ширину над капсулой разделов, как «Пройти или отправить» */
-.folder-edit__done {
+.folder-edit__actions {
   position: absolute;
   inset-inline: var(--page-gutter);
   bottom: var(--actions-bottom);
   z-index: 15;
+}
+
+.folder-edit__done {
+  width: 100%;
   height: var(--size-touch, 44px);
   border: 0;
   border-radius: var(--radius-full);

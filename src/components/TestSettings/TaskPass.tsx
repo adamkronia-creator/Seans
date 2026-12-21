@@ -1,3 +1,4 @@
+import { DockHandle } from '../TabBar/DockHandle';
 import { useTaskProgress } from './useTaskProgress';
 import { baseExercise, Exercise, ExerciseFinish, useExerciseMotion } from './TaskMotion';
 import { ActivityClock, useActivityClock } from './ActivitySchedule';
@@ -180,6 +181,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
       </div>
 
       <div className="test-settings__cta test-pass__cta">
+        <DockHandle />
         {!header && !finished && lastStep && <FillMeter done={done} total={total} />}
         {finished && client ? (
           <TaskPassButtons capsule={Boolean(header)} label={client.assignment ? 'К журналу' : 'Завершить'} onNext={client.onExit} />

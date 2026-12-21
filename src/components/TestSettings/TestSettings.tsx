@@ -1,3 +1,4 @@
+import { DockHandle } from '../TabBar/DockHandle';
 import { QuestionSize } from './QuestionSize';
 import { DownloadButton, TaskDownloadSheet } from './TaskDownloadSheet';
 import { ClientMessagePanel, MaterialLinks, SettingsPanel, SettingsSwitch } from './SettingsPanels';
@@ -518,6 +519,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         <div className="ts-watermark" aria-hidden="true" />
       ) : (
         <div className="test-settings__cta test-settings__cta--capsule task-settings__cta">
+          <DockHandle />
           <button type="button" className="test-settings__cta-button test-settings__cta-button--ghost" disabled={missingText} onClick={() => setSheet('preview')}>
             Предпросмотр
           </button>

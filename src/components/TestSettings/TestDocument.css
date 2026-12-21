@@ -404,17 +404,23 @@
   display: none;
 }
 
-/* Панель действий заменяет нижнюю навигацию в библиотеке и внутри чата. */
-[data-pm] .app__content:has(.test-settings.test-document:not(.result-document)) + .tabbar-glass,
-[data-pm] .chat:has(> .test-settings.test-document:not(.result-document)) > .tabbar-glass {
-  display: none;
+/* Отступ для ручки и кнопок. При раскрытии добавляется место в конце прокрутки. */
+[data-pm] .test-settings.test-document:has(> .test-settings__cta) {
+  --scroll-bottom-actions: calc(var(--bottom-dock-top) + var(--dock-handle-space) + var(--dock-extra));
+  --page-bottom: calc(var(--bottom-dock-top) + var(--space-4));
 }
 
-[data-pm] .test-settings.test-document:not(.result-document) {
-  --actions-bottom: var(--bottom-dock-inset);
-  --scroll-bottom-actions: calc(var(--bottom-dock-top) + var(--block-gap));
-  --scroll-bottom-tabbar: calc(var(--safe-bottom) + var(--block-gap));
-  --page-bottom: calc(var(--bottom-dock-inset) + var(--space-2));
+[data-pm] .test-settings.test-document:not(:has(> .test-settings__cta)) {
+  --reading-bottom: var(--scroll-bottom-tabbar);
+  --page-bottom: var(--scroll-bottom-tabbar);
+}
+
+[data-pm] .test-settings.test-document:has(> .test-settings__cta):has(> .question-size) {
+  --reading-bottom: calc(var(--bottom-dock-top) + var(--space-4));
+}
+
+[data-pm] .test-settings.test-document:has(> .question-size) .test-settings__scroll {
+  --reading-inset: calc(var(--reading-bottom) + var(--size-bar) + var(--dock-extra, 0px));
 }
 
 [data-pm] .tp__phone.test-document > .tp__footer {
@@ -430,6 +436,7 @@
 }
 
 [data-pm] .test-settings.test-document > .test-settings__cta .task-settings__download {
+  height: var(--size-bar);
   width: var(--size-bar);
   flex-basis: var(--size-bar);
 }

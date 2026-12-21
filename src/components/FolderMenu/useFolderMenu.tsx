@@ -1,3 +1,4 @@
+import { DockHandle } from '../TabBar/DockHandle';
 import Left from '../../assets/icons/solar/alt-arrow-left.svg?react';
 import Right from '../../assets/icons/solar/alt-arrow-right.svg?react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
@@ -98,9 +99,10 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
     <>
       {menu && items.length > 0 && <ChipMenu anchor={menu.rect} opener={menu.chip} items={items} onClose={close} />}
       {editing && (
-        <button type="button" className="folder-edit__done" onClick={stopFolderEdit}>
-          Готово
-        </button>
+        <div className="folder-edit__actions">
+          <DockHandle />
+          <button type="button" className="folder-edit__done" onClick={stopFolderEdit}>Готово</button>
+        </div>
       )}
       {sheet?.kind === 'remove' && (
         <RemoveSheet

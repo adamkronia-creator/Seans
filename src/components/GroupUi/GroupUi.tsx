@@ -1,3 +1,4 @@
+import { DockHandle } from '../TabBar/DockHandle';
 import { Children, useEffect, useRef, useState, type ChangeEvent, type ComponentType, type ReactNode, type RefObject, type SVGProps } from 'react';
 import { LineInput } from '../LineInput/LineInput';
 import { createPortal } from 'react-dom';
@@ -64,6 +65,7 @@ export function SubPage({ title, subtitle, onBack, action, footer, swipe = true,
       <div className="fp__scroll">{children}</div>
       {footer && (
         <div className="fp__footer">
+          <DockHandle standalone="messages" />
           <button type="button" className="fp__done gu-done" disabled={footer.disabled} onClick={footer.onClick}>
             {footer.label}
           </button>

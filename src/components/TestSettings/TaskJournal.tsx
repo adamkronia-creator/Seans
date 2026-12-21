@@ -1,3 +1,4 @@
+import { DockHandle } from '../TabBar/DockHandle';
 import { TestWallpaper } from './TestWallpaper';
 import { getTaskVariant } from '../../data/taskVariants';
 import './TestDocument.css';
@@ -129,6 +130,7 @@ export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }
       </div>
       {primary && (
         <div className="test-settings__cta test-settings__cta--capsule">
+          <DockHandle />
           <button type="button" className="test-settings__cta-button task-journal__cta" onClick={primary.run}>
             <primary.Icon aria-hidden="true" />
             {primary.label}

@@ -518,60 +518,55 @@ html:has([data-pm]) body {
   backdrop-filter: var(--glass-filter);
 }
 
-/* Нижняя панель — плавающая стеклянная капсула: отступ space-4 по бокам и space-3 над безопасной зоной, внутри отступ space-1,
-   выбранный раздел подсвечен светлой плашкой. Строки списка проезжают под ней и просвечивают размытыми.
-   Капсула из двух слоёв. Внешний (.tabbar-glass) стоит на месте и только размывает всё под собой. Внутренний (.tabbar) — заливка, рамка,
-   тень, значки и плашка, он получает имя при переходе между экранами (motion.css). Размытие нельзя держать на самом внутреннем:
-   у элемента с именем перехода Chrome его не рисует, и пока браузер снимает экран, строки под капсулой проглядывали бы чёткими */
-[data-pm]:has(.messages, .chat, .profile, .test-settings, .events, .ct--contact) .tabbar-glass {
+/* Нижний ряд на всю ширину. Безопасная зона входит в фон панели. */
+.screen[data-pm] .tabbar-glass {
   display: block;
   position: absolute;
-  inset-inline: var(--page-gutter);
-  bottom: var(--bottom-dock-inset);
+  inset-inline: 0;
+  bottom: 0;
   z-index: 3;
-  border-radius: var(--radius-full);
+  border-radius: var(--space-6) var(--space-6) 0 0;
   -webkit-backdrop-filter: var(--glass-filter-panel);
   backdrop-filter: var(--glass-filter-panel);
 }
 
-[data-pm]:has(.messages, .chat, .profile, .test-settings, .events, .ct--contact) .tabbar {
+.screen[data-pm] .tabbar {
   position: relative;
   right: auto;
   bottom: auto;
   left: auto;
   z-index: auto;
-  padding: var(--space-1);
+  padding: var(--space-2) var(--space-3) calc(var(--space-2) + var(--safe-bottom));
+  height: var(--bottom-dock-top);
+  align-items: center;
   border: 0;
-  border-radius: var(--radius-full);
-  background: var(--glass-fill-panel);
-  box-shadow: var(--glass-shadow-panel);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--glass-fill-panel) 75%, var(--bg-raised));
+  box-shadow: 0 calc(-1 * var(--space-1)) var(--space-6) rgb(0 0 0 / 6%);
 }
 
-[data-pm]:has(.messages, .chat, .profile, .test-settings, .events, .ct--contact) .tabbar__item {
+.screen[data-pm] .tabbar__item {
   height: calc(var(--size-bar) - var(--space-2));
   border-radius: var(--radius-full);
 }
 
-[data-pm]:has(.messages, .chat, .profile, .test-settings, .events, .ct--contact) .tabbar__item--active {
+.screen[data-pm] .tabbar__item--active {
   background: none;
   box-shadow: none;
 }
 
 /* Закреплённые действия над панелью разделов используют её обводку. */
-[data-pm] :is(.test-settings__cta button, .library-send__button, .folder-edit__done):not(:focus-visible) {
+[data-pm] :is(.test-settings__cta button:not(.dock-handle), .library-send__button, .folder-edit__done):not(:focus-visible) {
   outline: var(--controls-outline);
   outline-offset: var(--controls-outline-offset);
 }
 
 /* Плашка выбранного раздела одна на всю панель и скользит к новому разделу: ширина — четверть внутренней ширины, сдвиг — на номер раздела */
-[data-pm]:has(.messages, .chat, .profile, .test-settings, .events, .ct--contact) .tabbar__pill {
+.screen[data-pm] .tabbar__pill {
   position: absolute;
-  top: var(--space-1);
-  left: var(--space-1);
+  left: var(--space-3);
   display: block;
-  width: calc((100% - var(--space-2)) / 4);
+  width: calc((100% - 2 * var(--space-3)) / 4);
   height: calc(var(--size-bar) - var(--space-2));
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--text-link) 10%, transparent);
@@ -580,12 +575,12 @@ html:has([data-pm]) body {
   pointer-events: none;
 }
 
-[data-pm]:has(.messages, .chat, .profile, .test-settings, .events, .ct--contact) .tabbar__item {
+.screen[data-pm] .tabbar__item {
   position: relative;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-pm]:has(.messages, .chat, .profile, .test-settings, .events, .ct--contact) .tabbar__pill {
+  .screen[data-pm] .tabbar__pill {
     transition: none;
   }
 }
