@@ -15,7 +15,6 @@ import { useToast } from '../../components/Toast/useToast';
 import { Chip } from '../../components/Chip/Chip';
 import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { folderPath, useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
-import { IconComposeMk } from '../../components/ChatItem/ChatIcons';
 import { ChatsHeader } from './ChatsHeader';
 import { useChatSelection } from './ChatSelection';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
@@ -278,20 +277,10 @@ export function MessagesPage() {
   useLayoutEffect(() => {
     syncSearch(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .messages__list') ?? null);
   }, [index, order, query, selecting, syncSearch]);
-  const lastScroll = useRef(0);
-  useLayoutEffect(() => {
-    lastScroll.current = 0;
-    root.current?.removeAttribute('data-hide-fab');
-  }, [index, searching, selecting]);
   const onListScroll = (event: UIEvent<HTMLElement>) => {
     const list = event.target;
     if (list instanceof HTMLElement && list.matches('.messages__list:not([inert] *)')) {
       syncSearch(list);
-      const y = Math.max(0, list.scrollTop);
-      if (Math.abs(y - lastScroll.current) >= 12 || y === 0) {
-        root.current?.toggleAttribute('data-hide-fab', y > 24 && y > lastScroll.current);
-        lastScroll.current = y;
-      }
     }
   };
   const openStory = useCallback((startId: string, anchor: HTMLElement) => {
@@ -444,11 +433,6 @@ export function MessagesPage() {
             }
           }}
         />
-      )}
-      {!selecting && !searching && !folderEditing && (
-        <button type="button" className="messages__fab" aria-label="Новый чат" onClick={() => navigate('/new')}>
-          <IconComposeMk />
-        </button>
       )}
       <SwipePager key={order} index={index} pages={pages} onIndexChange={(i) => setFilter(filters[i])} onPosition={onPosition} onDrag={onDrag} onEdgeSwipe={(d) => switchTab(d > 0 ? 'profile' : 'tests', d > 0 ? 'slide-next' : 'slide-prev')} />
 

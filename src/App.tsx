@@ -486,7 +486,9 @@ export default function App() {
   const top = screenFor(route);
   // Под экраном лежит тот, откуда пришли (а при прямой ссылке — тот, куда вёл бы «назад»). У корня «назад» нет
   const underPath = route === '/' ? null : prev ?? parentOf(route);
-  let under = underPath !== null && underPath !== route ? screenFor(underPath) : null;
+  // «+» доступен из любой вкладки. При свайпе назад показываем исходный список.
+  const underTab = underPath === '/' ? rootTab : undefined;
+  let under = underPath !== null && underPath !== route ? screenFor(underPath, underTab) : null;
   if (under?.key === top.key) under = null;
 
   useEdgeBack(appRef, {

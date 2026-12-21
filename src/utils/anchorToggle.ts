@@ -36,7 +36,7 @@ export function anchorToggle(
   const box = scroller.getBoundingClientRect();
   const screen = scroller.closest('.screen');
   const header = screen?.querySelector('.test-settings__header, .chat__header, .ct__bar');
-  const bar = screen?.querySelector('.tabbar-glass');
+  const bar = screen?.querySelector('.tabbar');
   const top = Math.max(box.top, header?.getBoundingClientRect().bottom ?? box.top);
   const bottom = Math.min(box.bottom, bar?.getBoundingClientRect().top || box.bottom);
   const height = Math.max(0, bottom - top);

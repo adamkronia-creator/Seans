@@ -1,110 +1,60 @@
-/* Размытие вынесено
-   за пределы nav, чтобы снимок View Transition не отключал его в Chrome. */
-.tabbar-glass {
-  /* У крайних вкладок дуги капсулы и индикатора имеют общий центр. */
-  --tab-inset: calc(var(--space-3) / 2);
-  --tab-width: calc(var(--space-16) + var(--space-2));
-  --bar-margin: max(var(--space-3), 50% - 2 * var(--tab-width) - var(--tab-inset));
-  --tab-accent: color-mix(in srgb, var(--palette-blue) 67%, var(--palette-black));
-  --tab-muted: color-mix(in srgb, var(--text-primary) 76%, var(--bg-raised));
-  --tab-rim: rgb(0 28 64 / 12%);
-  --tab-highlight: rgb(255 255 255 / 84%);
-  --tab-blur: blur(28px) saturate(110%);
-  --tab-edge: var(--bg-raised);
+/* Верхняя часть панели нужна для выступающей кнопки. Фон идёт от линии до края экрана. */
+.tabbar {
   position: absolute;
   z-index: 3;
-  bottom: var(--safe-bottom);
-  margin-bottom: var(--tabbar-gap);
-  inset-inline: var(--bar-margin);
-  height: var(--tabbar-height);
-  border-radius: var(--radius-pill);
-  -webkit-backdrop-filter: var(--tab-blur);
-  backdrop-filter: var(--tab-blur);
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--bottom-dock-top);
+  padding: var(--tabbar-rise) var(--space-2) var(--safe-bottom);
+  display: grid;
+  grid-template-columns: 1fr 1fr calc(var(--tabbar-height) + var(--space-2)) 1fr 1fr;
+  align-items: center;
+  color: color-mix(in srgb, var(--palette-black) 47%, var(--palette-white));
 }
 
-:root[data-ink='light'] .tabbar-glass {
-  --tab-accent: color-mix(in srgb, var(--text-link) 85%, white);
-  --tab-edge: color-mix(in srgb, var(--bg-raised) 55%, var(--palette-black));
-  --tab-rim: rgb(255 255 255 / 13%);
-  --tab-highlight: rgb(255 255 255 / 17%);
-}
-
-/* Плавно гасим строки в просвете под капсулой, в том числе у индикатора «Домой». */
-.tabbar-glass::after {
+.tabbar::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset-block: calc(-1 * var(--space-4)) calc(-1 * (var(--safe-bottom) + var(--tabbar-gap)));
-  width: min(100vw, 480px);
-  left: 50%;
-  translate: -50% 0;
-  pointer-events: none;
-  background: linear-gradient(
-    transparent,
-    color-mix(in srgb, var(--tab-edge) 70%, transparent) var(--tabbar-height),
-    var(--tab-edge) calc(var(--tabbar-height) + var(--space-6))
-  );
+  inset: var(--tabbar-rise) 0 0;
+  background: var(--palette-white);
+  border-top: var(--hairline) solid color-mix(in srgb, var(--palette-black) 12%, transparent);
+  box-shadow: 0 -2px 12px rgb(0 25 55 / 4%);
 }
 
-.tabbar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: var(--tabbar-height);
-  padding-inline: var(--tab-inset);
-  border-radius: var(--radius-pill);
-  background: var(--bg-raised);
-  box-shadow:
-    inset 0 0 0 1px var(--tab-rim),
-    inset 0 1px 0 var(--tab-highlight),
-    0 2px 6px rgb(0 12 32 / 9%),
-    0 8px 28px rgb(0 12 32 / 19%);
-}
-
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  @media not (prefers-reduced-transparency: reduce) {
-    .tabbar {
-      background: linear-gradient(165deg, rgb(255 255 255 / 5%), transparent 58%),
-        color-mix(in srgb, var(--bg-raised) 82%, transparent);
-    }
-  }
-}
-
-.tabbar__pill {
-  position: absolute;
-  left: var(--tab-inset);
-  width: calc((100% - 2 * var(--tab-inset)) / 4);
-  transform: translateX(calc(var(--tab-index) * 100%));
-  pointer-events: none;
-}
-
-.tabbar__pill::before {
-  content: '';
-  display: block;
-  height: calc(var(--tabbar-height) - 2 * var(--tab-inset));
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--text-link) 14%, transparent);
-  box-shadow: inset 0 1px var(--tab-highlight), inset 0 0 0 1px color-mix(in srgb, var(--tab-accent) 9%, transparent);
-}
-
-.tabbar__item {
-  --press-scale: .94;
-  position: relative;
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  height: var(--space-12);
-  color: var(--tab-muted);
+.tabbar__item,
+.tabbar__create {
+  display: grid;
+  place-items: center;
   border-radius: var(--radius-pill);
   touch-action: manipulation;
+  --press-scale: .93;
 }
 
-.tabbar__item--active {
-  --glyph-gradient: var(--accent-gradient-circle);
-  color: var(--tab-accent);
+.tabbar__create {
+  --icon-stroke: 2.5;
+  justify-self: center;
+  translate: 0 calc(-1 * var(--tabbar-rise));
+  width: var(--tabbar-height);
+  height: var(--tabbar-height);
+  color: var(--palette-white);
+  font-size: var(--space-8);
+  background: var(--accent-gradient-circle);
+  border: 1px solid var(--palette-white);
+  box-shadow:
+    0 6px 16px color-mix(in srgb, var(--accent-gradient-to) 26%, transparent),
+    0 2px 5px color-mix(in srgb, var(--accent-gradient-from) 12%, transparent);
 }
+
+.tabbar__create:focus-visible { outline: 2px solid var(--palette-blue); outline-offset: 2px; }
+.tabbar__create[data-pressed] { filter: brightness(.94); }
+
+.tabbar__item {
+  min-width: 0;
+  height: var(--size-bar);
+}
+
+.tabbar__item[data-pressed] { opacity: .8; }
 
 .tabbar__icon {
   position: relative;
@@ -115,19 +65,35 @@
 }
 
 .tabbar__glyph {
-  background: var(--glyph-gradient, linear-gradient(155deg, var(--text-icon), var(--tab-muted)));
+  background: currentColor;
   -webkit-mask: var(--glyph) center / contain no-repeat;
   mask: var(--glyph) center / contain no-repeat;
   width: 100%;
   height: 100%;
 }
 
-.tabbar__item--active .avatar {
-  scale: .86;
-  box-shadow: 0 0 0 1px var(--bg-raised), 0 0 0 3px currentColor;
+.tabbar__item[aria-current] .tabbar__glyph {
+  background: var(--accent-gradient-circle);
 }
 
-.tabbar__item[data-pressed] { opacity: .8; }
+.tabbar__item[aria-current] .tabbar__icon:has(.tabbar__glyph) {
+  filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--accent-gradient-from) 24%, transparent));
+}
+
+/* Белый зазор отделяет градиентное кольцо от фотографии. */
+.tabbar__item[aria-current] .avatar::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--space-1));
+  border-radius: inherit;
+  background: var(--accent-gradient-circle);
+}
+
+.tabbar__item[aria-current] .avatar {
+  isolation: isolate;
+  outline: 2px solid var(--palette-white);
+}
 
 .tabbar__badge {
   position: absolute;
@@ -143,15 +109,13 @@
   font-size: 10px;
   line-height: 1;
   font-weight: 650;
-  box-shadow: 0 0 0 1.5px var(--bg-raised);
+  box-shadow: 0 0 0 1.5px var(--palette-white);
   background: var(--accent-gradient-badge);
   color: var(--palette-white);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tabbar__item--active .tabbar__icon {
-    animation: tab-select 300ms ease-out;
-  }
+  .tabbar__item[aria-current] .tabbar__icon { animation: tab-select 260ms ease-out; }
   @keyframes tab-select {
     0% { scale: .94; }
     52% { scale: 1.07; }
@@ -160,6 +124,6 @@
 }
 
 @media (forced-colors: active) {
-  .tabbar__glyph { background: ButtonText; forced-color-adjust: none; }
-  .tabbar__item--active { outline: 2px solid Highlight; }
+  .tabbar__item .tabbar__icon .tabbar__glyph { background: ButtonText; forced-color-adjust: none; }
+  .tabbar__item[aria-current] { outline: 2px solid Highlight; }
 }

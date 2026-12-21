@@ -62,7 +62,7 @@
   height: var(--size-bar);
   border-radius: var(--size-bar);
 }
-[data-pm] :is(.app__content, .chat):has(.skeleton-screen--settings) + .tabbar-glass,
-[data-pm] .chat:has(> .skeleton-screen--settings) > .tabbar-glass {
+[data-pm] :is(.app__content, .chat):has(.skeleton-screen--settings) + .tabbar,
+[data-pm] .chat:has(> .skeleton-screen--settings) > .tabbar {
   display: none;
 }

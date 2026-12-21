@@ -286,6 +286,6 @@
 }
 
 /* Пока открыт просмотр, нижняя панель разделов не нужна */
-[data-pm]:has(.story-view) :is(.tabbar, .tabbar-glass) {
+[data-pm]:has(.story-view) .tabbar {
   display: none;
 }

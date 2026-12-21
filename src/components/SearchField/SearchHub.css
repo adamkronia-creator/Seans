@@ -29,7 +29,7 @@
   backdrop-filter: var(--controls-blur);
 }
 
-.screen:has(.messages[data-searching]) .tabbar-glass,
+.screen:has(.messages[data-searching]) .tabbar,
 .messages[data-searching] > :is(.swipe-pager, .library-page__body),
 .messages[data-searching] > .chats-header > .screen-header__chips {
   visibility: hidden;

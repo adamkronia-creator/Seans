@@ -42,14 +42,14 @@
   --dock-extra: var(--dock-height);
 }
 
-.screen[data-action-dock] .tabbar-glass {
+.screen[data-action-dock] .tabbar {
   translate: 0 calc((1 - var(--dock-progress)) * var(--bottom-dock-top));
 }
 
-.screen[data-action-dock]:not([data-dock-open]) .tabbar-glass {
+.screen[data-action-dock]:not([data-dock-open]) .tabbar {
   pointer-events: none;
 }
-.screen[data-action-dock]:not([data-dock-open], [data-dock-drag]) .tabbar-glass {
+.screen[data-action-dock]:not([data-dock-open], [data-dock-drag]) .tabbar {
   visibility: hidden;
   transition-delay: 0s, var(--dock-time);
 }
@@ -75,16 +75,13 @@
 .screen[data-action-dock] .messages:has(.folder-edit__actions) {
   --pm-bottom: var(--scroll-bottom-actions);
 }
-.screen[data-action-dock] .messages:has(.folder-edit__actions) .messages__fab {
-  display: none;
-}
 
 @media (prefers-reduced-motion: no-preference) {
   .screen {
     --dock-time: 300ms;
     --dock-motion: translate var(--dock-time) cubic-bezier(.22,.75,.2,1);
   }
-  .screen .tabbar-glass {
+  .screen .tabbar {
     transition: var(--dock-motion), visibility 0s;
   }
   .screen[data-action-dock] :is(.test-settings__cta:not(.tp__footer), .library-send,
@@ -100,7 +97,7 @@
   }
 }
 
-.screen[data-dock-drag] :is(.tabbar-glass, .test-settings__cta, .library-send, .folder-edit__actions,
+.screen[data-dock-drag] :is(.tabbar, .test-settings__cta, .library-send, .folder-edit__actions,
   .pe__footer, .fp__footer, .test-settings > .question-size, .test-settings .scroll-host__down) {
   transition: none;
 }

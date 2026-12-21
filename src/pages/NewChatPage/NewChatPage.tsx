@@ -4,7 +4,6 @@ import { Frame } from '../../components/Frame/Frame';
 import { Card, ContactList, ContactPicker, Field, PersonRow, PhotoField, RadioDot, Row, SubPage } from '../../components/GroupUi/GroupUi';
 import { IconDotsV, IconQr, IconShareLine, IconStation, IconUserPlus, IconUsersGroup } from '../../components/GroupUi/GroupIcons';
 import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
-import { IconTestChevron } from '../../components/icons';
 import '../../components/TestSettings/TestSettings.css';
 import '../../components/TestSettings/TestSettings.pm.css';
 import { SearchField } from '../../components/SearchField/SearchField';
@@ -17,15 +16,15 @@ import { patchDraft, startDraft, toggleDraftMember, useDraft } from '../../data/
 import { goBack, navigate, navigateOver } from '../../router';
 
 /*
- * Новый чат (кнопка «+» в «Диалогах»): список контактов с действиями «Создать общий чат» и «Создать канал». Группа создаётся в три шага
+ * Кнопка «+» на нижней панели открывает добавление контакта, создание общего чата или канала. Группа создаётся в три шага
  * (участники → название и фото → создана), канал в четыре (название, описание и фото → тип и адрес → подписчики → создан).
  * Адреса экранов: /new, /new/group, /new/group/info, /new/channel, /new/channel/type, /new/channel/members.
- * Когда группа создана, экраны мастера выбрасываются из истории: «назад» из нового чата ведёт в список, а не в мастер.
+ * После создания группы или канала «назад» возвращает на экран, с которого открыли мастер.
  */
 
 export type NewStep = 'start' | 'group' | 'group-info' | 'channel' | 'channel-type' | 'channel-members';
 
-/** Сколько адресов мастер положил в историю поверх списка чатов */
+/** Сколько адресов мастер положил в историю поверх исходного экрана */
 const DEPTH: Record<NewStep, number> = { start: 1, group: 2, 'group-info': 3, channel: 2, 'channel-type': 3, 'channel-members': 4 };
 
 const NAME_MAX = 64;
@@ -49,7 +48,7 @@ export function NewChatPage({ step }: { step: NewStep }) {
   }
 }
 
-/** Контакты и две кнопки создания; нажатие на контакт открывает личный чат с ним */
+/** Контакты и три действия; нажатие на контакт открывает личный чат с ним */
 function StartScreen() {
   const contacts = useContacts();
   const [toast, say] = useToast();
@@ -67,35 +66,18 @@ function StartScreen() {
     navigate(kind === 'group' ? '/new/group' : '/new/channel');
   };
   return (
-    <SubPage title="Новый чат" subtitle="Добавить или создать" onBack={() => goBack('/')} swipe={!adding} toast={toast}>
+    <SubPage title="Добавить или создать" onBack={() => goBack('/')} swipe={!adding} toast={toast}>
       <div className="gu-search">
         <SearchField value={query} onChange={setQuery} placeholder="Поиск контактов" onClear={() => setQuery('')} />
       </div>
       {!searching && (
-        <ul className="ts-card nc-create">
-          {([
-            ['group', <IconUsersGroup key="g" className="ts-row__icon" />, 'Создать общий чат'],
-            ['channel', <IconStation key="c" className="ts-row__icon" />, 'Создать канал'],
-          ] as const).map(([kind, icon, title]) => (
-            <li
-              key={kind}
-              className="ts-row ts-row--link"
-              role="button"
-              tabIndex={0}
-              onClick={() => begin(kind)}
-              onKeyDown={(e) => e.key === 'Enter' && begin(kind)}
-            >
-              {icon}
-              <span className="ts-row__link">{title}</span>
-              <IconTestChevron className="ts-row__chevron" />
-            </li>
-          ))}
-        </ul>
+        <Card label="Действия">
+          <Row icon={<IconUserPlus />} title="Добавить контакт" chevron onClick={() => setAdding(true)} />
+          <Row icon={<IconUsersGroup />} title="Создать общий чат" chevron onClick={() => begin('group')} />
+          <Row icon={<IconStation />} title="Создать канал" chevron onClick={() => begin('channel')} />
+        </Card>
       )}
       <ContactList contacts={contacts} query={query} onPick={(c) => open(c.id)} />
-      <button type="button" className="gu-fab" aria-label="Новый контакт" onClick={() => setAdding(true)}>
-        <IconUserPlus />
-      </button>
       {adding && (
         <NewContactSheet
           onClose={() => setAdding(false)}
@@ -166,7 +148,7 @@ function NewContactSheet({ onClose, onCreate, onQr }: { onClose: () => void; onC
   );
 }
 
-/** Шаг 1 группы: выбрать участников, хотя бы одного */
+/** Шаг 1 группы. Выбор участников можно пропустить */
 function GroupMembers() {
   const contacts = useContacts();
   const draft = useDraft();

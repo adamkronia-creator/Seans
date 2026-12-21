@@ -7,8 +7,8 @@
  *   поля внутри карточки ..... --card-pad (12): вкладки, сетка фото, нижний ряд кнопок — всё на одной вертикали, от края карточки 12
  *   шапка .................... сверху безопасная зона + 16, снизу 12, между элементами 12, кнопки 40 (--size-control)
  *   под шапкой ............... --header-content-gap (12), между управляющими рядами --controls-gap (8)
- *   низ прокрутки ............ --scroll-bottom (32 + безопасная зона) или --scroll-bottom-tabbar (под нижнюю капсулу)
- *   кнопки над капсулой ...... --actions-gap (12) до неё, --scroll-bottom-actions (16 над кнопками)
+ *   низ прокрутки ............ --scroll-bottom (32 + безопасная зона) или --scroll-bottom-tabbar (под нижнюю панель)
+ *   кнопки над панелью ...... --actions-gap (12) до неё, --scroll-bottom-actions (16 над кнопками)
  *
  * Чтобы изменить отступ у всех экранов сразу, меняют токен здесь. Объявлять padding, gap и размер кнопки шапки в файле компонента нельзя:
  * они перебьют эти правила, и экран «поедет» относительно остальных. Новому экрану достаточно добавить класс шапки в список ниже.
@@ -29,9 +29,9 @@
   --chip-capsule-pad: var(--space-1);
   --scroll-bottom: calc(var(--space-8) + var(--safe-bottom));
   --bottom-dock-inset: calc(var(--safe-bottom) + var(--space-3));
-  --tabbar-height: var(--size-bar);
-  --tabbar-gap: var(--space-2);
-  --dock-height: calc(var(--tabbar-height) + var(--tabbar-gap));
+  --tabbar-height: var(--space-16);
+  --tabbar-rise: var(--space-3);
+  --dock-height: calc(var(--tabbar-height) + var(--tabbar-rise));
   --bottom-dock-top: calc(var(--safe-bottom) + var(--dock-height));
   --scroll-bottom-tabbar: calc(var(--bottom-dock-top) + var(--block-gap));
   --actions-gap: var(--space-3);

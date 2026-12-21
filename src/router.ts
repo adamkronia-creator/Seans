@@ -218,7 +218,7 @@ export function navigate(path: string, kind: TransitionKind = 'forward', rootTab
  * Открыть экран поверх начала цепочки: `depth` пройденных экранов (шаги создания группы, список контактов) уходят из истории,
  * и «назад» с нового экрана ведёт на тот, с которого цепочку начали (`start`), а не по шагам мастера, как в Telegram.
  */
-export function navigateOver(path: string, depth: number, kind: TransitionKind = 'forward', start = '/') {
+export function navigateOver(path: string, depth: number, kind: TransitionKind = 'forward', start?: string) {
   if (pending) {
     // Прежняя заглушка ещё уходит: начинаем, когда history.back отработает
     queued.push(() => navigateOver(path, depth, kind, start));
@@ -227,16 +227,16 @@ export function navigateOver(path: string, depth: number, kind: TransitionKind =
   const drop = Math.min(guards.length + depth, step);
   if (drop <= 0) {
     // Истории нет (экран открыт по прямой ссылке): запись меняется на месте
-    window.history.replaceState({ i: step, prev: start }, '', `#${path}`);
-    show(path, kind, start);
+    window.history.replaceState({ i: step, prev: start ?? '/' }, '', `#${path}`);
+    show(path, kind, start ?? '/');
     return;
   }
   guards.splice(0).forEach((g) => (g.silent = true));
   pending = { silent: true };
   queued.push(() => {
     // Переход считается от экрана, где цепочка началась
-    target = start;
-    navigate(path, kind);
+    target = start ?? readPath();
+    navigate(path, kind, target === '/' ? readState().rootTab : undefined);
   });
   window.history.go(-drop);
 }

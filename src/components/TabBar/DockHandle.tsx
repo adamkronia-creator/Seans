@@ -57,12 +57,11 @@ export function DockHandle({ standalone }: { standalone?: TabId }) {
 
   function begin(e: PointerEvent<HTMLButtonElement>) {
     if (!element || !e.isPrimary || e.button !== 0 || drag.current) return;
-    const bar = element.querySelector<HTMLElement>('.tabbar-glass');
+    const bar = element.querySelector<HTMLElement>('.tabbar');
     if (!bar || !bar.offsetHeight) return;
-    // Панель уезжает за безопасную зону, а действия сдвигаются только на капсулу и зазор.
-    const style = getComputedStyle(bar);
-    const height = bar.offsetHeight + parseFloat(style.marginBottom);
-    const start = (element.getBoundingClientRect().bottom - bar.getBoundingClientRect().top) / (height + parseFloat(style.bottom));
+    // Кнопки действий уже учитывают безопасную зону в своём нижнем отступе.
+    const height = bar.offsetHeight - parseFloat(getComputedStyle(bar).paddingBottom);
+    const start = (element.getBoundingClientRect().bottom - bar.getBoundingClientRect().top) / bar.offsetHeight;
     const speed = new VelocityTracker();
     speed.push(e.timeStamp, -e.clientY);
     ignoreClick.current = false;
