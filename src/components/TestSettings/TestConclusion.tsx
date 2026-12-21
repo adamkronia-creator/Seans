@@ -339,7 +339,7 @@ function RangeCopy({ paragraphs, visible }: { paragraphs: string[]; visible: boo
       animation = node.animate([
         { maskImage, maskSize: '100% 200%', maskPosition: `0 ${edge - height}px` },
         { maskImage, maskSize: '100% 200%', maskPosition: '0 0px' },
-      ], { duration: 600, easing: 'cubic-bezier(.25,.15,.25,1)' });
+      ], { duration: 800, easing: 'cubic-bezier(.25,.15,.25,1)' });
     });
     observer.observe(node);
     return () => { observer.disconnect(); animation?.cancel(); };
