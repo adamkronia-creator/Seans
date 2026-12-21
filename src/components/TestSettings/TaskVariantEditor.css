@@ -26,6 +26,7 @@
 
 .tf-entry-panel__head > .task-variant__controls {
   order: 1;
+  align-self: flex-start;
 }
 
 .task-variant__controls {
@@ -41,7 +42,7 @@
 }
 
 .task-variant__pencil.task-variant__control-layer {
-  inset-block-start: calc((var(--line-height-name) - var(--size-control-sm)) / 2);
+  --control-padding: calc((var(--size-control-sm) - var(--size-icon-sm)) / 2);
 }
 
 .task-variant__pencil .case-card__edit {
@@ -52,8 +53,9 @@
 .task-variant__control-layer {
   position: absolute;
   z-index: 1;
-  inset-block-start: calc((var(--line-height-name) - var(--size-control)) / 2);
-  inset-inline-end: 0;
+  --control-padding: calc((var(--size-control) - var(--size-icon-lg)) / 2);
+  inset-block-start: calc(-1 * var(--control-padding));
+  inset-inline-end: calc(-1 * var(--control-padding));
   display: flex;
   opacity: 0;
   visibility: hidden;

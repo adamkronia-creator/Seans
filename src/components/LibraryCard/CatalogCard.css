@@ -29,9 +29,36 @@
   -webkit-mask-image: none;
 }
 
-[data-pm] .catalog-cards > li .test-card__avatar::before {
+/* Оттенки левой и правой частей обложек до декодирования WebP. */
+.lib-card[data-item="activation"] { --cover-left: #f2cea9; --cover-right: #ecc7a2; }
+.lib-card[data-item="assertive-no"] { --cover-left: #e6cdae; --cover-right: #f1d6b2; }
+.lib-card[data-item="choice"] { --cover-left: #c5ad89; --cover-right: #d4bb93; }
+.lib-card[data-item="evidence"] { --cover-left: #dfae7f; --cover-right: #cf9b70; }
+.lib-card[data-item="good-enough"] { --cover-left: #e3c99f; --cover-right: #e7cea4; }
+.lib-card[data-item="phrase"] { --cover-left: #edc69d; --cover-right: #d9af87; }
+.lib-card[data-item="pie"] { --cover-left: #a08169; --cover-right: #bb835b; }
+.lib-card[data-item="secret"] { --cover-left: #dcbc92; --cover-right: #eecca5; }
+.lib-card[data-item="self-compassion"] { --cover-left: #dec29e; --cover-right: #eecdab; }
+.lib-card[data-item="should"] { --cover-left: #ead2b5; --cover-right: #eed6b9; }
+.lib-card[data-item="smer"] { --cover-left: #c99868; --cover-right: #bb8661; }
+.lib-card[data-item="worry"] { --cover-left: #eac59d; --cover-right: #efc8a1; }
+.lib-card[data-item="5pfq"] { --cover-left: #d9ba97; --cover-right: #e4c4a0; }
+.lib-card[data-item="bdi"] { --cover-left: #afabaa; --cover-right: #cfc8c1; }
+.lib-card[data-item="bhs"] { --cover-left: #dcbd96; --cover-right: #efd3b2; }
+.lib-card[data-item="gad7"] { --cover-left: #c3a68d; --cover-right: #f0d8bf; }
+.lib-card[data-item="ito"] { --cover-left: #e3ceaf; --cover-right: #eacbac; }
+.lib-card[data-item="itt"] { --cover-left: #e4d7c1; --cover-right: #e5dfce; }
+.lib-card[data-item="ocr"] { --cover-left: #e7d3b1; --cover-right: #ecd9b8; }
+.lib-card[data-item="phq9"] { --cover-left: #dec2a2; --cover-right: #e5cdb2; }
+.lib-card[data-item="rses"] { --cover-left: #dcbc98; --cover-right: #e9cba9; }
+.lib-card[data-item="scl90"] { --cover-left: #d2bf99; --cover-right: #dcc2a2; }
+.lib-card[data-item="smol"] { --cover-left: #ddd6c4; --cover-right: #e7e0cd; }
+.lib-card[data-item="sq"] { --cover-left: #d5bea1; --cover-right: #e1c9af; }
+
+[data-pm] .catalog-cards > li .test-card__avatar::before,
+[data-pm] .catalog-test-tiles .test-tile {
   inset: 0;
-  background: radial-gradient(ellipse at center, var(--tint), transparent 78%), color-mix(in oklab, var(--tint) 50%, var(--palette-white));
+  background: linear-gradient(115deg, var(--cover-left, var(--tint)), var(--cover-right, var(--bg-subtle)));
   opacity: 1;
 }
 

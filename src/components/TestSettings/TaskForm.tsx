@@ -198,6 +198,12 @@ function Slider({
       <input
         type="range"
         className="tf-slider__range"
+        onPointerDown={(event) => {
+          // На сенсорном экране range сам не снимает фокус с параметра варианта.
+          if (document.activeElement?.closest('.task-variant__parameter')) {
+            event.currentTarget.focus({ preventScroll: true });
+          }
+        }}
         min={min}
         max={top}
         step={step}

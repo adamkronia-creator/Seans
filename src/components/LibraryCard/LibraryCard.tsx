@@ -75,10 +75,10 @@ export function LibraryCard({ test, trailing, tile, plainFavorite, inlineFavorit
   return (
     <li className={`lib-card${favorite && !onFavoriteChange ? ' lib-card--fav' : ''}${selected ? ' lib-card--selected' : ''}${newFav ? ' lib-card--fav-new' : ''}${newPin ? ' lib-card--pin-new' : ''}`} data-item={test.id} data-unfavorite={leavingFav || undefined} data-unpin={leavingPin || undefined}>
       {tile ? (
-        <button className="test-tile" aria-label={test.abbr ? `${test.abbr} — ${test.title}` : test.title} {...openProps}>
+        <button style={{ '--tint': test.tint } as CSSProperties} className="test-tile" aria-label={test.abbr ? `${test.abbr} — ${test.title}` : test.title} {...openProps}>
           <img className="test-tile__image" src={test.catalogCover ?? test.icon} alt="" loading="lazy" decoding="async" />
           <span className="test-tile__badge" data-task={!test.abbr || undefined}>{materialLabel(test)}</span>
-          {hasVariant && <Variant className="lib-task-variant" role="img" aria-label="Есть свой вариант" />}
+          {hasVariant && <span className="test-tile__variant" role="img" aria-label="Есть свой вариант"><Variant aria-hidden="true" /></span>}
           {pin}
         </button>
       ) : (

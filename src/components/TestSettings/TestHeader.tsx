@@ -3,7 +3,6 @@ import { RollingValue } from './RollingValue';
 import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import './TestSettingsFeed.css';
-import { materialLabel } from '../../data/materialLabel';
 import { FavoriteButton } from '../LibraryCard/FavoriteButton';
 import { toggleFavorite, toggleTaskFavorite, useFavorites, useTaskFavorites, type LibraryItem } from '../../data/library';
 import { BLIND_FALLBACK_TITLE } from '../../data/resultMode';
@@ -11,6 +10,44 @@ import './TestSettings.css';
 
 /** Название без аббревиатуры (на случай, если она осталась в заголовке): «BDI: Шкала депрессии А. Бека» → «Шкала депрессии А. Бека» */
 export const shortTitle = (title: string) => title.replace(/^[^:]+:\s*/, '');
+
+function HeaderTitle({ label }: { label: string }) {
+  const viewport = useRef<HTMLSpanElement>(null);
+  const title = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const box = viewport.current!;
+    const text = title.current!;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let motion: Animation | undefined;
+    function fit() {
+      motion?.cancel();
+      box.scrollLeft = 0;
+      const distance = text.scrollWidth - box.clientWidth;
+      if (preference.matches || distance <= 1) return;
+      const travel = distance / 32 * 1000;
+      const duration = travel + 2400;
+      const end = 'translateX(-' + distance + 'px)';
+      motion = text.animate([
+        { transform: 'none' }, { transform: 'none', offset: 1200 / duration },
+        { transform: end, offset: 1 - 1200 / duration }, { transform: end },
+      ], { duration, direction: 'alternate', iterations: Infinity });
+    }
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    observer.observe(text);
+    preference.addEventListener('change', fit);
+    return () => {
+      observer.disconnect();
+      motion?.cancel();
+      preference.removeEventListener('change', fit);
+    };
+  }, [label]);
+  return (
+    <span className="test-feed__badge" title={label}>
+      <span className="header-title" ref={viewport}><span ref={title}>{label}</span></span>
+    </span>
+  );
+}
 
 export interface TestProgress {
   at: number;
@@ -70,13 +107,13 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, progre
   const phase = kind === 'task'
     ? status.replace(/ (задания|выполнения)$/, '')
     : progress ? 'Прохождение' : client ? 'Завершение' : status.split(' ')[0];
-  const label = hidden ? title : phase ? `${materialLabel(test)}: ${phase}` : test.title;
+  const label = hidden ? title : phase ? `${test.title}: ${phase}` : test.title;
   return (
     <header ref={barRef} className="test-feed__bar" data-solid={!barRef || undefined} aria-label={hidden ? title : test.title}>
       <button type="button" className="test-feed__back task-pass-header__back" aria-label="Назад" disabled={!onBack} onClick={onBack}>
         <IconBack aria-hidden="true" />
       </button>
-      <span className="test-feed__badge" title={label}>{label}</span>
+      <HeaderTitle label={label} />
       {trailing}
       {progress && (
         <div className="test-pass__bar" role="progressbar" aria-label={kind === 'task' ? 'Завершено шагов' : 'Отвечено'} aria-valuemin={0}

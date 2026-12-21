@@ -436,16 +436,17 @@
   font-size: var(--font-size-sm);
 }
 
-.task-document .test-feed__bar:has(.task-settings__variant-actions) .test-feed__badge,
-.tp__phone .test-feed__bar .test-feed__badge,
-.test-feed__bar:has(.task-pass-header__steps) .test-feed__badge {
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  text-align: center;
-  line-height: var(--space-5);
-  overflow-wrap: anywhere;
+.header-title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.header-title > span {
+  display: block;
+  width: max-content;
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-title { overflow-x: auto; scrollbar-width: none; }
 }
 
 .ts-row__icon[data-icon="repeat"] {
