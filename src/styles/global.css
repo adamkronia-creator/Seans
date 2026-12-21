@@ -126,6 +126,9 @@ mask * {
  * Вне жеста у слоя нет ни transform, ни will-change: иначе position: fixed внутри него привязался бы к слою, а не к окну.
  */
 .screen {
+  /* Выдвижная навигация не должна увеличивать высоту body даже в нижнем
+     слое. clip, в отличие от hidden, не создаёт ещё одну область прокрутки. */
+  overflow: clip;
   position: absolute;
   inset: 0;
   display: flex;

@@ -113,11 +113,14 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
   }, [position, cover]);
 
   function jump(index: number) {
-    const part = scroll.current?.querySelector<HTMLElement>(`[data-feed-part="${index}"]`);
-    if (!part) return;
+    const page = scroll.current;
+    const part = page?.querySelector<HTMLElement>(`[data-feed-part="${index}"]`);
+    if (!page || !part) return;
     jumping.current = true;
     setActive(index);
-    part.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'instant' : 'smooth' });
+    // Меняем только положение ленты, даже если ниже видимой области есть другие слои.
+    const inset = parseFloat(getComputedStyle(page).scrollPaddingTop) || 0;
+    page.scrollTo({ top: part.offsetTop - inset, behavior: reducedMotion() ? 'instant' : 'smooth' });
   }
 
   // Жест от края обрабатывает приложение. Вертикальная прокрутка и редактирование

@@ -42,6 +42,14 @@
   --dock-extra: var(--dock-height);
 }
 
+/* В новом слое React передаёт ссылку на экран после первого рендера.
+   До этого момента панель уже должна быть за краем, без повторного выезда. */
+.screen:not([data-action-dock]):has(.dock-handle:not(.is-leaving *)) .tabbar {
+  translate: 0 var(--bottom-dock-top);
+  visibility: hidden;
+  transition: none;
+}
+
 .screen[data-action-dock] .tabbar {
   translate: 0 calc((1 - var(--dock-progress)) * var(--bottom-dock-top));
 }
