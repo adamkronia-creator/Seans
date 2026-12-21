@@ -3,6 +3,7 @@ import type { ToneId } from './tones';
 
 /** Заметки психолога по клиенту (пока тестовые данные только для Максима) */
 export interface CaseNote {
+  sourceMessage?: string;
   id: string;
   /** Заголовок: первая значимая фраза; в карточке обрезается многоточием */
   title: string;

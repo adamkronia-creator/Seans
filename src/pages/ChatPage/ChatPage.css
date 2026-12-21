@@ -1022,3 +1022,59 @@
     animation: drop-in var(--dur-base) var(--ease-ios) backwards;
   }
 }
+
+[data-pm] .chat:has(.chat__messages) .chat__header::before {
+  background: color-mix(in srgb, var(--bg-raised) 40%, var(--glass-fill-header));
+}
+
+[data-pm] .chip-menu--chat .chip-menu__item[aria-current],
+[data-pm] .chip-menu--chat .chip-menu__item[aria-current] svg {
+  color: var(--action-primary);
+}
+
+.chip-menu--chat .chip-menu__item[aria-current]::after {
+  content: '✓';
+  margin-inline-start: auto;
+}
+
+.chat__unread {
+  align-self: stretch;
+  text-align: center;
+  font: var(--type-meta);
+  color: var(--text-primary);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--glass-fill-header);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat__group--typing, .chat__status--typing, .chat__unread {
+    animation: dialog-copy-in 180ms ease-out;
+  }
+  .chat__messages .bubble__ticks { animation: fade-in 160ms ease-out; }
+}
+
+.chat__down.chat__return {
+  bottom: calc(var(--page-bottom) + var(--size-control) + var(--space-4));
+}
+
+.chat-versions {
+  display: grid;
+  gap: var(--space-4);
+  color: var(--text-primary);
+}
+
+.chat-versions strong, .case-card__source {
+  color: var(--text-link);
+  font: var(--type-caption);
+  font-weight: 500;
+}
+
+.chat-versions p {
+  margin: var(--space-1) 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--type-body);
+}
+
+.case-card__source { padding-block: var(--space-2); }

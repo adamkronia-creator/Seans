@@ -1,4 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import IconVoice from '../../assets/icons/solar/microphone.svg?react';
+import IconReplies from '../../assets/icons/solar/chat-round-dots.svg?react';
+import { guardBack } from '../../router';
+import { useEffect, useState, type ReactNode } from 'react';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
 import '../TestSettings/SendSheet.css';
@@ -15,6 +18,8 @@ import './AttachSheet.css';
 
 interface AttachSheetProps {
   /** Выбор фото: окно закрывается, системный выбор открывает само поле ввода */
+  onVoice?: () => void;
+  onReplies?: () => void;
   onGallery: () => void;
   onFile: () => void;
   /** Снимок камерой */
@@ -37,13 +42,15 @@ type View = 'menu' | 'test' | 'task';
  * закрытое окно не должно потерять выбор). Тест и задание ведут в список библиотеки с поиском, а выбранный — на экран его настройки в этом чате,
  * где задают параметры и отправляют; без настроек (слепое тестирование, срок, сообщение) тест клиенту не уходит.
  */
-export function AttachSheet({ onGallery, onFile, onCamera, onPhoto, onTest, onTask, onClose }: AttachSheetProps) {
+export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, onPhoto, onTest, onTask, onClose }: AttachSheetProps) {
   const [view, setView] = useState<View>('menu');
   const [query, setQuery] = useState('');
   const profile = useProfile();
   const photos = profile.photos.filter((p) => profile.thumbs[p.id]).slice(0, PHOTO_TILES);
 
-  useSheet(onClose);
+  const back = () => { setView('menu'); setQuery(''); };
+  useSheet(view === 'menu' ? onClose : back);
+  useEffect(() => view !== 'menu' ? guardBack(back) : undefined, [view]);
   const sheet = (label: string, content: ReactNode) => (
     <SheetOverlay onClose={onClose}>
       <div className={`sheet send-sheet attach-sheet${view === 'menu' ? ' attach-sheet--menu' : ''}`}
@@ -57,6 +64,8 @@ export function AttachSheet({ onGallery, onFile, onCamera, onPhoto, onTest, onTa
     const tiles = [
       { key: 'photo', label: 'Картинка', Icon: IconGallery, run: () => { onGallery(); onClose(); } },
       { key: 'file', label: 'Файл', Icon: IconFile, run: () => { onFile(); onClose(); } },
+      ...(onVoice ? [{ key: 'voice', label: 'Голосовое', Icon: IconVoice, run: onVoice }] : []),
+      ...(onReplies ? [{ key: 'replies', label: 'Шаблоны', Icon: IconReplies, run: onReplies }] : []),
       ...(onTest ? [{ key: 'test', label: 'Тест', Icon: IconTest, run: () => setView('test') }] : []),
       ...(onTask ? [{ key: 'task', label: 'Задание', Icon: IconTask, run: () => setView('task') }] : []),
     ];
@@ -125,7 +134,7 @@ export function AttachSheet({ onGallery, onFile, onCamera, onPhoto, onTest, onTa
         {shown.length === 0 && <p className="at-empty">Ничего не нашли</p>}
       </div>
       <div className="sheet__footer send-sheet__batch">
-        <button type="button" className="sheet__button" onClick={() => { setView('menu'); setQuery(''); }}>
+        <button type="button" className="sheet__button" onClick={back}>
           Назад
         </button>
       </div>

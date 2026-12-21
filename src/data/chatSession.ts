@@ -1,0 +1,82 @@
+import { useSyncExternalStore } from 'react';
+import type { Chat } from './chats';
+import type { MessageGroup } from './messages';
+
+// Данные прототипа ограничены вкладкой. Отказ хранилища не должен блокировать ввод.
+const prefix = 'seans-dialog-v1:';
+function read<T>(key: string, fallback: T): T {
+  try { return JSON.parse(sessionStorage.getItem(prefix + key) ?? 'null') ?? fallback; }
+  catch { return fallback; }
+}
+function write(key: string, value: unknown) {
+  try {
+    if (value) sessionStorage.setItem(prefix + key, JSON.stringify(value));
+    else sessionStorage.removeItem(prefix + key);
+  } catch {
+    // Не восстанавливаем старую копию после удаления или изменения.
+    try { sessionStorage.removeItem(prefix + key); } catch { /* приватный режим */ }
+  }
+}
+
+const listeners = new Set<() => void>();
+const drafts = new Map<string, string>();
+export function getDraft(id: string): string {
+  if (!drafts.has(id)) drafts.set(id, read('draft:' + id, ''));
+  return drafts.get(id)!;
+}
+export function saveDraft(id: string, value: string) {
+  if (getDraft(id) === value) return;
+  drafts.set(id, value);
+  write('draft:' + id, value);
+  listeners.forEach(fn => fn());
+}
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+export function useDraft(id: string) {
+  return useSyncExternalStore(subscribe, () => getDraft(id));
+}
+
+type Session = { chats: Chat[]; nextId: number; date: string };
+export const session = read<Session | null>('index', null);
+export function savedHistory(id: string) {
+  return read<MessageGroup[] | null>('history:' + id, null);
+}
+const previous = new Map<string, MessageGroup[]>();
+let previousChats: Chat[] | undefined;
+let previousId = 0;
+export function persistDialogs(chats: Chat[], histories: Record<string, MessageGroup[]>, nextId: number) {
+  if (previousChats !== chats || previousId !== nextId) {
+    write('index', { chats: chats.filter(c => !c.kind), nextId, date: new Date().toDateString() });
+    previousChats = chats;
+    previousId = nextId;
+  }
+  for (const chat of chats) {
+    const groups = histories[chat.id];
+    if (chat.kind || !groups || previous.get(chat.id) === groups) continue;
+    previous.set(chat.id, groups);
+    // Временные ссылки на локальные файлы не переживают перезагрузку.
+    write('history:' + chat.id, groups.map(g => ({
+      ...g, messages: g.messages.filter(m => !m.image?.startsWith('blob:') && !m.file?.url.startsWith('blob:')),
+    })).filter(g => g.messages.length));
+  }
+}
+export function forgetDialog(id: string) {
+  previous.delete(id);
+  write('history:' + id, null);
+  saveDraft(id, '');
+  saveDraft('notes:' + id, '');
+  saveDraft('info:' + id, '');
+}
+
+// Запрос передаётся только при переходе из результатов, без записи текста в адрес.
+let lookup: { chatId: string; query: string } | undefined;
+export function openMatch(chatId: string, query: string) {
+  lookup = { chatId, query };
+}
+export function takeMatch(chatId: string) {
+  const match = lookup;
+  lookup = undefined;
+  return match?.chatId === chatId ? match.query : undefined;
+}

@@ -331,3 +331,21 @@
   color: var(--text-link);
   font-weight: 500;
 }
+
+.messages[data-hide-fab] .messages__fab {
+  opacity: 0;
+  scale: .8;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.messages__undo {
+  margin-inline-start: var(--space-3);
+  color: var(--palette-white);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .messages .messages__fab { transition: opacity 180ms ease, scale 220ms var(--ease-ios), visibility 220ms; }
+}

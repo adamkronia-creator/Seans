@@ -219,7 +219,7 @@ function CaseRow({
   );
 }
 
-function NoteCard({ note, onEdit, selecting, selected, onPick }: { note: CaseNote; onEdit: () => void } & PickProps) {
+function NoteCard({ note, onEdit, selecting, selected, onPick, onSource }: { onSource?: (id: string) => void; note: CaseNote; onEdit: () => void } & PickProps) {
   const head = caseIcon(note.icon);
   const [quick, setQuick] = useState(false);
   const doubleTap = useDoubleActivate(() => setQuick(true), !quick && !selecting);
@@ -270,6 +270,9 @@ function NoteCard({ note, onEdit, selecting, selected, onPick }: { note: CaseNot
             </p>
           )}
         </QuickEdit>
+        {note.sourceMessage && onSource && !selecting && !quick && (
+          <button type="button" className="case-card__source" onClick={() => onSource(note.sourceMessage!)}>К сообщению</button>
+        )}
         <p className="case-card__updated">Последнее обновление: {note.updated}</p>
       </div>
     </li>
@@ -285,7 +288,7 @@ const dayKey = (date?: string) => {
 const oldestFirst = <T extends { updated?: string }>(list: T[]) => list.map((x, i) => ({ x, i })).sort((a, b) => dayKey(a.x.updated) - dayKey(b.x.updated) || a.i - b.i).map(({ x }) => x);
 
 /** Вкладка «Заметки» в открытом чате: заметки этого чата, новые добавляются полем внизу (см. CaseComposer) */
-export function ChatNotes({ chatId, selected, onPick }: { chatId: string; selected?: string[] | null; onPick?: (id: string) => void }) {
+export function ChatNotes({ chatId, selected, onPick, onSource }: { onSource?: (id: string) => void; chatId: string; selected?: string[] | null; onPick?: (id: string) => void }) {
   const { notes } = useClientData();
   // Тестовые заметки Максима не привязаны к чату, остальные — к чату, где их написали
   const mine = oldestFirst(notes.filter((note) => (note.chatId ?? CLIENT_CHAT) === chatId));
@@ -303,7 +306,7 @@ export function ChatNotes({ chatId, selected, onPick }: { chatId: string; select
         )}
         <ul ref={cards} className="case-cards" hidden={mine.length === 0}>
           {mine.map((note) => (
-            <NoteCard key={note.id} note={note} onEdit={() => setEditingId(note.id)} selecting={Boolean(selected)} selected={Boolean(selected?.includes(note.id))} onPick={onPick} />
+            <NoteCard onSource={onSource} key={note.id} note={note} onEdit={() => setEditingId(note.id)} selecting={Boolean(selected)} selected={Boolean(selected?.includes(note.id))} onPick={onPick} />
           ))}
         </ul>
       </div>

@@ -1,3 +1,6 @@
+import IconUp from '../../assets/icons/solar/alt-arrow-up.svg?react';
+import IconDown from '../../assets/icons/solar/alt-arrow-down.svg?react';
+import IconRead from '../../assets/icons/solar/chat-round-dots.svg?react';
 import { createPortal } from 'react-dom';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
@@ -8,7 +11,7 @@ import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMen
 import { IconBellOff, IconFolderPlus, IconPinned } from '../../components/FolderMenu/FolderIcons';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { guardBack } from '../../router';
-import { clearHistory, deleteChats, setArchivedMany, setBlockedMany, setMutedMany, setPinnedMany } from '../../data/chatStore';
+import { movePinned, markRead, markUnread, clearHistory, deleteChats, setArchivedMany, setBlockedMany, setMutedMany, setPinnedMany } from '../../data/chatStore';
 import type { Chat } from '../../data/chats';
 import { setFolderItems, useFolders } from '../../data/folders';
 import { plural } from '../../data/taskValues';
@@ -42,7 +45,7 @@ const IconBlock = () => (
  * заголовка крестик, число выбранных и кнопки — уведомления, архив, удалить, «ещё» (закрепить, в папку, очистить историю, заблокировать).
  * После любого действия выбор снимается. «Избранное» не выбирается: у него нет ни архива, ни удаления.
  */
-export function useChatSelection(say: (text: string) => void) {
+export function useChatSelection(say: (text: string) => void, onArchive: (ids: string[]) => void) {
   const [ids, setIds] = useState<string[]>([]);
   const [menu, setMenu] = useState<{ kind: 'more' | 'folder'; rect: DOMRect; opener: HTMLElement } | null>(null);
   const [ask, setAsk] = useState<'delete' | 'clear' | null>(null);
@@ -82,7 +85,17 @@ export function useChatSelection(say: (text: string) => void) {
       clear();
     };
     const more = (kind: 'more' | 'folder', el: HTMLElement) => setMenu({ kind, rect: el.getBoundingClientRect(), opener: el });
+    const hasUnread = picked.some(c => c.unread > 0);
+    const allBlocked = picked.every(c => c.blocked);
+    const pinned = all.filter(c => c.pinned && !c.archived && !c.favorites);
+    const place = n === 1 ? pinned.findIndex(c => c.id === ids[0]) : -1;
     const moreItems: ChipMenuItem[] = [
+      { key: 'read', label: hasUnread ? 'Прочитать' : 'Отметить непрочитанным', Icon: IconRead,
+        run: () => {
+          if (hasUnread) ids.forEach(markRead);
+          else markUnread(ids);
+          clear();
+        } },
       {
         key: 'pin',
         label: allPinned ? 'Открепить' : 'Закрепить',
@@ -92,6 +105,8 @@ export function useChatSelection(say: (text: string) => void) {
           done(allPinned ? `Откреплено: ${count(n)}` : `Закреплено: ${count(n)}`);
         },
       },
+      ...(place > 0 ? [{ key: 'up', label: 'Переместить выше', Icon: IconUp, run: () => movePinned(ids[0], -1) }] : []),
+      ...(place >= 0 && place < pinned.length - 1 ? [{ key: 'down', label: 'Переместить ниже', Icon: IconDown, run: () => movePinned(ids[0], 1) }] : []),
       { key: 'folder', label: 'Добавить в папку', Icon: IconFolderPlus, run: () => more('folder', menu?.opener ?? document.body) },
       { key: 'clear', label: 'Очистить историю', Icon: IconBroom, run: () => setAsk('clear') },
       ...(hasGroups
@@ -99,12 +114,12 @@ export function useChatSelection(say: (text: string) => void) {
         : [
             {
               key: 'block',
-              label: 'Заблокировать',
+              label: allBlocked ? 'Разблокировать' : 'Заблокировать',
               Icon: IconBlock,
               danger: true,
               run: () => {
-                setBlockedMany(ids, true);
-                done(n === 1 ? `«${picked[0]?.name ?? 'Чат'}» заблокирован` : `Заблокировано: ${count(n)}`);
+                setBlockedMany(ids, !allBlocked);
+                done(allBlocked ? 'Блокировка снята' : n === 1 ? `«${picked[0]?.name ?? 'Чат'}» заблокирован` : `Заблокировано: ${count(n)}`);
               },
             },
           ]),
@@ -142,6 +157,7 @@ export function useChatSelection(say: (text: string) => void) {
           className="chats-header__action"
           aria-label="В архив"
           onClick={() => {
+            onArchive(ids);
             setArchivedMany(ids, true);
             done(n === 1 ? `«${picked[0]?.name ?? 'Чат'}» перенесён в архив` : `В архив перенесено: ${count(n)}`);
           }}
@@ -154,7 +170,7 @@ export function useChatSelection(say: (text: string) => void) {
         <button type="button" className="chats-header__action" aria-label="Ещё" aria-haspopup="menu" onClick={(e) => more('more', e.currentTarget)}>
           <IconMore />
         </button>
-        {menu && screen && createPortal(<ChipMenu anchor={menu.rect} opener={menu.opener} items={menu.kind === 'more' ? moreItems : folderItems.length ? folderItems : [{ key: 'none', label: 'Папок пока нет', Icon: IconFolderPlus, run: () => say('Создайте папку: удерживайте чипс «Все»') }]} onClose={() => setMenu(null)} />, screen)}
+        {menu && screen && createPortal(<ChipMenu label={menu.kind === 'more' ? 'Действия с чатами' : 'Выберите папку'} width={Math.min(280, window.innerWidth - 32)} anchor={menu.rect} opener={menu.opener} items={menu.kind === 'more' ? moreItems : folderItems.length ? folderItems : [{ key: 'none', label: 'Папок пока нет', Icon: IconFolderPlus, run: () => say('Создайте папку: удерживайте чипс «Все»') }]} onClose={() => setMenu(null)} />, screen)}
         {ask === 'delete' && (
           <RemoveSheet
             title={`Удалить ${count(n)}?`}

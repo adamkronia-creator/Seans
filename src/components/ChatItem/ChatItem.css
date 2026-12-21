@@ -229,3 +229,16 @@ button.chat-item__button[data-pressed] {
     transition: none;
   }
 }
+
+.chat-item__draft { color: var(--error-text); }
+.chat-item__typing { color: var(--action-primary); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .chat-item__time, .chat-item__preview { animation: dialog-copy-in 180ms ease-out; }
+  .chat-item__ticks { transition: color 180ms ease-out; }
+  .chat-item__mark { animation: pop-in 220ms var(--ease-spring); }
+}
+
+@keyframes dialog-copy-in {
+  from { opacity: 0; translate: 0 var(--space-1); }
+}

@@ -1,3 +1,5 @@
+import { useDraft } from '../../data/chatSession';
+import { useTyping } from '../../data/chatStore';
 import type { Chat } from '../../data/chats';
 import { useLongPress } from '../../utils/useLongPress';
 import { Avatar } from '../Avatar/Avatar';
@@ -21,6 +23,11 @@ interface ChatItemProps {
  * превью и справа счётчик непрочитанных или значок закрепа. Размер аватара, поля и высота строки заданы токенами сетки 4 в ChatItem.css.
  */
 export function ChatItem({ chat, onClick, onLongPress, selected = false, hidePresence = false, story }: ChatItemProps) {
+  const draft = useDraft(chat.id).trim();
+  const typing = useTyping(chat.id);
+  const alternate = chat.blocked ? null : draft
+    ? <><span className="chat-item__draft">Черновик: </span>{draft}</>
+    : typing ? <span className="chat-item__typing">печатает…</span> : null;
   const pinned = chat.favorites === true;
   const cls = ['chat-item', chat.unread > 0 && 'chat-item--unread', pinned && 'chat-item--pinned', selected && 'chat-item--selected'].filter(Boolean).join(' ');
   const { handlers, swallow } = useLongPress(onLongPress ? (el) => onLongPress(chat, el) : undefined);
@@ -39,10 +46,10 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, hidePre
           <span className="chat-item__body">
             <span className="chat-item__row chat-item__row--top">
               <span className="chat-item__name">{chat.name}</span>
-              {chat.time && <span className="chat-item__time">{chat.time}</span>}
+              {chat.time && <span key={chat.time} className="chat-item__time">{chat.time}</span>}
             </span>
             <span className="chat-item__row chat-item__row--bottom">
-              <span className="chat-item__preview">{chat.lastMessage}</span>
+              <span key={draft ? 'draft' : typing ? 'typing' : chat.lastMessage} className="chat-item__preview">{alternate ?? chat.lastMessage}</span>
             </span>
           </span>
         </button>
@@ -80,10 +87,11 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, hidePre
               </svg>
             )}
           </span>
-          <span className="chat-item__time">{chat.time}</span>
+          <span key={chat.time} className="chat-item__time">{chat.time}</span>
         </span>
         <span className="chat-item__row chat-item__row--bottom">
-          <span className="chat-item__preview">
+          <span key={draft ? 'draft' : typing ? 'typing' : chat.lastMessage} className="chat-item__preview">
+            {alternate ?? <>
             {chat.outgoing && (
               <span className={`chat-item__ticks chat-item__ticks--${chat.outgoing}`} role="img" aria-label={chat.outgoing === 'read' ? 'Прочитано' : 'Отправлено'}>
                 <IconTicksMk />
@@ -91,8 +99,9 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, hidePre
             )}
             {chat.lastAuthor && <span className="chat-item__author">{chat.lastAuthor}: </span>}
             {chat.lastMessage}
+            </>}
           </span>
-          <Badge count={chat.unread} ariaLabel={`Непрочитанных: ${chat.unread}`} />
+          <Badge key={chat.unread} count={chat.unread} ariaLabel={`Непрочитанных: ${chat.unread}`} />
         </span>
       </span>
     </button>

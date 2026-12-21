@@ -1,3 +1,4 @@
+import { session, savedHistory, persistDialogs, forgetDialog } from './chatSession';
 import { useSyncExternalStore } from 'react';
 import { CHATS, type Chat } from './chats';
 import { ROLE_MAX } from './roles';
@@ -6,13 +7,35 @@ import { firstNameOf, type Contact } from './contacts';
 import { journalDate, readTaskStorage, writeTaskStorage } from './taskJournal';
 
 // Общее состояние: список чатов и переписки. Список и открытый чат видят одни и те же данные.
-let messages: Record<string, MessageGroup[]> = MESSAGES;
+let messages: Record<string, MessageGroup[]> = { ...MESSAGES };
+const restored = session ? [...session.chats, ...CHATS.filter(c => c.kind)] : CHATS;
+for (const chat of restored) {
+  if (chat.kind) continue;
+  const saved = savedHistory(chat.id);
+  if (saved) {
+    messages[chat.id] = saved.map(group => ({
+      label: group.label === 'Сегодня' && session && session.date !== new Date().toDateString()
+        ? journalDate(new Date(session.date)) : group.label,
+      messages: group.messages.map(m => m.status === 'sending' ? { ...m, status: 'sent' } : m),
+    }));
+  } else if (!session && !messages[chat.id] && !chat.favorites && chat.lastMessage) {
+    const yesterday = chat.time === 'Вчера';
+    const intro = chat.id === 'vera' ? 'Добрый день!' : 'Здравствуйте!';
+    messages[chat.id] = [{
+      label: yesterday ? 'Вчера' : 'Сегодня',
+      messages: [
+        ...(chat.unread > 1 ? [{ id: 'welcome', from: 'them' as const, text: intro, time: chat.time }] : []),
+        { id: 'initial', from: chat.outgoing ? 'me' : 'them', text: chat.lastMessage, time: yesterday ? '18:00' : chat.time },
+      ],
+    }];
+  }
+}
 const JOURNAL_MESSAGES = 'seans-task-journal-messages-v1';
 const savedJournal = readTaskStorage<Record<string, Record<string, Message | null>>>(JOURNAL_MESSAGES, {});
-let nextId = 1000;
+let nextId = session?.nextId ?? 1000;
 
 for (const [chatId, saved] of Object.entries(savedJournal)) {
-  const groups = MESSAGES[chatId] ?? [];
+  const groups = messages[chatId] ?? [];
   const original = new Set(groups.flatMap((group) => group.messages.map((message) => message.id)));
   messages = {
     ...messages,
@@ -20,7 +43,8 @@ for (const [chatId, saved] of Object.entries(savedJournal)) {
       ...group,
       messages: group.messages.flatMap((message) => {
         const updated = saved[message.id];
-        return updated === null ? [] : [updated ?? message];
+        if (updated === null) return [];
+        return updated ? [{ ...message, assignmentClosed: updated.assignmentClosed }] : [message];
       }),
     })).filter((group) => group.messages.length > 0),
   };
@@ -57,13 +81,20 @@ function previewOf(groups: MessageGroup[] | undefined, kind?: Chat['kind']): Pic
   return { lastMessage: text, time: last.time, outgoing: last.from === 'me' ? (last.status === 'read' || !last.status ? 'read' : 'sent') : undefined, lastAuthor: undefined };
 }
 
-let chats: Chat[] = CHATS.map((c) => ({ ...c, ...previewOf(messages[c.id], c.kind) }));
+let chats: Chat[] = restored.map(c => {
+  const preview = previewOf(messages[c.id], c.kind);
+  if (!preview && session && !c.kind) return { ...c, ...emptyPreview(c) };
+  return { ...c, ...preview, time: messages[c.id]?.slice(-1)[0]?.label === 'Вчера' ? 'Вчера' : preview?.time ?? c.time };
+});
 
 const subscribe = (cb: () => void) => {
   listeners.add(cb);
   return () => listeners.delete(cb);
 };
-const emit = () => listeners.forEach((cb) => cb());
+const emit = () => {
+  persistDialogs(chats, messages, nextId);
+  listeners.forEach((cb) => cb());
+};
 
 /** Чаты, которые видны в списке: без только что созданных пустых (их показывает первое сообщение) */
 let listedMemo: { chats: Chat[]; list: Chat[] } | null = null;
@@ -136,15 +167,35 @@ export function setPinnedMany(ids: string[], pinned: boolean) {
   emit();
 }
 
+export function movePinned(id: string, direction: -1 | 1) {
+  const pinned = chats.filter(c => c.pinned && !c.archived && !c.favorites);
+  const position = pinned.findIndex(c => c.id === id);
+  const other = pinned[position + direction];
+  if (position < 0 || !other) return;
+  chats = chats.map(c => c.id === id ? other : c === other ? pinned[position] : c);
+  emit();
+}
+
 export function setBlockedMany(ids: string[], blocked: boolean) {
   const set = ordinary(ids);
+  if (blocked) set.forEach(id => { typing[id] = false; });
   chats = chats.map((c) => (set.has(c.id) ? { ...c, blocked } : c));
   emit();
+}
+
+function clearSavedDialogs(set: Set<string>) {
+  for (const id of set) {
+    for (const group of messages[id] ?? []) for (const m of group.messages) {
+      if (m.assignment || m.taskOptions?.permanent) saveJournalMessage(id, m.id, null);
+    }
+    forgetDialog(id);
+  }
 }
 
 /** Удалить чаты вместе с перепиской */
 export function deleteChats(ids: string[]) {
   const set = ordinary(ids);
+  clearSavedDialogs(set);
   const gone = chats.filter((c) => set.has(c.id));
   chats = chats.filter((c) => !set.has(c.id));
   messages = Object.fromEntries(Object.entries(messages).filter(([id]) => !set.has(id)));
@@ -163,8 +214,9 @@ export function onChatsRemoved(cb: (gone: Chat[]) => void) {
 /** Очистить историю: переписка пустая, в списке остаётся сам чат */
 export function clearHistory(ids: string[]) {
   const set = ordinary(ids);
+  clearSavedDialogs(set);
   messages = { ...messages, ...Object.fromEntries([...set].map((id) => [id, [] as MessageGroup[]])) };
-  chats = chats.map((c) => (set.has(c.id) ? { ...c, lastMessage: 'История очищена', outgoing: undefined, unread: 0 } : c));
+  chats = chats.map((c) => (set.has(c.id) ? { ...c, ...emptyPreview(c) } : c));
   emit();
 }
 
@@ -193,26 +245,41 @@ export function useTyping(chatId: string): boolean {
   return useSyncExternalStore(subscribe, () => !!typing[chatId]);
 }
 
-/** Открытие чата помечает его прочитанным */
+export function markUnread(ids: string[]) {
+  const picked = ordinary(ids);
+  chats = chats.map(c => picked.has(c.id) && !c.unread ? { ...c, unread: 1 } : c);
+  emit();
+}
+
 export function markRead(id: string) {
   if (!chats.some((c) => c.id === id && c.unread > 0)) return;
   chats = chats.map((c) => (c.id === id ? { ...c, unread: 0 } : c));
   emit();
 }
 
-function setPreview(chatId: string) {
-  const chat = chats.find((c) => c.id === chatId);
-  if (!chat) return;
-  const preview = previewOf(messages[chatId], chat.kind) ?? (chat.favorites
-    ? { time: '', lastMessage: CHATS.find((c) => c.favorites)?.lastMessage ?? '', outgoing: undefined }
-    : undefined);
-  if (preview) chats = chats.map((c) => (c.id === chatId ? { ...c, ...preview } : c));
+function emptyPreview(chat: Chat) {
+  return {
+    lastMessage: chat.favorites ? CHATS.find(c => c.favorites)?.lastMessage ?? '' : 'Пока нет сообщений',
+    time: '', lastAuthor: undefined, outgoing: undefined, unread: 0,
+  };
 }
 
-/** Первое сообщение делает созданный из контактов пустой чат видимым в списке: он встаёт вверх, под закреплёнными */
+function setPreview(chatId: string) {
+  const chat = chats.find(c => c.id === chatId);
+  if (!chat) return;
+  const preview = previewOf(messages[chatId], chat.kind) ?? emptyPreview(chat);
+  chats = chats.map(c => c.id === chatId ? { ...c, ...preview } : c);
+}
+
+/** Новая активность поднимает диалог под закреплёнными, не меняя их порядка */
 function reveal(chatId: string) {
-  const chat = chats.find((c) => c.id === chatId && c.empty);
-  if (chat) chats = sorted([{ ...chat, empty: undefined }, ...chats.filter((c) => c.id !== chatId)]);
+  const chat = getChat(chatId);
+  if (!chat) return;
+  if (chat.pinned || chat.favorites) {
+    if (chat.empty) chats = chats.map(c => c === chat ? { ...c, empty: undefined } : c);
+    return;
+  }
+  chats = sorted([{ ...chat, empty: undefined }, ...chats.filter(c => c !== chat)]);
 }
 
 /** Личный чат с контактом из записной книжки: если переписки ещё нет, создаётся пустой чат (в списке его не видно, пока не появится первое сообщение) */
@@ -233,13 +300,17 @@ export function setOpenChat(id: string | null) {
 }
 
 function patchMessage(chatId: string, id: string, patch: Partial<Message>) {
-  messages = {
-    ...messages,
-    [chatId]: (messages[chatId] ?? []).map((g) => ({
-      ...g,
-      messages: g.messages.map((m) => (m.id === id ? { ...m, ...patch } : m)),
-    })),
+  const history = getMessages(chatId).slice();
+  const index = history.findIndex(g => g.messages.some(m => m.id === id));
+  if (index < 0) return; // Статус доставки может прийти уже после удаления.
+  const group = history[index];
+  history[index] = {
+    ...group,
+    messages: group.messages.map(m => m.id === id ? { ...m, ...patch } : m),
   };
+  messages = { ...messages, [chatId]: history };
+  const last = history[history.length - 1]?.messages;
+  if (last?.[last.length - 1]?.id === id && ('status' in patch || 'text' in patch)) setPreview(chatId);
   emit();
 }
 
@@ -263,11 +334,12 @@ function appendMessage(chatId: string, message: Message, label = 'Сегодня
  * и в превью чата, счётчик непрочитанных растёт.
  */
 export function receiveMessage(chatId: string, content: Pick<Message, 'text' | 'buttons' | 'test' | 'task' | 'testKind' | 'record' | 'assignment' | 'createdAt'>) {
+  if (getChat(chatId)?.blocked) return;
   const message: Message = { id: String(nextId++), from: 'them', time: clock(), ...content };
   appendMessage(chatId, message);
   if (message.assignment) saveJournalMessage(chatId, message.id, message);
   reveal(chatId);
-  chats = chats.map((c) => (c.id === chatId ? { ...c, unread: c.unread + 1 } : c));
+  if (openChat !== chatId) chats = chats.map((c) => (c.id === chatId ? { ...c, unread: c.unread + 1 } : c));
   setPreview(chatId);
   emit();
 }
@@ -302,8 +374,6 @@ export function postIncoming(chatId: string, content: Pick<Message, 'text' | 'au
 /** Изменить поля сообщения (правка текста, счётчики реакций и просмотров) */
 export function updateMessage(chatId: string, id: string, patch: Partial<Message>) {
   patchMessage(chatId, id, patch);
-  setPreview(chatId);
-  emit();
 }
 
 /** Изменить сведения о чате (название, фото) */
@@ -327,6 +397,7 @@ const SIMULATE_TYPING = true;
  * С `test` уходит карточка теста: текст в ней необязателен. Возвращает номер нового сообщения (пост канала по нему уходит в другие сети).
  */
 export function sendMessage(chatId: string, rawText: string, replyTo?: string, test?: Pick<Message, 'test' | 'testKind' | 'testOptions' | 'toSelf' | 'task' | 'taskOptions' | 'buttons' | 'forwarded' | 'image' | 'file'>): string | undefined {
+  if (getChat(chatId)?.blocked) return;
   const text = rawText.trim();
   if (!text && !test) return undefined;
 
@@ -355,6 +426,7 @@ export function sendMessage(chatId: string, rawText: string, replyTo?: string, t
   if (chats.find((c) => c.id === chatId)?.online) {
     if (SIMULATE_TYPING) {
       setTimeout(() => {
+        if (getChat(chatId)?.blocked) return;
         typing = { ...typing, [chatId]: true };
         emit();
       }, 2200);
@@ -381,8 +453,7 @@ export function setMessageReaction(chatId: string, id: string, emoji: string | n
 
 /** Переслать сообщение в другие чаты: уходит копия текста с пометкой «Переслано от …»; у карточки теста или задания текст — её название */
 export function forwardMessage(toIds: string[], message: Message, from: string, title?: string) {
-  // У фото подпись не пересылается, уходит только снимок
-  const text = message.image ? '' : message.text || title || '';
+  const text = message.text || title || '';
   if (!text && !message.image && !message.file) return;
   toIds.forEach((id) => sendMessage(id, text, undefined, { forwarded: from, ...(message.image ? { image: message.image } : {}), ...(message.file ? { file: message.file } : {}) }));
 }
@@ -395,17 +466,26 @@ export function setAssignmentClosed(chatId: string, id: string, closed: boolean)
   patchMessage(chatId, id, { assignmentClosed: closed });
 }
 
-export function deleteMessage(chatId: string, id: string) {
-  const message = getMessages(chatId).flatMap((group) => group.messages).find((item) => item.id === id);
-  if (message?.taskOptions?.permanent || message?.assignment) saveJournalMessage(chatId, id, null);
-  messages = {
-    ...messages,
-    [chatId]: (messages[chatId] ?? [])
-      .map((g) => ({ ...g, messages: g.messages.filter((m) => m.id !== id) }))
-      .filter((g) => g.messages.length > 0),
-  };
+/** Один пересчёт превью и одна запись переписки для всего выделения. */
+export function deleteMessages(chatId: string, ids: string[]) {
+  const remove = new Set(ids);
+  if (!remove.size) return;
+  const groups = getMessages(chatId).flatMap(group => {
+    const kept = group.messages.filter(message => {
+      if (!remove.has(message.id)) return true;
+      if (message.taskOptions?.permanent || message.assignment) saveJournalMessage(chatId, message.id, null);
+      return false;
+    });
+    if (kept.length === group.messages.length) return [group];
+    return kept.length ? [{ ...group, messages: kept }] : [];
+  });
+  messages = { ...messages, [chatId]: groups };
   setPreview(chatId);
   emit();
+}
+
+export function deleteMessage(chatId: string, id: string) {
+  deleteMessages(chatId, [id]);
 }
 
 /** Закрепить сообщение в чате или открепить; закреплённых может быть несколько */

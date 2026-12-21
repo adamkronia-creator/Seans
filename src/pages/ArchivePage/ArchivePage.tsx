@@ -5,7 +5,7 @@ import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
 import { IconUnarchive } from '../../components/FolderMenu/FolderIcons';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
-import { markRead, setArchived, useChats } from '../../data/chatStore';
+import { setArchived, useChats } from '../../data/chatStore';
 import type { Chat } from '../../data/chats';
 import { plural } from '../../data/taskValues';
 import { goBack, navigate } from '../../router';
@@ -31,7 +31,6 @@ export function ArchivePage() {
   useSwipeBack('.archive', menu === null, () => goBack('/'));
 
   const open = useCallback((chat: Chat) => {
-    markRead(chat.id);
     navigate(`/chat/${chat.id}`);
   }, []);
   const openMenu = useCallback((chat: Chat, row: HTMLElement) => setMenu({ chat, rect: row.getBoundingClientRect(), row }), []);

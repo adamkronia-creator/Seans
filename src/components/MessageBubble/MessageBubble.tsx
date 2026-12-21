@@ -85,6 +85,7 @@ const fileSize = (n: number) => (n < 1024 ? `${n} Б` : n < 1024 * 1024 ? `${Mat
 
 /** Файл в сообщении: значок, название, размер; нажатие на значок скачивает */
 function FileBlock({ file }: { file: NonNullable<Message['file']> }) {
+  if (file.audio) return <audio controls preload="metadata" className="bubble__voice" src={file.url} aria-label={file.name} />;
   const download = () => {
     const a = document.createElement('a');
     a.href = file.url;
@@ -353,7 +354,7 @@ export function MessageBubble({
   const onPointerDown = (e: PointerEvent) => {
     pointerKind.current = e.pointerType;
     pendingTap.current = false;
-    if (!e.isPrimary || e.button !== 0 || (e.target as Element).closest('button, a')) return;
+    if (!e.isPrimary || e.button !== 0 || (e.target as Element).closest('button, a, audio')) return;
     const g: { x: number; y: number; mode: 'idle' | 'swipe' | 'cancel'; timer?: number } = { x: e.clientX, y: e.clientY, mode: 'idle', timer: 0 };
     // Выбор уже идёт: касание только отмечает, долгое нажатие не нужно
     if (!selecting) {
@@ -434,7 +435,7 @@ export function MessageBubble({
     onClick: (e: React.MouseEvent<HTMLLIElement>) => {
       const tap = pendingTap.current;
       pendingTap.current = false;
-      if (!tap || (e.target as Element).closest('button, a')) return;
+      if (!tap || (e.target as Element).closest('button, a, audio')) return;
       onMenu(message, e.currentTarget.getBoundingClientRect());
     },
     onPointerCancel: end,

@@ -41,7 +41,7 @@ export interface Message {
   /** Картинка в сообщении (адрес в памяти): пересланное фото */
   image?: string;
   /** Файл в сообщении: название, размер в байтах, адрес в памяти */
-  file?: { name: string; size: number; url: string };
+  file?: { audio?: boolean; name: string; size: number; url: string };
   /** Ваша реакция на сообщение (эмодзи) */
   reaction?: string;
   /** Сообщение переслано: от кого («Вы» или имя собеседника) */
@@ -60,6 +60,7 @@ export interface Message {
   counts?: Record<string, number>;
   /** Сообщение изменено после отправки */
   edited?: boolean;
+  versions?: { text: string; changedAt: number }[];
   /** Свой пост канала, который уходит (или ушёл) ещё и в Telegram или ВКонтакте: состояние по каждой сети (data/integrations.ts) */
   crossposts?: Crosspost[];
 }

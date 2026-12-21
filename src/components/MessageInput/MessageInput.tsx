@@ -1,3 +1,6 @@
+import { MediaReview, Replies, VoiceCapture } from '../AttachSheet/ComposeTools';
+import { getDraft, saveDraft } from '../../data/chatSession';
+import IconDone from '../../assets/icons/solar/check.svg?react';
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
 import IconKeyboard from '../../assets/icons/keyboard.svg?react';
 import { useDictation } from '../../utils/useDictation';
@@ -14,6 +17,7 @@ import './MessageInput.css';
 const ComposerEmojiPanel = memo(EmojiPanel);
 
 interface MessageInputProps {
+  draftId?: string;
   /** false — отправка не принята (например, текст не помещается в выбранную сеть): текст остаётся в поле */
   onSend: (text: string) => boolean | void;
   /** Высота панели поменялась (открылась панель эмодзи): ленту нужно удержать внизу */
@@ -31,7 +35,7 @@ interface MessageInputProps {
   /** Страница с полем сейчас на экране: на компьютере (с мышью) курсор сразу встаёт в поле, на телефоне — нет, чтобы не выезжала клавиатура */
   active?: boolean;
   /** Выбраны файлы кнопкой «Прикрепить» */
-  onAttach?: (files: File[]) => void;
+  onAttach?: (files: File[], caption: string) => void;
   /** Кнопки «Прикрепить» нет (в группе запрещены фото и файлы); микрофон остаётся */
   noAttach?: boolean;
   /** Тест или задание выбраны в окне «Прикрепить» (только в переписке с клиентом; без этих полей плиток нет) */
@@ -54,8 +58,8 @@ function RoundButton({ settled, className, ...props }: ButtonHTMLAttributes<HTML
   return <button type="button" className={`${className}${pop ? ' composer__round--pop' : ''}`} {...props} />;
 }
 
-export function MessageInput({ onSend, greetingRef, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead, above }: MessageInputProps) {
-  const [text, setText] = useState('');
+export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead, above }: MessageInputProps) {
+  const [text, setText] = useState(() => draftId ? getDraft(draftId) : '');
   const [closingEmoji, setClosingEmoji] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const settled = useRef(false);
@@ -65,6 +69,7 @@ export function MessageInput({ onSend, greetingRef, onLayoutChange, reply, onCan
   const fileRef = useRef<HTMLInputElement>(null);
   const photoRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
+  const [tool, setTool] = useState<'voice' | 'replies' | File[]>();
   const [attaching, setAttaching] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
@@ -146,12 +151,17 @@ export function MessageInput({ onSend, greetingRef, onLayoutChange, reply, onCan
     requestAnimationFrame(() => onLayoutChange?.());
   }, [reply]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Правка сообщения: его текст встаёт в поле с курсором в конце; когда правку закрыли, поле снова пустое
+  // Отдельно держим черновик до входа в правку и восстанавливаем даже после сохранения.
+  const beforeEdit = useRef('');
+  useLayoutEffect(() => {
+    if (draftId && !edit && !editing.current) saveDraft(draftId, text);
+  }, [text, draftId, edit]);
   const editing = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = inputRef.current;
     if (!el) return;
     if (edit) {
+      if (!editing.current) beforeEdit.current = text;
       editing.current = true;
       el.textContent = edit.text;
       setText(edit.text);
@@ -166,8 +176,9 @@ export function MessageInput({ onSend, greetingRef, onLayoutChange, reply, onCan
       requestAnimationFrame(() => onLayoutChange?.());
     } else if (editing.current) {
       editing.current = false;
-      el.textContent = '';
-      setText('');
+      el.textContent = beforeEdit.current;
+      setText(beforeEdit.current);
+      savedRange.current = null;
     }
   }, [edit?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -365,23 +376,35 @@ export function MessageInput({ onSend, greetingRef, onLayoutChange, reply, onCan
                 onChange={(e) => {
                   const files = Array.from(e.target.files ?? []);
                   e.target.value = '';
-                  if (files.length) onAttach?.(files);
+                  if (files.length) setTool(files);
                 }}
               />
             ))}
-            <button type="button" className="composer__round composer__attach" hidden={hasText || listening} aria-label="Прикрепить" onClick={() => setAttaching(true)}>
+            <button type="button" className="composer__round composer__attach" hidden={hasText || listening || !!edit} aria-label="Прикрепить" onClick={() => setAttaching(true)}>
               <IconAttach />
             </button>
+            {tool === 'voice' && <VoiceCapture onClose={() => setTool(undefined)} review={file => setTool([file])} />}
+            {tool === 'replies' && <Replies onClose={() => setTool(undefined)} insert={value => {
+              setTool(undefined);
+              insertText(value);
+              inputRef.current?.focus();
+            }} />}
+            {Array.isArray(tool) && <MediaReview files={tool} onClose={() => setTool(undefined)} onSend={(items, caption) => {
+              onAttach?.(items, caption);
+              setTool(undefined);
+            }} />}
             {attaching && (
               <AttachSheet
+                onVoice={onAttach ? () => { setAttaching(false); setTool('voice'); } : undefined}
+                onReplies={() => { setAttaching(false); setTool('replies'); }}
                 onGallery={() => photoRef.current?.click()}
                 onFile={() => fileRef.current?.click()}
                 onCamera={() => cameraRef.current?.click()}
                 onPhoto={(url) =>
                   void fetch(url)
                     .then((r) => r.blob())
-                    .then((blob) => onAttach?.([new File([blob], 'photo', { type: blob.type || 'image/jpeg' })]))
-                    .catch(() => undefined)
+                    .then((blob) => setTool([new File([blob], 'photo', { type: blob.type || 'image/jpeg' })]))
+                    .catch(() => setNotice('Не удалось открыть фото'))
                 }
                 onTest={onAttachTest}
                 onTask={onAttachTask}
@@ -396,13 +419,13 @@ export function MessageInput({ onSend, greetingRef, onLayoutChange, reply, onCan
             key="send"
             settled={settled.current}
             className="composer__round composer__round--send"
-            aria-label="Отправить"
+            aria-label={edit ? 'Сохранить правку' : 'Отправить'}
             onClick={submit}
             onMouseDown={(e) => e.preventDefault()}
           >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            {edit ? <IconDone aria-hidden="true" /> : <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M2.6 10.6 20.2 3c1.4-.6 2.2.2 1.9 1.8l-3 15.1c-.2 1.3-1.1 1.7-2.2.9l-6-4.5c-.9-.7-.8-1.2-.1-1.9l6.5-6.2c.4-.4.1-.7-.4-.4L8 13.5c-.7.4-1.3.5-2.1.2l-3.3-1.1c-1.5-.5-1.5-1.4 0-2Z" />
-            </svg>
+            </svg>}
           </RoundButton>
         ) : (
           <RoundButton key="mic" settled={settled.current} className="composer__round composer__mic"

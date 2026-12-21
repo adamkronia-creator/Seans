@@ -8,6 +8,7 @@ export interface ChipMenuItem {
   Icon: ComponentType<SVGProps<SVGSVGElement>>;
   run: () => void;
   danger?: boolean;
+  active?: boolean;
   /** Перед пунктом небольшой отступ: он отделяет группу пунктов от предыдущей */
   gap?: boolean;
 }
@@ -106,11 +107,12 @@ export function ChipMenu({ anchor, opener, items, label = 'Меню папки',
         style={{ left, top, width, maxHeight, transformOrigin: `${originX}px ${below ? 'top' : 'bottom'}` }}
         onClick={(e) => e.stopPropagation()}
       >
-        {items.map(({ key, label, Icon, run, danger, gap }) => (
+        {items.map(({ key, label, Icon, run, danger, gap, active }) => (
           <li key={key} className={gap ? 'chip-menu__gap' : undefined}>
             <button
               type="button"
               role="menuitem"
+              aria-current={active ? 'page' : undefined}
               className={`chip-menu__item${danger ? ' chip-menu__item--danger' : ''}`}
               onClick={() => {
                 if (key === 'edit' || key === 'manage' || key === 'create') {

@@ -121,3 +121,9 @@ export const byName = (a: Contact, b: Contact) => a.name.localeCompare(b.name, '
 
 /** Глагол в нужном роде: gendered('anna', 'вступил', 'вступила') */
 export const gendered = (id: string, male: string, female: string): string => (byId.get(id)?.female ? female : male);
+
+export function presenceLabel(chat: { id: string; online?: boolean }) {
+  const status = contactOf(chat.id)?.status;
+  if (chat.online || status === 'в сети') return 'В сети';
+  return lastSeenLabel(chat.id, status?.replace(/^был\(а\) /i, '') || 'недавно');
+}

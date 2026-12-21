@@ -1,9 +1,10 @@
+import { openMatch } from '../../data/chatSession';
 import { getFolder } from '../../data/folders';
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { contactOf, lastSeenLabel } from '../../data/contacts';
-import { markRead, useChats } from '../../data/chatStore';
+import { presenceLabel } from '../../data/contacts';
+import { getMessages, setArchivedMany, useChats } from '../../data/chatStore';
 import { countText, isMember, useAllGroups } from '../../data/groups';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { useFloatingSearch } from '../../utils/floatingRow';
@@ -33,9 +34,7 @@ function searchStatus(chat: Chat, isPublic?: boolean) {
   if (chat.favorites) return 'Только для вас';
   if (chat.kind === 'channel') return isPublic ? 'Публичный канал' : 'Частный канал';
   if (chat.kind === 'group') return isPublic ? 'Открытая группа' : 'Частная группа';
-  const status = contactOf(chat.id)?.status;
-  if (chat.online || status === 'в сети') return 'В сети';
-  return lastSeenLabel(chat.id, status?.replace(/^был\(а\) /i, '') || 'недавно');
+  return presenceLabel(chat);
 }
 
 /** 'all' или номер папки */
@@ -150,7 +149,9 @@ export function MessagesPage() {
   const liveOrder = liveSections.join('|');
   const folderMenu = useFolderMenu('chats');
   const [toast, say] = useToast();
-  const sel = useChatSelection(say);
+  const [undoArchive, setUndoArchive] = useState<string[]>([]);
+  const sel = useChatSelection(say, setUndoArchive);
+  useEffect(() => { if (!toast) setUndoArchive([]); }, [toast]);
   const root = useRef<HTMLElement | null>(null);
   // Экран нужен историям (открываются поверх него): после монтирования он попадает в состояние
   const [screen, setScreen] = useState<HTMLElement | null>(null);
@@ -191,20 +192,46 @@ export function MessagesPage() {
   // Открытие чата помечает его прочитанным и ведёт в переписку
   const openChat = useCallback((chat: Chat) => {
     recordVisit('chats', chat.id, recentChats);
-    markRead(chat.id);
     navigate(`/chat/${chat.id}`);
   }, [recentChats]);
+
+  // Одно последнее совпадение на чат для всех папок, подсказки и перехода к сообщению.
+  const search = query.trim().toLowerCase();
+  const messageMatches = useMemo(() => {
+    const results = new Map<string, string>();
+    if (!search) return results;
+    for (const chat of chats) {
+      if (chat.name.toLowerCase().includes(search)) continue;
+      const history = getMessages(chat.id);
+      for (let i = history.length - 1; i >= 0 && !results.has(chat.id); i--) {
+        const { messages } = history[i];
+        for (let j = messages.length - 1; j >= 0; j--) {
+          const text = messages[j].text;
+          const at = text.toLowerCase().indexOf(search);
+          if (at < 0) continue;
+          const before = text.slice(0, at);
+          const context = before.match(/\S{1,8}\s+$/u)?.[0] ?? '';
+          const start = at <= 12 ? 0 : at - context.length;
+          results.set(chat.id, (start > 0 ? '…' : '') + text.slice(start).replace(/\s+/g, ' '));
+          break;
+        }
+      }
+    }
+    return results;
+  }, [chats, search]);
 
   // По странице на фильтр: пролистать список вбок можно так же, как разделы в чате
   const lists = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const matches = (chat: Chat) => !q || chat.name.toLowerCase().includes(q) || chat.lastMessage.toLowerCase().includes(q);
+    const matches = (chat: Chat) => !q || chat.name.toLowerCase().includes(q) || chat.lastMessage.toLowerCase().includes(q)
+      || chat.username?.toLowerCase().includes(q)
+      || messageMatches.has(chat.id);
     return filters.map((id) => {
       const members = id === 'all' ? null : new Set(folders.find((f) => f.id === id)?.ids);
       // Чаты из архива видны только в поиске по всем чатам
       return chats.filter((chat) => (!chat.archived || (!!q && id === 'all')) && (members === null || (!chat.favorites && members.has(chat.id))) && matches(chat));
     });
-  }, [chats, folders, filters, query]);
+  }, [chats, folders, filters, query, messageMatches]);
 
   // Поиск находит и публичные группы и каналы, в которых вас нет: по названию или адресу @имя
   const publicGroups = useAllGroups();
@@ -263,9 +290,21 @@ export function MessagesPage() {
   useLayoutEffect(() => {
     syncSearch(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .messages__list') ?? null);
   }, [index, order, query, selecting, syncSearch]);
+  const lastScroll = useRef(0);
+  useLayoutEffect(() => {
+    lastScroll.current = 0;
+    root.current?.removeAttribute('data-hide-fab');
+  }, [index, searching, selecting]);
   const onListScroll = (event: UIEvent<HTMLElement>) => {
     const list = event.target;
-    if (list instanceof HTMLElement && list.matches('.messages__list:not([inert] *)')) syncSearch(list);
+    if (list instanceof HTMLElement && list.matches('.messages__list:not([inert] *)')) {
+      syncSearch(list);
+      const y = Math.max(0, list.scrollTop);
+      if (Math.abs(y - lastScroll.current) >= 12 || y === 0) {
+        root.current?.toggleAttribute('data-hide-fab', y > 24 && y > lastScroll.current);
+        lastScroll.current = y;
+      }
+    }
   };
   const openStory = useCallback((startId: string, anchor: HTMLElement) => {
     if (!screen || !storyAuthors.has(startId)) return;
@@ -402,12 +441,15 @@ export function MessagesPage() {
         <SearchHub onClose={closeSearch} scope="chats" query={query} initial={recentChats}
           entries={[...lists[filters.indexOf('all')], ...found].map((chat) => ({
             id: chat.id, name: chat.name, short: chat.name.split(' ')[0], image: chat.avatar, unread: chat.unread,
-            note: searchStatus(chat, publicGroups.find((group) => group.chatId === chat.id)?.isPublic),
+            note: messageMatches.get(chat.id) ?? searchStatus(chat, publicGroups.find((group) => group.chatId === chat.id)?.isPublic),
             kind: chat.kind ?? (chat.favorites ? 'saved' : 'person'),
           }))}
           onOpen={(id) => {
             const chat = chats.find((item) => item.id === id);
-            if (chat) openChat(chat);
+            if (chat) {
+              if (messageMatches.has(id)) openMatch(id, query.trim());
+              openChat(chat);
+            }
             else {
               const result = found.find((item) => item.id === id);
               if (result) openFound(result);
@@ -428,7 +470,13 @@ export function MessagesPage() {
         screen,
       )}
       {folderMenu.node}
-      {toast && <Toast text={toast} />}
+      {toast && <Toast text={<>{toast}{undoArchive.length > 0 && toast.includes('архив') && (
+        <button className="messages__undo" onClick={() => {
+          setArchivedMany(undoArchive, false);
+          setUndoArchive([]);
+          say('Возвращено из архива');
+        }}>Отменить</button>
+      )}</>} />}
     </section>
   );
 }

@@ -1,51 +1,120 @@
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { Message, MessageGroup } from '../../data/messages';
+import { reducedMotion } from '../../utils/swipe';
 
 const PAGE = 24;
+const LIMIT = PAGE * 3;
+type Position = { id: string; top: number };
+type WindowRange = { chatId: string; first: number; end?: number };
+const positions = new Map<string, Position>();
 
-// Данные уже локальные. Ограничиваем только число смонтированных сообщений,
-// сохраняя всю переписку для поиска, цитат и закреплений.
+// Храним сообщение и смещение, поскольку высота переписки меняется при подгрузке.
+function position(feed: HTMLElement): Position | undefined {
+  const edge = feed.getBoundingClientRect().top;
+  for (const row of feed.querySelectorAll<HTMLElement>('[data-mid]')) {
+    const rect = row.getBoundingClientRect();
+    if (rect.bottom > edge + 64) return { id: row.dataset.mid!, top: rect.top - edge };
+  }
+}
+
 export function useChatHistory(chatId: string, groups: MessageGroup[], flat: Message[], list: RefObject<HTMLDivElement>) {
-  const initial = () => ({ chatId, first: Math.max(0, flat.length - PAGE) });
+  const tail = (): WindowRange => ({ chatId, first: Math.max(0, flat.length - PAGE) });
+  function around(index: number): WindowRange {
+    const first = Math.max(0, index - PAGE);
+    const end = first + LIMIT;
+    return { chatId, first, end: end < flat.length ? end : undefined };
+  }
+  const initial = () => {
+    const saved = positions.get(chatId);
+    const index = saved ? flat.findIndex(m => m.id === saved.id) : -1;
+    return index < 0 ? tail() : around(index);
+  };
   const [range, setRange] = useState(initial);
   if (range.chatId !== chatId) setRange(initial());
-  const first = Math.min(range.first, Math.max(0, flat.length - PAGE));
+  const end = Math.min(range.end ?? flat.length, flat.length);
+  const first = Math.min(range.first, Math.max(0, end - PAGE));
+  const latest = end === flat.length;
   const visible = useMemo(() => {
-    let skip = first;
+    let offset = 0;
     return groups.flatMap(group => {
-      if (!skip) return [group];
-      if (skip >= group.messages.length) {
-        skip -= group.messages.length;
-        return [];
-      }
-      const messages = group.messages.slice(skip);
-      skip = 0;
-      return [{ ...group, messages }];
+      const start = offset;
+      offset += group.messages.length;
+      if (offset <= first || start >= end) return [];
+      if (start >= first && offset <= end) return [group];
+      return [{ ...group, messages: group.messages.slice(Math.max(0, first - start), end - start) }];
     });
-  }, [groups, first]);
+  }, [groups, first, end]);
 
-  const anchor = useRef<{ node: HTMLElement; top: number } | null>(null);
-  const target = useRef<{ id: string; flash: boolean } | null>(null);
+  const anchor = useRef<Position>();
+  const target = useRef<{ id: string; flash: boolean }>();
+  const goingDown = useRef(false);
+  const [returnTo, setReturnTo] = useState<Position>();
 
-  function loadOlder() {
+  function align(saved: Position) {
     const feed = list.current;
-    if (!feed || !first || anchor.current || target.current || feed.scrollTop > feed.clientHeight) return;
-    const node = feed.querySelector<HTMLElement>('[data-mid]');
-    if (!node) return;
-    anchor.current = { node, top: node.getBoundingClientRect().top };
-    setRange({ chatId, first: Math.max(0, first - PAGE) });
+    const row = feed?.querySelector<HTMLElement>(`[data-mid="${CSS.escape(saved.id)}"]`);
+    if (!feed || !row) return false;
+    const delta = row.getBoundingClientRect().top - feed.getBoundingClientRect().top - saved.top;
+    if (Math.abs(delta) >= 1) feed.scrollTop += delta;
+    return true;
+  }
+  function restore() {
+    const saved = positions.get(chatId);
+    return !!saved && align(saved);
+  }
+  useLayoutEffect(() => {
+    const feed = list.current;
+    return () => {
+      if (!feed) return;
+      const atEnd = !range.end && feed.scrollHeight - feed.clientHeight - feed.scrollTop < 80;
+      const saved = !atEnd && position(feed);
+      if (saved) positions.set(chatId, saved);
+      else positions.delete(chatId);
+    };
+  }, [chatId, range.end]);
+
+  // Сдвигаем окно на страницу. С противоположного края удаляем только далёкие строки.
+  function shiftWindow() {
+    const feed = list.current;
+    if (!feed || anchor.current || target.current || goingDown.current) return;
+    const distance = feed.scrollHeight - feed.scrollTop - feed.clientHeight;
+    let next: WindowRange;
+    if (first && feed.scrollTop <= feed.clientHeight && (distance > feed.scrollTop || latest)) {
+      const start = Math.max(0, first - PAGE);
+      next = { chatId, first: start, end: end > start + LIMIT ? start + LIMIT : range.end };
+    } else if (!latest && distance <= feed.clientHeight) {
+      const stop = Math.min(flat.length, end + PAGE);
+      next = { chatId, first: Math.max(first, stop - LIMIT), end: stop === flat.length ? undefined : stop };
+    } else if (latest && distance <= 1 && end - first > PAGE && feed.scrollHeight > feed.clientHeight * 2) {
+      next = tail();
+    } else return;
+    const saved = position(feed);
+    if (!saved) return;
+    const index = flat.findIndex(m => m.id === saved.id);
+    if (index < next.first || index >= (next.end ?? flat.length)) return;
+    anchor.current = saved;
+    setRange(next);
   }
 
-  function scrollToMessage(id: string, flash = true) {
+  function scrollToBottom(smooth = false) {
+    const feed = list.current;
+    if (!feed) return;
+    if (!latest || range.end !== undefined) {
+      goingDown.current = true;
+      setRange(tail());
+    } else feed.scrollTo({ top: feed.scrollHeight, behavior: smooth && !reducedMotion() ? 'smooth' : 'auto' });
+  }
+
+  function scrollToMessage(id: string, flash = true, smooth = true) {
     const node = list.current?.querySelector<HTMLElement>(`[data-mid="${CSS.escape(id)}"]`);
     if (!node) {
       const index = flat.findIndex(m => m.id === id);
-      if (index < 0 || index >= first) return;
+      if (index < 0 || (index >= first && index < end)) return;
       target.current = { id, flash };
-      setRange({ chatId, first: Math.max(0, index - PAGE) });
+      setRange(around(index));
       return;
     }
-    node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    node.scrollIntoView({ behavior: smooth && !reducedMotion() ? 'smooth' : 'auto', block: 'center' });
     if (!flash) return;
     node.classList.remove('bubble--flash');
     void node.offsetWidth;
@@ -53,19 +122,31 @@ export function useChatHistory(chatId: string, groups: MessageGroup[], flat: Mes
     window.setTimeout(() => node.classList.remove('bubble--flash'), 1200);
   }
 
+  function visit(id: string) {
+    if (list.current) setReturnTo(position(list.current));
+    scrollToMessage(id);
+  }
+
+  function goBackToReading() {
+    setReturnTo(undefined);
+    if (!returnTo || align(returnTo)) return;
+    const index = flat.findIndex(m => m.id === returnTo.id);
+    if (index < 0) return;
+    anchor.current = returnTo;
+    setRange(around(index));
+  }
+
   useLayoutEffect(() => {
-    const feed = list.current;
     const saved = anchor.current;
     const jump = target.current;
-    anchor.current = target.current = null;
-    if (!feed) return;
-    // Браузер может уже компенсировать сдвиг сам. Поправляем только остаток.
-    if (saved && feed.contains(saved.node)) {
-      const delta = saved.node.getBoundingClientRect().top - saved.top;
-      if (Math.abs(delta) >= 1) feed.scrollTop += delta;
-    }
-    if (jump) scrollToMessage(jump.id, jump.flash);
-  }, [first, chatId]);
+    anchor.current = target.current = undefined;
+    if (goingDown.current) {
+      goingDown.current = false;
+      scrollToBottom();
+    } else if (jump) scrollToMessage(jump.id, jump.flash, false);
+    else if (saved) align(saved);
+  }, [range]);
 
-  return { visible, loadOlder, scrollToMessage };
+  return { visible, latest, shiftWindow, scrollToBottom, scrollToMessage, visit, restore,
+    returnTo: returnTo && flat.some(m => m.id === returnTo.id) ? goBackToReading : undefined };
 }

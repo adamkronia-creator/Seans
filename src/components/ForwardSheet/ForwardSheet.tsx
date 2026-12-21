@@ -18,7 +18,7 @@ interface ForwardSheetProps {
 /** «Переслать»: список чатов, как в «Диалогах», с уже открытым поиском и без историй; чаты отмечаются галочкой (можно несколько), внизу «Отправить» */
 export function ForwardSheet({ onSend, onClose }: ForwardSheetProps) {
   // В канал, где вы только подписчик, и в группу, где писать запрещено, переслать нельзя
-  const all = useChats().filter((c) => !c.archived && (!c.kind || canWrite(getGroup(c.id))));
+  const all = useChats().filter((c) => !c.archived && !c.blocked && (!c.kind || canWrite(getGroup(c.id))));
   const [picked, setPicked] = useState<string[]>([]);
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
