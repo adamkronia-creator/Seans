@@ -112,6 +112,7 @@ function Palette({ label, value, apply }: { label: string; value?: string; apply
 }
 
 function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: Folder; onOpen: () => void }) {
+  const labels = scope === 'tasks' ? { ...paintLabels, color: 'Цвет сборника' } : paintLabels;
   const [active, setActive] = useState<Paint | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const opened = active !== null;
@@ -143,7 +144,7 @@ function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: F
     <div className="folder-paint" ref={root}>
       {scope !== 'tasks' && <h2 className="fp__heading">Оформление папки</h2>}
       {(Object.keys(paintLabels) as Paint[]).filter(key => scope === 'tasks' || key !== 'badgeInk').map(key => (
-        <button type="button" className="folder-marker" key={key} aria-label={paintLabels[key]}
+        <button type="button" className="folder-marker" key={key} aria-label={labels[key]}
           aria-expanded={key === active} onClick={() => {
             onOpen();
             setActive(key === active ? null : key);
@@ -151,7 +152,7 @@ function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: F
           <span style={{ background: folder[key] ?? defaults[key] }} />
         </button>
       ))}
-      {active && <Palette label={paintLabels[active]} value={folder[active]} apply={apply} />}
+      {active && <Palette label={labels[active]} value={folder[active]} apply={apply} />}
     </div>
   );
 }
@@ -529,6 +530,10 @@ export function FolderPage({ scope, id }: FolderPageProps) {
       }, 0);
     };
   }, [scope, id]);
+
+  useEffect(() => {
+    if (scope === 'tasks' && emojiOpen) return guardBack(() => setEmojiOpen(false));
+  }, [scope, emojiOpen]);
 
   // Свайп вправо — назад; поля ввода жест не трогает (см. utils/swipeBack.ts)
   useSwipeBack('.fp', !picking && !asking, () => goBack('/'));

@@ -1,3 +1,4 @@
+import Close from '../../assets/icons/solar/close.svg?react';
 import { collectionPaint } from './collectionPaint';
 import { useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { Badge } from '../Badge/Badge';
@@ -178,9 +179,11 @@ export function Chip({ children, count, muted = false, active = false, onClick, 
             askRemoveFolder(folder.scope, folder.id);
           }}
         >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-            <path d="M7 7l10 10M17 7L7 17" />
-          </svg>
+          {folder.scope === 'tasks' ? <Close aria-hidden="true" /> : (
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+              <path d="M7 7l10 10M17 7L7 17" />
+            </svg>
+          )}
         </span>
       )}
     </button>

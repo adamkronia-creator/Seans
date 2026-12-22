@@ -116,6 +116,47 @@ def check_library(page):
     expect(row.locator('.chip--active .badge')).to_have_text(total)
 
 
+def check_collection_editor(page):
+    chip = page.locator('.catalog-library .chip').filter(has_text='Практика')
+    chip.click(button='right')
+    page.get_by_role('menuitem', name='Настроить сборник', exact=True).click()
+    expect(page.get_by_role('button', name='Цвет сборника')).to_be_visible()
+    font = """el => {
+        const s = getComputedStyle(el);
+        return [s.fontFamily, s.fontSize, s.fontWeight, s.letterSpacing, s.lineHeight];
+    }"""
+    assert page.locator('.collection-add').evaluate(font) == page.locator('.collection-copy strong').first.evaluate(font)
+    page.locator('.collection-add').click()
+    tasks = page.locator('.folder-picker .send-sheet__recipients').first
+    for note in ('Повседневный распорядок', 'Ведение дневника тревоги'):
+        expect(tasks).to_contain_text(note)
+    page.locator('.filter-dock').get_by_text('Отмена', exact=True).click()
+    expect(page.locator('.folder-picker')).to_have_count(0)
+
+    page.locator('.fp__emoji').click()
+    emoji = page.locator('.emoji-panel__item').first
+    symbol = emoji.text_content()
+    emoji.click()
+    field = page.locator('.fp__input')
+    name = field.input_value()
+    assert symbol in name
+    page.evaluate('history.back()')
+    expect(page.locator('.fp__emoji-panel')).to_have_count(0)
+    expect(field).to_be_visible()
+    expect(field).to_have_value(name)
+    page.evaluate('history.back()')
+    expect(chip).to_be_visible()
+    chip.click(button='right')
+    page.get_by_role('menuitem', name='Изменить порядок').click()
+    cross = chip.locator('.chip__x')
+    expect(cross).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
+    expect(cross.locator('svg')).to_have_css('width', '16px')
+    # Во время перестановки чипс непрерывно покачивается.
+    cross.evaluate("el => el.scrollIntoView({inline: 'center', behavior: 'instant'})")
+    cross.tap(force=True)
+    expect(page.get_by_role('dialog', name='Удалить сборник?')).to_contain_text(name)
+
+
 if __name__ == '__main__':
     dist = Path(__file__).resolve().parents[1] / 'dist'
     if not (dist / 'index.html').exists():
@@ -129,6 +170,9 @@ if __name__ == '__main__':
         page.set_default_timeout(6000)
         page.goto(f'http://127.0.0.1:{server.server_port}/#/tasks/')
         check_library(page)
+        page.goto('about:blank')
+        page.goto(f'http://127.0.0.1:{server.server_port}/#/tasks/')
+        check_collection_editor(page)
         browser.close()
         server.shutdown()
         print('Чипсы, прокрутка, клавиатура, цвета и удаление сборника проверены')

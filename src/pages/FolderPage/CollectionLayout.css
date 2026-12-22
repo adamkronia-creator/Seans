@@ -155,6 +155,9 @@
 
 .collection-rows :is(.fs-row--create, .collection-add) {
   color: var(--text-link);
+}
+
+.collection-rows .fs-row--create {
   font: var(--type-label);
 }
 
@@ -206,6 +209,7 @@
   text-align: start;
 }
 
+.collection-rows .collection-add,
 .collection-copy strong {
   font: var(--type-list-title);
   letter-spacing: 0;
