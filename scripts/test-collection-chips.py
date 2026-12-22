@@ -21,6 +21,14 @@ def check_picker(page):
         page.locator('.collection-add').click()
         expect(picker).to_be_visible()
         picker.evaluate('el => Promise.all(el.getAnimations({subtree:true}).map(a => a.finished))')
+        tabs = picker.locator('.chip')
+        expect(tabs).to_have_count(2)
+        expect(tabs).to_contain_text(['Все материалы', 'Выбранные'])
+        expect(tabs.first.locator('.badge')).to_have_count(0)
+        badge = tabs.last.locator('.badge').bounding_box()
+        segment = tabs.last.bounding_box()
+        assert abs(badge['x'] - segment['x']) < 1 and badge['height'] == badge['width'] == segment['height']
+        assert abs(tabs.first.bounding_box()['width'] - segment['width']) < 1
         if mode == 'query':
             # Экранная клавиатура уменьшает visualViewport, размер окна страницы прежний.
             picker.locator('input').focus()
@@ -31,6 +39,10 @@ def check_picker(page):
                 Object.defineProperty(visualViewport, 'height', {value: innerHeight - 360, configurable: true});
                 visualViewport.dispatchEvent(new Event('resize'));
             }""")
+            picker.locator('input').fill('несуществующеезадание')
+            empty = picker.locator('.send-sheet__recipients').first.locator('.chat-empty')
+            expect(empty).to_have_text('Ничего не найдено')
+            expect(empty).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
             picker.locator('input').fill('пирог')
             assert panels.evaluate_all(bounds) == fixed
             expect(picker.locator('.send-sheet__recipients').first).to_have_css('padding-bottom', '376px')
@@ -140,7 +152,19 @@ def check_collection_editor(page):
     field = page.locator('.fp__input')
     name = field.input_value()
     assert symbol in name
-    page.evaluate('history.back()')
+    # При закрытии анимируется только контейнер, без повторного появления его содержимого.
+    animations = page.evaluate("""() => new Promise(resolve => {
+        const panel = document.querySelector('.fp__emoji-panel');
+        function sample() {
+            const exit = document.querySelector('.fp__emoji-panel.is-leaving');
+            if (exit) return resolve(exit.getAnimations({subtree:true}).map(a => a.effect.target === exit));
+            if (!panel.isConnected) return resolve([]);
+            requestAnimationFrame(sample);
+        }
+        history.back();
+        requestAnimationFrame(sample);
+    })""")
+    assert animations == [True], animations
     expect(page.locator('.fp__emoji-panel')).to_have_count(0)
     expect(field).to_be_visible()
     expect(field).to_have_value(name)

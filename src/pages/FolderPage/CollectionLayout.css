@@ -104,8 +104,8 @@
 }
 
 .collection-rows {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -233,35 +233,39 @@
   --sheet-top: calc(var(--safe-top) + var(--size-touch) + var(--space-3));
 }
 
-/* Ширина вкладок не зависит от числа выбранных заданий. */
+/* Две равные области на общей подложке. Счётчик не меняет ширину сегмента. */
 [data-pm] .folder-picker[data-with-tabs] .send-sheet__folders {
   display: grid;
-  grid-template-columns: 1fr repeat(2, minmax(0, 2fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-1);
+  background: var(--collection-tint);
 }
 
 [data-pm] .folder-picker[data-with-tabs] .send-sheet__folders .chip {
   justify-content: center;
   padding-inline: var(--space-1);
+}
+
+[data-pm] .folder-picker[data-with-tabs] .send-sheet__folders .chip--counted {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  padding-inline: 0 var(--space-3);
   gap: var(--space-1);
 }
 
-[data-pm] .folder-picker[data-with-tabs] .send-sheet__folders .badge {
-  width: var(--space-6);
-  padding-inline: 0;
-}
-
 @media (max-width: 360px) {
-  [data-pm] .folder-picker[data-with-tabs] .send-sheet__folders {
-    grid-template-columns: var(--space-12) repeat(2, minmax(0, 1fr));
-  }
-
   [data-pm] .folder-picker[data-with-tabs] .send-sheet__folders .chip {
     font-size: var(--font-size-sm);
   }
 }
 
+[data-pm] .folder-picker[data-with-tabs] .chat-empty {
+  background: none;
+}
+
 .folder-picker[data-with-tabs] .fp-pick {
+  display: flex;
+  flex-direction: column;
   padding-block-end: 0;
 }
 
@@ -296,10 +300,6 @@
   gap: var(--space-1);
   font: var(--type-meta);
   color: var(--text-secondary);
-}
-
-[data-pm] .collection-samples .fp__preview:has(.badge) {
-  padding-inline-end: var(--space-2);
 }
 
 [data-pm] .sheet.folder-picker[data-with-tabs] .send-sheet__recipients {
@@ -345,8 +345,14 @@
   .collection-page .collection-intro + * { animation-delay: 35ms; }
   .collection-page .collection-panel:last-child { animation-delay: 65ms; }
 
-  .collection-page .fp__emoji-panel { animation: collection-enter 220ms var(--ease-ios); }
-  .collection-page .fp__emoji-panel.is-leaving { animation: collection-enter 150ms ease-in reverse both; }
+  /* При закрытии копия панели не должна запускать вложенную rise-in повторно. */
+  .collection-page .fp__emoji-panel .emoji-panel { animation: none; }
+  .collection-page .fp__emoji-panel { animation: collection-emoji 230ms var(--ease-ios); }
+  .collection-page .fp__emoji-panel.is-leaving { animation: collection-emoji 200ms ease-out reverse both; }
+  @keyframes collection-emoji {
+    from { transform: translateY(100%); }
+    to { transform: var(--exit-transform, none); }
+  }
   .folder-palette.is-leaving { animation: menu-out 140ms ease-in both; }
 
   .collection-page .folder-marker span,

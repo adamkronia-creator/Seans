@@ -50,6 +50,10 @@ export function useExitAnimation(ref: RefObject<HTMLElement>, where: 'body' | 'p
       const ghost = node.cloneNode(true) as HTMLElement;
       copyFieldValues(node, ghost);
       if (node.matches('.sheet-overlay')) pinSheetForExit(node, ghost);
+      // Быстрый «Назад» во время появления: начинаем выход с текущей позиции.
+      if (node.hasAttribute('data-exit-transform')) {
+        ghost.style.setProperty('--exit-transform', getComputedStyle(node).transform);
+      }
       const scrollOffsets = [node, ...node.querySelectorAll<HTMLElement>('*')].flatMap((element, index) => {
         const { scrollLeft, scrollTop } = element;
         return scrollLeft || scrollTop ? [{ index, scrollLeft, scrollTop }] : [];

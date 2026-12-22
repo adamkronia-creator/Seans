@@ -670,6 +670,32 @@ html:has([data-pm]) body {
   outline: none;
 }
 
+/* Сборники: круг счётчика совпадает по диаметру с высотой чипса. */
+[data-pm] :is(.catalog-library[data-collections], .folder-picker[data-with-tabs]) .screen-header__chips {
+  --accent-gradient-from: var(--collection-from);
+  --accent-gradient-to: var(--collection-to);
+  --glass-chip-active: var(--collection-active);
+  --text-chip: var(--collection-ink);
+}
+
+[data-pm] :is(.catalog-library[data-collections] .chip--counted, .collection-samples .fp__preview:has(.badge)) {
+  padding-inline: 0 var(--space-3);
+}
+
+[data-pm] :is(.catalog-library[data-collections] .chip, .folder-picker[data-with-tabs] .chip, .collection-samples .fp__preview) > .badge {
+  order: -1;
+  width: var(--space-8);
+  height: var(--space-8);
+  padding: 0;
+  background: var(--badge-bg, var(--collection-counter));
+  color: var(--badge-on, var(--palette-white));
+}
+
+[data-pm] :is(.catalog-library[data-collections] .chip, .folder-picker[data-with-tabs] .chip, .collection-samples .fp__preview) > .badge--inverse {
+  background: var(--badge-bg, var(--palette-white));
+  color: var(--badge-on, var(--collection-ink));
+}
+
 /* Даже длинное название оставляет место для счётчика внутри видимой части ряда. */
 [data-pm] .catalog-library[data-collections] .screen-header__chips .chip {
   max-width: 100%;
@@ -682,9 +708,10 @@ html:has([data-pm]) body {
 }
 
 /* Сохраняем оттенок сборника под неактивной капсулой. При свайпе его перекрывает подвижная плашка. */
-[data-pm] .catalog-library[data-collections] .screen-header__chips .chip--follow[data-paint-color]:not([data-filtered], .chip--dragging)::before {
+[data-pm] .catalog-library[data-collections] .screen-header__chips .chip--follow:not([data-filtered], .chip--dragging)::before {
   display: block;
-  background: var(--chip-muted);
+  border: none;
+  background: var(--chip-muted, var(--collection-tint));
 }
 
 /* Кнопки и поля внутри шапок со стеклянной подложкой («назад», поиск, значки): у шапки уже есть размытие, поэтому она становится «корнем фона»,

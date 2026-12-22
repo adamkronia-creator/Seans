@@ -132,10 +132,10 @@ function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: F
     };
   }, [opened]);
   const defaults = {
-    color: 'var(--accent-gradient)',
+    color: scope === 'tasks' ? 'var(--collection-active)' : 'var(--accent-gradient)',
     ink: folder.color ? inkOn(folder.color) : 'var(--action-primary-text)',
     badge: 'var(--color-accent-on)',
-    badgeInk: folder.badge ? inkOn(folder.badge) : 'var(--action-primary)',
+    badgeInk: folder.badge ? inkOn(folder.badge) : scope === 'tasks' ? 'var(--collection-ink)' : 'var(--action-primary)',
   };
   const apply = (value?: string) => {
     if (active) setFolderPaint(scope, folder.id, { [active]: value });
@@ -383,9 +383,7 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
   useSheet(onClose);
   const dockId = useId();
   const collection = scope === 'tasks';
-  const tests = useFavorites();
-  const tasks = useTaskFavorites();
-  const favorites = scope === 'tests' ? tests : tasks;
+  const favorites = useFavorites();
   const name = scope === 'tests' ? 'Тесты' : 'Задания';
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
@@ -399,12 +397,12 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
   }, [collection, query, sync]);
   const term = normalize(query);
   const picked = useRef<HTMLUListElement>(null);
-  useListMotion(picked, { leave: true, view: term });
+  useListMotion(picked, { leave: true, expand: true, view: term });
   const matches = entries.filter(e => normalize(e.title + ' ' + e.note).includes(term));
   const groups = [
-    { name: 'Все', items: matches },
+    { name: collection ? 'Все материалы' : 'Все', items: matches },
     { name: 'Выбранные', items: matches.filter(e => chosen.has(e.id)) },
-    { name: 'Избранное', items: matches.filter(e => favorites.has(e.id)) },
+    ...(collection ? [] : [{ name: 'Избранное', items: matches.filter(e => favorites.has(e.id)) }]),
   ];
   const pages = groups.map(({ name, items }, tab) => ({
     key: name,
@@ -476,7 +474,7 @@ function CollectionDock({ id, count, cancel, save }: {
 function FolderEmoji({ onPick }: { onPick: (emoji: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useExitAnimation(ref, 'parent');
-  return <div ref={ref} className="fp__emoji-panel"><EmojiPanel onPick={onPick} /></div>;
+  return <div ref={ref} className="fp__emoji-panel" data-exit-transform=""><EmojiPanel onPick={onPick} /></div>;
 }
 
 function FolderDone() {
@@ -581,9 +579,9 @@ export function FolderPage({ scope, id }: FolderPageProps) {
     <span
       className="fp__preview"
       style={{
-        '--preview-bg': active ? folder.color : paint?.tint,
+        '--preview-bg': active ? folder.color ?? (collection ? 'var(--collection-active)' : undefined) : paint?.tint,
         '--preview-ink': active ? folder.ink ?? (folder.color ? inkOn(folder.color) : undefined)
-          : folder.color || folder.ink ? paint?.mutedInk : 'var(--text-chip)',
+          : paint?.mutedInk,
         '--badge-bg': folder.badge,
         '--badge-on': folder.badgeInk ?? (folder.badge ? inkOn(folder.badge) : undefined),
       } as CSSProperties}

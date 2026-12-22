@@ -13,9 +13,8 @@ function readable(ink: string, fill: string) {
 
 function resolvePaint(color?: string, ink?: string) {
   // Непрозрачная основа воспроизводит оттенок чипса и в библиотеке, и на фоне предпросмотра.
-  const base = 'color-mix(in srgb, var(--palette-black) 8%, var(--palette-white))';
-  const tint = color ? `color-mix(in srgb, ${color} 28%, ${base})` : base;
-  const mutedInk = ink && readable(ink, tint) ? ink : inkOn(tint);
+  const tint = color ? `color-mix(in srgb, ${color} 20%, var(--palette-white))` : 'var(--collection-tint)';
+  const mutedInk = ink && readable(ink, tint) ? ink : color ? inkOn(tint) : 'var(--collection-ink)';
   return { tint, mutedInk };
 }
 

@@ -1,3 +1,5 @@
+import { flushSync } from 'react-dom';
+import { reducedMotion } from '../../utils/swipe';
 import { useTabAction } from '../TabBar/useTabAction';
 import Left from '../../assets/icons/solar/alt-arrow-left.svg?react';
 import Right from '../../assets/icons/solar/alt-arrow-right.svg?react';
@@ -60,11 +62,33 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
 
   const folder = menu ? folders.find((f) => f.id === menu.id) : undefined;
   const order = getFolderSections(scope);
+  const shift = (id: string, direction: -1 | 1) => {
+    const row = menu?.chip.parentElement;
+    if (scope !== 'tasks' || !menu || !row || reducedMotion()) return moveFolderSection(scope, id, direction);
+    // Плашка выбранного сборника — отдельный сосед кнопок. Перемещаем её тем же ходом.
+    const elements = Array.from(row.querySelectorAll<HTMLElement>(':scope > :is(.chip, .chips-pill)'));
+    const before = elements.map(el => ({ x: el.getBoundingClientRect().left, offset: el.offsetLeft }));
+    flushSync(() => moveFolderSection(scope, id, direction));
+    const moves = elements.map((el, i) => ({
+      el, delta: before[i].x - el.getBoundingClientRect().left, swapped: before[i].offset !== el.offsetLeft,
+    }));
+    // Ряд может заодно прокрутиться. Притушим только одну из двух пересекающихся кнопок.
+    const top = moves.find(m => m.swapped && m.el.matches('.chip--active'))?.el ?? menu.chip;
+    for (const { el, delta, swapped } of moves) {
+      if (Math.abs(delta) < 1) continue;
+      const under = swapped && el !== top && el.matches('.chip');
+      el.animate([
+        { translate: `${delta}px` },
+        ...(under ? [{ opacity: 0.15, offset: 0.5 }] : []),
+        { translate: '0px' },
+      ], { duration: 300, easing: 'cubic-bezier(.3,0,.2,1)' });
+    }
+  };
   const reorder: ChipMenuItem[] = [];
   if (menu && order.length > 1) {
     const at = order.indexOf(menu.id);
-    if (at > 0) reorder.push({ key: 'left', label: 'Сдвинуть влево', Icon: Left, run: () => moveFolderSection(scope, menu.id, -1) });
-    if (at >= 0 && at < order.length - 1) reorder.push({ key: 'right', label: 'Сдвинуть вправо', Icon: Right, run: () => moveFolderSection(scope, menu.id, 1) });
+    if (at > 0) reorder.push({ key: 'left', label: 'Сдвинуть влево', Icon: Left, run: () => shift(menu.id, -1) });
+    if (at >= 0 && at < order.length - 1) reorder.push({ key: 'right', label: 'Сдвинуть вправо', Icon: Right, run: () => shift(menu.id, 1) });
     reorder.push({ key: 'order', label: 'Изменить порядок', Icon: IconReorder, run: () => startFolderEdit(scope) });
   }
 

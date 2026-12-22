@@ -64,7 +64,7 @@ export function useListMotion(ref: RefObject<HTMLElement>, { attr = 'data-row', 
     const sig = ids.join('\n');
     const prev = last.current;
     // Страница не показана (display: none) или идёт перетаскивание: только запоминаем
-    const quiet = (!list.offsetHeight && !animateViewChange) || list.hasAttribute('data-motion-off') || Boolean(list.closest('[inert]')) || reducedMotion();
+    const quiet = (!list.offsetHeight && !animateViewChange && !(expand && list.offsetWidth)) || list.hasAttribute('data-motion-off') || Boolean(list.closest('[inert]')) || reducedMotion();
 
     if (prev && (prev.sig !== sig || prev.view !== view)) {
       const now = new Set(ids);
@@ -74,6 +74,7 @@ export function useListMotion(ref: RefObject<HTMLElement>, { attr = 'data-row', 
     }
 
     if (prev && !quiet && (prev.view === view || animateViewChange) && prev.sig !== sig) {
+      let shrinking = false;
       if (leave) {
         const now = new Set(ids);
         const gone = [...prev.rows].filter(([id]) => !now.has(id)).sort((a, b) => a[1].at - b[1].at);
@@ -81,6 +82,7 @@ export function useListMotion(ref: RefObject<HTMLElement>, { attr = 'data-row', 
         const order = kids();
         for (const [id, snap] of gone) {
           if (!snap.size) continue;
+          shrinking = expand;
           // Узел уже вынут из списка, но разметка внутри цела: копия берётся с него
           const ghost = snap.el.cloneNode(true) as HTMLElement;
           ghost.removeAttribute(attr);
@@ -92,19 +94,21 @@ export function useListMotion(ref: RefObject<HTMLElement>, { attr = 'data-row', 
           ghost.setAttribute('aria-hidden', 'true');
           ghost.inert = true;
           ghost.style.setProperty(horizontal ? '--ghost-w' : '--ghost-h', `${snap.size}px`);
-          ghost.style.setProperty('--ghost-gap', `${gap}px`);
+          ghost.style.setProperty('--ghost-gap', `${order.length ? gap : 0}px`);
           list.insertBefore(ghost, order[snap.at] ?? null);
           order.splice(snap.at, 0, ghost);
           const remove = () => ghost.remove();
-          ghost.addEventListener('animationend', remove);
+          ghost.addEventListener('animationend', event => {
+            if (event.target === ghost) remove();
+          });
           window.setTimeout(remove, 700);
         }
       }
 
       // Прежнее место строк, что остались (узел тот же): от него они и переезжают
       const grow = enter && expand && !horizontal && rows.some(el => !prev.positions.has(el));
-      // При раскрытии место освобождается постепенно, дополнительный FLIP сдвинул бы соседей дважды.
-      if (!grow) flip(movers, prev.positions, axis, positionOf);
+      // При плавном изменении высоты дополнительный FLIP сдвинул бы соседей дважды.
+      if (!grow && !shrinking) flip(movers, prev.positions, axis, positionOf);
 
       if (enter && (grow || animateViewChange || prev.rows.size > 0)) {
         const gap = grow && kids().length > 1 ? parseFloat(getComputedStyle(list).rowGap) || 0 : 0;
