@@ -116,17 +116,16 @@
   padding-bottom: calc(var(--space-3) - var(--controls-gap));
 }
 
-.test-feed__intro:not(:has(.test-feed__cover)) {
+.test-feed[data-settings] .test-feed__intro {
   padding-top: var(--feed-bar);
 }
 
-.test-feed__cover {
-  display: block;
-  width: calc(100% + var(--page-gutter) * 2);
-  margin-inline: calc(-1 * var(--page-gutter));
-  min-height: calc(2 * var(--space-16));
-  aspect-ratio: 960 / 317;
-  object-fit: cover;
+.test-feed[data-single] {
+  --feed-index: 0px;
+}
+
+.test-feed[data-single] .test-feed__intro {
+  padding-bottom: 0;
 }
 
 .test-feed__status {

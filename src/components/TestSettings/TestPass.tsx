@@ -1,6 +1,7 @@
 import { PassActions } from './SettingsActions';
 import type { TestProgress } from './TestHeader';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import type { LibraryTest } from '../../data/library';
 import type { Completion } from '../../data/resultMode';
 import { answerQuestion, finishRun, questionOrder, rememberQuestion, resetRun, useSelfRun } from '../../data/selfTest';
 import type { TestBlankData } from '../../data/testBlank';
@@ -30,7 +31,8 @@ interface TestClient extends Completion {
 
 interface TestPassProps {
   runKey: string;
-  cover?: string;
+  /** В слепом тесте иллюстрации и аватар не передаются. */
+  material?: LibraryTest;
   header: (progress?: TestProgress) => ReactNode;
   testId: string;
   blank: TestBlankData;
@@ -74,7 +76,7 @@ function ResetSheet({ answered, onConfirm, onClose }: { answered: number; onConf
  * Вопросы идут по одному: сначала инструкция, затем вопрос за вопросом с кнопками «Назад» и «Далее».
  * У клиента тот же экран: на первом шаге добавляются сообщение специалиста и сведения, после завершения — «Спасибо».
  */
-export function TestPass({ header, testId, runKey, cover, blank: source, form, saveBlank, shuffle = false, onDone, client }: TestPassProps) {
+export function TestPass({ header, testId, runKey, material, blank: source, form, saveBlank, shuffle = false, onDone, client }: TestPassProps) {
   const selfRun = useSelfRun(runKey);
   const total = source.questions.length;
   // Вопросы показываются по порядку order; ответы и баллы по-прежнему привязаны к исходному номеру вопроса.
@@ -127,7 +129,7 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
     if (delta < 0 && step >= 0) goTo(step - 1);
     if (delta > 0 && step < 0) start();
     else if (delta > 0 && step < total - 1 && run.answers[step] !== undefined) goTo(step + 1);
-  }, cover);
+  }, material?.catalogCover ?? material?.icon);
 
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
@@ -189,7 +191,7 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
       {header(finished ? undefined : { at: step + 1, total, answered, onOpen: openAll })}
       <div className="test-settings__scroll test-run" data-finished={!!finished} key={finished ? 'thanks' : 'pass'} ref={scrollRef} {...swipe}>
         {finished && client ? (
-          <TestDone data={finished.data} previous={finished.previous} result={client.result} completionText={client.completionText} />
+          <TestDone material={material} data={finished.data} previous={finished.previous} result={client.result} completionText={client.completionText} />
         ) : step < 0 ? (
           client ? (
             <ClientIntro message={client.message} rules={blank.rules} facts={testFacts(total, client.duration)} />

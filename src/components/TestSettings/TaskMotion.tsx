@@ -1,10 +1,8 @@
 import { feedback } from './usePassSwipe';
-import { CompletionCheck } from './TestMotion';
 import { Collapse } from '../Collapse/Collapse';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { reducedMotion } from '../../utils/swipe';
 import { getTaskVariant } from '../../data/taskVariants';
-import { findLibraryTask } from '../../data/library';
 import type { TaskValues } from '../../data/taskValues';
 import './TaskMotion.css';
 
@@ -126,12 +124,12 @@ function TimedThought({ value, children }: { value: string; children: ReactNode 
 
 export function ExerciseFinish({ id, values }: { id: string; values: TaskValues }) {
   const base = baseExercise(id);
-  const task = findLibraryTask(base);
   const { text } = values;
   const lines = base === 'choice' ? [text.d1, text.d2, text.d3] : [];
+  if (base !== 'self-compassion' && !lines.some(Boolean)) return null;
   return <div className="exercise-finish">
-    <div className="finish-art" aria-hidden="true">
-      {base === 'self-compassion' ? (
+    {base === 'self-compassion' && (
+      <div className="finish-art" aria-hidden="true">
         <svg viewBox="0 0 120 110" className="letter-fold">
           <rect x="10" y="34" width="100" height="68" rx="9" fill="#4886d5" />
           <g className="letter-sheet">
@@ -143,9 +141,8 @@ export function ExerciseFinish({ id, values }: { id: string; values: TaskValues 
           <path className="letter-flap" d="M10 38Q10 34 17 34H103Q110 34 110 38L66 74Q60 80 54 74Z" fill="#a5daff"/>
           <path className="letter-seal" d="M60 83C35 67 54 58 60 68C66 58 85 67 60 83" fill="#fa637c"/>
         </svg>
-      ) : task && <img src={task.icon} alt="" />}
-      <CompletionCheck />
-    </div>
+      </div>
+    )}
     {lines.some(Boolean) && <ol className="finish-choices">{lines.map((line, i) => line?.trim() && <li key={i} value={i + 1}>{line}</li>)}</ol>}
   </div>;
 }

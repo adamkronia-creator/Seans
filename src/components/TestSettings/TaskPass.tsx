@@ -162,7 +162,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
         {...swipe}
       >
         {finished ? (
-          <TaskDone art={completed && <ExerciseFinish id={taskId} values={completed} />} text={options.completionText} record={record} limit={client?.permanent?.limit} />
+          <TaskDone material={header?.task} art={completed && <ExerciseFinish id={taskId} values={completed} />} text={options.completionText} record={record} limit={client?.permanent?.limit} />
         ) : step === 'rules' ? (
           client || rules.length === 0 ? (
             <ClientIntro task message={client?.message ?? ''} rules={rules} rulesTitle={data.blank.rulesTitle}

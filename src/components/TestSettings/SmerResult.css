@@ -1,4 +1,4 @@
-.test-settings__scroll.smer-result {
+.test-feed [data-feed-part]:has(> .smer-result__card) {
   gap: var(--block-gap);
 }
 

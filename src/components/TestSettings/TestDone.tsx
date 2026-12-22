@@ -1,19 +1,21 @@
 import { OutcomeArt, ScoreCount } from './TestOutcome';
 import type { ConclusionData } from '../../data/conclusions';
+import type { LibraryTest } from '../../data/library';
 import type { Completion } from '../../data/resultMode';
 import { ClientDone } from './ClientParts';
 import { TestConclusion } from './TestConclusion';
 
 const fmt = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',');
 
-export function TestDone({ result, completionText, data, preview, previous }: Completion & {
+export function TestDone({ material, result, completionText, data, preview, previous }: Completion & {
+  material?: LibraryTest;
   data?: ConclusionData;
   preview?: boolean;
   previous?: Record<string, number>;
 }) {
   if (result === 'custom' && completionText?.trim()) {
     return (
-      <ClientDone art={<OutcomeArt mode="custom" />} title="Тест завершён" handover={false}>
+      <ClientDone material={material} art={!material && <OutcomeArt mode="custom" />} title="Тест завершён" handover={false}>
         <p className="tp__completion-text">{completionText}</p>
       </ClientDone>
     );
@@ -21,7 +23,7 @@ export function TestDone({ result, completionText, data, preview, previous }: Co
 
   return (
     <>
-      <ClientDone art={<OutcomeArt mode={result === 'custom' ? 'thanks' : result} />} title="Спасибо за прохождение теста!" handover={false}>
+      <ClientDone material={material} art={!material && <OutcomeArt mode={result === 'custom' ? 'thanks' : result} />} title="Спасибо за прохождение теста!" handover={false}>
         {preview && (result === 'score' || result === 'full') && <p className="tp__done-text">Пример результата</p>}
         {result === 'score' && data && (
           <div className="tp__sample">

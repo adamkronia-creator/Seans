@@ -77,23 +77,11 @@
   color: var(--action-primary-text);
 }
 .completion-check svg { width: var(--space-6); height: var(--space-6); stroke-width: 2; }
-:is(.outcome-figure, .finish-art) > .completion-check {
+.outcome-figure > .completion-check {
   position: absolute;
   right: 0;
   bottom: 0;
 }
-.test-settings__toast.saved-report {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-2);
-}
-.saved-report .completion-check {
-  flex: none;
-  width: var(--space-5);
-  height: var(--space-5);
-}
-.saved-report .completion-check svg { width: 100%; height: 100%; }
 .outcome-art {
   width: 96px;
   height: 88px;

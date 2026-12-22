@@ -1,5 +1,5 @@
 import { QuestionSize } from './QuestionSize';
-import { ScrollHost } from '../ScrollHost/ScrollHost';
+import { useRef } from 'react';
 import { TestWallpaper } from './TestWallpaper';
 import { getTaskVariant } from '../../data/taskVariants';
 import './TestDocument.css';
@@ -12,8 +12,7 @@ import { formText, JOURNAL_FORM, progressOf, taskSettings, type TaskFormOptions,
 import { SmerResult } from './SmerResult';
 import { TaskForm } from './TaskForm';
 import { SettingsPanel } from './SettingsPanels';
-import { TestInfoRow } from './TestSettingsFeed';
-import { TestHeader } from './TestHeader';
+import { TestFeed, TestInfoRow } from './TestSettingsFeed';
 import './TestSettings.css';
 import './TestSettings.pm.css';
 import './TestConclusion.css';
@@ -67,7 +66,9 @@ interface TaskReportProps {
 
 /** Пример и сохранённая работа используют одну разметку. У примера нет времени прохождения. */
 export function TaskReport({ task, data, form, values, options, info, record, onBack }: TaskReportProps) {
+  const position = useRef(0);
   const example = !info;
+  const phase = example ? 'Пример выполнения' : 'Заключение';
   const meta = info ?? { date: '—', time: '—', duration: '—' };
   const isSmer = task.id === 'smer';
   const display = {
@@ -87,39 +88,44 @@ export function TaskReport({ task, data, form, values, options, info, record, on
     ...(data.summary?.(values) ?? []),
   ] : [];
 
+  const content = (
+    <>
+      {isSmer ? <SmerResult info={meta} values={values} record={record} /> : (
+        <SettingsPanel title={example ? 'Пример выполнения' : 'Общая информация:'}>
+          <ul className="ts-rows ts-info-rows">
+            {rows.map(row => (
+              <TestInfoRow key={row.label} icon={'icon' in row ? row.icon : 'clipboard'} label={row.label} value={row.value} />
+            ))}
+          </ul>
+        </SettingsPanel>
+      )}
+      <TaskForm data={data} form={form} options={display}
+        values={values} only={isSmer ? 'comment+state' : undefined} />
+      {example && data.example.notes.length > 0 && (
+        <SettingsPanel title="Что можно отметить">
+          <div className="task-pad">
+            <ul className="ts-scale__list task-notes">
+              {data.example.notes.map((note) => (
+                <li key={note}>
+                  <span className="ts-dot ts-dot--text" />
+                  {note}
+                </li>
+              ))}
+            </ul>
+            <p className="task-hint">Пример учебный: выводы по реальному заданию делайте вместе с клиентом</p>
+          </div>
+        </SettingsPanel>
+      )}
+    </>
+  );
+
   return (
     <section className="test-settings test-settings--compact test-document result-document task-document">
       <TestWallpaper testId={getTaskVariant(task.id)?.baseId ?? task.id} />
       <QuestionSize />
-      <TestHeader test={task} kind="task" status={example ? 'Пример выполнения' : 'Заключение'} onBack={onBack} />
-      <ScrollHost className={`test-settings__scroll task-form-page${isSmer ? ' smer-result' : ''}`}>
-        {isSmer ? <SmerResult info={meta} values={values} record={record} /> : (
-          <SettingsPanel title={example ? 'Пример выполнения' : 'Общая информация:'}>
-            <ul className="ts-rows ts-info-rows">
-              {rows.map(row => (
-                <TestInfoRow key={row.label} icon={'icon' in row ? row.icon : 'clipboard'} label={row.label} value={row.value} />
-              ))}
-            </ul>
-          </SettingsPanel>
-        )}
-        <TaskForm data={data} form={form} options={display}
-          values={values} only={isSmer ? 'comment+state' : undefined} />
-        {example && data.example.notes.length > 0 && (
-          <SettingsPanel title="Что можно отметить">
-            <div className="task-pad">
-              <ul className="ts-scale__list task-notes">
-                {data.example.notes.map((note) => (
-                  <li key={note}>
-                    <span className="ts-dot ts-dot--text" />
-                    {note}
-                  </li>
-                ))}
-              </ul>
-              <p className="task-hint">Пример учебный: выводы по реальному заданию делайте вместе с клиентом</p>
-            </div>
-          </SettingsPanel>
-        )}
-      </ScrollHost>
+      <div className="test-report task-form-page">
+        <TestFeed test={task} kind="task" phase={phase} position={position} onBack={onBack} sections={[[phase, content]]} />
+      </div>
     </section>
   );
 }

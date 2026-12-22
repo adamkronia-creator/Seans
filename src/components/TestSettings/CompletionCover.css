@@ -1,0 +1,65 @@
+.completion-cover {
+  flex: none;
+  margin-inline: calc(-1 * var(--page-gutter));
+}
+
+.completion-cover__image {
+  display: block;
+  width: 100%;
+  min-height: var(--size-cover-h);
+  aspect-ratio: 960 / 317;
+  object-fit: cover;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+/* Как в профиле, центр аватара совпадает с нижним краем обложки. */
+.completion-cover__avatar {
+  position: relative;
+  width: var(--size-avatar-xl);
+  height: var(--size-avatar-xl);
+  margin-top: calc(var(--size-avatar-xl) / -2);
+  margin-inline-start: var(--space-4);
+  border: var(--space-1) solid var(--glass-solid);
+  background: var(--glass-solid);
+  border-radius: var(--radius-full);
+}
+
+.completion-cover__avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.completion-cover__avatar .completion-check {
+  position: absolute;
+  right: calc(-1 * var(--space-1));
+  bottom: calc(-1 * var(--space-1));
+  border: 2px solid var(--glass-solid);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .completion-cover__avatar {
+    animation: completion-pop 520ms ease-out backwards;
+  }
+
+  .completion-cover__avatar .completion-check {
+    animation: completion-pop 360ms 260ms ease-out backwards;
+  }
+
+  .completion-cover__avatar .completion-check path {
+    animation-delay: 360ms;
+  }
+}
+
+@keyframes completion-pop {
+  from { opacity: 0; scale: .72; }
+  60% { scale: 1.09; }
+  82% { scale: .98; }
+}
+
+/* В режиме клиента строка навигации уже расположена над прокруткой. */
+.test-document > .test-settings__scroll:has(> .completion-cover) {
+  padding-top: 0;
+}

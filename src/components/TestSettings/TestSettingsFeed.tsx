@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent, type ReactNode } from 'react';
 import { type LibraryItem } from '../../data/library';
 import { edgeTouch, reducedMotion, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
+import { CompletionCover } from './CompletionCover';
 import { TestHeader } from './TestHeader';
 import { Chip } from '../Chip/Chip';
 import { useChipPill } from '../../utils/useChipPill';
@@ -48,7 +49,7 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
   status?: string;
   sections: [string, ReactNode][];
 }) {
-  const cover = !hideCover && test.catalogCover;
+  const indexed = sections.length > 1;
   const jumping = useRef(false);
   const scroll = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
@@ -65,7 +66,7 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
   useLayoutEffect(() => {
     const page = scroll.current!;
     const head = bar.current!;
-    const links = page.querySelector<HTMLElement>('.test-feed__links')!;
+    const links = page.querySelector<HTMLElement>('.test-feed__links');
     const intro = page.querySelector<HTMLElement>('.test-feed__intro')!;
     const parts = Array.from(page.querySelectorAll<HTMLElement>('[data-feed-part]'));
     const down = page.parentElement?.querySelector<HTMLElement>('.scroll-host__down');
@@ -78,8 +79,8 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
     const sync = () => {
       const y = page.scrollTop;
       position.current = y;
-      head.toggleAttribute('data-solid', !cover || y > head.offsetHeight);
-      const edge = y + head.offsetHeight + links.offsetHeight + 1;
+      head.toggleAttribute('data-solid', hideCover || y > head.offsetHeight);
+      const edge = y + head.offsetHeight + (links?.offsetHeight ?? 0) + 1;
       // Не перекрываем правые метки и переключатели плавающей стрелкой.
       const far = page.scrollHeight - page.clientHeight - y > SHOW_FROM;
       const blocked = far && down && controls.some(control => {
@@ -99,7 +100,8 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
     page.scrollTop = position.current;
     sync();
     const observer = new ResizeObserver(sync);
-    [page, head, intro, links, ...parts].forEach(part => observer.observe(part));
+    if (links) observer.observe(links);
+    [page, head, intro, ...parts].forEach(part => observer.observe(part));
     page.addEventListener('wheel', release, { passive: true });
     page.addEventListener('pointerdown', release);
     page.addEventListener('scroll', sync, { passive: true });
@@ -110,7 +112,7 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
       page.removeEventListener('pointerdown', release);
       observer.disconnect();
     };
-  }, [position, cover]);
+  }, [position, hideCover, indexed]);
 
   function jump(index: number) {
     const page = scroll.current;
@@ -128,7 +130,7 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
   function startSwipe(e: PointerEvent<HTMLDivElement>) {
     gesture.current = null;
     swiped.current = false;
-    if (!e.isPrimary || e.button !== 0 || edgeTouch.active || !(e.target instanceof Element)) return;
+    if (!indexed || !e.isPrimary || e.button !== 0 || edgeTouch.active || !(e.target instanceof Element)) return;
     if (e.target.closest('textarea, select, [contenteditable], input:not([type="radio"], [type="checkbox"]), [data-no-swipe], [data-hscroll], [role="dialog"]')) return;
     const speed = new VelocityTracker();
     speed.push(e.timeStamp, e.clientX);
@@ -162,9 +164,9 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
   }
 
   return (
-    <div className="test-feed" data-settings={hideCover || undefined}>
+    <div className="test-feed" data-settings={hideCover || undefined} data-single={!indexed || undefined}>
       <TestHeader test={test} kind={kind} status={phase} barRef={bar} onBack={onBack} />
-      <div className="test-settings__scroll test-feed__page" ref={scroll} data-no-swipe-back
+      <div className="test-settings__scroll test-feed__page" ref={scroll} data-no-swipe-back={indexed || undefined}
         onPointerDownCapture={startSwipe} onPointerMoveCapture={trackSwipe}
         onPointerUpCapture={finishSwipe} onPointerCancelCapture={() => { gesture.current = null; }}
         onClickCapture={e => {
@@ -174,16 +176,16 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
           }
         }}>
         <div className="test-feed__intro">
-          {cover && <img className="test-feed__cover" src={cover} alt="" />}
+          {!hideCover && <CompletionCover item={test} />}
         </div>
-        <nav className="test-feed__links" aria-label={kind === 'task' ? 'Разделы задания' : 'Разделы теста'}>
+        {indexed && <nav className="test-feed__links" aria-label={kind === 'task' ? 'Разделы задания' : 'Разделы теста'}>
           <div ref={nav} className="screen-header__chips ts-settings-chips">
             <span className="chips-pill" aria-hidden="true" />
             {sections.map(([name], i) => (
               <Chip key={name} tone="chat" follow active={active === i} onClick={() => jump(i)}>{name}</Chip>
             ))}
           </div>
-        </nav>
+        </nav>}
         {sections.map(([name, content], i) => (
           <section key={name} data-feed-part={i} aria-label={name}>
             {i === 0 && status && <p className="test-feed__status">{status}</p>}

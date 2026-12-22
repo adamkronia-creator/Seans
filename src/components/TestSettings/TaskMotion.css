@@ -109,8 +109,7 @@
   max-width: 100%;
 }
 .finish-art { position: relative; width: 96px; }
-.finish-art img, .finish-art .letter-fold { display: block; width: 100%; }
-.finish-art img { aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+.finish-art .letter-fold { display: block; width: 100%; }
 .letter-sheet { transform: translateY(36px) scaleY(.65); }
 .letter-flap { transform-origin: 60px 34px; }
 .letter-seal { transform-origin: 60px 74px; }
@@ -179,7 +178,7 @@
   .finish-art { animation: task-pop 520ms ease-out backwards; }
   .letter-sheet { animation: letter-in 600ms 250ms ease-in-out backwards; }
   .letter-flap { animation: fold-down 450ms 780ms ease-in-out backwards; }
-  .letter-seal, .finish-art .letter-fold + span { animation: task-pop 360ms 1200ms backwards; }
+  .letter-seal { animation: task-pop 360ms 1200ms backwards; }
   .finish-choices li { animation-delay: 220ms; }
   .finish-choices li:nth-child(2) { animation-delay: 320ms; }
   .finish-choices li:nth-child(3) { animation-delay: 420ms; }

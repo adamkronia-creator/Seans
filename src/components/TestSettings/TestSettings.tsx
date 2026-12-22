@@ -24,7 +24,6 @@ import { TestHeader, type TestProgress } from './TestHeader';
 import { TestPreview } from './TestPreview';
 import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { TestPass } from './TestPass';
-import { CompletionCheck } from './TestMotion';
 import { TestReport, TestResult } from './TestResult';
 import { conclusionFor } from '../../data/conclusions';
 import { consumePass, formHint, getPendingPass, getRun } from '../../data/selfTest';
@@ -387,7 +386,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
     return (
       <>
         <TestResult resultId={resultId} onBack={closeResult} />
-        {toast && <Toast className="saved-report" text={<><CompletionCheck />{toast}</>} />}
+        {toast && <Toast text={toast} />}
       </>
     );
   }
@@ -419,7 +418,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       {view === 'pass' && blank ? (
         <TestPass
           header={header}
-          cover={live && passRequest?.blind ? undefined : test.catalogCover ?? test.icon}
+          material={live && passRequest?.blind ? undefined : test}
           runKey={runKey}
           testId={test.id}
           blank={blank}

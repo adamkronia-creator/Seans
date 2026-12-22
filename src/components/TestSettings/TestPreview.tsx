@@ -133,7 +133,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
                 onPick={onPick}
               />
             )}
-            {stage === 'end' && <TestDone data={conclusionFor(test.id)} preview result={result} completionText={completionText} />}
+            {stage === 'end' && <TestDone material={blind ? undefined : test} data={conclusionFor(test.id)} preview result={result} completionText={completionText} />}
           </div>
 
           {stage !== 'end' && (
