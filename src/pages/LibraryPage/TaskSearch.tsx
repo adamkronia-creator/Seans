@@ -5,19 +5,14 @@ import { Highlight } from '../../components/LibraryFilters/Highlight';
 import type { FilterToken } from '../../components/LibraryFilters/ResultsBar';
 import { facetCounts, type Catalog, type Entry, type ViewQuery } from '../../data/libraryQuery';
 import { toggleOption } from '../../data/libraryView';
-import { TASK_META } from '../../data/libraryMeta';
+import { NONE } from '../../data/libraryMeta';
 import { taskNote } from '../../data/taskNote';
-import { getTaskVariant } from '../../data/taskVariants';
+import { Chip } from '../../components/Chip/Chip';
 import type { SearchResult } from '../../utils/searchIndex';
-import Arrow from '../../assets/icons/solar/alt-arrow-down.svg?react';
 import Trash from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
 import './TaskSearch.css';
 
 export const TASK_HINTS = ['Например, тревога', 'Например, самокритика', 'Например, дневник мыслей'];
-
-const groups = [
-  ['time', 'Время'], ['domain', 'Тема'], ['approach', 'Подход'], ['shape', 'Формат'],
-];
 
 interface QuickProps {
   catalog: Catalog;
@@ -26,57 +21,75 @@ interface QuickProps {
   tokens: FilterToken[];
   expanded: string | null;
   onExpand: (id: string | null) => void;
-  onMore: () => void;
 }
 
 const label = (text: string) => text.replace('5-15', '5–15');
 
-export function TaskFilters({ catalog, scope, view, tokens, expanded, onExpand, onMore }: QuickProps) {
+export function TaskFilters({ catalog, scope, view, tokens, expanded, onExpand }: QuickProps) {
   const row = useRef<HTMLDivElement>(null);
   const panel = useId();
+  const approaches = catalog.facets.find((f) => f.id === 'approach')?.options.filter((o) => o.id !== NONE) ?? [];
   const facet = catalog.facets.find((f) => f.id === expanded);
   const counts = facet && facetCounts(catalog, view, scope)[facet.id];
+  const selected = view.filters.approach;
+  const last = selected?.[selected.length - 1];
+  const index = approaches.findIndex((o) => o.id === last);
   useLayoutEffect(() => {
-    if (!expanded && row.current) row.current.scrollLeft = 0;
-    row.current?.querySelector('[aria-expanded=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [tokens, expanded]);
-
-  const trigger = (id: string) => ({
-    'aria-expanded': expanded === id,
-    'aria-controls': expanded === id ? panel : undefined,
-    onClick: () => onExpand(expanded === id ? null : id),
-  });
+    const strip = row.current;
+    if (!strip) return;
+    if (index < 0) strip.scrollLeft = 0;
+    else strip.children[index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [index]);
 
   return (
-    <div className="hub-filters task-filters">
-      <div className="hub-strip task-filters__row" role="group" aria-label="Быстрые фильтры" ref={row} data-hscroll>
-        {tokens.map((token) => (
-          <span className="task-filter-picked" key={token.key}>
-            <button type="button" {...trigger(token.facet)}>{label(token.label)}</button>
-            <button type="button" aria-label={`Убрать фильтр: ${token.group} — ${token.label}`} onClick={token.onRemove}>
-              <IconClose aria-hidden="true" />
-            </button>
-          </span>
-        ))}
-        {groups.map(([id, title]) => !view.filters[id]?.length && catalog.facets.some((f) => f.id === id) && (
-          <button key={id} type="button" {...trigger(id)}>{title}<Arrow aria-hidden="true" /></button>
-        ))}
-        <button type="button" aria-haspopup="dialog" onClick={onMore}>Ещё<Arrow aria-hidden="true" /></button>
+    <>
+      <div className="task-approaches">
+        <div className="screen-header__chips" role="group" aria-label="Психологические подходы" ref={row} data-hscroll>
+          {approaches.map((option) => (
+            <Chip key={option.id} active={!!selected?.includes(option.id)} onClick={() => {
+              onExpand(null);
+              toggleOption('task', 'approach', option.id);
+            }}>{option.label}</Chip>
+          ))}
+        </div>
       </div>
+      {tokens.length > 0 && (
+        <div className="task-picked" role="group" aria-label="Выбранные фильтры">
+          {tokens.map((token) => (
+            <span className="task-filter-picked" key={token.key}>
+              <button type="button" aria-expanded={expanded === token.facet}
+                aria-controls={expanded === token.facet ? panel : undefined}
+                onClick={() => onExpand(expanded === token.facet ? null : token.facet)}>
+                {label(token.label)}
+              </button>
+              <button type="button" aria-label={`Убрать фильтр: ${token.group} — ${token.label}`} onClick={() => {
+                if (expanded === token.facet) onExpand(null);
+                token.onRemove();
+              }}>
+                <IconClose aria-hidden="true" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
       {facet && (
-        <div className="task-filters__options" key={facet.id} id={panel} role="group" aria-label={facet.label}>
+        <div className="task-filter-options filter-group__chips" key={facet.id} id={panel} role="group" aria-label={facet.label}>
           {facet.options.map((option) => {
             const active = !!view.filters[facet.id]?.includes(option.id);
+            const count = counts?.[option.id] ?? 0;
             return (
-              <button key={option.id} type="button" aria-pressed={active} disabled={!active && !counts?.[option.id]}
-                onClick={() => toggleOption('task', facet.id, option.id)}>
+              <Chip key={option.id} active={active} count={count} disabled={!active && !count}
+                onClick={() => {
+                  toggleOption('task', facet.id, option.id);
+                  if (active && view.filters[facet.id].length === 1) onExpand(null);
+                }}>
                 {label(option.label)}
-              </button>
+              </Chip>
             );
           })}
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -89,12 +102,7 @@ interface RowProps {
   onRemove?: () => void;
 }
 
-export function TaskSearchRow({ entry: { item, d }, search, favorite, onFavorite, onOpen, onRemove }: RowProps) {
-  const variant = getTaskVariant(item.id);
-  const duration = variant?.duration || TASK_META[variant?.baseId ?? item.id]?.duration;
-  const facts = [d.approaches[0], duration, d.format].filter(Boolean).join(' · ');
-  const hit = search?.hits.get(item.id);
-  const reason = hit?.via ? `По смыслу «${hit.via}»` : hit?.field === 'phrase' ? `«${hit.text}»` : undefined;
+export function TaskSearchRow({ entry: { item }, search, favorite, onFavorite, onOpen, onRemove }: RowProps) {
   return (
     <div className="task-match" data-row={item.id} data-hscroll={onRemove ? '' : undefined}>
       <div className="task-match__body">
@@ -103,8 +111,6 @@ export function TaskSearchRow({ entry: { item, d }, search, favorite, onFavorite
           <span className="hub-caption">
             <strong><Highlight text={item.title} words={search?.words} /></strong>
             <span className="task-match__note"><Highlight text={taskNote(item)} words={search?.words} /></span>
-            {!onRemove && facts && <span className="task-match__facts"><Highlight text={facts} words={search?.words} /></span>}
-            {reason && <span className="task-match__reason"><Highlight text={reason} words={search?.words} /></span>}
           </span>
         </button>
         <FavoriteButton plain title={item.title} favorite={favorite} onToggle={onFavorite} />

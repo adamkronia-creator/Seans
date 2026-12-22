@@ -201,6 +201,20 @@ test('фильтры: пункты строятся из данных, лишн�
   assert.deepEqual(k.approach, ['cbt', 'act', 'schema', 'psychodynamic', 'cft']);
 });
 
+test('капсула поиска заданий показывает и подходы без материалов, сохраняя исходный каталог', () => {
+  const search = lib.withTaskSearchFacets(tasks);
+  const options = (id) => search.facets.find((f) => f.id === id).options;
+  assert.deepEqual(options('approach').slice(0, 5).map((o) => o.label),
+    ['КПТ', 'ACT', 'Схема-терапия', 'Кризисная помощь', 'Психоанализ']);
+  assert.equal(options('authorship').find((o) => o.id === 'standard').label, 'Оригинал');
+  for (const id of ['crisis', 'psychoanalysis']) {
+    assert.equal(facetCounts(search, view(), allTasks).approach[id], 0);
+    assert.deepEqual(ids(search, allTasks, view('', { approach: [id] })), []);
+  }
+  assert.notEqual(search.facets, tasks.facets);
+  assert.equal(lib.withTaskSearchFacets(tests), tests);
+});
+
 test('счётчики фильтров совпадают с выдачей', () => {
   for (const [catalog, all] of [[tests, allTests], [tasks, allTasks]]) {
     for (const query of ['', 'тревога', 'депрессия', 'мысли']) {

@@ -32,6 +32,7 @@ import {
   markedScope,
   NO_MARKS,
   withTaskVariants,
+  withTaskSearchFacets,
   relaxations,
   type Catalog,
   type Listing,
@@ -59,6 +60,7 @@ import './LibraryPage.pm.css';
 import { CatalogLayoutSwitch, type CatalogLayout } from './CatalogLayoutSwitch';
 import '../../components/TestSettings/TaskHeader.css';
 import './Catalog.css';
+import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import { SearchNotice, TASK_HINTS, TaskFilters, TaskSearchRow } from './TaskSearch';
 
 type Noun = [string, string, string];
@@ -327,8 +329,11 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const catalogChips = useRef<HTMLDivElement>(null);
 
   const variants = useTaskVariants();
-  const catalog = useMemo(() => withTaskVariants(catalogOf(kind, items),
-    new Set(variants.filter((v) => !v.deleted).map((v) => v.baseId))), [kind, items, variants]);
+  const catalog = useMemo(() => {
+    const base = withTaskVariants(catalogOf(kind, items),
+      new Set(variants.filter((v) => !v.deleted).map((v) => v.baseId)));
+    return taskSearch ? withTaskSearchFacets(base) : base;
+  }, [kind, items, variants, taskSearch]);
 
   const liveOrder = liveSections.join('|');
   /** Страницы пейджера привязаны к номерам, поэтому когда папки добавили, убрали или переставили, пейджер строится заново */
@@ -616,6 +621,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
   return (
     <section ref={root} data-task-search={taskSearch && searching ? '' : undefined} data-collections className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
+      {taskSearch && searching && <TestWallpaper testId="task-search" />}
       {chatLike ? (
         <ChatsHeader
           status={kind === 'task' ? 'Ваши задания' : 'Ваши опросники'}
@@ -670,15 +676,15 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
               favorite={favorites.has(id)} onFavorite={() => onSetFavorites([id], !favorites.has(id))}
               onOpen={onOpen} onRemove={onRemove} />
           ) : undefined}
+          resultsLabel={taskSearch ? 'Найдено' : undefined}
+          emptyText={taskSearch ? 'Вероятно, искомый материал ещё не добавлен или произошла ошибка в запросе' : undefined}
           notice={taskSearch && <SearchNotice search={results?.search} />}
           tools={taskSearch ? (
             <TaskFilters catalog={catalog} scope={everything} tokens={tokens}
               view={{ query: searchQuery, filters: view.filters, sort: SORT }}
-              expanded={expanded} onExpand={expandFilter} onMore={openFilters} />
+              expanded={expanded} onExpand={expandFilter} />
           ) : <SearchFilters catalog={catalog} matches={matches} tokens={tokens} />}
-          topics={expanded !== 'domain' && (
-            <SearchTopics catalog={catalog} onAll={taskSearch ? () => expandFilter('domain') : undefined} />
-          )}
+          topics={<SearchTopics catalog={catalog} taskCovers={taskSearch} />}
           filterKey={tokens.map((t) => t.key).join('|')}
           showAll={showAll}
           dock={!sheet && (

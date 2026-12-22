@@ -80,21 +80,16 @@ const topicCovers: Record<string, string> = {
   values: 'choice', selfcompassion: 'self-compassion', communication: 'assertive-no',
 };
 
-export function SearchTopics({ catalog, onAll }: { catalog: Catalog; onAll?: () => void }) {
+export function SearchTopics({ catalog, taskCovers }: { catalog: Catalog; taskCovers?: boolean }) {
   const domains = catalog.facets.find((f) => f.id === 'domain');
   if (!domains) return null;
   return (
     <>
-      {onAll ? (
-        <div className="hub-heading">
-          <h2>Темы</h2>
-          <button type="button" className="hub-clear" aria-label="Все темы" onClick={onAll}>Все</button>
-        </div>
-      ) : <h2 className="hub-heading">Темы</h2>}
+      <h2 className="hub-heading">Темы</h2>
       <div className="hub-strip hub-topics" role="group" aria-label="Темы" data-hscroll>
         {domains.options.filter((option) => option.id !== NONE).map((option) => {
           const group = catalog.entries.filter((entry) => entry.d.facets.domain?.includes(option.id));
-          const item = (onAll && catalog.byId.get(topicCovers[option.id])?.item) || (group.find((entry) => entry.d.facets.domain.length === 1) ?? group[0])?.item;
+          const item = (taskCovers && catalog.byId.get(topicCovers[option.id])?.item) || (group.find((entry) => entry.d.facets.domain.length === 1) ?? group[0])?.item;
           if (!item) return null;
           return (
             <button type="button" className="hub-topic" key={option.id}

@@ -66,6 +66,8 @@ interface Props {
   onClose: () => void;
   onOpen: (id: string, origin: HTMLElement) => void;
   renderRow?: (id: string, open: (origin: HTMLElement) => void, remove?: () => void) => ReactNode;
+  resultsLabel?: string;
+  emptyText?: string;
   notice?: ReactNode;
   tools?: ReactNode;
   topics?: ReactNode;
@@ -74,7 +76,7 @@ interface Props {
   showAll?: boolean;
 }
 
-export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen, renderRow, notice, tools, topics, filterKey, dock, showAll }: Props) {
+export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen, renderRow, resultsLabel = 'Результаты', emptyText, notice, tools, topics, filterKey, dock, showAll }: Props) {
   const { top } = useLayer();
   useBackHandler(true, onClose);
   useEffect(() => top ? guardBack(onClose) : undefined, [top, onClose]);
@@ -157,6 +159,10 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
   const results = (id = 'all') => {
     const recentMode = !typed && id === 'all';
     const rows = recentMode ? visits : entries.filter((entry) => id === 'all' || entry.kind === id);
+    const emptySearch = typed && !rows.length && emptyText;
+    const hint = emptySearch || (filterKey ? 'Измените запрос или снимите фильтры.'
+      : recentMode ? 'Откройте результат поиска, чтобы сохранить его здесь.'
+      : typed ? 'Попробуйте другой запрос.' : 'Попробуйте выбрать другой раздел.');
     // При уточнении запроса двигаем только изменившиеся строки.
     const mode = recentMode ? 'recent' : typed ? 'search' : 'category';
     return (
@@ -172,22 +178,22 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
               </div>
             </>
           )}
-          {(recentMode || typed) && (
+          {(recentMode || typed) && !emptySearch && (
             <div className="hub-heading">
               <h2 aria-live="polite">
-                {recentMode ? 'Недавние' : 'Результаты'}
+                {recentMode ? 'Недавние' : resultsLabel}
                 {!recentMode && <Badge count={rows.length} variant="neutral" showZero />}
               </h2>
               {recentMode && visits.length > 0 && <button type="button" className="hub-clear" onClick={() => updateRecent([])}>Очистить</button>}
             </div>
           )}
-          {!recentMode && notice}
+          {!recentMode && !emptySearch && notice}
           {rows.length ? <ResultRows>{rows.map((entry) => renderRow
             ? renderRow(entry.id, (origin) => onOpen(entry.id, origin),
               recentMode ? () => updateRecent(recent.filter((id) => id !== entry.id)) : undefined)
             : button(entry, false))}</ResultRows> : (
             <ChatEmpty scene="search" title={recentMode ? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
-              text={filterKey ? 'Измените запрос или снимите фильтры.' : recentMode ? 'Откройте результат поиска, чтобы сохранить его здесь.' : typed ? 'Попробуйте другой запрос.' : 'Попробуйте выбрать другой раздел.'} />
+              text={hint} />
           )}
         </div>
       </div>

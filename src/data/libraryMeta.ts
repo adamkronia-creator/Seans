@@ -56,10 +56,12 @@ const TASK_DOMAINS: Option[] = [
   { id: 'communication', label: 'Общение и границы' },
 ];
 
-const APPROACHES: Option[] = [
+export const APPROACHES: Option[] = [
   { id: 'cbt', label: 'КПТ' },
   { id: 'act', label: 'ACT' },
   { id: 'schema', label: 'Схема-терапия' },
+  { id: 'crisis', label: 'Кризисная помощь' },
+  { id: 'psychoanalysis', label: 'Психоанализ' },
   { id: 'psychodynamic', label: 'Психодинамика' },
   { id: 'cft', label: 'CFT' },
 ];

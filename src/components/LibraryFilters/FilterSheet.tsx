@@ -49,7 +49,7 @@ export function FilterSheet({ catalog, confirmWithCheck, view, scope, favorites,
 
   return (
     <SheetOverlay onClose={onClose}>
-      <div className="sheet filter-sheet" aria-owns={dockId} role="dialog" aria-modal="true" aria-label="Фильтры">
+      <div className="sheet filter-sheet" data-task-filters={confirmWithCheck ? '' : undefined} aria-owns={dockId} role="dialog" aria-modal="true" aria-label="Фильтры">
         <div className="sheet__body">
           {catalog.facets.map((facet) => (
             <section key={facet.id} className="sheet__card filter-group" aria-label={facet.label}>

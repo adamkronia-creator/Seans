@@ -2,6 +2,9 @@ import { memo, useId, type CSSProperties } from 'react';
 
 // Контурные миниатюры с центром в (0, 0). Сюжеты продолжают иллюстрации обложек.
 const art = {
+  bookmark: 'M-10 15V-11Q-10-15-6-15H6Q10-15 10-11V15L0 8ZM-4-6H4M-4-1H1',
+  compass: 'M-15 0a15 15 0 1 0 30 0a15 15 0 1 0-30 0M-8 9L-3-3L8-9L3 3ZM-3-3L3 3M0-15V-12M0 12V15M-15 0H-12M12 0H15',
+  index: 'M-16-7Q-16-10-13-10H-4L0-6H13Q16-6 16-3V10Q16 13 13 13H-13Q-16 13-16 10ZM-11-10V-15H11V-6M-5 3H5M0-2V8',
   pie: 'M-2-14A14 14 0 1 0 14 2H-2ZM2-16V-2H16A14 14 0 0 0 2-16ZM-2 2L-10 11M-2 2L-13-5M-2 2L4 13',
   letter: 'M-16-11H16V11H-16ZM-16-10L0 3L16-10M-16 11L-5 0M16 11L5 0',
   clock: 'M-13 1a13 13 0 1 0 26 0a13 13 0 1 0-26 0M0-7V1L6 4M-15-9L-8-15M15-9L8-15M-8 12L-11 16M8 12L11 16',
@@ -69,6 +72,7 @@ type Theme = {
 
 // Три акварельных пятна и цвет линий.
 const themes: Record<string, Theme> = {
+  'task-search': { colors: ['#ffffff','#ffffff','#ffffff','#558bbc'], motifs: ['lens','book','sprig','compass','heart','bookmark','index','path','lens','letter','leaf','book','sunrise','bookmark','compass','sprig'] },
   evidence: { colors: ['#d3ecdf','#ffe1c1','#f5efd7','#637951'], motifs: ['lens','fern','book','sprig','leaf','puzzle'] },
   pie: { colors: ['#ffdcac','#ffcfc0','#fff0d6','#a85a37'], motifs: ['pie','berry','mug','leaf','bowl','cookie'] },
   smer: { colors: ['#c5e3ef','#ffe4bb','#e6efe1','#416f80'], motifs: ['book','flower','sun','cloud','sprig','moon'] },

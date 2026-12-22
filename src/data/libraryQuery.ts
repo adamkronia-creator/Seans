@@ -3,7 +3,7 @@ import { createIndex, type FieldSpec, type IndexDoc, type SearchIndex, type Sear
 import { normalize } from '../utils/ruText';
 import type { LibraryItem } from './library';
 import { CONCEPTS } from './libraryConcepts';
-import { describe, FACETS, NONE, type Described, type FacetDef, type Kind, type Option } from './libraryMeta';
+import { APPROACHES, describe, FACETS, NONE, type Described, type FacetDef, type Kind, type Option } from './libraryMeta';
 
 /*
  * Каталог тестов или заданий для поиска и фильтров: слова + фильтры + сортировка, счётчики у пунктов фильтров
@@ -112,6 +112,22 @@ export function catalogOf(kind: Kind, items: LibraryItem[]): Catalog {
   };
   catalogs.set(items, catalog);
   return catalog;
+}
+
+// В капсуле поиска видны даже подходы, для которых в библиотеке пока нет заданий.
+// Список условий и подписи должны совпадать в капсуле, окне фильтров и выбранных чипсах.
+export function withTaskSearchFacets(catalog: Catalog): Catalog {
+  if (catalog.kind !== 'task') return catalog;
+  const facets = catalog.facets.map((facet) => {
+    if (facet.id === 'approach') {
+      return { ...facet, options: [...APPROACHES, ...facet.options.filter((o) => o.id === NONE)] };
+    }
+    if (facet.id === 'authorship') {
+      return { ...facet, options: facet.options.map((o) => o.id === 'standard' ? { ...o, label: 'Оригинал' } : o) };
+    }
+    return facet;
+  });
+  return { ...catalog, facets };
 }
 
 export function withTaskVariants(catalog: Catalog, baseIds: ReadonlySet<string>): Catalog {
