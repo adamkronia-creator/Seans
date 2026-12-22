@@ -2,7 +2,7 @@ import { CollectionHeader, CollectionIntro, CollectionPanel } from './Collection
 import { useTabAction } from '../../components/TabBar/useTabAction';
 import Trash from '../../assets/icons/solar/trash-bin-trash.svg?react';
 import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Collapse } from '../../components/EditSheet/EditSheet';
@@ -140,6 +140,11 @@ function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: F
   );
 }
 
+function shorten(text: string, limit: number) {
+  const chars = Array.from(text);
+  return chars.length > limit ? chars.slice(0, limit).join('') + '…' : text;
+}
+
 function CollectionItems({ folder, selected, onAdd }: { folder: Folder; selected: Entry[]; onAdd: () => void }) {
   const pinned = useTaskPinned();
   const items = [...selected].sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
@@ -155,23 +160,23 @@ function CollectionItems({ folder, selected, onAdd }: { folder: Folder; selected
             </button>
           </li>
         )}
-        {items.map(({ id, title, visual }) => {
-          const chars = Array.from(title);
-          return (
-            <li className="collection-item" key={id}>
-              <button type="button" className="collection-entry" aria-label={title} onClick={() => navigate(`/tasks/${id}`)}>
-                {visual}
-                <span>{chars.length > 26 ? chars.slice(0, 26).join('') + '…' : title}</span>
+        {items.map(({ id, title, note, visual }) => (
+          <li className="collection-item" key={id}>
+            <button type="button" className="collection-entry" aria-label={title} onClick={() => navigate(`/tasks/${id}`)}>
+              {visual}
+              <span className="collection-copy">
+                <strong>{shorten(title, 26)}</strong>
+                <span>{shorten(note, 28)}</span>
+              </span>
+            </button>
+            {editable && (
+              <button type="button" className="fp__remove" aria-label={`Убрать «${title}» из сборника`}
+                onClick={() => folder.id === 'favorites' ? setTaskFavorites([id], false) : removeFromFolder('tasks', folder.id, id)}>
+                <IconClose />
               </button>
-              {editable && (
-                <button type="button" className="fp__remove" aria-label={`Убрать «${title}» из сборника`}
-                  onClick={() => folder.id === 'favorites' ? setTaskFavorites([id], false) : removeFromFolder('tasks', folder.id, id)}>
-                  <IconClose />
-                </button>
-              )}
-            </li>
-          );
-        })}
+            )}
+          </li>
+        ))}
       </ul>
     </CollectionPanel>
   );
@@ -342,6 +347,8 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
   save: () => void;
 }) {
   useSheet(onClose);
+  const dockId = useId();
+  const collection = scope === 'tasks';
   const tests = useFavorites();
   const tasks = useTaskFavorites();
   const favorites = scope === 'tests' ? tests : tasks;
@@ -366,7 +373,8 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
   }));
   return (
     <SheetOverlay onClose={onClose}>
-      <div className="sheet send-sheet folder-picker" role="dialog" aria-modal="true" aria-label={TEXTS[scope].add}>
+      <div className="sheet send-sheet folder-picker" data-with-tabs={collection || undefined}
+        aria-owns={collection ? dockId : undefined} role="dialog" aria-modal="true" aria-label={TEXTS[scope].add}>
         <div className="send-sheet__filters sheet-menu-search">
           <div className="send-sheet__search">
             <SearchField value={query} onChange={setQuery} placeholder={scope === 'tests' ? 'Поиск по тестам' : 'Поиск по заданиям'} onClear={() => setQuery('')} />
@@ -380,16 +388,39 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
         </div>
         <div className="send-sheet__content">
           <SwipePager className="send-sheet__pager" pages={pages} index={index} onPosition={onPosition} onIndexChange={setIndex} />
-          <div className="sheet__footer send-sheet__batch">
-            <button type="button" className="sheet__button" onClick={onClose}>Отмена</button>
-            <button type="button" className="sheet__button sheet__button--primary" onClick={save}>
-              Готово <Badge count={chosen.size} showZero variant="inverse" />
-            </button>
-          </div>
+          {!collection && (
+            <div className="sheet__footer send-sheet__batch">
+              <button type="button" className="sheet__button" onClick={onClose}>Отмена</button>
+              <button type="button" className="sheet__button sheet__button--primary" onClick={save}>
+                Готово <Badge count={chosen.size} showZero variant="inverse" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
+      {collection && <CollectionDock id={dockId} count={chosen.size} cancel={onClose} save={save} />}
     </SheetOverlay>
   );
+}
+
+function CollectionDock({ id, count, cancel, save }: {
+  id: string; count: number; cancel: () => void; save: () => void;
+}) {
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  useTabAction({ icon: 'done', label: 'Готово', host, disabled: false, onClick: save, onLeave: cancel });
+  return (
+    <div id={id} ref={setHost} className="action-dock filter-dock" data-no-swipe="">
+      <div className="settings-actions">
+        <button type="button" onClick={cancel}>Отмена</button>
+        <button type="button" onClick={save}>Готово <Badge count={count} showZero /></button>
+      </div>
+    </div>
+  );
+}
+
+function FolderDone() {
+  useTabAction({ icon: 'done', label: 'Готово', disabled: false, onClick: () => goBack('/') });
+  return null;
 }
 
 interface FolderPageProps {
@@ -445,7 +476,6 @@ export function FolderPage({ scope, id }: FolderPageProps) {
   // Свайп вправо — назад; поля ввода жест не трогает (см. utils/swipeBack.ts)
   useSwipeBack('.fp', !picking && !asking, () => goBack('/'));
 
-  useTabAction({ icon: 'done', label: 'Готово', disabled: false, onClick: () => goBack('/') });
   if (!folder) return null;
   const text = TEXTS[scope];
   const inFolder = new Set(folder.ids);
@@ -540,6 +570,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
   return (
     <section className={`fp fp--settings${collection ? ' collection-page test-document task-document' : ''}`}
       data-task-folders={scope === 'tests' || undefined} data-emoji={emojiOpen ? '' : undefined}>
+      {(!collection || !picking) && <FolderDone />}
       {collection ? <CollectionHeader /> : (
         <header className="fp__header">
           <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
@@ -558,7 +589,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
         {collection ? (
           <>
             <CollectionIntro>{preview}</CollectionIntro>
-            <CollectionPanel title="Оформление папки"
+            <CollectionPanel title="Оформление сборника"
               action={<FolderPaint scope={scope} folder={folder} onOpen={() => setEmojiOpen(false)} />}>
               {nameField}
             </CollectionPanel>
