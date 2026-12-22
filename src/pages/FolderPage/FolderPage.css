@@ -159,52 +159,6 @@
   font-size: var(--size-icon);
 }
 
-.fp__list {
-  margin: 0;
-  padding: 0 0 var(--space-1);
-  list-style: none;
-}
-
-/* Строка выбранного: как строка чата (ChatItem.css) — значок 48, поля 8 и 16, значок от текста 12; справа кнопка «убрать» 48 */
-.fp__row {
-  display: flex;
-  align-items: center;
-  gap: var(--row-gap);
-  min-height: var(--row-h-2);
-  padding: var(--row-pad-y) 0 var(--row-pad-y) var(--row-pad-x);
-}
-
-.fp-row__text,
-.fp-pick__text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-
-/* Название — в одну строку с многоточием, как в списках тестов и заданий */
-.fp-row__title,
-.fp-pick__title {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--color-text-primary);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-md);
-}
-
-.fp-row__note,
-.fp-pick__note {
-  overflow: hidden;
-  color: var(--color-text-caption);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Убрать из папки: крестик с большой областью нажатия; сам крестик 16 стоит в 16 от края экрана, как правый край остальных строк */
 .fp__remove {
   display: flex;
@@ -229,21 +183,6 @@
   height: var(--size-avatar);
   border-radius: var(--radius-full);
   isolation: isolate;
-}
-
-.fp-icon::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--tint);
-  opacity: 0.75;
-}
-
-.fp-icon img {
-  width: var(--space-8);
-  height: var(--space-8);
 }
 
 /* ---------- Окно «Добавить …»: как и в списке чатов, строки без разделителей ---------- */
@@ -373,8 +312,6 @@
 
 [data-pm] .fp__input::placeholder,
 [data-pm] .fp__counter,
-[data-pm] .fp-row__note,
-[data-pm] .fp-pick__note,
 [data-pm] .fp__remove {
   color: var(--text-secondary);
 }
@@ -389,32 +326,7 @@
   background: var(--glass);
 }
 
-[data-pm] .fp-row__title,
-[data-pm] .fp-pick__title {
-  color: var(--text-primary);
-  font: var(--type-label);
-  font-weight: 500;
-}
-
-/* Панель цвета как у заметок и сведений: строка с переключателем, под ней сетка 8 × 2 кругов по 36, выбранный в кольце */
-.fp-color {
-  container-type: inline-size;
-}
-
-.fp-color__row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  height: var(--space-12);
-  padding: 0 var(--space-4);
-}
-
-.fp-color__label {
-  flex: 1;
-  color: var(--text-primary, inherit);
-  font: var(--type-body);
-}
-
+/* Палитра оформления папки */
 .fp-tones {
   --cols: 8;
   display: grid;
@@ -556,13 +468,6 @@
   white-space: nowrap;
 }
 
-/* ---------- Окно «Добавить …» ----------
-   Заголовок, подпись «Выбрано N из M», карточка и кнопки — общий ритм листа (styles/sheet.css). Карточка без внутренних полей по бокам
-   (поля 16 держат сами строки: отметка стоит на 16 от края карточки), сверху и снизу 8. Строка 64 = фото 40 + 12 сверху и снизу. */
-[data-pm] .sheet .sheet__card:has(.fp-pick) {
-  padding: var(--space-2) 0;
-}
-
 /* ---------- Эмодзи в названии папки ---------- */
 .fp__emoji {
   position: relative;
@@ -625,7 +530,6 @@
 [data-pm] .fp__card:not(.fp__delete) > :not(ul, [data-pressed]),
 [data-pm] .fp__field > .fp__heading,
 [data-pm] .fp__field > .fp__input-row,
-[data-pm] .fp__list > li,
 [data-pm] .fs__list > li:not(.fs-row--dragging),
 [data-pm] .fs__rec > li {
   background: var(--glass-card);
@@ -637,11 +541,6 @@
   gap: 1px; /* grid:ok — просвет-разделитель 1 px */
   padding: 0;
   background: none;
-}
-
-/* Цвет: просвет только когда сетка открыта, поэтому без общего gap */
-[data-pm] .fp__card.fp-color:not(.fp__delete) {
-  gap: 0;
 }
 
 /* Название папки: заголовок и поле — две части карточки с тем же отступом, что у остальных заголовков */
@@ -676,28 +575,6 @@
   background: var(--glass-icon-disc); /* круг размером с аватар; тот же цвет, что у «Создать общий чат», светлее карточки, как стеклянные кнопки (тёмно-синий круг выбивался из цвета фона) */
 }
 
-/* Между «Добавить чаты» и добавленными чатами разделителя нет */
-[data-pm] .fp__card:not(.fp__delete) > .fp__list {
-  margin-top: -1px; /* grid:ok — убирает просвет-разделитель 1 px */
-}
-
-/* Сетка цветов лежит на одной подложке: обёртка раскрытия без своего фона, иначе стекло ложится дважды и блок темнее остальных */
-[data-pm] .fp__card.fp-color:not(.fp__delete) > .sheet__collapse {
-  background: none;
-}
-
-/* Подпись блока цвета — как заголовки остальных блоков */
-[data-pm] .fp-color__label {
-  color: var(--text-link);
-  font: var(--type-label);
-  font-weight: 600;
-}
-
-/* Выбранные чаты: без разделителей между строками, «Добавить чаты» той же высоты, что и строка чата */
-[data-pm] .fp__card:not(.fp__delete) > .fp__list {
-  gap: 0;
-}
-
 [data-pm] .fp__add {
   min-height: var(--row-h-2);
 }
@@ -705,11 +582,6 @@
 /* Счётчик в превью чипса: заливка и цифра по «Цвету счётчика», как на чипсе в ряду */
 [data-pm] .fp__preview {
   gap: var(--space-2);
-}
-
-[data-pm] .fp__preview[data-paint-badge] .badge {
-  background: var(--badge-bg);
-  color: var(--badge-on);
 }
 
 /* «Выбранные чаты»: отступ сверху до «Добавить» и снизу после последней строки — 8, как в списках контактов (просвет между аватарами 16) */
@@ -723,10 +595,6 @@
   padding-bottom: var(--space-2);
 }
 
-[data-pm] .fp__list > li:last-child {
-  padding-bottom: var(--space-4); /* 8 строки + 8 отступа: аватар на 16 от края карточки */
-}
-
 /* Тем, кто просит поменьше движения, галочка возникает сразу */
 @media (prefers-reduced-motion: reduce) {
   .fp-pick__box svg {
@@ -734,49 +602,8 @@
   }
 }
 
-[data-pm] .fp[data-task-folders] .fp__header {
-  height: calc(var(--size-touch) + var(--space-3));
-  padding: var(--space-1) var(--space-2);
-  gap: var(--space-3);
-}
-
-[data-pm] .fp[data-task-folders] .fp__back {
-  background: none;
-  border: none;
-  box-shadow: none;
-}
-
-.fp[data-task-folders] .fp__back svg {
-  width: var(--size-icon-lg);
-  height: var(--size-icon-lg);
-}
-
-[data-pm] .fp[data-task-folders] .fp__scroll {
-  gap: var(--space-4);
-  scrollbar-width: none;
-}
-
-[data-pm] .fp[data-task-folders] .fp__card {
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-  border: none;
-  box-shadow: none;
-  border-radius: var(--radius-lg);
-}
-
-[data-pm] .fp[data-task-folders] :is(.fp__heading, .fp-color__label, .fp__who .fp__title) {
-  font: var(--type-list-title);
-  color: var(--text-primary);
-}
-
-
-
 .screen:has(.fp--settings[data-emoji]) .tabbar {
   display: none;
-}
-
-[data-pm] .fp.fs[data-task-folders] .fp__scroll {
-  padding-bottom: var(--space-4);
 }
 
 [data-pm] .fp--settings:not([data-emoji]) .fp__scroll {
@@ -794,24 +621,6 @@
   color: var(--color-red);
 }
 
-[data-pm] .folder-picker .fp-icon img {
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius-full);
-}
-
-[data-pm] .folder-picker .fp-pick__title {
-  font: var(--type-list-title);
-}
-
-[data-pm] .folder-picker .fp-pick__note {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  font: var(--type-list-preview);
-  white-space: normal;
-}
-
 [data-pm] .folder-picker .fp-pick__row {
   min-height: 0;
   gap: var(--space-4);
@@ -821,44 +630,6 @@
 
 .folder-picker .fp-pick__box {
   order: 1;
-}
-
-.fp[data-task-folders] .fs__art {
-  display: none;
-}
-
-.fp[data-task-folders] .fs__lead {
-  text-align: left;
-  font: var(--type-list-preview);
-}
-
-[data-pm] .fp[data-task-folders] .fp-name {
-  overflow: visible;
-  position: relative;
-  z-index: 1;
-}
-
-[data-task-folders] .fp__header .fp__preview {
-  max-width: 46%;
-  flex-shrink: 0;
-}
-
-.fp-name .folder-paint {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: var(--size-touch);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-}
-
-.folder-paint .fp__heading {
-  margin: 0;
-  flex: 1;
-}
-
-[data-task-folders] .fp-name .fp__input-row {
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 
 .folder-marker {
@@ -922,24 +693,6 @@
   justify-items: center;
 }
 
-.folder-tasks .library-page__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.folder-tasks .fp__remove {
-  position: absolute;
-  top: 50%;
-  right: 0;
-  transform: translateY(-50%);
-  z-index: 2;
-}
-
-[data-pm] .folder-tasks .lib-card .test-card {
-  padding-inline-end: var(--row-h);
-}
-
 .folder-picker .fp-pick {
   padding-block-end: var(--space-4);
   grid-template-columns: minmax(0, 1fr);
@@ -947,47 +700,8 @@
   gap: var(--space-4);
 }
 
-[data-pm] .fp[data-task-folders] .fp__card[aria-labelledby="fp-selected"] > .fp__add {
-  gap: var(--space-4);
-  padding: var(--space-4);
-  min-height: 0;
-}
-
-[data-pm] .fp[data-task-folders] .fp__card[aria-labelledby="fp-selected"] > .fp__add:has(+ .folder-tasks) {
-  padding-bottom: var(--space-2);
-}
-
-[data-pm] .fp[data-task-folders] .fp__card > .folder-tasks {
-  padding-bottom: var(--space-2);
-}
-
-[data-pm] .folder-tasks .library-page__list > .lib-card:has(+ .lib-card)::after {
-  content: none;
-}
-
-[data-pm] .fp[data-task-folders] #fp-selected {
-  padding-block: var(--space-4);
-}
-
 [data-pm] .folder-picker .fp-pick__row[aria-checked]:not(:focus-visible) {
   --controls-outline: none;
   outline: none;
   background: transparent;
-}
-
-.sheet.folder-picker {
-  --sheet-top: calc(var(--safe-top) + var(--size-touch) + var(--space-8));
-}
-
-[data-pm] .fp[data-task-folders] .fp__card[aria-labelledby="fp-selected"] {
-  gap: 0;
-  background: var(--glass-card);
-}
-
-[data-pm] .fp[data-task-folders] .fp__card[aria-labelledby="fp-selected"] > :is(#fp-selected, .fp__add, .folder-tasks) {
-  background: transparent;
-}
-
-[data-pm] .fp[data-task-folders] #fp-selected {
-  border-bottom: var(--hairline) solid var(--divider);
 }

@@ -254,39 +254,46 @@
   user-select: none;
   touch-action: none;
   transition: scale 0.16s var(--ease-ios, ease-out), box-shadow 0.16s;
-  animation: chip-wiggle 0.34s ease-in-out infinite alternate;
-}
-
-.chip--editing:nth-child(even) {
-  animation-delay: -0.17s;
 }
 
 .chip--editing.chip--dragging {
   z-index: 2;
-  animation: none;
+  rotate: none !important;
   box-shadow: 0 6px 16px color-mix(in srgb, var(--palette-black) 22%, transparent);
   scale: 1.06;
   touch-action: none;
 }
 
 .chip__x {
+  position: relative;
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  margin-right: calc(var(--space-1) * -1);
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--palette-black) 14%, transparent);
+  width: 0;
+  height: var(--size-icon-sm);
+  margin-left: calc(-1 * var(--space-2));
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  scale: .5;
   color: inherit;
+  font-size: var(--size-icon-sm);
 }
 
-[data-collections] .chip__x {
+.chip--editing .chip__x {
   width: var(--size-icon-sm);
-  height: var(--size-icon-sm);
-  margin-right: 0;
-  background: none;
-  font-size: var(--size-icon-sm);
+  margin-left: 0;
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip__x {
+    transition: width 230ms var(--ease-ios), margin-left 230ms var(--ease-ios),
+      opacity 160ms ease, scale 200ms var(--ease-ios), visibility 230ms;
+  }
 }
 
 /* Зона нажатия значка шире самого значка */
@@ -297,23 +304,4 @@
   right: calc(var(--space-2) * -1);
   bottom: calc(var(--space-2) * -1);
   width: 36px;
-}
-
-.chip--editing .chip__x {
-  position: relative;
-}
-
-@keyframes chip-wiggle {
-  from {
-    transform: rotate(-1.4deg);
-  }
-  to {
-    transform: rotate(1.4deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chip--editing {
-    animation: none;
-  }
 }

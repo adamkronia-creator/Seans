@@ -1,5 +1,4 @@
 import { openMatch } from '../../data/chatSession';
-import { getFolder } from '../../data/folders';
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -21,7 +20,7 @@ import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
 import type { Chat } from '../../data/chats';
 import { stopFolderEdit, useFolderEditing, useFrozenWhile } from '../../data/folderEdit';
-import { useFolderSections, useFolders } from '../../data/folders';
+import { getFolder, unreadInFolder, useFolderSections, useFolders } from '../../data/folders';
 import { guardBack, navigate } from '../../router';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { centerChips } from '../../utils/centerChips';
@@ -176,13 +175,6 @@ export function MessagesPage() {
   useEffect(() => {
     if (!filters.includes(filter)) setFilter('all');
   }, [filters, filter]);
-
-  // Счётчик чипса = число непрочитанных ЧАТОВ в нём (не сообщений).
-  // «Избранное» не считается нигде (его строка без счётчика); папки — только свои чаты. При нуле кружок скрыт.
-  const countOf = (id: Filter) => {
-    const members = id === 'all' ? null : new Set(folders.find((f) => f.id === id)?.ids);
-    return chats.filter((c) => !c.archived && c.unread > 0 && !c.favorites && (members === null || members.has(c.id))).length;
-  };
 
   const recentChats = useMemo(() => chats
     .filter((chat) => !chat.favorites && !chat.archived && chat.lastMessage)
@@ -368,7 +360,7 @@ export function MessagesPage() {
   }, [index, order, liveOrder, countsKey, searching]);
 
   return (
-    <section ref={setRoot} className="messages messages--dialogs" onScrollCapture={onListScroll} data-selecting={selecting ? '' : undefined} data-searching={searching ? '' : undefined}>
+    <section ref={setRoot} data-collections className="messages messages--dialogs" onScrollCapture={onListScroll} data-selecting={selecting ? '' : undefined} data-searching={searching ? '' : undefined}>
       <ChatsHeader
         avatarStory={{
           onAdd: () => setStoryOverlay('compose'),
@@ -392,21 +384,23 @@ export function MessagesPage() {
           <>
             {liveSections.map((id) => {
               const folder = folders.find((item) => item.id === id);
-              const { name, muted, color, ink, badge } = folder ?? getFolder('chats', id) ?? {};
+              const section = folder ?? getFolder('chats', id);
+              if (!section) return null;
+              const { name, muted, color, ink, badge, badgeInk } = section;
               return (
                 <Chip
                   key={id}
                   follow
                   tone="chat"
                   active={filters[shown] === id}
-                  count={countOf(id)}
+                  count={unreadInFolder(chats, section)}
                   muted={muted}
                   folder={{ scope: 'chats', id, removable: Boolean(folder) }}
-                  paint={{ color, ink, badge }}
+                  paint={{ color, ink, badge, badgeInk }}
                   onClick={() => setFilter(id)}
                   onLongPress={(chip) => folderMenu.open(id, chip)}
                 >
-                  {name ?? 'Все'}
+                  {name}
                 </Chip>
               );
             })}

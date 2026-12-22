@@ -3,19 +3,15 @@ import { useFloatingSearch } from '../../utils/floatingRow';
 import { CollectionHeader, CollectionIntro, CollectionPanel, CollectionSamples, FolderDone } from './CollectionLayout';
 import { useTabAction } from '../../components/TabBar/useTabAction';
 import Trash from '../../assets/icons/solar/trash-bin-trash.svg?react';
-import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
 import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { Avatar } from '../../components/Avatar/Avatar';
-import { Collapse } from '../../components/EditSheet/EditSheet';
 import '../../components/EditSheet/EditSheet.css';
 import { Badge } from '../../components/Badge/Badge';
 import { inkOn } from '../../utils/color';
-import { Switch } from '../../components/Switch/Switch';
 import { TONES } from '../../data/tones';
-import { Frame } from '../../components/Frame/Frame';
 import { IconClose } from '../../components/ChatParts/ChatIcons';
-import { IconBack, IconEmoji } from '../../components/icons';
+import { IconEmoji } from '../../components/icons';
 import { EmojiPanel } from '../../components/MessageInput/EmojiPanel';
 import { IconCheck, IconPlusLine } from '../../components/Profile/ProfileIcons';
 import { FolderRemoval } from '../../components/FolderMenu/FolderRemoval';
@@ -23,7 +19,6 @@ import { type ChatCategory } from '../../data/chats';
 import { getChats } from '../../data/chatStore';
 import {
   FOLDER_NAME_MAX,
-  nameLength,
   deleteFolder,
   discardUntouchedFolder,
   getFolder,
@@ -33,10 +28,10 @@ import {
   setFolderPaint,
   setFolderItems,
   useFolder,
+  unreadInFolder,
   type Folder,
   type FolderScope,
 } from '../../data/folders';
-import { LibraryCard } from '../../components/LibraryCard/LibraryCard';
 import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { Chip } from '../../components/Chip/Chip';
@@ -57,6 +52,7 @@ import { plainText } from '../../utils/plainText';
 
 /** Строка в списках экрана: что это (чат, тест или задание) и как выглядит */
 interface Entry {
+  abbr?: string;
   id: string;
   title: string;
   note: string;
@@ -91,8 +87,6 @@ function ToneGrid({ label, value, onChange }: { label: string; value?: string; o
 const paintLabels = { color: 'Цвет папки', ink: 'Цвет текста', badge: 'Цвет счётчика', badgeInk: 'Цвет цифр' };
 type Paint = keyof typeof paintLabels;
 
-type LibraryScope = Exclude<FolderScope, 'chats'>;
-
 function Palette({ label, value, apply }: { label: string; value?: string; apply: (value?: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useExitAnimation(ref, 'parent');
@@ -112,7 +106,7 @@ function Palette({ label, value, apply }: { label: string; value?: string; apply
   );
 }
 
-function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: Folder; onOpen: () => void }) {
+function FolderPaint({ scope, folder, onOpen }: { scope: FolderScope; folder: Folder; onOpen: () => void }) {
   const labels = scope === 'tasks' ? { ...paintLabels, color: 'Цвет сборника' } : paintLabels;
   const [active, setActive] = useState<Paint | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -132,7 +126,7 @@ function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: F
     };
   }, [opened]);
   const defaults = {
-    color: scope === 'tasks' ? 'var(--accent-gradient-chip)' : 'var(--accent-gradient)',
+    color: 'var(--accent-gradient-chip)',
     ink: folder.color ? inkOn(folder.color) : 'var(--action-primary-text)',
     badge: 'var(--color-accent-on)',
     badgeInk: folder.badge ? inkOn(folder.badge) : 'var(--action-primary)',
@@ -143,8 +137,7 @@ function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: F
   };
   return (
     <div className="folder-paint" ref={root}>
-      {scope !== 'tasks' && <h2 className="fp__heading">Оформление папки</h2>}
-      {(Object.keys(paintLabels) as Paint[]).filter(key => scope === 'tasks' || key !== 'badgeInk').map(key => (
+      {(Object.keys(paintLabels) as Paint[]).map(key => (
         <button type="button" className="folder-marker" key={key} aria-label={labels[key]}
           aria-expanded={key === active} onClick={() => {
             onOpen();
@@ -175,37 +168,44 @@ function CollectionCopy({ title, note }: Pick<Entry, 'title' | 'note'>) {
   return (
     <span className="collection-copy">
       <strong>{title}</strong>
-      <span>{note}</span>
+      {note && <span>{note}</span>}
     </span>
   );
 }
 
-function CollectionItems({ folder, selected, onAdd }: { folder: Folder; selected: Entry[]; onAdd: () => void }) {
-  const pinned = useTaskPinned();
-  const items = [...selected].sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
+function CollectionItems({ scope, folder, selected, onAdd }: { scope: FolderScope; folder: Folder; selected: Entry[]; onAdd: () => void }) {
+  const tests = usePinned();
+  const tasks = useTaskPinned();
+  const pinned = scope === 'tasks' ? tasks : tests;
+  const items = scope === 'chats' ? selected : [...selected].sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
+  const remove = (id: string) => {
+    if (folder.id !== 'favorites') return removeFromFolder(scope, folder.id, id);
+    const set = scope === 'tasks' ? setTaskFavorites : setFavorites;
+    set([id], false);
+  };
   const list = useRef<HTMLUListElement>(null);
   useListMotion(list, { leave: true, expand: true });
   const editable = folder.id !== 'all';
   return (
-    <CollectionPanel title={TEXTS.tasks.selected}>
+    <CollectionPanel title={TEXTS[scope].selected}>
       <ul ref={list} className="collection-rows">
         {editable && (
           <li>
             <button type="button" className="collection-entry collection-add" onClick={onAdd}>
               <span className="fp__add-icon" aria-hidden="true"><IconPlusLine /></span>
-              {TEXTS.tasks.add}
+              {TEXTS[scope].add}
             </button>
           </li>
         )}
         {items.map(({ id, title, note, visual }) => (
           <li className="collection-item" data-row={id} key={id}>
-            <button type="button" className="collection-entry" aria-label={title} onClick={() => navigate(`/tasks/${id}`)}>
+            <button type="button" className="collection-entry" aria-label={title} onClick={() => navigate(`/${scope === 'chats' ? 'chat' : scope}/${id}`)}>
               {visual}
               <CollectionCopy title={title} note={note} />
             </button>
             {editable && (
-              <button type="button" className="fp__remove" aria-label={`Убрать «${title}» из сборника`}
-                onClick={() => folder.id === 'favorites' ? setTaskFavorites([id], false) : removeFromFolder('tasks', folder.id, id)}>
+              <button type="button" className="fp__remove" aria-label={`Убрать «${title}» из ${scope === 'tasks' ? 'сборника' : 'папки'}`}
+                onClick={() => remove(id)}>
                 <IconClose />
               </button>
             )}
@@ -213,45 +213,6 @@ function CollectionItems({ folder, selected, onAdd }: { folder: Folder; selected
         ))}
       </ul>
     </CollectionPanel>
-  );
-}
-
-function FolderTests({ folder }: { folder: Folder }) {
-  const pinned = usePinned();
-  const items = LIBRARY.filter(t => folder.ids.includes(t.id))
-    .sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
-  return (
-    <div className="catalog-library folder-tasks">
-      <ul className="library-page__list">
-        {items.map(item => (
-          <LibraryCard key={item.id} test={item} favorite={false}
-            onClick={() => navigate(`/tests/${item.id}`)}
-            trailing={<button type="button" className="fp__remove" aria-label={`Убрать «${item.title}» из папки`}
-              onClick={() => folder.id === 'favorites'
-                ? setFavorites([item.id], false)
-                : removeFromFolder('tests', folder.id, item.id)}><IconClose /></button>} />
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function ColorCard({ label, value, onChange }: { label: string; value: string | undefined; onChange: (color: string | undefined) => void }) {
-  const last = useRef(value ?? TONES[0].swatch);
-  if (value) last.current = value;
-  const on = value !== undefined;
-  return (
-    <section className="fp__card fp-color" aria-label={label}>
-      <div className="fp-color__row">
-        <span className="fp-color__label">
-          {label}
-        </span>
-        <Switch checked={on} onChange={(next) => onChange(next ? last.current : undefined)} label={label} />
-      </div>
-      <Collapse open>
-        <ToneGrid label={label} value={value} onChange={onChange} />
-      </Collapse>
-    </section>
   );
 }
 
@@ -268,29 +229,21 @@ function entriesOf(scope: FolderScope): Entry[] {
   return (scope === 'tests' ? LIBRARY : TASK_LIBRARY).map((item) => ({
     id: item.id,
     title: item.title,
+    abbr: item.abbr,
     note: scope === 'tasks' ? collectionNotes[item.id] ?? item.description : item.catalogDescription ?? item.description,
     visual: (
-      <span className="fp-icon" style={{ '--tint': item.tint } as CSSProperties}>
-        <img src={item.icon} alt="" loading={scope === 'tasks' ? 'eager' : 'lazy'} decoding={scope === 'tasks' ? 'sync' : 'async'} />
+      <span className="fp-icon">
+        <img src={item.icon} alt="" decoding="sync" />
       </span>
     ),
   }));
 }
 
-const TEXTS: Record<FolderScope, { selected: string; add: string }> = {
-  chats: { selected: 'Выбранные чаты', add: 'Добавить чаты' },
-  tests: { selected: 'Выбранные тесты', add: 'Добавить тесты' },
-  tasks: { selected: 'Задания в сборнике', add: 'Добавить задание' },
+const TEXTS = {
+  chats: { selected: 'Чаты в папке', add: 'Добавить чат', all: 'Все чаты', search: 'Поиск по чатам', empty: 'Здесь пока нет чатов', none: 'Вы пока не выбрали чаты' },
+  tests: { selected: 'Тесты в папке', add: 'Добавить тест', all: 'Все материалы', search: 'Поиск по тестам', empty: 'Здесь пока нет тестов', none: 'Вы пока не выбрали тесты' },
+  tasks: { selected: 'Задания в сборнике', add: 'Добавить задание', all: 'Все материалы', search: 'Поиск по заданиям', empty: 'Здесь пока нет заданий', none: 'Вы пока не выбрали задания' },
 };
-
-function EntryText({ entry, prefix }: { entry: Entry; prefix: string }) {
-  return (
-    <span className={`${prefix}__text`}>
-      <span className={`${prefix}__title`}>{entry.title}</span>
-      {entry.note && <span className={`${prefix}__note`}>{entry.note}</span>}
-    </span>
-  );
-}
 
 interface PickProps {
   scope: FolderScope;
@@ -304,6 +257,8 @@ interface PickProps {
  * Снять отметку тоже можно — так же, как убрать строку на самом экране. Применяется по «Готово».
  */
 function PickSheet({ scope, folder, entries, onClose }: PickProps) {
+  useSheet(onClose);
+  const dockId = useId();
   const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set(folder.ids));
   const text = TEXTS[scope];
 
@@ -338,7 +293,7 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
                 <IconCheck />
               </span>
               {entry.visual}
-              {scope === 'tasks' ? <CollectionCopy title={entry.title} note={entry.note} /> : <EntryText entry={entry} prefix="fp-pick" />}
+              <CollectionCopy title={entry.title} note={entry.note} />
             </button>
           </li>
         );
@@ -346,112 +301,59 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
     </ul>
   );
 
-  if (scope !== 'chats') {
-    return <LibraryPicker scope={scope} entries={entries} chosen={chosen} rows={rows} onClose={onClose} save={save} />;
-  }
-
-  return (
-    <Frame
-      title={text.add}
-      subtitle={`Выбрано ${chosen.size} из ${entries.length}`}
-      onClose={onClose}
-      footer={
-        <>
-          <button type="button" className="sheet__button" onClick={onClose}>
-            Отмена
-          </button>
-          <button type="button" className="sheet__button sheet__button--primary" onClick={save}>
-            Готово
-          </button>
-        </>
-      }
-    >
-      <section className="sheet__card">
-        {rows(entries)}
-      </section>
-    </Frame>
-  );
-}
-
-function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
-  scope: LibraryScope;
-  entries: Entry[];
-  chosen: ReadonlySet<string>;
-  rows: (items: Entry[], selectedOnly?: boolean) => ReactNode;
-  onClose: () => void;
-  save: () => void;
-}) {
-  useSheet(onClose);
-  const dockId = useId();
-  const collection = scope === 'tasks';
-  const favorites = useFavorites();
-  const name = scope === 'tests' ? 'Тесты' : 'Задания';
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const { row, onPosition } = useChipPill(`folder-${scope}`);
   const sheet = useRef<HTMLDivElement>(null);
   const { search, collapsed, sync, follow } = useFloatingSearch(sheet);
   useLayoutEffect(() => {
-    if (!collection) return;
     const active = sheet.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) .send-sheet__recipients');
     sync(active ?? null);
-  }, [collection, query, sync]);
+  }, [index, query, sync]);
   const term = normalize(query);
-  const matches = entries.filter(e => normalize(e.title + ' ' + e.note).includes(term));
+  const matches = entries.filter(e => normalize([e.title, e.note, e.abbr].join(' ')).includes(term));
   const groups = [
-    { name: collection ? 'Все материалы' : 'Все', items: matches },
+    { name: text.all, items: matches },
     { name: 'Выбранные', items: matches.filter(e => chosen.has(e.id)) },
-    ...(collection ? [] : [{ name: 'Избранное', items: matches.filter(e => favorites.has(e.id)) }]),
   ];
   const pages = groups.map(({ name, items }, tab) => ({
     key: name,
     node: (
       <div className="send-sheet__recipients" data-sheet-scroll key={term}
-        onScroll={collection && tab === index ? (event) => sync(event.currentTarget) : undefined}>
+        onScroll={tab === index ? (event) => sync(event.currentTarget) : undefined}>
         {/* При смене галочки сохраняем обе строки с аватаркой. В «Выбранных» сворачиваем саму строку без копии. */}
-        {collection && tab === 1 ? rows(matches, true) : items.length > 0 && rows(items)}
-        {!items.length && (collection && term ? (
+        {tab === 1 ? rows(matches, true) : items.length > 0 && rows(items)}
+        {!items.length && (term ? (
           <ChatEmpty scene="search" title="Ничего не найдено" />
         ) : (
-          <p className="send-empty">
-            {term ? `${name} не найдены` : collection && tab === 1 ? 'Вы пока не выбрали задания'
-              : scope === 'tests' ? 'Здесь пока нет тестов' : 'Здесь пока нет заданий'}
-          </p>
+          <p className="send-empty">{tab === 1 ? text.none : text.empty}</p>
         ))}
       </div>
     ),
   }));
   return (
-    <SheetOverlay onClose={onClose} keyboardOverlay={collection}>
-      <div ref={sheet} className="sheet send-sheet folder-picker" data-with-tabs={collection || undefined}
-        aria-owns={collection ? dockId : undefined} role="dialog" aria-modal="true" aria-label={TEXTS[scope].add}>
+    <SheetOverlay onClose={onClose} keyboardOverlay>
+      <div ref={sheet} className="sheet send-sheet folder-picker" data-with-tabs
+        aria-owns={dockId} role="dialog" aria-modal="true" aria-label={text.add}>
         <div className="send-sheet__filters sheet-menu-search">
           <div className="send-sheet__search" ref={search} {...({ inert: collapsed ? '' : undefined } as object)}>
-            <SearchField value={query} onChange={setQuery} placeholder={scope === 'tests' ? 'Поиск по тестам' : 'Поиск по заданиям'} onClear={() => setQuery('')} />
+            <SearchField value={query} onChange={setQuery} placeholder={text.search} onClear={() => setQuery('')} />
           </div>
-          <div className="screen-header__chips send-sheet__folders" ref={row} role="group" aria-label={name} data-hscroll>
+          <div className="screen-header__chips send-sheet__folders" ref={row} role="group" aria-label={text.selected} data-hscroll>
             <span className="chips-pill" aria-hidden="true" />
             {groups.map(({ name, items }, tab) => (
-              <Chip key={name} follow tone="chat" active={tab === index} count={collection && (tab === 0 || term) ? undefined : items.length} onClick={() => setIndex(tab)}>{name}</Chip>
+              <Chip key={name} follow tone="chat" active={tab === index} count={tab === 0 || term ? undefined : items.length} onClick={() => setIndex(tab)}>{name}</Chip>
             ))}
           </div>
         </div>
         <div className="send-sheet__content">
           <SwipePager className="send-sheet__pager" pages={pages} index={index} onPosition={(position, via) => {
-            if (collection) follow('.send-sheet__pager .swipe-pager__track', position, via);
+            follow('.send-sheet__pager .swipe-pager__track', position, via);
             onPosition(position, via);
           }} onIndexChange={setIndex} />
-          {!collection && (
-            <div className="sheet__footer send-sheet__batch">
-              <button type="button" className="sheet__button" onClick={onClose}>Отмена</button>
-              <button type="button" className="sheet__button sheet__button--primary" onClick={save}>
-                Готово <Badge count={chosen.size} showZero variant="inverse" />
-              </button>
-            </div>
-          )}
         </div>
       </div>
-      {collection && <CollectionDock id={dockId} count={chosen.size} cancel={onClose} save={save} />}
+      <CollectionDock id={dockId} count={chosen.size} cancel={onClose} save={save} />
     </SheetOverlay>
   );
 }
@@ -528,14 +430,13 @@ export function FolderPage({ scope, id }: FolderPageProps) {
   }, [scope, id]);
 
   useEffect(() => {
-    if (scope === 'tasks' && emojiOpen) return guardBack(() => setEmojiOpen(false));
-  }, [scope, emojiOpen]);
+    if (emojiOpen) return guardBack(() => setEmojiOpen(false));
+  }, [emojiOpen]);
 
   // Свайп вправо — назад; поля ввода жест не трогает (см. utils/swipeBack.ts)
   useSwipeBack('.fp', !picking && !asking, () => goBack('/'));
 
   if (!folder) return null;
-  const text = TEXTS[scope];
   const inFolder = new Set(folder.ids);
   const selected = entries.filter((e) => id === 'all' || inFolder.has(e.id));
 
@@ -563,20 +464,20 @@ export function FolderPage({ scope, id }: FolderPageProps) {
 
   const remove = () => {
     deleteFolder(scope, id);
-    if (scope !== 'tasks') return goBack('/');
     setAsking(false);
-    goBackBy(1, '/tasks/');
+    goBackBy(1, scope === 'chats' ? '/' : `/${scope}/`);
   };
 
   const collection = scope === 'tasks';
-  const paint = collection ? collectionPaint(folder.color, folder.ink) : undefined;
+  const paint = collectionPaint(folder.color, folder.ink);
+  const count = scope === 'chats' ? unreadInFolder(getChats(), folder) : selected.length;
   const preview = (active: boolean) => (
     <span
       className="fp__preview"
       style={{
-        '--preview-bg': active ? folder.color ?? (collection ? 'var(--accent-gradient-chip)' : undefined) : paint?.tint,
+        '--preview-bg': active ? folder.color ?? 'var(--accent-gradient-chip)' : paint.tint,
         '--preview-ink': active ? folder.ink ?? (folder.color ? inkOn(folder.color) : undefined)
-          : paint?.mutedInk,
+          : paint.mutedInk,
         '--badge-bg': folder.badge,
         '--badge-on': folder.badgeInk ?? (folder.badge ? inkOn(folder.badge) : undefined),
       } as CSSProperties}
@@ -585,27 +486,18 @@ export function FolderPage({ scope, id }: FolderPageProps) {
       aria-hidden="true"
     >
       <span className="fp__preview-text">{folder.name}</span>
-      {/* Пример счётчика: 12 непрочитанных, чтобы цвет счётчика было видно сразу */}
-      <Badge count={scope !== 'chats' ? selected.length : 12} showZero={!collection} variant={active ? 'inverse' : 'neutral'} />
+      <Badge count={count} variant={folder.muted ? (active ? 'quiet-inverse' : 'quiet') : active ? 'inverse' : 'neutral'} />
     </span>
   );
-  const colors = (
-    <>
-      <ColorCard label="Цвет папки" value={folder.color} onChange={(color) => setFolderPaint(scope, id, { color })} />
-      <ColorCard label="Цвет текста" value={folder.ink} onChange={(ink) => setFolderPaint(scope, id, { ink })} />
-      <ColorCard label="Цвет счётчика" value={folder.badge} onChange={(badge) => setFolderPaint(scope, id, { badge })} />
-    </>
-  );
   const nameField = (
-    <label className={collection ? 'collection-field' : 'fp__field'}>
-      {scope === 'chats' && <span className="fp__heading">Название папки</span>}
+    <label className="collection-field">
       <span className="fp__input-row">
         <LineInput
           ref={field}
           className="fp__input"
           aria-label={collection ? 'Название сборника' : 'Название папки'}
           value={name}
-          placeholder="Например, Практика"
+          placeholder={scope === 'chats' ? 'Например, Коллеги' : scope === 'tests' ? 'Например, Тренинг' : 'Например, Практика'}
           {...plainText}
           enterKeyHint="done"
           onFocus={() => setEmojiOpen(false)}
@@ -614,9 +506,6 @@ export function FolderPage({ scope, id }: FolderPageProps) {
           onBlur={() => setName(getFolder(scope, id)?.name ?? name)}
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
         />
-        {!collection && <span className="fp__counter" aria-label={`Можно ввести ещё ${FOLDER_NAME_MAX - nameLength(name)}`}>
-          {FOLDER_NAME_MAX - nameLength(name)}
-        </span>}
         <button
           type="button"
           className="fp__emoji"
@@ -636,77 +525,21 @@ export function FolderPage({ scope, id }: FolderPageProps) {
     </label>
   );
   return (
-    <section className={`fp fp--settings${collection ? ' collection-page test-document task-document' : ''}`}
-      data-task-folders={scope === 'tests' || undefined} data-emoji={emojiOpen ? '' : undefined}>
-      {(!collection || (!picking && !asking)) && <FolderDone />}
-      {collection ? <CollectionHeader /> : (
-        <header className="fp__header">
-          <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
-            {scope !== 'chats' ? <ArrowLeft /> : <IconBack />}
-          </button>
-          {scope === 'chats' && preview(true)}
-          <div className="fp__who">
-            <h1 className="fp__title">{scope !== 'chats' && created ? 'Новая папка' : 'Настройка папки'}</h1>
-            {scope !== 'chats' && <p className="fp__subtitle">{scope === 'tests' ? 'Диагностика' : 'Практика'}</p>}
-          </div>
-          {scope !== 'chats' && preview(true)}
-        </header>
-      )}
-
+    <section className="fp fp--settings collection-page test-document task-document" data-emoji={emojiOpen ? '' : undefined}>
+      {!picking && !asking && <FolderDone />}
+      <CollectionHeader title={collection ? 'Настройка сборника' : 'Настройка папки'} />
       <div className="fp__scroll">
-        {collection ? (
-          <>
-            <CollectionIntro>
-              <CollectionSamples>
-                <div>{preview(true)}Активный</div>
-                <div>{preview(false)}Неактивный</div>
-              </CollectionSamples>
-            </CollectionIntro>
-            <CollectionPanel title="Оформление"
-              action={<FolderPaint scope={scope} folder={folder} onOpen={() => setEmojiOpen(false)} />}>
-              {nameField}
-            </CollectionPanel>
-            <CollectionItems folder={folder} selected={selected} onAdd={() => setPicking(true)} />
-          </>
-        ) : (
-          <>
-            <section className="fp__card fp-name" aria-label={scope !== 'chats' ? 'Оформление папки' : 'Название папки'}>
-              {scope !== 'chats' && <FolderPaint scope={scope} folder={folder} onOpen={() => setEmojiOpen(false)} />}
-              {nameField}
-            </section>
-
-            {scope === 'chats' && colors}
-            {id !== 'all' && <section className="fp__card" aria-labelledby="fp-selected">
-              <h2 id="fp-selected" className="fp__heading fp__heading--pad">
-                {text.selected}
-              </h2>
-              <button type="button" className="fp__add" onClick={() => setPicking(true)}>
-                <span className="fp__add-icon" aria-hidden="true">
-                  <IconPlusLine />
-                </span>
-                {text.add}
-              </button>
-              {selected.length > 0 && (scope !== 'chats' ? <FolderTests folder={folder} /> : (
-                <ul className="fp__list">
-                  {selected.map((entry) => (
-                    <li key={entry.id} className="fp__row">
-                      {entry.visual}
-                      <EntryText entry={entry} prefix="fp-row" />
-                      <button
-                        type="button"
-                        className="fp__remove"
-                        aria-label={`Убрать «${entry.title}» из папки`}
-                        onClick={() => removeFromFolder(scope, id, entry.id)}
-                      >
-                        <IconClose />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </section>}
-          </>
-        )}
+        <CollectionIntro>
+          <CollectionSamples>
+            <div>{preview(true)}{collection ? 'Активный' : 'Активная'}</div>
+            <div>{preview(false)}{collection ? 'Неактивный' : 'Неактивная'}</div>
+          </CollectionSamples>
+        </CollectionIntro>
+        <CollectionPanel title="Оформление"
+          action={<FolderPaint scope={scope} folder={folder} onOpen={() => setEmojiOpen(false)} />}>
+          {nameField}
+        </CollectionPanel>
+        <CollectionItems scope={scope} folder={folder} selected={selected} onAdd={() => setPicking(true)} />
       </div>
 
       {!automatic && !emojiOpen && (

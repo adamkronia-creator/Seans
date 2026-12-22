@@ -10,4 +10,4 @@ export const FOLDER_NOUNS: Record<FolderScope, [string, string, string]> = {
 /** Что остаётся в «Все» после удаления папки */
 export const removeFolderText = (scope: FolderScope, name: string) => scope === 'tasks'
   ? `Сборник «${name}» исчезнет без возможности восстановления. Задания из сборника остаются в списке «Все».`
-  : `Папка «${name}» исчезнет, а ${scope === 'chats' ? 'чаты' : 'тесты'} останутся в списке «Все».`;
+  : `Папка «${name}» исчезнет без возможности восстановления. ${scope === 'chats' ? 'Чаты' : 'Тесты'} из папки остаются в списке «Все».`;

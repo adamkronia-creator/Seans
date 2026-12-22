@@ -4,7 +4,7 @@ import Check from '../../assets/icons/solar/check.svg?react';
 import Filter from '../../assets/icons/solar/filter-bold.svg?react';
 import Plane from '../../assets/icons/solar/plane-bold.svg?react';
 import { PassSymbol } from './PassSymbol';
-import type { CSSProperties } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import chat from '../../assets/icons/solar/tabs/Linear/chat-round-dots.svg?url';
 import fire from '../../assets/icons/solar/tabs/Linear/fire-square.svg?url';
 import documentText from '../../assets/icons/solar/tabs/Linear/document-text.svg?url';
@@ -61,6 +61,10 @@ export function TabBar({ active, onChange }: TabBarProps) {
   const { action } = useLayer();
 
   const symbol = action?.icon ?? 'plus';
+  const previous = useRef(symbol);
+  // При завершении перестановки значок «+» возвращается так же плавно, как появилась галочка.
+  const animateSymbol = action || previous.current === 'done';
+  useLayoutEffect(() => { previous.current = symbol; }, [symbol]);
   const Icon = symbol === 'next' || symbol === 'bowl' || (symbol === 'done' && action?.progress !== undefined)
     ? null
     : { plus: IconPlus, send: Plane, play: IconPass, done: Check, filter: Filter, close: Close }[symbol];
@@ -95,7 +99,7 @@ export function TabBar({ active, onChange }: TabBarProps) {
             : item.id === 'messages' && unread > 0 ? `Непрочитанных чатов: ${unread}` : undefined}
         >
           {item.id === 'create' ? (
-            <span key={Icon ? symbol : 'pass'} ref={action ? enterSymbol : undefined} className="tabbar__symbol">
+            <span key={Icon ? symbol : 'pass'} ref={animateSymbol ? enterSymbol : undefined} className="tabbar__symbol">
               {Icon ? <Icon aria-hidden="true" /> : <PassSymbol progress={action?.progress} complete={symbol === 'done'} />}
             </span>
           ) : (

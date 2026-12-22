@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { CATEGORIES, CHATS } from './chats';
+import { CATEGORIES, CHATS, type Chat } from './chats';
 import { LIBRARY, TASK_CATEGORIES, TASK_LIBRARY, TEST_CATEGORIES } from './library';
 
 /*
@@ -32,6 +32,18 @@ export type FolderPaint = Pick<Folder, 'color' | 'ink' | 'badge' | 'badgeInk'>;
 /** Название папки не длиннее: чипсы стоят в один ряд, а длинное название съест его целиком */
 export const FOLDER_NAME_MAX = 16;
 export const NEW_FOLDER_NAME = 'Новая папка';
+
+/** И в настройках, и в диалогах показываем число непрочитанных чатов, а не сообщений. */
+export function unreadInFolder(chats: readonly Chat[], folder: Folder) {
+  const members = folder.id === 'all' ? null : new Set(folder.ids);
+  return chats.filter(c => !c.empty && !c.archived && !c.favorites && c.unread > 0 && (!members || members.has(c.id))).length;
+}
+
+export const TEST_RECOMMENDED = [
+  { name: 'Тревожность', note: 'Оценка тревожности', ids: ['itt', 'gad7'] },
+  { name: 'Настроение', note: 'Оценка симптомов депрессии', ids: ['bdi', 'phq9', 'bhs'] },
+  { name: 'Личность', note: 'Исследование черт личности', ids: ['smol', 'sq', 'ito', '5pfq'] },
+];
 
 export const TASK_RECOMMENDED = [
   { name: 'Диагностика', note: 'Сбор материала', ids: ['smer', 'evidence', 'phrase'] },

@@ -15,6 +15,72 @@ class StaticFiles(SimpleHTTPRequestHandler):
         pass
 
 
+def check_reorder_exit(page):
+    chip = page.locator('[data-collections] .chip:has(.chip__x)').first
+    cross = chip.locator('.chip__x')
+    for action in ('back', 'done'):
+        chip.click(button='right')
+        page.get_by_role('menuitem', name='Изменить порядок').click()
+        expect(cross).to_have_css('width', '16px')
+        widths = cross.evaluate("""(x, action) => new Promise(resolve => {
+            const widths = [x.offsetWidth];
+            const start = performance.now();
+            function sample() {
+                widths.push(x.offsetWidth);
+                if (!x.offsetWidth || performance.now() - start > 1500) return resolve(widths);
+                requestAnimationFrame(sample);
+            }
+            if (action === 'back') history.back();
+            else document.querySelector('.screen[data-layer=top] .tabbar__create').click();
+            requestAnimationFrame(sample);
+        })""", action)
+        assert widths[-1] == 0 and any(0 < w < 16 for w in widths), (action, widths)
+        expect(cross).to_be_hidden()
+        expect(page.locator('.chip--editing')).to_have_count(0)
+        expect(page.locator('.screen[data-layer=top] .tabbar__create')).to_have_attribute('data-action', 'plus')
+
+
+def check_folders(page, chats):
+    row = page.locator('[data-collections] .screen-header__chips')
+    all_chip = row.locator('.chip').first
+    all_chip.click(button='right')
+    page.get_by_role('menuitem', name='Настроить папки', exact=True).click()
+    expect(page.locator('.screen[data-layer=top] .collection-header')).to_have_text('Настройка папок')
+    suggestion = page.locator('.fs-rec').first
+    title = suggestion.locator('.fs-rec__name').inner_text()
+    suggestion.locator('button').click()
+    expect(page.locator('.fs-row__name').filter(has_text=title)).to_be_visible()
+    page.locator('.fs-row--create').click()
+    expect(page.locator('.screen[data-layer=top] .collection-header')).to_have_text('Настройка папки')
+    page.locator('.fp__input').fill('Проверка')
+    expect(page.locator('.folder-marker')).to_have_count(4)
+    page.get_by_role('button', name='Цвет папки').click()
+    page.get_by_role('radio', name='Красный', exact=True).click()
+    page.locator('.collection-add').click()
+    picker = page.locator('.folder-picker')
+    expect(picker.locator('.chip')).to_have_text(['Все чаты' if chats else 'Все материалы', 'Выбранные'])
+    picker.locator('input').fill('Максим' if chats else 'PHQ-9')
+    result = picker.locator('.send-sheet__recipients').first.get_by_role('checkbox').first
+    expect(result).to_be_visible()
+    name = result.locator('strong').inner_text()
+    result.click()
+    picker.locator('input').fill('')
+    picker.locator('.chip').last.click()
+    picked = picker.locator('.send-sheet__recipients').last.get_by_role('checkbox')
+    expect(picked).to_have_count(1)
+    expect(picked).to_contain_text(name)
+    page.locator('.filter-dock .tabbar__create').click()
+    expect(picker).to_have_count(0)
+    expect(page.locator('.collection-item')).to_contain_text(name)
+    page.locator('.fp__actions button').click()
+    expect(page.get_by_role('dialog', name='Удалить папку?')).to_contain_text('Чаты из папки' if chats else 'Тесты из папки')
+    page.locator('.filter-dock').get_by_text('Удалить', exact=True).click()
+    expect(page.locator('.screen[data-layer=top] .collection-header')).to_have_text('Настройка папок')
+    expect(page.locator('.fs-row__name').filter(has_text='Проверка')).to_have_count(0)
+    page.locator('.screen[data-layer=top] .tabbar__create').click()
+    expect(row.locator('.chip').filter(has_text=title)).to_have_count(1)
+
+
 def check_collection_settings(page):
     row = page.locator('.catalog-library .screen-header__chips')
     row.locator('.chip').filter(has_text='Все').first.click(button='right')
@@ -246,11 +312,20 @@ if __name__ == '__main__':
                                 reduced_motion='no-preference')
         page.set_default_timeout(6000)
         page.goto(f'http://127.0.0.1:{server.server_port}/#/tasks/')
+        check_reorder_exit(page)
         check_collection_settings(page)
         check_library(page)
         page.goto('about:blank')
         page.goto(f'http://127.0.0.1:{server.server_port}/#/tasks/')
         check_collection_editor(page)
+        for route in ('tests/', ''):
+            page = browser.new_page(viewport={'width': 320, 'height': 720}, has_touch=True,
+                                    reduced_motion='no-preference')
+            page.set_default_timeout(6000)
+            page.goto(f'http://127.0.0.1:{server.server_port}/#/{route}')
+            check_reorder_exit(page)
+            check_folders(page, chats=not route)
+            page.close()
         browser.close()
         server.shutdown()
-        print('Чипсы, прокрутка, клавиатура, цвета и удаление сборника проверены')
+        print('Чипсы, настройки и выбор содержимого проверены в заданиях, тестах и чатах')

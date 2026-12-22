@@ -1,5 +1,4 @@
 import { CollectionHeader, CollectionIntro, CollectionPanel, FolderDone } from '../FolderPage/CollectionLayout';
-import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
 import { flushSync } from 'react-dom';
 import { useRef, useState } from 'react';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
@@ -7,13 +6,12 @@ import { folderPath } from '../../components/FolderMenu/useFolderMenu';
 import { FOLDER_NOUNS } from '../../components/FolderMenu/folderTexts';
 import { IconTrash } from '../../components/ChatParts/ChatIcons';
 import { Collapse } from '../../components/Collapse/Collapse';
-import { IconBack } from '../../components/icons';
 import Settings from '../../assets/icons/solar/settings.svg?react';
 import { IconPlusLine } from '../../components/Profile/ProfileIcons';
 import { FolderRemoval } from '../../components/FolderMenu/FolderRemoval';
 import { useChats } from '../../data/chatStore';
 import {
-  addFolderWith, createFolder, deleteFolder, getFolder, moveFolderSection, TASK_RECOMMENDED,
+  addFolderWith, createFolder, deleteFolder, getFolder, moveFolderSection, TASK_RECOMMENDED, TEST_RECOMMENDED,
   useFolderSections, useFolders, type Folder, type FolderScope,
 } from '../../data/folders';
 import { plural } from '../../data/taskValues';
@@ -28,20 +26,10 @@ import './FoldersPage.css';
 export const foldersPath = '/folders';
 
 const TEXTS: Record<FolderScope, { title: string; all: string; lead: string }> = {
-  chats: { title: 'Папки с чатами', all: 'Все чаты', lead: 'Вы можете создать папки с нужными чатами и переключаться между ними.' },
-  tests: { title: 'Папки с тестами', all: 'Все тесты', lead: 'Вы можете создавать папки с выбранными тестами для комфортного поиска и навигации в библиотеке' },
+  chats: { title: 'Порядок папок', all: 'Все чаты', lead: 'Вы можете создать папки с нужными чатами и переключаться между ними.' },
+  tests: { title: 'Порядок папок', all: 'Все тесты', lead: 'Вы можете создавать папки с выбранными тестами для комфортного поиска и навигации в библиотеке.' },
   tasks: { title: 'Порядок сборника', all: 'Все задания', lead: 'Создавайте папки с материалами, чтобы сделать поиск и навигацию в библиотеке комфортнее' },
 };
-
-function ListPanel({ collection, title, children }: { collection: boolean; title: string; children: React.ReactNode }) {
-  if (collection) return <CollectionPanel title={title}>{children}</CollectionPanel>;
-  return (
-    <section className="fp__card" aria-label={title}>
-      <h2 className="fp__heading fp__heading--pad">{title}</h2>
-      {children}
-    </section>
-  );
-}
 
 /** Рекомендованные папки чатов, как в Telegram: название, пояснение и состав на момент добавления */
 const RECOMMENDED: { name: string; note: string; pick: (c: { unread: number; pinned?: boolean }) => boolean }[] = [
@@ -61,7 +49,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
   // Рекомендуются только те, которых в ряду ещё нет (по названию)
   const taken = new Set(folders.map((f) => f.name.trim().toLowerCase()));
   const collection = scope === 'tasks';
-  const suggestions = collection ? TASK_RECOMMENDED : scope === 'chats' ? RECOMMENDED : [];
+  const suggestions = collection ? TASK_RECOMMENDED : scope === 'chats' ? RECOMMENDED : TEST_RECOMMENDED;
   const recommended = suggestions.filter((r) => !taken.has(r.name.toLowerCase()));
   const [menu, setMenu] = useState<{ folder: Folder; rect: DOMRect; opener: HTMLElement } | null>(null);
   const [asking, setAsking] = useState<Folder | null>(null);
@@ -69,8 +57,8 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
   const recList = useRef<HTMLUListElement>(null);
   // Папку добавили или удалили: строки переезжают, новая проявляется, удалённая схлопывается; рекомендация, которую приняли, тоже уходит плавно.
   // Пока строку тащат за значок, список двигает сама перестановка (data-motion-off)
-  useListMotion(list, { attr: 'data-id', leave: true, expand: collection });
-  useListMotion(recList, { leave: true, enter: collection, expand: collection });
+  useListMotion(list, { attr: 'data-id', leave: true, expand: true });
+  useListMotion(recList, { leave: true, expand: true });
   useSwipeBack('.fs', asking === null, () => goBack('/'));
 
   // Перетаскивание за значок: строка идёт за пальцем, при пересечении середины соседа порядок меняется (как у чипсов)
@@ -128,37 +116,17 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
     : [];
 
   return (
-    <section data-task-folders={scope === 'tests' || undefined} className={`fp fs${collection ? ' collection-page test-document task-document' : ''}`}>
-      {collection && !asking && <FolderDone />}
-      {collection ? <CollectionHeader multiple /> : (
-        <header className="fp__header">
-          <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
-            {scope !== 'chats' ? <ArrowLeft /> : <IconBack />}
-          </button>
-          <div className="fp__who">
-            <h1 className="fp__title">{text.title}</h1>
-            <p className="fp__subtitle">{scope === 'tests' ? 'Диагностика' : 'Настройка папок'}</p>
-          </div>
-        </header>
-      )}
+    <section className="fp fs collection-page test-document task-document">
+      {!asking && <FolderDone />}
+      <CollectionHeader title={collection ? 'Настройка сборников' : 'Настройка папок'} />
       <div className="fp__scroll">
-        {collection ? <CollectionIntro><p>{text.lead}</p></CollectionIntro> : (
-          <div className="fs__lead">
-            <svg className="fs__art" viewBox="0 0 96 80" aria-hidden="true">
-              <rect x="16" y="14" width="64" height="12" rx="4" fill="var(--palette-orange)" />
-              <rect x="26" y="8" width="18" height="10" rx="3" fill="var(--palette-slate)" />
-              <rect x="52" y="8" width="18" height="10" rx="3" fill="var(--palette-red)" />
-              <path d="M10 28a4 4 0 0 1 4-4h22l6 6h40a4 4 0 0 1 4 4v38a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="var(--palette-mix-apricot)" stroke="var(--palette-brown)" strokeWidth="2" />
-            </svg>
-            <p>{text.lead}</p>
-          </div>
-        )}
+        <CollectionIntro><p>{text.lead}</p></CollectionIntro>
 
         {/* Блок сворачивается по высоте, когда принята последняя рекомендация (Collapse держит прежнее содержимое, пока уходит) */}
-        <Collapse open={recommended.length > 0} gap={collection ? 'var(--document-gap)' : 'var(--space-4)'}>
+        <Collapse open={recommended.length > 0} gap="var(--document-gap)">
           {recommended.length > 0 && (
-            <ListPanel collection={collection} title={collection ? 'Рекомендованные сборники' : 'Рекомендованные папки'}>
-              <ul ref={recList} className={collection ? 'collection-rows' : 'fs__rec'}>
+            <CollectionPanel title={collection ? 'Рекомендованные сборники' : 'Рекомендованные папки'}>
+              <ul ref={recList} className="collection-rows">
                 {recommended.map((r) => (
                   <li key={r.name} className="fs-rec" data-row={r.name}>
                     <span className="fs-rec__text">
@@ -182,12 +150,12 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
                   </li>
                 ))}
               </ul>
-            </ListPanel>
+            </CollectionPanel>
           )}
         </Collapse>
 
-        <ListPanel collection={collection} title={scope === 'tests' ? 'Порядок папок' : text.title}>
-          <ul ref={list} className={collection ? 'collection-rows' : 'fs__list'}>
+        <CollectionPanel title={text.title}>
+          <ul ref={list} className="collection-rows">
             {sections.map((id) => {
               const folder = folders.find((item) => item.id === id);
               const label = folder?.name ?? getFolder(scope, id)?.name ?? text.all;
@@ -234,7 +202,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
               </button>
             </li>
           </ul>
-        </ListPanel>
+        </CollectionPanel>
       </div>
       {menu && <ChipMenu anchor={menu.rect} opener={menu.opener} items={items} onClose={() => setMenu(null)} />}
       {asking && (

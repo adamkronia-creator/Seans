@@ -237,3 +237,24 @@ test('рекомендованные сборники добавляются с 
     deleteFolder('tasks', id);
   }
 });
+
+test('рекомендации тестов содержат только доступные тесты и не дублируют начальные папки', () => {
+  const available = new Set(LIBRARY.map(test => test.id));
+  const names = new Set(getFolders('tests').map(folder => folder.name));
+  for (const { name, ids } of lib.TEST_RECOMMENDED) {
+    assert.equal(cleanFolderName(name), name);
+    assert.ok(!names.has(name));
+    names.add(name);
+    assert.ok(ids.length > 0 && ids.every(id => available.has(id)));
+    assert.equal(new Set(ids).size, ids.length);
+  }
+});
+
+test('чипс и образец папки считают только непрочитанные диалоги вне архива', () => {
+  const chats = [
+    { id: 'a', unread: 10 }, { id: 'b', unread: 1 }, { id: 'c', unread: 0 },
+    { id: 'd', unread: 5, archived: true }, { id: 'e', unread: 2, favorites: true },
+  ];
+  assert.equal(lib.unreadInFolder(chats, getFolder('chats', 'all')), 2);
+  assert.equal(lib.unreadInFolder(chats, { id: 'local', ids: ['a', 'c', 'd', 'e'] }), 1);
+});

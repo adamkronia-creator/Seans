@@ -151,7 +151,7 @@ export default function App() {
     const inChat = current.startsWith('/chat/') || current === '/events';
     const deep = current !== '/' && !inChat;
     // Нажатие на «Сообщения» ведёт на список чатов; открытая настройка теста закрывается
-    const toRoot = current !== '/' && (id === 'messages' || current.startsWith('/folder/') || current.startsWith('/tests/') || current.startsWith('/tasks/')
+    const toRoot = current !== '/' && (id === 'messages' || current === foldersPath || current.startsWith('/folder/') || current.startsWith('/tests/') || current.startsWith('/tasks/')
       || Boolean(appRef.current?.querySelector('.screen[data-layer=top][data-dock-open]')));
     if (id === active && !toRoot) {
       if (current === '/' && !kind) {
@@ -188,32 +188,11 @@ export default function App() {
 
   /** Настройки папки с кнопкой готовности в нижней панели; если такой папки нет, экран не строится */
   const folderScreen = (path: string, scope: FolderScope): Resolved | null => {
-    if (path === foldersPath) {
-      if (scope === 'tasks') return page('folders/tasks', <FoldersPage scope={scope} />, scope, true);
-      return {
-        key: `folders/${scope}`,
-        pm: true,
-        build: () => (
-          <main className="app__content">
-            <FoldersPage scope={scope} />
-          </main>
-        ),
-      };
-    }
+    const tab = scope === 'chats' ? 'messages' : scope;
+    if (path === foldersPath) return page(`folders/${scope}`, <FoldersPage scope={scope} />, tab, true);
     const id = path.match(FOLDER_ROUTE)?.[1];
     if (!id || !getFolder(scope, id)) return null;
-    return {
-      key: `folder/${id}`,
-      pm: true,
-      build: () => (
-        <>
-          <main className="app__content">
-            <FolderPage scope={scope} id={id} />
-          </main>
-          <TabBar active={scope === 'chats' ? 'messages' : scope} onChange={handleTabChange} />
-        </>
-      ),
-    };
+    return page(`folder/${scope}/${id}`, <FolderPage scope={scope} id={id} />, tab, true);
   };
 
   /** Обычный экран приложения: содержимое и нижняя панель разделов */

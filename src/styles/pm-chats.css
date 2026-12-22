@@ -222,13 +222,13 @@ html:has([data-pm]) body {
 
 /* Уведомления папки выключены: то же число в кольце без заливки */
 [data-pm] .badge--quiet,
-[data-pm] .chip[data-tone] .badge--quiet-inverse {
+[data-pm] :is(.chip[data-tone], .fp__preview) .badge--quiet-inverse {
   background: none;
   box-shadow: inset 0 0 0 2px var(--text-secondary);
   color: var(--text-secondary);
 }
 
-[data-pm] .chip[data-tone] .badge--quiet-inverse {
+[data-pm] :is(.chip[data-tone], .fp__preview) .badge--quiet-inverse {
   box-shadow: inset 0 0 0 2px var(--action-primary-text);
   color: var(--action-primary-text);
 }
@@ -671,30 +671,33 @@ html:has([data-pm]) body {
 }
 
 /* Сборники: круг счётчика совпадает по диаметру с высотой чипса. */
-[data-pm] :is(.catalog-library[data-collections], .folder-picker[data-with-tabs]) .screen-header__chips {
+[data-pm] :is(.messages[data-collections], .folder-picker[data-with-tabs]) .screen-header__chips {
   --text-chip: var(--palette-blue-pressed);
 }
 
-[data-pm] :is(.catalog-library[data-collections] .chip--counted, .collection-samples .fp__preview:has(.badge)) {
+[data-pm] :is(.messages[data-collections] .screen-header__chips .chip--counted, .collection-samples .fp__preview:has(.badge)) {
   padding-inline: 0 var(--space-3);
 }
 
-[data-pm] :is(.catalog-library[data-collections] .chip, .folder-picker[data-with-tabs] .chip, .collection-samples .fp__preview) > .badge {
+[data-pm] :is(.messages[data-collections] .screen-header__chips .chip, .folder-picker[data-with-tabs] .chip, .collection-samples .fp__preview) > .badge {
   order: -1;
   width: var(--space-8);
   height: var(--space-8);
   padding: 0;
+}
+
+[data-pm] :is(.messages[data-collections] .screen-header__chips .chip, .folder-picker[data-with-tabs] .chip, .collection-samples .fp__preview) > .badge--neutral {
   background: var(--badge-bg, var(--accent-gradient-badge));
   color: var(--badge-on, var(--palette-white));
 }
 
-[data-pm] :is(.catalog-library[data-collections] .chip, .folder-picker[data-with-tabs] .chip, .collection-samples .fp__preview) > .badge--inverse {
+[data-pm] :is(.messages[data-collections] .screen-header__chips .chip, .folder-picker[data-with-tabs] .chip, .collection-samples .fp__preview) > .badge--inverse {
   background: var(--badge-bg, var(--palette-white));
   color: var(--badge-on, var(--action-primary));
 }
 
 /* Даже длинное название оставляет место для счётчика внутри видимой части ряда. */
-[data-pm] .catalog-library[data-collections] .screen-header__chips .chip {
+[data-pm] .messages[data-collections] .screen-header__chips .chip {
   max-width: 100%;
 }
 
@@ -705,7 +708,7 @@ html:has([data-pm]) body {
 }
 
 /* Сохраняем оттенок сборника под неактивной капсулой. При свайпе его перекрывает подвижная плашка. */
-[data-pm] .catalog-library[data-collections] .screen-header__chips .chip--follow:not([data-filtered], .chip--dragging)::before {
+[data-pm] .messages[data-collections] .screen-header__chips .chip--follow:not([data-filtered], .chip--dragging)::before {
   display: block;
   border: none;
   background: var(--chip-muted, var(--action-secondary));

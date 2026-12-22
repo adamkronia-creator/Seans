@@ -64,7 +64,7 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
   const order = getFolderSections(scope);
   const shift = (id: string, direction: -1 | 1) => {
     const row = menu?.chip.parentElement;
-    if (scope !== 'tasks' || !menu || !row || reducedMotion()) return moveFolderSection(scope, id, direction);
+    if (!menu || !row || reducedMotion()) return moveFolderSection(scope, id, direction);
     // Плашка выбранного сборника — отдельный сосед кнопок. Перемещаем её тем же ходом.
     const elements = Array.from(row.querySelectorAll<HTMLElement>(':scope > :is(.chip, .chips-pill)'));
     const before = elements.map(el => ({ x: el.getBoundingClientRect().left, offset: el.offsetLeft }));
@@ -126,7 +126,7 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
   const node = (
     <>
       {menu && items.length > 0 && <ChipMenu anchor={menu.rect} opener={menu.chip} items={items} onClose={close} />}
-      {editing && !(scope === 'tasks' && sheet) && <ReorderDone />}
+      {editing && !sheet && <ReorderDone />}
       {sheet?.kind === 'remove' && (
         <FolderRemoval
           scope={scope}

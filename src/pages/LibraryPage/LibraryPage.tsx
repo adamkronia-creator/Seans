@@ -104,7 +104,7 @@ function emptyText(marks: Marks, whole: boolean, task: boolean): { title: string
   if (task && !whole) return { title: 'Сборник пуст', text: 'Удерживайте название сборника и выберите «Настроить сборник», чтобы добавить задания.' };
   return whole
     ? { title: 'Пока пусто', text: 'Материалов здесь пока нет.' }
-    : { title: 'Папка пуста', text: 'Чтобы добавить, удерживайте название папки и выберите «Настроить».' };
+    : { title: 'Папка пуста', text: 'Чтобы добавить, удерживайте название папки и выберите «Настроить папку».' };
 }
 
 const whereText = (m: Marks) => (m.favorites ? 'Среди избранного' : '');
@@ -514,7 +514,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     const count = listings[i]?.ids.length ?? 0;
     return {
       follow: true,
-      count: scope === 'tasks' ? count : undefined,
+      count,
       // В стиле «Диалогов» чипсы — отдельные капсулы с зазором 8, а не склеенная лента
       split: !chatLike,
       tone: chatLike ? ('chat' as const) : kind,
@@ -599,7 +599,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   }, [chatLike, index, order, liveOrder, searching, tokens, folders, editing]);
 
   return (
-    <section ref={root} data-collections={scope === 'tasks' || undefined} className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
+    <section ref={root} data-collections className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
       {chatLike ? (
         <ChatsHeader
           status={kind === 'task' ? 'Ваши задания' : 'Ваши опросники'}

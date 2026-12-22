@@ -16,7 +16,7 @@ export function FolderDone() {
   return null;
 }
 
-export function CollectionHeader({ multiple = false }: { multiple?: boolean }) {
+export function CollectionHeader({ title }: { title: string }) {
   return (
     <>
       <TestWallpaper />
@@ -26,7 +26,7 @@ export function CollectionHeader({ multiple = false }: { multiple?: boolean }) {
             aria-label="Назад" onClick={() => goBack('/')}>
             <ArrowLeft aria-hidden="true" />
           </button>
-          <h1 className="task-pass-header__title">{multiple ? 'Настройка сборников' : 'Настройка сборника'}</h1>
+          <h1 className="task-pass-header__title">{title}</h1>
         </div>
       </header>
     </>

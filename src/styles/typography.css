@@ -65,8 +65,6 @@
 .chat__name,
 .test-settings__name,
 .hist-card__title,
-.fp-row__title,
-.fp-pick__title,
 .tf-entry__title {
   font-family: var(--font-family);
   font-size: var(--font-size-name);

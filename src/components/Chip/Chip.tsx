@@ -1,6 +1,7 @@
 import Close from '../../assets/icons/solar/close.svg?react';
 import { collectionPaint } from './collectionPaint';
-import { useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
+import { reducedMotion } from '../../utils/swipe';
+import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { Badge } from '../Badge/Badge';
 import type { Tone } from '../../utils/tone';
 import { askRemoveFolder, useFolderEditing } from '../../data/folderEdit';
@@ -55,6 +56,21 @@ interface ChipProps {
 
 export function Chip({ children, count, muted = false, active = false, onClick, onLongPress, ariaLabel, className, follow = false, icon, split = false, tone, disabled = false, folder, paint }: ChipProps) {
   const editing = useFolderEditing(folder?.scope ?? 'chats') && folder !== undefined;
+  const button = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const chip = button.current;
+    if (!editing || !chip || reducedMotion()) return;
+    // Отпускаем чипс с текущего наклона и не трогаем transform перетаскивания.
+    const wiggle = chip.animate({ rotate: ['-1.4deg', '1.4deg'] }, {
+      duration: 340, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out',
+      delay: chip.matches(':nth-child(even)') ? -170 : 0,
+    });
+    return () => {
+      const rotate = getComputedStyle(chip).rotate;
+      wiggle.cancel();
+      if (!reducedMotion()) chip.animate({ rotate: [rotate, '0deg'] }, { duration: 200, easing: 'ease-out' });
+    };
+  }, [editing]);
   const press = useRef<{ x: number; y: number; timer: number } | null>(null);
   /** Долгое нажатие уже открыло меню: клик, который придёт, когда палец поднимут, не должен выбирать чипс */
   const opened = useRef(false);
@@ -122,7 +138,7 @@ export function Chip({ children, count, muted = false, active = false, onClick, 
     if (!editing) onClick?.();
   };
 
-  const custom = folder?.scope === 'tasks' && (paint?.color || paint?.ink)
+  const custom = folder && (paint?.color || paint?.ink)
     ? collectionPaint(paint.color, paint.ink) : undefined;
   const style = {
     '--badge-bg': paint?.badge,
@@ -136,6 +152,7 @@ export function Chip({ children, count, muted = false, active = false, onClick, 
   return (
     <button
       type="button"
+      ref={button}
       className={cls}
       onClick={onTap}
       onPointerDown={onLongPress ? onPointerDown : undefined}
@@ -164,26 +181,23 @@ export function Chip({ children, count, muted = false, active = false, onClick, 
             <span className="chip__label">{children}</span>
           </span>
         </>
-      ) : folder?.scope === 'tasks' ? (
+      ) : folder ? (
         <span className="chip__collection-name">{children}</span>
       ) : children}
       {hasCount && <Badge count={count} variant={muted ? (active ? 'quiet-inverse' : 'quiet') : active ? 'inverse' : 'neutral'} />}
-      {editing && folder && folder.removable !== false && (
+      {folder && folder.removable !== false && (
         <span
           className="chip__x"
-          role="button"
+          role={editing ? 'button' : undefined}
+          aria-hidden={!editing}
           aria-label={`Удалить ${folder.scope === 'tasks' ? 'сборник' : 'папку'} «${typeof children === 'string' ? children : ''}»`}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
-            askRemoveFolder(folder.scope, folder.id);
+            if (editing) askRemoveFolder(folder.scope, folder.id);
           }}
         >
-          {folder.scope === 'tasks' ? <Close aria-hidden="true" /> : (
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-              <path d="M7 7l10 10M17 7L7 17" />
-            </svg>
-          )}
+          <Close aria-hidden="true" />
         </span>
       )}
     </button>

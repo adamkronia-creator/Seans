@@ -185,12 +185,7 @@
   padding-block: var(--space-4);
 }
 
-.collection-item .fp-icon::before,
-.folder-picker[data-with-tabs] .fp-icon::before {
-  content: none;
-}
-
-.collection-item .fp-icon img {
+.fp-icon img {
   width: 100%;
   height: 100%;
   border-radius: inherit;
