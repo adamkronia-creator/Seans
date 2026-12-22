@@ -108,11 +108,11 @@ export function ResultChoice({ value, text, onChange, onText, locked, canScore, 
   }, [custom, locked]);
 
   return (
-    <FormPanel title="Завершение" diary className={stateStyle ? "task-settings__panel completion tf-entry-panel--state" : "task-settings__panel completion"}
+    <FormPanel title="Завершение" diary className="task-settings__panel completion"
       action={!stateStyle && help?.blank && <OptionHelp id="result" text="Помощь" />}>
       {() => (
         <div>
-          <div className={stateStyle ? "blank-answers" : "completion__options"} role="radiogroup" aria-label="Завершение">
+          <div className={stateStyle ? "panel-rows panel-rows--choices" : "completion__options"} role="radiogroup" aria-label="Завершение">
             {RESULT_MODES.filter(({ id }) => !task || id === 'thanks' || id === 'custom').map(({ id, title }) => (
               <label className={stateStyle ? "blank-answer" : "completion__option"} key={id}>
                 <input className={stateStyle ? "blank-answer__input" : undefined} type="radio" name={name} value={id} checked={value === id}
@@ -206,9 +206,9 @@ export function FormChoice({ forms, value, locked, onChange, stateStyle }: {
   const name = useId();
   if (!forms || forms.length < 2) return null;
   return (
-    <FormPanel title="Форма бланка" diary className={stateStyle ? "task-settings__panel tf-entry-panel--state" : "task-settings__panel"}>
+    <FormPanel title="Форма бланка" diary className="task-settings__panel">
       {() => (
-        <div className={stateStyle ? "blank-answers" : "completion__options"} role="radiogroup" aria-label="Форма бланка">
+        <div className={stateStyle ? "panel-rows panel-rows--choices" : "completion__options"} role="radiogroup" aria-label="Форма бланка">
           {forms.map(form => (
             <label key={form} className={stateStyle ? "blank-answer" : "completion__option"}>
               <input className={stateStyle ? "blank-answer__input" : undefined} type="radio" name={name} value={form} checked={value === form}

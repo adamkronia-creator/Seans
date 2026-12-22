@@ -392,14 +392,9 @@ html:has([data-pm]) body {
   --bg-blur: 24px;
 }
 
-/* Вуаль под списками: нижняя часть обоев тёмная (рассвет), и подписи на ней теряют контраст. Светлая вуаль снизу вверх при тёмном тексте,
-   тёмная при белом; цвета обоев сверху она не меняет. Убрать — --veil: none */
+/* Светлая подложка сохраняет контраст текста даже на тёмных фотографиях. */
 [data-pm] {
-  --veil: linear-gradient(to bottom, transparent 35%, color-mix(in srgb, var(--palette-white) 50%, transparent) 100%);
-}
-
-:root[data-ink='light'] [data-pm] {
-  --veil: linear-gradient(to bottom, transparent 35%, color-mix(in srgb, var(--palette-black) 30%, transparent) 100%);
+  --veil: linear-gradient(rgb(255 255 255 / 60%), rgb(255 255 255 / 60%));
 }
 
 [data-pm] :is(.messages, .chat, .profile, .pe, .test-settings, .events, .fp, .archive) {

@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react';
 import type { TaskInfo } from '../../data/selfTask';
 import { plural, valuesFilled, type TaskValues } from '../../data/taskValues';
+import { FormPanel } from './FormPanel';
+import { TestInfoRow } from './TestSettingsFeed';
 import './SmerResult.css';
 
 function ResultAnswer({ text }: { text?: string }) {
@@ -15,9 +17,9 @@ function DiaryRecord({ value, title }: { value: TaskValues; title?: string }) {
     .filter(({ name, score }) => name || score != null);
   const strength = value.percent.power;
   return (
-    <article className="smer-result__card">
-      {title && <h2 className="smer-result__title">{title}</h2>}
-      <dl className="smer-result__answers">
+    <article className="tf-entry-panel smer-result__card" data-diary>
+      {title && <h2 className="tf-entry-panel__title">{title}</h2>}
+      <dl className="smer-result__answers panel-rows">
         <div>
           <dt>Событие</dt>
           <dd><ResultAnswer text={value.text.situation} /></dd>
@@ -67,26 +69,25 @@ export function SmerResult({ info, values, record }: { info: TaskInfo; values: T
   const title = record ? `Запись №${record}` : entries.length === 1 ? 'Запись дневника' : 'Записи дневника';
   return (
     <>
-      <section className="smer-result__card smer-result__overview">
-        <div className="smer-result__overview-head">
-          <h2 className="smer-result__title">{title}</h2>
-          {!record && entries.length > 1 && (
-            <span className="smer-result__count">
-              {entries.length} {plural(entries.length, ['запись', 'записи', 'записей'])}
-            </span>
-          )}
-        </div>
-        <dl className="smer-result__meta">
-          <div><dt>Дата</dt><dd>{info.date}</dd></div>
-          <div><dt>Время</dt><dd>{info.time}</dd></div>
-          <div><dt>Длительность</dt><dd>{info.duration}</dd></div>
-          {info.age && <div><dt>Возраст</dt><dd>{info.age}</dd></div>}
-        </dl>
-      </section>
+      <FormPanel title={title} className="task-settings__panel" diary
+        action={!record && entries.length > 1 && (
+          <span className="smer-result__count">
+            {entries.length} {plural(entries.length, ['запись', 'записи', 'записей'])}
+          </span>
+        )}>
+        {() => (
+          <ul className="ts-rows ts-info-rows">
+            <TestInfoRow icon="calendar" label="Дата" value={info.date} />
+            <TestInfoRow icon="history" label="Время" value={info.time} />
+            <TestInfoRow icon="stopwatch-play" label="Длительность" value={info.duration} />
+            <TestInfoRow icon="balloon" label="Возраст" value={info.age} />
+          </ul>
+        )}
+      </FormPanel>
       {entries.map(({ value, number }) => (
         <DiaryRecord key={number} value={value} title={entries.length > 1 ? `Запись №${number}` : undefined} />
       ))}
-      {entries.length === 0 && <p className="smer-result__card smer-result__empty">В дневнике пока нет заполненных записей.</p>}
+      {entries.length === 0 && <p className="tf-entry-panel smer-result__card smer-result__empty" data-diary>В дневнике пока нет заполненных записей.</p>}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { taskProse, typo } from '../../utils/typography';
 import './FormPanel.css';
+import './PanelRows.css';
 
 export interface PanelTextEditor {
   title: ReactNode;

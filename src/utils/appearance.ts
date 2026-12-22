@@ -1,14 +1,9 @@
-/**
- * Внешний вид приложения: белая тема или обои с настройками размытия и цвета текста.
- * Для обоев «авто» учитывает яркость изображения (data-ink: dark — тёмный текст, light — белый).
- */
-import { colorPixels, prefersDarkInk, relativeLuminance } from './color';
+import { colorPixels } from './color';
 import dawn from '../assets/bg-default.webp';
 
 const K_COLOR = 'seans-bg-color';
 const K_IMAGE = 'seans-bg-image';
 const K_BLUR = 'seans-blur';
-const K_INK = 'seans-ink';
 /** Отметка: настройки фона сброшены под новый фон по умолчанию */
 const K_RESET = 'seans-bg-default-2';
 /** Список загруженных фонов (JSON: [{id, data}]) и id выбранного */
@@ -16,7 +11,6 @@ const K_LIST = 'seans-bg-list';
 const MAX_SAVED = 8;
 const MAX_SIDE = 1600;
 
-export type InkPref = 'auto' | 'dark' | 'light';
 const DEFAULT_BLUR = 60;
 
 const root = () => document.documentElement;
@@ -41,38 +35,13 @@ export const getBlur = () => {
   const v = get(K_BLUR);
   return v !== null && /^\d{1,2}$/.test(v) ? Math.min(60, Number(v)) : DEFAULT_BLUR;
 };
-export const getInkPref = (): InkPref => {
-  if (isWhiteBackground()) return 'dark';
-  const v = get(K_INK);
-  if (v === 'dark' || v === 'light' || v === 'auto') return v;
-  return get(K_IMAGE) ? 'auto' : 'light';
-};
-
 export function selectWhiteBackground() {
   if (get(K_IMAGE)) saveList(getBackgrounds());
   set(K_COLOR, 'white');
   set(K_IMAGE, null);
   root().style.removeProperty('--user-bg');
   root().dataset.bg = 'white';
-  void applyInk();
-}
-
-/** Яркость картинки: среднее по уменьшенной копии (формула относительной яркости) */
-async function luminanceOf(src: string): Promise<number> {
-  const img = new Image();
-  img.src = src;
-  await img.decode();
-  const w = 32;
-  const h = Math.max(1, Math.round((32 * img.naturalHeight) / img.naturalWidth));
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
-  ctx.drawImage(img, 0, 0, w, h);
-  const d = ctx.getImageData(0, 0, w, h).data;
-  let sum = 0;
-  for (let i = 0; i < d.length; i += 4) sum += relativeLuminance(d[i], d[i + 1], d[i + 2]);
-  return sum / (d.length / 4);
+  void syncChrome(++backgroundRevision);
 }
 
 async function imageTopRGB() {
@@ -101,50 +70,23 @@ async function topColor(): Promise<string | null> {
   if (!layer) return null;
   const [red, green, blue, opacity] = colorPixels('var(--glass-fill-header)', layer);
   const alpha = opacity / 255;
-  const mix = (back: number, front: number) => Math.round(back * (1 - alpha) + front * alpha);
+  const mix = (back: number, front: number) => Math.round((back * 0.4 + 255 * 0.6) * (1 - alpha) + front * alpha);
   return '#' + [mix(r, red), mix(g, green), mix(b, blue)].map((v) => v.toString(16).padStart(2, '0')).join('');
 }
 
-/** Белый текст — тёмная тема системных панелей (строка состояния браузера, полосы прокрутки, поля), тёмный — светлая.
- * Строка браузера красится под верх приложения (`theme-color`), чтобы между ними не было ступеньки и светлой черты */
 async function syncChrome(revision: number) {
-  const light = root().dataset.ink === 'light';
-  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', light ? 'dark' : 'only light');
   const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute('content', light ? '#000000' : '#FFFFFF');
+  meta?.setAttribute('content', '#FFFFFF');
   if (isWhiteBackground()) return;
   try {
     const color = await topColor();
-    if (color && revision === inkRevision) meta?.setAttribute('content', color);
+    if (color && revision === backgroundRevision) meta?.setAttribute('content', color);
   } catch {
     // Картинку не прочитать: остаётся цвет по умолчанию
   }
 }
 
-let inkRevision = 0;
-
-/** Выставляет data-ink по выбору; в режиме «авто» считает по фону */
-async function applyInk() {
-  const revision = ++inkRevision;
-  const pref = getInkPref();
-  let ink = pref === 'auto' ? 'dark' : pref;
-  if (pref === 'auto') {
-    try {
-      ink = prefersDarkInk(await luminanceOf(get(K_IMAGE) ?? dawn)) ? 'dark' : 'light';
-    } catch {
-      // Остаётся тёмный текст.
-    }
-  }
-  if (revision !== inkRevision) return;
-  root().dataset.ink = ink;
-  void syncChrome(revision);
-}
-
-export function setInkPref(pref: InkPref) {
-  if (isWhiteBackground()) return;
-  set(K_INK, pref);
-  void applyInk();
-}
+let backgroundRevision = 0;
 
 export function setBlur(px: number) {
   const v = Math.max(0, Math.min(60, Math.round(px)));
@@ -203,7 +145,7 @@ export async function selectBackground(id: string) {
   if (!found) return;
   set(K_IMAGE, found.data);
   show(found.data);
-  await applyInk();
+  void syncChrome(++backgroundRevision);
 }
 
 /** Удалить загруженный фон; если он был выбран, возвращается фон по умолчанию */
@@ -228,7 +170,7 @@ export async function setBackgroundFromFile(file: File): Promise<boolean> {
     saveList([{ id: `b${Date.now()}`, data }, ...getBackgrounds()]);
     set(K_IMAGE, data);
     show(data);
-    await applyInk();
+    void syncChrome(++backgroundRevision);
     return true;
   } catch {
     return false;
@@ -241,16 +183,17 @@ export function resetBackground() {
   set(K_IMAGE, null);
   root().style.removeProperty('--user-bg');
   root().dataset.bg = '1';
-  void applyInk();
+  void syncChrome(++backgroundRevision);
 }
 
 /** Запуск: применяет сохранённые настройки фона */
 export function initAppearance() {
-  // Фон по умолчанию сменился (портрет, размытие 60, белый текст): один раз сбрасываем прежние локальные настройки; список своих фонов остаётся
+  // data-ink задаёт цвет текста. Все фоны используют светлое оформление.
+  root().dataset.ink = 'dark';
+  // Фон по умолчанию сменился (портрет, размытие 60): один раз сбрасываем прежние локальные настройки; список своих фонов остаётся
   if (get(K_RESET) !== '1') {
     set(K_IMAGE, null);
     set(K_BLUR, null);
-    set(K_INK, null);
     set(K_RESET, '1');
   }
   root().dataset.bg = '1';
@@ -262,5 +205,5 @@ export function initAppearance() {
   }
   const image = get(K_IMAGE);
   if (image) show(image);
-  void applyInk();
+  void syncChrome(++backgroundRevision);
 }

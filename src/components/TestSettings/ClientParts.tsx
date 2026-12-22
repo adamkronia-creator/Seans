@@ -135,7 +135,7 @@ export function ClientIntro({ message, rules, rulesTitle, facts, task = false }:
       ) : (
         <FormPanel title="Параметры" diary>
           {() => (
-            <ul className="tp__facts">
+            <ul className="tp__facts panel-rows">
               {facts.map((fact) => (
                 <li key={fact.text}>
                   {fact.icon}

@@ -1,0 +1,90 @@
+/* Список внутри карточки. Для обычных строк и строк с интерактивной
+   областью расстояние от содержимого до линии одинаковое. */
+[data-pm] :is(.task-settings__panel .ts-rows, .panel-rows) {
+  --panel-divider-gap: var(--space-3);
+  --panel-hit-padding: 0px;
+  --panel-row-gap: calc(2 * (var(--panel-divider-gap) - var(--panel-hit-padding)) + var(--hairline));
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--panel-row-gap);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-pm] :is(.task-settings__panel .ts-rows, .panel-rows) > * {
+  position: relative;
+  min-width: 0;
+  margin-block: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ::before остаётся для маркеров и нумерации. Линия от края до правого поля. */
+[data-pm] :is(.task-settings__panel .ts-rows, .panel-rows) > * + :not(.task-schedule-options)::after,
+[data-pm] .task-settings__panel .task-schedule-options .ts-rows > :first-child::after {
+  content: '';
+  position: absolute;
+  inset-inline: calc(-1 * var(--diary-pad, var(--space-4))) 0;
+  inset-block-start: calc(var(--panel-hit-padding) - var(--panel-divider-gap) - var(--hairline));
+  height: var(--hairline);
+  background: var(--divider);
+  pointer-events: none;
+}
+
+/* При сворачивании параметров линия уходит вместе с первым пунктом. */
+[data-pm] .task-settings__panel .ts-rows > .task-schedule-options {
+  margin-block-start: calc(-1 * var(--panel-row-gap));
+}
+
+.task-settings__panel .task-schedule-options .collapse__inner {
+  margin-inline-start: calc(-1 * var(--diary-pad));
+  padding-inline-start: var(--diary-pad);
+}
+
+[data-pm] .task-settings__panel .task-schedule-options .ts-rows {
+  padding-block-start: var(--panel-row-gap);
+}
+
+/* В строках выбора и действия весь промежуток до линии доступен для касания. */
+[data-pm] .test-document :is(.panel-rows--choices, .panel-rows--actions, .task-journal__records) {
+  --panel-hit-padding: var(--panel-divider-gap);
+  margin-block: calc(-1 * var(--panel-hit-padding));
+}
+
+[data-pm] .test-document .ts-materials.task-settings__materials {
+  --panel-hit-padding: var(--panel-divider-gap);
+}
+
+[data-pm] .test-document .panel-rows :is(.blank-answer, .ts-row--link) {
+  --press-scale: 1;
+  width: 100%;
+  min-height: var(--size-touch);
+  padding: var(--panel-divider-gap) 0;
+  align-items: center;
+  justify-content: flex-start;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-link);
+  font: var(--type-body);
+  text-align: start;
+}
+
+[data-pm] .test-document .panel-rows--choices .blank-answer {
+  color: var(--text-primary);
+}
+
+[data-pm] .test-document .panel-rows--choices .blank-answer:has(:checked) {
+  outline: none;
+  background: transparent;
+  color: var(--text-link);
+}
+
+[data-pm] .test-document .panel-rows--choices .blank-answer:has(:focus-visible) {
+  outline: 2px solid var(--text-link);
+}
+
+[data-pm] .test-document .panel-rows :is(.blank-answer, .ts-row--link):active {
+  background: var(--color-bg-pressed);
+}

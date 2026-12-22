@@ -61,7 +61,7 @@ export function MaterialLinks({ task, onBlank, onExample }: {
   if (!onBlank && !onExample) return null;
   return (
     <section className="tf-entry-panel test-materials" data-diary aria-label="Материалы">
-      <div className="blank-answers test-feed__materials">
+      <div className="panel-rows panel-rows--actions">
         {onBlank && <button className="blank-answer" type="button" onClick={onBlank}>{task ? 'Бланк задания' : 'Бланк тестирования'}</button>}
         {onExample && <button className="blank-answer" type="button" onClick={onExample}>{task ? 'Пример выполнения' : 'Пример заключения'}</button>}
       </div>

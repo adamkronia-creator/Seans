@@ -1,19 +1,16 @@
-import { useRef, useState, type CSSProperties } from 'react';
+import { useRef, useState } from 'react';
 import './BackgroundControls.css';
-import '../../styles/segmented-control.css';
 import '../AttachSheet/AttachSheet.css';
 import { addToNamedAlbum } from '../../data/profile';
 import { uploadPhotos } from '../Profile/upload';
 import dawn from '../../assets/bg-default.webp';
 import { IconSheetPalette } from '../icons';
 import IconBlur from '../../assets/icons/solar/radial-blur.svg?react';
-import IconText from '../../assets/icons/solar/text-format.svg?react';
 import { IconCamera, IconCheck } from '../Profile/ProfileIcons';
 import {
   currentBackgroundId,
   getBackgrounds,
   getBlur,
-  getInkPref,
   isWhiteBackground,
   removeBackground,
   resetBackground,
@@ -21,21 +18,12 @@ import {
   selectWhiteBackground,
   setBackgroundFromFile,
   setBlur,
-  setInkPref,
-  type InkPref,
 } from '../../utils/appearance';
-
-const INKS: { id: InkPref; label: string }[] = [
-  { id: 'auto', label: 'Авто' },
-  { id: 'dark', label: 'Тёмный' },
-  { id: 'light', label: 'Белый' },
-];
 
 /** Выбор белой темы или обоев и их настройка. */
 export function BackgroundControls() {
   const file = useRef<HTMLInputElement>(null);
   const [blur, setBlurState] = useState(getBlur);
-  const ink = getInkPref();
   const [failed, setFailed] = useState(false);
   const [, setTick] = useState(0);
   const refresh = () => setTick((n) => n + 1);
@@ -166,34 +154,6 @@ export function BackgroundControls() {
           />
         </section>
 
-        <section className="sheet__card bg-sheet__card">
-          <div className="bg-sheet__label" id="bg-ink-label">
-            <IconText className="sheet__toggle-icon" aria-hidden="true" />
-            <span>Цвет текста</span>
-          </div>
-          <div
-            className="segmented-control"
-            role="radiogroup"
-            aria-labelledby="bg-ink-label"
-            style={{ '--seg-i': Math.max(0, INKS.findIndex((x) => x.id === ink)), '--seg-n': INKS.length } as CSSProperties}
-          >
-            {INKS.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={ink === id}
-                className="segmented-control__item"
-                onClick={() => {
-                  setInkPref(id);
-                  refresh();
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </section>
       </>}
     </>
   );

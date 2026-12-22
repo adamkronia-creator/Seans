@@ -5,7 +5,6 @@
 .task-document {
   --task-option-inset: var(--space-4);
   --task-option-icon: var(--size-icon-lg);
-  --task-option-divider-gap: var(--space-3);
 }
 
 .task-notes {
@@ -30,10 +29,6 @@
   padding: 0;
 }
 
-[data-pm] .task-settings__panel .ts-rows {
-  row-gap: calc(var(--task-option-divider-gap) * 2 + var(--hairline));
-}
-
 [data-pm] :is(.task-settings__panel .ts-rows > .ts-row, .ts-materials.task-settings__materials .ts-row--link) {
   min-height: 0;
   gap: var(--task-option-inset);
@@ -55,18 +50,6 @@
   font-weight: var(--font-weight-regular);
 }
 
-[data-pm] :is(.task-settings__panel .ts-row + .ts-row, .ts-materials.task-settings__materials > li + li > .ts-row)::before {
-  content: '';
-  position: absolute;
-  display: block;
-  inset: auto;
-  inset-block-start: calc(-1 * (var(--task-option-divider-gap) + var(--hairline)));
-  inset-inline: calc(var(--task-option-inset) * 2 + var(--task-option-icon)) 0;
-  block-size: var(--hairline);
-  background: var(--divider);
-  pointer-events: none;
-}
-
 [data-pm] .test-settings--compact .ts-materials.task-settings__materials {
   border: var(--hairline) solid var(--divider);
   box-shadow: none;
@@ -76,15 +59,11 @@
   display: grid;
   row-gap: var(--hairline);
   background: var(--glass-card);
-  padding-block: calc(var(--task-option-inset) - var(--task-option-divider-gap));
+  padding-block: calc(var(--task-option-inset) - var(--space-3));
 }
 
 [data-pm] .ts-materials.task-settings__materials .ts-row--link {
-  padding-block: var(--task-option-divider-gap);
-}
-
-[data-pm] .ts-materials.task-settings__materials > li + li > .ts-row::before {
-  inset-block-start: calc(-1 * var(--hairline));
+  padding-block: var(--space-3);
 }
 
 [data-pm] .ts-materials.task-settings__materials .ts-row__link {
@@ -179,34 +158,8 @@
 
 .task-settings__variant-list .blank-answer {
   width: 100%;
-  text-align: center;
+  text-align: start;
   overflow-wrap: anywhere;
-}
-
-.task-settings__panel .task-schedule-options {
-  --schedule-gap: calc(var(--task-option-divider-gap) * 2 + var(--hairline));
-  margin-block-start: calc(-1 * var(--schedule-gap));
-}
-
-[data-pm] .test-feed .task-settings__panel .ts-rows > li.task-schedule-options::before {
-  display: none;
-}
-
-.task-settings__panel .task-schedule-options .ts-rows {
-  padding-block-start: var(--schedule-gap);
-}
-
-.task-settings__panel .task-schedule-options .ts-row:first-child::before {
-  content: '';
-  position: absolute;
-  inset-inline: calc(var(--task-option-inset) + var(--task-option-icon)) 0;
-  top: calc(-1 * (var(--task-option-divider-gap) + var(--hairline)));
-  height: var(--hairline);
-  background: var(--divider);
-}
-
-[data-pm] .task-document .task-settings__panel .ts-rows > .ts-row + .ts-row::before {
-  inset-inline: calc(var(--task-option-inset) + var(--task-option-icon)) 0;
 }
 
 .task-document .ts-row__icon .tp__fact-icon {
