@@ -215,6 +215,22 @@ test('капсула поиска заданий показывает и под�
   assert.equal(lib.withTaskSearchFacets(tests), tests);
 });
 
+test('узкие темы светлого поиска находят задания и не меняют исходный каталог', () => {
+  const search = lib.withTaskSearchFacets(tasks);
+  const labels = (id) => search.facets.find((f) => f.id === id).options.map((o) => o.label);
+  assert.deepEqual(labels('shape'), ['Ответ', 'Пошаговое', 'Дневник']);
+  assert.deepEqual(labels('stage'), ['Знакомство', 'Диагностика', 'Терапия', 'Закрепление']);
+  assert.deepEqual(labels('goal'), ['Осознание', 'Анализ', 'Коррекция', 'Навык']);
+  const counts = facetCounts(search, view(), allTasks).domain;
+  assert.equal(Object.keys(counts).length, 12);
+  for (const [id, count] of Object.entries(counts)) assert.ok(count > 0, id);
+  const find = (id) => ids(search, allTasks, view('', { domain: [id] }));
+  assert.deepEqual(find('values'), ['choice']);
+  assert.deepEqual(find('desires').sort(), ['choice', 'secret']);
+  assert.deepEqual(find('responsibility'), ['pie']);
+  assert.deepEqual(tasks.byId.get('pie').d.facets.domain, ['guilt']);
+});
+
 test('вкладки подходов сохраняют запрос и остальные условия, а «Все» снимает только подход', () => {
   const catalog = lib.withTaskSearchFacets(tasks);
   const filters = { approach: ['cbt'], domain: ['anxiety'], time: ['fast'] };

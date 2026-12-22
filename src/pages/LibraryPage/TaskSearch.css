@@ -46,7 +46,7 @@
 }
 
 [data-task-filters] .filter-group__title svg {
-  color: var(--palette-blue-pressed);
+  color: var(--action-primary);
   font-size: var(--space-5);
   flex: none;
 }

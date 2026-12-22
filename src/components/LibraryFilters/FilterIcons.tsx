@@ -1,12 +1,12 @@
 // Значки — Solar Icons (480 Design, CC BY 4.0), см. assets/icons/solar. Размер задаётся кеглем (1em), цвет — currentColor.
 export { default as IconSliders } from '../../assets/icons/solar/tuning-2.svg?react';
 
-import Topic from '../../assets/icons/solar/tag.svg?react';
-import Approach from '../../assets/icons/solar/routing-3.svg?react';
+import Topic from '../../assets/icons/solar/magnifier.svg?react';
+import Approach from '../../assets/icons/solar/signpost-2.svg?react';
 import Format from '../../assets/icons/solar/clipboard-list.svg?react';
 import Time from '../../assets/icons/solar/clock-circle.svg?react';
-import Difficulty from '../../assets/icons/solar/slider-vertical-minimalistic.svg?react';
-import Stage from '../../assets/icons/solar/list-ordered.svg?react';
+import Difficulty from '../../assets/icons/solar/chart-2.svg?react';
+import Stage from '../../assets/icons/solar/routing-3.svg?react';
 import Place from '../../assets/icons/solar/map-point.svg?react';
 import Frequency from '../../assets/icons/solar/history.svg?react';
 import Goal from '../../assets/icons/solar/flag.svg?react';

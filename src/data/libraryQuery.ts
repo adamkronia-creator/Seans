@@ -114,20 +114,56 @@ export function catalogOf(kind: Kind, items: LibraryItem[]): Catalog {
   return catalog;
 }
 
+// В светлом поиске задание может относиться сразу к нескольким узким темам.
+const searchDomains: Option[] = [
+  { id: 'anxiety', label: 'Тревога' },
+  { id: 'mood', label: 'Депрессия' },
+  { id: 'burnout', label: 'Выгорание' },
+  { id: 'guilt', label: 'Вина' },
+  { id: 'responsibility', label: 'Ответственность' },
+  { id: 'thoughts', label: 'Мысли' },
+  { id: 'values', label: 'Ценности' },
+  { id: 'desires', label: 'Желания' },
+  { id: 'selfcompassion', label: 'Самокритика' },
+  { id: 'support', label: 'Поддержка' },
+  { id: 'communication', label: 'Общение' },
+  { id: 'boundaries', label: 'Границы' },
+];
+
+const taskDomains: Record<string, string[]> = {
+  activation: ['mood', 'burnout'],
+  pie: ['guilt', 'responsibility'],
+  choice: ['values', 'desires'],
+  secret: ['desires'],
+  'self-compassion': ['selfcompassion', 'support'],
+  'assertive-no': ['communication', 'boundaries'],
+};
+
+const searchLabels: Record<string, Record<string, string>> = {
+  shape: { short: 'Ответ' },
+  stage: { work: 'Терапия' },
+  goal: { skills: 'Навык' },
+  authorship: { standard: 'Оригинал' },
+};
+
 // В капсуле поиска видны даже подходы, для которых в библиотеке пока нет заданий.
 // Список условий и подписи должны совпадать в капсуле, окне фильтров и выбранных чипсах.
 export function withTaskSearchFacets(catalog: Catalog): Catalog {
   if (catalog.kind !== 'task') return catalog;
-  const facets = catalog.facets.map((facet) => {
-    if (facet.id === 'approach') {
-      return { ...facet, options: [...APPROACHES, ...facet.options.filter((o) => o.id === NONE)] };
-    }
-    if (facet.id === 'authorship') {
-      return { ...facet, options: facet.options.map((o) => o.id === 'standard' ? { ...o, label: 'Оригинал' } : o) };
-    }
-    return facet;
+  const entries = catalog.entries.map((entry) => {
+    const domain = taskDomains[entry.item.id];
+    if (!domain) return entry;
+    const facets = { ...entry.d.facets, domain };
+    return { ...entry, d: { ...entry.d, facets } };
   });
-  return { ...catalog, facets };
+  const facets = catalog.facets.map((facet) => {
+    const options = facet.id === 'domain' ? searchDomains : facet.id === 'approach' ? APPROACHES : null;
+    if (options) return { ...facet, options: [...options, ...facet.options.filter((o) => o.id === NONE)] };
+    const labels = searchLabels[facet.id];
+    if (!labels) return facet;
+    return { ...facet, options: facet.options.map((o) => ({ ...o, label: labels[o.id] ?? o.label })) };
+  });
+  return { ...catalog, entries, facets, byId: new Map(entries.map((entry) => [entry.item.id, entry])) };
 }
 
 export function withTaskVariants(catalog: Catalog, baseIds: ReadonlySet<string>): Catalog {
