@@ -76,7 +76,8 @@ interface Props {
   initial?: string[];
   onClose: () => void;
   onOpen: (id: string, origin: HTMLElement) => void;
-  renderRow?: (id: string, open: (origin: HTMLElement) => void, remove?: () => void) => ReactNode;
+  renderRow?: (id: string, open: (origin: HTMLElement) => void, recent?: { selected: boolean; select: () => void }) => ReactNode;
+  removalDock?: (remove: () => void, cancel: () => void) => ReactNode;
   resultsLabel?: string;
   emptyText?: string;
   notice?: ReactNode;
@@ -88,12 +89,15 @@ interface Props {
 }
 
 export function SearchHub({
-  scope, query, entries, initial = [], onClose, onOpen, renderRow, resultsLabel = 'Результаты',
+  scope, query, entries, initial = [], onClose, onOpen, renderRow, removalDock, resultsLabel = 'Результаты',
   emptyText, emptyRecent, notice, tools, topics, filterKey, dock, showAll, pager, keyboardOverlay,
 }: Props) {
   const { top } = useLayer();
-  useBackHandler(true, onClose);
-  useEffect(() => top ? guardBack(onClose) : undefined, [top, onClose]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const cancel = useCallback(() => setSelected(null), []);
+  const back = selected ? cancel : onClose;
+  useBackHandler(true, back);
+  useEffect(() => top ? guardBack(back) : undefined, [top, back]);
   const [chatIndex, setChatIndex] = useState(0);
   const index = pager?.index ?? chatIndex;
   const setIndex = pager?.onSelect ?? setChatIndex;
@@ -149,6 +153,10 @@ export function SearchHub({
   }, [keyboardOverlay]);
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const visits = recent.flatMap((id) => byId.get(id) ?? []);
+  const canSelect = top && !index && !showAll && !query.trim() && !filterKey && !pager?.pages[0]?.filtered;
+  useLayoutEffect(() => {
+    if (selected && (!canSelect || !recent.includes(selected))) cancel();
+  }, [canSelect, recent, selected, cancel]);
   const shortcuts = entries.filter((entry) => entry.kind === 'person');
   const updateRecent = (ids: string[]) => {
     save(scope, ids);
@@ -205,13 +213,19 @@ export function SearchHub({
                 {recentMode ? 'Недавние' : resultsLabel}
                 {!recentMode && <Badge count={rows.length} variant="neutral" showZero />}
               </h2>
-              {recentMode && visits.length > 0 && <button type="button" className="hub-clear" onClick={() => updateRecent([])}>Очистить</button>}
+              {recentMode && !selected && visits.length > 0 && <button type="button" className="hub-clear" onClick={() => updateRecent([])}>Очистить</button>}
             </div>
           )}
           {!recentMode && !emptySearch && notice}
           {rows.length ? <ResultRows>{rows.map((entry) => renderRow
-            ? renderRow(entry.id, (origin) => onOpen(entry.id, origin),
-              recentMode ? () => updateRecent(recent.filter((id) => id !== entry.id)) : undefined)
+            ? renderRow(entry.id, recentMode && selected === entry.id ? cancel : (origin) => onOpen(entry.id, origin),
+              recentMode && removalDock ? {
+                selected: selected === entry.id,
+                select: () => {
+                  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+                  setSelected(entry.id);
+                },
+              } : undefined)
             : button(entry, false))}</ResultRows> : (
             <ChatEmpty scene="search" title={recentMode ? emptyRecent?.title ?? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
               text={hint} />
@@ -243,7 +257,9 @@ export function SearchHub({
       </div>
       <SwipePager index={index} pages={pages} onIndexChange={setIndex} onPosition={onPosition}
         onDrag={(value) => setDrag(value === null ? null : Math.max(0, Math.min(pages.length - 1, Math.round(value))))} />
-      {dock}
+      {selected && canSelect && removalDock
+        ? removalDock(() => updateRecent(recent.filter((id) => id !== selected)), cancel)
+        : dock}
     </section>
   );
 }

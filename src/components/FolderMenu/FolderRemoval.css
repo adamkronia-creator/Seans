@@ -28,7 +28,7 @@
   color: var(--text-secondary);
 }
 
-.collection-removal + .filter-dock .settings-actions button:first-child svg {
+.removal-dock.filter-dock .settings-actions button:first-child svg {
   color: var(--palette-red);
 }
 

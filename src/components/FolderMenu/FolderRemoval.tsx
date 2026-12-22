@@ -21,8 +21,6 @@ export function FolderRemoval({ scope, name, onConfirm, onClose }: RemovalProps 
   useSheet(onClose);
   const dockId = useId();
   const description = useId();
-  const [host, setHost] = useState<HTMLDivElement | null>(null);
-  useTabAction({ icon: 'close', label: 'Закрыть без удаления', host, disabled: false, onClick: onClose, onLeave: onClose });
   return (
     <SheetOverlay onClose={onClose}>
       <div className="sheet filter-sheet collection-removal" role="dialog" aria-modal="true"
@@ -35,12 +33,20 @@ export function FolderRemoval({ scope, name, onConfirm, onClose }: RemovalProps 
           </div>
         </div>
       </div>
-      <div id={dockId} ref={setHost} className="action-dock filter-dock" data-no-swipe="">
-        <div className="settings-actions">
-          <button type="button" onClick={onConfirm}><Trash aria-hidden="true" />Удалить</button>
-          <button type="button" onClick={onClose}><Close aria-hidden="true" />Отмена</button>
-        </div>
-      </div>
+      <RemovalDock id={dockId} onConfirm={onConfirm} onClose={onClose} />
     </SheetOverlay>
+  );
+}
+
+export function RemovalDock({ id, onConfirm, onClose }: Omit<RemovalProps, 'name'> & { id?: string }) {
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  useTabAction({ icon: 'close', label: 'Закрыть без удаления', host, disabled: false, onClick: onClose, onLeave: onClose });
+  return (
+    <div id={id} ref={setHost} className="action-dock filter-dock removal-dock" data-no-swipe="">
+      <div className="settings-actions">
+        <button type="button" onClick={onConfirm}><Trash aria-hidden="true" />Удалить</button>
+        <button type="button" onClick={onClose}><Close aria-hidden="true" />Отмена</button>
+      </div>
+    </div>
   );
 }

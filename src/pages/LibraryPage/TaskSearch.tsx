@@ -8,7 +8,7 @@ import { toggleOption } from '../../data/libraryView';
 import { taskNote } from '../../data/taskNote';
 import { Chip } from '../../components/Chip/Chip';
 import type { SearchResult } from '../../utils/searchIndex';
-import Trash from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
+import { useLongPress } from '../../utils/useLongPress';
 import './TaskSearch.css';
 
 export const TASK_HINTS = ['Например, тревога', 'Например, самокритика', 'Например, дневник мыслей'];
@@ -89,28 +89,24 @@ interface RowProps {
   favorite: boolean;
   onFavorite: () => void;
   onOpen: (origin: HTMLElement) => void;
-  onRemove?: () => void;
+  selection?: { selected: boolean; select: () => void };
 }
 
-export function TaskSearchRow({ entry: { item }, search, favorite, onFavorite, onOpen, onRemove }: RowProps) {
+export function TaskSearchRow({ entry: { item }, search, favorite, onFavorite, onOpen, selection }: RowProps) {
+  const { handlers, swallow } = useLongPress(selection?.select);
   return (
-    <div className="task-match" data-row={item.id} data-hscroll={onRemove ? 'reveal' : undefined}>
-      <div className="task-match__body">
-        <button type="button" className="hub-row" onClick={(event) => onOpen(event.currentTarget)}>
-          <img className="hub-picture" src={item.icon} alt="" draggable={false} />
-          <span className="hub-caption">
-            <strong><Highlight text={item.title} words={search?.words} /></strong>
-            <span className="task-match__note"><Highlight text={taskNote(item)} words={search?.words} /></span>
-          </span>
-        </button>
-        <FavoriteButton plain title={item.title} favorite={favorite} onToggle={onFavorite} />
-      </div>
-      {onRemove && (
-        <button type="button" className="task-match__remove" aria-label={`Убрать из недавних — ${item.title}`} onClick={onRemove}>
-          <Trash aria-hidden="true" />
-          Убрать
-        </button>
-      )}
+    <div className="task-match" data-row={item.id} data-selected={selection?.selected || undefined}>
+      <button type="button" className="hub-row" {...handlers} aria-pressed={selection?.selected}
+        onClick={(event) => {
+          if (!swallow(event)) onOpen(event.currentTarget);
+        }}>
+        <img className="hub-picture" src={item.icon} alt="" draggable={false} />
+        <span className="hub-caption">
+          <strong><Highlight text={item.title} words={search?.words} /></strong>
+          <span className="task-match__note"><Highlight text={taskNote(item)} words={search?.words} /></span>
+        </span>
+      </button>
+      <FavoriteButton plain title={item.title} favorite={favorite} onToggle={onFavorite} />
     </div>
   );
 }

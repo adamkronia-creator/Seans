@@ -1,3 +1,4 @@
+import { RemovalDock } from '../../components/FolderMenu/FolderRemoval';
 import { getFolder } from '../../data/folders';
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type UIEvent } from 'react';
@@ -681,13 +682,14 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           entries={pager?.pages[0].entries ?? matches.map(searchEntry)}
           pager={pager} keyboardOverlay={taskSearch}
           emptyRecent={taskSearch ? { title: 'Здесь ничего нет', text: 'Откройте любой материал, чтобы сохранить его здесь' } : undefined}
-          renderRow={taskSearch ? (id, onOpen, onRemove) => (
+          removalDock={taskSearch ? (remove, cancel) => <RemovalDock onConfirm={remove} onClose={cancel} /> : undefined}
+          renderRow={taskSearch ? (id, onOpen, selection) => (
             <TaskSearchRow key={id} entry={catalog.byId.get(id)!} search={results?.search}
               favorite={favorites.has(id)} onFavorite={() => onSetFavorites([id], !favorites.has(id))}
-              onOpen={onOpen} onRemove={onRemove} />
+              onOpen={onOpen} selection={selection} />
           ) : undefined}
           resultsLabel={taskSearch ? 'Найдено' : undefined}
-          emptyText={taskSearch ? 'Вероятно, искомый материал ещё не добавлен или произошла ошибка в запросе' : undefined}
+          emptyText={taskSearch ? 'Вероятно, материал ещё не добавлен или произошла ошибка в запросе' : undefined}
           notice={taskSearch && <SearchNotice search={results?.search} />}
           tools={!taskSearch && <SearchFilters catalog={catalog} matches={matches} tokens={tokens} />}
           topics={<SearchTopics catalog={catalog} taskCovers={taskSearch} />}
