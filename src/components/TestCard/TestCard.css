@@ -67,15 +67,6 @@
   -webkit-line-clamp: 2;
 }
 
-/* Дата: один спокойный цвет; состояние тестов и так видно по заголовку раздела */
-.test-card__date {
-  flex-shrink: 0;
-  color: var(--color-text-caption);
-  font-size: var(--font-size-xs);
-  font-variant-numeric: tabular-nums;
-  line-height: var(--line-height-xs);
-}
-
 .test-card__description {
   overflow: hidden;
   color: var(--color-text-secondary);

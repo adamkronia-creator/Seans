@@ -31,10 +31,6 @@
   }
 }
 
-.catalog-library .chats-header__belt {
-  display: none;
-}
-
 [data-pm] .catalog-library .library-page__list:empty {
   display: none;
 }

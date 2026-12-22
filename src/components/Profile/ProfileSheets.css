@@ -26,17 +26,6 @@
   object-fit: cover;
 }
 
-.pf-tile--add {
-  color: var(--color-accent);
-  font-size: var(--size-icon);
-}
-
-.pf-tile--add span {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-xs);
-}
-
 /* Выбранное сейчас: рамка внутри плитки и галочка в углу */
 .pf-tile--on {
   outline: 2px solid var(--color-accent);
@@ -84,8 +73,6 @@
   text-align: center;
 }
 
-/* Заголовок группы «Фон приложения» под сеткой обложки */
-
 /* В окне новой системы сетка — как галерея на странице профиля: поля карточки 12, плитки 4 между собой, скругление 8 (20 минус 12) */
 [data-pm] .pf-grid {
   gap: var(--space-1);
@@ -101,7 +88,6 @@
   outline-color: var(--action-primary);
 }
 
-[data-pm] .pf-tile--add,
 [data-pm] .pf-check {
   color: var(--text-link);
 }

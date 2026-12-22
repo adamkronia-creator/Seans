@@ -8,7 +8,7 @@ import './CrossPost.css';
 
 /*
  * Публикация поста канала в Telegram и ВК на экранах: цветная плашка сети, полоса «Также в…» над полем ввода,
- * состояние отправки в строке поста и окно с причиной, если не вышло. Данные и «сервер» — data/integrations.ts.
+ * состояние отправки в меню поста и окно с причиной, если не вышло. Данные и «сервер» — data/integrations.ts.
  */
 
 /** Плашка сети: монограмма на цветном квадрате. Логотипов Telegram и ВК в приложении нет — плашки отличаются буквами и цветом */
@@ -25,48 +25,6 @@ function Mark({ state }: { state: Crosspost['state'] }) {
   if (state === 'sent') return <IconCheckMark className="cross-mark cross-mark--ok" aria-hidden="true" />;
   if (state === 'sending') return <IconClockLine className="cross-mark" aria-hidden="true" />;
   return <IconWarning className="cross-mark cross-mark--bad" aria-hidden="true" />;
-}
-
-/**
- * Состояние поста в сетях, в нижней строке поста: плашка сети и отметка — часы (идёт отправка), галочка (вышел), треугольник (не вышел, есть причина и «Повторить»).
- * Нажатие на плашку неудачи открывает окно; у вышедшего поста со ссылкой — саму запись в сети.
- */
-export function CrossStatus({ items, onFailed }: { items: Crosspost[]; onFailed: (network: Network) => void }) {
-  return (
-    <span className="cross-status">
-      {items.map((c) => {
-        const label = crosspostLabel(c);
-        const body = (
-          <>
-            <NetworkTile network={c.network} size={16} />
-            <Mark state={c.state} />
-            {c.state === 'failed' && <span className="cross-chip__text">{c.op === 'edit' ? 'Не обновлено' : 'Не отправлено'}</span>}
-          </>
-        );
-        const cls = `cross-chip cross-chip--${c.state}`;
-        if (c.state === 'failed') {
-          return (
-            <button key={c.network} type="button" className={cls} aria-label={`${label}. Подробнее`} onClick={() => onFailed(c.network)}>
-              {body}
-            </button>
-          );
-        }
-        if (c.url) {
-          const url = c.url;
-          return (
-            <button key={c.network} type="button" className={cls} aria-label={`${label}. Открыть`} onClick={() => window.open(url, '_blank', 'noopener,noreferrer')}>
-              {body}
-            </button>
-          );
-        }
-        return (
-          <span key={c.network} className={cls} role="img" aria-label={label}>
-            {body}
-          </span>
-        );
-      })}
-    </span>
-  );
 }
 
 /**

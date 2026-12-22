@@ -236,10 +236,6 @@ export function usePersonName(id: string): string {
   return id === ME ? profile.name : nameOf(id);
 }
 
-export function PersonName({ id }: { id: string }) {
-  return <>{usePersonName(id)}</>;
-}
-
 interface PersonRowProps {
   id: string;
   note?: ReactNode;

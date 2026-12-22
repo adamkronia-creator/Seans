@@ -142,12 +142,6 @@ button.chat-item__button[data-pressed] {
   margin-block: 0;
 }
 
-.chat-item__chevron {
-  flex-shrink: 0;
-  color: var(--text-icon);
-  font-size: var(--size-icon-lg);
-}
-
 /* Долгое нажатие не выделяет текст и не зовёт системное меню */
 .chat-item__button {
   -webkit-touch-callout: none;

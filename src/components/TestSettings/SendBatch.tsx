@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { CHATS } from '../../data/chats';
+import { CHATS, SELF_ID } from '../../data/chats';
 import { sendMessage } from '../../data/chatStore';
 import { logStep } from '../../data/clientStore';
 import { conclusionFor } from '../../data/conclusions';
@@ -15,7 +15,6 @@ import { FormMenu } from './FormMenu';
 import { FormChoice, ResultChoice, TaskResultChoice } from './ResultChoice';
 import { CollapseCard } from './TestBlank';
 import { MessageField, Row } from './TestSettings';
-import { SELF_ID } from './TestActions';
 import './SendBatch.css';
 
 /** Настройки одного теста перед отправкой: те же, что на экране «Настройка теста» */

@@ -37,7 +37,6 @@
 }
 
 /* ——— Заголовок раздела ——— */
-.events__title,
 .fp__title,
 .pe__title,
 .profile__card-title,
@@ -84,11 +83,9 @@
 /* ——— Текст для чтения ——— */
 .case-card__text,
 .case-card__list,
-.ts-desc,
 .blank-rules,
 .blank-question__prompt,
 .cc-scale__text,
-.cc-level p,
 .cc-validity,
 .tp__facts,
 .tp__done-text,

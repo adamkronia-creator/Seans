@@ -57,10 +57,6 @@
   touch-action: none;
 }
 
-.fs-row__grip--off {
-  opacity: 0.4;
-}
-
 .fs-row__body {
   display: flex;
   flex: 1;

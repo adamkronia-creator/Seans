@@ -769,18 +769,6 @@
   font-size: var(--size-icon-lg);
 }
 
-/* «Создать общий чат» и «Создать канал» — как «Фото профиля» и «Обложка» в редактировании профиля: просвет 1 px между строками, строка 64, поля 12 / 16, подпись прежняя, акцентная */
-[data-pm] .fp__card:not(.fp__delete) > .gu-rows.gu-rows--split {
-  gap: 1px; /* grid:ok — просвет-разделитель 1 px */
-  background: none;
-}
-
-[data-pm] .gu-rows--split > .gu-row {
-  min-height: var(--row-h-2);
-  padding: var(--space-2) var(--row-pad-x); /* 48 круг + 8 + 8 = 64, как строка контакта */
-  background: var(--glass-card);
-}
-
 /* Окно «Выберите фотографию», как в Telegram: плитки по три в ряд на всю ширину окна, первая — камера, затем «Из файлов» и свои фото */
 .gu-gallery {
   display: grid;
@@ -817,28 +805,12 @@
   object-fit: cover;
 }
 
-/* Значок строки стоит в круге размером с аватар контакта (48): значок вровень с аватарами, подпись вровень с именами */
-[data-pm] .gu-rows--split .gu-row__icon {
-  align-items: center;
-  justify-content: center;
-  width: var(--space-12);
-  height: var(--space-12);
-  border-radius: var(--radius-full);
-  background: var(--glass-icon-disc);
-}
-
 /* Отступ от разделителя до первой строки и от последней до края панели — как между строками (аватары 48 в строках 64: просвет 16) */
 [data-pm] .gu-rows--inset::before,
 [data-pm] .gu-rows--inset::after {
   content: '';
   flex-shrink: 0;
   height: var(--space-2);
-}
-
-/* Блок «Создать»: строки лежат на своей подложке, поэтому отступ тоже — иначе скругление карточки пропадает */
-[data-pm] .gu-rows--split.gu-rows--inset::before,
-[data-pm] .gu-rows--split.gu-rows--inset::after {
-  background: var(--glass-card);
 }
 
 /* Просвет 1 px между строками не должен появляться между отступом и строкой */

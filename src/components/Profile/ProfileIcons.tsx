@@ -8,7 +8,6 @@ export { default as IconWallpaper } from '../../assets/icons/solar/smartphone.sv
 export { default as IconCover } from '../../assets/icons/solar/gallery-wide.svg?react';
 export { default as IconCaption } from '../../assets/icons/solar/align-left.svg?react';
 export { default as IconAlbum } from '../../assets/icons/solar/album.svg?react';
-export { default as IconChevronRight } from '../../assets/icons/solar/alt-arrow-right.svg?react';
 export { default as IconDownload } from '../../assets/icons/solar/download.svg?react';
 export { default as IconHeartLine } from '../../assets/icons/solar/heart.svg?react';
 export { default as IconHeartFill } from '../../assets/icons/solar/heart-bold.svg?react';

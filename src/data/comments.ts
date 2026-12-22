@@ -37,7 +37,6 @@ export const useComments = (chatId: string, postId: string): Comment[] => useSyn
 /** Весь набор комментариев: лента постов берёт из него числа, не подписываясь на каждый пост отдельно */
 export const useCommentsStore = (): Record<string, Comment[]> => useSyncExternalStore(subscribe, () => store);
 export const countIn = (snapshot: Record<string, Comment[]>, chatId: string, postId: string): number => (snapshot[key(chatId, postId)] ?? EMPTY).length;
-export const useCommentCount = (chatId: string, postId: string): number => useSyncExternalStore(subscribe, () => (store[key(chatId, postId)] ?? EMPTY).length);
 
 export function addComment(chatId: string, postId: string, author: string, text: string) {
   const t = text.trim();

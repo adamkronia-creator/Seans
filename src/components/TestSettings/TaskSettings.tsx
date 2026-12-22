@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { ChipMenu } from '../FolderMenu/ChipMenu';
 import { Toast } from '../Toast/Toast';
-import { SELF_ID } from './TestActions';
+import { SELF_ID } from '../../data/chats';
 import { PreviewSheet, SendSheet } from './SendSheet';
 import { SettingChoice } from './TestSettings';
 import { TestInfoRow, TestSettingsFeed } from './TestSettingsFeed';

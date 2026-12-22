@@ -53,6 +53,7 @@ export interface Chat {
   empty?: boolean;
 }
 
+export const SELF_ID = 'favorites';
 export const CURRENT_USER = { name: 'Вы', avatar: userAvatar };
 
 export const CATEGORIES: { id: ChatCategory; label: string }[] = [
@@ -64,7 +65,7 @@ export const CATEGORIES: { id: ChatCategory; label: string }[] = [
 // Тестовые данные. Тексты и время, кроме первых двух чатов, придуманы.
 export const CHATS: Chat[] = [
   {
-    id: 'favorites',
+    id: SELF_ID,
     name: 'Избранное',
     favorites: true,
     lastMessage: 'Здесь можно сохранять сообщения',

@@ -6,4 +6,3 @@ export { default as IconFolderPlus } from '../../assets/icons/solar/add-folder.s
 export { default as IconArchive } from '../../assets/icons/solar/archive.svg?react';
 export { default as IconUnarchive } from '../../assets/icons/solar/archive-up.svg?react';
 export { default as IconPinned } from '../../assets/icons/solar/pin.svg?react';
-export { default as IconFolderCog } from '../../assets/icons/solar/folder-cog.svg?react';

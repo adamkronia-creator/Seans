@@ -58,21 +58,6 @@
   }
 }
 
-/* Число рядом с названием карточки («Вопросы и ответы 21») */
-.blank-card__badge {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  min-height: var(--size-badge);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-fill);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-xs);
-}
-
 .blank-rules {
   display: flex;
   flex-direction: column;

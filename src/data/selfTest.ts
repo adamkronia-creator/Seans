@@ -150,8 +150,6 @@ const SCORERS: Record<string, (answers: number[], form: string, info: Conclusion
   '5pfq': (answers, _form, info) => pfq5Result(scorePfq5(answers), info),
 };
 
-export const canPassSelf = (testId: string) => testId in SCORERS;
-
 /**
  * Заключение по готовым ответам: так считается и самостоятельное прохождение, и результат клиента.
  * Вернёт undefined, если для теста ещё нет подсчёта.

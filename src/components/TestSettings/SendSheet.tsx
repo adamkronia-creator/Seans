@@ -24,8 +24,7 @@ import { useChipPill } from '../../utils/useChipPill';
 import { pinSheetForExit } from '../../utils/exitAnimation';
 import { normalize } from '../../utils/ruText';
 import { Badge } from '../Badge/Badge';
-import { CHATS } from '../../data/chats';
-import { SELF_ID } from './TestActions';
+import { CHATS, SELF_ID } from '../../data/chats';
 import './SendSheet.css';
 
 /** Сколько заполняется обводка кнопки: пока она идёт, отправку можно отменить */

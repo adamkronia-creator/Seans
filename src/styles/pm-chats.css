@@ -100,7 +100,7 @@
   backdrop-filter: var(--controls-blur);
 }
 
-[data-pm] :is(.ct .ct__bar .fp__back, .profile :is(.profile__qr-btn, .profile__menu-btn, .profile__side-btn, .profile__card-button), .test-settings__button[aria-pressed], .scale-chip):not(:focus-visible),
+[data-pm] :is(.ct .ct__bar .fp__back, .profile :is(.profile__qr-btn, .profile__menu-btn, .profile__side-btn, .profile__card-button), .test-settings__button[aria-pressed]):not(:focus-visible),
 [data-pm] .catalog-layout,
 [data-pm] .catalog-layout::before,
 [data-pm] .chip-menu.chip-menu--chat {
@@ -330,12 +330,6 @@ html:has([data-pm]) body {
 
 /* ——— Нижние окна (листы): оболочка, плитки, кнопки — styles/sheet.css; цвета — токены --sheet-* ниже в этом файле ——— */
 
-/* Порядок папок: строки до краёв, без разделителей */
-
-[data-pm] .fo-row__text {
-  gap: 0;
-}
-
 /* ——— «Диалоги»: матовое стекло (glassmorphism) ———
    Эффект держится на четырёх вещах, и без любой из них стекло выглядит просто белым пятном:
    1) ЗА стеклом есть что размывать: цветной фон и строки списка, проезжающие под стеклом;
@@ -359,7 +353,6 @@ html:has([data-pm]) body {
   /* Фон по умолчанию — картинка рассвета; своя картинка пользователя — :root[data-bg='custom'] ниже */
   --scene: url('../assets/bg-default.webp') center / cover no-repeat, color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
   --glass-fill-header: color-mix(in srgb, var(--palette-white) 62%, transparent);
-  --glass-sheet: color-mix(in srgb, var(--palette-white) 66%, transparent); /* листы и боковая панель */
   /* Нижние окна: лёгкое стекло плотнее капсул (0,42), но заметно прозрачнее прежних 0,66; слой выше — светлее (плитки), кромка света сверху,
      линии тонкие. Размеры — layout.css, правила — sheet.css */
   --sheet-fill: color-mix(in srgb, var(--palette-white) 58%, transparent);
@@ -369,7 +362,6 @@ html:has([data-pm]) body {
   --sheet-tile: color-mix(in srgb, var(--palette-white) 60%, transparent);
   --sheet-tile-press: color-mix(in srgb, var(--palette-white) 90%, transparent);
   --sheet-tile-strong: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 8%, transparent);
-  --sheet-solid: color-mix(in srgb, var(--palette-white) 94%, transparent); /* сплошная панель внутри листа (форматирование текста): под ней прокручивается текст */
   --sheet-line: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 14%, transparent);
   --sheet-outline: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 30%, transparent); /* контур поля ввода: заметнее разделителя, но мягче контура на странице */
   --sheet-danger: color-mix(in srgb, var(--palette-red) 12%, transparent);
@@ -379,7 +371,6 @@ html:has([data-pm]) body {
   --glass-strong: color-mix(in srgb, var(--palette-white) 78%, transparent); /* плотное стекло: плашка дня, меню сообщения */
   --glass-menu: color-mix(in srgb, var(--palette-white) 72%, transparent); /* панель эмодзи */
   --glass-tab: color-mix(in srgb, var(--palette-white) 55%, transparent); /* выбранный раздел нижней панели */
-  --glass-plain: var(--palette-white); /* сплошная панель форматирования */
   --body-bg: var(--palette-white); /* под приложением */
   --glass-thread: color-mix(in srgb, var(--palette-white) 60%, transparent); /* линия времени */
   /* Пузыри чата: входящие — белое стекло, исходящие — синий градиент акцента (от action-primary к action-primary-pressed, белая подпись держит 3,6–5,5:1) */
@@ -594,7 +585,6 @@ html:has([data-pm]) body {
   --glass-border: transparent;
   --glass-bubble-in: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 86%, var(--palette-white)) 62%, transparent);
   --glass-card: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 90%, var(--palette-white)) 50%, transparent);
-  --glass-sheet: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 88%, var(--palette-white)) 80%, transparent);
   --sheet-fill: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 86%, var(--palette-white)) 58%, transparent);
   --sheet-sheen: color-mix(in srgb, var(--palette-white) 7%, transparent);
   --sheet-rim: color-mix(in srgb, var(--palette-white) 16%, transparent);
@@ -602,7 +592,6 @@ html:has([data-pm]) body {
   --sheet-tile: color-mix(in srgb, var(--palette-white) 8%, transparent);
   --sheet-tile-press: color-mix(in srgb, var(--palette-white) 14%, transparent);
   --sheet-tile-strong: color-mix(in srgb, var(--palette-white) 14%, transparent);
-  --sheet-solid: color-mix(in srgb, var(--palette-black) 81%, var(--palette-white));
   --sheet-line: color-mix(in srgb, var(--palette-white) 12%, transparent);
   --sheet-outline: color-mix(in srgb, var(--palette-white) 30%, transparent);
   --sheet-danger: color-mix(in srgb, var(--palette-red) 20%, transparent);
@@ -612,7 +601,6 @@ html:has([data-pm]) body {
   --glass-strong: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 88%, var(--palette-white)) 84%, transparent);
   --glass-menu: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 88%, var(--palette-white)) 82%, transparent);
   --glass-tab: color-mix(in srgb, var(--palette-white) 20%, transparent);
-  --glass-plain: color-mix(in srgb, var(--palette-black) 86%, var(--palette-white));
   --glass-thread: color-mix(in srgb, var(--palette-white) 30%, transparent);
   --body-bg: color-mix(in srgb, var(--palette-black) 92%, var(--palette-white));
   --focus-ring: 0 0 0 2px color-mix(in srgb, var(--palette-black) 87%, var(--palette-white)), 0 0 0 4px color-mix(in srgb, var(--palette-blue) 45%, var(--palette-white));
@@ -627,7 +615,7 @@ html:has([data-pm]) body {
   position: relative;
 }
 
-[data-pm] :is(.composer__round, .composer__emoji, .reply-bar__close, .chat__action, .chats-header__action, .test-settings__button, .story-view__close, .side-menu__close, .side-menu__search, .chat__down)::after {
+[data-pm] :is(.composer__round, .composer__emoji, .reply-bar__close, .chat__action, .chats-header__action, .test-settings__button, .story-view__close, .chat__down)::after {
   content: '';
   position: absolute;
   inset: calc((var(--size-control) - var(--size-touch)) / 2);
@@ -686,7 +674,7 @@ html:has([data-pm]) body {
 /* Кнопки и поля внутри шапок со стеклянной подложкой («назад», поиск, значки): у шапки уже есть размытие, поэтому она становится «корнем фона»,
    и собственный backdrop-filter кнопки видит сквозь неё пустоту — кнопка выходила заметно темнее, чем в «Диалогах» (там подложка — отдельный слой).
    Без своего размытия кнопка просто лежит заливкой на шапке и выглядит так же */
-[data-pm] :is(.fp__header, .pe__header, .events__header, .archive__bar, .test-settings__header) * {
+[data-pm] :is(.fp__header, .pe__header, .test-settings__header) * {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }

@@ -1,7 +1,5 @@
 import type { ComponentType, SVGProps } from 'react';
 import { useLongPress } from '../../utils/useLongPress';
-import IconMaterialBlank from '../../assets/icons/solar/clipboard-text.svg?react';
-import IconMaterialExample from '../../assets/icons/solar/chart-square.svg?react';
 import IconMaterialChevron from '../../assets/icons/solar/alt-arrow-right.svg?react';
 
 export function SettingsLinkRow({ Icon, label, hint, onOpen, rowId, onMenu, moveWithRows }: {
@@ -36,26 +34,5 @@ export function SettingsLinkRow({ Icon, label, hint, onOpen, rowId, onMenu, move
         ) : label}
       </button>
     </li>
-  );
-}
-
-export function SettingsMaterials({ blankLabel, exampleLabel, onBlank, onExample, className }: {
-  blankLabel: string;
-  exampleLabel: string;
-  onBlank?: () => void;
-  onExample?: () => void;
-  className?: string;
-}) {
-  if (!onBlank && !onExample) return null;
-  const materials = [
-    { label: blankLabel, open: onBlank, Icon: IconMaterialBlank },
-    { label: exampleLabel, open: onExample, Icon: IconMaterialExample },
-  ];
-  return (
-    <ul className={className ? `ts-card ts-materials ${className}` : 'ts-card ts-materials'}>
-      {materials.map(({ label, open, Icon }) => open && (
-        <SettingsLinkRow key={label} Icon={Icon} label={label} onOpen={open} />
-      ))}
-    </ul>
   );
 }

@@ -1,9 +1,7 @@
 // Значки групп и каналов — Solar Icons (480 Design, CC BY 4.0), см. assets/icons/solar. Размер задаётся кеглем (1em), цвет — currentColor.
-export { default as IconAddCircle } from '../../assets/icons/solar/add-circle.svg?react';
 export { default as IconCameraAdd } from '../../assets/icons/solar/camera-add.svg?react';
 export { default as IconCloseCircle } from '../../assets/icons/solar/close-circle.svg?react';
 export { default as IconCrosspost } from '../../assets/icons/solar/multiple-forward-right.svg?react';
-export { default as IconCrown } from '../../assets/icons/solar/crown.svg?react';
 export { default as IconWarning } from '../../assets/icons/solar/danger-triangle.svg?react';
 export { default as IconEye } from '../../assets/icons/solar/eye.svg?react';
 export { default as IconEyeClosed } from '../../assets/icons/solar/eye-closed.svg?react';
@@ -15,7 +13,6 @@ export { default as IconKey } from '../../assets/icons/solar/key-minimalistic.sv
 export { default as IconLinkRound } from '../../assets/icons/solar/link-round.svg?react';
 export { default as IconLock } from '../../assets/icons/solar/lock-keyhole-minimalistic.svg?react';
 export { default as IconLeave } from '../../assets/icons/solar/logout-2.svg?react';
-export { default as IconMention } from '../../assets/icons/solar/mention-circle.svg?react';
 export { default as IconPenNew } from '../../assets/icons/solar/pen-new-round.svg?react';
 export { default as IconQr } from '../../assets/icons/solar/qr-code.svg?react';
 export { default as IconRestart } from '../../assets/icons/solar/restart.svg?react';
@@ -29,26 +26,17 @@ export { default as IconUserMinus } from '../../assets/icons/solar/user-minus-ro
 export { default as IconUserPlus } from '../../assets/icons/solar/user-plus-rounded.svg?react';
 export { default as IconUserSpeak } from '../../assets/icons/solar/user-speak-rounded.svg?react';
 export { default as IconUsersGroup } from '../../assets/icons/solar/users-group-rounded.svg?react';
-export { default as IconUsersTwo } from '../../assets/icons/solar/users-group-two-rounded.svg?react';
 // Те, что уже были в проекте
 export { default as IconChevron } from '../../assets/icons/solar/alt-arrow-right.svg?react';
 export { default as IconCheckMark } from '../../assets/icons/solar/check.svg?react';
-export { default as IconCopyLine } from '../../assets/icons/solar/copy.svg?react';
 export { default as IconShareLine } from '../../assets/icons/solar/share.svg?react';
 export { default as IconTrashLine } from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
 export { default as IconHistory } from '../../assets/icons/solar/history.svg?react';
 export { default as IconSmile } from '../../assets/icons/solar/smile-circle.svg?react';
-export { default as IconPinLine } from '../../assets/icons/solar/pin.svg?react';
 export { default as IconBellLine } from '../../assets/icons/solar/bell.svg?react';
 export { default as IconBellOffLine } from '../../assets/icons/solar/bell-off.svg?react';
-export { default as IconMagnifier } from '../../assets/icons/solar/magnifier.svg?react';
 export { default as IconPlusLine } from '../../assets/icons/solar/add.svg?react';
 export { default as IconClockLine } from '../../assets/icons/solar/clock-circle.svg?react';
-export { default as IconStopwatch } from '../../assets/icons/solar/stopwatch.svg?react';
-export { default as IconTuning } from '../../assets/icons/solar/tuning-2.svg?react';
-export { default as IconText } from '../../assets/icons/solar/align-left.svg?react';
 export { default as IconDotsV } from '../../assets/icons/solar/menu-dots-vertical.svg?react';
 export { default as IconChat } from '../../assets/icons/solar/chat-round-dots.svg?react';
-export { default as IconFlagLine } from '../../assets/icons/solar/flag.svg?react';
 export { default as IconCloseLine } from '../../assets/icons/solar/close.svg?react';
-export { default as IconBackLine } from '../../assets/icons/solar/alt-arrow-left.svg?react';

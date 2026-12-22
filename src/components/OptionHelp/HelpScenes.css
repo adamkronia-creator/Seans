@@ -38,16 +38,6 @@
   padding-bottom: var(--space-4);
 }
 
-.hs__chat {
-  padding: var(--space-4);
-}
-
-.hs__chat .messages__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 /* Рамка внутри макета рисуется в пикселях экрана и уменьшается вместе с ним */
 .hs__stage .oh__mark {
   z-index: 5;
@@ -55,32 +45,9 @@
   border-radius: var(--radius-lg);
 }
 
-/* Переписка: пузырь справа, как у отправленного, на фоне сцены */
-.hs__stage:has(.hs__chat) {
-  background: linear-gradient(180deg, var(--bg-subtle), var(--color-bg-fill, var(--bg-subtle)));
-}
-
-.hs__chat {
-  padding-top: var(--space-8);
-}
-
-.hs__chat .bubble-group {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.hs__chat .bubble {
-  max-width: 320px;
-  height: auto;
-}
-
 /* Макет клиента: тот же экран, что в приложении, — на обоях (их рисует .test-settings::before), без своей рамки телефона и «островка» */
 .hs__stage .tp--bare .tp__phone {
   background: transparent;
-}
-
-.hs__stage .tp--bare .tp__status {
-  display: none;
 }
 
 .hs__stage .tp--bare .tp__screen {

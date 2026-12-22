@@ -9,7 +9,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentType
 import { IconTestChevronDown } from '../icons';
 import { OptionHelp } from '../OptionHelp/OptionHelp';
 import { HelpContext } from '../OptionHelp/HelpScenes';
-import { SELF_ID } from './TestActions';
+import { SELF_ID } from '../../data/chats';
 import { PreviewSheet, SendSheet } from './SendSheet';
 import { sendMessage } from '../../data/chatStore';
 import { logStep } from '../../data/clientStore';

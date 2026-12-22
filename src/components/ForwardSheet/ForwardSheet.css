@@ -23,7 +23,6 @@
   --pm-bottom: calc(var(--safe-bottom) + var(--space-4));
 }
 
-.fwd-page .chats-header__belt,
 .fwd-page .screen-header__chips {
   display: none;
 }

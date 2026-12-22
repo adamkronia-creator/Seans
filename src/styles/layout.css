@@ -73,19 +73,19 @@
 }
 
 /* Шапка вложенного экрана: «назад» слева, название, действия справа. Положение (absolute или в потоке) задаёт сам экран */
-[data-pm] :is(.fp__header, .pe__header, .events__header, .archive__bar, .test-settings__header) {
+[data-pm] :is(.fp__header, .pe__header, .test-settings__header) {
   align-items: center;
   gap: var(--header-gap);
   min-height: 0;
   padding: var(--header-top) var(--page-gutter) var(--header-bottom);
 }
 
-[data-pm] :is(.fp__header:not(.ct__bar), .pe__header, .events__header, .archive__bar) {
+[data-pm] :is(.fp__header:not(.ct__bar), .pe__header) {
   padding-inline: var(--space-2);
 }
 
 /* Круглые стеклянные кнопки шапки: «назад», поиск, «+», «⋯» */
-[data-pm] :is(.fp__back, .pe__back, .events__back, .archive__back) {
+[data-pm] :is(.fp__back, .pe__back) {
   flex-shrink: 0;
   width: var(--size-control);
   height: var(--size-control);

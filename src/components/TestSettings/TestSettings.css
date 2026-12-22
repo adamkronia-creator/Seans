@@ -28,40 +28,6 @@
   font-size: var(--size-icon);
 }
 
-.test-settings__button--muted svg {
-  opacity: 0.45;
-}
-
-/* Аватарка 36, gap 12, имя и раздел */
-.test-settings__peer {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-/* Круглая иллюстрация теста или задания, как в каталоге */
-.test-settings__avatar {
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-}
-
-.test-settings__icon {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.test-settings__who {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 0;
-}
-
 .test-settings__name {
   overflow: hidden;
   font-size: var(--font-size-lg);
@@ -70,12 +36,6 @@
   letter-spacing: var(--letter-spacing-title);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.test-settings__status {
-  color: var(--color-text-caption);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-xs);
 }
 
 /* Полосы: от шапки щель фона 8, между полосами 8. Поля 16 у контейнера нужны подписям и пояснениям между полосами,
@@ -109,14 +69,6 @@
   flex-shrink: 0;
   overflow: hidden;
   background: var(--color-bg-panel);
-}
-
-/* Описания и длинные пояснения используют поля для чтения. */
-.ts-desc {
-  position: relative;
-  padding: var(--reading-pad, var(--space-4));
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-md);
 }
 
 /* Между абзацами промежуток 12, а не пустая строка; переносы внутри абзаца сохраняются */
@@ -201,48 +153,6 @@
   margin-top: var(--space-3);
 }
 
-.ts-desc__body {
-  overflow: hidden;
-  transition: max-height var(--collapse-time) var(--collapse-ease);
-}
-
-/* Текст → 12 → разделитель по ширине текста → 12 → кнопка → 12 до конца блока */
-.ts-desc__clip {
-  position: relative;
-}
-
-/* Короткое описание без кнопки: нижний отступ даёт сама карточка */
-.ts-desc:not(:has(.ts-desc__rule)) .ts-desc__clip {
-  padding-bottom: 0;
-}
-
-/* Мягкий свет: последние строки свёрнутого текста уходят в цвет бумаги и сходят на нет у разделителя */
-.ts-desc__fade {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 72px;
-  /* у нижней строки текста (12 над разделителем) бумаги 65%, сплошная бумага только последние 2 px до разделителя */
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--color-bg-panel) 0%, transparent),
-    color-mix(in srgb, var(--color-bg-panel) 65%, transparent) calc(100% - 12px),
-    var(--color-bg-panel) calc(100% - 2px)
-  );
-  opacity: 1;
-  pointer-events: none;
-  transition: opacity var(--collapse-fade-time) ease-out;
-}
-
-.ts-desc__fade--hidden {
-  opacity: 0;
-}
-
-.ts-desc__rule {
-  display: none; /* между текстом и кнопкой прозрачный просвет */
-}
-
 /* «Читать далее» — отдельная плитка под карточкой описания, как «Посмотреть» в профиле. */
 .ts-desc-unit {
   display: flex;
@@ -280,10 +190,6 @@
   filter: brightness(0.94);
 }
 
-.ts-desc strong {
-  font-weight: var(--font-weight-medium);
-}
-
 /* Строки внутри карточки со сворачиваемым заголовком */
 .ts-rows {
   margin: 0;
@@ -309,11 +215,6 @@
   left: var(--space-4);
   height: 1px;
   background: var(--color-divider);
-}
-
-.ts-row--top {
-  align-items: flex-start;
-  padding-block: var(--space-3);
 }
 
 /* Значок строки остался только у способа показа вопросов: он показывает, как выглядит вариант */
@@ -387,20 +288,6 @@
 
 .ts-row--link {
   cursor: pointer;
-}
-
-/* Шкалы: заголовок 15/22 жирным, пункты 14/20 через 4 */
-.ts-scale {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.ts-scale__title {
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-tight);
 }
 
 .ts-scale__list {
@@ -481,15 +368,6 @@
   font-size: 16px;
 }
 
-.ts-select__native {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
 /* Сообщение: снизу строка со счётчиком и микрофоном. */
 .ts-message {
   padding: var(--reading-pad, var(--space-4));
@@ -555,45 +433,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* Темы материала: подпись и теги, которые переносятся на следующие строки, как чипсы, но без нажатия */
-.ts-topics {
-  display: flex;
-  flex-shrink: 0;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-1) 0 var(--space-2);
-}
-
-.ts-topics__label {
-  margin: 0;
-  color: var(--color-text-caption);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-sm);
-}
-
-.ts-topics__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ts-topics__tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--size-chip-h);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg-fill);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-sm);
-}
-
 /* Меню формы бланка: варианты в карточке окна, пояснение под ней */
 .ts-select {
   border: 0;
@@ -648,7 +487,6 @@
 }
 
 .test-settings--sent .switch,
-.test-settings--sent .form-menu,
 .test-settings--sent .ts-message__input {
   pointer-events: none;
 }
@@ -678,41 +516,10 @@
   z-index: 1;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .ts-desc__body,
-  .ts-desc__fade {
-    transition: none;
-  }
-}
-
-.ts-select__value > span,
-.ts-read-more > span {
+.ts-select__value > span {
   grid-area: 1 / 1;
 }
 
 .ts-select__measure {
   visibility: hidden;
-}
-
-.ts-read-more {
-  display: grid;
-  place-items: center;
-}
-
-.ts-read-more > span {
-  transition: opacity var(--collapse-fade-time) ease;
-}
-
-.ts-read-more > [aria-hidden='true'] {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ts-read-more > span {
-    transition: none;
-  }
-}
-
-.test-settings__button--task-favorite svg {
-  translate: 0 1px; /* grid:ok — оптическое выравнивание */
 }

@@ -11,7 +11,6 @@
   --glass-card: var(--sheet-tile);
   --glass-fill: var(--sheet-tile);
   --glass-fill-panel: var(--sheet-tile);
-  --glass-plain: var(--sheet-solid);
   --glass-icon-disc: var(--sheet-tile-strong);
   --glass-bubble-in: var(--sheet-tile-strong); /* вложенная плитка (выбор итога): светлее плитки в тёмном режиме, а не темнее */
   --glass: var(--sheet-tile-press);
@@ -84,13 +83,6 @@
 
 [data-pm] .sheet .sheet__body:last-child {
   padding-bottom: var(--sheet-gutter);
-}
-
-/* Блок, который сам стоит у верха (иллюстрация, плитка во всю высоту), затухание не нужно */
-[data-pm] .sheet .sheet__body--bare {
-  padding-top: 0;
-  -webkit-mask-image: none;
-  mask-image: none;
 }
 
 /* ——— Плитка: светлее листа, без рамки и тени; скругление как у карточек страниц ——— */

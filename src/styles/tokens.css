@@ -77,7 +77,6 @@
 
   /* Те же цвета для текста на бумаге (≥ 5:1): пастель годится для заливок и точек, но не для букв */
   --color-green-text: color-mix(in srgb, var(--palette-green) 63%, var(--palette-black));
-  --color-yellow-text: color-mix(in srgb, var(--palette-orange) 55%, var(--palette-black));
   --color-orange-text: color-mix(in srgb, var(--palette-red) 73%, var(--palette-black));
   --color-red-text: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
 
@@ -91,7 +90,6 @@
   --color-accent-soft: color-mix(in srgb, var(--palette-blue) 14%, transparent);           /* акцент 14%: подложки акцентных значков и выбранных строк */
   --color-accent-on: var(--palette-white);                           /* текст на акцентном фоне */
   --color-ink-on-pastel: var(--color-text-primary);     /* текст на любой пастельной заливке: чернила (≥ 4,3:1 на всех 76 цветах палитры) */                     /* Синий-синий иней: исходящие пузыри, чернила на нём 10:1 */                           /* входящие: белый лист */
-  --color-green-soft: color-mix(in srgb, var(--palette-green) 20%, transparent);           /* подложки меток: подтверждено, состоялось */           /* ждём ответа */             /* отказ, отмена */
 
   /* Вид содержимого: каждому свой цвет, везде один и тот же (выбранный чипс раздела, линия времени, значки в списках, плашки записей).
      Заливка — пастель, текст по ней — чернила. soft — та же пастель, разведённая бумагой, для больших полотен */
@@ -111,7 +109,6 @@
 
   /* Текст для чтения, заголовки и компактные подписи имеют свой интерлиньяж. */
   --line-height-tight: 1.35;
-  --font-size-2xs: 12px;  --line-height-2xs: var(--space-4);  /* подписи вкладок */
   --font-size-xs: 12px;   --line-height-xs: var(--space-4);   /* время, даты, счётчики */
   --font-size-sm: 14px;   --line-height-sm: var(--space-5);   /* описания, превью, чипсы */
   --font-size-md: 16px;   --line-height-md: var(--space-6);   /* основной текст */
@@ -178,7 +175,6 @@
   --hairline: 1px;
 
   /* Размеры компонентов */
-  --size-avatar-lg: 48px;       /* аватар в списке чатов и событий */
   --size-avatar-sm: 36px;       /* аватар в шапке */
   --size-avatar-xl: 96px;       /* аватар на странице профиля (вместе с кольцом 4) */
   --size-cover-h: 144px;        /* обложка профиля */

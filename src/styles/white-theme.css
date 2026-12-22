@@ -53,10 +53,8 @@
   --sheet-tile: var(--bg-raised);
   --sheet-tile-press: var(--bg-subtle);
   --sheet-tile-strong: var(--bg-subtle);
-  --sheet-solid: var(--bg-raised);
   --sheet-line: var(--border-subtle);
   --glass-menu: var(--bg-raised);
-  --glass-sheet: var(--bg-raised);
 }
 
 :root[data-bg='white'] [data-pm] :is(.messages, .chat, .profile, .pe, .test-settings, .events, .fp, .archive)::before {

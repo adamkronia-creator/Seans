@@ -1,42 +1,3 @@
-/* Общая информация: строки от 48, подпись слева тише, значение справа; разделитель от поля 16 до края */
-.cc-info {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cc-info li {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  min-height: var(--row-h);
-  padding: var(--row-pad-y) var(--row-pad-x);
-}
-
-.cc-info li + li::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: var(--space-4);
-  height: 1px;
-  background: var(--color-divider);
-}
-
-.cc-info__label {
-  flex: 1;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
-}
-
-.cc-info__value {
-  line-height: var(--line-height-tight);
-  text-align: right;
-}
-
 /* Диаграмма: ось сверху, строки 24 через 12, внизу легенда */
 .cc-chart {
   padding: var(--space-4) 0;
@@ -360,19 +321,6 @@
   font-weight: var(--font-weight-semibold);
 }
 
-.cc-muted {
-  color: var(--color-text-caption);
-}
-
-.cc-single {
-  margin-top: var(--space-3);
-}
-
-.cc-single .cc-bar {
-  position: relative;
-  padding: 0;
-}
-
 /* Границы нормы 40 и 70: белые сплошные линии 50%, только на строках с полосами */
 .cc-norm {
   position: absolute;
@@ -388,19 +336,6 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
-}
-
-/* Без общих диаграмм сокращений нет: столбец занимает всю ширину строки, подписи оси по краям не выходят за поля */
-.cc-single--plain .cc-axis--single {
-  padding: 0;
-}
-
-.cc-single--plain .cc-axis__scale span:first-child {
-  transform: none;
-}
-
-.cc-single--plain .cc-axis__scale span:last-child {
-  transform: translateX(-100%);
 }
 
 /* Легенда и вывод по контрольным шкалам занимают один и тот же нижний ряд карточки. */
@@ -478,22 +413,18 @@
 }
 
 .cc-chart--flat .cc-track,
-.cc-chart--flat .cc-fill,
-.cc-single--flat .cc-track,
-.cc-single--flat .cc-fill {
+.cc-chart--flat .cc-fill {
   border-radius: var(--radius-xs);
 }
 
 /* Значение лежит поверх линий диапазонов, фона у него нет */
-.cc-chart--flat .cc-value,
-.cc-single--flat .cc-value {
+.cc-chart--flat .cc-value {
   background: transparent;
   font-weight: var(--font-weight-medium);
 }
 
 /* Границы диапазонов: белая линия 1,5 px поверх цвета столбца, строго в пределах столбца */
-.cc-chart--flat .cc-norm,
-.cc-single--flat .cc-norm {
+.cc-chart--flat .cc-norm {
   bottom: 0;
   width: 1.5px; /* grid:ok — линия */
   background: color-mix(in srgb, var(--palette-white) 50%, transparent);
@@ -522,28 +453,6 @@
 
 .cc-chart--flat > .cc-axis--flat {
   margin-top: var(--space-3);
-}
-
-.cc-single--flat .cc-axis--flat {
-  margin-top: var(--space-1);
-  padding: 0;
-}
-
-.cc-single--flat {
-  display: block;
-  margin: var(--space-2) 0 var(--space-3);
-}
-
-.cc-single--flat .cc-bar {
-  padding: 0;
-}
-
-.cc-scale:has(.cc-single--flat) {
-  padding-bottom: 0;
-}
-
-.cc-scale:has(.cc-single--flat) .cc-scale__text + .cc-scale__text {
-  margin-top: var(--space-2);
 }
 
 .cc-rest {

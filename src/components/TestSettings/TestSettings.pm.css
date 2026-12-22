@@ -26,11 +26,6 @@
   letter-spacing: 0;
 }
 
-[data-pm] .test-settings__status {
-  color: var(--text-secondary);
-  font: var(--type-meta);
-}
-
 /* Прокрутка с общим зазором карточек и запасом под плавающие действия. */
 [data-pm] .test-settings__scroll {
   --bleed: 0px;
@@ -59,7 +54,6 @@
   letter-spacing: 0;
 }
 
-[data-pm] .blank-card__badge,
 [data-pm] .cc-badge {
   background: var(--bg-subtle);
   color: var(--text-secondary);
@@ -86,16 +80,6 @@
 /* Кнопка «вниз» поверх капсулы разделов не лежит: страница сообщает её высоту */
 [data-pm] .test-settings {
   --page-bottom: var(--scroll-bottom-tabbar);
-}
-
-/* Затухание свёрнутого описания — маской, а не цветом «бумаги»: карточка стеклянная, белое пятно на ней было бы видно */
-[data-pm] .ts-desc__fade {
-  display: none;
-}
-
-[data-pm] .ts-desc__clip:has(.ts-desc__fade:not(.ts-desc__fade--hidden)) {
-  -webkit-mask-image: linear-gradient(to bottom, var(--palette-black) calc(100% - 64px), transparent);
-  mask-image: linear-gradient(to bottom, var(--palette-black) calc(100% - 64px), transparent);
 }
 
 /* Этапы предпросмотра: стеклянная плашка, выбранный этап светлее */
@@ -132,27 +116,6 @@
   background: var(--glass-card);
 }
 
-/* Окна выбора («Пройти или отправить», получатели): блок — плитка листа, строки внутри до краёв */
-[data-pm] .sheet .test-actions {
-  margin: 0;
-  border-radius: var(--radius-lg);
-  background: var(--sheet-tile);
-  overflow: hidden;
-}
-
-[data-pm] .sheet .test-actions > li + li::before {
-  background: var(--divider);
-}
-
-[data-pm] .sheet .test-actions__item--on {
-  background: var(--bg-subtle);
-}
-
-[data-pm] .sheet .test-actions__title {
-  color: var(--text-primary);
-  font: var(--type-body);
-}
-
 /* Шапка как у открытого чата (ChatPage.css): фото (здесь значок теста) 40, имя и подпись слева, справа стеклянные «назад» и сердечко
    на месте меню. Поля 16 с обеих сторон, зазор 12, сверху безопасная зона и 16, снизу 12; подложка стеклянная, линии под ней нет */
 [data-pm] .test-settings__header {
@@ -176,35 +139,12 @@
   pointer-events: none;
 }
 
-[data-pm] .test-settings__header:not(.task-pass-header):has(+ .ts-settings-chips)::before {
-  background: var(--controls-fill);
-  -webkit-backdrop-filter: var(--controls-blur);
-  backdrop-filter: var(--controls-blur);
-}
-
 [data-pm] .test-settings--compact > .task-pass-header {
   border-block-end: var(--controls-outline);
 }
 
-[data-pm] .test-settings__peer {
-  gap: var(--space-3);
-  height: var(--size-avatar-sm);
-}
-
-[data-pm] .test-settings__avatar {
-  width: var(--size-avatar-sm);
-  height: var(--size-avatar-sm);
-}
-
 [data-pm] .test-settings__name {
   font: var(--type-bar-title);
-}
-
-[data-pm] .test-settings__status {
-  overflow: hidden;
-  font: var(--type-bar-status);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 [data-pm] .test-settings__button {
@@ -344,7 +284,6 @@
 }
 
 /* Сокращение шкалы («Шкала GSI») и число у названия карточки: без плашки и полей, текст вплотную к правому полю карточки (16) */
-[data-pm] .blank-card__badge,
 [data-pm] .cc-badge {
   padding: 0;
   background: none;
@@ -480,35 +419,7 @@
   gap: var(--row-gap);
 }
 
-[data-pm] .ts-row--top .ts-row__icon {
-  margin-top: var(--space-1);
-}
-
-[data-pm] .ts-row--top .ts-scale {
-  flex: 1;
-  min-width: 0;
-}
-
-/* ——— Заключение: «Общая информация» и «Читать далее» ——— */
-/* Строки общей информации: значок 24 через 12 до подписи, как в настройках теста; линий между строками нет */
-[data-pm] .cc-info li {
-  gap: var(--row-gap);
-}
-
-[data-pm] .cc-info li + li::before {
-  display: none;
-}
-
-[data-pm] .cc-info__icon {
-  flex-shrink: 0;
-  color: var(--text-secondary);
-  font-size: var(--size-icon-lg);
-}
-
-[data-pm] .cc-info__label {
-  flex: 1;
-}
-
+/* ——— Заключение ——— */
 /* «Ответы согласованы…»: значок под стать двум строкам текста */
 [data-pm] .cc-validity svg {
   width: 32px;
@@ -685,52 +596,6 @@
   backdrop-filter: none;
 }
 
-/* Действия с бланком, примером или результатом стоят плитками в один ряд. */
-[data-pm] .ts-actions {
-  display: flex;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-[data-pm] .ts-actions > li {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-[data-pm] .ts-action {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  width: 100%;
-  height: 100%;
-  min-height: var(--space-12);
-  padding: var(--space-2);
-  border-radius: var(--radius-md);
-  background: var(--accent-gradient);
-  color: var(--action-primary-text);
-  font: var(--type-label);
-  text-align: center;
-}
-
-[data-pm] .ts-action:active {
-  filter: brightness(0.9);
-}
-
-[data-pm] .ts-action__icon {
-  flex-shrink: 0;
-  font-size: var(--size-icon);
-}
-
-[data-pm] .ts-action__label {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-
 [data-pm] .ts-materials .ts-row--link {
   width: 100%;
   min-height: var(--row-h);
@@ -745,10 +610,6 @@
 
 [data-pm] .ts-materials .ts-row__chevron {
   color: var(--text-secondary);
-}
-
-[data-pm] .test-settings:has(> .ts-settings-chips) {
-  --settings-chips-space: calc(var(--controls-gap) + var(--space-8) + var(--chip-capsule-pad) * 2);
 }
 
 [data-pm] .screen-header__chips.ts-settings-chips {
@@ -768,29 +629,8 @@
   font: var(--type-label);
 }
 
-.ts-settings-tabs {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  margin-block-start: calc(-1 * var(--settings-chips-space, 0px));
-}
-
-[data-pm] .test-settings__scroll.ts-settings-page {
-  --settings-content-start: calc(var(--settings-chips-space) + var(--header-content-gap));
-  padding-top: var(--settings-content-start);
-  padding-bottom: var(--scroll-bottom-tabbar);
-  scroll-padding-block: var(--settings-content-start) var(--scroll-bottom-tabbar);
-}
-
-[data-pm] .test-settings__scroll:is(.ts-settings-page, .ts-material-page, .task-form-page) :is(.blank-card, .ts-card, .cc-alert) {
+[data-pm] .test-settings__scroll:is(.ts-material-page, .task-form-page) :is(.blank-card, .ts-card, .cc-alert) {
   border: 0;
-}
-
-[data-pm] .ts-settings-tabs:has(+ .test-settings__cta) .ts-settings-page {
-  padding-bottom: var(--scroll-bottom-actions);
-  scroll-padding-bottom: var(--scroll-bottom-actions);
 }
 
 .ts-settings-page--setup .ts-row {

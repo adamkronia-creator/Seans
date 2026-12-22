@@ -1125,26 +1125,9 @@
   font: var(--type-label);
 }
 
-/* Что клиент написал в записи, над полями последней страницы: цитата */
-.tf-quote {
-  margin: 0;
-  padding-left: var(--space-3);
-  box-shadow: inset 2px 0 0 var(--tf-line); /* grid:ok — линия цитаты 2 px */
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .tf-box,
-  .tf-box legend,
-  .tf-box__label {
-    transition: none;
-  }
-
-  .tf-box__example {
+  .tf-box legend {
     transition: none;
   }
 }

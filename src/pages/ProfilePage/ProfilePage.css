@@ -75,22 +75,6 @@
   color: var(--color-accent-on);
 }
 
-/* Кнопки в правом нижнем углу обложки: смена обложки, правее — фон приложения */
-.profile__badges {
-  position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
-  display: flex;
-  gap: var(--space-2);
-}
-
-.profile__badge--cover {
-  width: 32px;
-  height: 32px;
-  background: color-mix(in srgb, var(--palette-black) 52%, transparent);
-  font-size: 18px;
-}
-
 /* Область нажатия 44 при видимом круге 28 */
 .profile__badge--avatar::after {
   content: '';
@@ -136,25 +120,6 @@
 .profile__avatar-hit {
   display: flex; /* блок, а не строка: иначе под аватаркой остаётся пустое место и нажимаемая область выше неё */
   border-radius: var(--radius-full);
-}
-
-.profile__edit {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: 36px;
-  margin-top: var(--space-3);
-  padding: 0 var(--space-4) 0 var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-sm);
-}
-
-.profile__edit svg {
-  font-size: 18px;
 }
 
 .profile__name {
@@ -426,12 +391,6 @@
   font: var(--type-label);
 }
 
-[data-pm] .profile__badge--cover {
-  border: 1px solid var(--glass-border);
-  background: var(--glass-solid);
-  color: var(--text-primary);
-}
-
 [data-pm] .profile__badge--avatar {
   border: 2px solid var(--glass-solid);
   background: var(--accent-gradient-badge);
@@ -441,19 +400,6 @@
 [data-pm] .profile__avatar {
   border: 4px solid var(--glass-solid);
   background: var(--glass-solid);
-}
-
-[data-pm] .profile__edit {
-  height: var(--size-control);
-  margin-top: var(--space-3);
-  padding: 0 var(--space-4) 0 var(--space-3);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-full);
-  background: var(--glass-fill);
-  color: var(--text-link);
-  font: var(--type-label);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
 }
 
 [data-pm] .profile__name {

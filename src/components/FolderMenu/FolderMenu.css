@@ -89,12 +89,3 @@
     animation: none;
   }
 }
-
-/* ——— Окно «Порядок папок» ——— */
-
-.fo-row__text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}

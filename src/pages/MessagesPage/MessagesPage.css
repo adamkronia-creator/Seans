@@ -248,7 +248,7 @@
   background: var(--glass-strong);
 }
 
-.messages:is([data-selecting], [data-searching], .library-page--bare) {
+.messages:is([data-selecting], [data-searching]) {
   --pm-top: calc(var(--safe-top) + var(--space-4) + var(--size-avatar-sm) + var(--space-4) + var(--space-8) + var(--space-3));
 }
 

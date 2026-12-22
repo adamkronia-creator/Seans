@@ -384,10 +384,6 @@
   margin-top: var(--document-copy);
 }
 
-.test-document .cc-single--flat {
-  margin-block: var(--document-control) var(--document-copy);
-}
-
 .test-report [data-feed-part] > .conclusion-panel {
   min-width: 0;
   scroll-margin-top: var(--space-4);
@@ -442,7 +438,7 @@
 [data-pm] .test-document:has(> .question-size) .test-settings__scroll :is(
   .tf-entry-panel__title, .tf-hint, .tf-prompt, .tf-option__text, .task-answer, .blank-answer__text,
   .ts-message__input, .blank-rules p, .tf-group__title, .tf-entry__title,
-  .tf-quote, .task-notes, .task-hint, .tp__done-text, .tp__completion-text, .cc-scale__text,
+  .task-notes, .task-hint, .tp__done-text, .tp__completion-text, .cc-scale__text,
   .ts-card__paragraph, .tf-starter__value, .tf-chip, .tf-empty
 ) {
   font-size: var(--reading-size);

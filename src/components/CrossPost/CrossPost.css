@@ -1,5 +1,5 @@
 /*
- * Публикация постов канала в Telegram и ВК: цветная плашка сети, полоса «Также в…» над полем ввода, плашки состояния в строке поста.
+ * Публикация постов канала в Telegram и ВК: цветная плашка сети, полоса «Также в…» над полем ввода, плашки состояния в меню поста.
  * Размеры — токены сетки 4; значки в плашках 16, плашка поста 24, кнопка выбора сети 32 (с полем полосы — 40, как у плашки ответа).
  */
 
@@ -48,58 +48,6 @@
 
 .cross-mark--warn {
   color: var(--cross-warn);
-}
-
-/* ——— Состояние поста в сетях (нижняя строка поста) ——— */
-.cross-status {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.cross-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  height: var(--space-6);
-  padding: 0 var(--space-2) 0 var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-  color: var(--text-secondary);
-  font: var(--type-meta);
-  white-space: nowrap;
-}
-
-/* Выход в сеть без текста: плашка и отметка, поля одинаковые со всех сторон */
-.cross-chip:not(:has(.cross-chip__text)) {
-  padding-right: var(--space-1);
-}
-
-button.cross-chip {
-  cursor: pointer;
-}
-
-.cross-chip--failed {
-  background: color-mix(in srgb, var(--cross-bad) 14%, transparent);
-  color: var(--cross-bad);
-}
-
-.cross-chip--sending .cross-mark {
-  color: var(--text-secondary);
-  animation: cross-wait 1.2s ease-in-out infinite;
-}
-
-@keyframes cross-wait {
-  50% {
-    opacity: 0.4;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cross-chip--sending .cross-mark {
-    animation: none;
-  }
 }
 
 /* ——— Полоса «Также в…» над полем ввода ——— */
