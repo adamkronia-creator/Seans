@@ -31,7 +31,7 @@
 }
 
 [data-pm] .collection-page.fs .fp__scroll {
-  padding-bottom: calc(var(--space-6) + var(--safe-bottom));
+  padding-bottom: var(--scroll-bottom-tabbar);
 }
 
 [data-pm] .collection-page .fp__scroll > * {
@@ -238,7 +238,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-1);
-  background: var(--collection-tint);
+  background: var(--action-secondary);
 }
 
 [data-pm] .folder-picker[data-with-tabs] .send-sheet__folders .chip {
@@ -267,6 +267,34 @@
   display: flex;
   flex-direction: column;
   padding-block-end: 0;
+}
+
+/* Высота и промежуток уходят вместе. Скрытые строки не получают фокус. */
+.folder-picker[data-with-tabs] .fp-pick[data-selected-only] {
+  gap: 0;
+}
+
+.fp-pick[data-selected-only] > li {
+  display: grid;
+  grid-template-rows: 1fr;
+  overflow: hidden;
+}
+
+.fp-pick[data-selected-only] > li[data-row] ~ li[data-row] {
+  margin-top: var(--space-4);
+}
+
+.fp-pick[data-selected-only] > li[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swipe-pager__page:not([inert]) .fp-pick[data-selected-only] > li {
+    transition: grid-template-rows 300ms var(--ease-ios), margin-top 300ms var(--ease-ios),
+      opacity 180ms ease, visibility 300ms;
+  }
 }
 
 .folder-picker[data-with-tabs] .fp-pick__box:not(.fp-pick__box--on) {

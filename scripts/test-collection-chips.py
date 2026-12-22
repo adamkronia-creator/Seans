@@ -15,6 +15,58 @@ class StaticFiles(SimpleHTTPRequestHandler):
         pass
 
 
+def check_collection_settings(page):
+    row = page.locator('.catalog-library .screen-header__chips')
+    row.locator('.chip').filter(has_text='Все').first.click(button='right')
+    page.get_by_role('menuitem', name='Настроить сборники', exact=True).click()
+    screen = page.locator('.screen[data-layer=top]:has(.fs.collection-page)')
+    done = screen.locator('.tabbar').get_by_role('button', name='Готово', exact=True)
+    expect(done).to_be_visible()
+    screen.locator('.fp__scroll').evaluate('el => el.scrollTop = el.scrollHeight')
+    create = screen.locator('.fs-row--create')
+    expect(create).to_be_in_viewport(ratio=1)
+    box = create.bounding_box()
+    assert box['y'] + box['height'] <= done.bounding_box()['y']
+    screen.get_by_role('button', name='Меню сборника «Практика»').click()
+    page.get_by_role('menuitem', name='Удалить', exact=True).click()
+    page.get_by_role('button', name='Закрыть без удаления').click()
+    expect(page.locator('.collection-removal')).to_have_count(0)
+    done.click()
+    expect(page.locator('.fs.collection-page')).to_have_count(0)
+    page.wait_for_function("!document.documentElement.hasAttribute('data-transition')")
+    expect(row).to_be_visible()
+
+
+def check_picker_avatars(picker):
+    # Дождаться обеих страниц, затем проверить, что при выборе аватарки не пересоздаются.
+    tabs = picker.locator('.chip')
+    tabs.last.click()
+    selected = picker.locator('.send-sheet__recipients').last
+    expect(selected.get_by_role('checkbox').first).to_be_visible()
+    count = selected.get_by_role('checkbox').count()
+    selected.get_by_role('checkbox').first.click()
+    expect(selected.get_by_role('checkbox')).to_have_count(count - 1)
+    tabs.first.click()
+    all_tasks = picker.locator('.send-sheet__recipients').first
+    all_tasks.get_by_role('checkbox').first.click()
+    expect(tabs.last.locator('.badge')).to_have_text(str(count))
+    assert picker.evaluate("""async root => {
+        const icons = () => [...root.querySelectorAll('.fp-icon img')];
+        const initial = icons();
+        await Promise.all(initial.map(img => img.decode()));
+        const buttons = root.querySelectorAll('.send-sheet__recipients .fp-pick__row');
+        for (let i = 0; i < 50; i++) {
+            buttons[i % 5].click();
+            await new Promise(requestAnimationFrame);
+            const current = icons();
+            if (initial.length !== current.length || initial.some((img, j) =>
+                img !== current[j] || !img.complete || !img.naturalWidth)) return false;
+        }
+        return true;
+    }""")
+    expect(tabs.last.locator('.badge')).to_have_text(str(count))
+
+
 def check_picker(page):
     picker = page.locator('.folder-picker')
     for mode in ('empty', 'query', 'collapsed'):
@@ -140,6 +192,7 @@ def check_collection_editor(page):
     assert page.locator('.collection-add').evaluate(font) == page.locator('.collection-copy strong').first.evaluate(font)
     page.locator('.collection-add').click()
     tasks = page.locator('.folder-picker .send-sheet__recipients').first
+    check_picker_avatars(page.locator('.folder-picker'))
     for note in ('Повседневный распорядок', 'Ведение дневника тревоги'):
         expect(tasks).to_contain_text(note)
     page.locator('.filter-dock').get_by_text('Отмена', exact=True).click()
@@ -193,6 +246,7 @@ if __name__ == '__main__':
                                 reduced_motion='no-preference')
         page.set_default_timeout(6000)
         page.goto(f'http://127.0.0.1:{server.server_port}/#/tasks/')
+        check_collection_settings(page)
         check_library(page)
         page.goto('about:blank')
         page.goto(f'http://127.0.0.1:{server.server_port}/#/tasks/')

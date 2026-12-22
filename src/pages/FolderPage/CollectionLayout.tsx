@@ -7,8 +7,14 @@ import { FormPanel } from '../../components/TestSettings/FormPanel';
 import '../../components/TestSettings/TaskHeader.css';
 import '../../components/TestSettings/TaskSettings.css';
 import '../../components/TestSettings/TestDocument.css';
+import { useTabAction } from '../../components/TabBar/useTabAction';
 import { goBack } from '../../router';
 import './CollectionLayout.css';
+
+export function FolderDone() {
+  useTabAction({ icon: 'done', label: 'Готово', disabled: false, onClick: () => goBack('/') });
+  return null;
+}
 
 export function CollectionHeader({ multiple = false }: { multiple?: boolean }) {
   return (

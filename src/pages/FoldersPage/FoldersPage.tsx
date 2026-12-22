@@ -1,4 +1,4 @@
-import { CollectionHeader, CollectionIntro, CollectionPanel } from '../FolderPage/CollectionLayout';
+import { CollectionHeader, CollectionIntro, CollectionPanel, FolderDone } from '../FolderPage/CollectionLayout';
 import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
 import { flushSync } from 'react-dom';
 import { useRef, useState } from 'react';
@@ -129,6 +129,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
 
   return (
     <section data-task-folders={scope === 'tests' || undefined} className={`fp fs${collection ? ' collection-page test-document task-document' : ''}`}>
+      {collection && !asking && <FolderDone />}
       {collection ? <CollectionHeader multiple /> : (
         <header className="fp__header">
           <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>

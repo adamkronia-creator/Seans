@@ -189,6 +189,7 @@ export default function App() {
   /** Настройки папки с кнопкой готовности в нижней панели; если такой папки нет, экран не строится */
   const folderScreen = (path: string, scope: FolderScope): Resolved | null => {
     if (path === foldersPath) {
+      if (scope === 'tasks') return page('folders/tasks', <FoldersPage scope={scope} />, scope, true);
       return {
         key: `folders/${scope}`,
         pm: true,

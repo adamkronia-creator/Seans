@@ -9,13 +9,6 @@
  */
 
 :root {
-  --collection-tint: color-mix(in srgb, var(--palette-green) 15%, var(--palette-white));
-  --collection-ink: color-mix(in srgb, var(--palette-green) 56%, var(--palette-black));
-  --collection-from: color-mix(in srgb, var(--palette-mint) 62%, var(--palette-black));
-  --collection-to: color-mix(in srgb, var(--palette-green) 63%, var(--palette-black));
-  --collection-active: linear-gradient(120deg, var(--collection-from), var(--collection-to));
-  --collection-counter: linear-gradient(120deg, color-mix(in srgb, var(--palette-mint) 80%, var(--palette-black)), var(--collection-to));
-
   --bg-canvas: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
   --bg-bar: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 5%, var(--palette-white)) 88%, transparent);
   --bg-field: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));

@@ -1,10 +1,10 @@
 import { collectionPaint } from '../../components/Chip/collectionPaint';
 import { useFloatingSearch } from '../../utils/floatingRow';
-import { CollectionHeader, CollectionIntro, CollectionPanel, CollectionSamples } from './CollectionLayout';
+import { CollectionHeader, CollectionIntro, CollectionPanel, CollectionSamples, FolderDone } from './CollectionLayout';
 import { useTabAction } from '../../components/TabBar/useTabAction';
 import Trash from '../../assets/icons/solar/trash-bin-trash.svg?react';
 import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
-import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Collapse } from '../../components/EditSheet/EditSheet';
@@ -132,10 +132,10 @@ function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: F
     };
   }, [opened]);
   const defaults = {
-    color: scope === 'tasks' ? 'var(--collection-active)' : 'var(--accent-gradient)',
+    color: scope === 'tasks' ? 'var(--accent-gradient-chip)' : 'var(--accent-gradient)',
     ink: folder.color ? inkOn(folder.color) : 'var(--action-primary-text)',
     badge: 'var(--color-accent-on)',
-    badgeInk: folder.badge ? inkOn(folder.badge) : scope === 'tasks' ? 'var(--collection-ink)' : 'var(--action-primary)',
+    badgeInk: folder.badge ? inkOn(folder.badge) : 'var(--action-primary)',
   };
   const apply = (value?: string) => {
     if (active) setFolderPaint(scope, folder.id, { [active]: value });
@@ -271,7 +271,7 @@ function entriesOf(scope: FolderScope): Entry[] {
     note: scope === 'tasks' ? collectionNotes[item.id] ?? item.description : item.catalogDescription ?? item.description,
     visual: (
       <span className="fp-icon" style={{ '--tint': item.tint } as CSSProperties}>
-        <img src={item.icon} alt="" loading="lazy" decoding="async" />
+        <img src={item.icon} alt="" loading={scope === 'tasks' ? 'eager' : 'lazy'} decoding={scope === 'tasks' ? 'sync' : 'async'} />
       </span>
     ),
   }));
@@ -326,12 +326,13 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
     onClose();
   };
 
-  const rows = (items: Entry[], list?: RefObject<HTMLUListElement>) => (
-    <ul className="fp-pick" aria-label={text.add} ref={list}>
+  const rows = (items: Entry[], selectedOnly = false) => (
+    <ul className="fp-pick" aria-label={text.add} data-selected-only={selectedOnly || undefined}>
       {items.map((entry) => {
         const on = chosen.has(entry.id);
         return (
-          <li key={entry.id} data-row={entry.id}>
+          <li key={entry.id} data-row={selectedOnly && !on ? undefined : entry.id}
+            {...({ inert: selectedOnly && !on ? '' : undefined } as object)}>
             <button type="button" role="checkbox" aria-checked={on} className="fp-pick__row" onClick={() => toggle(entry.id)}>
               <span className={`fp-pick__box${on ? ' fp-pick__box--on' : ''}`} aria-hidden="true">
                 <IconCheck />
@@ -376,7 +377,7 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
   scope: LibraryScope;
   entries: Entry[];
   chosen: ReadonlySet<string>;
-  rows: (items: Entry[], list?: RefObject<HTMLUListElement>) => ReactNode;
+  rows: (items: Entry[], selectedOnly?: boolean) => ReactNode;
   onClose: () => void;
   save: () => void;
 }) {
@@ -396,8 +397,6 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
     sync(active ?? null);
   }, [collection, query, sync]);
   const term = normalize(query);
-  const picked = useRef<HTMLUListElement>(null);
-  useListMotion(picked, { leave: true, expand: true, view: term });
   const matches = entries.filter(e => normalize(e.title + ' ' + e.note).includes(term));
   const groups = [
     { name: collection ? 'Все материалы' : 'Все', items: matches },
@@ -409,7 +408,8 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
     node: (
       <div className="send-sheet__recipients" data-sheet-scroll key={term}
         onScroll={collection && tab === index ? (event) => sync(event.currentTarget) : undefined}>
-        {(items.length > 0 || (collection && tab === 1)) && rows(items, collection && tab === 1 ? picked : undefined)}
+        {/* При смене галочки сохраняем обе строки с аватаркой. В «Выбранных» сворачиваем саму строку без копии. */}
+        {collection && tab === 1 ? rows(matches, true) : items.length > 0 && rows(items)}
         {!items.length && (collection && term ? (
           <ChatEmpty scene="search" title="Ничего не найдено" />
         ) : (
@@ -475,11 +475,6 @@ function FolderEmoji({ onPick }: { onPick: (emoji: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useExitAnimation(ref, 'parent');
   return <div ref={ref} className="fp__emoji-panel" data-exit-transform=""><EmojiPanel onPick={onPick} /></div>;
-}
-
-function FolderDone() {
-  useTabAction({ icon: 'done', label: 'Готово', disabled: false, onClick: () => goBack('/') });
-  return null;
 }
 
 interface FolderPageProps {
@@ -579,7 +574,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
     <span
       className="fp__preview"
       style={{
-        '--preview-bg': active ? folder.color ?? (collection ? 'var(--collection-active)' : undefined) : paint?.tint,
+        '--preview-bg': active ? folder.color ?? (collection ? 'var(--accent-gradient-chip)' : undefined) : paint?.tint,
         '--preview-ink': active ? folder.ink ?? (folder.color ? inkOn(folder.color) : undefined)
           : paint?.mutedInk,
         '--badge-bg': folder.badge,
