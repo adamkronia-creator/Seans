@@ -59,6 +59,25 @@
   border: var(--chip-capsule-pad) solid transparent;
 }
 
+[data-pm] .sheet:is(.send-sheet--delivery, .folder-picker[data-with-tabs]) {
+  background: var(--palette-white);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:is(.send-sheet--delivery, .folder-picker[data-with-tabs]) .send-sheet__search {
+  padding-inline: var(--chip-capsule-inset);
+}
+
+[data-pm] :is(.send-sheet--delivery, .folder-picker[data-with-tabs]) .search-field {
+  gap: var(--space-4);
+  padding-inline-start: var(--space-4);
+}
+
+[data-pm] :is(.send-sheet--delivery, .folder-picker[data-with-tabs]) .screen-header__chips {
+  margin-inline: var(--chip-capsule-inset);
+}
+
 .send-sheet__recipients {
   flex: 1;
   min-height: 0;

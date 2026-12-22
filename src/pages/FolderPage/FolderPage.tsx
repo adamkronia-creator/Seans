@@ -405,7 +405,7 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
           <div className="screen-header__chips send-sheet__folders" ref={row} role="group" aria-label={name} data-hscroll>
             <span className="chips-pill" aria-hidden="true" />
             {groups.map(({ name, items }, tab) => (
-              <Chip key={name} follow tone="chat" active={tab === index} count={items.length} onClick={() => setIndex(tab)}>{name}</Chip>
+              <Chip key={name} follow tone="chat" active={tab === index} count={collection && tab === 0 ? undefined : items.length} onClick={() => setIndex(tab)}>{name}</Chip>
             ))}
           </div>
         </div>

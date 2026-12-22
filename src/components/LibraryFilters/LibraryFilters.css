@@ -87,8 +87,9 @@
 
 
 [data-pm] .sheet.filter-sheet:has(> .sheet__close) {
-  --sheet-top: calc(var(--safe-top) + var(--size-touch) + var(--controls-gap) + var(--sheet-handle-area));
+  --sheet-top: calc(var(--safe-top) + var(--size-touch) + var(--space-3));
   --sheet-max-h: calc(100% - var(--sheet-top));
+  block-size: var(--sheet-max-h);
   padding-block: 0;
 }
 

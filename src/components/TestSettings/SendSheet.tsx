@@ -256,7 +256,7 @@ export function SendSheet(props: SendSheetProps) {
 
   return (
     <SheetOverlay onClose={dismiss}>
-      <div ref={sheet} className="sheet send-sheet" aria-owns={delivery ? dockId : undefined} data-with-tabs={delivery ? '' : undefined} role="dialog" aria-modal="true" aria-label={batch ? 'Выберите получателей' : 'Отправить'}>
+      <div ref={sheet} className="sheet send-sheet send-sheet--delivery" aria-owns={delivery ? dockId : undefined} data-with-tabs={delivery ? '' : undefined} role="dialog" aria-modal="true" aria-label={batch ? 'Выберите получателей' : 'Отправить'}>
         <div className="send-sheet__filters sheet-menu-search">
           <div className="send-sheet__search" ref={search} {...({ inert: collapsed ? '' : undefined } as object)}>
             <SearchField value={query} onChange={setQuery} placeholder="Поиск чатов" onClear={() => setQuery('')} />
