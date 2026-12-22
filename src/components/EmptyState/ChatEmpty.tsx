@@ -1,15 +1,29 @@
 import { useId, type ReactNode } from 'react';
 import './ChatEmpty.css';
 
-type Scene = 'message' | 'history' | 'note' | 'info' | 'test' | 'task' | 'archive' | 'event' | 'search';
+type Scene = 'folder' | 'message' | 'history' | 'note' | 'info' | 'test' | 'task' | 'archive' | 'event' | 'search';
 
-function Illustration({ scene }: { scene: Scene }) {
+export function Illustration({ scene }: { scene: Scene }) {
   const id = useId();
   const blue = `url(#${id}-blue)`;
   const paper = `url(#${id}-paper)`;
   const coral = `url(#${id}-coral)`;
   const drawing = () => {
     switch (scene) {
+      case 'folder':
+        return <g transform="rotate(-6 64 52)">
+          <path d="M21 33Q21 23 31 23H49L58 32H98Q106 32 106 41V76H21Z" fill="#3774de"/>
+          <g transform="rotate(15 68 48)">
+            <rect x="43" y="14" width="54" height="59" rx="7" fill={coral}/>
+            <rect x="49" y="21" width="42" height="39" rx="4" fill="white"/>
+          </g>
+          <rect x="30" y="32" width="61" height="45" rx="6" fill={paper}/>
+          <path d="M39 40H67" stroke="#8fcaff" strokeWidth="4"/>
+          <path d="M17 53Q16 45 25 45H105Q113 45 111 54L105 79Q104 85 96 85H32Q25 85 23 78Z" fill={blue}/>
+          <path d="M55 62H74" stroke="white" strokeWidth="5"/>
+          <circle cx="96" cy="76" r="14" fill="#26c4a8" stroke="white" strokeWidth="3"/>
+          <path d="M90 76L94 80L102 71" fill="none" stroke="white" strokeWidth="3.5"/>
+        </g>;
       case 'message':
         return <>
           <path d="M12 65C5 82 40 84 39 69S14 74 28 85Q46 98 68 72" fill="none" stroke="#52aaf4" strokeWidth="2.5" strokeDasharray="4 6" />

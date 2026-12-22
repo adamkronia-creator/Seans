@@ -1,0 +1,39 @@
+import type { ReactNode } from 'react';
+import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
+import { Illustration } from '../../components/EmptyState/ChatEmpty';
+import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
+import { FormPanel } from '../../components/TestSettings/FormPanel';
+import '../../components/TestSettings/TaskHeader.css';
+import '../../components/TestSettings/TaskSettings.css';
+import '../../components/TestSettings/TestDocument.css';
+import { goBack } from '../../router';
+import './CollectionLayout.css';
+
+export function CollectionHeader({ multiple = false }: { multiple?: boolean }) {
+  return (
+    <>
+      <TestWallpaper />
+      <header className="collection-header task-pass-header">
+        <div className="task-pass-header__row">
+          <button type="button" className="task-pass-header__action task-header-disc task-header-disc--start"
+            aria-label="Назад" onClick={() => goBack('/')}>
+            <ArrowLeft aria-hidden="true" />
+          </button>
+          <h1 className="task-pass-header__title">{multiple ? 'Настройка сборников' : 'Настройка сборника'}</h1>
+        </div>
+      </header>
+    </>
+  );
+}
+
+export function CollectionIntro({ children }: { children: ReactNode }) {
+  return <div className="collection-intro"><Illustration scene="folder" />{children}</div>;
+}
+
+export function CollectionPanel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  return (
+    <FormPanel title={title} action={action} diary className="task-settings__panel collection-panel">
+      {() => children}
+    </FormPanel>
+  );
+}

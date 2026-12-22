@@ -1,4 +1,4 @@
-import { getFolder } from '../../data/folders';
+import { CollectionHeader, CollectionIntro, CollectionPanel } from '../FolderPage/CollectionLayout';
 import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
 import { useRef, useState } from 'react';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
@@ -11,7 +11,10 @@ import Settings from '../../assets/icons/solar/settings.svg?react';
 import { IconPlusLine } from '../../components/Profile/ProfileIcons';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { useChats } from '../../data/chatStore';
-import { addFolderWith, createFolder, deleteFolder, moveFolderSection, useFolderSections, useFolders, type Folder, type FolderScope } from '../../data/folders';
+import {
+  addFolderWith, createFolder, deleteFolder, getFolder, moveFolderSection, TASK_RECOMMENDED,
+  useFolderSections, useFolders, type Folder, type FolderScope,
+} from '../../data/folders';
 import { plural } from '../../data/taskValues';
 import { goBack, navigate } from '../../router';
 import { flip } from '../../utils/flip';
@@ -25,10 +28,18 @@ export const foldersPath = '/folders';
 const TEXTS: Record<FolderScope, { title: string; all: string; lead: string }> = {
   chats: { title: 'Папки с чатами', all: 'Все чаты', lead: 'Вы можете создать папки с нужными чатами и переключаться между ними.' },
   tests: { title: 'Папки с тестами', all: 'Все тесты', lead: 'Вы можете создавать папки с выбранными тестами для комфортного поиска и навигации в библиотеке' },
-  tasks: { title: 'Папки с заданиями', all: 'Все задания', lead: 'Объединяйте задания по темам и этапам терапии. Перетаскивайте папки за значок слева, чтобы изменить их порядок.' },
+  tasks: { title: 'Порядок сборника', all: 'Все задания', lead: 'Создавайте папки с материалами, чтобы сделать поиск и навигацию в библиотеке комфортнее' },
 };
 
-const ROW = 56;
+function ListPanel({ collection, title, children }: { collection: boolean; title: string; children: React.ReactNode }) {
+  if (collection) return <CollectionPanel title={title}>{children}</CollectionPanel>;
+  return (
+    <section className="fp__card" aria-label={title}>
+      <h2 className="fp__heading fp__heading--pad">{title}</h2>
+      {children}
+    </section>
+  );
+}
 
 /** Рекомендованные папки чатов, как в Telegram: название, пояснение и состав на момент добавления */
 const RECOMMENDED: { name: string; note: string; pick: (c: { unread: number; pinned?: boolean }) => boolean }[] = [
@@ -38,7 +49,7 @@ const RECOMMENDED: { name: string; note: string; pick: (c: { unread: number; pin
 
 /**
  * «Папки с чатами» (как в Telegram, открывается из меню чипса «Все»): все папки списком. Строку можно перетащить за значок слева,
- * у каждой папки меню «Настроить» и «Удалить», внизу «Создать». «Все» всегда первая и не двигается.
+ * у каждой папки меню «Настроить» и «Удалить», внизу «Создать». Системные разделы перемещаются вместе с пользовательскими.
  */
 export function FoldersPage({ scope }: { scope: FolderScope }) {
   const folders = useFolders(scope);
@@ -47,7 +58,9 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
   const text = TEXTS[scope];
   // Рекомендуются только те, которых в ряду ещё нет (по названию)
   const taken = new Set(folders.map((f) => f.name.trim().toLowerCase()));
-  const recommended = scope === 'chats' ? RECOMMENDED.filter((r) => !taken.has(r.name.toLowerCase())) : [];
+  const collection = scope === 'tasks';
+  const suggestions = collection ? TASK_RECOMMENDED : scope === 'chats' ? RECOMMENDED : [];
+  const recommended = suggestions.filter((r) => !taken.has(r.name.toLowerCase()));
   const [menu, setMenu] = useState<{ folder: Folder; rect: DOMRect; opener: HTMLElement } | null>(null);
   const [asking, setAsking] = useState<Folder | null>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -77,12 +90,12 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
       place(ev.clientY);
       const rows = Array.from(list.current?.querySelectorAll<HTMLElement>('li[data-id]') ?? []);
       const at = rows.indexOf(row);
-      const c = row.offsetTop + (parseFloat(row.style.transform.replace(/[^-\d.]/g, '')) || 0) + ROW / 2;
+      const c = top0 + ev.clientY - y0 + row.offsetHeight / 2;
       const n = rows[at + 1];
       const p = rows[at - 1];
       const before = new Map(rows.map((el) => [el, el.offsetTop]));
-      if (n && c > n.offsetTop + ROW / 2) moveFolderSection(scope, id, 1);
-      else if (p && c < p.offsetTop + ROW / 2) moveFolderSection(scope, id, -1);
+      if (n && c > n.offsetTop + n.offsetHeight / 2) moveFolderSection(scope, id, 1);
+      else if (p && c < p.offsetTop + p.offsetHeight / 2) moveFolderSection(scope, id, -1);
       else return;
       place(ev.clientY);
       requestAnimationFrame(() => {
@@ -107,103 +120,105 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
 
   const items: ChipMenuItem[] = menu
     ? [
-        { key: 'edit', label: 'Настроить папку', Icon: Settings, run: () => navigate(folderPath(menu.folder.id)) },
+        { key: 'edit', label: collection ? 'Настроить сборник' : 'Настроить папку', Icon: Settings, run: () => navigate(folderPath(menu.folder.id)) },
         { key: 'delete', gap: true, label: 'Удалить', Icon: IconTrash, danger: true, run: () => setAsking(menu.folder) },
       ]
     : [];
 
   return (
-    <section data-task-folders={scope !== 'chats' || undefined} className="fp fs">
-      <header className="fp__header">
-        <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
-          {scope !== 'chats' ? <ArrowLeft /> : <IconBack />}
-        </button>
-        <div className="fp__who">
-          <h1 className="fp__title">{text.title}</h1>
-          <p className="fp__subtitle">{scope === 'tests' ? 'Диагностика' : scope === 'tasks' ? 'Практика' : 'Настройка папок'}</p>
-        </div>
-      </header>
+    <section data-task-folders={scope === 'tests' || undefined} className={`fp fs${collection ? ' collection-page test-document task-document' : ''}`}>
+      {collection ? <CollectionHeader multiple /> : (
+        <header className="fp__header">
+          <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
+            {scope !== 'chats' ? <ArrowLeft /> : <IconBack />}
+          </button>
+          <div className="fp__who">
+            <h1 className="fp__title">{text.title}</h1>
+            <p className="fp__subtitle">{scope === 'tests' ? 'Диагностика' : 'Настройка папок'}</p>
+          </div>
+        </header>
+      )}
       <div className="fp__scroll">
-        <div className="fs__lead">
-          <svg className="fs__art" viewBox="0 0 96 80" aria-hidden="true">
-            <rect x="16" y="14" width="64" height="12" rx="4" fill="var(--palette-orange)" />
-            <rect x="26" y="8" width="18" height="10" rx="3" fill="var(--palette-slate)" />
-            <rect x="52" y="8" width="18" height="10" rx="3" fill="var(--palette-red)" />
-            <path d="M10 28a4 4 0 0 1 4-4h22l6 6h40a4 4 0 0 1 4 4v38a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="var(--palette-mix-apricot)" stroke="var(--palette-brown)" strokeWidth="2" />
-          </svg>
-          <p>{text.lead}</p>
-        </div>
+        {collection ? <CollectionIntro><p>{text.lead}</p></CollectionIntro> : (
+          <div className="fs__lead">
+            <svg className="fs__art" viewBox="0 0 96 80" aria-hidden="true">
+              <rect x="16" y="14" width="64" height="12" rx="4" fill="var(--palette-orange)" />
+              <rect x="26" y="8" width="18" height="10" rx="3" fill="var(--palette-slate)" />
+              <rect x="52" y="8" width="18" height="10" rx="3" fill="var(--palette-red)" />
+              <path d="M10 28a4 4 0 0 1 4-4h22l6 6h40a4 4 0 0 1 4 4v38a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="var(--palette-mix-apricot)" stroke="var(--palette-brown)" strokeWidth="2" />
+            </svg>
+            <p>{text.lead}</p>
+          </div>
+        )}
 
         {/* Блок сворачивается по высоте, когда принята последняя рекомендация (Collapse держит прежнее содержимое, пока уходит) */}
-        <Collapse open={recommended.length > 0} gap="var(--space-4)">
+        <Collapse open={recommended.length > 0} gap={collection ? 'var(--document-gap)' : 'var(--space-4)'}>
           {recommended.length > 0 && (
-          <section className="fp__card" aria-label="Рекомендованные папки">
-            <h2 className="fp__heading fp__heading--pad">Рекомендованные папки</h2>
-            <ul ref={recList} className="fs__rec">
-              {recommended.map((r) => (
-                <li key={r.name} className="fs-rec" data-row={r.name}>
-                  <span className="fs-rec__text">
-                    <span className="fs-rec__name">{r.name}</span>
-                    <span className="fs-rec__note">{r.note}</span>
-                  </span>
-                  <button
-                    type="button"
-                    className="fs-rec__add"
-                    aria-label={`Добавить папку «${r.name}»`}
-                    onClick={() =>
-                      addFolderWith(
-                        scope,
-                        r.name,
-                        chats.filter((c) => !c.favorites && !c.archived && r.pick(c)).map((c) => c.id),
-                      )
-                    }
-                  >
-                    Добавить
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
+            <ListPanel collection={collection} title={collection ? 'Рекомендованные сборники' : 'Рекомендованные папки'}>
+              <ul ref={recList} className={collection ? 'collection-rows' : 'fs__rec'}>
+                {recommended.map((r) => (
+                  <li key={r.name} className="fs-rec" data-row={r.name}>
+                    <span className="fs-rec__text">
+                      <span className="fs-rec__name">{r.name}</span>
+                      <span className="fs-rec__note">{r.note}</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="fs-rec__add"
+                      aria-label={`Добавить ${collection ? 'сборник' : 'папку'} «${r.name}»`}
+                      onClick={() =>
+                        addFolderWith(
+                          scope,
+                          r.name,
+                          'ids' in r ? r.ids : chats.filter((c) => !c.favorites && !c.archived && r.pick(c)).map((c) => c.id),
+                        )
+                      }
+                    >
+                      Добавить
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </ListPanel>
           )}
         </Collapse>
 
-        <section className="fp__card" aria-label={text.title}>
-          <h2 className="fp__heading fp__heading--pad">{scope !== 'chats' ? 'Порядок папок' : text.title}</h2>
-          <ul ref={list} className="fs__list">
+        <ListPanel collection={collection} title={scope === 'tests' ? 'Порядок папок' : text.title}>
+          <ul ref={list} className={collection ? 'collection-rows' : 'fs__list'}>
             {sections.map((id) => {
               const folder = folders.find((item) => item.id === id);
-              if (!folder) {
-                const label = getFolder(scope, id)?.name ?? text.all;
-                return (
-                  <li key={id} className="fs-row" data-id={id}>
-                    <span className="fs-row__grip" role="button" aria-label={`Переставить «${label}»`} onPointerDown={(e) => grab(e, id)}>
-                      <Grip />
-                    </span>
-                    <button type="button" className="fs-row__body" onClick={() => navigate(folderPath(id))}><span className="fs-row__name">{label}</span></button>
-                  </li>
-                );
-              }
+              const label = folder?.name ?? getFolder(scope, id)?.name ?? text.all;
               return (
-                <li key={folder.id} className="fs-row" data-id={folder.id}>
-                  <span className="fs-row__grip" role="button" aria-label={`Переставить папку «${folder.name}»`} onPointerDown={(e) => grab(e, folder.id)}>
+                <li key={id} className="fs-row" data-id={id}>
+                  <span className="fs-row__grip" role="button" tabIndex={0} aria-label={`Переставить «${label}»`}
+                    onPointerDown={(e) => grab(e, id)}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                      e.preventDefault();
+                      moveFolderSection(scope, id, e.key === 'ArrowUp' ? -1 : 1);
+                    }}>
                     <Grip />
                   </span>
-                  <button type="button" className="fs-row__body" onClick={() => navigate(folderPath(folder.id))}>
-                    <span className="fs-row__name">{folder.name}</span>
-                    <span className="fs-row__count">
-                      {folder.ids.length} {plural(folder.ids.length, FOLDER_NOUNS[scope])}
-                    </span>
+                  <button type="button" className="fs-row__body" onClick={() => navigate(folderPath(id))}>
+                    <span className="fs-row__name">{label}</span>
+                    {folder && (
+                      <span className="fs-row__count">
+                        {folder.ids.length} {plural(folder.ids.length, FOLDER_NOUNS[scope])}
+                      </span>
+                    )}
                   </button>
-                  <button
-                    type="button"
-                    className="fs-row__more"
-                    aria-label={`Меню папки «${folder.name}»`}
-                    onClick={(e) => setMenu({ folder, rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
-                  >
-                    <span />
-                    <span />
-                    <span />
-                  </button>
+                  {folder && (
+                    <button
+                      type="button"
+                      className="fs-row__more"
+                      aria-label={`Меню ${collection ? 'сборника' : 'папки'} «${folder.name}»`}
+                      onClick={(e) => setMenu({ folder, rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
+                    >
+                      <span />
+                      <span />
+                      <span />
+                    </button>
+                  )}
                 </li>
               );
             })}
@@ -212,16 +227,16 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
                 <span className="fs-row__plus" aria-hidden="true">
                   <IconPlusLine />
                 </span>
-                Создать папку
+                {collection ? 'Создать сборник' : 'Создать папку'}
               </button>
             </li>
           </ul>
-        </section>
+        </ListPanel>
       </div>
       {menu && <ChipMenu anchor={menu.rect} opener={menu.opener} items={items} onClose={() => setMenu(null)} />}
       {asking && (
         <RemoveSheet
-          title="Удалить папку?"
+          title={collection ? 'Удалить сборник?' : 'Удалить папку?'}
           text={removeFolderText(scope, asking.name)}
           confirm="Удалить"
           onConfirm={() => {

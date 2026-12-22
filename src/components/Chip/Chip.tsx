@@ -158,7 +158,7 @@ export function Chip({ children, count, muted = false, active = false, onClick, 
         <span
           className="chip__x"
           role="button"
-          aria-label={`Удалить папку «${typeof children === 'string' ? children : ''}»`}
+          aria-label={`Удалить ${folder.scope === 'tasks' ? 'сборник' : 'папку'} «${typeof children === 'string' ? children : ''}»`}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();

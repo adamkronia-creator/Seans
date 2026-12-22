@@ -99,8 +99,9 @@ const marksOf = (id: Section): Marks => (id === FAVORITES ? ONLY_FAVORITES : NO_
 const wholeCatalog = (id: Section) => id === 'all' || id === FAVORITES;
 
 /** Что написано там, где нет ничего и нет ни запроса, ни фильтров: зависит от раздела (заголовок и пояснение) */
-function emptyText(marks: Marks, whole: boolean): { title: string; text: string } {
+function emptyText(marks: Marks, whole: boolean, task: boolean): { title: string; text: string } {
   if (marks.favorites) return { title: 'В избранном пусто', text: 'Отмечайте сердечком нужные материалы — они появятся здесь.' };
+  if (task && !whole) return { title: 'Сборник пуст', text: 'Удерживайте название сборника и выберите «Настроить сборник», чтобы добавить задания.' };
   return whole
     ? { title: 'Пока пусто', text: 'Материалов здесь пока нет.' }
     : { title: 'Папка пуста', text: 'Чтобы добавить, удерживайте название папки и выберите «Настроить».' };
@@ -452,7 +453,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
             typed={query}
             noun={labels.noun}
             everywhere={labels.everywhere}
-            empty={emptyText(marksOf(id), wholeCatalog(id))}
+            empty={emptyText(marksOf(id), wholeCatalog(id), kind === 'task')}
             tokens={catalogDesign ? [] : tokens}
             resetKey={resetKey}
             pinned={pinned}
@@ -493,6 +494,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     const count = listings[i]?.ids.length ?? 0;
     return {
       follow: true,
+      count: scope === 'tasks' ? count : undefined,
       // В стиле «Диалогов» чипсы — отдельные капсулы с зазором 8, а не склеенная лента
       split: !chatLike,
       tone: chatLike ? ('chat' as const) : kind,
@@ -564,10 +566,10 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     row.querySelectorAll('.chip').forEach((c) => watch.observe(c));
     void document.fonts?.ready.then(place);
     return () => watch.disconnect();
-  }, [chatLike, index, order, liveOrder, searching, tokens]);
+  }, [chatLike, index, order, liveOrder, searching, tokens, folders]);
 
   return (
-    <section ref={root} className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
+    <section ref={root} data-collections={scope === 'tasks' || undefined} className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
       {chatLike ? (
         <ChatsHeader
           status={kind === 'task' ? 'Ваши задания' : 'Ваши опросники'}

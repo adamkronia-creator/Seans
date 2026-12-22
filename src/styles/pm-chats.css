@@ -666,6 +666,12 @@ html:has([data-pm]) body {
   outline: none;
 }
 
+/* Сохраняем оттенок сборника под неактивной капсулой. При свайпе его перекрывает подвижная плашка. */
+[data-pm] .catalog-library[data-collections] .screen-header__chips .chip--follow[data-paint-color]:not([data-filtered], .chip--dragging)::before {
+  display: block;
+  background: color-mix(in srgb, var(--chip-tint) 28%, transparent);
+}
+
 /* Кнопки и поля внутри шапок со стеклянной подложкой («назад», поиск, значки): у шапки уже есть размытие, поэтому она становится «корнем фона»,
    и собственный backdrop-filter кнопки видит сквозь неё пустоту — кнопка выходила заметно темнее, чем в «Диалогах» (там подложка — отдельный слой).
    Без своего размытия кнопка просто лежит заливкой на шапке и выглядит так же */

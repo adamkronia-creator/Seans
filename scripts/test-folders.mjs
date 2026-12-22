@@ -205,3 +205,32 @@ test('системные разделы можно переставлять вм
   moveFolderSection('tests', 'all', -1);
   assert.deepEqual(getFolderSections('tests'), start);
 });
+
+test('сборники заданий: оформление сохраняется после изменения состава, сброс заливки не меняет другие цвета', () => {
+  const id = createFolder('tasks');
+  const current = () => getFolder('tasks', id);
+  assert.equal(current().name, 'Новый сборник');
+  lib.setFolderPaint('tasks', id, { color: '#778899', ink: '#FFFFFF', badge: '#000000' });
+  discardUntouchedFolder('tasks', id);
+  setFolderItems('tasks', id, ['smer']);
+  assert.equal(current().color, '#778899');
+  lib.setFolderPaint('tasks', id, { color: undefined });
+  assert.equal(current().color, undefined);
+  assert.equal(current().ink, '#FFFFFF');
+  assert.equal(current().badge, '#000000');
+  assert.deepEqual(current().ids, ['smer']);
+  deleteFolder('tasks', id);
+});
+
+test('рекомендованные сборники добавляются с доступными заданиями и допускают правки', () => {
+  const available = new Set(TASK_LIBRARY.map(item => item.id));
+  assert.deepEqual(lib.TASK_RECOMMENDED.map(item => item.name), ['Диагностика', 'Тревожность', 'Долженствования']);
+  for (const { name, ids } of lib.TASK_RECOMMENDED) {
+    assert.ok(ids.length && ids.every(id => available.has(id)));
+    const id = lib.addFolderWith('tasks', name, ids);
+    assert.equal(getFolder('tasks', id).name, name);
+    removeFromFolder('tasks', id, ids[0]);
+    assert.deepEqual(getFolder('tasks', id).ids, ids.slice(1));
+    deleteFolder('tasks', id);
+  }
+});

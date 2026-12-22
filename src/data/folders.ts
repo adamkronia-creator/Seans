@@ -18,7 +18,7 @@ export interface Folder {
   ids: string[];
   /** Уведомления папки выключены: число непрочитанных на её чипсе приглушено (только у чатов) */
   muted: boolean;
-  /** Цвет заливки выбранного чипса и цвет его подписи; без них чипс обычный */
+  /** Цвет заливки чипса и цвет его подписи; без них чипс обычный */
   color?: string;
   ink?: string;
   /** Цвет кружка со счётчиком на чипсе; без него кружок обычный */
@@ -28,6 +28,12 @@ export interface Folder {
 /** Название папки не длиннее: чипсы стоят в один ряд, а длинное название съест его целиком */
 export const FOLDER_NAME_MAX = 16;
 export const NEW_FOLDER_NAME = 'Новая папка';
+
+export const TASK_RECOMMENDED = [
+  { name: 'Диагностика', note: 'Наблюдение за мыслями и реакциями', ids: ['smer', 'evidence', 'phrase'] },
+  { name: 'Тревожность', note: 'Работа с тревожными мыслями', ids: ['worry', 'evidence', 'smer'] },
+  { name: 'Долженствования', note: 'Личные правила и ожидания', ids: ['should', 'choice', 'good-enough'] },
+];
 
 const seed = (categories: { id: string; label: string }[], members: (id: string) => string[]): Folder[] =>
   categories.map(({ id, label }) => ({ id, name: label, ids: members(id), muted: false }));
@@ -139,7 +145,7 @@ export function createFolder(scope: FolderScope): string {
   const id = `folder-${serial}`;
   fresh.add(id);
   sectionOrder[scope] = [...sectionOrder[scope], id];
-  commit(scope, [...state[scope], { id, name: NEW_FOLDER_NAME, ids: [], muted: false }]);
+  commit(scope, [...state[scope], { id, name: scope === 'tasks' ? 'Новый сборник' : NEW_FOLDER_NAME, ids: [], muted: false }]);
   return id;
 }
 

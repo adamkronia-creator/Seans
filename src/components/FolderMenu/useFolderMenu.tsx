@@ -74,16 +74,16 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
   if (menu && !folder) {
     const id = menu.id;
     items = [
-      { key: 'edit', label: 'Настроить папку', Icon: Settings, run: () => navigate(folderPath(id)) },
+      { key: 'edit', label: scope === 'tasks' ? 'Настроить сборник' : 'Настроить папку', Icon: Settings, run: () => navigate(folderPath(id)) },
       ...(id === 'all' ? [
-        { key: 'manage', label: 'Настроить папки', Icon: Settings, run: () => navigate('/folders') },
-        { key: 'create', label: 'Создать папку', Icon: IconPlusLine, run: () => navigate(folderPath(createFolder(scope))) },
+        { key: 'manage', label: scope === 'tasks' ? 'Настроить сборники' : 'Настроить папки', Icon: Settings, run: () => navigate('/folders') },
+        { key: 'create', label: scope === 'tasks' ? 'Создать сборник' : 'Создать папку', Icon: IconPlusLine, run: () => navigate(folderPath(createFolder(scope))) },
       ] : []),
       ...reorder,
     ];
   } else if (folder) {
     items = [
-      { key: 'edit', label: 'Настроить папку', Icon: Settings, run: () => navigate(folderPath(folder.id)) },
+      { key: 'edit', label: scope === 'tasks' ? 'Настроить сборник' : 'Настроить папку', Icon: Settings, run: () => navigate(folderPath(folder.id)) },
       ...(scope === 'chats'
         ? [
             {
@@ -106,12 +106,12 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
       {editing && <ReorderDone />}
       {sheet?.kind === 'remove' && (
         <RemoveSheet
-          title="Удалить папку?"
+          title={scope === 'tasks' ? 'Удалить сборник?' : 'Удалить папку?'}
           text={removeFolderText(scope, sheet.folder.name)}
           confirm="Удалить"
           onConfirm={() => {
             deleteFolder(scope, sheet.folder.id);
-            say(`Папка «${sheet.folder.name}» удалена`);
+            say(scope === 'tasks' ? `Сборник «${sheet.folder.name}» удалён` : `Папка «${sheet.folder.name}» удалена`);
             setSheet(null);
           }}
           onClose={() => setSheet(null)}

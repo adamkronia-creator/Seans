@@ -11,4 +11,4 @@ export const FOLDER_NOUNS: Record<FolderScope, [string, string, string]> = {
 const KEPT: Record<FolderScope, string> = { chats: 'чаты', tests: 'тесты', tasks: 'задания' };
 
 /** Вопрос перед удалением папки: чего не будет и что останется */
-export const removeFolderText = (scope: FolderScope, name: string) => `Папка «${name}» исчезнет, а ${KEPT[scope]} останутся в списке «Все».`;
+export const removeFolderText = (scope: FolderScope, name: string) => `${scope === 'tasks' ? 'Сборник' : 'Папка'} «${name}» исчезнет, а ${KEPT[scope]} останутся в списке «Все».`;

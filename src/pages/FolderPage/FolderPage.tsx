@@ -1,3 +1,4 @@
+import { CollectionHeader, CollectionIntro, CollectionPanel } from './CollectionLayout';
 import { useTabAction } from '../../components/TabBar/useTabAction';
 import Trash from '../../assets/icons/solar/trash-bin-trash.svg?react';
 import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
@@ -116,7 +117,7 @@ function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: F
   };
   return (
     <div className="folder-paint" ref={root}>
-      <h2 className="fp__heading">Оформление папки</h2>
+      {scope !== 'tasks' && <h2 className="fp__heading">Оформление папки</h2>}
       {(Object.keys(paintLabels) as Paint[]).map(key => (
         <button type="button" className="folder-marker" key={key} aria-label={paintLabels[key]}
           aria-expanded={key === active} onClick={() => {
@@ -139,22 +140,57 @@ function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: F
   );
 }
 
-function FolderItems({ folder, scope }: { folder: Folder; scope: LibraryScope }) {
-  const tests = usePinned();
-  const tasks = useTaskPinned();
-  const pinned = scope === 'tests' ? tests : tasks;
-  const items = (scope === 'tests' ? LIBRARY : TASK_LIBRARY).filter(t => folder.ids.includes(t.id))
+function CollectionItems({ folder, selected, onAdd }: { folder: Folder; selected: Entry[]; onAdd: () => void }) {
+  const pinned = useTaskPinned();
+  const items = [...selected].sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
+  const editable = folder.id !== 'all';
+  return (
+    <CollectionPanel title={TEXTS.tasks.selected}>
+      <ul className="collection-rows">
+        {editable && (
+          <li>
+            <button type="button" className="collection-entry collection-add" onClick={onAdd}>
+              <span className="fp__add-icon" aria-hidden="true"><IconPlusLine /></span>
+              {TEXTS.tasks.add}
+            </button>
+          </li>
+        )}
+        {items.map(({ id, title, visual }) => {
+          const chars = Array.from(title);
+          return (
+            <li className="collection-item" key={id}>
+              <button type="button" className="collection-entry" aria-label={title} onClick={() => navigate(`/tasks/${id}`)}>
+                {visual}
+                <span>{chars.length > 26 ? chars.slice(0, 26).join('') + '…' : title}</span>
+              </button>
+              {editable && (
+                <button type="button" className="fp__remove" aria-label={`Убрать «${title}» из сборника`}
+                  onClick={() => folder.id === 'favorites' ? setTaskFavorites([id], false) : removeFromFolder('tasks', folder.id, id)}>
+                  <IconClose />
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </CollectionPanel>
+  );
+}
+
+function FolderTests({ folder }: { folder: Folder }) {
+  const pinned = usePinned();
+  const items = LIBRARY.filter(t => folder.ids.includes(t.id))
     .sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
   return (
     <div className="catalog-library folder-tasks">
       <ul className="library-page__list">
         {items.map(item => (
           <LibraryCard key={item.id} test={item} favorite={false}
-            onClick={() => navigate(`/${scope}/${item.id}`)}
+            onClick={() => navigate(`/tests/${item.id}`)}
             trailing={<button type="button" className="fp__remove" aria-label={`Убрать «${item.title}» из папки`}
               onClick={() => folder.id === 'favorites'
-                ? (scope === 'tests' ? setFavorites : setTaskFavorites)([item.id], false)
-                : removeFromFolder(scope, folder.id, item.id)}><IconClose /></button>} />
+                ? setFavorites([item.id], false)
+                : removeFromFolder('tests', folder.id, item.id)}><IconClose /></button>} />
         ))}
       </ul>
     </div>
@@ -205,7 +241,7 @@ function entriesOf(scope: FolderScope): Entry[] {
 const TEXTS: Record<FolderScope, { selected: string; add: string }> = {
   chats: { selected: 'Выбранные чаты', add: 'Добавить чаты' },
   tests: { selected: 'Выбранные тесты', add: 'Добавить тесты' },
-  tasks: { selected: 'Выбранные задания', add: 'Добавить задания' },
+  tasks: { selected: 'Задания в сборнике', add: 'Добавить задание' },
 };
 
 function EntryText({ entry, prefix }: { entry: Entry; prefix: string }) {
@@ -461,92 +497,112 @@ export function FolderPage({ scope, id }: FolderPageProps) {
       <ColorCard label="Цвет счётчика" value={folder.badge} onChange={(badge) => setFolderPaint(scope, id, { badge })} />
     </>
   );
-  return (
-    <section className="fp fp--settings" data-task-folders={scope !== 'chats' || undefined} data-emoji={emojiOpen ? '' : undefined}>
-      <header className="fp__header">
-        <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
-          {scope !== 'chats' ? <ArrowLeft /> : <IconBack />}
+  const collection = scope === 'tasks';
+  const nameField = (
+    <label className={collection ? 'collection-field' : 'fp__field'}>
+      {scope === 'chats' && <span className="fp__heading">Название папки</span>}
+      <span className="fp__input-row">
+        <LineInput
+          ref={field}
+          className="fp__input"
+          aria-label={collection ? 'Название сборника' : 'Название папки'}
+          value={name}
+          placeholder="Например, Практика"
+          {...plainText}
+          enterKeyHint="done"
+          onFocus={() => setEmojiOpen(false)}
+          onChange={(e) => rename(e.target.value)}
+          // Пустое название не сохраняется: поле возвращает последнее сохранённое
+          onBlur={() => setName(getFolder(scope, id)?.name ?? name)}
+          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+        />
+        {!collection && <span className="fp__counter" aria-label={`Можно ввести ещё ${FOLDER_NAME_MAX - nameLength(name)}`}>
+          {FOLDER_NAME_MAX - nameLength(name)}
+        </span>}
+        <button
+          type="button"
+          className="fp__emoji"
+          aria-label="Эмодзи"
+          aria-expanded={emojiOpen}
+          // Нажатие не уводит фокус с поля: иначе при потере фокуса название сбрасывалось бы
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={() => {
+            setEmojiOpen((v) => !v);
+            // Панель вместо клавиатуры: поле остаётся с курсором, но экранную клавиатуру не поднимает
+            if (!emojiOpen) field.current?.blur();
+          }}
+        >
+          <IconEmoji />
         </button>
-        {scope === 'chats' && preview}
-        <div className="fp__who">
-          <h1 className="fp__title">{scope !== 'chats' && created ? 'Новая папка' : 'Настройка папки'}</h1>
-          {scope !== 'chats' && <p className="fp__subtitle">{scope === 'tests' ? 'Диагностика' : 'Практика'}</p>}
-        </div>
-        {scope !== 'chats' && preview}
-      </header>
+      </span>
+    </label>
+  );
+  return (
+    <section className={`fp fp--settings${collection ? ' collection-page test-document task-document' : ''}`}
+      data-task-folders={scope === 'tests' || undefined} data-emoji={emojiOpen ? '' : undefined}>
+      {collection ? <CollectionHeader /> : (
+        <header className="fp__header">
+          <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
+            {scope !== 'chats' ? <ArrowLeft /> : <IconBack />}
+          </button>
+          {scope === 'chats' && preview}
+          <div className="fp__who">
+            <h1 className="fp__title">{scope !== 'chats' && created ? 'Новая папка' : 'Настройка папки'}</h1>
+            {scope !== 'chats' && <p className="fp__subtitle">{scope === 'tests' ? 'Диагностика' : 'Практика'}</p>}
+          </div>
+          {scope !== 'chats' && preview}
+        </header>
+      )}
 
       <div className="fp__scroll">
-        <section className="fp__card fp-name" aria-label={scope !== 'chats' ? 'Оформление папки' : 'Название папки'}>
-          {scope !== 'chats' && <FolderPaint scope={scope} folder={folder} onOpen={() => setEmojiOpen(false)} />}
-          <label className="fp__field">
-            {scope === 'chats' && <span className="fp__heading">Название папки</span>}
-            <span className="fp__input-row">
-              <LineInput
-                ref={field}
-                className="fp__input"
-                aria-label="Название папки"
-                value={name}
-                placeholder="Например, Практика"
-                {...plainText}
-                enterKeyHint="done"
-                onFocus={() => setEmojiOpen(false)}
-                onChange={(e) => rename(e.target.value)}
-                // Пустое название не сохраняется: поле возвращает последнее сохранённое
-                onBlur={() => setName(getFolder(scope, id)?.name ?? name)}
-                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-              />
-              <span className="fp__counter" aria-label={`Можно ввести ещё ${FOLDER_NAME_MAX - nameLength(name)}`}>
-                {FOLDER_NAME_MAX - nameLength(name)}
-              </span>
-              <button
-                type="button"
-                className="fp__emoji"
-                aria-label="Эмодзи"
-                aria-expanded={emojiOpen}
-                // Нажатие не уводит фокус с поля: иначе при потере фокуса название сбрасывалось бы
-                onPointerDown={(e) => e.preventDefault()}
-                onClick={() => {
-                  setEmojiOpen((v) => !v);
-                  // Панель вместо клавиатуры: поле остаётся с курсором, но экранную клавиатуру не поднимает
-                  if (!emojiOpen) field.current?.blur();
-                }}
-              >
-                <IconEmoji />
-              </button>
-            </span>
-          </label>
-        </section>
+        {collection ? (
+          <>
+            <CollectionIntro>{preview}</CollectionIntro>
+            <CollectionPanel title="Оформление папки"
+              action={<FolderPaint scope={scope} folder={folder} onOpen={() => setEmojiOpen(false)} />}>
+              {nameField}
+            </CollectionPanel>
+            <CollectionItems folder={folder} selected={selected} onAdd={() => setPicking(true)} />
+          </>
+        ) : (
+          <>
+            <section className="fp__card fp-name" aria-label={scope !== 'chats' ? 'Оформление папки' : 'Название папки'}>
+              {scope !== 'chats' && <FolderPaint scope={scope} folder={folder} onOpen={() => setEmojiOpen(false)} />}
+              {nameField}
+            </section>
 
-        {scope === 'chats' && colors}
-        {id !== 'all' && <section className="fp__card" aria-labelledby="fp-selected">
-          <h2 id="fp-selected" className="fp__heading fp__heading--pad">
-            {text.selected}
-          </h2>
-          <button type="button" className="fp__add" onClick={() => setPicking(true)}>
-            <span className="fp__add-icon" aria-hidden="true">
-              <IconPlusLine />
-            </span>
-            {text.add}
-          </button>
-          {selected.length > 0 && (scope !== 'chats' ? <FolderItems scope={scope} folder={folder} /> : (
-            <ul className="fp__list">
-              {selected.map((entry) => (
-                <li key={entry.id} className="fp__row">
-                  {entry.visual}
-                  <EntryText entry={entry} prefix="fp-row" />
-                  <button
-                    type="button"
-                    className="fp__remove"
-                    aria-label={`Убрать «${entry.title}» из папки`}
-                    onClick={() => removeFromFolder(scope, id, entry.id)}
-                  >
-                    <IconClose />
-                  </button>
-                </li>
+            {scope === 'chats' && colors}
+            {id !== 'all' && <section className="fp__card" aria-labelledby="fp-selected">
+              <h2 id="fp-selected" className="fp__heading fp__heading--pad">
+                {text.selected}
+              </h2>
+              <button type="button" className="fp__add" onClick={() => setPicking(true)}>
+                <span className="fp__add-icon" aria-hidden="true">
+                  <IconPlusLine />
+                </span>
+                {text.add}
+              </button>
+              {selected.length > 0 && (scope !== 'chats' ? <FolderTests folder={folder} /> : (
+                <ul className="fp__list">
+                  {selected.map((entry) => (
+                    <li key={entry.id} className="fp__row">
+                      {entry.visual}
+                      <EntryText entry={entry} prefix="fp-row" />
+                      <button
+                        type="button"
+                        className="fp__remove"
+                        aria-label={`Убрать «${entry.title}» из папки`}
+                        onClick={() => removeFromFolder(scope, id, entry.id)}
+                      >
+                        <IconClose />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               ))}
-            </ul>
-          ))}
-        </section>}
+            </section>}
+          </>
+        )}
       </div>
 
       {!automatic && !emojiOpen && (
@@ -564,7 +620,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
       )}
       {picking && <PickSheet scope={scope} folder={folder} entries={entries} onClose={() => setPicking(false)} />}
       {asking && (
-        <RemoveSheet title="Удалить папку?" text={removeFolderText(scope, folder.name)} confirm="Удалить" onConfirm={remove} onClose={() => setAsking(false)} />
+        <RemoveSheet title={collection ? 'Удалить сборник?' : 'Удалить папку?'} text={removeFolderText(scope, folder.name)} confirm="Удалить" onConfirm={remove} onClose={() => setAsking(false)} />
       )}
     </section>
   );
