@@ -19,6 +19,7 @@ const ECHO_MS = 1000;
 interface ChipProps {
   children?: ReactNode;
   count?: number;
+  showZero?: boolean;
   /** Число в кружке приглушено: уведомления этого чипса выключены */
   muted?: boolean;
   active?: boolean;
@@ -54,7 +55,7 @@ interface ChipProps {
   paint?: FolderPaint;
 }
 
-export function Chip({ children, count, muted = false, active = false, onClick, onLongPress, ariaLabel, className, follow = false, icon, split = false, tone, disabled = false, folder, paint }: ChipProps) {
+export function Chip({ children, count, showZero = false, muted = false, active = false, onClick, onLongPress, ariaLabel, className, follow = false, icon, split = false, tone, disabled = false, folder, paint }: ChipProps) {
   const editing = useFolderEditing(folder?.scope ?? 'chats') && folder !== undefined;
   const button = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
@@ -77,8 +78,8 @@ export function Chip({ children, count, muted = false, active = false, onClick, 
   /** До какого момента контекстное меню браузера — эхо уже открытого по таймеру меню (Chrome шлёт его вслед за долгим касанием) */
   const echoUntil = useRef(0);
 
-  // Число в кружке рядом с названием показывается, только если оно не ноль
-  const hasCount = count !== undefined && count > 0;
+  // В фильтрах сохраняем место под счётчик, даже если доступных материалов нет.
+  const hasCount = count !== undefined && (count > 0 || showZero);
   // Эмодзи в начале или в конце названия (папки): с этой стороны отступ меньше, как у кружка с числом, чтобы рядом с круглым знаком не было лишнего места
   const text = typeof children === 'string' ? children.trim() : '';
   const emojiStart = /^\p{Extended_Pictographic}/u.test(text);
@@ -184,7 +185,7 @@ export function Chip({ children, count, muted = false, active = false, onClick, 
       ) : folder ? (
         <span className="chip__collection-name">{children}</span>
       ) : children}
-      {hasCount && <Badge count={count} variant={muted ? (active ? 'quiet-inverse' : 'quiet') : active ? 'inverse' : 'neutral'} />}
+      {hasCount && <Badge count={count} showZero={showZero} variant={muted ? (active ? 'quiet-inverse' : 'quiet') : active ? 'inverse' : 'neutral'} />}
       {folder && folder.removable !== false && (
         <span
           className="chip__x"

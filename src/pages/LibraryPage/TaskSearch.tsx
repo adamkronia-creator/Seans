@@ -1,4 +1,6 @@
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
+import { reducedMotion } from '../../utils/swipe';
+import { flip } from '../../utils/flip';
 import { IconClose } from '../../components/ChatParts/ChatIcons';
 import { FavoriteButton } from '../../components/LibraryCard/FavoriteButton';
 import { Highlight } from '../../components/LibraryFilters/Highlight';
@@ -34,23 +36,55 @@ interface QuickProps {
   onExpand: (id: string | null) => void;
 }
 
-const label = (text: string) => text.replace('5-15', '5–15');
+// Высота зависит от переносов чипсов. При быстром повторном нажатии
+// начинаем с видимой высоты, даже если предыдущее движение ещё не кончилось.
+function useFilterMotion(key: string) {
+  const box = useRef<HTMLDivElement>(null);
+  const previous = useRef<{ width: number; height: number; left: Map<HTMLElement, number>; top: Map<HTMLElement, number> }>();
+  const motion = useRef<Animation>();
+  useLayoutEffect(() => {
+    const node = box.current;
+    if (!node || reducedMotion() || node.closest('[inert]')) {
+      previous.current = undefined;
+      return;
+    }
+    const before = previous.current;
+    const start = motion.current?.playState === 'running' ? node.offsetHeight : before?.height;
+    motion.current?.cancel();
+    const height = node.offsetHeight;
+    const chips = Array.from(node.querySelectorAll<HTMLElement>('.task-filter-picked'));
+    previous.current = {
+      width: node.offsetWidth, height,
+      left: new Map(chips.map(chip => [chip, chip.offsetLeft])),
+      top: new Map(chips.map(chip => [chip, chip.offsetTop])),
+    };
+    if (!before || start === undefined || before.width !== node.offsetWidth) return;
+    flip(chips, before.left, 'x');
+    flip(chips, before.top, 'y');
+    if (start !== height) {
+      motion.current = node.animate([{ height: start + 'px' }, { height: height + 'px' }],
+        { duration: 200, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+  }, [key]);
+  return box;
+}
 
 export function TaskFilters({ catalog, scope, view, tokens, expanded, onExpand }: QuickProps) {
   const panel = useId();
+  const box = useFilterMotion([expanded, ...tokens.map(token => token.key)].join('|'));
   const facet = catalog.facets.find((f) => f.id === expanded);
   const counts = facet && facetCounts(catalog, view, scope)[facet.id];
 
   return (
-    <>
+    <div className="task-filter-tools" ref={box}>
       {tokens.length > 0 && (
         <div className="task-picked" role="group" aria-label="Выбранные фильтры">
           {tokens.map((token) => (
             <span className="task-filter-picked" key={token.key}>
-              <button type="button" aria-expanded={expanded === token.facet}
+              <button type="button" aria-expanded={expanded === token.facet} aria-label={`${token.group} — ${token.label}`}
                 aria-controls={expanded === token.facet ? panel : undefined}
                 onClick={() => onExpand(expanded === token.facet ? null : token.facet)}>
-                {label(token.label)}
+                {token.label}
               </button>
               <button type="button" aria-label={`Убрать фильтр: ${token.group} — ${token.label}`} onClick={() => {
                 if (expanded === token.facet) onExpand(null);
@@ -68,18 +102,18 @@ export function TaskFilters({ catalog, scope, view, tokens, expanded, onExpand }
             const active = !!view.filters[facet.id]?.includes(option.id);
             const count = counts?.[option.id] ?? 0;
             return (
-              <Chip key={option.id} active={active} count={count} disabled={!active && !count}
+              <Chip key={option.id} active={active} count={count} showZero disabled={!active && !count}
                 onClick={() => {
                   toggleOption('task', facet.id, option.id);
                   if (active && view.filters[facet.id].length === 1) onExpand(null);
                 }}>
-                {label(option.label)}
+                {option.label}
               </Chip>
             );
           })}
         </div>
       )}
-    </>
+    </div>
   );
 }
 

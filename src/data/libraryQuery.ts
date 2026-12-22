@@ -141,6 +141,8 @@ const taskDomains: Record<string, string[]> = {
 
 const searchLabels: Record<string, Record<string, string>> = {
   shape: { short: 'Ответ' },
+  time: { mid: '5–15 мин.' },
+  frequency: { journal: 'Регулярные записи' },
   stage: { work: 'Терапия' },
   goal: { skills: 'Навык' },
   authorship: { standard: 'Оригинал' },

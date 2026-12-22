@@ -25,13 +25,25 @@
   outline-color: color-mix(in srgb, var(--text-secondary) 28%, transparent);
 }
 
-[data-task-search] .search-hub > .swipe-pager {
-  margin-bottom: var(--keyboard-cover, 0px);
+/* За пределами списка нет невидимых строк, на которые можно случайно нажать
+   между кнопками. Нижняя панель остаётся под системной клавиатурой. */
+[data-task-search] .search-hub > .swipe-pager,
+.sheet-overlay[data-pm] .sheet.filter-sheet[data-task-filters] > .sheet__body {
+  margin-bottom: max(var(--keyboard-cover, 0px), var(--bottom-dock-top) + var(--size-touch));
 }
 
-[data-task-search] .search-hub[data-keyboard] .hub-results {
+[data-pm] .catalog-library[data-task-search] .search-hub .hub-results,
+.sheet-overlay[data-pm] .sheet.filter-sheet[data-task-filters] > .sheet__body {
   --scroll-bottom-floating: var(--space-4);
-  --bottom-dock-top: 0px;
+  --floating-list-mask: linear-gradient(transparent, black var(--space-2),
+    black calc(100% - var(--space-4)), transparent);
+}
+
+[data-pm] .catalog-library[data-task-search] .search-hub .hub-results {
+  margin-top: var(--hub-offset);
+  padding-top: var(--space-2);
+  scroll-padding-top: var(--space-2);
+  overflow-anchor: none;
 }
 
 /* Капсула начинается после поля и двух зазоров. Лист открывается на той же линии. */
@@ -59,6 +71,12 @@
 
 [data-task-search] .hub-clear {
   font-weight: var(--font-weight-medium);
+}
+
+.task-filter-tools {
+  display: flow-root;
+  overflow: clip;
+  overflow-clip-margin: var(--space-1);
 }
 
 .task-picked, .task-filter-options {
@@ -162,7 +180,7 @@
 }
 
 [data-task-search] .hub-topic span {
-  min-height: calc(2 * var(--line-height-sm));
+  min-height: var(--line-height-sm);
 }
 
 .screen [data-task-search] .hub-topics {
@@ -190,6 +208,7 @@
 }
 
 .task-match .hub-row {
+  --press-scale: 1;
   flex: 1;
   min-width: 0;
   padding-inline-end: var(--space-1);
@@ -231,11 +250,76 @@
   overflow-wrap: anywhere;
 }
 
+/* На коротких экранах оставляем место и для пояснения под лупой. */
+@media (max-height: 600px) {
+  [data-pm] [data-task-search] .chat-empty {
+    padding-block: var(--space-2);
+    margin-block: var(--space-3);
+    gap: var(--space-2);
+  }
+  [data-task-search] .chat-empty .chat-empty__art { width: var(--space-16); }
+}
+
+[data-task-search] .search-hub[data-keyboard] .chat-empty {
+  padding-block: var(--space-2);
+  margin-block: var(--space-2);
+}
+
+[data-task-search] .search-hub[data-keyboard] .chat-empty__art {
+  width: var(--space-16);
+}
+
+/* Не двигаем нижнюю панель вместе с областью поиска. */
+[data-task-search] .search-hub { animation: none; }
+
 @media (prefers-reduced-motion: no-preference) {
+  [data-task-search] .search-field__back {
+    animation: fade-in var(--dur-quick) ease;
+  }
+
+  [data-task-search] .hub-tabs {
+    animation: task-search-enter 200ms var(--ease-ios) backwards;
+  }
+
+  [data-task-search] .catalog-search .search-field {
+    transition: outline-color var(--dur-quick) ease;
+  }
+
+  [data-task-search] .hub-content > :is(.hub-heading, .hub-strip, .chat-empty, .hub-matches),
+  .task-search-notice {
+    animation: hub-reveal var(--dur-quick) var(--ease-ios) backwards;
+  }
+
+  [data-task-search] .hub-matches .row-ghost { animation-duration: 200ms; }
+  [data-task-search] .task-match { transition: background-color var(--dur-quick) ease; }
+
+  .sheet-overlay:not(.is-leaving) [data-task-filters] .filter-group {
+    animation: hub-reveal var(--dur-base) var(--ease-ios) backwards;
+  }
+
+  :is([data-task-filters], .task-filter-options) .chip {
+    transition: opacity var(--dur-quick) ease, background-color var(--dur-quick) ease,
+      color var(--dur-quick) ease;
+  }
+
   .task-filter-options {
-    animation: hub-reveal var(--dur-base) var(--ease-ios);
+    animation: fade-in var(--dur-quick) ease-out;
   }
+
   .task-filter-picked {
-    animation: hub-chip-in var(--dur-base) var(--ease-ios);
+    animation: hub-chip-in var(--dur-quick) var(--ease-ios);
   }
+
+  :is([data-task-search], [data-task-filters] + .filter-dock) .settings-actions > button {
+    animation: task-action-enter 180ms var(--ease-ios) backwards;
+    transition: color var(--dur-quick) ease;
+  }
+}
+
+@keyframes task-search-enter {
+  from { opacity: 0; translate: 0 var(--size-touch); }
+}
+
+@keyframes task-action-enter {
+  from { opacity: 0; translate: 0 var(--space-1); }
 }

@@ -219,6 +219,8 @@ test('узкие темы светлого поиска находят зада�
   const search = lib.withTaskSearchFacets(tasks);
   const labels = (id) => search.facets.find((f) => f.id === id).options.map((o) => o.label);
   assert.deepEqual(labels('shape'), ['Ответ', 'Пошаговое', 'Дневник']);
+  assert.ok(!labels('frequency').includes('Дневник'));
+  assert.ok(labels('time').includes('5–15 мин.'));
   assert.deepEqual(labels('stage'), ['Знакомство', 'Диагностика', 'Терапия', 'Закрепление']);
   assert.deepEqual(labels('goal'), ['Осознание', 'Анализ', 'Коррекция', 'Навык']);
   const counts = facetCounts(search, view(), allTasks).domain;

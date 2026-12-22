@@ -57,6 +57,7 @@ import { testCardDescription } from '../../data/testSettings';
 import { ChatsHeader } from '../MessagesPage/ChatsHeader';
 import { useLibrarySelection } from './LibrarySelection';
 import '../MessagesPage/MessagesPage.css';
+import { reducedMotion } from '../../utils/swipe';
 import { normalize } from '../../utils/ruText';
 import './LibraryPage.css';
 import './LibraryPage.pm.css';
@@ -329,6 +330,14 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const folderMenu = useFolderMenu(scope);
   const root = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const wasSearching = useRef(searching);
+  useLayoutEffect(() => {
+    const leaving = wasSearching.current && !searching;
+    wasSearching.current = searching;
+    if (!leaving || !taskSearch || reducedMotion()) return;
+    root.current?.querySelectorAll(':scope > .library-page__body, :scope > .chats-header > .screen-header__chips')
+      .forEach(el => el.animate({ opacity: [0, 1] }, { duration: 180, easing: 'ease-out' }));
+  }, [searching, taskSearch]);
   const catalogChips = useRef<HTMLDivElement>(null);
 
   const variants = useTaskVariants();
@@ -362,8 +371,9 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   );
   const scopes = useMemo(() => bases.map((base, i) => markedScope(base, marksOf(sections[i]), favorites, recent)), [bases, sections, favorites, recent]);
 
-  // Пока человек печатает, список догоняет с небольшим запозданием, а поле остаётся отзывчивым
-  const searchQuery = useDeferredValue(view.query);
+  // У заданий запрос, страницы подходов и счётчик обновляются за один рендер.
+  const deferredQuery = useDeferredValue(taskSearch ? '' : view.query);
+  const searchQuery = taskSearch ? view.query : deferredQuery;
   // Поиск идёт по всей библиотеке. Папки под ним сохраняют содержимое и прокрутку.
   const query = catalogDesign ? '' : searchQuery;
   const filters = catalogDesign ? EMPTY_FILTERS : view.filters;
@@ -538,24 +548,38 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     if (e.key === 'Enter') {
       input.current?.blur();
     } else if (e.key === 'Escape') {
+      if (taskSearch) e.preventDefault();
       if (expanded) setExpanded(null);
       else if (view.query) setQuery(kind, '');
       else closeSearch();
     }
   };
 
+  // Если выбрано много фильтров, «Показать» должно довести до самих заданий.
+  // После применения листа новый набор чипсов появится в следующем кадре.
+  const revealSearchContent = () => {
+    requestAnimationFrame(() => {
+      const list = root.current?.querySelector<HTMLElement>('.hub-results:not([inert] *)');
+      if (!list) return;
+      const picked = list.querySelector<HTMLElement>('.task-picked');
+      const top = picked && picked.offsetHeight > list.clientHeight / 2
+        ? picked.offsetHeight + parseFloat(getComputedStyle(picked).marginBottom) : 0;
+      list.scrollTo({ top, behavior: reducedMotion() ? 'instant' : 'smooth' });
+    });
+  };
   const expandFilter = (id: string | null) => {
     input.current?.blur();
     setExpanded(id);
-    const list = root.current?.querySelector('.hub-results:not([inert] *)');
-    if (list) list.scrollTop = 0;
+    if (id) revealSearchContent();
   };
+  const closeOptions = useCallback(() => setExpanded(null), []);
   const showResults = () => {
     setExpanded(null);
     input.current?.blur();
     setShowAll(!view.query.trim() && !activeCount);
+    if (taskSearch) return revealSearchContent();
     const list = root.current?.querySelector<HTMLElement>('.hub-results:not([inert] *)');
-    if (list) list.scrollTop = taskSearch ? 0 : list.querySelector('.hub-filters')?.clientHeight ?? 0;
+    if (list) list.scrollTop = list.querySelector('.hub-filters')?.clientHeight ?? 0;
   };
   const searchEntry = (id: string) => {
     const item = byItem.get(id)!;
@@ -564,6 +588,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const pager = tabs ? {
     label: 'Психологические подходы',
     index: tabs.index,
+    editing: !!expanded,
     onSelect: (i: number) => {
       setExpanded(null);
       setFilters(kind, forApproach(view.filters, tabs.pages[i].id));
@@ -648,7 +673,10 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
             <div ref={catalogSearch} className="catalog-search floating-search" {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
               <SearchField
                 value={view.query}
-                onChange={(value) => setQuery(kind, value)}
+                onChange={(value) => {
+                  if (taskSearch) setShowAll(false);
+                  setQuery(kind, value);
+                }}
                 placeholder={searchPlaceholder}
                 hints={taskSearch && searching && !activeCount ? TASK_HINTS : undefined}
                 onClear={() => setQuery(kind, '')}
@@ -678,7 +706,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       )}
 
       {catalogDesign && searching && (
-        <SearchHub onClose={closeSearch} scope={kind} query={searchQuery} initial={recent}
+        <SearchHub onClose={taskSearch && expanded ? closeOptions : closeSearch} scope={kind} query={searchQuery} initial={recent}
           entries={pager?.pages[0].entries ?? matches.map(searchEntry)}
           pager={pager} keyboardOverlay={taskSearch}
           emptyRecent={taskSearch ? { title: 'Здесь ничего нет', text: 'Откройте любой материал, чтобы сохранить его здесь' } : undefined}
@@ -719,6 +747,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           noun={labels.noun}
           onApply={(next) => {
             setFilters(kind, next);
+            if (taskSearch) revealSearchContent();
             setShowAll(!view.query.trim() && !countFilters(next));
           }}
           onLeave={() => { setSheet(null); closeSearch(); }}

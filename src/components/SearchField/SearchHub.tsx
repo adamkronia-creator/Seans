@@ -51,10 +51,10 @@ function Picture({ item }: { item: Entry }) {
     <span className="hub-picture"><IconBookmarkMk /></span>;
 }
 
-function ResultRows({ children }: { children: ReactNode }) {
+function ResultRows({ children, removable, active }: { children: ReactNode; removable?: boolean; active: boolean }) {
   const list = useRef<HTMLDivElement>(null);
-  useListMotion(list);
-  return <div ref={list} className="hub-matches">{children}</div>;
+  useListMotion(list, { leave: removable });
+  return <div ref={active ? list : null} className="hub-matches">{children}</div>;
 }
 
 interface SearchPage {
@@ -66,7 +66,7 @@ interface SearchPage {
 }
 
 interface Props {
-  pager?: { pages: SearchPage[]; index: number; onSelect: (index: number) => void; label: string };
+  pager?: { pages: SearchPage[]; index: number; editing?: boolean; onSelect: (index: number) => void; label: string };
   keyboardOverlay?: boolean;
   emptyRecent?: { title: string; text: string };
   scope: Scope;
@@ -129,8 +129,11 @@ export function SearchHub({
     return () => observer.disconnect();
   }, [onPosition]);
   useLayoutEffect(() => {
-    root.current?.querySelectorAll('.hub-results').forEach((list) => { list.scrollTop = 0; });
-  }, [scope, query, filterKey]);
+    // В раскрытой группе следующий чип должен оставаться под пальцем.
+    root.current?.querySelectorAll('.hub-results').forEach((list) => {
+      if (!pager?.editing || list.closest('[inert]')) list.scrollTop = 0;
+    });
+  }, [scope, query, filterKey, showAll, pager?.editing]);
   useLayoutEffect(() => {
     const viewport = window.visualViewport;
     const node = root.current;
@@ -155,9 +158,17 @@ export function SearchHub({
   const visits = recent.flatMap((id) => byId.get(id) ?? []);
   const canSelect = top && !index && !showAll && !query.trim() && !filterKey && !pager?.pages[0]?.filtered;
   useLayoutEffect(() => {
-    if (selected && (!canSelect || !recent.includes(selected))) cancel();
+    if (!selected) return;
+    if (!canSelect || !recent.includes(selected)) return cancel();
+    const input = root.current?.parentElement?.querySelector('input[type="search"]');
+    input?.addEventListener('focus', cancel);
+    return () => input?.removeEventListener('focus', cancel);
   }, [canSelect, recent, selected, cancel]);
   const shortcuts = entries.filter((entry) => entry.kind === 'person');
+  const selectRecent = (id: string) => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    setSelected(id);
+  };
   const updateRecent = (ids: string[]) => {
     save(scope, ids);
     setRecent(ids);
@@ -217,14 +228,14 @@ export function SearchHub({
             </div>
           )}
           {!recentMode && !emptySearch && notice}
-          {rows.length ? <ResultRows>{rows.map((entry) => renderRow
-            ? renderRow(entry.id, recentMode && selected === entry.id ? cancel : (origin) => onOpen(entry.id, origin),
-              recentMode && removalDock ? {
+          {rows.length ? <ResultRows active={!pager || pager.pages[index] === page} removable={recentMode && !!removalDock}>{rows.map((entry) => renderRow
+            ? renderRow(entry.id, (origin) => {
+                if (!recentMode || !selected) onOpen(entry.id, origin);
+                else if (selected === entry.id) cancel();
+                else selectRecent(entry.id);
+              }, recentMode && removalDock ? {
                 selected: selected === entry.id,
-                select: () => {
-                  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-                  setSelected(entry.id);
-                },
+                select: () => selectRecent(entry.id),
               } : undefined)
             : button(entry, false))}</ResultRows> : (
             <ChatEmpty scene="search" title={recentMode ? emptyRecent?.title ?? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
@@ -255,7 +266,7 @@ export function SearchHub({
             onClick={() => setIndex(i)}>{label}</Chip>
         ))}
       </div>
-      <SwipePager index={index} pages={pages} onIndexChange={setIndex} onPosition={onPosition}
+      <SwipePager boundedSwipe={!!pager} index={index} pages={pages} onIndexChange={setIndex} onPosition={onPosition}
         onDrag={(value) => setDrag(value === null ? null : Math.max(0, Math.min(pages.length - 1, Math.round(value))))} />
       {selected && canSelect && removalDock
         ? removalDock(() => updateRecent(recent.filter((id) => id !== selected)), cancel)

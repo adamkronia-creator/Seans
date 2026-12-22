@@ -63,7 +63,7 @@ export function FilterSheet({ catalog, confirmWithCheck, view, scope, favorites,
                   const on = (draft[facet.id] ?? []).includes(option.id);
                   const count = counts[facet.id]?.[option.id] ?? 0;
                   return (
-                    <Chip key={option.id} active={on} count={count} ariaLabel={`${option.label}: ${count}`} disabled={!on && count === 0} onClick={() => toggle(facet.id, option.id)}>
+                    <Chip key={option.id} active={on} count={count} showZero={confirmWithCheck} ariaLabel={`${option.label}: ${count}`} disabled={!on && count === 0} onClick={() => toggle(facet.id, option.id)}>
                       {option.label}
                     </Chip>
                   );
