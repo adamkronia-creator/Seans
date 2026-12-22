@@ -107,7 +107,7 @@ export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }
         </SettingsPanel>
 
         {(!status || (!message.toSelf && canResume)) && (
-          <ul className="tf-entry-panel ts-materials task-settings__materials panel-rows" data-diary>
+          <ul className="tf-entry-panel ts-materials task-settings__materials" data-diary>
             {!status && <SettingsLinkRow Icon={IconStop} label="Завершить приём записей" onOpen={() => setConfirm(true)} />}
             {!message.toSelf && canResume && <SettingsLinkRow Icon={IconSettings} label="Настройки назначения" onOpen={openSettings} />}
           </ul>
@@ -115,7 +115,7 @@ export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }
 
         <SettingsPanel title="Записи">
           {records.length ? (
-            <ul className="ts-materials task-journal__records panel-rows">
+            <ul className="ts-materials task-journal__records">
               {records.map(({ number, date, href }) => (
                 <SettingsLinkRow key={number} Icon={IconRecord} label={`Запись №${number}`} hint={date} onOpen={href ? () => navigate(href) : undefined} />
               ))}

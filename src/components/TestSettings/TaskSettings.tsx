@@ -83,7 +83,7 @@ function ExampleView({ task, form, options }: { task: LibraryTask; form: string;
       after={
         <SettingsPanel title="Что можно отметить">
           <div className="task-pad">
-            <ul className="ts-scale__list task-notes panel-rows">
+            <ul className="ts-scale__list task-notes">
               {data.example.notes.map((note) => (
                 <li key={note}>
                   <span className="ts-dot ts-dot--text" />
@@ -412,7 +412,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
                 </SettingsPanel>
                 {data.sequence && (
                   <SettingsPanel title="Последовательность выполнения">
-                    <div className="blank-rules task-prose task-sequence panel-rows">
+                    <div className="blank-rules task-prose task-sequence">
                       {data.sequence.map((line) => {
                         const number = line.split(' ', 1)[0];
                         return <p key={number}><span>{number}</span>{' '}{taskProse(line.slice(number.length).trim())}</p>;
@@ -440,7 +440,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
                 <MaterialLinks task onBlank={() => openView('blank')} onExample={() => openView('example')} />
                 {!variant && (
                   <section className="tf-entry-panel test-materials" data-diary aria-label="Варианты задания">
-                    <ul ref={variantRows} className="panel-rows panel-rows--actions task-settings__variant-list">
+                    <ul ref={variantRows} className="blank-answers test-feed__materials task-settings__variant-list">
                       {taskVariants.map((item) => (
                         <SettingsLinkRow key={item.id} rowId={item.id} label={item.title}
                           onOpen={() => openVariant(item.id)}

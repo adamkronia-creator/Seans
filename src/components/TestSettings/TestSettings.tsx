@@ -57,7 +57,7 @@ function ScaleList({ title, scales, groupSize }: { title: string; scales: string
   if (!scales.length) return null;
   return (
     <SettingsPanel title={title}>
-      <ul className="task-settings__prose ts-card__list panel-rows">
+      <ul className="task-settings__prose ts-card__list">
         {scales.map((scale, index) => (
           <li key={scale} data-start-group={Boolean(groupSize && index % groupSize === 0) || undefined}>{scale}</li>
         ))}
@@ -493,7 +493,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
               [data.scoringExtra, 'Система баллов (дополнительные шкалы)'],
             ] as const).map(([items, title]) => items && (
               <SettingsPanel key={title} title={title + ':'}>
-                <ul className="task-settings__prose ts-scale__list panel-rows">
+                <ul className="task-settings__prose ts-scale__list">
                   {items.map(({ range, label, tone }) => (
                     <li key={label}>
                       <span className={`ts-dot ts-dot--${tone}`} aria-hidden="true" />
