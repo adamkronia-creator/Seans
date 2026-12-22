@@ -37,6 +37,7 @@ import {
   type FolderScope,
 } from '../../data/folders';
 import { LibraryCard } from '../../components/LibraryCard/LibraryCard';
+import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { Chip } from '../../components/Chip/Chip';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
@@ -411,12 +412,14 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
       <div className="send-sheet__recipients" data-sheet-scroll key={term}
         onScroll={collection && tab === index ? (event) => sync(event.currentTarget) : undefined}>
         {(items.length > 0 || (collection && tab === 1)) && rows(items, collection && tab === 1 ? picked : undefined)}
-        {!items.length && (
+        {!items.length && (collection && term ? (
+          <ChatEmpty scene="search" title="Ничего не найдено" />
+        ) : (
           <p className="send-empty">
             {term ? `${name} не найдены` : collection && tab === 1 ? 'Вы пока не выбрали задания'
               : scope === 'tests' ? 'Здесь пока нет тестов' : 'Здесь пока нет заданий'}
           </p>
-        )}
+        ))}
       </div>
     ),
   }));

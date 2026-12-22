@@ -157,10 +157,6 @@
   color: var(--text-link);
 }
 
-.collection-rows .fs-row--create {
-  font: var(--type-label);
-}
-
 .collection-rows .fs-rec__name {
   overflow-wrap: anywhere;
 }
@@ -209,6 +205,7 @@
   text-align: start;
 }
 
+.collection-rows .fs-row--create,
 .collection-rows .collection-add,
 .collection-copy strong {
   font: var(--type-list-title);
@@ -359,7 +356,7 @@
 
   .collection-page .folder-marker[aria-expanded=true] span { scale: .88; }
 
-  .folder-picker[data-with-tabs] .send-empty {
+  .folder-picker[data-with-tabs] :is(.send-empty, .chat-empty) {
     animation: collection-enter 200ms var(--ease-ios) backwards;
   }
 
