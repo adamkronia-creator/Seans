@@ -1,10 +1,10 @@
 import { collectionPaint } from '../../components/Chip/collectionPaint';
 import { useFloatingSearch } from '../../utils/floatingRow';
-import { CollectionHeader, CollectionIntro, CollectionPanel } from './CollectionLayout';
+import { CollectionHeader, CollectionIntro, CollectionPanel, CollectionSamples } from './CollectionLayout';
 import { useTabAction } from '../../components/TabBar/useTabAction';
 import Trash from '../../assets/icons/solar/trash-bin-trash.svg?react';
 import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
-import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Collapse } from '../../components/EditSheet/EditSheet';
@@ -15,11 +15,10 @@ import { Switch } from '../../components/Switch/Switch';
 import { TONES } from '../../data/tones';
 import { Frame } from '../../components/Frame/Frame';
 import { IconClose } from '../../components/ChatParts/ChatIcons';
-import { removeFolderText } from '../../components/FolderMenu/folderTexts';
 import { IconBack, IconEmoji } from '../../components/icons';
 import { EmojiPanel } from '../../components/MessageInput/EmojiPanel';
 import { IconCheck, IconPlusLine } from '../../components/Profile/ProfileIcons';
-import { RemoveSheet } from '../../components/Profile/ProfileSheets';
+import { FolderRemoval } from '../../components/FolderMenu/FolderRemoval';
 import { type ChatCategory } from '../../data/chats';
 import { getChats } from '../../data/chatStore';
 import {
@@ -47,7 +46,10 @@ import { useChipPill } from '../../utils/useChipPill';
 import { normalize } from '../../utils/ruText';
 import '../../components/TestSettings/SendSheet.css';
 import { setFavorites, setTaskFavorites, useTaskFavorites, useTaskPinned, usePinned, useFavorites, LIBRARY, TASK_LIBRARY } from '../../data/library';
-import { goBack, guardBack, navigate } from '../../router';
+import { goBack, goBackBy, guardBack, navigate } from '../../router';
+import { useListMotion } from '../../utils/listMotion';
+import { useExitAnimation } from '../../utils/exitAnimation';
+import { reducedMotion } from '../../utils/swipe';
 import { useSwipeBack } from '../../utils/swipeBack';
 import './FolderPage.css';
 import { plainText } from '../../utils/plainText';
@@ -85,10 +87,29 @@ function ToneGrid({ label, value, onChange }: { label: string; value?: string; o
   );
 }
 
-const paintLabels = { color: 'Цвет папки', ink: 'Цвет текста', badge: 'Цвет счётчика' };
+const paintLabels = { color: 'Цвет папки', ink: 'Цвет текста', badge: 'Цвет счётчика', badgeInk: 'Цвет цифр' };
 type Paint = keyof typeof paintLabels;
 
 type LibraryScope = Exclude<FolderScope, 'chats'>;
+
+function Palette({ label, value, apply }: { label: string; value?: string; apply: (value?: string) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useExitAnimation(ref, 'parent');
+  useLayoutEffect(() => {
+    const palette = ref.current;
+    if (!palette?.closest('.collection-page')) return;
+    palette.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'instant' : 'smooth' });
+  }, []);
+  return (
+    <div ref={ref} className="folder-palette" role="group" aria-label={label}>
+      <div className="folder-palette__title">
+        {label}
+        <button type="button" onClick={() => apply()}>По умолчанию</button>
+      </div>
+      <ToneGrid label={label} value={value} onChange={apply} />
+    </div>
+  );
+}
 
 function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: Folder; onOpen: () => void }) {
   const [active, setActive] = useState<Paint | null>(null);
@@ -112,6 +133,7 @@ function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: F
     color: 'var(--accent-gradient)',
     ink: folder.color ? inkOn(folder.color) : 'var(--action-primary-text)',
     badge: 'var(--color-accent-on)',
+    badgeInk: folder.badge ? inkOn(folder.badge) : 'var(--action-primary)',
   };
   const apply = (value?: string) => {
     if (active) setFolderPaint(scope, folder.id, { [active]: value });
@@ -120,7 +142,7 @@ function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: F
   return (
     <div className="folder-paint" ref={root}>
       {scope !== 'tasks' && <h2 className="fp__heading">Оформление папки</h2>}
-      {(Object.keys(paintLabels) as Paint[]).map(key => (
+      {(Object.keys(paintLabels) as Paint[]).filter(key => scope === 'tasks' || key !== 'badgeInk').map(key => (
         <button type="button" className="folder-marker" key={key} aria-label={paintLabels[key]}
           aria-expanded={key === active} onClick={() => {
             onOpen();
@@ -129,15 +151,7 @@ function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: F
           <span style={{ background: folder[key] ?? defaults[key] }} />
         </button>
       ))}
-      {active && (
-        <div className="folder-palette" role="group" aria-label={paintLabels[active]}>
-          <div className="folder-palette__title">
-            {paintLabels[active]}
-            <button type="button" onClick={() => apply()}>По умолчанию</button>
-          </div>
-          <ToneGrid label={paintLabels[active]} value={folder[active]} onChange={apply} />
-        </div>
-      )}
+      {active && <Palette label={paintLabels[active]} value={folder[active]} apply={apply} />}
     </div>
   );
 }
@@ -167,10 +181,12 @@ function CollectionCopy({ title, note }: Pick<Entry, 'title' | 'note'>) {
 function CollectionItems({ folder, selected, onAdd }: { folder: Folder; selected: Entry[]; onAdd: () => void }) {
   const pinned = useTaskPinned();
   const items = [...selected].sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)));
+  const list = useRef<HTMLUListElement>(null);
+  useListMotion(list, { leave: true, expand: true });
   const editable = folder.id !== 'all';
   return (
     <CollectionPanel title={TEXTS.tasks.selected}>
-      <ul className="collection-rows">
+      <ul ref={list} className="collection-rows">
         {editable && (
           <li>
             <button type="button" className="collection-entry collection-add" onClick={onAdd}>
@@ -180,7 +196,7 @@ function CollectionItems({ folder, selected, onAdd }: { folder: Folder; selected
           </li>
         )}
         {items.map(({ id, title, note, visual }) => (
-          <li className="collection-item" key={id}>
+          <li className="collection-item" data-row={id} key={id}>
             <button type="button" className="collection-entry" aria-label={title} onClick={() => navigate(`/tasks/${id}`)}>
               {visual}
               <CollectionCopy title={title} note={note} />
@@ -308,12 +324,12 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
     onClose();
   };
 
-  const rows = (items: Entry[]) => (
-    <ul className="fp-pick" aria-label={text.add}>
+  const rows = (items: Entry[], list?: RefObject<HTMLUListElement>) => (
+    <ul className="fp-pick" aria-label={text.add} ref={list}>
       {items.map((entry) => {
         const on = chosen.has(entry.id);
         return (
-          <li key={entry.id}>
+          <li key={entry.id} data-row={entry.id}>
             <button type="button" role="checkbox" aria-checked={on} className="fp-pick__row" onClick={() => toggle(entry.id)}>
               <span className={`fp-pick__box${on ? ' fp-pick__box--on' : ''}`} aria-hidden="true">
                 <IconCheck />
@@ -358,7 +374,7 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
   scope: LibraryScope;
   entries: Entry[];
   chosen: ReadonlySet<string>;
-  rows: (items: Entry[]) => ReactNode;
+  rows: (items: Entry[], list?: RefObject<HTMLUListElement>) => ReactNode;
   onClose: () => void;
   save: () => void;
 }) {
@@ -380,6 +396,8 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
     sync(active ?? null);
   }, [collection, query, sync]);
   const term = normalize(query);
+  const picked = useRef<HTMLUListElement>(null);
+  useListMotion(picked, { leave: true, view: term });
   const matches = entries.filter(e => normalize(e.title + ' ' + e.note).includes(term));
   const groups = [
     { name: 'Все', items: matches },
@@ -391,7 +409,8 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
     node: (
       <div className="send-sheet__recipients" data-sheet-scroll key={term}
         onScroll={collection && tab === index ? (event) => sync(event.currentTarget) : undefined}>
-        {items.length ? rows(items) : (
+        {(items.length > 0 || (collection && tab === 1)) && rows(items, collection && tab === 1 ? picked : undefined)}
+        {!items.length && (
           <p className="send-empty">
             {term ? `${name} не найдены` : collection && tab === 1 ? 'Вы пока не выбрали задания'
               : scope === 'tests' ? 'Здесь пока нет тестов' : 'Здесь пока нет заданий'}
@@ -401,7 +420,7 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
     ),
   }));
   return (
-    <SheetOverlay onClose={onClose}>
+    <SheetOverlay onClose={onClose} keyboardOverlay={collection}>
       <div ref={sheet} className="sheet send-sheet folder-picker" data-with-tabs={collection || undefined}
         aria-owns={collection ? dockId : undefined} role="dialog" aria-modal="true" aria-label={TEXTS[scope].add}>
         <div className="send-sheet__filters sheet-menu-search">
@@ -448,6 +467,12 @@ function CollectionDock({ id, count, cancel, save }: {
       </div>
     </div>
   );
+}
+
+function FolderEmoji({ onPick }: { onPick: (emoji: string) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useExitAnimation(ref, 'parent');
+  return <div ref={ref} className="fp__emoji-panel"><EmojiPanel onPick={onPick} /></div>;
 }
 
 function FolderDone() {
@@ -537,7 +562,9 @@ export function FolderPage({ scope, id }: FolderPageProps) {
 
   const remove = () => {
     deleteFolder(scope, id);
-    goBack('/');
+    if (scope !== 'tasks') return goBack('/');
+    setAsking(false);
+    goBackBy(1, '/tasks/');
   };
 
   const collection = scope === 'tasks';
@@ -549,9 +576,11 @@ export function FolderPage({ scope, id }: FolderPageProps) {
         '--preview-bg': active ? folder.color : paint?.tint,
         '--preview-ink': active ? folder.ink ?? (folder.color ? inkOn(folder.color) : undefined)
           : folder.color || folder.ink ? paint?.mutedInk : 'var(--text-chip)',
-        ...(folder.badge && { '--badge-bg': folder.badge, '--badge-on': inkOn(folder.badge) }),
+        '--badge-bg': folder.badge,
+        '--badge-on': folder.badgeInk ?? (folder.badge ? inkOn(folder.badge) : undefined),
       } as CSSProperties}
       data-paint-badge={folder.badge}
+      data-paint-digits={folder.badgeInk}
       aria-hidden="true"
     >
       <span className="fp__preview-text">{folder.name}</span>
@@ -608,7 +637,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
   return (
     <section className={`fp fp--settings${collection ? ' collection-page test-document task-document' : ''}`}
       data-task-folders={scope === 'tests' || undefined} data-emoji={emojiOpen ? '' : undefined}>
-      {(!collection || !picking) && <FolderDone />}
+      {(!collection || (!picking && !asking)) && <FolderDone />}
       {collection ? <CollectionHeader /> : (
         <header className="fp__header">
           <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
@@ -627,13 +656,12 @@ export function FolderPage({ scope, id }: FolderPageProps) {
         {collection ? (
           <>
             <CollectionIntro>
-              <div className="collection-samples">
+              <CollectionSamples>
                 <div>{preview(true)}Активный</div>
                 <div>{preview(false)}Неактивный</div>
-              </div>
-              {paint?.warn && <p role="status">На активном чипсе текст слабо виден. Попробуйте другой цвет текста или фона.</p>}
+              </CollectionSamples>
             </CollectionIntro>
-            <CollectionPanel title="Оформление сборника"
+            <CollectionPanel title="Оформление"
               action={<FolderPaint scope={scope} folder={folder} onOpen={() => setEmojiOpen(false)} />}>
               {nameField}
             </CollectionPanel>
@@ -688,14 +716,10 @@ export function FolderPage({ scope, id }: FolderPageProps) {
         </div>
       )}
 
-      {emojiOpen && (
-        <div className="fp__emoji-panel">
-          <EmojiPanel onPick={insertEmoji} />
-        </div>
-      )}
+      {emojiOpen && <FolderEmoji onPick={insertEmoji} />}
       {picking && <PickSheet scope={scope} folder={folder} entries={entries} onClose={() => setPicking(false)} />}
       {asking && (
-        <RemoveSheet title={collection ? 'Удалить сборник?' : 'Удалить папку?'} text={removeFolderText(scope, folder.name)} confirm="Удалить" onConfirm={remove} onClose={() => setAsking(false)} />
+        <FolderRemoval scope={scope} name={folder.name} onConfirm={remove} onClose={() => setAsking(false)} />
       )}
     </section>
   );

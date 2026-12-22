@@ -3,7 +3,7 @@ import { useRef, type CSSProperties, type MouseEvent, type PointerEvent, type Re
 import { Badge } from '../Badge/Badge';
 import type { Tone } from '../../utils/tone';
 import { askRemoveFolder, useFolderEditing } from '../../data/folderEdit';
-import type { FolderScope } from '../../data/folders';
+import type { FolderPaint, FolderScope } from '../../data/folders';
 import { inkOn } from '../../utils/color';
 import './Chip.css';
 
@@ -49,7 +49,7 @@ interface ChipProps {
   /** Чипс папки: в режиме «Изменить порядок» он подрагивает, на нём значок удаления, его можно перетащить */
   folder?: { scope: FolderScope; id: string; removable?: boolean };
   /** Свой цвет заливки выбранного чипса и подписи на ней (настройки папки) */
-  paint?: { color?: string; ink?: string; badge?: string };
+  paint?: FolderPaint;
 }
 
 export function Chip({ children, count, muted = false, active = false, onClick, onLongPress, ariaLabel, className, follow = false, icon, split = false, tone, disabled = false, folder, paint }: ChipProps) {
@@ -124,7 +124,8 @@ export function Chip({ children, count, muted = false, active = false, onClick, 
   const custom = folder?.scope === 'tasks' && (paint?.color || paint?.ink)
     ? collectionPaint(paint.color, paint.ink) : undefined;
   const style = {
-    ...(paint?.badge && { '--badge-bg': paint.badge, '--badge-on': inkOn(paint.badge) }),
+    '--badge-bg': paint?.badge,
+    '--badge-on': paint?.badgeInk ?? (paint?.badge ? inkOn(paint.badge) : undefined),
     ...(paint?.color && { '--chip-bg': paint.color, '--chip-tint': paint.color }),
     '--chip-on': paint?.ink ?? (paint?.color ? inkOn(paint.color) : undefined),
     '--text-chip': custom?.mutedInk ?? paint?.ink,
@@ -149,6 +150,7 @@ export function Chip({ children, count, muted = false, active = false, onClick, 
       style={style}
       data-paint-color={paint?.color}
       data-paint-badge={paint?.badge}
+      data-paint-digits={paint?.badgeInk}
       data-folder-id={editing ? folder?.id : undefined}
       data-no-swipe={editing ? '' : undefined}
     >

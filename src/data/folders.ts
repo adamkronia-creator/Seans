@@ -23,7 +23,11 @@ export interface Folder {
   ink?: string;
   /** Цвет кружка со счётчиком на чипсе; без него кружок обычный */
   badge?: string;
+  /** Цвет цифр задаётся независимо от фона счётчика. */
+  badgeInk?: string;
 }
+
+export type FolderPaint = Pick<Folder, 'color' | 'ink' | 'badge' | 'badgeInk'>;
 
 /** Название папки не длиннее: чипсы стоят в один ряд, а длинное название съест его целиком */
 export const FOLDER_NAME_MAX = 16;
@@ -167,7 +171,7 @@ export function renameFolder(scope: FolderScope, id: string, name: string) {
 }
 
 /** Цвет чипса, подписи на нём и кружка-счётчика; undefined возвращает обычный */
-export function setFolderPaint(scope: FolderScope, id: string, paint: { color?: string; ink?: string; badge?: string }) {
+export function setFolderPaint(scope: FolderScope, id: string, paint: FolderPaint) {
   touched(id);
   patch(scope, id, paint);
 }

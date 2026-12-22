@@ -9,13 +9,12 @@ import { navigate } from '../../router';
 import { IconTrash } from '../ChatParts/ChatIcons';
 import Settings from '../../assets/icons/solar/settings.svg?react';
 import { IconPlusLine } from '../Profile/ProfileIcons';
-import { RemoveSheet } from '../Profile/ProfileSheets';
+import { FolderRemoval } from './FolderRemoval';
 import { Toast } from '../Toast/Toast';
 import { useToast } from '../Toast/useToast';
 import { ChipMenu, type ChipMenuItem } from './ChipMenu';
 import { IconBellOff, IconBellOn, IconReorder } from './FolderIcons';
 import { useFolderDrag } from './useFolderDrag';
-import { removeFolderText } from './folderTexts';
 
 function ReorderDone() {
   useTabAction({ icon: 'done', label: 'Готово', disabled: false, onClick: stopFolderEdit, onLeave: stopFolderEdit });
@@ -53,11 +52,11 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
     return off;
   }, [scope]);
   useEffect(() => {
-    if (!editing) return;
+    if (!editing || sheet) return;
     const key = (e: KeyboardEvent) => e.key === 'Escape' && stopFolderEdit();
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [editing]);
+  }, [editing, sheet]);
 
   const folder = menu ? folders.find((f) => f.id === menu.id) : undefined;
   const order = getFolderSections(scope);
@@ -103,12 +102,11 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
   const node = (
     <>
       {menu && items.length > 0 && <ChipMenu anchor={menu.rect} opener={menu.chip} items={items} onClose={close} />}
-      {editing && <ReorderDone />}
+      {editing && !(scope === 'tasks' && sheet) && <ReorderDone />}
       {sheet?.kind === 'remove' && (
-        <RemoveSheet
-          title={scope === 'tasks' ? 'Удалить сборник?' : 'Удалить папку?'}
-          text={removeFolderText(scope, sheet.folder.name)}
-          confirm="Удалить"
+        <FolderRemoval
+          scope={scope}
+          name={sheet.folder.name}
           onConfirm={() => {
             deleteFolder(scope, sheet.folder.id);
             say(scope === 'tasks' ? `Сборник «${sheet.folder.name}» удалён` : `Папка «${sheet.folder.name}» удалена`);

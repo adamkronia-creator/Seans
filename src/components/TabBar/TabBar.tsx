@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import Close from '../../assets/icons/solar/close.svg?react';
 import Check from '../../assets/icons/solar/check.svg?react';
 import Filter from '../../assets/icons/solar/filter-bold.svg?react';
 import Plane from '../../assets/icons/solar/plane-bold.svg?react';
@@ -62,7 +63,7 @@ export function TabBar({ active, onChange }: TabBarProps) {
   const symbol = action?.icon ?? 'plus';
   const Icon = symbol === 'next' || symbol === 'bowl' || (symbol === 'done' && action?.progress !== undefined)
     ? null
-    : { plus: IconPlus, send: Plane, play: IconPass, done: Check, filter: Filter }[symbol];
+    : { plus: IconPlus, send: Plane, play: IconPass, done: Check, filter: Filter, close: Close }[symbol];
   const percent = action?.progress === undefined ? undefined : Math.round(action.progress * 100);
 
   function select(id: TabId | 'create') {

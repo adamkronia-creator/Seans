@@ -22,7 +22,22 @@ def check_picker(page):
         expect(picker).to_be_visible()
         picker.evaluate('el => Promise.all(el.getAnimations({subtree:true}).map(a => a.finished))')
         if mode == 'query':
+            # Экранная клавиатура уменьшает visualViewport, размер окна страницы прежний.
+            picker.locator('input').focus()
+            panels = page.locator('.folder-picker, .filter-dock')
+            bounds = 'els => els.map(e => e.getBoundingClientRect().toJSON())'
+            fixed = panels.evaluate_all(bounds)
+            page.evaluate("""() => {
+                Object.defineProperty(visualViewport, 'height', {value: innerHeight - 360, configurable: true});
+                visualViewport.dispatchEvent(new Event('resize'));
+            }""")
             picker.locator('input').fill('пирог')
+            assert panels.evaluate_all(bounds) == fixed
+            expect(picker.locator('.send-sheet__recipients').first).to_have_css('padding-bottom', '376px')
+            page.evaluate("""() => {
+                delete visualViewport.height;
+                visualViewport.dispatchEvent(new Event('resize'));
+            }""")
             expect(picker.locator('.chip .badge')).to_have_count(0)
         elif mode == 'collapsed':
             picker.locator('.send-sheet__recipients').first.evaluate('el => el.scrollTop = 300')
@@ -74,6 +89,32 @@ def check_library(page):
     page.get_by_role('menuitem', name='Настроить сборник', exact=True).click()
     check_picker(page)
 
+    page.get_by_role('button', name='Цвет цифр').click()
+    red = page.get_by_role('radio', name='Красный', exact=True)
+    color = red.evaluate('el => getComputedStyle(el).backgroundColor')
+    red.click()
+    samples = page.locator('.collection-samples .badge')
+    expect(samples).to_have_count(2)
+    for badge in samples.all():
+        expect(badge).to_have_css('color', color)
+    page.locator('.fp__actions button').click()
+    dialog = page.get_by_role('dialog', name='Удалить сборник?')
+    expect(dialog).to_contain_text('Сборник «Практика» исчезнет без возможности восстановления.')
+    page.locator('.filter-dock').get_by_text('Отмена', exact=True).click()
+    expect(page.locator('.collection-removal')).to_have_count(0)
+    page.locator('.collection-header button').click()
+    expect(item.locator('.badge')).to_have_css('color', color)
+    item.click()
+    expect(item.locator('.badge')).to_have_css('color', color)
+    item.click(button='right')
+    page.get_by_role('menuitem', name='Удалить', exact=True).click()
+    expect(dialog).to_contain_text('Задания из сборника остаются в списке «Все».')
+    total = row.locator('.chip').filter(has_text='Все').locator('.badge').text_content()
+    page.locator('.filter-dock').get_by_text('Удалить', exact=True).click()
+    expect(item).to_have_count(0)
+    expect(row.locator('.chip--active')).to_contain_text('Все')
+    expect(row.locator('.chip--active .badge')).to_have_text(total)
+
 
 if __name__ == '__main__':
     dist = Path(__file__).resolve().parents[1] / 'dist'
@@ -90,4 +131,4 @@ if __name__ == '__main__':
         check_library(page)
         browser.close()
         server.shutdown()
-        print('Чипсы, прокрутка и закрытие выбора заданий проверены')
+        print('Чипсы, прокрутка, клавиатура, цвета и удаление сборника проверены')

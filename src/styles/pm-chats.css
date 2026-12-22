@@ -216,6 +216,10 @@ html:has([data-pm]) body {
   color: var(--badge-on);
 }
 
+[data-pm] :is(.chip, .fp__preview)[data-paint-digits] .badge {
+  color: var(--badge-on);
+}
+
 /* Уведомления папки выключены: то же число в кольце без заливки */
 [data-pm] .badge--quiet,
 [data-pm] .chip[data-tone] .badge--quiet-inverse {

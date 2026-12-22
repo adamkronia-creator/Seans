@@ -1,15 +1,16 @@
 import { CollectionHeader, CollectionIntro, CollectionPanel } from '../FolderPage/CollectionLayout';
 import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
+import { flushSync } from 'react-dom';
 import { useRef, useState } from 'react';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { folderPath } from '../../components/FolderMenu/useFolderMenu';
-import { removeFolderText, FOLDER_NOUNS } from '../../components/FolderMenu/folderTexts';
+import { FOLDER_NOUNS } from '../../components/FolderMenu/folderTexts';
 import { IconTrash } from '../../components/ChatParts/ChatIcons';
 import { Collapse } from '../../components/Collapse/Collapse';
 import { IconBack } from '../../components/icons';
 import Settings from '../../assets/icons/solar/settings.svg?react';
 import { IconPlusLine } from '../../components/Profile/ProfileIcons';
-import { RemoveSheet } from '../../components/Profile/ProfileSheets';
+import { FolderRemoval } from '../../components/FolderMenu/FolderRemoval';
 import { useChats } from '../../data/chatStore';
 import {
   addFolderWith, createFolder, deleteFolder, getFolder, moveFolderSection, TASK_RECOMMENDED,
@@ -17,6 +18,7 @@ import {
 } from '../../data/folders';
 import { plural } from '../../data/taskValues';
 import { goBack, navigate } from '../../router';
+import { reducedMotion } from '../../utils/swipe';
 import { flip } from '../../utils/flip';
 import { useListMotion } from '../../utils/listMotion';
 import { useSwipeBack } from '../../utils/swipeBack';
@@ -67,8 +69,8 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
   const recList = useRef<HTMLUListElement>(null);
   // Папку добавили или удалили: строки переезжают, новая проявляется, удалённая схлопывается; рекомендация, которую приняли, тоже уходит плавно.
   // Пока строку тащат за значок, список двигает сама перестановка (data-motion-off)
-  useListMotion(list, { attr: 'data-id', leave: true });
-  useListMotion(recList, { leave: true, enter: false });
+  useListMotion(list, { attr: 'data-id', leave: true, expand: collection });
+  useListMotion(recList, { leave: true, enter: collection, expand: collection });
   useSwipeBack('.fs', asking === null, () => goBack('/'));
 
   // Перетаскивание за значок: строка идёт за пальцем, при пересечении середины соседа порядок меняется (как у чипсов)
@@ -82,7 +84,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
     const top0 = row.offsetTop;
     row.classList.add('fs-row--dragging');
     list.current?.setAttribute('data-motion-off', '');
-    row.style.transition = 'box-shadow 0.16s';
+    row.style.transition = reducedMotion() ? 'none' : 'box-shadow 0.16s';
     const place = (y: number) => {
       row.style.transform = `translateY(${top0 + (y - y0) - row.offsetTop}px)`;
     };
@@ -93,15 +95,15 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
       const c = top0 + ev.clientY - y0 + row.offsetHeight / 2;
       const n = rows[at + 1];
       const p = rows[at - 1];
+      const direction = n && c > n.offsetTop + n.offsetHeight / 2 ? 1
+        : p && c < p.offsetTop + p.offsetHeight / 2 ? -1 : 0;
+      if (!direction) return;
       const before = new Map(rows.map((el) => [el, el.offsetTop]));
-      if (n && c > n.offsetTop + n.offsetHeight / 2) moveFolderSection(scope, id, 1);
-      else if (p && c < p.offsetTop + p.offsetHeight / 2) moveFolderSection(scope, id, -1);
-      else return;
+      // Переставляем до следующего кадра. При переносе узла браузер может снять захват указателя.
+      flushSync(() => moveFolderSection(scope, id, direction));
+      if (!handle.hasPointerCapture(ev.pointerId)) handle.setPointerCapture(ev.pointerId);
       place(ev.clientY);
-      requestAnimationFrame(() => {
-        place(ev.clientY);
-        flip(Array.from(list.current?.querySelectorAll<HTMLElement>('li[data-id]') ?? []).filter((el) => el !== row), before, 'y');
-      });
+      flip(rows.filter(el => el !== row), before, 'y');
     };
     const done = () => {
       handle.removeEventListener('pointermove', moveEv);
@@ -109,7 +111,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
       handle.removeEventListener('pointercancel', done);
       row.classList.remove('fs-row--dragging');
       list.current?.removeAttribute('data-motion-off');
-      row.style.transition = 'transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s';
+      row.style.transition = reducedMotion() ? 'none' : 'transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s';
       row.style.transform = '';
       window.setTimeout(() => (row.style.transition = ''), 240);
     };
@@ -235,10 +237,9 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
       </div>
       {menu && <ChipMenu anchor={menu.rect} opener={menu.opener} items={items} onClose={() => setMenu(null)} />}
       {asking && (
-        <RemoveSheet
-          title={collection ? 'Удалить сборник?' : 'Удалить папку?'}
-          text={removeFolderText(scope, asking.name)}
-          confirm="Удалить"
+        <FolderRemoval
+          scope={scope}
+          name={asking.name}
           onConfirm={() => {
             deleteFolder(scope, asking.id);
             setAsking(null);

@@ -556,10 +556,10 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     <>
       {liveSections.map((id) => {
         const folder = folders.find((item) => item.id === id);
-        const { name, color, ink, badge } = folder ?? getFolder(scope, id) ?? {};
+        const { name, color, ink, badge, badgeInk } = folder ?? getFolder(scope, id) ?? {};
         const label = name ?? (id === 'all' ? 'Все' : 'Избранное');
         return (
-          <Chip key={id} {...chip(id, id === 'all' && label === 'Все' ? labels.all : label)} folder={{ scope, id, removable: Boolean(folder) }} paint={{ color, ink, badge }}>
+          <Chip key={id} {...chip(id, id === 'all' && label === 'Все' ? labels.all : label)} folder={{ scope, id, removable: Boolean(folder) }} paint={{ color, ink, badge, badgeInk }}>
             {label}
           </Chip>
         );

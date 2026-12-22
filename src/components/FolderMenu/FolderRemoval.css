@@ -1,0 +1,37 @@
+.collection-removal__message {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 336px;
+  margin: auto;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.collection-removal__message svg {
+  width: 128px;
+  height: auto;
+  margin-bottom: var(--space-2);
+}
+
+.collection-removal__message h2 {
+  margin: 0;
+  font: var(--type-headline);
+}
+
+.collection-removal__message p {
+  margin: 0;
+  font: var(--type-body);
+  color: var(--text-secondary);
+}
+
+.collection-removal + .filter-dock .settings-actions button:first-child svg {
+  color: var(--palette-red);
+}
+
+@media (max-height: 480px) {
+  .collection-removal__message svg { display: none; }
+}

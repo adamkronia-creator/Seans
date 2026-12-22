@@ -16,9 +16,7 @@ function resolvePaint(color?: string, ink?: string) {
   const base = 'color-mix(in srgb, var(--palette-black) 8%, var(--palette-white))';
   const tint = color ? `color-mix(in srgb, ${color} 28%, ${base})` : base;
   const mutedInk = ink && readable(ink, tint) ? ink : inkOn(tint);
-  const warn = !!ink && !(color ? readable(ink, color)
-    : readable(ink, 'var(--accent-gradient-from)') && readable(ink, 'var(--accent-gradient-to)'));
-  return { tint, mutedInk, warn };
+  return { tint, mutedInk };
 }
 
 const palette = new Map<string, ReturnType<typeof resolvePaint>>();

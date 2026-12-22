@@ -210,13 +210,16 @@ test('сборники заданий: оформление сохраняетс
   const id = createFolder('tasks');
   const current = () => getFolder('tasks', id);
   assert.equal(current().name, 'Новый сборник');
-  lib.setFolderPaint('tasks', id, { color: '#778899', ink: '#FFFFFF', badge: '#000000' });
+  lib.setFolderPaint('tasks', id, { color: '#778899', ink: '#FFFFFF', badge: '#000000', badgeInk: '#FFD700' });
   discardUntouchedFolder('tasks', id);
   setFolderItems('tasks', id, ['smer']);
   assert.equal(current().color, '#778899');
   lib.setFolderPaint('tasks', id, { color: undefined });
   assert.equal(current().color, undefined);
   assert.equal(current().ink, '#FFFFFF');
+  assert.equal(current().badgeInk, '#FFD700');
+  lib.setFolderPaint('tasks', id, { badgeInk: undefined });
+  assert.equal(current().badgeInk, undefined);
   assert.equal(current().badge, '#000000');
   assert.deepEqual(current().ids, ['smer']);
   deleteFolder('tasks', id);

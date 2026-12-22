@@ -8,7 +8,7 @@ import './EditSheet.css';
  * Затемнение на весь экран с окном внутри (.sheet): окно выезжает снизу, при закрытии уезжает обратно.
  * Окно закрывается нажатием на затемнение и свайпом вниз (useSheetDrag).
  */
-export function SheetOverlay({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+export function SheetOverlay({ onClose, children, keyboardOverlay = false }: { onClose: () => void; children: ReactNode; keyboardOverlay?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useExitAnimation(ref);
   // Индикатор закрытия размещаем внутри окна (.sheet).
@@ -45,6 +45,11 @@ export function SheetOverlay({ onClose, children }: { onClose: () => void; child
     const fit = () => {
       if (el.classList.contains('is-leaving')) return;
       const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      // В поиске по заданиям меняется только запас прокрутки под последней строкой.
+      if (keyboardOverlay) {
+        el.style.setProperty('--keyboard-cover', covered > 80 ? `${covered}px` : '');
+        return;
+      }
       el.toggleAttribute('data-keyboard', covered > 80);
       el.style.bottom = covered > 80 ? `${covered}px` : '';
       // Окно парит в --sheet-inset от краёв (сверху тоже): высота видимой части минус отступы сверху и снизу
@@ -66,7 +71,7 @@ export function SheetOverlay({ onClose, children }: { onClose: () => void; child
       vv.removeEventListener('resize', fit);
       vv.removeEventListener('scroll', fit);
     };
-  }, []);
+  }, [keyboardOverlay]);
   // Окно живёт в body, вне экрана; если открыто с экрана на новой системе, оно оформлено по ней же (data-pm)
   const pm = document.querySelector('.screen[data-layer="top"][data-pm]') !== null;
   return createPortal(

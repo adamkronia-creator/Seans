@@ -84,6 +84,7 @@
 
 .collection-panel .folder-palette {
   inset-block-start: var(--space-12);
+  scroll-margin-block-end: var(--scroll-bottom-floating);
 }
 
 .collection-field .fp__input-row {
@@ -300,7 +301,11 @@
   padding-inline-end: var(--space-2);
 }
 
-/* При малой высоте или открытой клавиатуре все три действия помещаются в один ряд. */
+[data-pm] .sheet.folder-picker[data-with-tabs] .send-sheet__recipients {
+  padding-bottom: max(var(--scroll-bottom-floating), calc(var(--keyboard-cover, 0px) + var(--space-4)));
+}
+
+/* При малой высоте все три действия помещаются в один ряд. */
 .sheet-overlay:has(> .folder-picker[data-with-tabs]) {
   container: collection-viewport / size;
 }
@@ -322,5 +327,39 @@
     z-index: 4;
     bottom: calc(var(--bottom-dock-top) - var(--size-touch) - var(--space-2));
     gap: calc(var(--tabbar-height) + var(--space-4));
+  }
+}
+
+.collection-rows > .row-ghost {
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .collection-page .collection-intro,
+  .collection-page .fp__scroll > .collection-panel,
+  .collection-page .fp__scroll > .collapse {
+    animation: collection-enter 260ms var(--ease-ios) backwards;
+  }
+
+  .collection-page .collection-intro + * { animation-delay: 35ms; }
+  .collection-page .collection-panel:last-child { animation-delay: 65ms; }
+
+  .collection-page .fp__emoji-panel { animation: collection-enter 220ms var(--ease-ios); }
+  .collection-page .fp__emoji-panel.is-leaving { animation: collection-enter 150ms ease-in reverse both; }
+  .folder-palette.is-leaving { animation: menu-out 140ms ease-in both; }
+
+  .collection-page .folder-marker span,
+  .collection-samples :is(.fp__preview, .badge) {
+    transition: background-color 180ms ease, color 180ms ease, scale 180ms var(--ease-ios);
+  }
+
+  .collection-page .folder-marker[aria-expanded=true] span { scale: .88; }
+
+  .folder-picker[data-with-tabs] .send-empty {
+    animation: collection-enter 200ms var(--ease-ios) backwards;
+  }
+
+  @keyframes collection-enter {
+    from { opacity: 0; translate: 0 var(--space-3); }
   }
 }

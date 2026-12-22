@@ -1,10 +1,10 @@
 
 @media (prefers-reduced-motion: no-preference) {
-  .sheet-overlay:not(.is-leaving):has(> .send-sheet) {
+  .sheet-overlay:not(.is-leaving):has(> .send-sheet:not(.folder-picker[data-with-tabs])) {
     transition: bottom var(--dur-base) var(--ease-ios);
   }
 
-  .sheet-overlay:not(.is-leaving) > .send-sheet {
+  .sheet-overlay:not(.is-leaving) > .send-sheet:not(.folder-picker[data-with-tabs]) {
     transition: max-height var(--dur-base) var(--ease-ios);
   }
 

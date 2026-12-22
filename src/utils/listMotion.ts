@@ -30,6 +30,8 @@ interface ListMotionOptions {
   axis?: 'x' | 'y';
   /** Новые строки проявляются (по умолчанию да) */
   enter?: boolean;
+  /** Вертикальный список растёт вместе с новыми строками, в том числе при первом добавлении. */
+  expand?: boolean;
   /** Ушедшие строки схлопываются на месте; не нужно, если строка уходит своей анимацией до удаления из данных */
   leave?: boolean;
 }
@@ -39,7 +41,7 @@ const EASE = 'cubic-bezier(0.25, 0.8, 0.25, 1)';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function useListMotion(ref: RefObject<HTMLElement>, { attr = 'data-row', view = '', animateViewChange = false, axis = 'y', enter = true, leave = false }: ListMotionOptions = {}) {
+export function useListMotion(ref: RefObject<HTMLElement>, { attr = 'data-row', view = '', animateViewChange = false, axis = 'y', enter = true, expand = false, leave = false }: ListMotionOptions = {}) {
   const last = useRef<{ view: string; sig: string; rows: Map<string, Snap>; positions: Map<HTMLElement, number> } | null>(null);
 
   // Без списка зависимостей: считаем после каждого показа, а двигаем только когда изменился набор или порядок строк
@@ -100,12 +102,19 @@ export function useListMotion(ref: RefObject<HTMLElement>, { attr = 'data-row', 
       }
 
       // Прежнее место строк, что остались (узел тот же): от него они и переезжают
-      flip(movers, prev.positions, axis, positionOf);
+      const grow = enter && expand && !horizontal && rows.some(el => !prev.positions.has(el));
+      // При раскрытии место освобождается постепенно, дополнительный FLIP сдвинул бы соседей дважды.
+      if (!grow) flip(movers, prev.positions, axis, positionOf);
 
-      if (enter && (animateViewChange || prev.rows.size > 0)) {
+      if (enter && (grow || animateViewChange || prev.rows.size > 0)) {
+        const gap = grow && kids().length > 1 ? parseFloat(getComputedStyle(list).rowGap) || 0 : 0;
         for (const el of rows) {
           if (prev.positions.has(el)) continue;
-          el.animate([{ opacity: 0, transform: 'translateY(-8px) scale(0.98)' }, { opacity: 1, transform: 'none' }], { duration: ENTER_MS, easing: EASE });
+          const space = grow ? { marginBottom: `-${el.offsetHeight + gap}px` } : {};
+          el.animate([
+            { ...space, opacity: 0, transform: 'translateY(-8px) scale(0.98)' },
+            { opacity: 1, transform: 'none' },
+          ], { duration: ENTER_MS, easing: EASE });
         }
       }
     }
