@@ -653,15 +653,15 @@ html:has([data-pm]) body {
 }
 
 /* Единая капсула для поиска, списков и настроек. Синяя плашка движется поверх общего фона. */
-[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings) .screen-header__chips {
+[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs]) .screen-header__chips {
   --controls-blur: blur(var(--space-2));
 }
 
-[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings) .screen-header__chips .chip--follow:not([data-filtered], .chip--dragging)::before {
+[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs]) .screen-header__chips .chip--follow:not([data-filtered], .chip--dragging)::before {
   display: none;
 }
 
-[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings) .screen-header__chips .chips-pill,
+[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs]) .screen-header__chips .chips-pill,
 [data-pm] :is(.messages--dialogs, .catalog-library) .screen-header__chips .chip--dragging.chip--active::before {
   outline: none;
 }

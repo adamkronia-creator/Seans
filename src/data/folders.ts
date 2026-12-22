@@ -30,7 +30,7 @@ export const FOLDER_NAME_MAX = 16;
 export const NEW_FOLDER_NAME = 'Новая папка';
 
 export const TASK_RECOMMENDED = [
-  { name: 'Диагностика', note: 'Наблюдение за мыслями и реакциями', ids: ['smer', 'evidence', 'phrase'] },
+  { name: 'Диагностика', note: 'Сбор материала', ids: ['smer', 'evidence', 'phrase'] },
   { name: 'Тревожность', note: 'Работа с тревожными мыслями', ids: ['worry', 'evidence', 'smer'] },
   { name: 'Долженствования', note: 'Личные правила и ожидания', ids: ['should', 'choice', 'good-enough'] },
 ];

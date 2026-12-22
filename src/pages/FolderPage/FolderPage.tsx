@@ -1,3 +1,4 @@
+import { useFloatingSearch } from '../../utils/floatingRow';
 import { CollectionHeader, CollectionIntro, CollectionPanel } from './CollectionLayout';
 import { useTabAction } from '../../components/TabBar/useTabAction';
 import Trash from '../../assets/icons/solar/trash-bin-trash.svg?react';
@@ -140,9 +141,26 @@ function FolderPaint({ scope, folder, onOpen }: { scope: LibraryScope; folder: F
   );
 }
 
-function shorten(text: string, limit: number) {
-  const chars = Array.from(text);
-  return chars.length > limit ? chars.slice(0, limit).join('') + '…' : text;
+const collectionNotes: Record<string, string> = {
+  evidence: 'Коррекция мыслей и эмоций',
+  pie: 'Коррекция вины и ответственности',
+  smer: 'Общая психологическая коррекция',
+  should: 'Выявление долженствований',
+  choice: 'Выявление желаний и мотивов',
+  phrase: 'Исследование воспоминаний',
+  secret: 'Выявление желаний и мотивов',
+  'self-compassion': 'Снижение самокритики',
+  'assertive-no': 'Развитие навыка отказа',
+  'good-enough': 'Проверка ожиданий и правил',
+};
+
+function CollectionCopy({ title, note }: Pick<Entry, 'title' | 'note'>) {
+  return (
+    <span className="collection-copy">
+      <strong>{title}</strong>
+      <span>{note}</span>
+    </span>
+  );
 }
 
 function CollectionItems({ folder, selected, onAdd }: { folder: Folder; selected: Entry[]; onAdd: () => void }) {
@@ -164,10 +182,7 @@ function CollectionItems({ folder, selected, onAdd }: { folder: Folder; selected
           <li className="collection-item" key={id}>
             <button type="button" className="collection-entry" aria-label={title} onClick={() => navigate(`/tasks/${id}`)}>
               {visual}
-              <span className="collection-copy">
-                <strong>{shorten(title, 26)}</strong>
-                <span>{shorten(note, 28)}</span>
-              </span>
+              <CollectionCopy title={title} note={note} />
             </button>
             {editable && (
               <button type="button" className="fp__remove" aria-label={`Убрать «${title}» из сборника`}
@@ -234,7 +249,7 @@ function entriesOf(scope: FolderScope): Entry[] {
   return (scope === 'tests' ? LIBRARY : TASK_LIBRARY).map((item) => ({
     id: item.id,
     title: item.title,
-    note: item.catalogDescription ?? item.description,
+    note: scope === 'tasks' ? collectionNotes[item.id] ?? item.description : item.catalogDescription ?? item.description,
     visual: (
       <span className="fp-icon" style={{ '--tint': item.tint } as CSSProperties}>
         <img src={item.icon} alt="" loading="lazy" decoding="async" />
@@ -303,7 +318,7 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
                 <IconCheck />
               </span>
               {entry.visual}
-              <EntryText entry={entry} prefix="fp-pick" />
+              {scope === 'tasks' ? <CollectionCopy title={entry.title} note={entry.note} /> : <EntryText entry={entry} prefix="fp-pick" />}
             </button>
           </li>
         );
@@ -356,6 +371,13 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const { row, onPosition } = useChipPill(`folder-${scope}`);
+  const sheet = useRef<HTMLDivElement>(null);
+  const { search, collapsed, sync } = useFloatingSearch(sheet);
+  useLayoutEffect(() => {
+    if (!collection) return;
+    const active = sheet.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) .send-sheet__recipients');
+    sync(active ?? null);
+  }, [collection, index, query, sync]);
   const term = normalize(query);
   const matches = entries.filter(e => normalize(e.title + ' ' + e.note).includes(term));
   const groups = [
@@ -363,20 +385,21 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
     { name: 'Выбранные', items: matches.filter(e => chosen.has(e.id)) },
     { name: 'Избранное', items: matches.filter(e => favorites.has(e.id)) },
   ];
-  const pages = groups.map(({ name, items }) => ({
+  const pages = groups.map(({ name, items }, tab) => ({
     key: name,
     node: (
-      <div className="send-sheet__recipients" data-sheet-scroll key={term}>
+      <div className="send-sheet__recipients" data-sheet-scroll key={term}
+        onScroll={collection && tab === index ? (event) => sync(event.currentTarget) : undefined}>
         {items.length ? rows(items) : <p className="send-empty">{term ? `${name} не найдены` : scope === 'tests' ? 'Здесь пока нет тестов' : 'Здесь пока нет заданий'}</p>}
       </div>
     ),
   }));
   return (
     <SheetOverlay onClose={onClose}>
-      <div className="sheet send-sheet folder-picker" data-with-tabs={collection || undefined}
+      <div ref={sheet} className="sheet send-sheet folder-picker" data-with-tabs={collection || undefined}
         aria-owns={collection ? dockId : undefined} role="dialog" aria-modal="true" aria-label={TEXTS[scope].add}>
         <div className="send-sheet__filters sheet-menu-search">
-          <div className="send-sheet__search">
+          <div className="send-sheet__search" ref={search} {...({ inert: collapsed ? '' : undefined } as object)}>
             <SearchField value={query} onChange={setQuery} placeholder={scope === 'tests' ? 'Поиск по тестам' : 'Поиск по заданиям'} onClear={() => setQuery('')} />
           </div>
           <div className="screen-header__chips send-sheet__folders" ref={row} role="group" aria-label={name} data-hscroll>
