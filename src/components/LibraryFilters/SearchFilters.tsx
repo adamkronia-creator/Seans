@@ -18,14 +18,16 @@ interface FilterDockProps {
   onReset: () => void;
   onShow: () => void;
   onFilter: () => void;
+  onDone?: () => void;
   onLeave: () => void;
 }
 
-export function FilterDock({ id, total, noun, canReset, onReset, onShow, onFilter, onLeave }: FilterDockProps) {
+export function FilterDock({ id, total, noun, canReset, onReset, onShow, onFilter, onDone, onLeave }: FilterDockProps) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   useTabAction({
-    icon: 'filter', label: id ? 'Закрыть фильтры' : 'Фильтры', host, disabled: false,
-    onClick: onFilter, onLeave,
+    icon: onDone ? 'done' : 'filter',
+    label: onDone ? 'Готово' : id ? 'Закрыть фильтры' : 'Фильтры', host, disabled: false,
+    onClick: onDone ?? onFilter, onLeave,
   });
   return (
     <div id={id} ref={setHost} className="action-dock filter-dock" data-no-swipe="">
@@ -72,16 +74,27 @@ export function SearchFilters({ catalog, matches, tokens }: SearchFiltersProps) 
   );
 }
 
-export function SearchTopics({ catalog }: { catalog: Catalog }) {
+// Обложка темы остаётся одной и той же при перестановке заданий.
+const topicCovers: Record<string, string> = {
+  anxiety: 'worry', mood: 'activation', guilt: 'pie', thoughts: 'smer',
+  values: 'choice', selfcompassion: 'self-compassion', communication: 'assertive-no',
+};
+
+export function SearchTopics({ catalog, onAll }: { catalog: Catalog; onAll?: () => void }) {
   const domains = catalog.facets.find((f) => f.id === 'domain');
   if (!domains) return null;
   return (
     <>
-      <h2 className="hub-heading">Темы</h2>
+      {onAll ? (
+        <div className="hub-heading">
+          <h2>Темы</h2>
+          <button type="button" className="hub-clear" aria-label="Все темы" onClick={onAll}>Все</button>
+        </div>
+      ) : <h2 className="hub-heading">Темы</h2>}
       <div className="hub-strip hub-topics" role="group" aria-label="Темы" data-hscroll>
         {domains.options.filter((option) => option.id !== NONE).map((option) => {
           const group = catalog.entries.filter((entry) => entry.d.facets.domain?.includes(option.id));
-          const item = (group.find((entry) => entry.d.facets.domain.length === 1) ?? group[0])?.item;
+          const item = (onAll && catalog.byId.get(topicCovers[option.id])?.item) || (group.find((entry) => entry.d.facets.domain.length === 1) ?? group[0])?.item;
           if (!item) return null;
           return (
             <button type="button" className="hub-topic" key={option.id}

@@ -1,3 +1,4 @@
+import { taskNote } from '../../data/taskNote';
 import { collectionPaint } from '../../components/Chip/collectionPaint';
 import { useFloatingSearch } from '../../utils/floatingRow';
 import { CollectionHeader, CollectionIntro, CollectionPanel, CollectionSamples, FolderDone } from './CollectionLayout';
@@ -151,19 +152,6 @@ function FolderPaint({ scope, folder, onOpen }: { scope: FolderScope; folder: Fo
   );
 }
 
-const collectionNotes: Record<string, string> = {
-  evidence: 'Коррекция мыслей и эмоций',
-  pie: 'Коррекция вины и ответственности',
-  smer: 'Общая психологическая коррекция',
-  should: 'Выявление долженствований',
-  choice: 'Выявление желаний и мотивов',
-  phrase: 'Исследование воспоминаний',
-  secret: 'Выявление желаний и мотивов',
-  'self-compassion': 'Снижение самокритики',
-  'assertive-no': 'Развитие навыка отказа',
-  'good-enough': 'Проверка ожиданий и правил',
-};
-
 function CollectionCopy({ title, note }: Pick<Entry, 'title' | 'note'>) {
   return (
     <span className="collection-copy">
@@ -230,7 +218,7 @@ function entriesOf(scope: FolderScope): Entry[] {
     id: item.id,
     title: item.title,
     abbr: item.abbr,
-    note: scope === 'tasks' ? collectionNotes[item.id] ?? item.description : item.catalogDescription ?? item.description,
+    note: scope === 'tasks' ? taskNote(item) : item.catalogDescription ?? item.description,
     visual: (
       <span className="fp-icon">
         <img src={item.icon} alt="" decoding="sync" />

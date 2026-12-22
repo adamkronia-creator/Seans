@@ -65,6 +65,8 @@ interface Props {
   initial?: string[];
   onClose: () => void;
   onOpen: (id: string, origin: HTMLElement) => void;
+  renderRow?: (id: string, open: (origin: HTMLElement) => void, remove?: () => void) => ReactNode;
+  notice?: ReactNode;
   tools?: ReactNode;
   topics?: ReactNode;
   filterKey?: string;
@@ -72,7 +74,7 @@ interface Props {
   showAll?: boolean;
 }
 
-export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen, tools, topics, filterKey, dock, showAll }: Props) {
+export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen, renderRow, notice, tools, topics, filterKey, dock, showAll }: Props) {
   const { top } = useLayer();
   useBackHandler(true, onClose);
   useEffect(() => top ? guardBack(onClose) : undefined, [top, onClose]);
@@ -127,9 +129,9 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const visits = recent.flatMap((id) => byId.get(id) ?? []);
   const shortcuts = entries.filter((entry) => entry.kind === 'person');
-  const clear = () => {
-    save(scope, []);
-    setRecent([]);
+  const updateRecent = (ids: string[]) => {
+    save(scope, ids);
+    setRecent(ids);
   };
   const button = (entry: Entry, shortcut: boolean) => (
     <button type="button" className={shortcut ? 'hub-shortcut' : 'hub-row'} key={entry.id} data-row={shortcut ? undefined : entry.id}
@@ -176,10 +178,14 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
                 {recentMode ? 'Недавние' : 'Результаты'}
                 {!recentMode && <Badge count={rows.length} variant="neutral" showZero />}
               </h2>
-              {recentMode && visits.length > 0 && <button type="button" className="hub-clear" onClick={clear}>Очистить</button>}
+              {recentMode && visits.length > 0 && <button type="button" className="hub-clear" onClick={() => updateRecent([])}>Очистить</button>}
             </div>
           )}
-          {rows.length ? <ResultRows>{rows.map((entry) => button(entry, false))}</ResultRows> : (
+          {!recentMode && notice}
+          {rows.length ? <ResultRows>{rows.map((entry) => renderRow
+            ? renderRow(entry.id, (origin) => onOpen(entry.id, origin),
+              recentMode ? () => updateRecent(recent.filter((id) => id !== entry.id)) : undefined)
+            : button(entry, false))}</ResultRows> : (
             <ChatEmpty scene="search" title={recentMode ? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
               text={filterKey ? 'Измените запрос или снимите фильтры.' : recentMode ? 'Откройте результат поиска, чтобы сохранить его здесь.' : typed ? 'Попробуйте другой запрос.' : 'Попробуйте выбрать другой раздел.'} />
           )}

@@ -3,6 +3,7 @@ import './LibraryFilters.css';
 
 export interface FilterToken {
   key: string;
+  facet: string;
   label: string;
   /** Для экранной читалки: какой фильтр */
   group: string;

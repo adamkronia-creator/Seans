@@ -9,6 +9,7 @@ import './LibraryFilters.css';
 
 interface FilterSheetProps {
   catalog: Catalog;
+  confirmWithCheck?: boolean;
   /** Запрос и порядок; фильтры в нём — уже применённые, окно правит их копию */
   view: ViewQuery;
   /** Материалы раздела, из которого открыли окно */
@@ -25,12 +26,17 @@ interface FilterSheetProps {
  * Окно фильтров. У каждого пункта число материалов, которое он даст при остальных выбранных условиях и запросе;
  * пункт, который даст ноль, недоступен. Внизу сразу видно итог («Показать 3 теста»), применяется по кнопке.
  */
-export function FilterSheet({ catalog, view, scope, favorites, noun, onApply, onClose, onLeave }: FilterSheetProps) {
+export function FilterSheet({ catalog, confirmWithCheck, view, scope, favorites, noun, onApply, onClose, onLeave }: FilterSheetProps) {
   useSheet(onClose);
   const dockId = useId();
   const [draft, setDraft] = useState<Filters>(view.filters);
   const counts = useMemo(() => facetCounts(catalog, { ...view, filters: draft }, scope), [catalog, view, draft, scope]);
   const total = useMemo(() => listIds(catalog, { ...view, filters: draft }, scope, favorites).ids.length, [catalog, view, draft, scope, favorites]);
+
+  const apply = () => {
+    onApply(draft);
+    onClose();
+  };
 
   const toggle = (facet: string, option: string) =>
     setDraft((d) => {
@@ -65,10 +71,7 @@ export function FilterSheet({ catalog, view, scope, favorites, noun, onApply, on
       </div>
       <FilterDock id={dockId} total={total} noun={noun} canReset={countFilters(draft) > 0}
         onReset={() => setDraft({})} onFilter={onClose} onLeave={onLeave}
-        onShow={() => {
-          onApply(draft);
-          onClose();
-        }}
+        onShow={apply} onDone={confirmWithCheck ? (draft === view.filters ? onClose : apply) : undefined}
       />
     </SheetOverlay>
   );

@@ -1,3 +1,4 @@
+import { taskNote } from './taskNote';
 import { createIndex, type FieldSpec, type IndexDoc, type SearchIndex, type SearchResult } from '../utils/searchIndex';
 import { normalize } from '../utils/ruText';
 import type { LibraryItem } from './library';
@@ -51,7 +52,7 @@ export interface ViewQuery {
 }
 
 
-const docOf = ({ item, d }: Entry): IndexDoc => ({
+const docOf = ({ item, d }: Entry, note?: string): IndexDoc => ({
   id: item.id,
   fields: {
     abbr: item.abbr ? [item.abbr] : [],
@@ -62,10 +63,10 @@ const docOf = ({ item, d }: Entry): IndexDoc => ({
     topic: d.topics,
     scale: d.scales,
     approach: d.approaches,
-    description: [item.catalogDescription ?? item.description],
+    description: [...new Set([item.catalogDescription ?? item.description, ...(note ? [note] : [])])],
     format: d.format ? [d.format] : [],
   },
-  exact: [item.abbr, item.title, ...d.aliases, ...(d.phrases ?? [])].filter((s): s is string => !!s),
+  exact: [item.abbr, item.title, note, ...d.aliases, ...(d.phrases ?? [])].filter((s): s is string => !!s),
   concepts: d.concepts,
 });
 
@@ -107,7 +108,7 @@ export function catalogOf(kind: Kind, items: LibraryItem[]): Catalog {
     entries,
     byId: new Map(entries.map((e) => [e.item.id, e])),
     facets: resolveFacets(kind, entries),
-    index: createIndex(entries.map(docOf), FIELDS, CONCEPTS),
+    index: createIndex(entries.map((entry) => docOf(entry, kind === 'task' ? taskNote(entry.item) : undefined)), FIELDS, CONCEPTS),
   };
   catalogs.set(items, catalog);
   return catalog;

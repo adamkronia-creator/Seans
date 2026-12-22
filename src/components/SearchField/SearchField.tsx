@@ -1,4 +1,4 @@
-import { useId, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { IconClose } from '../ChatParts/ChatIcons';
 import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import { IconSearch } from '../icons';
@@ -8,6 +8,7 @@ interface SearchFieldProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  hints?: readonly string[];
   /** Элемент у правого края поля (кнопка фильтра) */
   trailing?: ReactNode;
   /** Кнопка «Очистить» у правого края, пока в поле есть текст; поле остаётся в фокусе */
@@ -19,8 +20,18 @@ interface SearchFieldProps {
   onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
 }
 
-export function SearchField({ value, onChange, placeholder, trailing, onClear, onDismiss, inputRef, onFocus, onBlur, onKeyDown }: SearchFieldProps) {
+export function SearchField({ value, onChange, placeholder, hints, trailing, onClear, onDismiss, inputRef, onFocus, onBlur, onKeyDown }: SearchFieldProps) {
   const id = useId();
+  const [hint, setHint] = useState(0);
+  const rotate = !!hints && !value;
+  useEffect(() => {
+    if (!rotate || !hints || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setInterval(() => setHint((index) => (index + 1) % (hints.length + 1)), 4500);
+    return () => {
+      clearInterval(timer);
+      setHint(0);
+    };
+  }, [rotate, hints]);
   const clearable = !!onClear && value !== '';
   return (
     <div className={`search-field${trailing || onClear ? ' search-field--trailing' : ''}`}>
@@ -39,7 +50,7 @@ export function SearchField({ value, onChange, placeholder, trailing, onClear, o
         className="search-field__input"
         type="search"
         value={value}
-        placeholder={placeholder}
+        placeholder={hints?.[hint - 1] ?? placeholder}
         onChange={(e) => onChange(e.target.value)}
         onFocus={onFocus}
         onBlur={onBlur}

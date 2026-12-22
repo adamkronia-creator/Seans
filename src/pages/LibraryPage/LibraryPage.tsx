@@ -59,6 +59,7 @@ import './LibraryPage.pm.css';
 import { CatalogLayoutSwitch, type CatalogLayout } from './CatalogLayoutSwitch';
 import '../../components/TestSettings/TaskHeader.css';
 import './Catalog.css';
+import { SearchNotice, TASK_HINTS, TaskFilters, TaskSearchRow } from './TaskSearch';
 
 type Noun = [string, string, string];
 
@@ -283,6 +284,9 @@ function LibraryList(p: ListProps) {
  */
 export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, pinned, onSetFavorites, onSetPinned, onOpen, labels, chatLike }: LibraryPageProps) {
   const catalogDesign = Boolean(chatLike);
+  // data-ink обозначает цвет текста: тёмный текст соответствует светлой теме.
+  const taskSearch = catalogDesign && kind === 'task' && document.documentElement.dataset.ink === 'dark';
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [layout, setLayout] = useState<CatalogLayout>('cards');
   const [section, setSection] = useState<Section>('all');
   // Пока страницы ведёт палец, чипс подсвечивает ту, что ближе к положению; отпустили — выбранный раздел
@@ -300,6 +304,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     setQuery(kind, '');
     clearFilters(kind);
     setShowAll(false);
+    setExpanded(null);
     setSearching(false);
   }, [kind]);
   const client = useClientData();
@@ -355,9 +360,10 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const query = catalogDesign ? '' : searchQuery;
   const filters = catalogDesign ? EMPTY_FILTERS : view.filters;
   const q = useMemo<ViewQuery>(() => ({ query, filters, sort: SORT }), [query, filters]);
-  const matches = useMemo(() => catalogDesign && searching
-    ? listIds(catalog, { query: searchQuery, filters: view.filters, sort: SORT }, everything, favorites).ids
-    : [], [catalogDesign, searching, catalog, searchQuery, view.filters, everything, favorites]);
+  const results = useMemo(() => catalogDesign && searching
+    ? listIds(catalog, { query: searchQuery, filters: view.filters, sort: SORT }, everything, favorites)
+    : null, [catalogDesign, searching, catalog, searchQuery, view.filters, everything, favorites]);
+  const matches = results?.ids ?? [];
   const listings = useMemo(
     () =>
       scopes.map((scope) => {
@@ -399,6 +405,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       catalog.facets.flatMap((facet) =>
         (view.filters[facet.id] ?? []).map((option) => ({
           key: `${facet.id}:${option}`,
+          facet: facet.id,
           label: facet.options.find((o) => o.id === option)?.label ?? option,
           group: facet.label,
           onRemove: () => toggleOption(kind, facet.id, option),
@@ -530,19 +537,28 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     if (e.key === 'Enter') {
       input.current?.blur();
     } else if (e.key === 'Escape') {
-      if (view.query) setQuery(kind, '');
+      if (expanded) setExpanded(null);
+      else if (view.query) setQuery(kind, '');
       else closeSearch();
     }
   };
 
+  const expandFilter = (id: string | null) => {
+    input.current?.blur();
+    setExpanded(id);
+    const list = root.current?.querySelector('.hub-results');
+    if (list) list.scrollTop = 0;
+  };
   const showResults = () => {
+    setExpanded(null);
     input.current?.blur();
     setShowAll(!view.query.trim() && !activeCount);
     const list = root.current?.querySelector<HTMLElement>('.hub-results');
-    if (list) list.scrollTop = list.querySelector('.hub-filters')?.clientHeight ?? 0;
+    if (list) list.scrollTop = taskSearch ? 0 : list.querySelector('.hub-filters')?.clientHeight ?? 0;
   };
   const openFilters = () => {
     input.current?.blur();
+    setExpanded(null);
     setSheet('filters');
   };
   const filterButton = (
@@ -599,7 +615,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   }, [chatLike, index, order, liveOrder, searching, tokens, folders, editing]);
 
   return (
-    <section ref={root} data-collections className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
+    <section ref={root} data-task-search={taskSearch && searching ? '' : undefined} data-collections className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
       {chatLike ? (
         <ChatsHeader
           status={kind === 'task' ? 'Ваши задания' : 'Ваши опросники'}
@@ -614,9 +630,10 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
                 value={view.query}
                 onChange={(value) => setQuery(kind, value)}
                 placeholder={searchPlaceholder}
+                hints={taskSearch && searching && !activeCount ? TASK_HINTS : undefined}
                 onClear={() => setQuery(kind, '')}
                 inputRef={input}
-                onFocus={() => { stopFolderEdit(); setSearching(true); setShowAll(false); }}
+                onFocus={() => { stopFolderEdit(); setExpanded(null); setSearching(true); setShowAll(false); }}
                 onDismiss={searching ? closeSearch : undefined}
                 onKeyDown={onKeyDown}
               />
@@ -648,14 +665,27 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
               id, name: item.title, image: item.icon,
             };
           })}
-          tools={<SearchFilters catalog={catalog} matches={matches} tokens={tokens} />}
-          topics={<SearchTopics catalog={catalog} />}
+          renderRow={taskSearch ? (id, onOpen, onRemove) => (
+            <TaskSearchRow key={id} entry={catalog.byId.get(id)!} search={results?.search}
+              favorite={favorites.has(id)} onFavorite={() => onSetFavorites([id], !favorites.has(id))}
+              onOpen={onOpen} onRemove={onRemove} />
+          ) : undefined}
+          notice={taskSearch && <SearchNotice search={results?.search} />}
+          tools={taskSearch ? (
+            <TaskFilters catalog={catalog} scope={everything} tokens={tokens}
+              view={{ query: searchQuery, filters: view.filters, sort: SORT }}
+              expanded={expanded} onExpand={expandFilter} onMore={openFilters} />
+          ) : <SearchFilters catalog={catalog} matches={matches} tokens={tokens} />}
+          topics={expanded !== 'domain' && (
+            <SearchTopics catalog={catalog} onAll={taskSearch ? () => expandFilter('domain') : undefined} />
+          )}
           filterKey={tokens.map((t) => t.key).join('|')}
           showAll={showAll}
           dock={!sheet && (
             <FilterDock total={matches.length} noun={labels.noun} canReset={activeCount > 0}
               onFilter={openFilters} onLeave={closeSearch} onShow={showResults}
-              onReset={() => { clearFilters(kind); setShowAll(false); }}
+              onDone={expanded ? () => expandFilter(null) : undefined}
+              onReset={() => { clearFilters(kind); setExpanded(null); setShowAll(false); }}
             />
           )}
           onOpen={(id, origin) => tap(byItem.get(id)!, origin)}
@@ -667,6 +697,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
       {sheet === 'filters' && (
         <FilterSheet
+          confirmWithCheck={taskSearch}
           catalog={catalog}
           view={{ query: view.query, filters: view.filters, sort: SORT }}
           scope={catalogDesign ? everything : scopes[index]}

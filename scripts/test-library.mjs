@@ -133,6 +133,15 @@ test('поиск: опечатки и неверная раскладка — т
   assert.equal(findTests('xyzzyq').length, 0);
 });
 
+test('поиск заданий учитывает подписи из сборников и сочетание быстрых фильтров', () => {
+  assert.equal(findTasks('коррекция мыслей и эмоций')[0], 'evidence');
+  assert.equal(findTasks('коррекция вины и ответственности')[0], 'pie');
+  assert.ok(findTasks('общая психологическая коррекция').includes('smer'));
+  const filters = { domain: ['anxiety'], time: ['fast'], approach: ['cbt'], shape: ['diary'] };
+  assert.deepEqual(findTasks('мысли по кругу', filters), ['worry']);
+  assert.deepEqual(findTasks('', { ...filters, time: ['long'] }), []);
+});
+
 test('каждая поисковая фраза из описания выводит своё задание первым', () => {
   for (const { item, d } of tasks.entries) {
     assert.ok(d.phrases?.length, item.id);

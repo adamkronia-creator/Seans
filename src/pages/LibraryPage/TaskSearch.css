@@ -1,0 +1,218 @@
+/* Светлое оформление поиска заданий. Подложка и поле не затрагивают сам каталог. */
+[data-task-search] {
+  --task-search-bg: #f2f3f5;
+}
+
+[data-pm] .catalog-library[data-task-search]::before {
+  background: var(--task-search-bg);
+  filter: none;
+  inset: 0;
+}
+
+[data-pm] .catalog-library[data-task-search] .catalog-search .search-field {
+  background: var(--palette-white);
+  outline: none;
+  box-shadow: none;
+  --search-placeholder: var(--text-secondary);
+}
+
+[data-pm] .catalog-library[data-task-search] .catalog-search .search-field:focus-within {
+  outline: var(--hairline) solid color-mix(in srgb, var(--text-secondary) 24%, transparent);
+}
+
+.task-filters.hub-filters {
+  display: contents;
+}
+
+[data-task-search] .hub-results {
+  padding-top: var(--hub-offset);
+  scroll-padding-top: calc(var(--hub-offset) + var(--space-9) + var(--space-4));
+}
+
+.task-filters .task-filters__row {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--task-search-bg);
+  padding: var(--space-2) var(--floating-inset);
+  gap: var(--space-2);
+  scroll-padding-inline: var(--floating-inset);
+}
+
+.task-filters button {
+  background: color-mix(in srgb, var(--palette-white) 84%, transparent);
+  gap: var(--space-1);
+  color: var(--text-primary);
+}
+
+.task-filters__row > button svg {
+  color: var(--text-secondary);
+}
+
+.task-filters__row > button[aria-expanded=true] svg {
+  rotate: 180deg;
+  color: inherit;
+}
+
+.task-filter-picked,
+.task-filters button:is([aria-expanded=true], [aria-pressed=true]) {
+  background: color-mix(in srgb, var(--text-link) 12%, var(--palette-white));
+  color: var(--palette-blue-pressed);
+}
+
+.task-filter-picked {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  max-width: 90%;
+}
+
+.task-filter-picked button {
+  color: inherit;
+  background: transparent;
+  padding-inline-end: 0;
+}
+
+.task-filter-picked button:first-child {
+  min-width: 0;
+  flex: auto;
+}
+
+.task-filter-picked button:last-child {
+  padding: 0;
+  width: var(--space-9);
+  justify-content: center;
+}
+
+.task-filters__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 var(--floating-inset) var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--palette-white) 74%, transparent);
+}
+
+.task-filters__options button:not([aria-pressed=true]) {
+  background: var(--bg-subtle);
+}
+
+.task-filters__options button:disabled {
+  opacity: .44;
+}
+
+[data-task-search] .hub-topic {
+  width: clamp(136px, 40%, 160px);
+}
+
+[data-task-search] .hub-topic img {
+  height: auto;
+  aspect-ratio: 5 / 3;
+}
+
+[data-task-search] .hub-topic span {
+  min-height: calc(2 * var(--line-height-sm));
+}
+
+.task-match,
+.task-match__body {
+  display: flex;
+  align-items: center;
+}
+
+.task-match {
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+
+.screen .task-match[data-hscroll],
+.screen .task-match[data-hscroll] *,
+.screen .task-filters__row,
+.screen [data-task-search] .hub-topics {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.task-match__body {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding-right: calc(var(--page-gutter) - var(--space-3));
+  scroll-snap-align: start;
+}
+
+.task-match .hub-row {
+  flex: 1;
+  min-width: 0;
+  padding-inline-end: var(--space-1);
+}
+
+.task-match:not([data-hscroll]) .hub-row {
+  align-items: flex-start;
+  padding-block: var(--space-3);
+}
+
+.task-match .hub-caption > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.task-match__note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.task-match__facts, .task-match__reason {
+  font: var(--type-meta);
+}
+
+.task-match .lib-mark {
+  background: color-mix(in srgb, var(--text-link) 13%, transparent);
+  color: inherit;
+}
+
+[data-pm] .catalog-library .task-match .lib-card__favorite {
+  position: relative;
+  flex: none;
+}
+
+.task-match .task-heart:not(.is-filled) {
+  background: var(--text-icon);
+}
+
+.task-match__remove {
+  align-self: stretch;
+  flex: none;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  width: calc(var(--space-16) + var(--space-4));
+  color: var(--palette-white);
+  background: var(--error-text);
+  font: var(--type-meta);
+  scroll-snap-align: end;
+}
+
+.task-match__remove svg {
+  font-size: var(--size-icon-lg);
+}
+
+.task-search-notice {
+  margin: 0 var(--page-gutter) var(--space-1);
+  color: var(--text-secondary);
+  font: var(--type-list-preview);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .task-filters__options {
+    animation: hub-reveal var(--dur-base) var(--ease-ios);
+  }
+  .task-filter-picked {
+    animation: hub-chip-in var(--dur-base) var(--ease-ios);
+  }
+}
