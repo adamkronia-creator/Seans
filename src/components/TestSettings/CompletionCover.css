@@ -3,11 +3,6 @@
   margin-inline: calc(-1 * var(--page-gutter));
 }
 
-.completion-cover__image,
-.completion-cover__avatar {
-  border: var(--space-1) solid var(--glass-solid);
-}
-
 .completion-cover__image {
   display: block;
   width: 100%;
@@ -15,6 +10,7 @@
   aspect-ratio: 960 / 317;
   object-fit: cover;
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: 0 var(--space-1) 0 var(--glass-solid);
 }
 
 /* Как в профиле, центр аватара совпадает с нижним краем обложки. */
@@ -24,6 +20,7 @@
   height: var(--size-avatar-xl);
   margin-top: calc(var(--size-avatar-xl) / -2);
   margin-inline: auto;
+  border: var(--space-1) solid var(--glass-solid);
   background: var(--glass-solid);
   border-radius: var(--radius-full);
 }
