@@ -3,6 +3,11 @@
   margin-inline: calc(-1 * var(--page-gutter));
 }
 
+.completion-cover__image,
+.completion-cover__avatar {
+  border: var(--space-1) solid var(--glass-solid);
+}
+
 .completion-cover__image {
   display: block;
   width: 100%;
@@ -18,8 +23,7 @@
   width: var(--size-avatar-xl);
   height: var(--size-avatar-xl);
   margin-top: calc(var(--size-avatar-xl) / -2);
-  margin-inline-start: var(--space-4);
-  border: var(--space-1) solid var(--glass-solid);
+  margin-inline: auto;
   background: var(--glass-solid);
   border-radius: var(--radius-full);
 }
