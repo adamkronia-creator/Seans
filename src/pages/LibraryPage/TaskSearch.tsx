@@ -1,11 +1,10 @@
-import { useId, useLayoutEffect, useRef } from 'react';
+import { useId } from 'react';
 import { IconClose } from '../../components/ChatParts/ChatIcons';
 import { FavoriteButton } from '../../components/LibraryCard/FavoriteButton';
 import { Highlight } from '../../components/LibraryFilters/Highlight';
 import type { FilterToken } from '../../components/LibraryFilters/ResultsBar';
-import { facetCounts, type Catalog, type Entry, type ViewQuery } from '../../data/libraryQuery';
+import { facetCounts, type Catalog, type Entry, type Filters, type ViewQuery } from '../../data/libraryQuery';
 import { toggleOption } from '../../data/libraryView';
-import { NONE } from '../../data/libraryMeta';
 import { taskNote } from '../../data/taskNote';
 import { Chip } from '../../components/Chip/Chip';
 import type { SearchResult } from '../../utils/searchIndex';
@@ -13,6 +12,18 @@ import Trash from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
 import './TaskSearch.css';
 
 export const TASK_HINTS = ['Например, тревога', 'Например, самокритика', 'Например, дневник мыслей'];
+
+export function filterTokens(catalog: Catalog, filters: Filters): FilterToken[] {
+  return catalog.facets.flatMap((facet) =>
+    (filters[facet.id] ?? []).map((option) => ({
+      key: `${facet.id}:${option}`,
+      facet: facet.id,
+      label: facet.options.find((o) => o.id === option)?.label ?? option,
+      group: facet.label,
+      onRemove: () => toggleOption(catalog.kind, facet.id, option),
+    })),
+  );
+}
 
 interface QuickProps {
   catalog: Catalog;
@@ -26,33 +37,12 @@ interface QuickProps {
 const label = (text: string) => text.replace('5-15', '5–15');
 
 export function TaskFilters({ catalog, scope, view, tokens, expanded, onExpand }: QuickProps) {
-  const row = useRef<HTMLDivElement>(null);
   const panel = useId();
-  const approaches = catalog.facets.find((f) => f.id === 'approach')?.options.filter((o) => o.id !== NONE) ?? [];
   const facet = catalog.facets.find((f) => f.id === expanded);
   const counts = facet && facetCounts(catalog, view, scope)[facet.id];
-  const selected = view.filters.approach;
-  const last = selected?.[selected.length - 1];
-  const index = approaches.findIndex((o) => o.id === last);
-  useLayoutEffect(() => {
-    const strip = row.current;
-    if (!strip) return;
-    if (index < 0) strip.scrollLeft = 0;
-    else strip.children[index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, [index]);
 
   return (
     <>
-      <div className="task-approaches">
-        <div className="screen-header__chips" role="group" aria-label="Психологические подходы" ref={row} data-hscroll>
-          {approaches.map((option) => (
-            <Chip key={option.id} active={!!selected?.includes(option.id)} onClick={() => {
-              onExpand(null);
-              toggleOption('task', 'approach', option.id);
-            }}>{option.label}</Chip>
-          ))}
-        </div>
-      </div>
       {tokens.length > 0 && (
         <div className="task-picked" role="group" aria-label="Выбранные фильтры">
           {tokens.map((token) => (
@@ -104,7 +94,7 @@ interface RowProps {
 
 export function TaskSearchRow({ entry: { item }, search, favorite, onFavorite, onOpen, onRemove }: RowProps) {
   return (
-    <div className="task-match" data-row={item.id} data-hscroll={onRemove ? '' : undefined}>
+    <div className="task-match" data-row={item.id} data-hscroll={onRemove ? 'reveal' : undefined}>
       <div className="task-match__body">
         <button type="button" className="hub-row" onClick={(event) => onOpen(event.currentTarget)}>
           <img className="hub-picture" src={item.icon} alt="" draggable={false} />

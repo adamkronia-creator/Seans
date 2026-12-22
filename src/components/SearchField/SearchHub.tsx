@@ -57,7 +57,18 @@ function ResultRows({ children }: { children: ReactNode }) {
   return <div ref={list} className="hub-matches">{children}</div>;
 }
 
+interface SearchPage {
+  id: string;
+  label: string;
+  entries: Entry[];
+  tools: ReactNode;
+  filtered: boolean;
+}
+
 interface Props {
+  pager?: { pages: SearchPage[]; index: number; onSelect: (index: number) => void; label: string };
+  keyboardOverlay?: boolean;
+  emptyRecent?: { title: string; text: string };
   scope: Scope;
   query: string;
   entries: Entry[];
@@ -76,11 +87,16 @@ interface Props {
   showAll?: boolean;
 }
 
-export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen, renderRow, resultsLabel = 'Результаты', emptyText, notice, tools, topics, filterKey, dock, showAll }: Props) {
+export function SearchHub({
+  scope, query, entries, initial = [], onClose, onOpen, renderRow, resultsLabel = 'Результаты',
+  emptyText, emptyRecent, notice, tools, topics, filterKey, dock, showAll, pager, keyboardOverlay,
+}: Props) {
   const { top } = useLayer();
   useBackHandler(true, onClose);
   useEffect(() => top ? guardBack(onClose) : undefined, [top, onClose]);
-  const [index, setIndex] = useState(0);
+  const [chatIndex, setChatIndex] = useState(0);
+  const index = pager?.index ?? chatIndex;
+  const setIndex = pager?.onSelect ?? setChatIndex;
   const [drag, setDrag] = useState<number | null>(null);
   const [recent, setRecent] = useState(() => read(scope) ?? initial);
   useLayoutEffect(() => {
@@ -89,9 +105,10 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
   }, [scope, top]);
   const root = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
-  const typed = showAll || !!query.trim() || Boolean(filterKey);
-  const categories = [['all', 'Чаты'], ['group', 'Общие чаты'], ['channel', 'Каналы']];
-  const position = useRef(0);
+  const categories = pager?.pages ?? [
+    { id: 'all', label: 'Чаты' }, { id: 'group', label: 'Общие чаты' }, { id: 'channel', label: 'Каналы' },
+  ];
+  const position = useRef(index);
   const onPosition = useCallback((value: number, via?: PositionVia) => {
     position.current = value;
     const row = tabs.current;
@@ -117,7 +134,9 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
     const fit = () => {
       const bottom = node.parentElement?.getBoundingClientRect().bottom ?? innerHeight;
       const covered = Math.max(0, bottom - viewport.offsetTop - viewport.height);
-      node.style.bottom = covered + 'px';
+      // Уменьшаем только область выдачи, оставляя нижнюю панель под клавиатурой.
+      if (keyboardOverlay) node.style.setProperty('--keyboard-cover', covered + 'px');
+      else node.style.bottom = covered + 'px';
       node.toggleAttribute('data-keyboard', covered > 80);
     };
     fit();
@@ -127,7 +146,7 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
       viewport.removeEventListener('resize', fit);
       viewport.removeEventListener('scroll', fit);
     };
-  }, []);
+  }, [keyboardOverlay]);
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const visits = recent.flatMap((id) => byId.get(id) ?? []);
   const shortcuts = entries.filter((entry) => entry.kind === 'person');
@@ -156,18 +175,20 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
     </button>
   );
 
-  const results = (id = 'all') => {
+  const results = (id = 'all', page?: SearchPage) => {
+    const typed = showAll || !!query.trim() || (page?.filtered ?? Boolean(filterKey));
     const recentMode = !typed && id === 'all';
-    const rows = recentMode ? visits : entries.filter((entry) => id === 'all' || entry.kind === id);
+    const rows = recentMode ? visits : page?.entries ?? entries.filter((entry) => id === 'all' || entry.kind === id);
     const emptySearch = typed && !rows.length && emptyText;
-    const hint = emptySearch || (filterKey ? 'Измените запрос или снимите фильтры.'
-      : recentMode ? 'Откройте результат поиска, чтобы сохранить его здесь.'
+    const hint = emptySearch || (recentMode
+      ? emptyRecent?.text ?? 'Откройте результат поиска, чтобы сохранить его здесь.'
+      : filterKey ? 'Измените запрос или снимите фильтры.'
       : typed ? 'Попробуйте другой запрос.' : 'Попробуйте выбрать другой раздел.');
     // При уточнении запроса двигаем только изменившиеся строки.
     const mode = recentMode ? 'recent' : typed ? 'search' : 'category';
     return (
       <div className="hub-results">
-        {tools}
+        {page ? page.tools : tools}
         <div className="hub-content" key={mode}>
           {recentMode && topics}
           {recentMode && shortcuts.length > 0 && (
@@ -192,7 +213,7 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
             ? renderRow(entry.id, (origin) => onOpen(entry.id, origin),
               recentMode ? () => updateRecent(recent.filter((id) => id !== entry.id)) : undefined)
             : button(entry, false))}</ResultRows> : (
-            <ChatEmpty scene="search" title={recentMode ? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
+            <ChatEmpty scene="search" title={recentMode ? emptyRecent?.title ?? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
               text={hint} />
           )}
         </div>
@@ -200,7 +221,7 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
     );
   };
 
-  if (scope !== 'chats') {
+  if (scope !== 'chats' && !pager) {
     return (
       <section ref={root} className="search-hub" aria-label="Поиск">
         {results()}
@@ -209,19 +230,20 @@ export function SearchHub({ scope, query, entries, initial = [], onClose, onOpen
     );
   }
 
-  const pages = categories.map(([id]) => ({ key: id, node: results(id) }));
+  const pages = categories.map(({ id }, i) => ({ key: id, node: results(id, pager?.pages[i]) }));
 
   return (
     <section ref={root} className="search-hub" aria-label="Поиск">
-      <div ref={tabs} className="screen-header__chips hub-tabs" data-hscroll role="group" aria-label="Раздел поиска">
+      <div ref={tabs} className="screen-header__chips hub-tabs" data-hscroll role="group" aria-label={pager?.label ?? 'Раздел поиска'}>
         <span className="chips-pill" aria-hidden="true" />
-        {categories.map(([id, label], i) => (
+        {categories.map(({ id, label }, i) => (
           <Chip key={id} tone="chat" follow active={(drag ?? index) === i}
             onClick={() => setIndex(i)}>{label}</Chip>
         ))}
       </div>
       <SwipePager index={index} pages={pages} onIndexChange={setIndex} onPosition={onPosition}
         onDrag={(value) => setDrag(value === null ? null : Math.max(0, Math.min(pages.length - 1, Math.round(value))))} />
+      {dock}
     </section>
   );
 }

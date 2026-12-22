@@ -215,6 +215,27 @@ test('капсула поиска заданий показывает и под�
   assert.equal(lib.withTaskSearchFacets(tests), tests);
 });
 
+test('вкладки подходов сохраняют запрос и остальные условия, а «Все» снимает только подход', () => {
+  const catalog = lib.withTaskSearchFacets(tasks);
+  const filters = { approach: ['cbt'], domain: ['anxiety'], time: ['fast'] };
+  const shared = lib.forApproach(filters, 'all');
+  assert.deepEqual(shared, { domain: ['anxiety'], time: ['fast'] });
+  const result = ids(catalog, allTasks, view('мысли по кругу', shared));
+  const { pages, index } = lib.approachPages(catalog, filters, result);
+  assert.equal(pages[0].label, 'Все');
+  assert.deepEqual(pages[0].ids, ['worry']);
+  assert.equal(pages[index].id, 'cbt');
+  for (const page of pages) {
+    const next = lib.forApproach(filters, page.id);
+    assert.deepEqual(page.filters, next);
+    assert.deepEqual(page.ids, ids(catalog, allTasks, view('мысли по кругу', next)));
+  }
+  const multiple = { approach: ['act', 'cbt'] };
+  const combined = lib.approachPages(catalog, multiple, allTasks);
+  assert.deepEqual(combined.pages[combined.index].ids, findTasks('', multiple));
+  assert.deepEqual(combined.pages[0].ids, allTasks);
+});
+
 test('счётчики фильтров совпадают с выдачей', () => {
   for (const [catalog, all] of [[tests, allTests], [tasks, allTasks]]) {
     for (const query of ['', 'тревога', 'депрессия', 'мысли']) {

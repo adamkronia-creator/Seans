@@ -156,6 +156,32 @@ function passes(entry: Entry, filters: Filters, skip?: string): boolean {
   return true;
 }
 
+// Вкладки меняют только подход. Запрос и остальные условия общие для всех страниц.
+export function forApproach(filters: Filters, id: string): Filters {
+  const next = { ...filters };
+  if (id === 'all') delete next.approach;
+  else next.approach = [id];
+  return next;
+}
+
+export function approachPages(catalog: Catalog, filters: Filters, ids: string[]) {
+  const options = catalog.facets.find((f) => f.id === 'approach')?.options ?? [];
+  const tabs = [{ id: 'all', label: 'Все' }, ...options.filter((o) => o.id !== NONE)];
+  // Если в полном окне отметили несколько подходов, сохраняем их объединённую выдачу
+  // на последнем выбранном до следующего переключения вкладки.
+  const selected = filters.approach;
+  const last = selected?.[selected.length - 1];
+  const index = Math.max(0, tabs.findIndex((tab) => tab.id === last));
+  const pages = tabs.map(({ id, label }, i) => {
+    const conditions = i === index ? filters : forApproach(filters, id);
+    const matches = conditions.approach
+      ? ids.filter((key) => passes(catalog.byId.get(key)!, { approach: conditions.approach }))
+      : ids;
+    return { id, label, filters: conditions, ids: matches };
+  });
+  return { pages, index };
+}
+
 // ——— Отметки: избранное и недавнее ———
 
 /** Отбор поверх раздела: только избранное и/или только то, что недавно присылали; включённые отметки действуют вместе («и») */

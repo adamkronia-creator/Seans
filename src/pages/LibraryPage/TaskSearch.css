@@ -14,7 +14,7 @@
 }
 
 [data-pm] .catalog-library[data-task-search] .catalog-search .search-field,
-[data-pm] .catalog-library .task-approaches .screen-header__chips {
+[data-pm] .catalog-library[data-task-search] .hub-tabs {
   background: color-mix(in srgb, var(--palette-white) 90%, transparent);
   outline: var(--hairline) solid var(--divider);
   box-shadow: none;
@@ -25,23 +25,36 @@
   outline-color: color-mix(in srgb, var(--text-secondary) 28%, transparent);
 }
 
-[data-task-search] .hub-results {
-  padding-top: var(--hub-offset);
-  scroll-padding-top: calc(var(--floating-controls-space) + var(--floating-gap));
+[data-task-search] .search-hub > .swipe-pager {
+  margin-bottom: var(--keyboard-cover, 0px);
 }
 
-.task-approaches {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  padding: var(--floating-gap) var(--floating-inset);
-  background: linear-gradient(var(--palette-white), transparent);
+[data-task-search] .search-hub[data-keyboard] .hub-results {
+  --scroll-bottom-floating: var(--space-4);
+  --bottom-dock-top: 0px;
 }
 
-[data-pm] .catalog-library .task-approaches .screen-header__chips {
-  position: relative;
-  inset: auto;
-  translate: none;
+/* Капсула начинается после поля и двух зазоров. Лист открывается на той же линии. */
+[data-pm] .sheet.filter-sheet[data-task-filters]:has(> .sheet__close) {
+  --sheet-top: calc(var(--safe-top) + var(--size-touch) + 2 * var(--controls-gap));
+}
+
+[data-task-filters] .filter-group__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+[data-task-filters] .filter-group__title svg {
+  color: var(--palette-blue-pressed);
+  font-size: var(--space-5);
+  flex: none;
+}
+
+:is([data-task-search], [data-task-filters]) {
+  --picked-fill: #e0f8ed;
+  --picked-ink: #05734d;
+  --picked-badge: linear-gradient(155deg, #22d577, #00ae70 90%);
 }
 
 [data-task-search] .hub-clear {
@@ -59,8 +72,8 @@
   display: inline-flex;
   align-items: stretch;
   border-radius: var(--radius-full);
-  background: var(--accent-gradient-chip);
-  color: var(--palette-white);
+  background: var(--picked-fill);
+  color: var(--picked-ink);
   font: var(--type-body);
   font-weight: var(--font-weight-medium);
   max-width: 100%;
@@ -86,7 +99,7 @@
   font-size: var(--size-icon-sm);
 }
 
-[data-pm] :is(.task-approaches, .task-filter-options, [data-task-filters]) .chip:not(.chip--active) {
+[data-pm] :is(.task-filter-options, [data-task-filters]) .chip:not(.chip--active) {
   background: var(--action-secondary);
   color: var(--palette-blue-pressed);
 }
@@ -114,8 +127,13 @@
 }
 
 [data-pm] :is(.task-filter-options, [data-task-filters]) .chip > .badge--inverse {
-  background: var(--palette-white);
-  color: var(--action-primary);
+  background: var(--picked-badge);
+  color: var(--palette-white);
+}
+
+[data-pm] :is(.task-filter-options, [data-task-filters]) .chip--active {
+  background: var(--picked-fill);
+  color: var(--picked-ink);
 }
 
 [data-pm] [data-task-search] .chat-empty {
@@ -160,8 +178,11 @@
   overscroll-behavior-x: contain;
 }
 
-.screen .task-match[data-hscroll],
-.screen .task-match[data-hscroll] *,
+.is-swiping .task-match[data-hscroll] {
+  scroll-snap-type: none;
+}
+
+
 .screen [data-task-search] .hub-topics {
   touch-action: pan-x pan-y pinch-zoom;
 }
@@ -198,6 +219,10 @@
 [data-pm] .catalog-library .task-match .lib-card__favorite {
   position: relative;
   flex: none;
+}
+
+.task-match .lib-card__favorite[aria-pressed=true] {
+  filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--palette-pink) 24%, transparent));
 }
 
 .task-match .task-heart:not(.is-filled) {

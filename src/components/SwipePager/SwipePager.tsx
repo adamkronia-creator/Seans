@@ -527,7 +527,11 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
         go(from + step, speed);
         live.current.onDrag?.(null);
       } else if (g.mode === 'inner' && g.scroller && !cancelled) {
-        stopFling = flingScroll(g.scroller, -g.tracker.velocity(now));
+        if (g.scroller.dataset.hscroll === 'reveal') {
+          const room = g.scroller.scrollWidth - g.scroller.clientWidth;
+          const open = g.scroller.scrollLeft - g.tracker.velocity(now) * SWIPE_PROJECT_MS > room / 2;
+          g.scroller.scrollTo({ left: open ? room : 0, behavior: reducedMotion() ? 'instant' : 'smooth' });
+        } else stopFling = flingScroll(g.scroller, -g.tracker.velocity(now));
       }
     };
 
@@ -610,6 +614,19 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
       }
 
       g.tracker.push(e.timeStamp, e.clientX);
+      // Короткое движение открывает действие строки. Если продолжают тянуть
+      // за его край, отдаём остаток жеста странице, не оставляя кнопку открытой.
+      if (g.mode === 'inner' && g.scroller?.dataset.hscroll === 'reveal' && canPage(-1)) {
+        const room = g.scroller.scrollWidth - g.scroller.clientWidth;
+        if (g.startX - e.clientX > Math.max(room + SWIPE_SLOP, g.width * SWIPE_COMMIT)) {
+          g.scroller.scrollLeft = 0;
+          g.mode = 'drag';
+          endJump();
+          g.base = position.current;
+          g.anchorX = g.startX - room;
+          measure();
+        }
+      }
       if (g.mode === 'drag') {
         const raw = g.base - (e.clientX - g.anchorX) / g.width;
         const origin = Math.round(g.base);
