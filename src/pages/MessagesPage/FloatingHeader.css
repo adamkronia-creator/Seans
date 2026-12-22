@@ -107,7 +107,8 @@
     scroll-timeline: --floating-list block;
   }
 
-  [data-pm] :is(.catalog-library, .messages--dialogs) :is(.floating-search .search-field, .chats-header > .screen-header__chips) {
+  /* В библиотеке положение задаёт пейджер с учётом прокрутки обеих страниц. */
+  [data-pm] .messages--dialogs :is(.floating-search .search-field, .chats-header > .screen-header__chips) {
     translate: none;
     animation: floating-row-scroll linear both;
     animation-timeline: --floating-list;

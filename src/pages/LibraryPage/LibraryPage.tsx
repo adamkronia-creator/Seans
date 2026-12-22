@@ -113,6 +113,8 @@ const whereText = (m: Marks) => (m.favorites ? 'Среди избранного'
 const STEP = 30;
 
 interface ListProps {
+  section: Section;
+  scrollPositions: Map<Section, number>;
   catalog: Catalog;
   ctx: ScopeContext;
   listing: Listing;
@@ -140,6 +142,14 @@ interface ListProps {
 function LibraryList(p: ListProps) {
   const { catalog, listing, ctx } = p;
   const scroller = useRef<HTMLDivElement>(null);
+  const { section, scrollPositions } = p;
+  // Смена порядка пересоздаёт пейджер. Запоминаем позицию по id, а не по номеру страницы.
+  useLayoutEffect(() => {
+    const list = scroller.current;
+    if (!list) return;
+    list.scrollTop = scrollPositions.get(section) ?? 0;
+    return () => { scrollPositions.set(section, list.scrollTop); };
+  }, [scrollPositions, section]);
   const more = useRef<HTMLDivElement>(null);
   const rows = useRef<HTMLUListElement>(null);
   const [limit, setLimit] = useState(STEP);
@@ -298,7 +308,14 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const folders = useFolders(scope);
   // Пока чипсы переставляют, страницы пейджера стоят в прежнем порядке (см. useFrozenWhile); чипсы показывают живой порядок
   const liveSections = useFolderSections(scope);
-  const sections = useFrozenWhile(useFolderEditing(scope), liveSections);
+  const editing = useFolderEditing(scope);
+  const sections = useFrozenWhile(editing, liveSections);
+  const scrollPositions = useRef(new Map<Section, number>());
+  useLayoutEffect(() => {
+    for (const id of scrollPositions.current.keys()) {
+      if (!sections.includes(id)) scrollPositions.current.delete(id);
+    }
+  }, [sections]);
   const folderMenu = useFolderMenu(scope);
   const root = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -356,7 +373,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const resetKey = `${query}|${JSON.stringify(filters)}`;
 
   const index = Math.max(0, sections.indexOf(section));
-  const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll } = useFloatingSearch(root);
+  const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll, follow: followSearch } = useFloatingSearch(root);
 
   const onCatalogScroll = (event: UIEvent<HTMLDivElement>) => {
     const page = event.target;
@@ -418,7 +435,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   });
   useLayoutEffect(() => {
     if (catalogDesign) syncCatalogScroll(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .library-page__page') ?? null);
-  }, [catalogDesign, index, order, resetKey, layout, sel.selecting, syncCatalogScroll]);
+  }, [catalogDesign, order, resetKey, layout, sel.selecting, syncCatalogScroll]);
   // Пока идёт выбор, нажатие на строку выделяет её, а не открывает
   const tap = useCallback(
     (item: LibraryItem, origin: HTMLElement) => {
@@ -446,6 +463,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
         key: id,
         node: (
           <LibraryList
+            section={id}
+            scrollPositions={scrollPositions.current}
             catalog={catalog}
             ctx={{ scope: bases[i], everything, marks: marksOf(id), favorites, recent }}
             listing={listings[i]}
@@ -483,9 +502,10 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const onPosition = useCallback((position: number, via?: PositionVia) => {
     const row = root.current?.querySelector<HTMLElement>('.screen-header__chips');
     if (!row) return;
+    if (catalogDesign) followSearch('.library-page__body .swipe-pager__track', position, via);
     followChips(row.querySelectorAll<HTMLElement>(SECTION_CHIP), position, via);
     centerChips(row, position, SECTION_CHIP, via, catalogDesign);
-  }, [catalogDesign]);
+  }, [catalogDesign, followSearch]);
 
   // Чипс раздела: пока что-то ищут, пустые разделы бледнеют, а число находок слышно в подписи.
   // Долгое нажатие открывает меню раздела.
@@ -561,12 +581,22 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       keptOrder.current = liveOrder;
     };
     place();
-    const watch = new ResizeObserver(place);
+    // При повороте экрана и переименовании возвращаем за край только скрытую часть.
+    const watch = new ResizeObserver(() => {
+      place();
+      if (editing || row.querySelector('[data-moving]')) return;
+      const active = row.querySelector<HTMLElement>('.chip--active');
+      if (!active || !row.clientWidth) return;
+      const left = active.offsetLeft;
+      const right = left + active.offsetWidth;
+      if (left < row.scrollLeft || active.offsetWidth > row.clientWidth) row.scrollLeft = left;
+      else if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth;
+    });
     watch.observe(row);
     row.querySelectorAll('.chip').forEach((c) => watch.observe(c));
     void document.fonts?.ready.then(place);
     return () => watch.disconnect();
-  }, [chatLike, index, order, liveOrder, searching, tokens, folders]);
+  }, [chatLike, index, order, liveOrder, searching, tokens, folders, editing]);
 
   return (
     <section ref={root} data-collections={scope === 'tasks' || undefined} className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>

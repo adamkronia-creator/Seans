@@ -666,10 +666,21 @@ html:has([data-pm]) body {
   outline: none;
 }
 
+/* Даже длинное название оставляет место для счётчика внутри видимой части ряда. */
+[data-pm] .catalog-library[data-collections] .screen-header__chips .chip {
+  max-width: 100%;
+}
+
+.chip__collection-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Сохраняем оттенок сборника под неактивной капсулой. При свайпе его перекрывает подвижная плашка. */
 [data-pm] .catalog-library[data-collections] .screen-header__chips .chip--follow[data-paint-color]:not([data-filtered], .chip--dragging)::before {
   display: block;
-  background: color-mix(in srgb, var(--chip-tint) 28%, transparent);
+  background: var(--chip-muted);
 }
 
 /* Кнопки и поля внутри шапок со стеклянной подложкой («назад», поиск, значки): у шапки уже есть размытие, поэтому она становится «корнем фона»,

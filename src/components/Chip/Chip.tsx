@@ -1,3 +1,4 @@
+import { collectionPaint } from './collectionPaint';
 import { useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { Badge } from '../Badge/Badge';
 import type { Tone } from '../../utils/tone';
@@ -120,6 +121,16 @@ export function Chip({ children, count, muted = false, active = false, onClick, 
     if (!editing) onClick?.();
   };
 
+  const custom = folder?.scope === 'tasks' && (paint?.color || paint?.ink)
+    ? collectionPaint(paint.color, paint.ink) : undefined;
+  const style = {
+    ...(paint?.badge && { '--badge-bg': paint.badge, '--badge-on': inkOn(paint.badge) }),
+    ...(paint?.color && { '--chip-bg': paint.color, '--chip-tint': paint.color }),
+    '--chip-on': paint?.ink ?? (paint?.color ? inkOn(paint.color) : undefined),
+    '--text-chip': custom?.mutedInk ?? paint?.ink,
+    '--chip-muted': custom?.tint,
+  } as CSSProperties;
+
   return (
     <button
       type="button"
@@ -135,7 +146,7 @@ export function Chip({ children, count, muted = false, active = false, onClick, 
       aria-pressed={active}
       aria-label={ariaLabel}
       data-tone={tone}
-      style={paint?.color || paint?.ink || paint?.badge ? ({ ...(paint.badge && { '--badge-bg': paint.badge, '--badge-on': inkOn(paint.badge) }), ...(paint.color && { '--chip-bg': paint.color, '--chip-tint': paint.color, '--chip-on': inkOn(paint.color) }), ...(paint.ink && { '--chip-on': paint.ink, '--text-chip': paint.ink }) } as CSSProperties) : undefined}
+      style={style}
       data-paint-color={paint?.color}
       data-paint-badge={paint?.badge}
       data-folder-id={editing ? folder?.id : undefined}
@@ -150,9 +161,9 @@ export function Chip({ children, count, muted = false, active = false, onClick, 
             <span className="chip__label">{children}</span>
           </span>
         </>
-      ) : (
-        children
-      )}
+      ) : folder?.scope === 'tasks' ? (
+        <span className="chip__collection-name">{children}</span>
+      ) : children}
       {hasCount && <Badge count={count} variant={muted ? (active ? 'quiet-inverse' : 'quiet') : active ? 'inverse' : 'neutral'} />}
       {editing && folder && folder.removable !== false && (
         <span

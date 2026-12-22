@@ -150,6 +150,11 @@
   animation: search-in 0.24s var(--ease-ios) backwards;
 }
 
+/* При закрытии копия панели уезжает целиком, без повторного выезда поля справа. */
+.sheet-overlay.is-leaving .sheet-menu-search .search-field {
+  animation: none;
+}
+
 .chats-header__cancel {
   animation: search-cancel-in 0.26s 0.04s var(--ease-ios) backwards;
 }

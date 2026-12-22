@@ -94,7 +94,14 @@ export function useChipsDrag(ref: RefObject<HTMLElement>) {
     };
     const move = (e: PointerEvent) => {
       // Чипс, который переставляют, ряд не прокручивает: палец ведёт чипс (см. useFolderDrag)
-      if (g && e.pointerId === g.id && !g.row.querySelector('.chip--dragging')) g.row.scrollLeft = g.left - (e.clientX - g.x);
+      if (!g || e.pointerId !== g.id || g.row.querySelector('.chip--dragging')) return;
+      const dx = e.clientX - g.x;
+      // После перетаскивания мышью pointerup должен попасть в ряд, иначе чипс под мышью получит click.
+      if (e.pointerType === 'mouse' && e.buttons === 1 && Math.abs(dx) > SWIPE_SLOP &&
+          !g.row.hasPointerCapture(e.pointerId) && !g.row.querySelector('.chip--editing')) {
+        g.row.setPointerCapture(e.pointerId);
+      }
+      g.row.scrollLeft = g.left - dx;
     };
     const end = () => {
       g = null;

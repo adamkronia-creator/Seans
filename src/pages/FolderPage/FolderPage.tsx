@@ -1,3 +1,4 @@
+import { collectionPaint } from '../../components/Chip/collectionPaint';
 import { useFloatingSearch } from '../../utils/floatingRow';
 import { CollectionHeader, CollectionIntro, CollectionPanel } from './CollectionLayout';
 import { useTabAction } from '../../components/TabBar/useTabAction';
@@ -372,12 +373,12 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
   const [index, setIndex] = useState(0);
   const { row, onPosition } = useChipPill(`folder-${scope}`);
   const sheet = useRef<HTMLDivElement>(null);
-  const { search, collapsed, sync } = useFloatingSearch(sheet);
+  const { search, collapsed, sync, follow } = useFloatingSearch(sheet);
   useLayoutEffect(() => {
     if (!collection) return;
     const active = sheet.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) .send-sheet__recipients');
     sync(active ?? null);
-  }, [collection, index, query, sync]);
+  }, [collection, query, sync]);
   const term = normalize(query);
   const matches = entries.filter(e => normalize(e.title + ' ' + e.note).includes(term));
   const groups = [
@@ -390,7 +391,12 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
     node: (
       <div className="send-sheet__recipients" data-sheet-scroll key={term}
         onScroll={collection && tab === index ? (event) => sync(event.currentTarget) : undefined}>
-        {items.length ? rows(items) : <p className="send-empty">{term ? `${name} не найдены` : scope === 'tests' ? 'Здесь пока нет тестов' : 'Здесь пока нет заданий'}</p>}
+        {items.length ? rows(items) : (
+          <p className="send-empty">
+            {term ? `${name} не найдены` : collection && tab === 1 ? 'Вы пока не выбрали задания'
+              : scope === 'tests' ? 'Здесь пока нет тестов' : 'Здесь пока нет заданий'}
+          </p>
+        )}
       </div>
     ),
   }));
@@ -405,12 +411,15 @@ function LibraryPicker({ scope, entries, chosen, rows, onClose, save }: {
           <div className="screen-header__chips send-sheet__folders" ref={row} role="group" aria-label={name} data-hscroll>
             <span className="chips-pill" aria-hidden="true" />
             {groups.map(({ name, items }, tab) => (
-              <Chip key={name} follow tone="chat" active={tab === index} count={collection && tab === 0 ? undefined : items.length} onClick={() => setIndex(tab)}>{name}</Chip>
+              <Chip key={name} follow tone="chat" active={tab === index} count={collection && (tab === 0 || term) ? undefined : items.length} onClick={() => setIndex(tab)}>{name}</Chip>
             ))}
           </div>
         </div>
         <div className="send-sheet__content">
-          <SwipePager className="send-sheet__pager" pages={pages} index={index} onPosition={onPosition} onIndexChange={setIndex} />
+          <SwipePager className="send-sheet__pager" pages={pages} index={index} onPosition={(position, via) => {
+            if (collection) follow('.send-sheet__pager .swipe-pager__track', position, via);
+            onPosition(position, via);
+          }} onIndexChange={setIndex} />
           {!collection && (
             <div className="sheet__footer send-sheet__batch">
               <button type="button" className="sheet__button" onClick={onClose}>Отмена</button>
@@ -531,16 +540,23 @@ export function FolderPage({ scope, id }: FolderPageProps) {
     goBack('/');
   };
 
-  const preview = (
+  const collection = scope === 'tasks';
+  const paint = collection ? collectionPaint(folder.color, folder.ink) : undefined;
+  const preview = (active: boolean) => (
     <span
       className="fp__preview"
-      style={{ ...(folder.color && { '--preview-bg': folder.color }), '--preview-ink': folder.ink ?? (folder.color ? inkOn(folder.color) : undefined), ...(folder.badge && { '--badge-bg': folder.badge, '--badge-on': inkOn(folder.badge) }) } as CSSProperties}
+      style={{
+        '--preview-bg': active ? folder.color : paint?.tint,
+        '--preview-ink': active ? folder.ink ?? (folder.color ? inkOn(folder.color) : undefined)
+          : folder.color || folder.ink ? paint?.mutedInk : 'var(--text-chip)',
+        ...(folder.badge && { '--badge-bg': folder.badge, '--badge-on': inkOn(folder.badge) }),
+      } as CSSProperties}
       data-paint-badge={folder.badge}
       aria-hidden="true"
     >
       <span className="fp__preview-text">{folder.name}</span>
       {/* Пример счётчика: 12 непрочитанных, чтобы цвет счётчика было видно сразу */}
-      <Badge count={scope !== 'chats' ? selected.length : 12} showZero variant="inverse" />
+      <Badge count={scope !== 'chats' ? selected.length : 12} showZero={!collection} variant={active ? 'inverse' : 'neutral'} />
     </span>
   );
   const colors = (
@@ -550,7 +566,6 @@ export function FolderPage({ scope, id }: FolderPageProps) {
       <ColorCard label="Цвет счётчика" value={folder.badge} onChange={(badge) => setFolderPaint(scope, id, { badge })} />
     </>
   );
-  const collection = scope === 'tasks';
   const nameField = (
     <label className={collection ? 'collection-field' : 'fp__field'}>
       {scope === 'chats' && <span className="fp__heading">Название папки</span>}
@@ -599,19 +614,25 @@ export function FolderPage({ scope, id }: FolderPageProps) {
           <button type="button" className="fp__back" aria-label="Назад" onClick={() => goBack('/')}>
             {scope !== 'chats' ? <ArrowLeft /> : <IconBack />}
           </button>
-          {scope === 'chats' && preview}
+          {scope === 'chats' && preview(true)}
           <div className="fp__who">
             <h1 className="fp__title">{scope !== 'chats' && created ? 'Новая папка' : 'Настройка папки'}</h1>
             {scope !== 'chats' && <p className="fp__subtitle">{scope === 'tests' ? 'Диагностика' : 'Практика'}</p>}
           </div>
-          {scope !== 'chats' && preview}
+          {scope !== 'chats' && preview(true)}
         </header>
       )}
 
       <div className="fp__scroll">
         {collection ? (
           <>
-            <CollectionIntro>{preview}</CollectionIntro>
+            <CollectionIntro>
+              <div className="collection-samples">
+                <div>{preview(true)}Активный</div>
+                <div>{preview(false)}Неактивный</div>
+              </div>
+              {paint?.warn && <p role="status">На активном чипсе текст слабо виден. Попробуйте другой цвет текста или фона.</p>}
+            </CollectionIntro>
             <CollectionPanel title="Оформление сборника"
               action={<FolderPaint scope={scope} folder={folder} onOpen={() => setEmojiOpen(false)} />}>
               {nameField}
