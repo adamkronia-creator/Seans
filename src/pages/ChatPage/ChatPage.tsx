@@ -48,7 +48,8 @@ import { addNote, addSection, cancelPermanent, deleteItems, deleteNotes, deleteS
 import type { Message } from '../../data/messages';
 import { findLibraryTask, LIBRARY } from '../../data/library';
 import { findClientTaskResult } from '../../data/clientTaskResults';
-import { clientResultId, clientResultPath } from '../../data/resultLinks';
+import { findTaskResult } from '../../data/selfTask';
+import { clientResultId, clientResultPath, linkedResultId } from '../../data/resultLinks';
 import { hasTaskSettings } from '../../data/taskValues';
 import { goBack, goBackBy, guardBack, navigate } from '../../router';
 import { IconPinned } from '../../components/FolderMenu/FolderIcons';
@@ -64,7 +65,10 @@ import './ChatPage.css';
 const FAVORITES_HIDDEN: SectionId[] = ['library'];
 
 function materialOf(m: Message) {
-  return m.test ? LIBRARY.find((t) => t.id === m.test) : m.task ? findLibraryTask(m.task) : undefined;
+  if (m.test) return LIBRARY.find((t) => t.id === m.test);
+  if (!m.task) return undefined;
+  const result = m.testKind === 'passed' ? findTaskResult(linkedResultId(m.buttons?.[0]?.href)) : undefined;
+  return findLibraryTask(m.task, result?.variant);
 }
 
 function searchText(m: Message) {

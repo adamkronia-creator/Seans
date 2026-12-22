@@ -1,4 +1,4 @@
-import { session, savedHistory, persistDialogs, forgetDialog } from './chatSession';
+import { session, savedHistory, persistDialogs, forgetDialog, forgetDialogResult } from './chatSession';
 import { useSyncExternalStore } from 'react';
 import { CHATS, type Chat } from './chats';
 import { ROLE_MAX } from './roles';
@@ -493,6 +493,7 @@ export function deleteMessages(chatId: string, ids: string[]) {
   const groups = getMessages(chatId).flatMap(group => {
     const kept = group.messages.filter(message => {
       if (!remove.has(message.id)) return true;
+      if (message.testKind === 'passed' && !message.assignment) forgetDialogResult(message.buttons?.[0]?.href);
       if (message.taskOptions?.permanent || message.assignment) saveJournalMessage(chatId, message.id, null);
       return false;
     });

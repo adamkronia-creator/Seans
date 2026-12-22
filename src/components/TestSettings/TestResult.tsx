@@ -12,6 +12,8 @@ import { transition } from '../../utils/transition';
 import { TestBlank } from './TestBlank';
 import { TestHeader } from './TestHeader';
 import { MaterialLinks } from './SettingsPanels';
+import { QuestionSize } from './QuestionSize';
+import type { FeedNavigation } from './TestSettingsFeed';
 import { TestConclusion } from './TestConclusion';
 import './TestSettings.css';
 import './TestSettings.pm.css';
@@ -46,22 +48,32 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   useBackHandler(inBlank, closeDetail);
   const test = result && LIBRARY.find((t) => t.id === result.testId);
 
-  // Результаты живут, пока открыта страница: после перезагрузки по прямой ссылке их уже нет
   if (!result || !test) {
     return (
       <section className="test-settings test-settings--compact test-document result-document">
         <ActivityHeader title="Заключение" subtitle="Диагностика" onBack={onBack} />
-        <EmptyState icon={<IconSearch />} title="Результат не найден" text="Результаты хранятся, пока приложение открыто: после перезагрузки страницы они пропадают." />
+        <EmptyState icon={<IconSearch />} title="Результат не найден" text="Запись недоступна в этой вкладке." />
       </section>
     );
   }
 
   const { data } = result;
 
-  // Для некоторых тестов (RSES) в приложении ещё нет шкал и подсчёта: заключение построить не из чего
   const blank = result.answers ? testBlank(result.testId) : undefined;
   const openBlank = blank ? () => transition(() => setInBlank(true), 'forward') : undefined;
-  if (!data && !inBlank) {
+  if (inBlank && blank && result.answers) {
+    return (
+      <section className="test-settings test-settings--compact test-document result-document">
+        <TestWallpaper testId={test.id} />
+        <TestHeader test={test} status="Бланк тестирования" onBack={closeDetail} />
+        <div className="test-settings__scroll" key="blank">
+          <TestBlank data={blank} fill={{ answers: result.answers }} />
+        </div>
+      </section>
+    );
+  }
+
+  if (!data) {
     return (
       <section className="test-settings test-settings--compact test-document result-document">
         <TestWallpaper testId={test.id} />
@@ -72,20 +84,25 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
     );
   }
 
-  const showBlank = inBlank && blank && result.answers;
+  return <TestReport test={test} data={data} form={result.form} position={position} onBack={onBack}
+    previous={own?.previous} onOpenBlank={openBlank} />;
+}
 
+interface TestReportProps extends FeedNavigation {
+  data: ConclusionData;
+  form: string;
+  example?: boolean;
+  previous?: Record<string, number>;
+  onOpenBlank?: () => void;
+}
+
+export function TestReport({ test, data, form, position, onBack, example, previous, onOpenBlank }: TestReportProps) {
   return (
     <section className="test-settings test-settings--compact test-document result-document">
       <TestWallpaper testId={test.id} />
-      {showBlank && <TestHeader test={test} status="Бланк тестирования" onBack={closeDetail} />}
-      {showBlank ? (
-        <div className="test-settings__scroll" key="blank">
-          <TestBlank data={blank} fill={{ answers: result.answers! }} />
-        </div>
-      ) : (
-        <TestConclusion previous={own?.previous} data={data!} form={result.form} report={{ test, result: true, onBack, position }}
-          onOpenBlank={openBlank} />
-      )}
+      <QuestionSize />
+      <TestConclusion previous={previous} data={data} form={form} report={{ test, result: !example, onBack, position }}
+        onOpenBlank={onOpenBlank} />
     </section>
   );
 }

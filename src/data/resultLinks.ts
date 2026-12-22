@@ -16,3 +16,6 @@ export const recordRef = (taskId: string, record: number): string => `${taskId}-
 /** Адрес экрана результата (hash-маршрут без «#») */
 export const clientResultPath = (chatId: string, testId: string): string =>
   `/chat/${chatId}/result/${clientResultId(chatId, testId)}`;
+
+/** Краткая информация в сообщении относится к той же записи, что и кнопка открытия. */
+export const linkedResultId = (href?: string) => href?.split('/result/')[1] ?? '';

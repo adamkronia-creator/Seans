@@ -20,6 +20,7 @@ import './TestPass.css';
 
 /** Экран клиента: задание, присланное специалистом (или отправленное себе). Прохождение то же, что у специалиста, только с его сообщением и «Спасибо» в конце */
 interface TaskClient {
+  toSelf?: boolean;
   /** Сообщение специалиста без строки про срок; пустое, если оно выключено */
   message: string;
   /** Срок выполнения из настроек («Без срока», «Сутки»…) */
@@ -101,13 +102,13 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
 
   const finish = () => {
     setSheet(null);
-    const result = finishTaskRun(taskId, form, client?.assignment, client?.draftKey);
+    const result = finishTaskRun(taskId, form, client?.assignment, client?.draftKey, options);
     if ('error' in result) {
       notify(result.error);
       return;
     }
     feedback([10, 55, 10]);
-    if (client) {
+    if (client && !client.toSelf) {
       setCompleted(result.values);
       setRecord(result.record);
       setFinished(true);

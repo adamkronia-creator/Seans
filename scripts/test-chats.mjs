@@ -4,7 +4,13 @@ import { build } from 'esbuild';
 import { runInNewContext } from 'node:vm';
 
 const bundle = await build({
-  stdin: { contents: "export * from './src/data/chatStore'; export * from './src/data/chatSession';", resolveDir: process.cwd() },
+  stdin: { contents: `
+    export * from './src/data/chatStore';
+    export * from './src/data/chatSession';
+    export { linkedResultId } from './src/data/resultLinks';
+    export { answerQuestion, finishRun, findSelfResult } from './src/data/selfTest';
+    export { editTaskRun, finishTaskRun, findTaskResult } from './src/data/selfTask';
+  `, resolveDir: process.cwd() },
   bundle: true, write: false, platform: 'node', format: 'cjs',
   define: { 'process.env.NODE_ENV': '"production"' },
   plugins: [{ name: 'chat-fixtures', setup(builder) {
@@ -125,4 +131,33 @@ test('Поиск показывает последнее совпадение с
   assert.equal(store.latestMatchPreview('vera', ' ПСИХОАНАЛИЗ '), '…попробовать психоанализ, есть вопрос.');
   assert.equal(store.latestMatchPreview('vera', 'анализ'), '…психоанализ, есть вопрос.');
   assert.equal(store.latestMatchPreview('vera', '    '), undefined);
+});
+
+test('Карточки в Избранном открывают конкретное прохождение даже после обновления вкладки', () => {
+  const load = fixture();
+  const app = load();
+  const complete = (answer, save) => {
+    for (let i = 0; i < 7; i++) app.answerQuestion('gad7', i, answer);
+    return app.finishRun('gad7', 7, '', save);
+  };
+  const first = complete(1, false);
+  const second = complete(2, true);
+  app.editTaskRun('choice', values => ({ ...values, text: { first: 'Личный ответ' } }));
+  const task = app.finishTaskRun('choice', '', undefined, undefined, { comment: true, state: false });
+  const next = load();
+  const cards = next.getMessages('favorites').flatMap(group => group.messages).filter(m => m.testKind === 'passed');
+  const ids = Array.from(cards, m => next.linkedResultId(m.buttons[0].href));
+  assert.deepEqual(ids, [first.id, second.id, task.id]);
+  assert.equal(next.findSelfResult(ids[0]).data.scales[0].score, 7);
+  assert.equal(next.findSelfResult(ids[0]).answers, undefined);
+  assert.equal(next.findSelfResult(ids[1]).data.scales[0].score, 14);
+  assert.equal(next.findSelfResult(ids[1]).answers[0], 2);
+  assert.equal(next.findTaskResult(ids[2]).values.text.first, 'Личный ответ');
+  assert.equal(next.findTaskResult(ids[2]).options.state, false);
+  assert.equal(next.findTaskResult(ids[2]).info.duration, task.info.duration);
+  assert.ok(!JSON.stringify(cards).includes('Личный ответ'));
+  next.deleteMessage('favorites', cards[0].id);
+  const reopened = load();
+  assert.equal(reopened.findSelfResult(first.id), undefined);
+  assert.equal(reopened.findSelfResult(second.id).data.scales[0].score, 14);
 });

@@ -1,10 +1,12 @@
 import { activityTimes } from './activityTime';
+import { saveDialogResult, savedResults } from './chatSession';
 import { useSyncExternalStore } from 'react';
 import { getMessages, receiveMessage } from './chatStore';
 import { findClientTaskResult } from './clientTaskResults';
 import { findLibraryTask } from './library';
 import { FAVORITES_CHAT, formatDuration } from './selfTest';
-import { emptyValues, type TaskValues } from './taskValues';
+import { getTaskVariant, type TaskVariant } from './taskVariants';
+import { emptyValues, type TaskFormOptions, type TaskValues } from './taskValues';
 import { journalStatus, readTaskStorage, writeTaskStorage } from './taskJournal';
 
 /*
@@ -29,6 +31,9 @@ interface TaskResult {
   taskId: string;
   /** Форма бланка, по которой выполняли задание */
   form: string;
+  /** Сохраняем вид бланка на момент выполнения, даже если его вариант позже изменят. */
+  variant?: TaskVariant;
+  options?: Pick<TaskFormOptions, 'comment' | 'state'>;
   info: TaskInfo;
   /** Дата для карточки в «Задания»: «дд.мм» */
   date: string;
@@ -52,8 +57,9 @@ const EMPTY: TaskRun = { values: emptyValues() };
 const JOURNAL = 'seans-task-journal-v1';
 const saved = readTaskStorage<{ drafts: [string, TaskRun][]; results: TaskResult[] }>(JOURNAL, { drafts: [], results: [] });
 const runs = new Map<string, TaskRun>(saved.drafts);
-let results: TaskResult[] = saved.results;
-let nextResultId = Math.max(0, ...results.map(({ id }) => Number(id.slice(1)) || 0)) + 1;
+let results = [...saved.results, ...savedResults<TaskResult>(FAVORITES_CHAT, 'task')]
+  .sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
+let nextResultId = Math.max(Date.now(), ...results.map(({ id }) => Number(id.slice(1)) || 0)) + 1;
 export const assignmentRunKey = (id: string) => `assignment:${id}`;
 
 function saveJournal(next = results) {
@@ -85,8 +91,10 @@ export const useTaskRun = (taskId: string): TaskRun => useSyncExternalStore(subs
 /** Все результаты самостоятельных выполнений, новые сверху */
 export const useTaskResults = (): TaskResult[] => useSyncExternalStore(subscribe, () => results);
 
-/** Один результат по номеру; undefined, если такого нет (например, после перезагрузки страницы) */
-export const useTaskResult = (id: string): TaskResult | undefined => useSyncExternalStore(subscribe, () => results.find((r) => r.id === id));
+export const findTaskResult = (id: string) => results.find((r) => r.id === id);
+
+/** Один результат по номеру; undefined, если такого нет (например, в другой вкладке) */
+export const useTaskResult = (id: string): TaskResult | undefined => useSyncExternalStore(subscribe, () => findTaskResult(id));
 
 const recordsOf = (assignment: string): number => results.filter((r) => r.assignment === assignment).length;
 
@@ -146,7 +154,7 @@ const titleOf = (taskId: string) => findLibraryTask(taskId)?.title ?? 'Зада�
  * Сохранить выполненное задание вместе с написанным: бланк сохраняется всегда. В «Избранное» приходит сообщение с кнопкой
  * к результату. У постоянного задания (`assignment` — карточка-назначение в чате) результат становится очередной записью.
  */
-export function finishTaskRun(taskId: string, form: string, assignment?: string, draftKey?: string): TaskResult | { error: string } {
+export function finishTaskRun(taskId: string, form: string, assignment?: string, draftKey?: string, options?: TaskFormOptions): TaskResult | { error: string } {
   const key = assignment ? assignmentRunKey(assignment) : draftKey ?? taskId;
   const run = getTaskRun(key);
   if (assignment) {
@@ -165,9 +173,11 @@ export function finishTaskRun(taskId: string, form: string, assignment?: string,
     taskId,
     form,
     info: runInfo(startedAt, now),
-    ...(assignment ? { savedAt: now } : {}),
+    savedAt: now,
     date: `${pad(day.getDate())}.${pad(day.getMonth() + 1)}`,
     values: run.values,
+    variant: getTaskVariant(taskId),
+    options: options && { comment: options.comment, state: options.state },
     ...(assignment && record ? { assignment, record } : {}),
   };
   runs.delete(key);
@@ -177,6 +187,7 @@ export function finishTaskRun(taskId: string, form: string, assignment?: string,
     return { error: 'Не удалось сохранить запись. Освободите место и попробуйте снова.' };
   }
   results = next;
+  if (!assignment) saveDialogResult(result);
   emit();
 
   receiveMessage(FAVORITES_CHAT, {

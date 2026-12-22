@@ -1,7 +1,12 @@
 import Check from '../../assets/icons/solar/check.svg?react';
 import { MaterialFacts } from '../LibraryCard/MaterialFacts';
 import { taskApproachLabel } from '../../data/libraryMeta';
-import { requestPass } from '../../data/selfTest';
+import { findSelfResult, requestPass } from '../../data/selfTest';
+import { findTaskResult } from '../../data/selfTask';
+import { findClientResult } from '../../data/clientResults';
+import { findClientTaskResult } from '../../data/clientTaskResults';
+import { linkedResultId } from '../../data/resultLinks';
+import Calendar from '../../assets/icons/solar/calendar.svg?react';
 import { BLIND_FALLBACK_TITLE } from '../../data/resultMode';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { useAvatarSrc } from '../../data/profile';
@@ -25,6 +30,19 @@ export function materialContent(message: Message, item?: LibraryItem, settings =
   const hiddenTest = !message.task && !passed && !settings && message.testOptions?.blind;
   const title = hiddenTest ? (message.testOptions?.blindTitle ?? BLIND_FALLBACK_TITLE) : (item?.title ?? (message.task ? 'Задание' : 'Тест'));
   return { hiddenTest, title };
+}
+
+function ResultFacts({ task, id }: { task: boolean; id: string }) {
+  const info = task
+    ? (findTaskResult(id) ?? findClientTaskResult(id))?.info
+    : (findSelfResult(id) ?? findClientResult(id))?.data?.info;
+  if (!info) return null;
+  return (
+    <span className="lib-card__fact-list">
+      <span><Calendar aria-hidden="true" />{info.date}</span>
+      <span><IconClock aria-hidden="true" />{info.duration}</span>
+    </span>
+  );
 }
 
 function Status({ message }: { message: Message }) {
@@ -485,7 +503,8 @@ export function MessageBubble({
           {material && (
             <>
               <span className="tcard__description">{material.catalogDescription ?? material.description}</span>
-              <MaterialFacts kind={isTask ? 'task' : 'test'} item={material} />
+              {passed ? <ResultFacts task={isTask} id={linkedResultId(link?.href)} />
+                : <MaterialFacts kind={isTask ? 'task' : 'test'} item={material} />}
             </>
           )}
           {passed && (
@@ -531,7 +550,7 @@ export function MessageBubble({
                   return message.toSelf || (!passed && message.taskOptions) ? onTestSettings(message) : onOpenTask(message.task!);
                 }
                 if (clientTest) {
-                  requestPass({ ...DEFAULT_SENT_OPTIONS, ...message.testOptions, runKey: 'sent:' + message.test + ':' + message.id, testId: message.test!, message: message.text });
+                  requestPass({ ...DEFAULT_SENT_OPTIONS, ...message.testOptions, toSelf: message.toSelf, runKey: 'sent:' + message.test + ':' + message.id, testId: message.test!, message: message.text });
                 }
                 onOpenTest(message.test!);
               }}

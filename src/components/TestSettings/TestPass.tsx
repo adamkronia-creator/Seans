@@ -19,6 +19,7 @@ import './TestPass.css';
 
 /** Экран клиента: тест, присланный специалистом (или отправленный себе). Прохождение то же, что у специалиста, с сообщением и выбранным экраном завершения */
 interface TestClient extends Completion {
+  toSelf?: boolean;
   /** Сообщение специалиста; пустое, если оно выключено */
   message: string;
   /** Время выполнения из описания теста («15–20 мин.») */
@@ -161,7 +162,7 @@ export function TestPass({ header, testId, runKey, cover, blank: source, form, s
     const result = finishRun(testId, total, form, saveBlank, runKey);
     if (!result) return;
     feedback([10, 55, 10]);
-    if (client) setFinished(result);
+    if (client && !client.toSelf) setFinished(result);
     else onDone?.(result.id);
   };
 

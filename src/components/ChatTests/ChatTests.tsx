@@ -49,17 +49,16 @@ const TASK_SECTIONS: SectionConfig[] = [
 
 const introParagraph = (intro?: string) => intro?.split('\n\n', 1)[0].trim();
 
-const taskDescription = (taskId: string | undefined) => findLibraryTask(taskId)?.description;
-
 /** Выполненное задание: дата берётся из результата (у записи постоянного задания добавлен её номер) */
 function DoneTaskRow({ item, onOpen }: { item: PsyTest; onOpen: (id: string) => void }) {
   const resultId = item.id;
-  const result = useTaskResult(resultId) ?? findClientTaskResult(resultId);
+  const own = useTaskResult(resultId);
+  const result = own ?? findClientTaskResult(resultId);
   const date = result?.info.date ?? item.date;
   return (
     <StatusRow
       item={item}
-      description={taskDescription(result?.taskId)}
+      description={findLibraryTask(result?.taskId, own?.variant)?.description}
       facts={result?.record ? `Запись № ${result.record}` : 'Выполнено'} time={date}
       onOpen={() => onOpen(resultId)}
     />
@@ -312,7 +311,7 @@ export function SelfTasks({ chatId, onOpen }: { chatId: string; onOpen: (resultI
   const results = useTaskResults();
   const assignments = useTaskAssignments(chatId);
   const items = results.flatMap<PsyTest>((r) => {
-    const task = findLibraryTask(r.taskId);
+    const task = findLibraryTask(r.taskId, r.variant);
     // id карточки — id результата: по нему открывается экран результата
     return task
       ? [{ id: r.id, title: task.title, description: r.record ? `Запись ${r.record}` : task.description, date: r.date, status: 'done', icon: task.icon, tint: task.tint }]
@@ -326,7 +325,7 @@ export function SelfTasks({ chatId, onOpen }: { chatId: string; onOpen: (resultI
           const assignment = assignments.find((entry) => entry.item.id === item.id);
           if (assignment) return <AssignmentCard key={item.id} entry={assignment} chatId={chatId} />;
           const result = results.find((entry) => entry.id === item.id);
-          const task = findLibraryTask(result?.taskId);
+          const task = findLibraryTask(result?.taskId, result?.variant);
           return <ChatActivityCard key={item.id} item={item} kind="task" cover={task?.catalogCover}
             details={result?.record ? `Запись №${result.record}` : undefined} onOpen={() => onOpen(item.id)} />;
         }} />

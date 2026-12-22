@@ -1091,8 +1091,6 @@ interface TaskFormProps {
   onChange?: (next: TaskValues) => void;
   /** Первой карточкой идёт инструкция (в бланке задания; при выполнении она на отдельном экране) */
   rules?: boolean;
-  /** Что стоит между разделами и комментарием: например, пояснение */
-  after?: ReactNode;
   /** При выполнении бланк идёт страницами: сами поля, комментарий и состояние по отдельности. Без значения показано всё сразу */
   only?: string;
   /** Страница записи добавила или убрала запись: открыть запись с этим номером */
@@ -1101,7 +1099,7 @@ interface TaskFormProps {
 }
 
 /** Бланк задания целиком: инструкция (по желанию), разделы с полями, комментарий и шкала состояния, если они включены */
-export function TaskForm({ data, form, options, values, onChange, rules = false, after, only, onEntryStep, decorate }: TaskFormProps) {
+export function TaskForm({ data, form, options, values, onChange, rules = false, only, onEntryStep, decorate }: TaskFormProps) {
   const sections = data.blank.sections(form);
   const wholePage = only === 'page';
   const ids = (only ?? '').split('+');
@@ -1203,7 +1201,6 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           </div>
         </CollapseCard>
       ))}
-      {(!only || only === 'form' || sections.some((section) => ids.includes(section.id))) && after}
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { getTaskVariant } from './taskVariants';
+import { getTaskVariant, type TaskVariant } from './taskVariants';
 import smolIcon from '../assets/tests/smol.webp';
 import bhsIcon from '../assets/tests/bhs.webp';
 import sqIcon from '../assets/tests/sq.webp';
@@ -156,10 +156,10 @@ export const TASK_LIBRARY: LibraryTask[] = [
 ];
 
 /** Варианты доступны по ID для бланков, назначений и результатов. В списках библиотеки используется TASK_LIBRARY. */
-export function findLibraryTask(id?: string): LibraryTask | undefined {
+export function findLibraryTask(id?: string, snapshot?: TaskVariant): LibraryTask | undefined {
   const task = TASK_LIBRARY.find((item) => item.id === id);
   if (task || !id) return task;
-  const variant = getTaskVariant(id);
+  const variant = snapshot ?? getTaskVariant(id);
   if (!variant) return undefined;
   const source = TASK_LIBRARY.find((item) => item.id === variant.baseId);
   if (!source) return undefined;

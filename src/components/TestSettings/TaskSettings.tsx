@@ -24,7 +24,7 @@ import { Paragraphs } from './TaskParts';
 import { TaskPass } from './TaskPass';
 import { TaskScheduleFields } from './TaskScheduleFields';
 import { TaskPreview } from './TaskPreview';
-import { TaskResult } from './TaskResult';
+import { TaskReport, TaskResult } from './TaskResult';
 import { TaskVariantBlank } from './TaskVariantBlank';
 import { useVariantHistory } from './useVariantHistory';
 import { IconFmtUndo, IconFmtRedo } from '../icons';
@@ -68,35 +68,6 @@ function BlankView({ task, form, options }: { task: LibraryTask; form: string; o
   const [values, setValues] = useState<TaskValues>(emptyValues);
   if (!data) return null;
   return <TaskForm data={data} form={form} options={options} values={values} onChange={setValues} rules />;
-}
-
-/** Пример выполнения: заполненный бланк и что можно отметить при разборе */
-function ExampleView({ task, form, options }: { task: LibraryTask; form: string; options: TaskFormOptions }) {
-  const data = taskSettings(task);
-  if (!data) return null;
-  return (
-    <TaskForm
-      data={data}
-      form={form}
-      options={options}
-      values={exampleValues(data, form)}
-      after={
-        <SettingsPanel title="Что можно отметить">
-          <div className="task-pad">
-            <ul className="ts-scale__list task-notes">
-              {data.example.notes.map((note) => (
-                <li key={note}>
-                  <span className="ts-dot ts-dot--text" />
-                  {note}
-                </li>
-              ))}
-            </ul>
-            <p className="task-hint">Пример учебный: выводы по реальному заданию делайте вместе с клиентом</p>
-          </div>
-        </SettingsPanel>
-      }
-    />
-  );
 }
 
 interface TaskSettingsProps {
@@ -189,7 +160,8 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     }
     onBack();
   };
-  useBackHandler(Boolean(resultId) || view !== homeView, () => (resultId ? transition(() => setResultId(null), 'back') : stepBack()));
+  const closeResult = () => incoming ? onBack() : transition(() => setResultId(null), 'back');
+  useBackHandler(Boolean(resultId) || view !== homeView, resultId ? closeResult : stepBack);
   // Свайп вправо на настройках, бланке и примере — тот же «назад», что стрелка в шапке
   useBackHandler(Boolean(variantMenu), () => setVariantMenu(undefined));
   useSwipeBack('.test-settings', !resultId && sheet === null && !variantMenu && view !== 'pass', stepBack);
@@ -278,13 +250,19 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   if (resultId) {
     return (
       <>
-        <TaskResult justFinished resultId={resultId} onBack={() => transition(() => setResultId(null), 'back')} />
+        <TaskResult resultId={resultId} onBack={closeResult} />
         {toast && <Toast text={toast} />}
       </>
     );
   }
 
+  if (view === 'example') {
+    return <TaskReport task={task} data={data} form={assignmentForm} options={options}
+      values={exampleValues(data, assignmentForm)} onBack={stepBack} />;
+  }
+
   const client = incoming ? {
+    toSelf: incoming.toSelf,
     message: so?.note ?? '',
     deadline,
     permanent: so?.permanent,
@@ -343,9 +321,9 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     <section className={`test-settings test-settings--compact test-document task-document${locked ? ' test-settings--sent' : ''}`}>
       <TestWallpaper testId={variant?.baseId ?? task.id} />
       {view !== 'settings' && !(view === 'blank' && variantBlank) && <QuestionSize />}
-      {(view === 'blank' || view === 'example') && (
+      {view === 'blank' && (
         <TestHeader kind="task" test={task} onBack={stepBack}
-          status={variantBlank ? 'Настройка' : view === 'blank' ? 'Бланк' : 'Пример'} actions={variantBlank ? (
+          status={variantBlank ? 'Настройка' : 'Бланк'} actions={variantBlank ? (
           <div className="task-settings__variant-actions" role="group" aria-label="Действия с вариантом">
             <button type="button" className="chats-header__action" aria-label="Отменить изменение" disabled={!history.canUndo} onClick={history.undo}><IconFmtUndo aria-hidden="true" /></button>
             <button type="button" className="chats-header__action" aria-label="Вернуть изменение" disabled={!history.canRedo} onClick={history.redo}><IconFmtRedo aria-hidden="true" /></button>
@@ -375,10 +353,6 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           {variantBlank && draft ? (
             <TaskVariantBlank draft={draft} data={data} form={blankForm} options={options} settings={settingsPanels} commit={history.commit} />
           ) : <BlankView task={task} form={blankForm} options={options} />}
-        </ScrollHost>
-      ) : view === 'example' ? (
-        <ScrollHost className="test-settings__scroll task-form-page" key="example">
-          <ExampleView task={task} form={assignmentForm} options={{ comment, state }} />
         </ScrollHost>
       ) : (
         <>

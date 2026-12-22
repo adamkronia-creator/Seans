@@ -1,4 +1,5 @@
 import type { SentTestOptions } from './messages';
+import { saveDialogResult, savedResults } from './chatSession';
 import { useSyncExternalStore } from 'react';
 import { receiveMessage } from './chatStore';
 import { scoreBdi, scoreBhs } from './beckScoring';
@@ -17,7 +18,7 @@ import { scoreSmol } from './smolScoring';
  * Самостоятельное прохождение теста («Пройти или отправить» → «Пройти»).
  * Пока тест не завершён, ответы и время начала лежат в «прохождении» (можно выйти из бланка и вернуться).
  * Завершённый тест становится «результатом»: он виден в «Избранное» → «Тесты», а в чат «Избранное»
- * приходит сообщение с кнопкой к результату. Всё хранится, пока открыто приложение.
+ * приходит сообщение с кнопкой к результату. Результат хранится в той же вкладке, что и сообщение.
  */
 
 /** Чат, куда приходят результаты самостоятельных прохождений */
@@ -48,8 +49,8 @@ interface SelfRun {
 const EMPTY: SelfRun = { answers: {} };
 const runs = new Map<string, SelfRun>();
 /** Завершённые прохождения, новые сверху */
-let results: SelfResult[] = [];
-let nextResultId = 1;
+let results = savedResults<SelfResult>(FAVORITES_CHAT, 'test');
+let nextResultId = Math.max(Date.now(), ...results.map(({ id }) => Number(id.slice(1)) || 0)) + 1;
 const listeners = new Set<() => void>();
 
 const emit = () => listeners.forEach((listener) => listener());
@@ -66,9 +67,11 @@ export const useSelfRun = (testId: string): SelfRun => useSyncExternalStore(subs
 /** Все результаты самостоятельных прохождений, новые сверху */
 export const useSelfResults = (): SelfResult[] => useSyncExternalStore(subscribe, () => results);
 
-/** Один результат по id; undefined, если такого нет (например, после перезагрузки страницы) */
+export const findSelfResult = (id: string) => results.find((r) => r.id === id);
+
+/** Один результат по id; undefined, если такого нет (например, в другой вкладке) */
 export const useSelfResult = (id: string): SelfResult | undefined =>
-  useSyncExternalStore(subscribe, () => results.find((r) => r.id === id));
+  useSyncExternalStore(subscribe, () => findSelfResult(id));
 
 export function rememberQuestion(key: string, position: number) {
   const run = runs.get(key);
@@ -214,6 +217,7 @@ export function finishRun(testId: string, total: number, form: string, saveBlank
     ...(saveBlank ? { answers: { ...run.answers } } : {}),
   };
   results = [result, ...results];
+  saveDialogResult(result);
   runs.delete(runKey);
   orders.delete(runKey);
   emit();
@@ -229,6 +233,7 @@ export function finishRun(testId: string, total: number, form: string, saveBlank
 
 /** Кнопка «Пройти» открывает тест с настройками из полученного сообщения. */
 interface PassRequest extends SentTestOptions {
+  toSelf?: boolean;
   runKey: string;
   testId: string;
   message: string;

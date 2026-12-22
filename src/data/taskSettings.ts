@@ -217,8 +217,7 @@ export function variantSection(block: TaskVariantBlock, state: string[], origina
 }
 
 /** Настройки исходного задания или сохранённой копии. */
-export function taskSettings(task: Pick<LibraryItem, 'id'>): TaskSettingsData | undefined {
-  const variant = getTaskVariant(task.id);
+export function taskSettings(task: Pick<LibraryItem, 'id'>, variant = getTaskVariant(task.id)): TaskSettingsData | undefined {
   if (!variant) return TASKS[task.id];
   const base = TASKS[variant.baseId];
   if (!base) return undefined;

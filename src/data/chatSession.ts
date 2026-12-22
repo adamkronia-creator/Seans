@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { linkedResultId } from './resultLinks';
 import type { Chat } from './chats';
 import type { MessageGroup } from './messages';
 
@@ -43,6 +44,31 @@ export const session = read<Session | null>('index', null);
 export function savedHistory(id: string) {
   return read<MessageGroup[] | null>('history:' + id, null);
 }
+// Восстанавливаем только результаты, на которые ещё ссылаются сообщения этой вкладки.
+// Постоянные записи хранятся отдельно, вместе с журналом.
+export function savedResults<T extends { id: string }>(chatId: string, kind: 'test' | 'task'): T[] {
+  const results = new Map<string, T>();
+  for (const group of savedHistory(chatId) ?? []) {
+    for (const message of group.messages) {
+      if (!message[kind] || message.testKind !== 'passed' || message.assignment) continue;
+      const id = linkedResultId(message.buttons?.[0]?.href);
+      if (!id) continue;
+      const result = read<T | null>('result:' + id, null);
+      if (result?.id === id) results.set(id, result);
+    }
+  }
+  return [...results.values()].reverse();
+}
+
+export function forgetDialogResult(href?: string) {
+  const id = linkedResultId(href);
+  if (id) write('result:' + id, null);
+}
+
+export function saveDialogResult<T extends { id: string }>(result: T) {
+  write('result:' + result.id, result);
+}
+
 const previous = new Map<string, MessageGroup[]>();
 let previousChats: Chat[] | undefined;
 let previousId = 0;

@@ -19,14 +19,13 @@ import { MESSAGE_LIMIT, testSettings } from '../../data/testSettings';
 import { testBlank } from '../../data/testBlank';
 import { SAVE_BLANK_LABEL, type OptionHelpId } from '../../data/optionHelp';
 import { TestBlank } from './TestBlank';
-import { TestConclusion } from './TestConclusion';
 import { completionOptions, needsCompletionText, blindTitle, type ResultMode } from '../../data/resultMode';
 import { TestHeader, type TestProgress } from './TestHeader';
 import { TestPreview } from './TestPreview';
 import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { TestPass } from './TestPass';
 import { CompletionCheck } from './TestMotion';
-import { TestResult } from './TestResult';
+import { TestReport, TestResult } from './TestResult';
 import { conclusionFor } from '../../data/conclusions';
 import { consumePass, formHint, getPendingPass, getRun } from '../../data/selfTest';
 import { Toast } from '../Toast/Toast';
@@ -377,9 +376,8 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
     if (passRequest && view === 'pass') onBack();
     else openView('settings');
   };
-  useBackHandler(Boolean(resultId) || view !== 'settings', () =>
-    resultId ? transition(() => setResultId(null), 'back') : stepBack(),
-  );
+  const closeResult = () => passRequest ? onBack() : transition(() => setResultId(null), 'back');
+  useBackHandler(Boolean(resultId) || view !== 'settings', resultId ? closeResult : stepBack);
   // Свайп вправо на настройке, бланке и примере заключения — тот же «назад», что стрелка в шапке
   useSwipeBack('.test-settings', !resultId && (view === 'settings' || view === 'blank' || view === 'conclusion'), () =>
     view === 'settings' ? onBack() : openView('settings'),
@@ -388,10 +386,14 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   if (resultId) {
     return (
       <>
-        <TestResult resultId={resultId} onBack={() => transition(() => setResultId(null), 'back')} />
+        <TestResult resultId={resultId} onBack={closeResult} />
         {toast && <Toast className="saved-report" text={<><CompletionCheck />{toast}</>} />}
       </>
     );
+  }
+
+  if (view === 'conclusion' && conclusion) {
+    return <TestReport test={test} data={conclusion} form={form} position={reportPosition} onBack={stepBack} example />;
   }
 
   // При прохождении из сообщения скрываем «Избранное», а в слепом тесте ещё и название методики.
@@ -412,7 +414,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
     <section data-saving={leaving || undefined} className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
       <TestWallpaper testId={live && passRequest?.blind ? undefined : test.id} />
       {view !== 'settings' && <QuestionSize />}
-      {view !== 'settings' && !(view === 'conclusion' && conclusion) && (view !== 'pass' || !blank) && header()}
+      {view !== 'settings' && (view !== 'pass' || !blank) && header()}
 
       {view === 'pass' && blank ? (
         <TestPass
@@ -424,7 +426,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
           form={form}
           saveBlank={saveBlank}
           shuffle={shuffle}
-          client={passRequest ? { message: passRequest.message, result: passRequest.result, completionText: passRequest.completionText, duration: data.duration, onExit: onBack } : undefined}
+          client={passRequest ? { toSelf: passRequest.toSelf, message: passRequest.message, result: passRequest.result, completionText: passRequest.completionText, duration: data.duration, onExit: onBack } : undefined}
           onDone={(id) => {
             // Заключение открывается сразу; его копия лежит в «Избранное» → «Тесты», в чате — сообщение с кнопкой
             transition(() => {
@@ -434,9 +436,6 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
             }, 'forward');
           }}
         />
-      ) : view === 'conclusion' && conclusion ? (
-        <TestConclusion data={conclusion} form={form}
-          report={{ test, position: reportPosition, onBack: stepBack }} />
       ) : view === 'blank' && blank ? (
         <ScrollHost className="test-settings__scroll ts-material-page" key="blank">
           <TestBlank data={blank} />
