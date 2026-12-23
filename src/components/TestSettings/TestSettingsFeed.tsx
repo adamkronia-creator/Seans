@@ -5,7 +5,6 @@ import { CompletionCover } from './CompletionCover';
 import { TestHeader } from './TestHeader';
 import { Chip } from '../Chip/Chip';
 import { useChipPill } from '../../utils/useChipPill';
-import { ScrollDownButton, SHOW_FROM } from '../ScrollHost/ScrollHost';
 import './TestSettingsFeed.css';
 
 export function TestInfoRow({ icon, label, value }: {
@@ -54,7 +53,6 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
   const scroll = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
   const { row: nav, onPosition } = useChipPill();
-  const [far, setFar] = useState(false);
   const [active, setActive] = useState(0);
   const swiped = useRef(false);
   const gesture = useRef<{ id: number; x: number; y: number; speed: VelocityTracker } | null>(null);
@@ -69,8 +67,6 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
     const links = page.querySelector<HTMLElement>('.test-feed__links');
     const intro = page.querySelector<HTMLElement>('.test-feed__intro')!;
     const parts = Array.from(page.querySelectorAll<HTMLElement>('[data-feed-part]'));
-    const down = page.parentElement?.querySelector<HTMLElement>('.scroll-host__down');
-    const controls = Array.from(page.querySelectorAll<HTMLElement>('.blank-answer__radio, .switch'));
     let settle: number | undefined;
     const release = () => {
       window.clearTimeout(settle);
@@ -81,13 +77,6 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
       position.current = y;
       head.toggleAttribute('data-solid', hideCover || y > head.offsetHeight);
       const edge = y + head.offsetHeight + (links?.offsetHeight ?? 0) + 1;
-      // Не перекрываем правые метки и переключатели плавающей стрелкой.
-      const far = page.scrollHeight - page.clientHeight - y > SHOW_FROM;
-      const blocked = far && down && controls.some(control => {
-        const top = control.getBoundingClientRect().top - page.getBoundingClientRect().top;
-        return top < down.offsetTop + down.offsetHeight && top + control.offsetHeight > down.offsetTop;
-      });
-      setFar(far && !blocked);
       // При переходе через несколько разделов не подсвечиваем промежуточные.
       if (jumping.current) {
         window.clearTimeout(settle);
@@ -193,10 +182,6 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
           </section>
         ))}
       </div>
-      <ScrollDownButton far={far} label="Отмотать вниз" onClick={() => {
-        const page = scroll.current;
-        page?.scrollTo({ top: page.scrollHeight, behavior: reducedMotion() ? 'instant' : 'smooth' });
-      }} />
     </div>
   );
 }

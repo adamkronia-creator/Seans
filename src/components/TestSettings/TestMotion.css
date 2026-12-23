@@ -132,10 +132,10 @@
   .test-run .wave-scale__zone--on .wave-scale__label { animation: test-spring 220ms ease-out; }
   .test-document .blank-answer { transition: background-color 180ms ease-out, border-color 180ms; }
   .test-resume { animation: resume-notice 2300ms ease both; }
-  .test-document :is(.test-settings__cta, .question-size) button {
+  .test-document .test-settings__cta button {
     transition: scale 160ms ease-out, opacity 180ms, background-color 160ms;
   }
-  .test-document :is(.test-settings__cta, .question-size) button:enabled:active {
+  .test-document .test-settings__cta button:enabled:active {
     scale: .96;
     transition: scale 90ms ease-out;
   }

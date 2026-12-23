@@ -16,6 +16,7 @@ const built = esbuild.buildSync({
   stdin: {
     contents: `
       export * from './src/data/folders';
+      export { collectionPaint, chipBlue, chipGreen } from './src/components/Chip/collectionPaint';
       export { CHATS } from './src/data/chats';
       export { LIBRARY, TASK_LIBRARY } from './src/data/library';
     `,
@@ -257,4 +258,19 @@ test('чипс и образец папки считают только непр
   ];
   assert.equal(lib.unreadInFolder(chats, getFolder('chats', 'all')), 2);
   assert.equal(lib.unreadInFolder(chats, { id: 'local', ids: ['a', 'c', 'd', 'e'] }), 1);
+});
+
+test('чипсы папок и сборников используют цвета фильтров и после ручного выбора зелёного', () => {
+  const { chipBlue, chipGreen, collectionPaint } = lib;
+  assert.equal(chipGreen.color, 'var(--picked-fill)');
+  assert.equal(chipGreen.ink, 'var(--picked-ink)');
+  assert.equal(chipGreen.badge, 'var(--picked-badge)');
+  assert.equal(chipBlue.badge, 'var(--accent-gradient-badge)');
+  for (const paint of [{}, chipGreen, { badge: chipGreen.badge }]) {
+    const { active, inactive } = collectionPaint(paint);
+    assert.deepEqual(active, chipGreen);
+    assert.deepEqual(inactive, chipBlue);
+  }
+  assert.deepEqual(collectionPaint({ color: chipBlue.color }).active, chipBlue);
+  assert.equal(collectionPaint({ badgeInk: '#001122' }).active.badgeInk, '#001122');
 });

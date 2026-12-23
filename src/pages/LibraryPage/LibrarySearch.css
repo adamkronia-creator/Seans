@@ -64,12 +64,6 @@
   flex: none;
 }
 
-:is([data-library-search], [data-library-filters]) {
-  --picked-fill: #e0f8ed;
-  --picked-ink: #05734d;
-  --picked-badge: linear-gradient(155deg, #22d577, #00ae70 90%);
-}
-
 [data-library-search] .hub-clear {
   font-weight: var(--font-weight-medium);
 }

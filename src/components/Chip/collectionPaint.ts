@@ -1,3 +1,4 @@
+import type { FolderPaint } from '../../data/folders';
 import { colorPixels, inkOn, relativeLuminance } from '../../utils/color';
 
 function luminance(color: string) {
@@ -11,21 +12,43 @@ function readable(ink: string, fill: string) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5;
 }
 
-function resolvePaint(color?: string, ink?: string) {
-  // Непрозрачная основа воспроизводит оттенок чипса и в библиотеке, и на фоне предпросмотра.
-  const tint = color ? `color-mix(in srgb, ${color} 20%, var(--palette-white))` : 'var(--action-secondary)';
-  const mutedInk = ink && readable(ink, tint) ? ink : color ? inkOn(tint) : 'var(--palette-blue-pressed)';
-  return { tint, mutedInk };
+// У фильтров и папок совпадают фон, надпись и градиент счётчика.
+export const chipBlue = {
+  color: 'var(--action-secondary)', ink: 'var(--palette-blue-pressed)',
+  badge: 'var(--accent-gradient-badge)', badgeInk: 'var(--palette-white)',
+};
+export const chipGreen = {
+  color: 'var(--picked-fill)', ink: 'var(--picked-ink)',
+  badge: 'var(--picked-badge)', badgeInk: 'var(--palette-white)',
+};
+
+function resolvePaint({ color, ink, badge, badgeInk }: FolderPaint) {
+  const preset = color === chipBlue.color ? chipBlue : chipGreen;
+  const custom = color !== undefined && color !== preset.color;
+  const tint = custom ? `color-mix(in srgb, ${color} 20%, var(--palette-white))` : chipBlue.color;
+  const customInk = ink && ink !== chipGreen.ink && ink !== chipBlue.ink;
+  const mutedInk = customInk && readable(ink, tint) ? ink : custom ? inkOn(tint) : chipBlue.ink;
+  const gradient = badge === chipGreen.badge || badge === chipBlue.badge;
+  const digits = badgeInk ?? (badge && !gradient ? inkOn(badge) : chipBlue.badgeInk);
+  return {
+    active: {
+      color: color ?? preset.color,
+      ink: ink ?? (custom ? inkOn(color) : preset.ink),
+      badge: badge ?? preset.badge,
+      badgeInk: digits,
+    },
+    inactive: { color: tint, ink: mutedInk, badge: gradient ? chipBlue.badge : badge ?? chipBlue.badge, badgeInk: digits },
+  };
 }
 
 const palette = new Map<string, ReturnType<typeof resolvePaint>>();
 
-export function collectionPaint(color?: string, ink?: string) {
-  const key = JSON.stringify([color, ink]);
-  let paint = palette.get(key);
-  if (!paint) {
-    paint = resolvePaint(color, ink);
-    palette.set(key, paint);
+export function collectionPaint(paint: FolderPaint) {
+  const key = JSON.stringify([paint.color, paint.ink, paint.badge, paint.badgeInk]);
+  let result = palette.get(key);
+  if (!result) {
+    result = resolvePaint(paint);
+    palette.set(key, result);
   }
-  return paint;
+  return result;
 }

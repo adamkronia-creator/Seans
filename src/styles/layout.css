@@ -131,10 +131,11 @@
   scroll-padding-bottom: var(--scroll-bottom-floating);
 }
 
-/* У настроек и прохождения свои отступы для элементов управления текстом. */
+/* В материалах оставляем место под нижнюю панель действий. */
 [data-pm] :is(.catalog-library .hub-results, .sheet.filter-sheet > .sheet__body,
     .send-sheet[data-with-tabs] .send-sheet__recipients, .fp--settings:has(.fp__actions) .fp__scroll,
-    .test-feed:has(+ .settings-actions) .test-feed__page,
+    .test-document:has(> .settings-actions) .test-feed__page,
+    .test-settings__scroll:has(+ .settings-actions),
     .test-settings__scroll:has(+ .test-pass__cta > .settings-actions)) {
   --floating-list-mask: linear-gradient(to bottom,
     transparent var(--fade-start, 0px),

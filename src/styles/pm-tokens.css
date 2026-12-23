@@ -27,6 +27,10 @@
   --action-primary-text: var(--palette-white);
   --action-secondary: color-mix(in srgb, var(--palette-blue) 10%, var(--palette-white));
   --action-secondary-text: var(--palette-blue-pressed);
+  /* Выбранные фильтры, сборники и папки. */
+  --picked-fill: #e0f8ed;
+  --picked-ink: #05734d;
+  --picked-badge: linear-gradient(155deg, #22d577, #00ae70 90%);
   --error-text: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
   --chat-unread-text: var(--palette-white);
   --presence-online: var(--palette-green);

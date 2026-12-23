@@ -169,71 +169,10 @@
 
 .test-document .assessment-question :is(.blank-question__prompt, .blank-answer, .blank-heading, .blank-scale__value) {
   font: var(--type-body);
-  font-size: var(--reading-size, var(--font-size-md));
+  font-size: var(--font-size-md);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-
-.question-size {
-  position: absolute;
-  z-index: 4;
-  right: var(--space-4);
-  bottom: var(--reading-bottom);
-  display: flex;
-  border-radius: var(--radius-full);
-  background: var(--bg-raised);
-  box-shadow: var(--shadow-float);
-}
-
-.test-document:has(> .question-size) {
-  --reading-bottom: calc(var(--safe-bottom) + var(--space-4));
-}
-
-.test-document:has(> .question-size):has(> .test-settings__cta) {
-  --reading-bottom: var(--scroll-bottom-actions);
-}
-
-.tp__phone.test-document:has(> .question-size) {
-  --reading-bottom: var(--space-3);
-}
-
-.tp__phone.test-document:has(> .question-size):has(> .tp__footer) {
-  --reading-bottom: calc(var(--size-bar) + var(--space-3) + var(--space-4));
-}
-
-[data-pm] .test-document:has(> .question-size) .scroll-host__down {
-  right: calc(var(--space-4) + 2 * var(--space-10) + var(--space-2));
-  bottom: var(--reading-bottom);
-}
-
-/* Содержимое проходит под кнопками. Запас нужен только в конце прокрутки. */
-[data-pm] .test-document:has(> .question-size) .test-settings__scroll {
-  --reading-inset: calc(var(--reading-bottom) + var(--size-bar));
-  padding-bottom: var(--reading-inset);
-  scroll-padding-bottom: var(--reading-inset);
-}
-
-.question-size button {
-  display: grid;
-  place-items: center;
-  padding: 0;
-  width: var(--space-10);
-  height: var(--space-10);
-  border-radius: 50%;
-  font-size: var(--size-icon-lg);
-  color: var(--text-link);
-}
-
-.question-size svg {
-  width: var(--space-5);
-  height: var(--space-5);
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.question-size button:active { background: var(--bg-subtle); }
-.question-size button:disabled { color: var(--text-secondary); opacity: .5; }
 
 .test-document .blank-answer__text {
   min-width: 0;
@@ -286,15 +225,6 @@
 
 [data-pm] .test-settings.test-document > .test-settings__cta {
   background: transparent;
-}
-
-[data-pm] .test-document .scroll-host__down {
-  bottom: var(--page-bottom, var(--scroll-bottom-tabbar));
-  width: var(--size-control);
-  height: var(--size-control);
-  background: var(--glass-strong);
-  color: var(--text-link);
-  font-size: var(--size-icon-lg);
 }
 
 .test-document .cc-legend .cc-chip__dot {
@@ -389,36 +319,6 @@
   scroll-margin-top: var(--space-4);
 }
 
-[data-pm] .test-settings.result-document {
-  --page-bottom: var(--scroll-bottom-tabbar);
-  --reading-bottom: var(--scroll-bottom-tabbar);
-}
-[data-pm] .result-document .test-settings__scroll {
-  padding-bottom: var(--scroll-bottom-tabbar);
-}
-.test-document:has(> .test-settings__scroll .tp__done) > .question-size {
-  display: none;
-}
-
-/* Отступ для ручки и кнопок. При раскрытии добавляется место в конце прокрутки. */
-[data-pm] .test-settings.test-document:has(> .test-settings__cta > .dock-handle) {
-  --scroll-bottom-actions: calc(var(--bottom-dock-top) + var(--dock-handle-space) + var(--dock-extra));
-  --page-bottom: calc(var(--bottom-dock-top) + var(--space-4));
-}
-
-[data-pm] .test-settings.test-document:not(:has(> .test-settings__cta)) {
-  --reading-bottom: var(--scroll-bottom-tabbar);
-  --page-bottom: var(--scroll-bottom-tabbar);
-}
-
-[data-pm] .test-settings.test-document:has(> .test-pass__cta > .settings-actions:not(.is-leaving)):has(> .question-size) {
-  --reading-bottom: var(--scroll-bottom-actions);
-}
-
-[data-pm] .test-settings.test-document:has(> .question-size) .test-settings__scroll {
-  --reading-inset: calc(var(--reading-bottom) + var(--size-bar) + var(--dock-extra, 0px));
-}
-
 [data-pm] .tp__phone.test-document > .tp__footer {
   padding: 0 var(--page-gutter) var(--space-3);
   background: transparent;
@@ -435,23 +335,23 @@
   overflow-anchor: none;
 }
 
-[data-pm] .test-document:has(> .question-size) .test-settings__scroll :is(
+[data-pm] .test-document:is([data-reading], .result-document, .tp__phone) .test-settings__scroll :is(
   .tf-entry-panel__title, .tf-hint, .tf-prompt, .tf-option__text, .task-answer, .blank-answer__text,
   .ts-message__input, .blank-rules p, .tf-group__title, .tf-entry__title,
   .task-notes, .task-hint, .tp__done-text, .tp__completion-text, .cc-scale__text,
   .ts-card__paragraph, .tf-starter__value, .tf-chip, .tf-empty
 ) {
-  font-size: var(--reading-size);
+  font-size: var(--font-size-md);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-[data-pm] .task-document:has(> .question-size) .tf-entry-panel__example {
-  font-size: calc(var(--font-size-caption) * var(--reading-factor));
-  line-height: calc(var(--line-height-caption) * var(--reading-factor));
+[data-pm] .task-document:is([data-reading], .result-document, .tp__phone) .tf-entry-panel__example {
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
 }
 
-[data-pm] .task-document:has(> .question-size) .tf-entry-panel:not(.task-settings__panel) .tf-entry-panel__title {
+[data-pm] .task-document:is([data-reading], .result-document, .tp__phone) .tf-entry-panel:not(.task-settings__panel) .tf-entry-panel__title {
   color: var(--text-link);
 }
 
@@ -462,7 +362,7 @@
   margin: 0;
 }
 
-.task-document:has(> .question-size) .tf-slider__ends {
-  font-size: calc(var(--font-size-xs) * var(--reading-factor));
-  line-height: calc(var(--line-height-xs) * var(--reading-factor));
+.task-document:is([data-reading], .result-document, .tp__phone) .tf-slider__ends {
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-xs);
 }

@@ -338,9 +338,15 @@
   background: var(--glass-card);
 }
 
-@container (max-width: 331px) {
+@container (max-width: 319px) {
   .fp-tones {
-    --cols: 7;
+    --cols: 6;
+  }
+}
+
+@container (max-width: 247px) {
+  .fp-tones {
+    --cols: 4;
   }
 }
 
@@ -354,11 +360,11 @@
   background-clip: content-box;
 }
 
-.fp-tone[data-monochrome] {
+.fp-tone[data-outline] {
   position: relative;
 }
 
-.fp-tone[data-monochrome]::after {
+.fp-tone[data-outline]::after {
   position: absolute;
   inset: 2px; /* grid:ok — граница кружка внутри кольца */
   border: var(--hairline) solid var(--divider);
@@ -371,7 +377,7 @@
   border-color: var(--swatch);
 }
 
-.fp-tone--active[data-monochrome] {
+.fp-tone--active[data-outline] {
   border-color: var(--border-focus);
 }
 
@@ -689,7 +695,7 @@
 
 .folder-palette .fp-tones {
   background: none;
-  grid-template-columns: repeat(auto-fit, minmax(var(--size-control-sm), 1fr));
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   justify-items: center;
 }
 

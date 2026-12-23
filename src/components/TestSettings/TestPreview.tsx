@@ -1,6 +1,5 @@
 import { feedback } from './usePassSwipe';
 import { useTestMotion } from './TestMotion';
-import { QuestionSize } from './QuestionSize';
 import { useEffect, useRef, useState } from 'react';
 import type { LibraryTest } from '../../data/library';
 import { conclusionFor } from '../../data/conclusions';
@@ -112,7 +111,6 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
 
         <div className="tp__phone test-document" data-hscroll>
           <TestWallpaper testId={blind ? undefined : test.id} />
-          <QuestionSize />
           <TestHeader onBack={onClose} test={test} client={{ blind, title }} status="Тест от вашего специалиста"
             progress={stage === 'end' ? undefined : {
               at: stage === 'start' ? 0 : index + 1, total, answered,

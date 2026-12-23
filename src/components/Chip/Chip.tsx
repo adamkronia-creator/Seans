@@ -6,7 +6,6 @@ import { Badge } from '../Badge/Badge';
 import type { Tone } from '../../utils/tone';
 import { askRemoveFolder, useFolderEditing } from '../../data/folderEdit';
 import type { FolderPaint, FolderScope } from '../../data/folders';
-import { inkOn } from '../../utils/color';
 import './Chip.css';
 
 /** Сколько держать палец, чтобы это было долгое нажатие: как у сообщений в чате */
@@ -139,15 +138,15 @@ export function Chip({ children, count, showZero = false, muted = false, active 
     if (!editing) onClick?.();
   };
 
-  const custom = folder && (paint?.color || paint?.ink)
-    ? collectionPaint(paint.color, paint.ink) : undefined;
-  const style = {
-    '--badge-bg': paint?.badge,
-    '--badge-on': paint?.badgeInk ?? (paint?.badge ? inkOn(paint.badge) : undefined),
-    ...(paint?.color && { '--chip-bg': paint.color, '--chip-tint': paint.color }),
-    '--chip-on': paint?.ink ?? (paint?.color ? inkOn(paint.color) : undefined),
-    '--text-chip': custom?.mutedInk ?? paint?.ink,
-    '--chip-muted': custom?.tint,
+  const colors = paint && collectionPaint(paint);
+  const current = active ? colors?.active : colors?.inactive;
+  const style = colors && {
+    '--badge-bg': current?.badge,
+    '--badge-on': current?.badgeInk,
+    '--chip-bg': colors.active.color,
+    '--chip-on': colors.active.ink,
+    '--text-chip': colors.inactive.ink,
+    '--chip-muted': colors.inactive.color,
   } as CSSProperties;
 
   return (
@@ -167,9 +166,7 @@ export function Chip({ children, count, showZero = false, muted = false, active 
       aria-label={ariaLabel}
       data-tone={tone}
       style={style}
-      data-paint-color={paint?.color}
-      data-paint-badge={paint?.badge}
-      data-paint-digits={paint?.badgeInk}
+      data-paint-color={colors?.active.color}
       data-folder-id={editing ? folder?.id : undefined}
       data-no-swipe={editing ? '' : undefined}
     >

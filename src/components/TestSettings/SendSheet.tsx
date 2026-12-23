@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { getChat, useChat, useChats } from '../../data/chatStore';
-import { useFolderSections, useFolders } from '../../data/folders';
+import { useFolder, useFolderSections, useFolders, type FolderPaint } from '../../data/folders';
 import { canWrite, getGroup } from '../../data/groups';
 import { useAvatarSrc } from '../../data/profile';
 import { roleOf } from '../../data/roles';
@@ -103,11 +103,12 @@ export function SendSheet(delivery: DeliveryProps) {
   const myAvatar = useAvatarSrc();
   const chats = useChats();
   const origin = useChat(chatId ?? '');
+  const all = useFolder('chats', 'all');
   const folders = useFolders('chats');
   const sectionOrder = useFolderSections('chats');
   const [folder, setFolder] = useState('all');
-  const sections = sectionOrder.flatMap<{ id: string; name: string; ids: readonly string[] | null; muted?: boolean; color?: string; ink?: string; badge?: string }>((id) => {
-    if (id === 'all') return [{ id, name: 'Все', ids: null }];
+  const sections = sectionOrder.flatMap<{ id: string; name: string; ids: readonly string[] | null; muted?: boolean } & FolderPaint>((id) => {
+    if (id === 'all') return [{ ...all, id, name: all?.name ?? 'Все', ids: null }];
     const section = folders.find((item) => item.id === id);
     if (!section) return [];
     return [section];
@@ -239,11 +240,11 @@ export function SendSheet(delivery: DeliveryProps) {
           </div>
           <div className="screen-header__chips send-sheet__folders" role="group" aria-label="Папки чатов" ref={folderRow} data-hscroll>
             <span className="chips-pill" aria-hidden="true" />
-            {sections.map(({ id, name, ids, muted, color, ink, badge }, tab) => {
+            {sections.map(({ id, name, ids, muted, color, ink, badge, badgeInk }, tab) => {
               const members = ids && new Set(ids);
               const count = chats.filter((chat) => !chat.archived && !chat.favorites && chat.unread > 0 && (!members || members.has(chat.id))).length;
               return <Chip key={id} follow tone="chat" active={tab === index} count={count} muted={muted}
-                paint={{ color, ink, badge }} onClick={() => setFolder(id)}>{name}</Chip>;
+                paint={{ color, ink, badge, badgeInk }} onClick={() => setFolder(id)}>{name}</Chip>;
             })}
           </div>
         </div>

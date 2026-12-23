@@ -1,6 +1,5 @@
 import { useTaskProgress } from './useTaskProgress';
 import { baseExercise, Exercise, ExerciseFinish, useExerciseMotion } from './TaskMotion';
-import { QuestionSize } from './QuestionSize';
 import { TestWallpaper } from './TestWallpaper';
 import { getTaskVariant } from '../../data/taskVariants';
 import './TestDocument.css';
@@ -54,7 +53,6 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
     <div id="preview" className="tp tp--inline">
       <div className="tp__phone test-document task-document" data-hscroll>
         <TestWallpaper testId={getTaskVariant(task.id)?.baseId ?? task.id} />
-        <QuestionSize />
         {compact ? (
           <TaskPassHeader task={task} subtitle={finished ? 'Завершение' : 'Прохождение'} onBack={onClose} progress={finished ? undefined : stepProgress} />
         ) : (

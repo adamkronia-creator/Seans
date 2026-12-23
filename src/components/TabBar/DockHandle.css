@@ -63,7 +63,7 @@
 }
 
 .screen[data-action-dock] :is(.test-settings__cta:not(.tp__footer),
-  .pe__footer, .fp__footer, .test-settings > .question-size, .test-settings .scroll-host__down) {
+  .pe__footer, .fp__footer) {
   translate: 0 var(--dock-rise);
 }
 
@@ -84,11 +84,8 @@
     transition: var(--dock-motion), visibility 0s;
   }
   .screen[data-action-dock] :is(.test-settings__cta:not(.tp__footer),
-    .pe__footer, .fp__footer, .test-settings > .question-size) {
+    .pe__footer, .fp__footer) {
     transition: var(--dock-motion);
-  }
-  .screen[data-action-dock] .test-settings .scroll-host__down {
-    transition: var(--dock-motion), opacity var(--dur-base), transform var(--dur-base);
   }
   .screen .dock-handle::after { animation: handle-in 240ms ease-out both; }
   @keyframes handle-in {
@@ -97,6 +94,6 @@
 }
 
 .screen[data-dock-drag] :is(.tabbar, .test-settings__cta,
-  .pe__footer, .fp__footer, .test-settings > .question-size, .test-settings .scroll-host__down) {
+  .pe__footer, .fp__footer) {
   transition: none;
 }

@@ -40,11 +40,8 @@ export function AutoTextarea({
       fit();
     });
     observer.observe(el);
-    const resize = () => fit();
-    el.addEventListener('reading-resize', resize);
     return () => {
       observer.disconnect();
-      el.removeEventListener('reading-resize', resize);
       animation.current?.cancel();
     };
   }, []);

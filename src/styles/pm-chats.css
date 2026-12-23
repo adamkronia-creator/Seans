@@ -210,16 +210,6 @@ html:has([data-pm]) body {
   color: var(--action-primary);
 }
 
-/* Свой цвет счётчика у папки («Цвет счётчика» в настройке папки): заливка и цифра на любом чипсе, кроме приглушённого */
-[data-pm] .chip[data-paint-badge] .badge:not(.badge--quiet, .badge--quiet-inverse) {
-  background: var(--badge-bg);
-  color: var(--badge-on);
-}
-
-[data-pm] :is(.chip, .fp__preview)[data-paint-digits] .badge {
-  color: var(--badge-on);
-}
-
 /* Уведомления папки выключены: то же число в кольце без заливки */
 [data-pm] .badge--quiet,
 [data-pm] :is(.chip[data-tone], .fp__preview) .badge--quiet-inverse {
@@ -651,12 +641,7 @@ html:has([data-pm]) body {
   transition: opacity 0.16s;
 }
 
-[data-pm] .screen-header__chips .chip[data-paint-color]::before {
-  background: linear-gradient(color-mix(in srgb, var(--chip-tint) 26%, transparent), color-mix(in srgb, var(--chip-tint) 26%, transparent)), var(--glass-fill);
-  border-color: transparent;
-}
-
-/* Единая капсула для поиска, списков и настроек. Синяя плашка движется поверх общего фона. */
+/* Единая капсула для поиска, списков и настроек. Плашка выбора движется поверх общего фона. */
 [data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs]) .screen-header__chips {
   --controls-blur: blur(var(--space-2));
 }
@@ -670,30 +655,26 @@ html:has([data-pm]) body {
   outline: none;
 }
 
-/* Сборники: круг счётчика совпадает по диаметру с высотой чипса. */
-[data-pm] :is(.messages[data-collections], .folder-picker[data-with-tabs]) .screen-header__chips {
-  --text-chip: var(--palette-blue-pressed);
-}
-
-[data-pm] :is(.messages[data-collections] .screen-header__chips .chip--counted, .collection-samples .fp__preview:has(.badge)) {
+/* Сборники, папки и их образцы используют одну палитру. */
+[data-pm] :is(.screen-header__chips .chip[data-paint-color].chip--counted, .collection-samples .fp__preview:has(.badge)) {
   padding-inline: 0 var(--space-3);
 }
 
-[data-pm] :is(.messages[data-collections] .screen-header__chips .chip, .folder-picker[data-with-tabs] .chip, .collection-samples .fp__preview) > .badge {
+[data-pm] :is(.screen-header__chips .chip[data-paint-color], .collection-samples .fp__preview) > .badge {
   order: -1;
   width: var(--space-8);
   height: var(--space-8);
   padding: 0;
 }
 
-[data-pm] :is(.messages[data-collections] .screen-header__chips .chip, .folder-picker[data-with-tabs] .chip, .collection-samples .fp__preview) > .badge--neutral {
-  background: var(--badge-bg, var(--accent-gradient-badge));
-  color: var(--badge-on, var(--palette-white));
+[data-pm] :is(.chip[data-paint-color], .fp__preview) > :is(.badge--neutral, .badge--inverse) {
+  background: var(--badge-bg);
+  color: var(--badge-on);
 }
 
-[data-pm] :is(.messages[data-collections] .screen-header__chips .chip, .folder-picker[data-with-tabs] .chip, .collection-samples .fp__preview) > .badge--inverse {
-  background: var(--badge-bg, var(--palette-white));
-  color: var(--badge-on, var(--action-primary));
+[data-pm] :is(.chip[data-paint-color], .fp__preview) > :is(.badge--quiet, .badge--quiet-inverse) {
+  color: inherit;
+  box-shadow: inset 0 0 0 2px currentColor;
 }
 
 /* Даже длинное название оставляет место для счётчика внутри видимой части ряда. */
@@ -708,10 +689,18 @@ html:has([data-pm]) body {
 }
 
 /* Сохраняем оттенок сборника под неактивной капсулой. При свайпе его перекрывает подвижная плашка. */
-[data-pm] .messages[data-collections] .screen-header__chips .chip--follow:not([data-filtered], .chip--dragging)::before {
+[data-pm] .screen-header__chips .chip[data-paint-color].chip--follow:not([data-filtered], .chip--dragging)::before {
   display: block;
   border: none;
-  background: var(--chip-muted, var(--action-secondary));
+  background: var(--chip-muted);
+}
+
+[data-pm] .screen-header__chips .chip[data-paint-color].chip--dragging::before {
+  background: var(--chip-muted);
+}
+
+[data-pm] .screen-header__chips .chip[data-paint-color].chip--dragging.chip--active::before {
+  background: var(--chip-bg);
 }
 
 /* Кнопки и поля внутри шапок со стеклянной подложкой («назад», поиск, значки): у шапки уже есть размытие, поэтому она становится «корнем фона»,

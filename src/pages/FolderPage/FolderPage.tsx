@@ -1,5 +1,5 @@
 import { taskNote } from '../../data/taskNote';
-import { collectionPaint } from '../../components/Chip/collectionPaint';
+import { chipBlue, chipGreen, collectionPaint } from '../../components/Chip/collectionPaint';
 import { useFloatingSearch } from '../../utils/floatingRow';
 import { CollectionHeader, CollectionIntro, CollectionPanel, CollectionSamples, FolderDone } from './CollectionLayout';
 import { useTabAction } from '../../components/TabBar/useTabAction';
@@ -9,7 +9,6 @@ import { LineInput } from '../../components/LineInput/LineInput';
 import { Avatar } from '../../components/Avatar/Avatar';
 import '../../components/EditSheet/EditSheet.css';
 import { Badge } from '../../components/Badge/Badge';
-import { inkOn } from '../../utils/color';
 import { TONES } from '../../data/tones';
 import { IconClose } from '../../components/ChatParts/ChatIcons';
 import { IconEmoji } from '../../components/icons';
@@ -64,11 +63,19 @@ const ROLES: Record<ChatCategory, string> = { clients: 'Клиент', colleague
 
 const VISUAL = 48;
 
-/** Папка, текст и счётчик используют ту же палитру, что заметки и сведения. */
-function ToneGrid({ label, value, onChange }: { label: string; value?: string; onChange: (color: string) => void }) {
+// В начале палитры — точные оттенки фильтров для выбранного элемента.
+const systemTones = TONES.filter(({ id }) => !id.startsWith('mix-'));
+
+function ToneGrid({ part, label, value, onChange }: { part: Paint; label: string; value?: string; onChange: (color: string) => void }) {
+  const role = part === 'badgeInk' ? 'ink' : part;
+  const colors = [
+    { id: 'chip-blue', label: 'Синий как в фильтрах', swatch: chipBlue[role] },
+    { id: 'chip-green', label: 'Зелёный как в фильтрах', swatch: chipGreen[role] },
+    ...systemTones,
+  ];
   return (
     <div className="fp-tones" role="radiogroup" aria-label={label}>
-      {TONES.map((sw) => (
+      {colors.map((sw) => (
         <button
           key={sw.id}
           type="button"
@@ -76,7 +83,7 @@ function ToneGrid({ label, value, onChange }: { label: string; value?: string; o
           aria-checked={sw.swatch === value}
           aria-label={sw.label}
           className={`fp-tone${sw.swatch === value ? ' fp-tone--active' : ''}`}
-          data-monochrome={sw.id === 'white' || sw.id === 'black' || undefined}
+          data-outline={sw.id === 'white' || sw.id === 'black' || sw.id.startsWith('chip-') || undefined}
           style={{ '--swatch': sw.swatch } as CSSProperties}
           onClick={() => onChange(sw.swatch)}
         />
@@ -88,7 +95,7 @@ function ToneGrid({ label, value, onChange }: { label: string; value?: string; o
 const paintLabels = { color: 'Цвет папки', ink: 'Цвет текста', badge: 'Цвет счётчика', badgeInk: 'Цвет цифр' };
 type Paint = keyof typeof paintLabels;
 
-function Palette({ label, value, apply }: { label: string; value?: string; apply: (value?: string) => void }) {
+function Palette({ part, label, value, apply }: { part: Paint; label: string; value?: string; apply: (value?: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useExitAnimation(ref, 'parent');
   useLayoutEffect(() => {
@@ -102,7 +109,7 @@ function Palette({ label, value, apply }: { label: string; value?: string; apply
         {label}
         <button type="button" onClick={() => apply()}>По умолчанию</button>
       </div>
-      <ToneGrid label={label} value={value} onChange={apply} />
+      <ToneGrid part={part} label={label} value={value} onChange={apply} />
     </div>
   );
 }
@@ -126,12 +133,7 @@ function FolderPaint({ scope, folder, onOpen }: { scope: FolderScope; folder: Fo
       document.removeEventListener('keydown', escape);
     };
   }, [opened]);
-  const defaults = {
-    color: 'var(--accent-gradient-chip)',
-    ink: folder.color ? inkOn(folder.color) : 'var(--action-primary-text)',
-    badge: 'var(--color-accent-on)',
-    badgeInk: folder.badge ? inkOn(folder.badge) : 'var(--action-primary)',
-  };
+  const colors = collectionPaint(folder).active;
   const apply = (value?: string) => {
     if (active) setFolderPaint(scope, folder.id, { [active]: value });
     setActive(null);
@@ -144,10 +146,10 @@ function FolderPaint({ scope, folder, onOpen }: { scope: FolderScope; folder: Fo
             onOpen();
             setActive(key === active ? null : key);
           }}>
-          <span style={{ background: folder[key] ?? defaults[key] }} />
+          <span style={{ background: colors[key] }} />
         </button>
       ))}
-      {active && <Palette label={labels[active]} value={folder[active]} apply={apply} />}
+      {active && <Palette part={active} label={labels[active]} value={colors[active]} apply={apply} />}
     </div>
   );
 }
@@ -330,7 +332,7 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
           <div className="screen-header__chips send-sheet__folders" ref={row} role="group" aria-label={text.selected} data-hscroll>
             <span className="chips-pill" aria-hidden="true" />
             {groups.map(({ name, items }, tab) => (
-              <Chip key={name} follow tone="chat" active={tab === index} count={tab === 0 || term ? undefined : items.length} onClick={() => setIndex(tab)}>{name}</Chip>
+              <Chip key={name} follow paint={{}} tone="chat" active={tab === index} count={tab === 0 || term ? undefined : items.length} onClick={() => setIndex(tab)}>{name}</Chip>
             ))}
           </div>
         </div>
@@ -457,26 +459,22 @@ export function FolderPage({ scope, id }: FolderPageProps) {
   };
 
   const collection = scope === 'tasks';
-  const paint = collectionPaint(folder.color, folder.ink);
+  const paint = collectionPaint(folder);
   const count = scope === 'chats' ? unreadInFolder(getChats(), folder) : selected.length;
-  const preview = (active: boolean) => (
-    <span
-      className="fp__preview"
-      style={{
-        '--preview-bg': active ? folder.color ?? 'var(--accent-gradient-chip)' : paint.tint,
-        '--preview-ink': active ? folder.ink ?? (folder.color ? inkOn(folder.color) : undefined)
-          : paint.mutedInk,
-        '--badge-bg': folder.badge,
-        '--badge-on': folder.badgeInk ?? (folder.badge ? inkOn(folder.badge) : undefined),
-      } as CSSProperties}
-      data-paint-badge={folder.badge}
-      data-paint-digits={folder.badgeInk}
-      aria-hidden="true"
-    >
-      <span className="fp__preview-text">{folder.name}</span>
-      <Badge count={count} variant={folder.muted ? (active ? 'quiet-inverse' : 'quiet') : active ? 'inverse' : 'neutral'} />
-    </span>
-  );
+  const preview = (active: boolean) => {
+    const colors = active ? paint.active : paint.inactive;
+    return (
+      <span className="fp__preview" aria-hidden="true" style={{
+        '--preview-bg': colors.color,
+        '--preview-ink': colors.ink,
+        '--badge-bg': colors.badge,
+        '--badge-on': colors.badgeInk,
+      } as CSSProperties}>
+        <span className="fp__preview-text">{folder.name}</span>
+        <Badge count={count} variant={folder.muted ? (active ? 'quiet-inverse' : 'quiet') : active ? 'inverse' : 'neutral'} />
+      </span>
+    );
+  };
   const nameField = (
     <label className="collection-field">
       <span className="fp__input-row">

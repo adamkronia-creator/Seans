@@ -12,7 +12,6 @@ import { transition } from '../../utils/transition';
 import { TestBlank } from './TestBlank';
 import { TestHeader } from './TestHeader';
 import { MaterialLinks } from './SettingsPanels';
-import { QuestionSize } from './QuestionSize';
 import { TestConclusion } from './TestConclusion';
 import './TestSettings.css';
 import './TestSettings.pm.css';
@@ -86,7 +85,6 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   return (
     <section className="test-settings test-settings--compact test-document result-document">
       <TestWallpaper testId={test.id} />
-      <QuestionSize />
       <TestConclusion previous={own?.previous} data={data} form={result.form} report={{ test, result: true, onBack, position }}
         onOpenBlank={openBlank} />
     </section>

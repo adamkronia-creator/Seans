@@ -1,5 +1,4 @@
 import { SettingsActions } from './SettingsActions';
-import { QuestionSize } from './QuestionSize';
 import { TaskDownloadSheet } from './TaskDownloadSheet';
 import { ClientMessagePanel, MaterialLinks, SettingsPanel, SettingsSwitch } from './SettingsPanels';
 import { EmptyState } from '../EmptyState/EmptyState';
@@ -20,7 +19,6 @@ import { TestBlank } from './TestBlank';
 import { completionOptions, needsCompletionText, type ResultMode } from '../../data/resultMode';
 import { TestHeader, type TestProgress } from './TestHeader';
 import { TestPreview } from './TestPreview';
-import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { TestPass } from './TestPass';
 import { TestConclusion } from './TestConclusion';
 import { TestResult } from './TestResult';
@@ -364,9 +362,8 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
 
   return (
     <HelpContext.Provider value={{ test, blank: blank ?? null, conclusion: conclusion ?? null, form, testForms: data.forms, formDetails: formHint(test.id), duration: data.duration }}>
-    <section data-saving={leaving || undefined} className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
+    <section data-reading={view !== 'settings' || undefined} data-saving={leaving || undefined} className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
       <TestWallpaper testId={live && passRequest?.blind ? undefined : test.id} />
-      {view !== 'settings' && <QuestionSize />}
       {view !== 'settings' && view !== 'conclusion' && (view !== 'pass' || !blank) && header()}
 
       {view === 'pass' && blank ? (
@@ -392,9 +389,9 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       ) : view === 'conclusion' && conclusion ? (
         <TestConclusion data={conclusion} form={form} report={{ test, onBack: stepBack, position: reportPosition }} />
       ) : view === 'blank' && blank ? (
-        <ScrollHost className="test-settings__scroll ts-material-page" key="blank">
+        <div className="test-settings__scroll ts-material-page" key="blank">
           <TestBlank data={blank} />
-        </ScrollHost>
+        </div>
       ) : (
       <>
       <TestSettingsFeed

@@ -20,10 +20,6 @@
   --feed-bottom: var(--scroll-bottom-tabbar);
 }
 
-.test-document:has(> .settings-actions) .test-report .test-feed__page {
-  --feed-bottom: calc(var(--scroll-bottom-actions) + var(--size-bar));
-}
-
 .test-feed__bar {
   position: absolute;
   inset: 0 0 auto;
@@ -68,10 +64,6 @@
   flex-shrink: 1;
   background: var(--controls-fill);
   color: var(--text-primary);
-}
-
-.test-document .test-feed:has(+ .settings-actions) {
-  --page-bottom: var(--scroll-bottom-actions);
 }
 
 .test-feed__bar > button {

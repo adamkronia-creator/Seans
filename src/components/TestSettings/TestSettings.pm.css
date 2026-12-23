@@ -77,11 +77,6 @@
   backdrop-filter: var(--glass-filter);
 }
 
-/* Кнопка «вниз» поверх капсулы разделов не лежит: страница сообщает её высоту */
-[data-pm] .test-settings {
-  --page-bottom: var(--scroll-bottom-tabbar);
-}
-
 /* Этапы предпросмотра: стеклянная плашка, выбранный этап светлее */
 [data-pm] .tp__tabs {
   height: var(--size-touch);
@@ -188,14 +183,9 @@
   pointer-events: auto;
 }
 
-[data-pm] .test-settings__scroll:has(+ .test-settings__cta:not(.test-pass__cta)),
-[data-pm] .scroll-host:has(+ .test-settings__cta:not(.test-pass__cta)) > .test-settings__scroll {
+[data-pm] .test-settings__scroll:has(+ .test-settings__cta:not(.test-pass__cta)) {
   padding-bottom: var(--scroll-bottom-actions);
   scroll-padding-bottom: var(--scroll-bottom-actions);
-}
-
-[data-pm] .scroll-host:has(+ .test-settings__cta:not(.test-pass__cta)) {
-  --page-bottom: var(--scroll-bottom-actions);
 }
 
 /* Благодарность под обложкой выводится без рамки и заливки. */

@@ -53,32 +53,22 @@ export function placePill(chips: HTMLElement[], weights: number[]) {
   });
   pill.style.top = `${chips[0].offsetTop}px`;
   pill.dataset.weights = weights.join(',');
-  // Подпись белая там, где под ней заливка: доля чипса, накрытая плашкой (а не вес выбора, иначе подпись белеет вне плашки)
+  // Цвет подписи определяется долей чипса под движущейся плашкой.
   chips.forEach((chip) => {
     const overlap = Math.max(0, Math.min(x + w, chip.offsetLeft + chip.offsetWidth) - Math.max(x, chip.offsetLeft));
     chip.style.setProperty('--cover', String(Math.min(1, overlap / chip.offsetWidth)));
   });
-  // При свайпе смешиваем оба края градиента с заданными цветами соседних папок.
-  if (chips.some((c) => c.dataset.paintColor)) {
-    let from = '';
-    let to = '';
-    let sum = 0;
-    chips.forEach((chip, i) => {
-      const wt = weights[i];
-      if (wt < 0.001) return;
-      const ratio = ((wt / (sum + wt)) * 100).toFixed(1);
-      const blend = (previous: string, next: string) =>
-        previous ? `color-mix(in srgb, ${next} ${ratio}%, ${previous})` : next;
-      from = blend(from, chip.dataset.paintColor ?? 'var(--accent-gradient-from)');
-      to = blend(to, chip.dataset.paintColor ?? 'var(--accent-gradient-to)');
-      sum += wt;
-    });
-    pill.style.setProperty('--pill-fill', `linear-gradient(135deg, ${from}, ${to})`);
-    pill.style.setProperty('--pill-border', `color-mix(in srgb, ${from} 60%, var(--palette-white))`);
-  } else {
-    pill.style.removeProperty('--pill-fill');
-    pill.style.removeProperty('--pill-border');
-  }
+  // У папок заливка однотонная. При свайпе смешиваем цвета двух соседей.
+  let fill = '';
+  let sum = 0;
+  chips.forEach((chip, i) => {
+    const color = chip.dataset.paintColor;
+    const weight = weights[i];
+    if (!color || weight < 0.001) return;
+    sum += weight;
+    fill = !fill || fill === color ? color : `color-mix(in srgb, ${color} ${(weight / sum * 100).toFixed(1)}%, ${fill})`;
+  });
+  pill.style.setProperty('--pill-fill', fill);
   pill.style.setProperty('--pill-x', `${x}px`);
   pill.style.setProperty('--pill-w', `${w}px`);
 }

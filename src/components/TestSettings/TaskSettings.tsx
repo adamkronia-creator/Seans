@@ -1,11 +1,9 @@
 import { SettingsActions } from './SettingsActions';
-import { QuestionSize } from './QuestionSize';
 import { TaskResultChoice } from './ResultChoice';
 import { ClientMessagePanel, MaterialLinks, SettingsPanel, SettingsSwitch } from './SettingsPanels';
 import { TASK_META } from '../../data/libraryMeta';
 import { taskProse } from '../../utils/typography';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { ChipMenu } from '../FolderMenu/ChipMenu';
 import { Toast } from '../Toast/Toast';
 import { SELF_ID } from '../../data/chats';
@@ -297,9 +295,8 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
 
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
-    <section className={`test-settings test-settings--compact test-document task-document${locked ? ' test-settings--sent' : ''}`}>
+    <section data-reading={view !== 'settings' && !variantBlank || undefined} className={`test-settings test-settings--compact test-document task-document${locked ? ' test-settings--sent' : ''}`}>
       <TestWallpaper testId={variant?.baseId ?? task.id} />
-      {view !== 'settings' && !(view === 'blank' && variantBlank) && <QuestionSize />}
       {view === 'blank' && (
         <TestHeader kind="task" test={task} onBack={stepBack}
           status={variantBlank ? 'Настройка' : 'Бланк'} actions={variantBlank ? (
@@ -331,11 +328,11 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
         <TaskReport task={task} data={data} form={assignmentForm} options={options}
           values={exampleValues(data, assignmentForm)} onBack={stepBack} />
       ) : view === 'blank' ? (
-        <ScrollHost className="test-settings__scroll task-form-page" key="blank">
+        <div className="test-settings__scroll task-form-page" key="blank">
           {variantBlank && draft ? (
             <TaskVariantBlank draft={draft} data={data} form={blankForm} options={options} settings={settingsPanels} commit={history.commit} />
           ) : <BlankView task={task} form={blankForm} options={options} />}
-        </ScrollHost>
+        </div>
       ) : (
         <>
           <TestSettingsFeed
