@@ -148,13 +148,15 @@ const searchLabels: Record<string, Record<string, string>> = {
   authorship: { standard: 'Оригинал' },
 };
 
+export const searchNote = (kind: Kind, item: LibraryItem) => kind === 'task' ? taskNote(item) : item.description;
+
 const searchApproaches = APPROACHES.filter(o => o.id !== 'psychodynamic');
 
 // В капсуле поиска видны даже подходы, для которых в библиотеке пока нет заданий.
 // Список условий и подписи должны совпадать в капсуле, окне фильтров и выбранных чипсах.
-export function withTaskSearchFacets(catalog: Catalog): Catalog {
-  if (catalog.kind !== 'task') return catalog;
-  const entries = catalog.entries.map((entry) => {
+export function withLibrarySearchFacets(catalog: Catalog): Catalog {
+  const tasks = catalog.kind === 'task';
+  const entries = !tasks ? catalog.entries : catalog.entries.map((entry) => {
     const domain = taskDomains[entry.item.id];
     const { d } = entry;
     const merge = d.facets.approach.includes('psychodynamic');
@@ -168,13 +170,15 @@ export function withTaskSearchFacets(catalog: Catalog): Catalog {
     return { ...entry, d: { ...d, facets, approaches, aliases: [...d.aliases, 'Психодинамика'] } };
   });
   const facets = catalog.facets.map((facet) => {
-    const options = facet.id === 'domain' ? searchDomains : facet.id === 'approach' ? searchApproaches : null;
-    if (options) return { ...facet, options: [...options, ...facet.options.filter((o) => o.id === NONE)] };
+    if (tasks && (facet.id === 'domain' || facet.id === 'approach')) {
+      const options = facet.id === 'domain' ? searchDomains : searchApproaches;
+      return { ...facet, options: [...options, ...facet.options.filter((o) => o.id === NONE)] };
+    }
     const labels = searchLabels[facet.id];
     if (!labels) return facet;
     return { ...facet, options: facet.options.map((o) => ({ ...o, label: labels[o.id] ?? o.label })) };
   });
-  const index = createIndex(entries.map(entry => docOf(entry, taskNote(entry.item))), FIELDS, CONCEPTS);
+  const index = createIndex(entries.map(entry => docOf(entry, searchNote(catalog.kind, entry.item))), FIELDS, CONCEPTS);
   return { ...catalog, entries, facets, index, byId: new Map(entries.map((entry) => [entry.item.id, entry])) };
 }
 
@@ -204,26 +208,30 @@ function passes(entry: Entry, filters: Filters, skip?: string): boolean {
   return true;
 }
 
-// Вкладки меняют только подход. Запрос и остальные условия общие для всех страниц.
-export function forApproach(filters: Filters, id: string): Filters {
+// Вкладки меняют один фильтр. Запрос и остальные условия общие для всех страниц.
+export const searchTabFacet = { task: 'approach', test: 'time' } as const;
+
+export function forSearchTab(kind: Kind, filters: Filters, id: string): Filters {
+  const facet = searchTabFacet[kind];
   const next = { ...filters };
-  if (id === 'all') delete next.approach;
-  else next.approach = [id];
+  if (id === 'all') delete next[facet];
+  else next[facet] = [id];
   return next;
 }
 
-export function approachPages(catalog: Catalog, filters: Filters, ids: string[]) {
-  const options = catalog.facets.find((f) => f.id === 'approach')?.options ?? [];
+export function searchPages(catalog: Catalog, filters: Filters, ids: string[]) {
+  const facet = searchTabFacet[catalog.kind];
+  const options = catalog.facets.find((f) => f.id === facet)?.options ?? [];
   const tabs = [{ id: 'all', label: 'Все' }, ...options.filter((o) => o.id !== NONE)];
-  // Если в полном окне отметили несколько подходов, сохраняем их объединённую выдачу
-  // на последнем выбранном до следующего переключения вкладки.
-  const selected = filters.approach;
+  // При множественном выборе показываем объединённую выдачу на последней выбранной вкладке.
+  const selected = filters[facet];
   const last = selected?.[selected.length - 1];
   const index = Math.max(0, tabs.findIndex((tab) => tab.id === last));
   const pages = tabs.map(({ id, label }, i) => {
-    const conditions = i === index ? filters : forApproach(filters, id);
-    const matches = conditions.approach
-      ? ids.filter((key) => passes(catalog.byId.get(key)!, { approach: conditions.approach }))
+    const conditions = i === index ? filters : forSearchTab(catalog.kind, filters, id);
+    const values = conditions[facet];
+    const matches = values
+      ? ids.filter((key) => passes(catalog.byId.get(key)!, { [facet]: values }))
       : ids;
     return { id, label, filters: conditions, ids: matches };
   });

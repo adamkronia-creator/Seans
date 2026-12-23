@@ -106,7 +106,7 @@
   gap: var(--space-3);
 }
 
-.catalog-library:not([data-task-search]) .search-hub[data-keyboard] {
+.catalog-library:not([data-library-search]) .search-hub[data-keyboard] {
   --safe-bottom: 0px;
   --bottom-dock-top: var(--dock-height);
   --scroll-bottom-floating: calc(var(--dock-height) + var(--size-touch) + var(--block-gap));

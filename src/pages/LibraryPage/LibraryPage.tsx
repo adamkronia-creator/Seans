@@ -25,8 +25,10 @@ import { useFolderSections, useFolders } from '../../data/folders';
 import type { LibraryItem } from '../../data/library';
 import { taskApproachLabel, type Kind } from '../../data/libraryMeta';
 import {
-  approachPages,
-  forApproach,
+  searchPages,
+  forSearchTab,
+  searchNote,
+  searchTabFacet,
   catalogOf,
   countFilters,
   EMPTY_FILTERS,
@@ -35,7 +37,7 @@ import {
   markedScope,
   NO_MARKS,
   withTaskVariants,
-  withTaskSearchFacets,
+  withLibrarySearchFacets,
   relaxations,
   type Catalog,
   type Listing,
@@ -65,7 +67,7 @@ import { CatalogLayoutSwitch, type CatalogLayout } from './CatalogLayoutSwitch';
 import '../../components/TestSettings/TaskHeader.css';
 import './Catalog.css';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
-import { filterTokens, SearchNotice, TASK_HINTS, TaskFilters, TaskSearchRow } from './TaskSearch';
+import { filterTokens, SearchNotice, SEARCH_HINTS, QuickFilters, LibrarySearchRow } from './LibrarySearch';
 
 type Noun = [string, string, string];
 
@@ -291,7 +293,7 @@ function LibraryList(p: ListProps) {
 export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, pinned, onSetFavorites, onSetPinned, onOpen, labels, chatLike }: LibraryPageProps) {
   const catalogDesign = Boolean(chatLike);
   // data-ink обозначает цвет текста: тёмный текст соответствует светлой теме.
-  const taskSearch = catalogDesign && kind === 'task' && document.documentElement.dataset.ink === 'dark';
+  const lightSearch = catalogDesign && document.documentElement.dataset.ink === 'dark';
   const [expanded, setExpanded] = useState<string | null>(null);
   const [layout, setLayout] = useState<CatalogLayout>('cards');
   const [section, setSection] = useState<Section>('all');
@@ -334,18 +336,18 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   useLayoutEffect(() => {
     const leaving = wasSearching.current && !searching;
     wasSearching.current = searching;
-    if (!leaving || !taskSearch || reducedMotion()) return;
+    if (!leaving || !lightSearch || reducedMotion()) return;
     root.current?.querySelectorAll(':scope > .library-page__body, :scope > .chats-header > .screen-header__chips')
       .forEach(el => el.animate({ opacity: [0, 1] }, { duration: 180, easing: 'ease-out' }));
-  }, [searching, taskSearch]);
+  }, [searching, lightSearch]);
   const catalogChips = useRef<HTMLDivElement>(null);
 
   const variants = useTaskVariants();
   const catalog = useMemo(() => {
     const base = withTaskVariants(catalogOf(kind, items),
       new Set(variants.filter((v) => !v.deleted).map((v) => v.baseId)));
-    return taskSearch ? withTaskSearchFacets(base) : base;
-  }, [kind, items, variants, taskSearch]);
+    return lightSearch ? withLibrarySearchFacets(base) : base;
+  }, [kind, items, variants, lightSearch]);
 
   const liveOrder = liveSections.join('|');
   /** Страницы пейджера привязаны к номерам, поэтому когда папки добавили, убрали или переставили, пейджер строится заново */
@@ -371,20 +373,20 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   );
   const scopes = useMemo(() => bases.map((base, i) => markedScope(base, marksOf(sections[i]), favorites, recent)), [bases, sections, favorites, recent]);
 
-  // У заданий запрос, страницы подходов и счётчик обновляются за один рендер.
-  const deferredQuery = useDeferredValue(taskSearch ? '' : view.query);
-  const searchQuery = taskSearch ? view.query : deferredQuery;
+  // Запрос, страницы поиска и счётчик обновляются за один рендер.
+  const deferredQuery = useDeferredValue(lightSearch ? '' : view.query);
+  const searchQuery = lightSearch ? view.query : deferredQuery;
   // Поиск идёт по всей библиотеке. Папки под ним сохраняют содержимое и прокрутку.
   const query = catalogDesign ? '' : searchQuery;
   const filters = catalogDesign ? EMPTY_FILTERS : view.filters;
   const q = useMemo<ViewQuery>(() => ({ query, filters, sort: SORT }), [query, filters]);
   const results = useMemo(() => {
     if (!catalogDesign || !searching) return null;
-    const common = taskSearch ? forApproach(view.filters, 'all') : view.filters;
+    const common = lightSearch ? forSearchTab(kind, view.filters, 'all') : view.filters;
     const listing = listIds(catalog, { query: searchQuery, filters: common, sort: SORT }, everything, favorites);
-    const tabs = taskSearch ? approachPages(catalog, view.filters, listing.ids) : null;
+    const tabs = lightSearch ? searchPages(catalog, view.filters, listing.ids) : null;
     return { ...listing, tabs };
-  }, [catalogDesign, searching, taskSearch, catalog, searchQuery, view.filters, everything, favorites]);
+  }, [catalogDesign, searching, lightSearch, kind, catalog, searchQuery, view.filters, everything, favorites]);
   const tabs = results?.tabs;
   const matches = tabs ? tabs.pages[tabs.index].ids : results?.ids ?? [];
   const listings = useMemo(
@@ -548,7 +550,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     if (e.key === 'Enter') {
       input.current?.blur();
     } else if (e.key === 'Escape') {
-      if (taskSearch) e.preventDefault();
+      if (lightSearch) e.preventDefault();
       if (expanded) setExpanded(null);
       else if (view.query) setQuery(kind, '');
       else closeSearch();
@@ -561,7 +563,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     requestAnimationFrame(() => {
       const list = root.current?.querySelector<HTMLElement>('.hub-results:not([inert] *)');
       if (!list) return;
-      const picked = list.querySelector<HTMLElement>('.task-picked');
+      const picked = list.querySelector<HTMLElement>('.library-picked');
       const top = picked && picked.offsetHeight > list.clientHeight / 2
         ? picked.offsetHeight + parseFloat(getComputedStyle(picked).marginBottom) : 0;
       list.scrollTo({ top, behavior: reducedMotion() ? 'instant' : 'smooth' });
@@ -577,7 +579,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     setExpanded(null);
     input.current?.blur();
     setShowAll(!view.query.trim() && !activeCount);
-    if (taskSearch) return revealSearchContent();
+    if (lightSearch) return revealSearchContent();
     const list = root.current?.querySelector<HTMLElement>('.hub-results:not([inert] *)');
     if (list) list.scrollTop = list.querySelector('.hub-filters')?.clientHeight ?? 0;
   };
@@ -586,16 +588,16 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     return { id, name: item.title, image: item.icon };
   };
   const pager = tabs ? {
-    label: 'Психологические подходы',
+    label: kind === 'task' ? 'Психологические подходы' : 'Время прохождения',
     index: tabs.index,
     editing: !!expanded,
     onSelect: (i: number) => {
       setExpanded(null);
-      setFilters(kind, forApproach(view.filters, tabs.pages[i].id));
+      setFilters(kind, forSearchTab(kind, view.filters, tabs.pages[i].id));
     },
     pages: tabs.pages.map(({ id, label, ids, filters }, i) => ({
       id, label, entries: ids.map(searchEntry), filtered: countFilters(filters) > 0,
-      tools: <TaskFilters catalog={catalog} scope={everything} tokens={filterTokens(catalog, filters)}
+      tools: <QuickFilters catalog={catalog} scope={everything} tokens={filterTokens(catalog, filters)}
         view={{ query: searchQuery, filters, sort: SORT }}
         expanded={i === tabs.index ? expanded : null} onExpand={expandFilter} />,
     })),
@@ -659,8 +661,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   }, [chatLike, index, order, liveOrder, searching, tokens, folders, editing]);
 
   return (
-    <section ref={root} data-task-search={taskSearch && searching ? '' : undefined} data-collections className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
-      {taskSearch && searching && <TestWallpaper testId="task-search" />}
+    <section ref={root} data-library-search={lightSearch && searching ? kind : undefined} data-collections className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
+      {lightSearch && searching && <TestWallpaper testId="library-search" />}
       {chatLike ? (
         <ChatsHeader
           status={kind === 'task' ? 'Ваши задания' : 'Ваши опросники'}
@@ -674,19 +676,19 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
               <SearchField
                 value={view.query}
                 onChange={(value) => {
-                  if (taskSearch) {
+                  if (lightSearch) {
                     setExpanded(null);
                     setShowAll(false);
                   }
                   setQuery(kind, value);
                 }}
                 placeholder={searchPlaceholder}
-                hints={taskSearch && searching && !activeCount ? TASK_HINTS : undefined}
+                hints={lightSearch && searching && !activeCount ? SEARCH_HINTS[kind] : undefined}
                 onClear={() => setQuery(kind, '')}
                 inputRef={input}
                 onFocus={() => {
                   // Повторное касание поля только открывает клавиатуру.
-                  if (taskSearch && searching) return;
+                  if (lightSearch && searching) return;
                   stopFolderEdit();
                   setExpanded(null);
                   setSearching(true);
@@ -716,22 +718,23 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       )}
 
       {catalogDesign && searching && (
-        <SearchHub onClose={taskSearch && expanded ? closeOptions : closeSearch} scope={kind} query={searchQuery} initial={recent}
+        <SearchHub onClose={lightSearch && expanded ? closeOptions : closeSearch} scope={kind} query={searchQuery} initial={recent}
           entries={pager?.pages[0].entries ?? matches.map(searchEntry)}
-          pager={pager} keyboardOverlay={taskSearch}
-          emptyRecent={taskSearch ? { title: 'Здесь ничего нет', text: 'Откройте любой материал, чтобы сохранить его здесь' } : undefined}
-          removalDock={taskSearch ? (remove, cancel) => <RemovalDock onConfirm={remove} onClose={cancel} /> : undefined}
-          renderRow={taskSearch ? (id, onOpen, selection) => (
-            <TaskSearchRow key={id} entry={catalog.byId.get(id)!} search={results?.search}
+          pager={pager} keyboardOverlay={lightSearch}
+          emptyRecent={lightSearch ? { title: 'Здесь ничего нет', text: 'Откройте любой материал, чтобы сохранить его здесь' } : undefined}
+          removalDock={lightSearch ? (remove, cancel) => <RemovalDock onConfirm={remove} onClose={cancel} /> : undefined}
+          renderRow={lightSearch ? (id, onOpen, selection) => {
+            const item = byItem.get(id)!;
+            return <LibrarySearchRow key={id} item={item} note={searchNote(kind, item)} search={results?.search}
               favorite={favorites.has(id)} onFavorite={() => onSetFavorites([id], !favorites.has(id))}
-              onOpen={onOpen} selection={selection} />
-          ) : undefined}
-          resultsLabel={taskSearch ? 'Найдено' : undefined}
-          emptyText={taskSearch ? 'Вероятно, материал ещё не добавлен или произошла ошибка в запросе' : undefined}
-          notice={taskSearch && <SearchNotice search={results?.search} />}
-          tools={!taskSearch && <SearchFilters catalog={catalog} matches={matches} tokens={tokens} />}
-          topics={<SearchTopics catalog={catalog} taskCovers={taskSearch} />}
-          filterKey={tokens.filter((t) => !pager || t.facet !== 'approach').map((t) => t.key).join('|')}
+              onOpen={onOpen} selection={selection} />;
+          } : undefined}
+          resultsLabel={lightSearch ? 'Найдено' : undefined}
+          emptyText={lightSearch ? 'Вероятно, материал ещё не добавлен или произошла ошибка в запросе' : undefined}
+          notice={lightSearch && <SearchNotice search={results?.search} />}
+          tools={!lightSearch && <SearchFilters catalog={catalog} matches={matches} tokens={tokens} />}
+          topics={<SearchTopics catalog={catalog} taskCovers={lightSearch && kind === 'task'} />}
+          filterKey={tokens.filter((t) => !pager || t.facet !== searchTabFacet[kind]).map((t) => t.key).join('|')}
           showAll={showAll}
           dock={!sheet && (
             <FilterDock total={matches.length} noun={labels.noun} canReset={activeCount > 0}
@@ -749,7 +752,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
       {sheet === 'filters' && (
         <FilterSheet
-          confirmWithCheck={taskSearch}
+          confirmWithCheck={lightSearch}
           catalog={catalog}
           view={{ query: view.query, filters: view.filters, sort: SORT }}
           scope={catalogDesign ? everything : scopes[index]}
@@ -757,7 +760,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           noun={labels.noun}
           onApply={(next) => {
             setFilters(kind, next);
-            if (taskSearch) revealSearchContent();
+            if (lightSearch) revealSearchContent();
             setShowAll(!view.query.trim() && !countFilters(next));
           }}
           onLeave={() => { setSheet(null); closeSearch(); }}

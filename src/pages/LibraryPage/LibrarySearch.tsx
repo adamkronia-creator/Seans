@@ -5,15 +5,18 @@ import { IconClose } from '../../components/ChatParts/ChatIcons';
 import { FavoriteButton } from '../../components/LibraryCard/FavoriteButton';
 import { Highlight } from '../../components/LibraryFilters/Highlight';
 import type { FilterToken } from '../../components/LibraryFilters/ResultsBar';
-import { facetCounts, type Catalog, type Entry, type Filters, type ViewQuery } from '../../data/libraryQuery';
+import { facetCounts, type Catalog, type Filters, type ViewQuery } from '../../data/libraryQuery';
 import { toggleOption } from '../../data/libraryView';
-import { taskNote } from '../../data/taskNote';
+import type { LibraryItem } from '../../data/library';
 import { Chip } from '../../components/Chip/Chip';
 import type { SearchResult } from '../../utils/searchIndex';
 import { useLongPress } from '../../utils/useLongPress';
-import './TaskSearch.css';
+import './LibrarySearch.css';
 
-export const TASK_HINTS = ['Например, тревога', 'Например, самокритика', 'Например, дневник мыслей'];
+export const SEARCH_HINTS = {
+  task: ['Например, тревога', 'Например, самокритика', 'Например, дневник мыслей'],
+  test: ['Например, тревога', 'Например, PHQ-9', 'Например, самооценка'],
+};
 
 export function filterTokens(catalog: Catalog, filters: Filters): FilterToken[] {
   return catalog.facets.flatMap((facet) =>
@@ -52,7 +55,7 @@ function useFilterMotion(key: string) {
     const start = motion.current?.playState === 'running' ? node.offsetHeight : before?.height;
     motion.current?.cancel();
     const height = node.offsetHeight;
-    const chips = Array.from(node.querySelectorAll<HTMLElement>('.task-filter-picked'));
+    const chips = Array.from(node.querySelectorAll<HTMLElement>('.library-filter-picked'));
     previous.current = {
       width: node.offsetWidth, height,
       left: new Map(chips.map(chip => [chip, chip.offsetLeft])),
@@ -69,18 +72,18 @@ function useFilterMotion(key: string) {
   return box;
 }
 
-export function TaskFilters({ catalog, scope, view, tokens, expanded, onExpand }: QuickProps) {
+export function QuickFilters({ catalog, scope, view, tokens, expanded, onExpand }: QuickProps) {
   const panel = useId();
   const box = useFilterMotion([expanded, ...tokens.map(token => token.key)].join('|'));
   const facet = catalog.facets.find((f) => f.id === expanded);
   const counts = facet && facetCounts(catalog, view, scope)[facet.id];
 
   return (
-    <div className="task-filter-tools" ref={box}>
+    <div className="library-filter-tools" ref={box}>
       {tokens.length > 0 && (
-        <div className="task-picked" role="group" aria-label="Выбранные фильтры">
+        <div className="library-picked" role="group" aria-label="Выбранные фильтры">
           {tokens.map((token) => (
-            <span className="task-filter-picked" key={token.key}>
+            <span className="library-filter-picked" key={token.key}>
               <button type="button" aria-expanded={expanded === token.facet} aria-label={`${token.group} — ${token.label}`}
                 aria-controls={expanded === token.facet ? panel : undefined}
                 onClick={() => onExpand(expanded === token.facet ? null : token.facet)}>
@@ -97,14 +100,14 @@ export function TaskFilters({ catalog, scope, view, tokens, expanded, onExpand }
         </div>
       )}
       {facet && (
-        <div className="task-filter-options filter-group__chips" key={facet.id} id={panel} role="group" aria-label={facet.label}>
+        <div className="library-filter-options filter-group__chips" key={facet.id} id={panel} role="group" aria-label={facet.label}>
           {facet.options.map((option) => {
             const active = !!view.filters[facet.id]?.includes(option.id);
             const count = counts?.[option.id] ?? 0;
             return (
               <Chip key={option.id} active={active} count={count} showZero disabled={!active && !count}
                 onClick={() => {
-                  toggleOption('task', facet.id, option.id);
+                  toggleOption(catalog.kind, facet.id, option.id);
                   if (active && view.filters[facet.id].length === 1) onExpand(null);
                 }}>
                 {option.label}
@@ -118,7 +121,8 @@ export function TaskFilters({ catalog, scope, view, tokens, expanded, onExpand }
 }
 
 interface RowProps {
-  entry: Entry;
+  item: LibraryItem;
+  note: string;
   search?: SearchResult | null;
   favorite: boolean;
   onFavorite: () => void;
@@ -126,10 +130,10 @@ interface RowProps {
   selection?: { selected: boolean; select: () => void };
 }
 
-export function TaskSearchRow({ entry: { item }, search, favorite, onFavorite, onOpen, selection }: RowProps) {
+export function LibrarySearchRow({ item, note, search, favorite, onFavorite, onOpen, selection }: RowProps) {
   const { handlers, swallow } = useLongPress(selection?.select);
   return (
-    <div className="task-match" data-row={item.id} data-selected={selection?.selected || undefined}>
+    <div className="library-match" data-row={item.id} data-selected={selection?.selected || undefined}>
       <button type="button" className="hub-row" {...handlers} aria-pressed={selection?.selected}
         onClick={(event) => {
           if (!swallow(event)) onOpen(event.currentTarget);
@@ -137,7 +141,7 @@ export function TaskSearchRow({ entry: { item }, search, favorite, onFavorite, o
         <img className="hub-picture" src={item.icon} alt="" draggable={false} />
         <span className="hub-caption">
           <strong><Highlight text={item.title} words={search?.words} /></strong>
-          <span className="task-match__note"><Highlight text={taskNote(item)} words={search?.words} /></span>
+          <span className="library-match__note"><Highlight text={note} words={search?.words} /></span>
         </span>
       </button>
       <FavoriteButton plain title={item.title} favorite={favorite} onToggle={onFavorite} />
@@ -148,7 +152,7 @@ export function TaskSearchRow({ entry: { item }, search, favorite, onFavorite, o
 export function SearchNotice({ search }: { search?: SearchResult | null }) {
   if (!search?.fixes.length && !search?.partial) return null;
   return (
-    <div className="task-search-notice" role="status">
+    <div className="library-search-notice" role="status">
       {search.fixes.map(({ from, to }) => `Показано для «${to}» вместо «${from}»`).join('. ')}
       {search.partial && <div>Совпала часть слов запроса</div>}
     </div>

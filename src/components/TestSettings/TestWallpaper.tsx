@@ -72,7 +72,7 @@ type Theme = {
 
 // Три акварельных пятна и цвет линий.
 const themes: Record<string, Theme> = {
-  'task-search': { colors: ['#ffffff','#ffffff','#ffffff','#558bbc'], motifs: ['lens','book','sprig','compass','heart','bookmark','index','path','lens','letter','leaf','book','sunrise','bookmark','compass','sprig'] },
+  'library-search': { colors: ['#ffffff','#ffffff','#ffffff','#558bbc'], motifs: ['lens','book','sprig','compass','heart','bookmark','index','path','lens','letter','leaf','book','sunrise','bookmark','compass','sprig'] },
   evidence: { colors: ['#d3ecdf','#ffe1c1','#f5efd7','#637951'], motifs: ['lens','fern','book','sprig','leaf','puzzle'] },
   pie: { colors: ['#ffdcac','#ffcfc0','#fff0d6','#a85a37'], motifs: ['pie','berry','mug','leaf','bowl','cookie'] },
   smer: { colors: ['#c5e3ef','#ffe4bb','#e6efe1','#416f80'], motifs: ['book','flower','sun','cloud','sprig','moon'] },

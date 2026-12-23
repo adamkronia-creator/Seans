@@ -1,46 +1,46 @@
 /* Белая бумага с лёгким контурным рисунком из экранов заданий. */
-[data-pm] .catalog-library[data-task-search]::before {
+[data-pm] .catalog-library[data-library-search]::before {
   background: var(--palette-white);
   filter: none;
   inset: 0;
 }
 
-[data-task-search] > .test-wallpaper {
+[data-library-search] > .test-wallpaper {
   background: var(--palette-white);
 }
 
-[data-task-search] > .test-wallpaper svg {
+[data-library-search] > .test-wallpaper svg {
   opacity: .075;
 }
 
-[data-pm] .catalog-library[data-task-search] .catalog-search .search-field,
-[data-pm] .catalog-library[data-task-search] .hub-tabs {
+[data-pm] .catalog-library[data-library-search] .catalog-search .search-field,
+[data-pm] .catalog-library[data-library-search] .hub-tabs {
   background: color-mix(in srgb, var(--palette-white) 90%, transparent);
   outline: var(--hairline) solid var(--divider);
   box-shadow: none;
   --search-placeholder: var(--text-secondary);
 }
 
-[data-pm] .catalog-library[data-task-search] .catalog-search .search-field:focus-within {
+[data-pm] .catalog-library[data-library-search] .catalog-search .search-field:focus-within {
   outline-color: color-mix(in srgb, var(--text-secondary) 28%, transparent);
 }
 
 /* Область прокрутки всегда заканчивается над кнопками. Клавиатура
    перекрывает их, поэтому из её высоты вычитаем уже зарезервированное место. */
-[data-task-search] .search-hub > .swipe-pager,
-.sheet-overlay[data-pm] .sheet.filter-sheet[data-task-filters] > .sheet__body {
-  --task-actions-height: calc(var(--bottom-dock-top) + var(--size-touch));
-  margin-bottom: var(--task-actions-height);
+[data-library-search] .search-hub > .swipe-pager,
+.sheet-overlay[data-pm] .sheet.filter-sheet[data-library-filters] > .sheet__body {
+  --library-actions-height: calc(var(--bottom-dock-top) + var(--size-touch));
+  margin-bottom: var(--library-actions-height);
 }
 
-[data-pm] .catalog-library[data-task-search] .search-hub .hub-results,
-.sheet-overlay[data-pm] .sheet.filter-sheet[data-task-filters] > .sheet__body {
-  --scroll-bottom-floating: calc(var(--space-4) + max(0px, var(--keyboard-cover, 0px) - var(--task-actions-height)));
+[data-pm] .catalog-library[data-library-search] .search-hub .hub-results,
+.sheet-overlay[data-pm] .sheet.filter-sheet[data-library-filters] > .sheet__body {
+  --scroll-bottom-floating: calc(var(--space-4) + max(0px, var(--keyboard-cover, 0px) - var(--library-actions-height)));
   --floating-list-mask: linear-gradient(transparent, black var(--space-2),
     black calc(100% - var(--space-4)), transparent);
 }
 
-[data-pm] .catalog-library[data-task-search] .search-hub .hub-results {
+[data-pm] .catalog-library[data-library-search] .search-hub .hub-results {
   margin-top: var(--hub-offset);
   padding-top: var(--space-2);
   scroll-padding-top: var(--space-2);
@@ -48,46 +48,46 @@
 }
 
 /* Капсула начинается после поля и двух зазоров. Лист открывается на той же линии. */
-[data-pm] .sheet.filter-sheet[data-task-filters]:has(> .sheet__close) {
+[data-pm] .sheet.filter-sheet[data-library-filters]:has(> .sheet__close) {
   --sheet-top: calc(var(--safe-top) + var(--size-touch) + 2 * var(--controls-gap));
 }
 
-[data-task-filters] .filter-group__title {
+[data-library-filters] .filter-group__title {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-[data-task-filters] .filter-group__title svg {
+[data-library-filters] .filter-group__title svg {
   color: var(--action-primary);
   font-size: var(--space-5);
   flex: none;
 }
 
-:is([data-task-search], [data-task-filters]) {
+:is([data-library-search], [data-library-filters]) {
   --picked-fill: #e0f8ed;
   --picked-ink: #05734d;
   --picked-badge: linear-gradient(155deg, #22d577, #00ae70 90%);
 }
 
-[data-task-search] .hub-clear {
+[data-library-search] .hub-clear {
   font-weight: var(--font-weight-medium);
 }
 
-.task-filter-tools {
+.library-filter-tools {
   display: flow-root;
   overflow: clip;
   overflow-clip-margin: var(--space-1);
 }
 
-.task-picked, .task-filter-options {
+.library-picked, .library-filter-options {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
   margin: 0 var(--floating-inset) var(--space-2);
 }
 
-.task-filter-picked {
+.library-filter-picked {
   display: inline-flex;
   align-items: stretch;
   border-radius: var(--radius-full);
@@ -98,19 +98,19 @@
   max-width: 100%;
 }
 
-.task-filter-picked button {
+.library-filter-picked button {
   min-height: var(--space-8);
   color: inherit;
   border-radius: inherit;
 }
 
-.task-filter-picked button:first-child {
+.library-filter-picked button:first-child {
   min-width: 0;
   padding-inline-start: var(--space-3);
   overflow-wrap: anywhere;
 }
 
-.task-filter-picked button:last-child {
+.library-filter-picked button:last-child {
   display: grid;
   place-items: center;
   flex: none;
@@ -118,77 +118,77 @@
   font-size: var(--size-icon-sm);
 }
 
-[data-pm] :is(.task-filter-options, [data-task-filters]) .chip:not(.chip--active) {
+[data-pm] :is(.library-filter-options, [data-library-filters]) .chip:not(.chip--active) {
   background: var(--action-secondary);
   color: var(--palette-blue-pressed);
 }
 
-[data-pm] :is(.task-filter-options, [data-task-filters]) .chip {
+[data-pm] :is(.library-filter-options, [data-library-filters]) .chip {
   padding-block: 0;
   font: var(--type-body);
   font-weight: var(--font-weight-medium);
 }
 
-[data-pm] :is(.task-filter-options, [data-task-filters]) .chip--counted {
+[data-pm] :is(.library-filter-options, [data-library-filters]) .chip--counted {
   padding-inline: 0 var(--space-3);
 }
 
-[data-pm] :is(.task-filter-options, [data-task-filters]) .chip > .badge {
+[data-pm] :is(.library-filter-options, [data-library-filters]) .chip > .badge {
   order: -1;
   width: var(--space-8);
   height: var(--space-8);
   padding: 0;
 }
 
-[data-pm] :is(.task-filter-options, [data-task-filters]) .chip > .badge--neutral {
+[data-pm] :is(.library-filter-options, [data-library-filters]) .chip > .badge--neutral {
   background: var(--accent-gradient-badge);
   color: var(--palette-white);
 }
 
-[data-pm] :is(.task-filter-options, [data-task-filters]) .chip > .badge--inverse {
+[data-pm] :is(.library-filter-options, [data-library-filters]) .chip > .badge--inverse {
   background: var(--picked-badge);
   color: var(--palette-white);
 }
 
-[data-pm] :is(.task-filter-options, [data-task-filters]) .chip--active {
+[data-pm] :is(.library-filter-options, [data-library-filters]) .chip--active {
   background: var(--picked-fill);
   color: var(--picked-ink);
 }
 
-[data-pm] [data-task-search] .chat-empty {
+[data-pm] [data-library-search] .chat-empty {
   width: min(100%, 360px);
   background: transparent;
   margin-block: var(--space-6);
 }
 
-[data-task-search] .chat-empty__art {
+[data-library-search] .chat-empty__art {
   --icon-stroke: var(--space-2);
   order: -1;
 }
 
-[data-pm] [data-task-search] .chat-empty > p {
+[data-pm] [data-library-search] .chat-empty > p {
   color: var(--text-secondary);
   text-wrap: balance;
 }
 
-[data-task-search] .hub-topic {
+[data-library-search] .hub-topic {
   width: clamp(136px, 40%, 160px);
 }
 
-[data-task-search] .hub-topic img {
+[data-library-search] .hub-topic img {
   height: auto;
   aspect-ratio: 5 / 3;
 }
 
-[data-task-search] .hub-topic span {
+[data-library-search] .hub-topic span {
   min-height: var(--line-height-sm);
 }
 
-.screen [data-task-search] .hub-topics {
+.screen [data-library-search] .hub-topics {
   touch-action: pan-x pan-y pinch-zoom;
 }
 
-.task-match {
+.library-match {
   display: flex;
   align-items: center;
   padding-right: calc(var(--page-gutter) - var(--space-3));
@@ -196,55 +196,55 @@
   user-select: none;
 }
 
-.task-match[data-selected], .task-match:has(.hub-row:active) {
+.library-match[data-selected], .library-match:has(.hub-row:active) {
   background: var(--action-secondary);
 }
 
-.task-match[data-selected] .hub-row:not(:focus-visible) {
+.library-match[data-selected] .hub-row:not(:focus-visible) {
   --controls-outline: none;
 }
 
-.task-match .hub-row:active {
+.library-match .hub-row:active {
   background: transparent;
 }
 
-.task-match .hub-row {
+.library-match .hub-row {
   --press-scale: 1;
   flex: 1;
   min-width: 0;
   padding-inline-end: var(--space-1);
 }
 
-.task-match .hub-caption > span {
+.library-match .hub-caption > span {
   white-space: normal;
   overflow-wrap: anywhere;
 }
 
-.task-match__note {
+.library-match__note {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-.task-match .lib-mark {
+.library-match .lib-mark {
   background: color-mix(in srgb, var(--text-link) 13%, transparent);
   color: inherit;
 }
 
-[data-pm] .catalog-library .task-match .lib-card__favorite {
+[data-pm] .catalog-library .library-match .lib-card__favorite {
   position: relative;
   flex: none;
 }
 
-.task-match .lib-card__favorite[aria-pressed=true] {
+.library-match .lib-card__favorite[aria-pressed=true] {
   filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--palette-pink) 24%, transparent));
 }
 
-.task-match .task-heart:not(.is-filled) {
+.library-match .task-heart:not(.is-filled) {
   background: var(--text-icon);
 }
 
-.task-search-notice {
+.library-search-notice {
   margin: 0 var(--page-gutter) var(--space-1);
   color: var(--text-secondary);
   font: var(--type-list-preview);
@@ -253,75 +253,75 @@
 
 /* На коротких экранах оставляем место и для пояснения под лупой. */
 @media (max-height: 600px) {
-  [data-pm] [data-task-search] .chat-empty {
+  [data-pm] [data-library-search] .chat-empty {
     padding-block: var(--space-2);
     margin-block: var(--space-3);
     gap: var(--space-2);
   }
-  [data-task-search] .chat-empty .chat-empty__art { width: var(--space-16); }
+  [data-library-search] .chat-empty .chat-empty__art { width: var(--space-16); }
 }
 
 /* Не двигаем нижнюю панель вместе с областью поиска. */
-[data-task-search] .search-hub { animation: none; }
+[data-library-search] .search-hub { animation: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-task-search] input[data-rotating-hint]::placeholder {
+  [data-library-search] input[data-rotating-hint]::placeholder {
     transition: opacity var(--dur-quick) ease;
   }
 
-  [data-task-search] input[data-rotating-hint="leaving"]::placeholder {
+  [data-library-search] input[data-rotating-hint="leaving"]::placeholder {
     opacity: 0;
   }
 
-  [data-task-search] .search-field__back {
+  [data-library-search] .search-field__back {
     animation: fade-in var(--dur-quick) ease;
   }
 
   /* При первом открытии поле, капсула и список идут на одинаковое расстояние. */
-  [data-task-search] .hub-tabs,
-  [data-task-search] .search-hub > .swipe-pager {
-    animation: task-search-enter var(--dur-base) var(--ease-ios) backwards;
+  [data-library-search] .hub-tabs,
+  [data-library-search] .search-hub > .swipe-pager {
+    animation: library-search-enter var(--dur-base) var(--ease-ios) backwards;
   }
 
-  [data-task-search] .catalog-search .search-field {
+  [data-library-search] .catalog-search .search-field {
     transition: outline-color var(--dur-quick) ease;
   }
 
-  [data-task-search] .hub-content > :is(.hub-heading, .hub-strip, .chat-empty, .hub-matches),
-  .task-search-notice {
+  [data-library-search] .hub-content > :is(.hub-heading, .hub-strip, .chat-empty, .hub-matches),
+  .library-search-notice {
     animation: hub-reveal var(--dur-quick) var(--ease-ios) backwards;
   }
 
-  [data-task-search] .hub-matches .row-ghost { animation-duration: 200ms; }
-  [data-task-search] .task-match { transition: background-color var(--dur-quick) ease; }
+  [data-library-search] .hub-matches .row-ghost { animation-duration: 200ms; }
+  [data-library-search] .library-match { transition: background-color var(--dur-quick) ease; }
 
-  .sheet-overlay:not(.is-leaving) [data-task-filters] .filter-group {
+  .sheet-overlay:not(.is-leaving) [data-library-filters] .filter-group {
     animation: hub-reveal var(--dur-base) var(--ease-ios) backwards;
   }
 
-  :is([data-task-filters], .task-filter-options) .chip {
+  :is([data-library-filters], .library-filter-options) .chip {
     transition: opacity var(--dur-quick) ease, background-color var(--dur-quick) ease,
       color var(--dur-quick) ease;
   }
 
-  .task-filter-options {
+  .library-filter-options {
     animation: fade-in var(--dur-quick) ease-out;
   }
 
-  .task-filter-picked {
+  .library-filter-picked {
     animation: hub-chip-in var(--dur-quick) var(--ease-ios);
   }
 
-  :is([data-task-search], [data-task-filters] + .filter-dock) .settings-actions > button {
-    animation: task-action-enter 180ms var(--ease-ios) backwards;
+  :is([data-library-search], [data-library-filters] + .filter-dock) .settings-actions > button {
+    animation: library-action-enter 180ms var(--ease-ios) backwards;
     transition: color var(--dur-quick) ease;
   }
 }
 
-@keyframes task-search-enter {
+@keyframes library-search-enter {
   from { opacity: 0; translate: 0 calc(var(--size-touch) + var(--space-3) - var(--safe-top)); }
 }
 
-@keyframes task-action-enter {
+@keyframes library-action-enter {
   from { opacity: 0; translate: 0 var(--space-1); }
 }

@@ -202,7 +202,7 @@ test('фильтры: пункты строятся из данных, лишн�
 });
 
 test('капсула поиска заданий показывает и подходы без материалов, сохраняя исходный каталог', () => {
-  const search = lib.withTaskSearchFacets(tasks);
+  const search = lib.withLibrarySearchFacets(tasks);
   const options = (id) => search.facets.find((f) => f.id === id).options;
   assert.deepEqual(options('approach').map((o) => o.label),
     ['КПТ', 'ACT', 'Схема-терапия', 'Кризисная помощь', 'Психоанализ', 'CFT']);
@@ -215,11 +215,10 @@ test('капсула поиска заданий показывает и под�
     assert.deepEqual(ids(search, allTasks, view(query, { approach: ['psychoanalysis'] })), ['phrase']);
   }
   assert.notEqual(search.facets, tasks.facets);
-  assert.equal(lib.withTaskSearchFacets(tests), tests);
 });
 
 test('узкие темы светлого поиска находят задания и не меняют исходный каталог', () => {
-  const search = lib.withTaskSearchFacets(tasks);
+  const search = lib.withLibrarySearchFacets(tasks);
   const labels = (id) => search.facets.find((f) => f.id === id).options.map((o) => o.label);
   assert.deepEqual(labels('shape'), ['Ответ', 'Пошаговое', 'Дневник']);
   assert.deepEqual(labels('frequency'), ['Разовое', 'Эпизодическое', 'Постоянное']);
@@ -237,24 +236,43 @@ test('узкие темы светлого поиска находят зада�
 });
 
 test('вкладки подходов сохраняют запрос и остальные условия, а «Все» снимает только подход', () => {
-  const catalog = lib.withTaskSearchFacets(tasks);
+  const catalog = lib.withLibrarySearchFacets(tasks);
   const filters = { approach: ['cbt'], domain: ['anxiety'], time: ['fast'] };
-  const shared = lib.forApproach(filters, 'all');
+  const shared = lib.forSearchTab('task', filters, 'all');
   assert.deepEqual(shared, { domain: ['anxiety'], time: ['fast'] });
   const result = ids(catalog, allTasks, view('мысли по кругу', shared));
-  const { pages, index } = lib.approachPages(catalog, filters, result);
+  const { pages, index } = lib.searchPages(catalog, filters, result);
   assert.equal(pages[0].label, 'Все');
   assert.deepEqual(pages[0].ids, ['worry']);
   assert.equal(pages[index].id, 'cbt');
   for (const page of pages) {
-    const next = lib.forApproach(filters, page.id);
+    const next = lib.forSearchTab('task', filters, page.id);
     assert.deepEqual(page.filters, next);
     assert.deepEqual(page.ids, ids(catalog, allTasks, view('мысли по кругу', next)));
   }
   const multiple = { approach: ['act', 'cbt'] };
-  const combined = lib.approachPages(catalog, multiple, allTasks);
+  const combined = lib.searchPages(catalog, multiple, allTasks);
   assert.deepEqual(combined.pages[combined.index].ids, findTasks('', multiple));
   assert.deepEqual(combined.pages[0].ids, allTasks);
+});
+
+test('поиск тестов: вкладки по времени сохраняют запрос, тему, возраст и итог', () => {
+  const catalog = lib.withLibrarySearchFacets(tests);
+  const filters = { time: ['fast'], domain: ['anxiety'], age: ['14'], result: ['score'] };
+  const shared = lib.forSearchTab('test', filters, 'all');
+  assert.deepEqual(shared, { domain: ['anxiety'], age: ['14'], result: ['score'] });
+  const result = ids(catalog, allTests, view('тревога', shared));
+  const { pages, index } = lib.searchPages(catalog, filters, result);
+  assert.deepEqual(pages.map(page => page.label), ['Все', 'До 5 мин.', '5–15 мин.', 'Больше 15 мин.']);
+  assert.deepEqual(pages[index].ids, ['gad7']);
+  for (const page of pages) {
+    const next = lib.forSearchTab('test', filters, page.id);
+    assert.deepEqual(page.ids, ids(catalog, allTests, view('тревога', next)));
+  }
+  const multiple = { time: ['fast', 'long'] };
+  const combined = lib.searchPages(catalog, multiple, allTests);
+  assert.deepEqual(combined.pages[combined.index].ids, findTests('', multiple));
+  assert.deepEqual(combined.pages[0].ids, allTests);
 });
 
 test('счётчики фильтров совпадают с выдачей', () => {
