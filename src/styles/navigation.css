@@ -1,6 +1,7 @@
 /* Общая геометрия белой темы. Обе боковые колонки резервируют место
    для более широкой стороны, даже когда второй кнопки нет. */
 :root[data-bg='white'] [data-pm] {
+  --nav-avatar-size: var(--space-8);
   --header-h: calc(var(--safe-top) + var(--size-bar));
   --search-inset: var(--space-4);
 }
@@ -16,7 +17,7 @@
   justify-items: center;
   gap: var(--space-1);
   height: var(--size-bar);
-  padding: 0 var(--page-gutter);
+  padding: 0 var(--space-6);
 }
 
 :root[data-bg='white'] [data-pm] .nav-row:is(.fp__header, .pe__header, .test-feed__bar) {
@@ -76,9 +77,7 @@
 }
 
 :root[data-bg='white'] [data-pm] .nav-row :is(h1, .nav-caption, .chat__name) {
-  font: var(--type-bar-title);
-  font-size: var(--font-size-md);
-  line-height: var(--space-5);
+  font: var(--type-title);
   color: var(--text-primary);
 }
 
@@ -134,7 +133,7 @@
 /* В трёх основных разделах точкой отсчёта служит само фото, без кольца истории. */
 :root[data-bg='white'] [data-pm] .nav-row[data-section-header] {
   grid-template-columns: var(--nav-avatar-size) minmax(0, 1fr) auto;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 :root[data-bg='white'] [data-pm] [data-section-header] .chats-header__task-heading {
@@ -142,7 +141,6 @@
 }
 
 :root[data-bg='white'] [data-pm] [data-section-header] h1.task-pass-header__title {
-  font: var(--type-title);
   text-align: start;
 }
 
