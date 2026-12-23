@@ -111,7 +111,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
 
         <div className="tp__phone test-document" data-hscroll>
           <TestWallpaper testId={blind ? undefined : test.id} />
-          <TestHeader onBack={onClose} test={test} client={{ blind, title }} status="Тест от вашего специалиста"
+          <TestHeader onBack={onClose} test={test} client={{ blind, title }} status={stage === 'end' ? 'Завершение' : 'Прохождение'}
             progress={stage === 'end' ? undefined : {
               at: stage === 'start' ? 0 : index + 1, total, answered,
               onOpen: () => {

@@ -296,10 +296,10 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   return (
     <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
     <section data-reading={view !== 'settings' && !variantBlank || undefined} className={`test-settings test-settings--compact test-document task-document${locked ? ' test-settings--sent' : ''}`}>
-      <TestWallpaper testId={variant?.baseId ?? task.id} />
+      <TestWallpaper testId={task.variantBaseId ?? task.id} />
       {view === 'blank' && (
         <TestHeader kind="task" test={task} onBack={stepBack}
-          status={variantBlank ? 'Настройка' : 'Бланк'} actions={variantBlank ? (
+          status="Бланк задания" actions={variantBlank ? (
           <div className="task-settings__variant-actions" role="group" aria-label="Действия с вариантом">
             <button type="button" className="chats-header__action" aria-label="Отменить изменение" disabled={!history.canUndo} onClick={history.undo}><IconFmtUndo aria-hidden="true" /></button>
             <button type="button" className="chats-header__action" aria-label="Вернуть изменение" disabled={!history.canRedo} onClick={history.redo}><IconFmtRedo aria-hidden="true" /></button>

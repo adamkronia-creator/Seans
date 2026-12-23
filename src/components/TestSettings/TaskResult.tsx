@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import { TestWallpaper } from './TestWallpaper';
-import { getTaskVariant } from '../../data/taskVariants';
 import './TestDocument.css';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { IconBack, IconSearch } from '../icons';
@@ -50,7 +49,7 @@ export function TaskResult({ resultId, onBack }: TaskResultProps) {
   const form = data.formCount && result.form === JOURNAL_FORM ? '1' : result.form;
   return (
     <section className="test-settings test-settings--compact test-document result-document task-document">
-      <TestWallpaper testId={getTaskVariant(task.id)?.baseId ?? task.id} />
+      <TestWallpaper testId={task.variantBaseId ?? task.id} />
       <TaskReport task={task} data={data} form={form} values={result.values} options={own?.options}
         info={result.info} record={result.record} onBack={onBack} />
     </section>
@@ -72,7 +71,7 @@ interface TaskReportProps {
 export function TaskReport({ task, data, form, values, options, info, record, onBack }: TaskReportProps) {
   const position = useRef(0);
   const example = !info;
-  const phase = example ? 'Пример выполнения' : 'Заключение';
+  const phase = example ? 'Пример выполнения' : record ? `Запись ${info.date}` : 'Заключение';
   const meta = info ?? { date: '—', time: '—', duration: '—' };
   const isSmer = task.id === 'smer';
   const display = {

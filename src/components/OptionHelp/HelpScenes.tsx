@@ -85,7 +85,7 @@ function TaskBody({ scene, ctx }: { scene: HelpScene; ctx: HelpTest }) {
   const only = scene.startsWith('comment') ? 'comment' : scene.startsWith('state') ? 'state' : sections[sections.length - 1]?.id;
   return (
     <section className="test-settings hs__screen">
-      <TestHeader test={task} kind="task" client={result ? undefined : {}} status={result ? 'Результат клиента' : 'Задание от вашего специалиста'} />
+      <TestHeader test={task} kind="task" client={result ? undefined : {}} status={result ? 'Заключение' : 'Прохождение'} />
       <div className="test-settings__scroll hs__scroll">
         <TaskForm
           data={data}
@@ -177,7 +177,7 @@ function Body({ scene, ctx }: { scene: HelpScene; ctx: HelpTest }) {
   if (scene === 'form' && ctx.testForms) {
     return (
       <section className="test-settings test-settings--compact hs__screen">
-        <TestHeader test={test} status="Настройка тестирования" />
+        <TestHeader test={test} status="Настройка" />
         <div className="test-settings__scroll ts-settings-page--setup hs__scroll">
           <SettingsPanel title="Прохождение">
             <ul className="ts-rows">

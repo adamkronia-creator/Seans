@@ -37,15 +37,15 @@ interface FeedProps extends FeedNavigation {
 }
 
 export function TestSettingsFeed({ setup, description, materials, locked, ...navigation }: FeedProps) {
-  return <TestFeed {...navigation} phase="Настройка" hideCover status={locked ? (navigation.kind === 'task' ? 'Отправленное задание' : 'Отправленный тест') : undefined} sections={[
+  const sentTitle = navigation.kind === 'task' ? 'Отправленное задание' : 'Отправленный тест';
+  return <TestFeed {...navigation} phase={locked ? sentTitle : 'Настройка'} hideCover sections={[
     ['Настройки', setup], ['Описание', description], ['Материалы', materials],
   ]} />;
 }
 
-export function TestFeed({ test, kind = 'test', phase, hideCover, status, position, onBack, sections }: FeedNavigation & {
+export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBack, sections }: FeedNavigation & {
   phase: string;
   hideCover?: boolean;
-  status?: string;
   sections: [string, ReactNode][];
 }) {
   const indexed = sections.length > 1;
@@ -75,7 +75,7 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
     const sync = () => {
       const y = page.scrollTop;
       position.current = y;
-      head.toggleAttribute('data-solid', hideCover || y > head.offsetHeight);
+      head.toggleAttribute('data-over-cover', !hideCover && y <= head.offsetHeight);
       const edge = y + head.offsetHeight + (links?.offsetHeight ?? 0) + 1;
       // При переходе через несколько разделов не подсвечиваем промежуточные.
       if (jumping.current) {
@@ -177,7 +177,6 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, status, positi
         </nav>}
         {sections.map(([name, content], i) => (
           <section key={name} data-feed-part={i} aria-label={name}>
-            {i === 0 && status && <p className="test-feed__status">{status}</p>}
             {content}
           </section>
         ))}

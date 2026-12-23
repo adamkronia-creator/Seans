@@ -1,6 +1,5 @@
 import { DockHandle } from '../TabBar/DockHandle';
 import { TestWallpaper } from './TestWallpaper';
-import { getTaskVariant } from '../../data/taskVariants';
 import './TestDocument.css';
 import { useEffect, useState } from 'react';
 import IconRepeat from '../../assets/icons/solar/restart.svg?react';
@@ -79,7 +78,7 @@ export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }
 
   return (
     <section className="test-settings test-settings--compact test-document task-document">
-      <TestWallpaper testId={getTaskVariant(task.id)?.baseId ?? task.id} />
+      <TestWallpaper testId={task.variantBaseId ?? task.id} />
       <TestHeader test={task} kind="task" client={{}} status="Журнал задания" onBack={onBack} />
       <div className="test-settings__scroll task-journal">
         <SettingsPanel title="Сведения о журнале">

@@ -566,7 +566,7 @@ export function TestConclusion({ data, form, previous, onOpenBlank, clientView, 
   sections.push(['Заключение', details]);
   return (
     <div className="test-report">
-      <TestFeed {...report} phase={report.result ? 'Заключение' : 'Пример'} sections={sections} />
+      <TestFeed {...report} phase={report.result ? 'Заключение' : 'Пример заключения'} sections={sections} />
     </div>
   );
 }

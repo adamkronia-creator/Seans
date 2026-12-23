@@ -2,52 +2,12 @@ import { reducedMotion } from '../../utils/swipe';
 import { RollingValue } from './RollingValue';
 import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
+import './TaskHeader.css';
 import './TestSettingsFeed.css';
 import { FavoriteButton } from '../LibraryCard/FavoriteButton';
 import { toggleFavorite, toggleTaskFavorite, useFavorites, useTaskFavorites, type LibraryItem } from '../../data/library';
 import { BLIND_FALLBACK_TITLE } from '../../data/resultMode';
 import './TestSettings.css';
-
-/** Название без аббревиатуры (на случай, если она осталась в заголовке): «BDI: Шкала депрессии А. Бека» → «Шкала депрессии А. Бека» */
-export const shortTitle = (title: string) => title.replace(/^[^:]+:\s*/, '');
-
-function HeaderTitle({ label }: { label: string }) {
-  const viewport = useRef<HTMLSpanElement>(null);
-  const title = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
-    const box = viewport.current!;
-    const text = title.current!;
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let motion: Animation | undefined;
-    function fit() {
-      motion?.cancel();
-      box.scrollLeft = 0;
-      const distance = text.scrollWidth - box.clientWidth;
-      if (preference.matches || distance <= 1) return;
-      const travel = distance / 32 * 1000;
-      const duration = travel + 2400;
-      const end = 'translateX(-' + distance + 'px)';
-      motion = text.animate([
-        { transform: 'none' }, { transform: 'none', offset: 1200 / duration },
-        { transform: end, offset: 1 - 1200 / duration }, { transform: end },
-      ], { duration, direction: 'alternate', iterations: Infinity });
-    }
-    const observer = new ResizeObserver(fit);
-    observer.observe(box);
-    observer.observe(text);
-    preference.addEventListener('change', fit);
-    return () => {
-      observer.disconnect();
-      motion?.cancel();
-      preference.removeEventListener('change', fit);
-    };
-  }, [label]);
-  return (
-    <span className="test-feed__badge" title={label}>
-      <span className="header-title" ref={viewport}><span ref={title}>{label}</span></span>
-    </span>
-  );
-}
 
 export interface TestProgress {
   at: number;
@@ -63,14 +23,11 @@ interface TestHeaderProps {
   test: LibraryItem;
   /** Задание или тест: у них отдельные «избранные» */
   kind?: 'test' | 'task';
-  /** Что открыто под шапкой: «Настройка теста», «Бланк тестирования», «Результат тестирования»… */
+  /** Короткое название текущего экрана. */
   status: string;
   /** Без обработчика кнопка «Назад» неактивна: так в рамке телефона в предпросмотре */
   onBack?: () => void;
-  /**
-   * Шапка клиента (тест или задание, присланное специалистом, и предпросмотр): те же значок, название и раздел,
-   * но без «избранного» — это библиотека специалиста. Слепой тест клиенту не называют: значка нет, название нейтральное.
-   */
+  /** В клиентском режиме нет избранного. В слепом тесте также скрыты название и иллюстрация. */
   client?: { blind?: boolean; /** Название слепого теста («Тест №131020261007») */ title?: string };
 }
 
@@ -94,7 +51,7 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, progre
   const favorite = (kind === 'task' ? taskFavorites : testFavorites).has(test.id);
   const toggle = kind === 'task' ? toggleTaskFavorite : toggleFavorite;
   const hidden = Boolean(client?.blind);
-  const title = hidden ? (client?.title ?? BLIND_FALLBACK_TITLE) : shortTitle(test.title);
+  const title = hidden ? (client?.title ?? BLIND_FALLBACK_TITLE) : test.title;
   const trailing = actions ?? (progress ? (
     <button type="button" className="task-pass-header__steps" aria-haspopup="dialog"
       aria-label={`${kind === 'task' ? 'Все шаги' : 'Все вопросы'}. ${progress.at} из ${progress.total}`} onClick={progress.onOpen}>
@@ -104,16 +61,14 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, progre
     <FavoriteButton plain title={title} favorite={favorite} onToggle={() => toggle(test.id)} />
   ));
 
-  const phase = kind === 'task'
-    ? status.replace(/ (задания|выполнения)$/, '')
-    : progress ? 'Прохождение' : client ? 'Завершение' : status.split(' ')[0];
-  const label = hidden ? title : phase ? `${test.title}: ${phase}` : test.title;
+  const label = hidden ? title : test.variantBaseId ? 'Модификация' : status;
   return (
-    <header ref={barRef} className="test-feed__bar" data-solid={!barRef || undefined} aria-label={hidden ? title : test.title}>
+    <header ref={barRef} className="test-feed__bar" aria-label={title}>
+      {!hidden && <img className="test-feed__art" src={test.catalogCover ?? test.icon} alt="" />}
       <button type="button" className="test-feed__back task-pass-header__back" aria-label="Назад" disabled={!onBack} onClick={onBack}>
         <IconBack aria-hidden="true" />
       </button>
-      <HeaderTitle label={label} />
+      <h1 className="test-feed__badge" title={title}>{label}</h1>
       {trailing}
       {progress && (
         <div className="test-pass__bar" role="progressbar" aria-label={kind === 'task' ? 'Завершено шагов' : 'Отвечено'} aria-valuemin={0}

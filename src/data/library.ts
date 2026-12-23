@@ -69,6 +69,8 @@ export interface LibraryItem<C extends string = string> {
   catalogDescription?: string;
   /** Иллюстрация для крупной карточки в библиотеке. */
   catalogCover?: string;
+  /** Исходное задание для пользовательской модификации, включая сохранённый результат. */
+  variantBaseId?: string;
   /** Краткое описание задания для карточки в чате (две-три строки) */
   blurb?: string;
   icon: string;
@@ -164,7 +166,7 @@ export function findLibraryTask(id?: string, snapshot?: TaskVariant): LibraryTas
   const source = TASK_LIBRARY.find((item) => item.id === variant.baseId);
   if (!source) return undefined;
   const description = variant.cardDescription || variant.description;
-  return { ...source, id, title: variant.title, description, catalogDescription: description, blurb: description };
+  return { ...source, id, variantBaseId: variant.baseId, title: variant.title, description, catalogDescription: description, blurb: description };
 }
 
 const taskFavorites = createFavorites(['pie', 'activation', 'worry', 'should', 'secret']);

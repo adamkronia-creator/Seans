@@ -507,7 +507,7 @@
   pointer-events: none;
 }
 
-.test-settings--sent > :not(.ts-watermark) {
+.test-settings--sent > :not(.ts-watermark, .test-wallpaper) {
   position: relative;
   z-index: 1;
 }

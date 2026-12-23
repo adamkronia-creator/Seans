@@ -41,13 +41,6 @@ type Svg = ComponentType<SVGProps<SVGSVGElement>>;
 type View = 'settings' | 'blank' | 'conclusion' | 'pass';
 const CHOICE_CONFIRM_MS = 420;
 
-const STATUS: Record<View, string> = {
-  settings: 'Настройка тестирования',
-  blank: 'Бланк тестирования',
-  conclusion: 'Пример заключения',
-  pass: 'Прохождение теста',
-};
-
 function ScaleList({ title, scales, groupSize }: { title: string; scales: string[]; groupSize?: number }) {
   if (!scales.length) return null;
   return (
@@ -355,7 +348,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       progress={progress}
       test={test}
       client={live ? { blind: passRequest?.blind, title: passRequest?.blindTitle } : undefined}
-      status={live ? 'Тест от вашего специалиста' : STATUS[view]}
+      status={view === 'blank' ? 'Бланк тестирования' : progress ? 'Прохождение' : 'Завершение'}
       onBack={stepBack}
     />
   );

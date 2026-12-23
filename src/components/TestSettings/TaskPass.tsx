@@ -1,4 +1,5 @@
 import { PassActions } from './SettingsActions';
+import { journalDate } from '../../data/taskJournal';
 import { taskFill } from '../../data/taskProgress';
 import { useTaskProgress } from './useTaskProgress';
 import { baseExercise, Exercise, ExerciseFinish, useExerciseMotion } from './TaskMotion';
@@ -148,11 +149,14 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
   const stripEl = <PassStrip {...progress} />;
   const continueLabel = client?.assignment ? 'Сохранить запись' : 'Завершить задание';
   const nextLabel = step === 'rules' ? (started ? 'Продолжить' : 'Начать') : lastStep ? continueLabel : 'Далее';
+  const subtitle = client?.assignment
+    ? `Запись ${journalDate(new Date(run.startedAt ?? Date.now()))}`
+    : finished ? 'Завершение' : 'Прохождение';
   const strip = stripHost === undefined ? stripEl : stripHost ? createPortal(stripEl, stripHost) : null;
 
   return (
     <>
-      {header ? <TaskPassHeader {...header} subtitle={finished ? 'Завершение' : 'Прохождение'} progress={finished ? undefined : progress} /> : !finished && strip}
+      {header ? <TaskPassHeader {...header} subtitle={subtitle} progress={finished ? undefined : progress} /> : !finished && strip}
       <div
         className="test-settings__scroll task-form-page task-pass__content exercise-stage"
         key={finished ? 'thanks' : step}

@@ -117,7 +117,8 @@
   justify-self: start;
 }
 
-[data-pm] .task-pass-header .task-pass-header__title {
+[data-pm] .task-pass-header .task-pass-header__title,
+[data-pm] .test-feed__bar .test-feed__badge {
   min-width: 0;
   overflow: hidden;
   color: var(--text-primary);
