@@ -7,6 +7,9 @@
 
 :root[data-bg='white'] [data-pm] .nav-row {
   --side: var(--size-touch);
+  /* Край рисунка, включая внутреннее поле SVG, а не край области касания. */
+  --icon-inset: calc((var(--size-icon-lg) - var(--size-touch)) / 2);
+  --arrow-inset: calc(var(--icon-inset) - var(--space-3) / 4);
   display: grid;
   grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
   align-items: center;
@@ -104,6 +107,69 @@
 :root[data-bg='white'] [data-pm] .person .nav-row {
   position: relative;
   flex: none;
+}
+
+/* Стрелка и меню имеют по 3 px прозрачного поля, сердце — 1 px. */
+:root[data-bg='white'] [data-pm] .nav-row:not([data-section-header]) > button:first-child:not(.ph__cancel) {
+  margin-inline-start: var(--arrow-inset);
+}
+
+:root[data-bg='white'] [data-pm] .nav-row > :is(.fp__back, .chat__action):nth-child(3) {
+  margin-inline-end: var(--arrow-inset);
+}
+
+/* Вертикальное многоточие уже остальных значков. */
+:root[data-bg='white'] [data-pm] .nav-row .nav-dots {
+  translate: calc(var(--space-3) / 2) 0;
+}
+
+:root[data-bg='white'] [data-pm] .nav-row > .lib-card__favorite {
+  margin-inline-end: calc(var(--icon-inset) - var(--hairline));
+}
+
+:root[data-bg='white'] [data-pm] .nav-row > :is(.task-settings__variant-actions, .task-pass-header__trailing:has(.chats-header__tools)) {
+  margin-inline-end: calc((var(--size-icon-lg) - var(--size-control)) / 2 - var(--space-1) / 2);
+}
+
+/* В трёх основных разделах точкой отсчёта служит само фото, без кольца истории. */
+:root[data-bg='white'] [data-pm] .nav-row[data-section-header] {
+  grid-template-columns: var(--nav-avatar-size) minmax(0, 1fr) auto;
+  gap: var(--space-3);
+}
+
+:root[data-bg='white'] [data-pm] [data-section-header] .chats-header__task-heading {
+  justify-self: start;
+}
+
+:root[data-bg='white'] [data-pm] [data-section-header] h1.task-pass-header__title {
+  font: var(--type-title);
+  text-align: start;
+}
+
+:root[data-bg='white'] [data-pm] [data-section-header] .chats-header__task-profile {
+  justify-self: center;
+}
+
+:root[data-bg='white'] [data-pm] [data-section-header] .chats-header__task-profile::before {
+  content: none;
+}
+
+:root[data-bg='white'] [data-pm] [data-section-header] :is(.chats-header__avatar, .chats-header__task-profile svg) {
+  width: var(--nav-avatar-size);
+  height: var(--nav-avatar-size);
+}
+
+:root[data-bg='white'] [data-pm] [data-section-header] .chats-header__avatar-button::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--nav-avatar-size) - var(--size-touch)) / 2);
+  border-radius: inherit;
+}
+
+:root[data-bg='white'] [data-pm] [data-section-header] .chats-header__story-plus {
+  width: var(--space-4);
+  height: var(--space-4);
+  font-size: var(--space-3);
 }
 
 /* Капсула с лупой. При переходе в поиск на месте лупы появляется кнопка возврата. */

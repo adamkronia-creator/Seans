@@ -665,7 +665,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       {lightSearch && searching && <TestWallpaper testId="library-search" />}
       {chatLike ? (
         <ChatsHeader
-          status={kind === 'task' ? 'Ваши задания' : 'Ваши опросники'}
           heading={title}
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}

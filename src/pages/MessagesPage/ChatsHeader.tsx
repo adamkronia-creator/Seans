@@ -21,7 +21,7 @@ interface ChatsHeaderProps {
 
 /** Общая шапка библиотеки и диалогов. При выборе меняется только верхняя строка. */
 export function ChatsHeader({
-  chips, chipsRef, heading = 'Чаты', status = 'Ваши диалоги', chipsLabel = 'Фильтр диалогов',
+  chips, chipsRef, heading = 'Диалоги', status, chipsLabel = 'Фильтр диалогов',
   leading, aside, inlineSearch, onAvatarClick, avatarStory, selection,
 }: ChatsHeaderProps) {
   const avatar = useAvatarSrc();
@@ -73,7 +73,7 @@ export function ChatsHeader({
           </div>
         </>
       ) : (
-        <div key="main" className={`nav-row chats-header__top task-pass-header__row${back ? ' chats-header__top--back' : ''}`}>
+        <div key="main" data-section-header={!leading || undefined} className={`nav-row chats-header__top task-pass-header__row${back ? ' chats-header__top--back' : ''}`}>
           {leading ?? storyAvatar ?? (
             <button type="button" className="task-pass-header__action task-header-disc task-header-disc--start chats-header__task-profile"
               aria-label="Открыть профиль" onClick={onAvatarClick}>
@@ -82,7 +82,7 @@ export function ChatsHeader({
           )}
           <div className="chats-header__task-heading">
             <h1 className="task-pass-header__title">{heading}</h1>
-            <span className="chats-header__status">{status}</span>
+            {status && <span className="chats-header__status">{status}</span>}
           </div>
           <div className="task-pass-header__trailing">
             {aside ?? (

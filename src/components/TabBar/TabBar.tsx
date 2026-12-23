@@ -48,7 +48,7 @@ function TabGlyph({ src }: { src: string }) {
 function ProfileIcon() {
   const { avatarId, thumbs } = useProfile();
   const photo = avatarId && thumbs[avatarId];
-  return photo ? <Avatar src={photo} size={28} /> : <TabGlyph src={user} />;
+  return photo ? <Avatar src={photo} /> : <TabGlyph src={user} />;
 }
 
 interface TabBarProps {

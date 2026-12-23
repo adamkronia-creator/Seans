@@ -246,7 +246,7 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
           disabled={chosen.length === 0}
           onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget, id: null })}
         >
-          <IconDots />
+          <IconDots className="nav-dots" />
         </button>
       ) : (
         <>

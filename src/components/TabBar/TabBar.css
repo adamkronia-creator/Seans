@@ -80,6 +80,8 @@
   filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--accent-gradient-from) 24%, transparent));
 }
 
+.tabbar__item .avatar { --avatar-size: var(--nav-avatar-size); }
+
 /* Белый зазор отделяет градиентное кольцо от фотографии. */
 .tabbar__item[aria-current] .avatar::before {
   content: '';

@@ -164,7 +164,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
           aria-expanded={menu !== null}
           onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
         >
-          <IconDotsV />
+          <IconDotsV className="nav-dots" />
         </button>
       </header>
 
