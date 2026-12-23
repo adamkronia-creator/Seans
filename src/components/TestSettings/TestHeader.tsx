@@ -64,7 +64,6 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, progre
   const label = hidden ? title : test.variantBaseId ? 'Модификация' : status;
   return (
     <header ref={barRef} className="test-feed__bar" aria-label={title}>
-      {!hidden && <img className="test-feed__art" src={test.catalogCover ?? test.icon} alt="" />}
       <button type="button" className="test-feed__back task-pass-header__back" aria-label="Назад" disabled={!onBack} onClick={onBack}>
         <IconBack aria-hidden="true" />
       </button>

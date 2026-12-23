@@ -21,7 +21,6 @@
 }
 
 .test-feed__bar {
-  --header-button-fill: color-mix(in srgb, var(--palette-white) 94%, transparent);
   position: relative;
   z-index: 3;
   flex: none;
@@ -40,32 +39,17 @@
   inset: 0 0 auto;
 }
 
-/* Пока видна большая обложка, кнопки лежат прямо на ней. */
-.test-feed__bar[data-over-cover] {
-  background: transparent;
-}
-
-.test-feed__art {
+.test-feed__bar:not(:has(.test-pass__bar))::after {
+  content: '';
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  inset: auto 0 0;
+  border-block-end: var(--controls-outline);
   pointer-events: none;
-}
-
-.test-feed__bar[data-over-cover] .test-feed__art {
-  opacity: 0;
 }
 
 .test-feed__badge {
   margin: 0;
   max-width: 100%;
-  padding: calc(var(--space-3) / 2) var(--space-3);
-  border-radius: var(--radius-full);
-  background: var(--header-button-fill);
   white-space: nowrap;
   text-align: center;
   text-overflow: ellipsis;
@@ -94,7 +78,7 @@
   inset: var(--space-1);
   border-radius: 50%;
   z-index: -1;
-  background: var(--header-button-fill);
+  background: color-mix(in srgb, var(--bg-raised) 94%, transparent);
 }
 
 .test-feed__intro, .test-feed [data-feed-part] {
@@ -105,12 +89,8 @@
 }
 
 .test-feed__intro {
-  padding-top: var(--safe-top);
-  padding-bottom: calc(var(--space-3) - var(--controls-gap));
-}
-
-.test-feed[data-settings] .test-feed__intro {
   padding-top: var(--feed-bar);
+  padding-bottom: calc(var(--space-3) - var(--controls-gap));
 }
 
 .test-feed[data-single] {
@@ -369,21 +349,16 @@
   min-width: var(--size-touch);
   font: var(--type-label);
   white-space: nowrap;
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-1);
 }
 
 .test-feed__bar > .task-pass-header__steps::after {
-  inset: calc(var(--space-3) / 2) 0;
-  border-radius: var(--radius-full);
+  content: none;
 }
 
 @media (max-width: 359px) {
   .test-feed__bar {
     padding-inline: var(--space-1);
-  }
-
-  .test-feed__bar .test-feed__badge {
-    padding-inline: var(--space-2);
   }
 
   .test-feed__bar .task-settings__variant-actions {

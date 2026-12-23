@@ -75,7 +75,6 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBa
     const sync = () => {
       const y = page.scrollTop;
       position.current = y;
-      head.toggleAttribute('data-over-cover', !hideCover && y <= head.offsetHeight);
       const edge = y + head.offsetHeight + (links?.offsetHeight ?? 0) + 1;
       // При переходе через несколько разделов не подсвечиваем промежуточные.
       if (jumping.current) {
@@ -153,7 +152,7 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBa
   }
 
   return (
-    <div className="test-feed" data-settings={hideCover || undefined} data-single={!indexed || undefined}>
+    <div className="test-feed" data-single={!indexed || undefined}>
       <TestHeader test={test} kind={kind} status={phase} barRef={bar} onBack={onBack} />
       <div className="test-settings__scroll test-feed__page" ref={scroll} data-no-swipe-back={indexed || undefined}
         onPointerDownCapture={startSwipe} onPointerMoveCapture={trackSwipe}

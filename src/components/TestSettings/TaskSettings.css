@@ -127,10 +127,6 @@
 
 [data-pm] .task-settings__variant-actions .chats-header__action {
   border: 0;
-  background: var(--header-button-fill);
-}
-
-.task-settings__variant-actions svg {
   transition: opacity var(--dur-quick) ease;
 }
 
@@ -138,12 +134,12 @@
   outline: none;
 }
 
-.task-settings__variant-actions > button:disabled svg {
+.task-settings__variant-actions > button:disabled {
   opacity: .4;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .task-settings__variant-actions svg {
+  [data-pm] .task-settings__variant-actions .chats-header__action {
     transition: none;
   }
 }
