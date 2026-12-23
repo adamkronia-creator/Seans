@@ -1,9 +1,5 @@
-/*
- * Экран «Диалоги» по макету: белая шапка без линии (фото, «Чаты» и «Ваши диалоги», значки поиска и уведомлений, чипсы), список прямо на фоне,
- * плавающая панель разделов. Размеры — токены сетки 4: высота шапки и поля списка складываются из них, измерять в скрипте нечего.
- */
+/* Диалоги и общая шапка двух библиотек. */
 .messages {
-  /* Шапка: безопасная зона и space-4 до фото, строка с фото (size-avatar-sm), space-4 до чипсов, чипсы (space-8), space-3 и линия, как у нижней панели */
   --pm-top: calc(var(--safe-top) + var(--space-4) + var(--size-avatar-sm) + var(--space-4) + var(--space-8) + var(--space-3));
   --pm-bottom: var(--scroll-bottom-tabbar);
   /* Подсказка (уведомления папки, чат в архиве) стоит над нижней панелью */
@@ -37,39 +33,11 @@
   padding: 0 var(--space-4);
 }
 
-.chats-header__avatar {
-  flex-shrink: 0;
-  width: var(--size-avatar-sm);
-  height: var(--size-avatar-sm);
-  border-radius: var(--radius-full);
-  background: var(--bg-field);
-  object-fit: cover;
-}
-
-.chats-header__avatar-button {
-  display: grid;
-  flex: none;
-  border-radius: var(--radius-full);
-}
-
-.chats-header__story {
-  position: relative;
-  flex: none;
-}
-
-.chats-header__story-plus {
-  position: absolute;
-  inset-inline-end: calc(-1 * var(--space-1));
-  inset-block-end: calc(-1 * var(--space-1));
+.chats-header__settings {
   display: grid;
   place-items: center;
-  width: var(--space-5);
-  height: var(--space-5);
-  border-radius: var(--radius-full);
-  background: var(--accent-gradient-badge);
-  outline: 1px solid var(--glass-fill-header);
-  color: var(--action-primary-text);
-  font-size: var(--font-size-sm);
+  font-size: var(--size-icon-lg);
+  color: var(--text-primary);
 }
 
 .chats-header__status {

@@ -139,21 +139,8 @@
   padding: var(--space-1) var(--space-2);
 }
 
-[data-pm] .messages .chats-header--catalog > .task-pass-header__row:where(:has(.chats-header__avatar)) {
-  padding-inline-start: var(--space-4);
-}
-
-[data-pm] .messages .chats-header--catalog > .task-pass-header__row:where(:has(.catalog-layout)) {
-  padding-inline-end: var(--space-4);
-}
-
 .chats-header--catalog {
   --task-header-disc-size: var(--size-avatar-sm);
-}
-
-.chats-header__task-profile svg {
-  width: var(--size-icon-lg);
-  height: var(--size-icon-lg);
 }
 
 .chats-header__task-heading {

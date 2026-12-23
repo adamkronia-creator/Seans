@@ -55,8 +55,7 @@
 .lib-card[data-item="smol"] { --cover-left: #ddd6c4; --cover-right: #e7e0cd; }
 .lib-card[data-item="sq"] { --cover-left: #d5bea1; --cover-right: #e1c9af; }
 
-[data-pm] .catalog-cards > li .test-card__avatar::before,
-[data-pm] .catalog-test-tiles .test-tile {
+[data-pm] .catalog-cards > li .test-card__avatar::before {
   inset: 0;
   background: linear-gradient(115deg, var(--cover-left, var(--tint)), var(--cover-right, var(--bg-subtle)));
   opacity: 1;

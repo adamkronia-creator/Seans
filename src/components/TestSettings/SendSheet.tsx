@@ -241,12 +241,10 @@ export function SendSheet(delivery: DeliveryProps) {
           </div>
           <div className="screen-header__chips send-sheet__folders" role="group" aria-label="Папки чатов" ref={folderRow} data-hscroll>
             <span className="chips-pill" aria-hidden="true" />
-            {sections.map(({ id, name, ids, muted, color, ink, badge, badgeInk }, tab) => {
-              const members = ids && new Set(ids);
-              const count = chats.filter((chat) => !chat.archived && !chat.favorites && chat.unread > 0 && (!members || members.has(chat.id))).length;
-              return <Chip key={id} follow tone="chat" active={tab === index} count={count} muted={muted}
-                paint={{ color, ink, badge, badgeInk }} onClick={() => setFolder(id)}>{name}</Chip>;
-            })}
+            {sections.map(({ id, name, color, ink }, tab) => (
+              <Chip key={id} follow tone="chat" active={tab === index}
+                paint={{ color, ink }} onClick={() => setFolder(id)}>{name}</Chip>
+            ))}
           </div>
         </div>
         <div className="send-sheet__content">

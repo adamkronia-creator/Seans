@@ -101,8 +101,6 @@
 }
 
 [data-pm] :is(.ct .ct__bar .fp__back, .profile :is(.profile__qr-btn, .profile__menu-btn, .profile__side-btn, .profile__card-button), .test-settings__button[aria-pressed]):not(:focus-visible),
-[data-pm] .catalog-layout,
-[data-pm] .catalog-layout::before,
 [data-pm] .chip-menu.chip-menu--chat {
   border: 0;
   outline: var(--controls-outline);
@@ -436,11 +434,6 @@ html:has([data-pm]) body {
   box-shadow: none;
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
-}
-
-[data-pm] .catalog-layout::before {
-  background: var(--glass-fill);
-  box-shadow: none;
 }
 
 [data-pm] .screen-header__chips .chip--follow::before {

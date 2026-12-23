@@ -228,32 +228,6 @@
   --sheet-top: calc(var(--safe-top) + var(--size-touch) + var(--space-3));
 }
 
-/* Две равные области на общей подложке. Счётчик не меняет ширину сегмента. */
-[data-pm] .folder-picker[data-with-tabs] .send-sheet__folders {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-1);
-  background: var(--action-secondary);
-}
-
-[data-pm] .folder-picker[data-with-tabs] .send-sheet__folders .chip {
-  justify-content: center;
-  padding-inline: var(--space-1);
-}
-
-[data-pm] .folder-picker[data-with-tabs] .send-sheet__folders .chip--counted {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  padding-inline: 0 var(--space-3);
-  gap: var(--space-1);
-}
-
-@media (max-width: 360px) {
-  [data-pm] .folder-picker[data-with-tabs] .send-sheet__folders .chip {
-    font-size: var(--font-size-sm);
-  }
-}
-
 [data-pm] .folder-picker[data-with-tabs] .chat-empty {
   background: none;
 }

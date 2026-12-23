@@ -81,7 +81,7 @@
   color: var(--text-primary);
 }
 
-:root[data-bg='white'] [data-pm] .nav-row:has(.task-settings__variant-actions, .catalog-layout, .chats-header__tools) {
+:root[data-bg='white'] [data-pm] .nav-row:has(.task-settings__variant-actions) {
   --side: calc(2 * var(--size-control) + var(--space-2));
 }
 
@@ -130,9 +130,9 @@
   margin-inline-end: calc((var(--size-icon-lg) - var(--size-control)) / 2 - var(--space-1) / 2);
 }
 
-/* В трёх основных разделах точкой отсчёта служит само фото, без кольца истории. */
+/* Общие заголовки основных разделов. */
 :root[data-bg='white'] [data-pm] .nav-row[data-section-header] {
-  grid-template-columns: var(--nav-avatar-size) minmax(0, 1fr) auto;
+  grid-template-columns: var(--size-icon-lg) minmax(0, 1fr) auto;
   gap: var(--space-4);
 }
 
@@ -144,30 +144,16 @@
   text-align: start;
 }
 
-:root[data-bg='white'] [data-pm] [data-section-header] .chats-header__task-profile {
-  justify-self: center;
+:root[data-bg='white'] [data-pm] [data-section-header] .chats-header__settings {
+  margin-inline-start: calc(-1 * var(--space-1) / 2);
 }
 
-:root[data-bg='white'] [data-pm] [data-section-header] .chats-header__task-profile::before {
-  content: none;
-}
-
-:root[data-bg='white'] [data-pm] [data-section-header] :is(.chats-header__avatar, .chats-header__task-profile svg) {
-  width: var(--nav-avatar-size);
-  height: var(--nav-avatar-size);
-}
-
-:root[data-bg='white'] [data-pm] [data-section-header] .chats-header__avatar-button::after {
-  content: '';
-  position: absolute;
-  inset: calc((var(--nav-avatar-size) - var(--size-touch)) / 2);
-  border-radius: inherit;
-}
-
-:root[data-bg='white'] [data-pm] [data-section-header] .chats-header__story-plus {
-  width: var(--space-4);
-  height: var(--space-4);
-  font-size: var(--space-3);
+:root[data-bg='white'] [data-pm] [data-section-header] .catalog-layout {
+  width: var(--size-touch);
+  height: var(--size-touch);
+  margin-inline-end: var(--arrow-inset);
+  color: var(--text-primary);
+  background: none;
 }
 
 /* Капсула с лупой. При переходе в поиск на месте лупы появляется кнопка возврата. */

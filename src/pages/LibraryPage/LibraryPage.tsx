@@ -184,9 +184,8 @@ function LibraryList(p: ListProps) {
     return () => io.disconnect();
   }, [shown, total]);
 
-  const tiles = p.catalogLayout === 'list';
   useListMotion(rows, {
-    attr: 'data-item', view: p.resetKey, enter: p.animateFilterRemoval, leave: !tiles, animateViewChange: p.animateFilterRemoval,
+    attr: 'data-item', view: p.resetKey, enter: p.animateFilterRemoval, leave: true, animateViewChange: p.animateFilterRemoval,
   });
 
   const search = listing.search;
@@ -200,7 +199,7 @@ function LibraryList(p: ListProps) {
   const illustratedFeed = p.catalogLayout === 'cards';
 
   const cards = (
-    <ul ref={rows} className={`library-page__list${illustratedFeed ? ' library-page__list--cards catalog-cards' : tiles ? ' catalog-test-tiles' : ''}`}>
+    <ul ref={rows} className={`library-page__list${illustratedFeed ? ' library-page__list--cards catalog-cards' : ''}`}>
       {listing.ids.slice(0, shown).map((id) => {
         const entry = catalog.byId.get(id);
         if (!entry) return null;
@@ -215,7 +214,6 @@ function LibraryList(p: ListProps) {
             key={id}
             test={entry.item}
             cover={illustratedFeed ? entry.item.catalogCover : undefined}
-            tile={tiles}
             plainFavorite
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
             description={illustratedFeed && catalog.kind === 'test' ? testCardDescription(id) : undefined}
@@ -534,7 +532,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     const count = listings[i]?.ids.length ?? 0;
     return {
       follow: true,
-      count,
       // В стиле «Диалогов» чипсы — отдельные капсулы с зазором 8, а не склеенная лента
       split: !chatLike,
       tone: chatLike ? ('chat' as const) : kind,
@@ -618,10 +615,10 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     <>
       {liveSections.map((id) => {
         const folder = folders.find((item) => item.id === id);
-        const { name, color, ink, badge, badgeInk } = folder ?? getFolder(scope, id) ?? {};
+        const { name, color, ink } = folder ?? getFolder(scope, id) ?? {};
         const label = name ?? (id === 'all' ? 'Все' : 'Избранное');
         return (
-          <Chip key={id} {...chip(id, id === 'all' && label === 'Все' ? labels.all : label)} folder={{ scope, id, removable: Boolean(folder) }} paint={{ color, ink, badge, badgeInk }}>
+          <Chip key={id} {...chip(id, id === 'all' && label === 'Все' ? labels.all : label)} folder={{ scope, id, removable: Boolean(folder) }} paint={{ color, ink }}>
             {label}
           </Chip>
         );
@@ -668,8 +665,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           heading={title}
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}
-          aside={<CatalogLayoutSwitch illustratedLabel="Лента" layout={layout} onLayout={setLayout} />}
-          onAvatarClick={() => switchTab('profile')}
+          aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} />}
           inlineSearch={
             <div ref={catalogSearch} className="catalog-search floating-search" {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
               <SearchField

@@ -1,34 +1,18 @@
-import type { CSSProperties } from 'react';
-import '../../styles/segmented-control.css';
+import List from '../../assets/icons/solar/list.svg?react';
+import Cards from '../../assets/icons/solar/gallery-wide.svg?react';
 
 export type CatalogLayout = 'cards' | 'list';
 
-export function CatalogLayoutSwitch({ illustratedLabel, layout, onLayout }: {
-  illustratedLabel: string;
+export function CatalogLayoutSwitch({ layout, onLayout }: {
   layout: CatalogLayout;
   onLayout: (layout: CatalogLayout) => void;
 }) {
+  const next = layout === 'cards' ? 'list' : 'cards';
+  const Icon = next === 'list' ? List : Cards;
   return (
-    <div
-      className="segmented-control catalog-layout"
-      role="group"
-      aria-label="Вид каталога"
-      style={{ '--seg-i': layout === 'list' ? 1 : 0, '--seg-n': 2 } as CSSProperties}
-    >
-      <button className="segmented-control__item" type="button" aria-label={illustratedLabel} aria-pressed={layout === 'cards'} onClick={() => onLayout('cards')}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-          <rect x="4" y="5" width="16" height="14" rx="3" />
-          <path d="M4 14h16" />
-        </svg>
-      </button>
-      <button className="segmented-control__item" type="button" aria-label="Плитки" aria-pressed={layout === 'list'} onClick={() => onLayout('list')}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-          <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
-          <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
-          <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
-          <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
-        </svg>
-      </button>
-    </div>
+    <button className="chats-header__action catalog-layout" type="button"
+      aria-label={next === 'list' ? 'Показать списком' : 'Показать карточки'} onClick={() => onLayout(next)}>
+      <Icon aria-hidden="true" />
+    </button>
   );
 }

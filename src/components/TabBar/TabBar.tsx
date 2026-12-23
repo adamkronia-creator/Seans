@@ -26,7 +26,7 @@ export type TabId = 'messages' | 'tests' | 'tasks' | 'profile';
 const ITEMS = [
   { id: 'tasks', label: 'Задания', icon: fire },
   { id: 'tests', label: 'Диагностика', icon: documentText },
-  { id: 'create', label: 'Добавить контакт, создать общий чат или канал' },
+  { id: 'create', label: 'Добавить или создать' },
   { id: 'messages', label: 'Чаты', icon: chat },
   { id: 'profile', label: 'Профиль' },
 ] as const;

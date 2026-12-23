@@ -1,4 +1,8 @@
-import { useRef, useState } from 'react';
+import { StoryComposer, StoryViewer } from '../../components/Stories/Stories';
+import { useStoryAuthors } from '../../data/stories';
+import CameraAdd from '../../assets/icons/solar/camera-add.svg?react';
+import Play from '../../assets/icons/solar/play-circle.svg?react';
+import { useEffect, useRef, useState } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { Frame } from '../../components/Frame/Frame';
 import { Card, ContactList, ContactPicker, Field, PersonRow, PhotoField, RadioDot, Row, SubPage } from '../../components/GroupUi/GroupUi';
@@ -13,7 +17,7 @@ import { addContact, useContacts } from '../../data/contacts';
 import { USERNAME_TEXT, createGroup, inviteUrl, newCode, shortUrl, usernameStatus, type GroupKind } from '../../data/groups';
 import { copyText } from '../../utils/clipboard';
 import { patchDraft, startDraft, toggleDraftMember, useDraft } from '../../data/newChat';
-import { goBack, navigate, navigateOver } from '../../router';
+import { goBack, guardBack, navigate, navigateOver } from '../../router';
 
 /*
  * Кнопка «+» на нижней панели открывает добавление контакта, создание общего чата или канала. Группа создаётся в три шага
@@ -48,11 +52,17 @@ export function NewChatPage({ step }: { step: NewStep }) {
   }
 }
 
-/** Контакты и три действия; нажатие на контакт открывает личный чат с ним */
+/** Контакты и действия; нажатие на контакт открывает личный чат с ним */
 function StartScreen() {
   const contacts = useContacts();
   const [toast, say] = useToast();
   const [adding, setAdding] = useState(false);
+  const own = useStoryAuthors().find(author => author.id === 'me' && author.stories.length);
+  const [story, setStory] = useState<'compose' | 'view' | null>(null);
+  const closeStory = () => setStory(null);
+  useEffect(() => {
+    if (story) return guardBack(() => setStory(null));
+  }, [story]);
   const [query, setQuery] = useState('');
   const searching = query.trim() !== '';
   const open = (id: string) => {
@@ -65,6 +75,12 @@ function StartScreen() {
     startDraft(kind);
     navigate(kind === 'group' ? '/new/group' : '/new/channel');
   };
+  if (story === 'compose') {
+    return <StoryComposer onClose={closeStory} onDone={() => { closeStory(); say('История опубликована'); }} />;
+  }
+  if (story === 'view' && own) {
+    return <StoryViewer queue={[own]} startId={own.id} origin={{ x: window.innerWidth / 2, y: window.innerHeight / 2 }} onClose={closeStory} />;
+  }
   return (
     <SubPage title="Добавить или создать" onBack={() => goBack('/')} swipe={!adding} toast={toast}>
       <div className="gu-search">
@@ -75,6 +91,8 @@ function StartScreen() {
           <Row icon={<IconUserPlus />} title="Добавить контакт" chevron onClick={() => setAdding(true)} />
           <Row icon={<IconUsersGroup />} title="Создать общий чат" chevron onClick={() => begin('group')} />
           <Row icon={<IconStation />} title="Создать канал" chevron onClick={() => begin('channel')} />
+          <Row icon={<CameraAdd />} title="Создать историю" chevron onClick={() => setStory('compose')} />
+          {own && <Row icon={<Play />} title="Мои истории" chevron onClick={() => setStory('view')} />}
         </Card>
       )}
       <ContactList contacts={contacts} query={query} onPick={(c) => open(c.id)} />

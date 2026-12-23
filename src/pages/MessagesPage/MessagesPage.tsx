@@ -24,7 +24,7 @@ import { getFolder, unreadInFolder, useFolderSections, useFolders } from '../../
 import { guardBack, navigate } from '../../router';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { centerChips } from '../../utils/centerChips';
-import { StoryComposer, StoryViewer } from '../../components/Stories/Stories';
+import { StoryViewer } from '../../components/Stories/Stories';
 import { isSeen, useStoryAuthors, type StoryAuthor } from '../../data/stories';
 import './MessagesPage.css';
 
@@ -37,7 +37,7 @@ function searchStatus(chat: Chat, isPublic?: boolean) {
 
 /** 'all' или номер папки */
 type Filter = string;
-type StoryOverlay = 'compose' | { queue: StoryAuthor[]; startId: string; origin: { x: number; y: number } };
+type StoryOverlay = { queue: StoryAuthor[]; startId: string; origin: { x: number; y: number } };
 
 /** Чаты одного фильтра: страница пейджера со своей прокруткой. */
 const ChatList = memo(function ChatList({
@@ -362,11 +362,6 @@ export function MessagesPage() {
   return (
     <section ref={setRoot} data-collections className="messages messages--dialogs" onScrollCapture={onListScroll} data-selecting={selecting ? '' : undefined} data-searching={searching ? '' : undefined}>
       <ChatsHeader
-        avatarStory={{
-          onAdd: () => setStoryOverlay('compose'),
-          seen: ownStory?.stories.every(({ id }) => isSeen(id)),
-          onOpen: ownStory ? (anchor) => openStory('me', anchor) : undefined,
-        }}
         inlineSearch={
           <div className="floating-search" ref={floatingSearch} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
             <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"
@@ -431,8 +426,7 @@ export function MessagesPage() {
       <SwipePager key={order} index={index} pages={pages} onIndexChange={(i) => setFilter(filters[i])} onPosition={onPosition} onDrag={onDrag} onEdgeSwipe={(d) => switchTab(d > 0 ? 'profile' : 'tests', d > 0 ? 'slide-next' : 'slide-prev')} />
 
       {screen && storyOverlay && createPortal(
-        storyOverlay === 'compose' ? <StoryComposer onClose={closeStory} onDone={closeStory} /> :
-          <StoryViewer {...storyOverlay} onClose={closeStory} />,
+        <StoryViewer {...storyOverlay} onClose={closeStory} />,
         screen,
       )}
       {folderMenu.node}
