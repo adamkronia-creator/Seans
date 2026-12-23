@@ -23,12 +23,25 @@ interface SearchFieldProps {
 export function SearchField({ value, onChange, placeholder, hints, trailing, onClear, onDismiss, inputRef, onFocus, onBlur, onKeyDown }: SearchFieldProps) {
   const id = useId();
   const [hint, setHint] = useState(0);
-  const rotate = !!hints && !value;
+  const [fading, setFading] = useState(false);
+  const rotate = !!hints?.length && !value;
   useEffect(() => {
-    if (!rotate || !hints || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setInterval(() => setHint((index) => (index + 1) % (hints.length + 1)), 4500);
+    if (!rotate || !hints) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let swap: number;
+    const timer = window.setInterval(() => {
+      if (motion.matches || document.hidden) return;
+      setFading(true);
+      // Меняем только подсказку, когда предыдущий текст уже погас.
+      swap = window.setTimeout(() => {
+        setHint((index) => (index + 1) % (hints.length + 1));
+        setFading(false);
+      }, 180);
+    }, 4500);
     return () => {
       clearInterval(timer);
+      clearTimeout(swap);
+      setFading(false);
       setHint(0);
     };
   }, [rotate, hints]);
@@ -51,6 +64,7 @@ export function SearchField({ value, onChange, placeholder, hints, trailing, onC
         type="search"
         value={value}
         placeholder={hints?.[hint - 1] ?? placeholder}
+        data-rotating-hint={rotate ? (fading ? 'leaving' : 'visible') : undefined}
         onChange={(e) => onChange(e.target.value)}
         onFocus={onFocus}
         onBlur={onBlur}

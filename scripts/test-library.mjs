@@ -204,12 +204,15 @@ test('фильтры: пункты строятся из данных, лишн�
 test('капсула поиска заданий показывает и подходы без материалов, сохраняя исходный каталог', () => {
   const search = lib.withTaskSearchFacets(tasks);
   const options = (id) => search.facets.find((f) => f.id === id).options;
-  assert.deepEqual(options('approach').slice(0, 5).map((o) => o.label),
-    ['КПТ', 'ACT', 'Схема-терапия', 'Кризисная помощь', 'Психоанализ']);
+  assert.deepEqual(options('approach').map((o) => o.label),
+    ['КПТ', 'ACT', 'Схема-терапия', 'Кризисная помощь', 'Психоанализ', 'CFT']);
   assert.equal(options('authorship').find((o) => o.id === 'standard').label, 'Оригинал');
-  for (const id of ['crisis', 'psychoanalysis']) {
-    assert.equal(facetCounts(search, view(), allTasks).approach[id], 0);
-    assert.deepEqual(ids(search, allTasks, view('', { approach: [id] })), []);
+  const counts = facetCounts(search, view(), allTasks).approach;
+  assert.equal(counts.crisis, 0);
+  assert.equal(counts.psychoanalysis, 1);
+  assert.equal(counts.psychodynamic, undefined);
+  for (const query of ['', 'психоанализ', 'психодинамика']) {
+    assert.deepEqual(ids(search, allTasks, view(query, { approach: ['psychoanalysis'] })), ['phrase']);
   }
   assert.notEqual(search.facets, tasks.facets);
   assert.equal(lib.withTaskSearchFacets(tests), tests);
@@ -219,7 +222,7 @@ test('узкие темы светлого поиска находят зада�
   const search = lib.withTaskSearchFacets(tasks);
   const labels = (id) => search.facets.find((f) => f.id === id).options.map((o) => o.label);
   assert.deepEqual(labels('shape'), ['Ответ', 'Пошаговое', 'Дневник']);
-  assert.ok(!labels('frequency').includes('Дневник'));
+  assert.deepEqual(labels('frequency'), ['Разовое', 'Эпизодическое', 'Постоянное']);
   assert.ok(labels('time').includes('5–15 мин.'));
   assert.deepEqual(labels('stage'), ['Знакомство', 'Диагностика', 'Терапия', 'Закрепление']);
   assert.deepEqual(labels('goal'), ['Осознание', 'Анализ', 'Коррекция', 'Навык']);

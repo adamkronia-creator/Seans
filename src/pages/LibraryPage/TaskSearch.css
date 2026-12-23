@@ -265,6 +265,14 @@
 [data-task-search] .search-hub { animation: none; }
 
 @media (prefers-reduced-motion: no-preference) {
+  [data-task-search] input[data-rotating-hint]::placeholder {
+    transition: opacity var(--dur-quick) ease;
+  }
+
+  [data-task-search] input[data-rotating-hint="leaving"]::placeholder {
+    opacity: 0;
+  }
+
   [data-task-search] .search-field__back {
     animation: fade-in var(--dur-quick) ease;
   }

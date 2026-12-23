@@ -142,11 +142,13 @@ const taskDomains: Record<string, string[]> = {
 const searchLabels: Record<string, Record<string, string>> = {
   shape: { short: 'Ответ' },
   time: { mid: '5–15 мин.' },
-  frequency: { journal: 'Регулярные записи' },
+  frequency: { once: 'Разовое', repeat: 'Эпизодическое', journal: 'Постоянное' },
   stage: { work: 'Терапия' },
   goal: { skills: 'Навык' },
   authorship: { standard: 'Оригинал' },
 };
+
+const searchApproaches = APPROACHES.filter(o => o.id !== 'psychodynamic');
 
 // В капсуле поиска видны даже подходы, для которых в библиотеке пока нет заданий.
 // Список условий и подписи должны совпадать в капсуле, окне фильтров и выбранных чипсах.
@@ -154,18 +156,26 @@ export function withTaskSearchFacets(catalog: Catalog): Catalog {
   if (catalog.kind !== 'task') return catalog;
   const entries = catalog.entries.map((entry) => {
     const domain = taskDomains[entry.item.id];
-    if (!domain) return entry;
-    const facets = { ...entry.d.facets, domain };
-    return { ...entry, d: { ...entry.d, facets } };
+    const { d } = entry;
+    const merge = d.facets.approach.includes('psychodynamic');
+    if (!domain && !merge) return entry;
+    const facets: Described['facets'] = { ...d.facets, domain: domain ?? d.facets.domain };
+    if (!merge) return { ...entry, d: { ...d, facets } };
+
+    // У прежнего названия остаётся только роль поискового синонима.
+    facets.approach = [...new Set(facets.approach.map(id => id === 'psychodynamic' ? 'psychoanalysis' : id))];
+    const approaches = searchApproaches.filter(o => facets.approach.includes(o.id)).map(o => o.label);
+    return { ...entry, d: { ...d, facets, approaches, aliases: [...d.aliases, 'Психодинамика'] } };
   });
   const facets = catalog.facets.map((facet) => {
-    const options = facet.id === 'domain' ? searchDomains : facet.id === 'approach' ? APPROACHES : null;
+    const options = facet.id === 'domain' ? searchDomains : facet.id === 'approach' ? searchApproaches : null;
     if (options) return { ...facet, options: [...options, ...facet.options.filter((o) => o.id === NONE)] };
     const labels = searchLabels[facet.id];
     if (!labels) return facet;
     return { ...facet, options: facet.options.map((o) => ({ ...o, label: labels[o.id] ?? o.label })) };
   });
-  return { ...catalog, entries, facets, byId: new Map(entries.map((entry) => [entry.item.id, entry])) };
+  const index = createIndex(entries.map(entry => docOf(entry, taskNote(entry.item))), FIELDS, CONCEPTS);
+  return { ...catalog, entries, facets, index, byId: new Map(entries.map((entry) => [entry.item.id, entry])) };
 }
 
 export function withTaskVariants(catalog: Catalog, baseIds: ReadonlySet<string>): Catalog {
