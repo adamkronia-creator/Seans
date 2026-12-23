@@ -1,9 +1,3 @@
-/*
- * Строка списка библиотеки — как строка чата в «Диалогах» (ChatItem.css): без карточки, во всю ширину, поля 16 и 8 (--row-pad-x, --row-pad-y),
- * между содержимым строк 16 и тонкий разделитель. Вместо аватара значок теста в круге 48, название и описание — как имя и сообщение, а сердечко
- * «в избранное» сидит на правом нижнем краю значка. Основа (значок, название, описание) общая с карточкой теста в чате
- * (TestCard.css), здесь она только перекрыта.
- */
 .lib-card {
   --row-gap: var(--space-4);
   position: relative;
@@ -23,44 +17,8 @@
   background: var(--color-bg-row-pressed);
 }
 
-/* Круг, как аватар чата; картинка 32 помещается в него целиком, даже у значков, которые занимают весь квадрат */
-.lib-card .test-card__avatar {
-  border-radius: var(--radius-full);
-}
-
-.lib-card .test-card__icon {
-  width: 32px;
-  height: 32px;
-}
-
-.lib-card .test-card__title {
-  display: block;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Сердечко «в избранное» сидит на краю значка в круге на месте метки «в сети» (размер и положение — токены --presence-*, см. LibraryPage.pm.css):
-   на цветной плитке серое сердечко без подложки не читалось бы. Значок стоит по центру строки, поэтому и сердечко отсчитывается от середины */
-.lib-card__heart {
-  position: absolute;
-  display: flex;
-  margin: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-full);
-  background: var(--color-bg-row);
-  color: var(--color-text-placeholder);
-  line-height: 0;
-}
-
-.lib-card__heart svg {
-  width: var(--space-3);
-  height: var(--space-3);
-}
-
 /* Сведения и пояснение: мелкие строки под описанием */
-.lib-card__facts,
-.lib-card__why {
+.lib-card__facts {
   overflow: hidden;
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
@@ -92,17 +50,4 @@
   flex: none;
   width: var(--space-4);
   height: var(--space-4);
-}
-
-/* Почему найдено — до двух строк: на узком экране «Также называется: Скрининг тревоги» не должно обрываться на полуслове */
-.lib-card__why {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  color: var(--color-accent);
-}
-
-/* Сердечко лежит выше оптической середины значка: опускаем на 1, чтобы оно казалось по центру кнопки (translate не мешает анимациям transform) */
-.lib-card__heart svg {
-  translate: 0 1px; /* grid:ok — оптическое выравнивание */
 }

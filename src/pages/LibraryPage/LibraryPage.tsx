@@ -141,9 +141,9 @@ interface ListProps {
   onOpen: (item: LibraryItem, origin: HTMLElement) => void;
   onRelax: (r: Relaxation) => void;
   onResetFilters: () => void;
-  onSetFavorites?: LibraryPageProps['onSetFavorites'];
+  onSetFavorites: LibraryPageProps['onSetFavorites'];
   selecting: boolean;
-  catalogLayout?: CatalogLayout;
+  catalogLayout: CatalogLayout;
   animateFilterRemoval: boolean;
 }
 
@@ -185,7 +185,7 @@ function LibraryList(p: ListProps) {
   }, [shown, total]);
 
   useListMotion(rows, {
-    attr: 'data-item', view: p.resetKey, enter: p.animateFilterRemoval, leave: true, animateViewChange: p.animateFilterRemoval,
+    attr: 'data-item', view: p.resetKey, enter: p.animateFilterRemoval, leave: p.catalogLayout === 'cards', animateViewChange: p.animateFilterRemoval,
   });
 
   const search = listing.search;
@@ -199,32 +199,28 @@ function LibraryList(p: ListProps) {
   const illustratedFeed = p.catalogLayout === 'cards';
 
   const cards = (
-    <ul ref={rows} className={`library-page__list${illustratedFeed ? ' library-page__list--cards catalog-cards' : ''}`}>
+    <ul ref={rows} className={`library-page__list${illustratedFeed ? ' library-page__list--cards catalog-cards' : ' catalog-test-tiles'}`}>
       {listing.ids.slice(0, shown).map((id) => {
         const entry = catalog.byId.get(id);
         if (!entry) return null;
-        const hit = search?.hits.get(id);
         const facts = illustratedFeed
           ? <MaterialFacts kind={catalog.kind} item={entry.item} details={entry.d} />
-          : !p.catalogLayout ? entry.d.line.join(' · ') || undefined : undefined;
+          : undefined;
         const favorite = ctx.favorites.has(id);
-        const why = hit ? (hit.via ? `Близко по смыслу: ${hit.via}` : hit.visible ? undefined : `${hit.fieldLabel}: ${hit.text}`) : undefined;
         return (
           <LibraryCard
             key={id}
             test={entry.item}
             cover={illustratedFeed ? entry.item.catalogCover : undefined}
-            plainFavorite
+            tile={!illustratedFeed}
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
             description={illustratedFeed && catalog.kind === 'test' ? testCardDescription(id) : undefined}
             favorite={favorite}
             hasVariant={entry.d.facets.authorship?.includes('custom')}
-            onFavoriteChange={setFavorites ? (on) => setFavorites([id], on) : undefined}
+            onFavoriteChange={(on) => setFavorites([id], on)}
             selecting={p.selecting}
             onClick={p.onOpen}
             facts={facts}
-            why={why}
-            marks={search?.words}
             pinned={p.pinned.has(id)}
             selected={p.selected.includes(id)}
             onLongPress={p.onHold}
@@ -272,7 +268,7 @@ function LibraryList(p: ListProps) {
   return (
     <div ref={scroller} className="library-page__page" data-material-feed={illustratedFeed && total > 0 ? '' : undefined} data-filter-removal={p.animateFilterRemoval ? '' : undefined}>
       {(ctx.scope.length > 0 || marked) && <ResultsBar tokens={p.tokens} onResetFilters={p.onResetFilters} notes={notes} />}
-      {(total > 0 || p.catalogLayout) && cards}
+      {cards}
       {empty}
       {shown < total && <div ref={more} className="library-page__more" aria-hidden="true" />}
     </div>
@@ -499,9 +495,9 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
             onOpen={tap}
             onRelax={relax}
             onResetFilters={() => clearFilters(kind)}
-            onSetFavorites={catalogDesign ? onSetFavorites : undefined}
+            onSetFavorites={onSetFavorites}
             selecting={sel.selecting}
-            catalogLayout={catalogDesign ? layout : undefined}
+            catalogLayout={layout}
             animateFilterRemoval={animateFilterRemoval}
           />
         ),

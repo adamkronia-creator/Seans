@@ -266,13 +266,8 @@
 }
 
 :root[data-bg='white'] .messages--dialogs:not(.archive) .messages__list,
-:root[data-bg='white'] .catalog-library .library-page__page:has(.library-page__list:not(.library-page__list--cards)) {
+:root[data-bg='white'] .catalog-library .library-page__page:has(.catalog-test-tiles) {
   background: var(--bg-raised);
-}
-
-[data-pm] .catalog-library .library-page__list:not(.library-page__list--cards) .test-card__title {
-  font-weight: 600;
-  letter-spacing: -0.01em;
 }
 
 .messages--dialogs .messages__list .chat-item--unread .chat-item__time {

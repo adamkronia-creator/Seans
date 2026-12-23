@@ -87,11 +87,6 @@
   --sheet-max-h: calc(100dvh - var(--sheet-top) - var(--sheet-inset) - var(--safe-bottom)); /* самая большая высота листа */
 }
 
-/* По 8 px сверху и снизу соседних строк дают интервал 16 px. */
-.library-page__list:not(.library-page__list--cards) {
-  --row-pad-y: var(--space-2);
-}
-
 /* Шапка вложенного экрана: «назад» слева, название, действия справа. Положение (absolute или в потоке) задаёт сам экран */
 [data-pm] :is(.fp__header, .pe__header, .test-settings__header) {
   align-items: center;
