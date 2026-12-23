@@ -49,8 +49,14 @@ export function TaskResult({ resultId, onBack }: TaskResultProps) {
   }
 
   const form = data.formCount && result.form === JOURNAL_FORM ? '1' : result.form;
-  return <TaskReport task={task} data={data} form={form} values={result.values} options={own?.options}
-    info={result.info} record={result.record} onBack={onBack} />;
+  return (
+    <section className="test-settings test-settings--compact test-document result-document task-document">
+      <TestWallpaper testId={getTaskVariant(task.id)?.baseId ?? task.id} />
+      <QuestionSize />
+      <TaskReport task={task} data={data} form={form} values={result.values} options={own?.options}
+        info={result.info} record={result.record} onBack={onBack} />
+    </section>
+  );
 }
 
 interface TaskReportProps {
@@ -120,12 +126,8 @@ export function TaskReport({ task, data, form, values, options, info, record, on
   );
 
   return (
-    <section className="test-settings test-settings--compact test-document result-document task-document">
-      <TestWallpaper testId={getTaskVariant(task.id)?.baseId ?? task.id} />
-      <QuestionSize />
-      <div className="test-report task-form-page">
-        <TestFeed test={task} kind="task" phase={phase} position={position} onBack={onBack} sections={[[phase, content]]} />
-      </div>
-    </section>
+    <div className="test-report task-form-page">
+      <TestFeed test={task} kind="task" phase={phase} position={position} onBack={onBack} sections={[[phase, content]]} />
+    </div>
   );
 }

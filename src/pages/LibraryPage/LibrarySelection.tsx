@@ -1,22 +1,19 @@
 import { useTabAction } from '../../components/TabBar/useTabAction';
-import Settings from '../../assets/icons/solar/settings.svg?react';
+import { SendSheet } from '../../components/TestSettings/SendSheet';
 import Close from '../../assets/icons/solar/close.svg?react';
-import type { BatchOptions } from '../../components/TestSettings/SendBatch';
+import { sendLibraryItem } from '../../data/sendMaterials';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { TaskHeart } from '../../components/LibraryCard/FavoriteButton';
 import IconPin from '../../assets/icons/solar/pin.svg?react';
 import IconAddFolder from '../../assets/icons/solar/add-folder.svg?react';
 import { Badge } from '../../components/Badge/Badge';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { IconFolderPlus } from '../../components/FolderMenu/FolderIcons';
 import { setFolderItems, useFolders, type FolderScope } from '../../data/folders';
 import type { LibraryItem } from '../../data/library';
 import { plural } from '../../data/taskValues';
 import { guardBack } from '../../router';
-
-/** Окно настроек тянет за собой экраны настройки теста и задания: грузится только когда понадобилось */
-const SendBatchSheet = lazy(() => import('../../components/TestSettings/SendBatch').then((m) => ({ default: m.SendBatchSheet })));
 
 interface Options {
   kind: 'test' | 'task';
@@ -33,11 +30,10 @@ interface Options {
   canSend: (item: LibraryItem) => boolean;
 }
 
-function SendBar({ open, clear }: { open: (stage: 'settings' | 'recipients') => void; clear: () => void }) {
-  useTabAction({ icon: 'send', label: 'Отправить', disabled: false, onClick: () => open('recipients'), onLeave: clear });
+function SendBar({ open, clear }: { open: () => void; clear: () => void }) {
+  useTabAction({ icon: 'send', label: 'Отправить', disabled: false, onClick: open, onLeave: clear });
   return (
     <div className="library-send settings-actions">
-      <button type="button" onClick={() => open('settings')}><Settings aria-hidden="true" />Настройки</button>
       <button type="button" onClick={clear}><Close aria-hidden="true" />Отмена</button>
     </div>
   );
@@ -46,8 +42,7 @@ function SendBar({ open, clear }: { open: (stage: 'settings' | 'recipients') => 
 export function useLibrarySelection(o: Options) {
   const [ids, setIds] = useState<string[]>([]);
   const [menu, setMenu] = useState<{ rect: DOMRect; opener: HTMLElement } | null>(null);
-  const [stage, setStage] = useState<null | 'recipients' | 'settings'>(null);
-  const [saved, setSaved] = useState<BatchOptions>({});
+  const [sending, setSending] = useState(false);
   const sent = useRef(false);
   const folders = useFolders(o.scope);
   const selecting = ids.length > 0;
@@ -56,12 +51,9 @@ export function useLibrarySelection(o: Options) {
 
   const toggle = useCallback((item: LibraryItem) => setIds((prev) => (prev.includes(item.id) ? prev.filter((id) => id !== item.id) : [...prev, item.id])), []);
   const clear = useCallback(() => {
-    setStage(null);
+    setSending(false);
     setIds([]);
   }, []);
-  useEffect(() => {
-    if (!selecting) setSaved({});
-  }, [selecting]);
 
   /** Долгое нажатие: выбирает строку. Список тут же сдвигается (истории сворачиваются), и отпускание пальца может попасть в соседнюю строку, поэтому
       клик сразу после него (пока палец на экране и ещё 400 мс после) не считается нажатием */
@@ -90,10 +82,10 @@ export function useLibrarySelection(o: Options) {
 
   useEffect(() => {
     if (!selecting) return;
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && !menu && !stage && clear();
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && !menu && !sending && clear();
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [selecting, menu, stage, clear]);
+  }, [selecting, menu, sending, clear]);
 
   // Выбранный материал мог исчезнуть из каталога: берём только те, что есть
   const picked = ids.map((id) => o.byId.get(id)).filter((x): x is LibraryItem => Boolean(x));
@@ -162,10 +154,10 @@ export function useLibrarySelection(o: Options) {
       },
     }));
     const sendable = picked.filter(o.canSend);
-    const open = (next: 'recipients' | 'settings') => {
+    const open = () => {
       if (!sendable.length) return o.say(o.kind === 'task' ? 'У выбранных заданий пока нет настроек для отправки' : 'Выбранное нельзя отправить');
       sent.current = false;
-      setStage(next);
+      setSending(true);
     };
     return (
       <>
@@ -177,20 +169,18 @@ export function useLibrarySelection(o: Options) {
             onClose={() => setMenu(null)}
           />
         )}
-        {!stage && <SendBar open={open} clear={clear} />}
-        {stage && (
-          <Suspense fallback={null}>
-            <SendBatchSheet kind={o.kind} items={sendable} stage={stage} saved={saved}
-              onSave={(options) => { setSaved(options); setStage(null); }}
-              onSent={() => { sent.current = true; }}
-              onClose={() => {
-                setStage(null);
-                if (sent.current) {
-                  clear();
-                  if (n > sendable.length) o.say(`Без настроек пропущено: ${n - sendable.length}`);
-                }
-              }} />
-          </Suspense>
+        {!sending && <SendBar open={open} clear={clear} />}
+        {sending && (
+          <SendSheet fromLibrary noun={o.kind === 'test' ? 'тесты' : 'задания'}
+            onDeliver={(chatId) => {
+              sendable.forEach((item) => sendLibraryItem(chatId, o.kind, item));
+              sent.current = true;
+            }}
+            onClose={() => {
+              if (!sent.current) return setSending(false);
+              clear();
+              if (n > sendable.length) o.say(`Без настроек пропущено: ${n - sendable.length}`);
+            }} />
         )}
       </>
     );

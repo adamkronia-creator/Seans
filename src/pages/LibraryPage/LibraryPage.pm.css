@@ -191,6 +191,10 @@
   mask-composite: intersect;
 }
 
+.library-send > button {
+  grid-column: 2;
+}
+
 .library-send.settings-actions {
   position: absolute;
   inset-inline: var(--page-gutter);

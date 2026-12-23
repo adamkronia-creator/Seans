@@ -38,7 +38,7 @@ export function TaskDownloadSheet(props: TaskDownloadSheetProps) {
 
   return (
     <>
-      <div className="test-settings__cta settings-actions print-actions" role="group" aria-label="Печать">
+      <div className="test-settings__cta settings-actions" role="group" aria-label="Печать">
         <button type="button" disabled={pending !== null} onClick={() => void download('docx')}>.DOCX</button>
         <button type="button" disabled={pending !== null} onClick={() => void download('pdf')}>.PDF</button>
       </div>

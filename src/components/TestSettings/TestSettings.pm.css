@@ -351,7 +351,6 @@
    Линий нет ни под названием блока, ни между строками: ни полных, ни от поля до края */
 [data-pm] .blank-card,
 [data-pm] .test-settings__scroll > :is(.blank-card, ul.ts-card):first-child,
-[data-pm] .ts-card.ts-message-card,
 [data-pm] ul.ts-card {
   display: flex;
   flex-direction: column;

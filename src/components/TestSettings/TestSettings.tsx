@@ -9,22 +9,21 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentType
 import { IconTestChevronDown } from '../icons';
 import { OptionHelp } from '../OptionHelp/OptionHelp';
 import { HelpContext } from '../OptionHelp/HelpScenes';
-import { SELF_ID } from '../../data/chats';
 import { PreviewSheet, SendSheet } from './SendSheet';
-import { sendMessage } from '../../data/chatStore';
-import { logStep } from '../../data/clientStore';
+import { sendTest } from '../../data/sendMaterials';
 import type { LibraryTest } from '../../data/library';
 import { DEFAULT_SENT_OPTIONS, type Message } from '../../data/messages';
 import { MESSAGE_LIMIT, testSettings } from '../../data/testSettings';
 import { testBlank } from '../../data/testBlank';
 import { SAVE_BLANK_LABEL, type OptionHelpId } from '../../data/optionHelp';
 import { TestBlank } from './TestBlank';
-import { completionOptions, needsCompletionText, blindTitle, type ResultMode } from '../../data/resultMode';
+import { completionOptions, needsCompletionText, type ResultMode } from '../../data/resultMode';
 import { TestHeader, type TestProgress } from './TestHeader';
 import { TestPreview } from './TestPreview';
 import { ScrollHost } from '../ScrollHost/ScrollHost';
 import { TestPass } from './TestPass';
-import { TestReport, TestResult } from './TestResult';
+import { TestConclusion } from './TestConclusion';
+import { TestResult } from './TestResult';
 import { conclusionFor } from '../../data/conclusions';
 import { consumePass, formHint, getPendingPass, getRun } from '../../data/selfTest';
 import { Toast } from '../Toast/Toast';
@@ -262,39 +261,6 @@ export function SettingChoice<T extends string>({ Icon, label, hint, value, opti
   );
 }
 
-/** Поле, которое растёт по тексту */
-export function MessageField({ value, onChange, limit = MESSAGE_LIMIT, id = 'ts-message', readOnly = false }: { value: string; onChange: (v: string) => void; limit?: number; id?: string; readOnly?: boolean }) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const fit = () => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
-  };
-  useLayoutEffect(fit, [value]);
-  // Ширина поля устанавливается уже после первой отрисовки (и при повороте экрана): высоту считаем заново
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new ResizeObserver(fit);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  return (
-    <textarea
-      ref={ref}
-      id={id}
-      className="ts-message__input"
-      rows={1}
-      maxLength={limit}
-      value={value}
-      readOnly={readOnly}
-      aria-label="Сообщение для клиента"
-      onChange={(e) => onChange(e.target.value)}
-    />
-  );
-}
-
 /**
  * Экран «Настройка теста»: шапка с названием и сердечком, описание, шкалы, параметры,
  * сообщение клиенту, переключатели и кнопка «Пройти или отправить» над нижней панелью.
@@ -336,19 +302,9 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
     toastTimer.current = window.setTimeout(() => setToast(null), 2600);
   };
 
-  /** Тест уходит одному получателю, когда у него заполнилась обводка кнопки в окне «Отправить» */
-  const deliver = (id: string) => {
-    // В чат уходит карточка теста: сообщение клиенту, если оно включено, стоит в ней текстом, а настройки,
-    // с которыми тест ушёл, лежат в ней же (их показывает кнопка «Настройки теста»)
-    sendMessage(id, messageOn ? message : '', undefined, {
-      test: test.id,
-      testKind: 'sent',
-      ...(id === SELF_ID ? { toSelf: true } : {}),
-      testOptions: { blind, ...(blind ? { blindTitle: blindTitle() } : {}), ...completionOptions(completion), saveBlank, shuffle, ...(data.forms ? { form } : {}) },
-    });
-    // Журнал действий (история, вкладка «Тесты») пока ведётся только у Максима
-    if (id === 'maxim') logStep('test', test.id, 'sent');
-  };
+  const deliver = (id: string) => sendTest(id, test.id, messageOn ? message : '', {
+    blind, ...completionOptions(completion), saveBlank, shuffle, ...(data.forms ? { form } : {}),
+  });
   const testUrl = `${window.location.href.split('#')[0]}#/tests/${test.id}`;
 
   // Бланк, заключение и прохождение открываются как следующий экран: выезжают справа, «назад» возвращает к настройкам
@@ -378,7 +334,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   const closeResult = () => passRequest ? onBack() : transition(() => setResultId(null), 'back');
   useBackHandler(Boolean(resultId) || view !== 'settings', resultId ? closeResult : stepBack);
   // Свайп вправо на настройке, бланке и примере заключения — тот же «назад», что стрелка в шапке
-  useSwipeBack('.test-settings', !resultId && (view === 'settings' || view === 'blank' || view === 'conclusion'), () =>
+  useSwipeBack('.test-settings', !resultId && sheet === null && (view === 'settings' || view === 'blank' || view === 'conclusion'), () =>
     view === 'settings' ? onBack() : openView('settings'),
   );
 
@@ -391,9 +347,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
     );
   }
 
-  if (view === 'conclusion' && conclusion) {
-    return <TestReport test={test} data={conclusion} form={form} position={reportPosition} onBack={stepBack} example />;
-  }
+  const showActions = !locked && view !== 'pass';
 
   // При прохождении из сообщения скрываем «Избранное», а в слепом тесте ещё и название методики.
   const live = Boolean(passRequest) && view === 'pass';
@@ -413,7 +367,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
     <section data-saving={leaving || undefined} className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
       <TestWallpaper testId={live && passRequest?.blind ? undefined : test.id} />
       {view !== 'settings' && <QuestionSize />}
-      {view !== 'settings' && (view !== 'pass' || !blank) && header()}
+      {view !== 'settings' && view !== 'conclusion' && (view !== 'pass' || !blank) && header()}
 
       {view === 'pass' && blank ? (
         <TestPass
@@ -435,6 +389,8 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
             }, 'forward');
           }}
         />
+      ) : view === 'conclusion' && conclusion ? (
+        <TestConclusion data={conclusion} form={form} report={{ test, onBack: stepBack, position: reportPosition }} />
       ) : view === 'blank' && blank ? (
         <ScrollHost className="test-settings__scroll ts-material-page" key="blank">
           <TestBlank data={blank} />
@@ -511,15 +467,14 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         }
       />
 
-      {locked ? (
-        <div className="ts-watermark" aria-hidden="true" />
-      ) : (
-        (sheet === null || sheet === 'preview') && <SettingsActions open={setSheet} disabled={missingText} hasBlank={Boolean(blank)} />
-      )}
+      {locked && <div className="ts-watermark" aria-hidden="true" />}
       </>
       )}
 
-      {toast && <Toast text={toast} className={view === 'settings' ? 'test-settings__toast--cta' : undefined} />}
+      {showActions && (sheet === null || sheet === 'preview') && (
+        <SettingsActions open={setSheet} disabled={missingText} hasBlank={Boolean(blank)} />
+      )}
+      {toast && <Toast text={toast} className={showActions ? 'test-settings__toast--cta' : undefined} />}
 
       {sheet === 'download' && blank && (
         <TaskDownloadSheet title={test.title} form={form} blank={blank} onClose={() => setSheet(null)} />

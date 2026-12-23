@@ -13,7 +13,6 @@ import { TestBlank } from './TestBlank';
 import { TestHeader } from './TestHeader';
 import { MaterialLinks } from './SettingsPanels';
 import { QuestionSize } from './QuestionSize';
-import type { FeedNavigation } from './TestSettingsFeed';
 import { TestConclusion } from './TestConclusion';
 import './TestSettings.css';
 import './TestSettings.pm.css';
@@ -84,25 +83,12 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
     );
   }
 
-  return <TestReport test={test} data={data} form={result.form} position={position} onBack={onBack}
-    previous={own?.previous} onOpenBlank={openBlank} />;
-}
-
-interface TestReportProps extends FeedNavigation {
-  data: ConclusionData;
-  form: string;
-  example?: boolean;
-  previous?: Record<string, number>;
-  onOpenBlank?: () => void;
-}
-
-export function TestReport({ test, data, form, position, onBack, example, previous, onOpenBlank }: TestReportProps) {
   return (
     <section className="test-settings test-settings--compact test-document result-document">
       <TestWallpaper testId={test.id} />
       <QuestionSize />
-      <TestConclusion previous={previous} data={data} form={form} report={{ test, result: !example, onBack, position }}
-        onOpenBlank={onOpenBlank} />
+      <TestConclusion previous={own?.previous} data={data} form={result.form} report={{ test, result: true, onBack, position }}
+        onOpenBlank={openBlank} />
     </section>
   );
 }

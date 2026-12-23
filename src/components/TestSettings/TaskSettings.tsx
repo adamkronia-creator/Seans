@@ -30,8 +30,7 @@ import { useVariantHistory } from './useVariantHistory';
 import { IconFmtUndo, IconFmtRedo } from '../icons';
 import IconVariantCopy from '../../assets/icons/solar/copy.svg?react';
 import IconVariantDelete from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
-import { sendMessage } from '../../data/chatStore';
-import { logStep } from '../../data/clientStore';
+import { sendTask } from '../../data/sendMaterials';
 import { findLibraryTask, type LibraryTask } from '../../data/library';
 import { taskVariantShareUrl } from '../../data/taskVariantLinks';
 import type { Message } from '../../data/messages';
@@ -41,7 +40,6 @@ import {
   exampleValues,
   formText,
   JOURNAL_FORM,
-  permanentNote,
   TASK_DEADLINES,
   TASK_MESSAGE_LIMIT,
   taskSettings,
@@ -201,7 +199,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     setDeleteTarget(item);
     setSheet('delete-variant');
   };
-  const showActions = !locked && view === homeView;
+  const showActions = !locked && view !== 'pass';
   const hasExamples = data.blank.sections(form).some(({ example, fields }) => Boolean(example) || fields.some((field) =>
     (field.kind === 'text' && Boolean(field.example)) ||
     (field.kind === 'entries' && field.groups.some((group) => Boolean(group.example)))
@@ -221,28 +219,14 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
 
   // Сообщение клиенту и, если выбран, срок или правило: клиент видит их в карточке задания
   const note = messageOn ? message.trim() : '';
-  const ruleLine = rule ? permanentNote(rule) : deadline !== TASK_DEADLINES[0] ? `Срок выполнения: ${deadline.toLowerCase()}.` : '';
-  const outgoing = [note, ruleLine].filter(Boolean).join('\n\n');
-
-  /** Задание уходит одному получателю, когда у него заполнилась обводка кнопки в окне «Отправить» */
-  const deliver = (id: string) => {
-    // В чат уходит карточка задания; настройки, с которыми оно ушло, лежат в ней же (их показывает кнопка «Настройки задания»)
-    const messageId = sendMessage(id, outgoing, undefined, {
-      task: task.id,
-      ...(id === SELF_ID ? { toSelf: true } : {}),
-      taskOptions: {
-        ...(data.forms ? { form: assignmentForm, ...(data.formLabel ? { formLabel: data.formLabel } : {}) } : {}),
-        ...options,
-        deadline: rule ? TASK_DEADLINES[0] : deadline,
-        remind: false,
-        note,
-        ...(rule ? { permanent: rule } : {}),
-      },
-    });
-    // Журнал действий (история, вкладка «Задания») пока ведется только у Максима
-    if (messageId && id === 'maxim') logStep('task', task.id, 'sent', rule ? { permanent: rule, assignment: messageId } : undefined);
-    return messageId;
-  };
+  const deliver = (id: string) => sendTask(id, task.id, {
+    ...(data.forms ? { form: assignmentForm, formLabel: data.formLabel } : {}),
+    ...options,
+    deadline: rule ? TASK_DEADLINES[0] : deadline,
+    remind: false,
+    note,
+    ...(rule ? { permanent: rule } : {}),
+  });
   const taskUrl = variant
     ? shared?.variant === variant ? shared.url : undefined
     : `${window.location.href.split('#')[0]}#/tasks/${task.id}`;
@@ -254,11 +238,6 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
         {toast && <Toast text={toast} />}
       </>
     );
-  }
-
-  if (view === 'example') {
-    return <TaskReport task={task} data={data} form={assignmentForm} options={options}
-      values={exampleValues(data, assignmentForm)} onBack={stepBack} />;
   }
 
   const client = incoming ? {
@@ -348,6 +327,9 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
             }, 'forward');
           }}
         />
+      ) : view === 'example' ? (
+        <TaskReport task={task} data={data} form={assignmentForm} options={options}
+          values={exampleValues(data, assignmentForm)} onBack={stepBack} />
       ) : view === 'blank' ? (
         <ScrollHost className="test-settings__scroll task-form-page" key="blank">
           {variantBlank && draft ? (

@@ -369,10 +369,6 @@
 }
 
 /* Сообщение: снизу строка со счётчиком и микрофоном. */
-.ts-message {
-  padding: var(--reading-pad, var(--space-4));
-}
-
 .ts-message__input {
   display: block;
   width: 100%;

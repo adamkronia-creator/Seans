@@ -16,8 +16,12 @@
   scroll-padding-block: calc(var(--feed-bar) + var(--feed-index)) var(--feed-bottom);
 }
 
-[data-pm] :is(.test-settings--sent, .test-report) .test-feed__page {
+[data-pm] :is(.test-settings--sent, .result-document) .test-feed__page {
   --feed-bottom: var(--scroll-bottom-tabbar);
+}
+
+.test-document:has(> .settings-actions) .test-report .test-feed__page {
+  --feed-bottom: calc(var(--scroll-bottom-actions) + var(--size-bar));
 }
 
 .test-feed__bar {
