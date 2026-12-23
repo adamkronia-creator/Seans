@@ -25,16 +25,17 @@
   outline-color: color-mix(in srgb, var(--text-secondary) 28%, transparent);
 }
 
-/* За пределами списка нет невидимых строк, на которые можно случайно нажать
-   между кнопками. Нижняя панель остаётся под системной клавиатурой. */
+/* Область прокрутки всегда заканчивается над кнопками. Клавиатура
+   перекрывает их, поэтому из её высоты вычитаем уже зарезервированное место. */
 [data-task-search] .search-hub > .swipe-pager,
 .sheet-overlay[data-pm] .sheet.filter-sheet[data-task-filters] > .sheet__body {
-  margin-bottom: max(var(--keyboard-cover, 0px), var(--bottom-dock-top) + var(--size-touch));
+  --task-actions-height: calc(var(--bottom-dock-top) + var(--size-touch));
+  margin-bottom: var(--task-actions-height);
 }
 
 [data-pm] .catalog-library[data-task-search] .search-hub .hub-results,
 .sheet-overlay[data-pm] .sheet.filter-sheet[data-task-filters] > .sheet__body {
-  --scroll-bottom-floating: var(--space-4);
+  --scroll-bottom-floating: calc(var(--space-4) + max(0px, var(--keyboard-cover, 0px) - var(--task-actions-height)));
   --floating-list-mask: linear-gradient(transparent, black var(--space-2),
     black calc(100% - var(--space-4)), transparent);
 }
@@ -260,15 +261,6 @@
   [data-task-search] .chat-empty .chat-empty__art { width: var(--space-16); }
 }
 
-[data-task-search] .search-hub[data-keyboard] .chat-empty {
-  padding-block: var(--space-2);
-  margin-block: var(--space-2);
-}
-
-[data-task-search] .search-hub[data-keyboard] .chat-empty__art {
-  width: var(--space-16);
-}
-
 /* Не двигаем нижнюю панель вместе с областью поиска. */
 [data-task-search] .search-hub { animation: none; }
 
@@ -277,8 +269,10 @@
     animation: fade-in var(--dur-quick) ease;
   }
 
-  [data-task-search] .hub-tabs {
-    animation: task-search-enter 200ms var(--ease-ios) backwards;
+  /* При первом открытии поле, капсула и список идут на одинаковое расстояние. */
+  [data-task-search] .hub-tabs,
+  [data-task-search] .search-hub > .swipe-pager {
+    animation: task-search-enter var(--dur-base) var(--ease-ios) backwards;
   }
 
   [data-task-search] .catalog-search .search-field {
@@ -317,7 +311,7 @@
 }
 
 @keyframes task-search-enter {
-  from { opacity: 0; translate: 0 var(--size-touch); }
+  from { opacity: 0; translate: 0 calc(var(--size-touch) + var(--space-3) - var(--safe-top)); }
 }
 
 @keyframes task-action-enter {

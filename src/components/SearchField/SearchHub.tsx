@@ -141,9 +141,12 @@ export function SearchHub({
     const fit = () => {
       const bottom = node.parentElement?.getBoundingClientRect().bottom ?? innerHeight;
       const covered = Math.max(0, bottom - viewport.offsetTop - viewport.height);
-      // Уменьшаем только область выдачи, оставляя нижнюю панель под клавиатурой.
-      if (keyboardOverlay) node.style.setProperty('--keyboard-cover', covered + 'px');
-      else node.style.bottom = covered + 'px';
+      // Как у выбора заданий для сборника, клавиатура добавляет только запас прокрутки.
+      if (keyboardOverlay) {
+        node.style.setProperty('--keyboard-cover', covered > 80 ? covered + 'px' : '');
+        return;
+      }
+      node.style.bottom = covered + 'px';
       node.toggleAttribute('data-keyboard', covered > 80);
     };
     fit();
@@ -158,11 +161,7 @@ export function SearchHub({
   const visits = recent.flatMap((id) => byId.get(id) ?? []);
   const canSelect = top && !index && !showAll && !query.trim() && !filterKey && !pager?.pages[0]?.filtered;
   useLayoutEffect(() => {
-    if (!selected) return;
-    if (!canSelect || !recent.includes(selected)) return cancel();
-    const input = root.current?.parentElement?.querySelector('input[type="search"]');
-    input?.addEventListener('focus', cancel);
-    return () => input?.removeEventListener('focus', cancel);
+    if (selected && (!canSelect || !recent.includes(selected))) cancel();
   }, [canSelect, recent, selected, cancel]);
   const shortcuts = entries.filter((entry) => entry.kind === 'person');
   const selectRecent = (id: string) => {

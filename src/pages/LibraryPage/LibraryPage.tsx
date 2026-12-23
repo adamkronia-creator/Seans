@@ -674,14 +674,24 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
               <SearchField
                 value={view.query}
                 onChange={(value) => {
-                  if (taskSearch) setShowAll(false);
+                  if (taskSearch) {
+                    setExpanded(null);
+                    setShowAll(false);
+                  }
                   setQuery(kind, value);
                 }}
                 placeholder={searchPlaceholder}
                 hints={taskSearch && searching && !activeCount ? TASK_HINTS : undefined}
                 onClear={() => setQuery(kind, '')}
                 inputRef={input}
-                onFocus={() => { stopFolderEdit(); setExpanded(null); setSearching(true); setShowAll(false); }}
+                onFocus={() => {
+                  // Повторное касание поля только открывает клавиатуру.
+                  if (taskSearch && searching) return;
+                  stopFolderEdit();
+                  setExpanded(null);
+                  setSearching(true);
+                  setShowAll(false);
+                }}
                 onDismiss={searching ? closeSearch : undefined}
                 onKeyDown={onKeyDown}
               />

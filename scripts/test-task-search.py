@@ -13,6 +13,14 @@ class StaticFiles(SimpleHTTPRequestHandler):
         pass
 
 
+def keyboard(page, height=None):
+    page.evaluate("""height => {
+        if (height === null) delete visualViewport.height;
+        else Object.defineProperty(visualViewport, 'height', {value: height, configurable: true});
+        visualViewport.dispatchEvent(new Event('resize'));
+    }""", height)
+
+
 def check_search(page, url, reduced):
     page.goto(url)
     field = page.locator('.catalog-search input').first
@@ -25,10 +33,22 @@ def check_search(page, url, reduced):
     expect(listing.get_by_text('Недавние')).to_be_visible()
     page.evaluate('document.fonts.ready')
 
+    field.blur()
+    field.click()
+    keyboard(page, 320)
+    expect(listing.get_by_text('Недавние')).to_be_visible()
+    keyboard(page)
+
     # Пустую выдачу на низком экране не должны перекрывать кнопки.
     field.fill('ыыыыыыыы')
     expect(listing.get_by_text('Ничего не найдено')).to_be_visible()
     expect(listing.locator('.chat-empty p')).to_be_in_viewport(ratio=1)
+    hub.evaluate('e => Promise.all(e.getAnimations({subtree:true}).map(a => a.finished.catch(()=>{})))')
+    empty = listing.locator('.chat-empty')
+    before = empty.bounding_box()
+    keyboard(page, 320)
+    assert empty.bounding_box() == before
+    keyboard(page)
     field.fill('тревога')
     expect(matches.first).to_be_visible()
     assert matches.count() == int(actions.locator('.badge').inner_text())
@@ -54,6 +74,9 @@ def check_search(page, url, reduced):
     expect(listing.locator('.task-filter-options')).to_be_visible()
     if reduced:
         assert not listing.evaluate('el => el.getAnimations({subtree:true}).length')
+    field.click()
+    expect(listing.locator('.task-filter-options')).to_be_visible()
+    field.blur()
     page.go_back()
     expect(listing.locator('.task-filter-options')).to_have_count(0)
     expect(selected).to_have_text('Тревога')
@@ -77,16 +100,27 @@ def check_search(page, url, reduced):
     row = matches.last.bounding_box()
     assert abs(actions.bounding_box()['y'] - row['y'] - row['height'] - 16) < 1, (reduced, actions.bounding_box(), row)
 
-    # Эмуляция клавиатуры уменьшает visualViewport, но не сдвигает нижнюю панель.
-    y = actions.bounding_box()['y']
-    page.evaluate("""() => {
-        Object.defineProperty(visualViewport, 'height', {value: 320, configurable: true});
-        visualViewport.dispatchEvent(new Event('resize'));
-    }""")
-    expect(hub).to_have_attribute('data-keyboard', '')
-    assert actions.bounding_box()['y'] == y
-    box = listing.bounding_box()
-    assert abs(box['y'] + box['height'] - 320) < 1
+    # Повторный фокус не сбрасывает «Показать» и прокрутку. Размеры панели
+    # и элементов не меняются и в промежуточных кадрах открытия клавиатуры.
+    def bounds():
+        return [el.bounding_box() for el in (field, tabs, listing, matches.last, actions)]
+
+    fixed = bounds()
+    field.click()
+    expect(listing.get_by_text('Найдено')).to_be_visible()
+    for height in [page.viewport_size['height'] - 90, 350, 320]:
+        keyboard(page, height)
+        assert bounds() == fixed
+    listing.evaluate('e => e.scrollTop = e.scrollHeight')
+    row = matches.last.bounding_box()
+    assert abs(row['y'] + row['height'] + 16 - 320) < 1
+
+    field.fill('пирог')
+    expect(matches.first).to_contain_text('Пирог ответственности')
+    assert bounds()[:3] == fixed[:3]
+    assert actions.bounding_box() == fixed[-1]
+    keyboard(page)
+    expect(listing).to_have_css('padding-bottom', '16px')
 
 
 if __name__ == '__main__':
