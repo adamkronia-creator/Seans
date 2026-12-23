@@ -45,11 +45,23 @@
   display: block;
   width: var(--favorite-icon-size, var(--size-icon-lg));
   height: var(--favorite-icon-size, var(--size-icon-lg));
+}
+
+.task-heart::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
   background: var(--text-primary);
   mask: url('../../assets/icons/solar/heart.svg') center / contain no-repeat;
 }
 
-.task-heart.is-filled {
+.library-match .task-heart.is-filled,
+:root[data-bg='white'] .task-heart.is-filled {
+  filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--palette-pink) 24%, transparent));
+}
+
+.task-heart.is-filled::before {
   background: linear-gradient(135deg, var(--palette-mix-blossom), var(--palette-pink));
   /* Сохраняем внешний контур при заполнении сердца. */
   mask-image: url('../../assets/icons/solar/heart.svg'), url('../../assets/icons/solar/heart-bold.svg');

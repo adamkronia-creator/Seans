@@ -218,11 +218,7 @@
   flex: none;
 }
 
-.library-match .lib-card__favorite[aria-pressed=true] {
-  filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--palette-pink) 24%, transparent));
-}
-
-.library-match .task-heart:not(.is-filled) {
+.library-match .task-heart:not(.is-filled)::before {
   background: var(--text-icon);
 }
 

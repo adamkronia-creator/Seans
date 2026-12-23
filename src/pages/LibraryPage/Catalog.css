@@ -324,7 +324,7 @@
   background: color-mix(in srgb, var(--palette-white) 90%, transparent);
 }
 
-.catalog-test-tiles .task-heart:not(.is-filled) {
+.catalog-test-tiles .task-heart:not(.is-filled)::before {
   background: #233346;
 }
 
