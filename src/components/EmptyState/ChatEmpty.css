@@ -50,3 +50,18 @@
 .chat-empty__greet:active {
   transform: scale(.95);
 }
+
+[data-pm] .chat-empty[data-search-empty] {
+  width: min(100%, 360px);
+  background: transparent;
+}
+
+.chat-empty[data-search-empty] .chat-empty__art {
+  --icon-stroke: var(--space-2);
+  order: -1;
+}
+
+[data-pm] .chat-empty[data-search-empty] > p {
+  color: var(--text-secondary);
+  text-wrap: balance;
+}

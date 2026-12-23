@@ -19,7 +19,7 @@ import { MessageBubble } from '../MessageBubble/MessageBubble';
 import { MessageInput } from '../MessageInput/MessageInput';
 import { CHATS } from '../../data/chats';
 import type { Message } from '../../data/messages';
-import { lastSeenLabel } from '../../data/contacts';
+import { presenceLabel } from '../../data/contacts';
 import IconForm from '../../assets/icons/solar/document-text.svg?react';
 import './HelpScenes.css';
 
@@ -123,7 +123,7 @@ function ChatScene({ test }: { test: LibraryTest }) {
   return (
     <section className="chat hs__screen">
       <header className="chat__header">
-        <div className="chat__top">
+        <div className="nav-row chat__top">
           <span className="chat__action">
             <IconBack />
           </span>
@@ -131,7 +131,7 @@ function ChatScene({ test }: { test: LibraryTest }) {
             <Avatar src={chat.avatar} alt="" />
             <span className="chat__who">
               <span className="chat__name">{chat.name}</span>
-              <span className="chat__status">{lastSeenLabel(chat.id)}</span>
+              <span className="chat__status">{presenceLabel(chat)}</span>
             </span>
           </span>
           <span className="chat__action">

@@ -1,10 +1,10 @@
-import { IconBackMk } from '../../components/ChatItem/ChatIcons';
+import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { IconPin } from '../../components/icons';
 import { useChat } from '../../data/chatStore';
 import { SHARED_MEDIA } from '../../data/contactShared';
 import { PERSON_PROFILES } from '../../data/contactProfiles';
-import { roleOf } from '../../data/roles';
+import { presenceLabel } from '../../data/contacts';
 import { goBack } from '../../router';
 import { useSwipeBack } from '../../utils/swipeBack';
 import '../ProfilePage/ProfilePage.css';
@@ -21,14 +21,17 @@ export function PersonProfilePage({ chatId }: { chatId: string }) {
   if (!chat) return <section className="profile" />;
 
   const info = PERSON_PROFILES[chatId];
-  const headline = info?.headline ?? roleOf(chat);
+  const headline = presenceLabel(chat);
   const photos = SHARED_MEDIA[chatId] ?? [];
 
   return (
     <section className="profile person">
-      <button type="button" className="person__back" aria-label="Назад" onClick={back}>
-        <IconBackMk />
-      </button>
+      <header className="nav-row fp__header">
+        <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
+          <IconBackMk />
+        </button>
+        <span className="nav-caption">Профиль</span>
+      </header>
       <div className="profile__scroll">
         <div className="profile__top">
           <div className="profile__cover">

@@ -120,7 +120,7 @@
 
 .collection-entry {
   flex: 1;
-  gap: var(--space-4);
+  gap: var(--row-gap);
   width: 100%;
   color: var(--text-primary);
   font: var(--type-body);
@@ -195,7 +195,7 @@
   display: grid;
   flex: 1;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--list-title-gap);
+  gap: var(--field-gap);
   min-width: 0;
   text-align: start;
 }
@@ -295,16 +295,6 @@
 .folder-picker[data-with-tabs] .fp-pick__box:not(.fp-pick__box--on) {
   border: 0;
   box-shadow: inset 0 0 0 0.5px var(--text-icon);
-}
-
-.collection-rows .fs-rec__add {
-  height: var(--space-8);
-  padding-inline: var(--space-3);
-  border: 0;
-  background: var(--glass-chip-active);
-  color: var(--action-primary-text);
-  font: var(--type-body);
-  font-weight: 500;
 }
 
 .collection-samples {

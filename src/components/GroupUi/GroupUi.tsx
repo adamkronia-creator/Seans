@@ -1,9 +1,10 @@
+import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { DockHandle } from '../TabBar/DockHandle';
 import { Children, useEffect, useRef, useState, type ChangeEvent, type ComponentType, type ReactNode, type RefObject, type SVGProps } from 'react';
 import { LineInput } from '../LineInput/LineInput';
 import { createPortal } from 'react-dom';
 import { CATEGORIES } from '../../data/chats';
-import { ME, avatarOf, byName, contactOf, firstNameOf, nameOf, type Contact } from '../../data/contacts';
+import { ME, presenceLabel, avatarOf, byName, contactOf, firstNameOf, nameOf, type Contact } from '../../data/contacts';
 import { useAvatarSrc, useProfile } from '../../data/profile';
 import { initialsAvatar } from '../../utils/initialsAvatar';
 import { squareAvatar } from '../../utils/imageResize';
@@ -11,7 +12,7 @@ import { CropSheet } from '../CropSheet/CropSheet';
 import { plainText } from '../../utils/plainText';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { Avatar } from '../Avatar/Avatar';
-import { IconBackMk } from '../ChatItem/ChatIcons';
+import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
 import { AutoTextarea } from '../EditSheet/AutoTextarea';
 import { Frame } from '../Frame/Frame';
 import { IconEmoji } from '../icons';
@@ -52,7 +53,7 @@ export function SubPage({ title, subtitle, onBack, action, footer, swipe = true,
   useSwipeBack('.fp', swipe, onBack);
   return (
     <section className={`fp gu-page${footer ? '' : ' gu-page--bare'}${className ? ` ${className}` : ''}`}>
-      <header className="fp__header">
+      <header className="nav-row fp__header">
         <button type="button" className="fp__back" aria-label="Назад" onClick={onBack}>
           <IconBackMk />
         </button>
@@ -76,7 +77,7 @@ export function SubPage({ title, subtitle, onBack, action, footer, swipe = true,
   );
 }
 
-/** Круглая стеклянная кнопка справа в шапке */
+/** Кнопка справа в шапке */
 export function HeaderButton({ label, onClick, children, expanded }: { label: string; onClick: (e: React.MouseEvent<HTMLButtonElement>) => void; children: ReactNode; expanded?: boolean }) {
   return (
     <button type="button" className="fp__back" aria-label={label} aria-haspopup={expanded === undefined ? undefined : 'menu'} aria-expanded={expanded} onClick={onClick}>
@@ -252,7 +253,7 @@ interface PersonRowProps {
 /** Строка человека: аватар 48, имя, статус; в режиме выбора слева круглая отметка */
 export function PersonRow({ id, note, pills, check, end, chevron, onClick, presence = true }: PersonRowProps) {
   const name = usePersonName(id);
-  const status = note ?? (id === ME ? 'вы' : contactOf(id)?.status);
+  const status = note ?? (id === ME ? 'Вы' : presenceLabel({ id, online: contactOf(id)?.online }));
   return (
     <Row
       tall
@@ -329,10 +330,11 @@ interface ContactListProps {
 /** Контакты карточками по папкам записной книжки */
 export function ContactList({ contacts, chosen, onPick, none = 'Контактов пока нет.', query }: ContactListProps) {
   const shown = matchContacts(contacts, query);
+  if (!shown.length && query.trim()) return <ChatEmpty scene="search" title="Никого не нашли" />;
   if (shown.length === 0) {
     return (
       <section className="fp__card" aria-label="Контакты">
-        <p className="gu-empty">{contacts.length === 0 ? none : 'Никого не нашли'}</p>
+        <p className="gu-empty">{none}</p>
       </section>
     );
   }
@@ -343,7 +345,7 @@ export function ContactList({ contacts, chosen, onPick, none = 'Контакто
           <h2 className="fp__heading fp__heading--pad">{section.label}</h2>
           <div className="gu-rows gu-rows--inset">
             {section.items.map((c) => (
-              <PersonRow key={c.id} id={c.id} check={chosen ? chosen.includes(c.id) : undefined} note={c.status} onClick={() => onPick(c)} />
+              <PersonRow key={c.id} id={c.id} check={chosen ? chosen.includes(c.id) : undefined} onClick={() => onPick(c)} />
             ))}
           </div>
         </section>

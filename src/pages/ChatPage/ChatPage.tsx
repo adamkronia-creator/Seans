@@ -11,7 +11,7 @@ import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { CrossBar, CrossMenuRow, CrossSheet } from '../../components/CrossPost/CrossPost';
 import { channelOf, countIn, useCommentsStore } from '../../data/comments';
-import { IconCalendarMk, IconBookmarkMk, IconMenuMk, IconSearchMk } from '../../components/ChatItem/ChatIcons';
+import { IconCalendarMk, IconBookmarkMk, IconMenuMk, IconGearMk } from '../../components/ChatItem/ChatIcons';
 import { IconBellLine, IconBellOffLine, IconHourglass, IconInfo, IconLeave, IconPenNew, IconUserPlus } from '../../components/GroupUi/GroupIcons';
 import { LeaveSheet } from '../../components/GroupUi/GroupSheets';
 import { Toast } from '../../components/Toast/Toast';
@@ -21,7 +21,6 @@ import { ChatHistory } from '../../components/ChatHistory/ChatHistory';
 import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
 import { useChatTabs, type SectionId } from '../../data/chatTabs';
 import { SECTION_GROUP, SECTION_ICON, SECTION_LABEL } from './chatSections';
-import { IconGearMk, IconSearchMk as IconSearchMenu } from '../../components/ChatItem/ChatIcons';
 import { Collapse } from '../../components/Collapse/Collapse';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { ChatInfo, ChatNotes, noteText, sectionText } from '../../components/ChatCase/ChatCase';
@@ -1171,7 +1170,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
               <IconBack />
             </button>
             <label className="chat__search-field">
-              <IconSearchMk />
+              <IconSearch />
               <input
                 className="chat__search-input"
                 type="search"
@@ -1210,19 +1209,19 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
             </button></>}
           </div>
         ) : (
-          <div key="top" className="chat__top">
+          <div key="top" className="nav-row chat__top">
             <button type="button" className="chat__action" aria-label="Назад" onClick={() => goBack()}>
               <IconBack />
             </button>
             {/* Фото и имя открывают профиль собеседника (у «Избранного» профиля нет) */}
             {chat.favorites ? (
-              <>
+              <div className="chat__peer">
                 {avatar}
                 <div className="chat__who">
                   <h1 className="chat__name">{chat.name}</h1>
                   <p className="chat__status">{subtitle}</p>
                 </div>
-              </>
+              </div>
             ) : (
               <button
                 type="button"
@@ -1301,7 +1300,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
           items={
             info
               ? [
-                  { key: 'm-search', label: 'Поиск', Icon: IconSearchMenu, run: openSearch },
+                  { key: 'm-search', label: 'Поиск', Icon: IconSearch, run: openSearch },
                   { key: 'm-info', label: kind === 'channel' ? 'О канале' : 'Об общем чате', Icon: IconInfo, run: () => navigate(`/chat/${chatId}/g`) },
                   { key: 'm-mute', label: chat.muted ? 'Включить звук' : 'Отключить звук', Icon: chat.muted ? IconBellLine : IconBellOffLine, run: toggleMute },
                   ...(canInvite(info) ? [{ key: 'm-add', label: kind === 'channel' ? 'Добавить подписчиков' : 'Добавить пользователей', Icon: IconUserPlus, run: () => navigate(`/chat/${chatId}/g/add`) }] : []),
@@ -1315,7 +1314,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
                   },
                 ]
               : [
-            { key: 'm-search', label: 'Поиск', Icon: IconSearchMenu, run: openSearch },
+            { key: 'm-search', label: 'Поиск', Icon: IconSearch, run: openSearch },
             // Порядок меню — порядок вкладок пользователя; отступ там, где меняется смысловая группа
             ...sections.map(({ id, label }, i) => ({
               key: `m-${id}`, active: id === section,

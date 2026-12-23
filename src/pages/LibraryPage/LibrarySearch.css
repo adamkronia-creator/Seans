@@ -150,19 +150,7 @@
 }
 
 [data-pm] [data-library-search] .chat-empty {
-  width: min(100%, 360px);
-  background: transparent;
   margin-block: var(--space-6);
-}
-
-[data-library-search] .chat-empty__art {
-  --icon-stroke: var(--space-2);
-  order: -1;
-}
-
-[data-pm] [data-library-search] .chat-empty > p {
-  color: var(--text-secondary);
-  text-wrap: balance;
 }
 
 [data-library-search] .hub-topic {

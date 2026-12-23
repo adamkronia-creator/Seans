@@ -17,7 +17,7 @@
 .settings-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--tabbar-height);
+  gap: var(--action-columns-gap, var(--tabbar-height));
   pointer-events: none;
 }
 
@@ -29,7 +29,7 @@
 
 [data-pm] .test-document > .test-settings__cta.settings-actions {
   display: grid;
-  gap: var(--tabbar-height);
+  gap: var(--action-columns-gap, var(--tabbar-height));
 }
 
 .settings-actions > button {
@@ -70,7 +70,7 @@
 
 @media (max-width: 352px) {
   .settings-actions > button { gap: var(--space-1); font-size: 13px; }
-  .action-dock .settings-actions { gap: var(--size-control); }
+  .settings-actions { --action-columns-gap: var(--size-control); }
 }
 
 @media (max-width: 312px) {

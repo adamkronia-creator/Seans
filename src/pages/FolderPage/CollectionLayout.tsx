@@ -21,7 +21,7 @@ export function CollectionHeader({ title }: { title: string }) {
     <>
       <TestWallpaper />
       <header className="collection-header task-pass-header">
-        <div className="task-pass-header__row">
+        <div className="nav-row task-pass-header__row">
           <button type="button" className="task-pass-header__action task-header-disc task-header-disc--start"
             aria-label="Назад" onClick={() => goBack('/')}>
             <ArrowLeft aria-hidden="true" />

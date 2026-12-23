@@ -73,7 +73,7 @@ export function ChatsHeader({
           </div>
         </>
       ) : (
-        <div key="main" className={`chats-header__top task-pass-header__row${back ? ' chats-header__top--back' : ''}`}>
+        <div key="main" className={`nav-row chats-header__top task-pass-header__row${back ? ' chats-header__top--back' : ''}`}>
           {leading ?? storyAvatar ?? (
             <button type="button" className="task-pass-header__action task-header-disc task-header-disc--start chats-header__task-profile"
               aria-label="Открыть профиль" onClick={onAvatarClick}>

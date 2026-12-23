@@ -1007,7 +1007,7 @@
 }
 
 @media (max-width: 360px) {
-  .chat__search-field > svg {
+  .chat__search-field:has(.chat__search-input:not(:placeholder-shown)) > svg {
     display: none;
   }
 

@@ -1,10 +1,11 @@
+import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { getChat, useChat, useChats } from '../../data/chatStore';
 import { useFolder, useFolderSections, useFolders, type FolderPaint } from '../../data/folders';
 import { canWrite, getGroup } from '../../data/groups';
 import { useAvatarSrc } from '../../data/profile';
-import { roleOf } from '../../data/roles';
+import { recipientStatus } from '../../data/contacts';
 import { transition } from '../../utils/transition';
 import { navigate } from '../../router';
 import Link from '../../assets/icons/solar/link-minimalistic-2.svg?react';
@@ -122,7 +123,7 @@ export function SendSheet(delivery: DeliveryProps) {
     { id: SELF_ID, name: 'Себе', note: 'Избранное', avatar: myAvatar },
     ...candidates
       .filter((c) => !c.favorites && !c.blocked && (!c.archived || c.id === chatId) && canWrite(getGroup(c.id)))
-      .map((c) => ({ id: c.id, name: c.name, note: roleOf(c), avatar: c.avatar })),
+      .map((c) => ({ id: c.id, name: c.name, note: recipientStatus(c), avatar: c.avatar })),
   ];
   if (chatId) rows.sort((a, b) => Number(b.id === chatId) - Number(a.id === chatId));
   const [query, setQuery] = useState('');
@@ -225,7 +226,7 @@ export function SendSheet(delivery: DeliveryProps) {
               return <li key={r.id} className="send-row">{content}{action(r.id)}</li>;
             })}
           </ul>
-          {shown.length === 0 && <p className="send-empty">{q ? 'Никого не нашли' : 'В этой папке нет доступных чатов'}</p>}
+          {shown.length === 0 && (q ? <ChatEmpty scene="search" title="Никого не нашли" /> : <p className="send-empty">В этой папке нет доступных чатов</p>)}
         </div>
       ),
     };

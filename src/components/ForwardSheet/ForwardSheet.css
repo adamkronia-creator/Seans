@@ -27,13 +27,6 @@
   display: none;
 }
 
-.fwd-page__empty {
-  margin: 0;
-  padding: var(--space-8) var(--page-gutter);
-  color: var(--text-secondary);
-  text-align: center;
-}
-
 .fwd-page__bar {
   position: absolute;
   right: 0;

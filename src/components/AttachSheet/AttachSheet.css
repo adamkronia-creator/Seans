@@ -107,7 +107,7 @@
 .at-row {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--row-gap);
   width: 100%;
   color: var(--text-primary);
   text-align: left;
@@ -115,13 +115,14 @@
 
 .at-row__avatar {
   flex: none;
-  width: var(--list-avatar-size);
-  height: var(--list-avatar-size);
+  width: var(--size-avatar);
+  height: var(--size-avatar);
   border-radius: var(--radius-full);
   object-fit: cover;
 }
 
 .at-row__text {
+  gap: var(--field-gap);
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -143,14 +144,6 @@
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-}
-
-.at-empty {
-  margin: 0;
-  padding: var(--space-4) 0;
-  color: var(--text-secondary);
-  font: var(--type-body);
-  text-align: center;
 }
 
 /* Выбранная плитка в окнах «Фото профиля», «Обложка» и «Фон приложения»: рамка внутри плитки и галочка в углу */

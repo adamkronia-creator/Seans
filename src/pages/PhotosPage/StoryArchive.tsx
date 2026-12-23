@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 import { useRef, useState } from 'react';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { Frame } from '../../components/Frame/Frame';
-import { IconBack } from '../../components/icons';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { CollectionNameSheet } from '../../components/Profile/AlbumSheets';
 import { CollectionCaption } from '../../components/Profile/CollectionCaption';
 import { PHOTO_PATHS } from '../../components/Profile/PhotoTabs';
@@ -66,7 +66,7 @@ export function StoryArchive({ folderId, gallery }: { folderId?: string; gallery
   const close = () => setSheet(null);
 
   const header = (
-    <header className="fp__header">
+    <header className="nav-row fp__header">
       <button type="button" className="fp__back" aria-label="Назад" onClick={back}><IconBack /></button>
       <h1 className="fp__title">{folder?.name ?? (folderId ? 'Папка историй' : 'Фото и альбомы')}</h1>
       {folder && <button type="button" className="fp__back" aria-label="Настроить папку историй" onClick={() => setSheet('name')}><IconPencil /></button>}

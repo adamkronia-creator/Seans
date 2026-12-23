@@ -49,7 +49,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   if (!result || !test) {
     return (
       <section className="test-settings test-settings--compact test-document result-document">
-        <ActivityHeader title="Заключение" subtitle="Диагностика" onBack={onBack} />
+        <ActivityHeader subtitle="Диагностика" onBack={onBack} />
         <EmptyState icon={<IconSearch />} title="Результат не найден" text="Запись недоступна в этой вкладке." />
       </section>
     );

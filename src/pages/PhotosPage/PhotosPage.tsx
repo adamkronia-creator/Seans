@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 import { useRef, useState, type ChangeEvent } from 'react';
 
 import { EmptyState } from '../../components/EmptyState/EmptyState';
-import { IconBack } from '../../components/icons';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { AlbumCover } from '../../components/Profile/AlbumCover';
 import { AlbumMoveSheet, AlbumNameSheet, AlbumPhotosSheet } from '../../components/Profile/AlbumSheets';
 import { CollectionCaption } from '../../components/Profile/CollectionCaption';
@@ -217,7 +217,7 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
   }
 
   const header = (
-    <header className="fp__header">
+    <header className="nav-row fp__header">
       {selecting ? (
         <button type="button" className="ph__cancel" onClick={leave}>
           Отмена

@@ -15,7 +15,7 @@ import { IconEmoji } from '../../components/icons';
 import { EmojiPanel } from '../../components/MessageInput/EmojiPanel';
 import { IconCheck, IconPlusLine } from '../../components/Profile/ProfileIcons';
 import { FolderRemoval } from '../../components/FolderMenu/FolderRemoval';
-import { type ChatCategory } from '../../data/chats';
+import { recipientStatus } from '../../data/contacts';
 import { getChats } from '../../data/chatStore';
 import {
   FOLDER_NAME_MAX,
@@ -58,8 +58,6 @@ interface Entry {
   note: string;
   visual: ReactNode;
 }
-
-const ROLES: Record<ChatCategory, string> = { clients: 'Клиент', colleagues: 'Коллега', seminars: 'Семинар' };
 
 const VISUAL = 48;
 
@@ -212,7 +210,7 @@ function entriesOf(scope: FolderScope): Entry[] {
     return getChats().filter((chat) => !chat.favorites && !chat.empty).map((chat) => ({
       id: chat.id,
       title: chat.name,
-      note: chat.kind ? (chat.kind === 'group' ? 'Общий чат' : 'Канал') : chat.category ? ROLES[chat.category] : '',
+      note: recipientStatus(chat),
       visual: <Avatar src={chat.avatar} size={VISUAL} />,
     }));
   }

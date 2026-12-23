@@ -1,10 +1,11 @@
+import { presenceLabel } from '../../data/contacts';
 import { anchorToggle } from '../../utils/anchorToggle';
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Collapse } from '../../components/Collapse/Collapse';
 import { ContactSheetsHost } from './ContactSheetsHost';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { IconArchive, IconBellOff, IconBellOn, IconPinned, IconUnarchive } from '../../components/FolderMenu/FolderIcons';
-import { IconBackMk } from '../../components/ChatItem/ChatIcons';
+import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
 import { linksIn, SHARED_FILES, SHARED_LINKS, SHARED_MEDIA } from '../../data/contactShared';
@@ -150,10 +151,11 @@ export function ContactPage({ chatId }: { chatId: string }) {
   return (
     <section ref={setScreen} className="fp ct ct--contact">
       {/* «Назад» и «⋯» справа, как в шапке открытого чата */}
-      <header className="fp__header ct__bar">
+      <header className="nav-row fp__header ct__bar">
         <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
           <IconBackMk />
         </button>
+        <span className="nav-caption">Контакт</span>
         <button
           type="button"
           className="fp__back"
@@ -174,7 +176,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
           <div className="ct__id">
             <h1 className="ct__name">{chat.name}</h1>
             <p className="ct__status">
-              {roleOf(chat)} · {chat.online ? 'в сети' : 'был(а) недавно'}
+              {presenceLabel(chat)}
             </p>
           </div>
         </div>

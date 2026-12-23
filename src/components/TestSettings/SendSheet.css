@@ -144,18 +144,8 @@
   color: var(--text-link);
 }
 
-[data-pm] .send-row__button {
-  position: relative;
-  flex-shrink: 0;
-  width: 120px; /* одной ширины в трёх состояниях: «Отправить», «Отменить», «Открыть чат» */
-  height: var(--size-control-sm);
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--accent-gradient-chip);
-  color: var(--action-primary-text);
-  font: var(--type-label);
-  white-space: nowrap;
+.send-row__button {
+  width: 120px; /* «Отправить», «Отменить» и «Открыть чат» */
   transition: background-color var(--dur-quick), color var(--dur-quick);
 }
 
@@ -182,7 +172,7 @@
   y: 1px;
   width: calc(100% - 2px); /* grid:ok — рамка 1 внутри кнопки */
   height: calc(100% - 2px); /* grid:ok — рамка 1 внутри кнопки */
-  rx: var(--radius-md);
+  rx: var(--radius-full);
   fill: none;
   stroke: currentColor;
   stroke-width: 2px;

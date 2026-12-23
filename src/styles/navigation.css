@@ -1,0 +1,153 @@
+/* Общая геометрия белой темы. Обе боковые колонки резервируют место
+   для более широкой стороны, даже когда второй кнопки нет. */
+:root[data-bg='white'] [data-pm] {
+  --header-h: calc(var(--safe-top) + var(--size-bar));
+  --search-inset: var(--space-4);
+}
+
+:root[data-bg='white'] [data-pm] .nav-row {
+  --side: var(--size-touch);
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+  align-items: center;
+  justify-items: center;
+  gap: var(--space-1);
+  height: var(--size-bar);
+  padding: 0 var(--page-gutter);
+}
+
+:root[data-bg='white'] [data-pm] .nav-row:is(.fp__header, .pe__header, .test-feed__bar) {
+  height: calc(var(--safe-top) + var(--size-bar));
+  padding-top: var(--safe-top);
+  border: 0;
+  background: var(--bg-bar);
+  box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border-subtle);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-bg='white'] [data-pm] .nav-row.test-feed__bar::after {
+  content: none;
+}
+
+:root[data-bg='white'] [data-pm] .nav-row > :first-child { justify-self: start; }
+:root[data-bg='white'] [data-pm] .nav-row > :nth-child(3):not(.test-pass__bar) {
+  grid-column: 3;
+  justify-self: end;
+}
+
+:root[data-bg='white'] [data-pm] .nav-row > :is(.fp__back, .pe__back, .chat__action, .test-feed__back, .chats-header__action) {
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--size-icon-lg);
+}
+
+:root[data-bg='white'] [data-pm] .nav-row > :is(.fp__back, .pe__back, .chat__action, .chats-header__action) svg {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+}
+
+:root[data-bg='white'] [data-pm] .nav-row .task-header-disc--start {
+  inset-inline-start: 0;
+  color: var(--text-primary);
+}
+
+:root[data-bg='white'] [data-pm] .nav-row :is(.nav-caption, .fp__who, .pe__who, .chats-header__task-heading, .chat__who, h1) {
+  min-width: 0;
+  max-width: 100%;
+  text-align: center;
+}
+
+:root[data-bg='white'] [data-pm] .nav-row :where(h1, .nav-caption, .chat__name, .fp__subtitle, .pe__subtitle, .chats-header__status, .chat__status) {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: var(--type-bar-status);
+  letter-spacing: 0;
+}
+
+:root[data-bg='white'] [data-pm] .nav-row :is(h1, .nav-caption, .chat__name) {
+  font: var(--type-bar-title);
+  font-size: var(--font-size-md);
+  line-height: var(--space-5);
+  color: var(--text-primary);
+}
+
+:root[data-bg='white'] [data-pm] .nav-row:has(.task-settings__variant-actions, .catalog-layout, .chats-header__tools) {
+  --side: calc(2 * var(--size-control) + var(--space-2));
+}
+
+:root[data-bg='white'] [data-pm] .nav-row:has(.task-pass-header__steps, .ph__cancel) {
+  --side: var(--space-16);
+}
+
+:root[data-bg='white'] [data-pm] .nav-row .chat__peer {
+  max-width: 100%;
+  justify-content: center;
+}
+
+:root[data-bg='white'] [data-pm] .nav-row > :is(.fp__back, .chat__action, .pe__back):not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+:root[data-bg='white'] [data-pm] .ct .ct__scroll {
+  padding-top: var(--header-h);
+}
+
+:root[data-bg='white'] [data-pm] .person .nav-row {
+  position: relative;
+  flex: none;
+}
+
+/* Капсула с лупой. При переходе в поиск на месте лупы появляется кнопка возврата. */
+:root[data-bg='white'] [data-pm] :is(.search-field, .chat__search-field) {
+  height: var(--size-touch);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--controls-fill);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+  box-shadow: none;
+}
+
+:root[data-bg='white'] [data-pm] :is(.search-field:has(.search-field__icon), .chat__search-field) {
+  padding-inline-start: var(--search-inset);
+  gap: var(--search-inset);
+}
+
+:root[data-bg='white'] [data-pm] :is(.search-field, .chat__search-field):focus-within {
+  outline-color: var(--border-focus);
+}
+
+:root[data-bg='white'] [data-pm] .gu-search {
+  margin-inline: calc(var(--chip-capsule-inset) - var(--page-gutter));
+}
+
+:root[data-bg='white'] [data-pm] .search-field__icon {
+  color: var(--text-secondary);
+  font-size: var(--size-icon);
+}
+
+/* Имя и статус в списках людей оформлены как в выборе получателя. */
+:root[data-bg='white'] [data-pm] .avatar + .collection-copy {
+  gap: 0;
+}
+
+:root[data-bg='white'] [data-pm] :is(.gu-row:has(.gu-row__name), .send-row, :is(.fp-pick__row, .collection-entry):has(> .avatar)) {
+  gap: var(--space-4);
+}
+
+:root[data-bg='white'] [data-pm] :is(.gu-row__title:has(.gu-row__name), .send-row__name, .avatar + .collection-copy strong) {
+  font: var(--font-weight-medium) var(--font-size-md)/var(--line-height-md) var(--font-sans);
+}
+
+:root[data-bg='white'] [data-pm] :is(.gu-row__note, .send-row__note) {
+  font: var(--type-list-preview);
+}

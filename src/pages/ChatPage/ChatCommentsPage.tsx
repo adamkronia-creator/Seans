@@ -80,7 +80,7 @@ export function ChatCommentsPage({ chatId, postId }: { chatId: string; postId: s
   return (
     <section className="chat ccm">
       <header className="chat__header">
-        <div className="chat__top">
+        <div className="nav-row chat__top">
           <button type="button" className="chat__action" aria-label="Назад" onClick={back}>
             <IconBack />
           </button>

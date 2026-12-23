@@ -5,7 +5,7 @@ import { FieldIcon } from '../../components/Profile/FieldIcons';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { IconChevronDown, IconChevronUp, IconTrash } from '../../components/ChatParts/ChatIcons';
 import { AutoTextarea } from '../../components/EditSheet/AutoTextarea';
-import { IconBack } from '../../components/icons';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { IconImage } from '../../components/Profile/ProfileIcons';
 import { PhotoPickSheet, RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { Toast } from '../../components/Toast/Toast';
@@ -249,7 +249,7 @@ export function ProfileEditPage() {
 
   return (
     <section ref={root} className="pe">
-      <header className="pe__header">
+      <header className="nav-row pe__header">
         <button type="button" className="pe__back" aria-label="Назад" onClick={() => goBack('/')}>
           <IconBack />
         </button>

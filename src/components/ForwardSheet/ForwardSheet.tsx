@@ -1,3 +1,4 @@
+import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useChats } from '../../data/chatStore';
@@ -57,7 +58,7 @@ export function ForwardSheet({ onSend, onClose }: ForwardSheetProps) {
               <ChatItem key={chat.id} chat={chat} onClick={() => toggle(chat.id)} selected={picked.includes(chat.id)} />
             ))}
           </ul>
-          {chats.length === 0 && <p className="fwd-page__empty">Ничего не найдено</p>}
+          {chats.length === 0 && <ChatEmpty scene="search" title="Ничего не найдено" />}
         </div>
         {picked.length > 0 && (
           <div className="fwd-page__bar">

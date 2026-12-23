@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
-import { IconBackMk } from '../../components/ChatItem/ChatIcons';
+import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
 import { IconBellOff, IconBellOn } from '../../components/FolderMenu/FolderIcons';
 import { HeaderButton, Card, PersonRow, Row } from '../../components/GroupUi/GroupUi';
 import { IconLeave, IconLinkRound, IconPenNew, IconUserCheck } from '../../components/GroupUi/GroupIcons';
@@ -96,10 +96,11 @@ export function GroupInfoPage({ chatId }: { chatId: string }) {
 
   return (
     <section ref={setScreen} className="fp ct gu-info">
-      <header className="fp__header ct__bar">
+      <header className="nav-row fp__header ct__bar">
         <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
           <IconBackMk />
         </button>
+        <span className="nav-caption">{info.kind === 'channel' ? 'Канал' : 'Общий чат'}</span>
         {manage && (
           <HeaderButton label="Управление" onClick={() => navigate(gPath(chatId, 'edit'))}>
             <IconPenNew />

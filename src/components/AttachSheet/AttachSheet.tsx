@@ -1,3 +1,4 @@
+import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import IconVoice from '../../assets/icons/solar/microphone.svg?react';
 import IconReplies from '../../assets/icons/solar/chat-round-dots.svg?react';
 import { guardBack } from '../../router';
@@ -131,7 +132,7 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
             </li>
           ))}
         </ul>
-        {shown.length === 0 && <p className="at-empty">Ничего не нашли</p>}
+        {shown.length === 0 && <ChatEmpty scene="search" title="Ничего не найдено" />}
       </div>
       <div className="sheet__footer send-sheet__batch">
         <button type="button" className="sheet__button" onClick={back}>

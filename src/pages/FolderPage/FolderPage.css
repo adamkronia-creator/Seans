@@ -69,7 +69,7 @@
   background: var(--color-bg-panel);
 }
 
-.fp__scroll > :first-child {
+.fp__scroll > :first-child:where(:not([data-search-empty])) {
   border-top: 0;
 }
 
@@ -295,7 +295,7 @@
   background: var(--glass-card);
 }
 
-[data-pm] .fp__scroll > :first-child {
+[data-pm] .fp__scroll > :first-child:where(:not([data-search-empty])) {
   border: 1px solid var(--glass-border);
 }
 
@@ -629,7 +629,7 @@
 
 [data-pm] .folder-picker .fp-pick__row {
   min-height: 0;
-  gap: var(--space-4);
+  gap: var(--row-gap);
   height: auto;
   padding: 0;
 }

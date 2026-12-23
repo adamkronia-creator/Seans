@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { IconBack } from '../../components/icons';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { Switch } from '../../components/Switch/Switch';
 import { ALWAYS_SHOWN, moveChatTab, setChatTabShown, useChatTabs, type SectionId } from '../../data/chatTabs';
 import { goBack } from '../../router';
@@ -69,7 +69,7 @@ export function ChatTabsPage({ chatId }: { chatId: string }) {
 
   return (
     <section className="fp fs ctabs">
-      <header className="fp__header">
+      <header className="nav-row fp__header">
         <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
           <IconBack />
         </button>

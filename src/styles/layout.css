@@ -14,6 +14,26 @@
  * они перебьют эти правила, и экран «поедет» относительно остальных. Новому экрану достаточно добавить класс шапки в список ниже.
  */
 
+/* Действия внутри строк. Область касания выступает за заливку на 4 px. */
+[data-pm] :is(.send-row__button, .fs-rec__add) {
+  position: relative;
+  flex-shrink: 0;
+  height: var(--size-control-sm);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--accent-gradient-chip);
+  color: var(--action-primary-text);
+  font: var(--type-label);
+  white-space: nowrap;
+}
+
+[data-pm] :is(.send-row__button, .fs-rec__add)::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--size-control-sm) - var(--size-touch)) / 2) 0;
+}
+
 [data-pm] {
   --page-gutter: var(--space-4);
   --block-gap: var(--space-4);

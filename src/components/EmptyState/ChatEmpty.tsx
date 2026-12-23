@@ -123,7 +123,7 @@ export function ChatEmpty({ scene, title, text, onGreet, children }: {
   children?: ReactNode;
 }) {
   return (
-    <div className="chat-empty" role="status">
+    <div className="chat-empty" data-search-empty={scene === 'search' || undefined} role="status">
       <h2>{title}</h2>
       {text && <p>{text}</p>}
       {onGreet ? (

@@ -1,3 +1,4 @@
+import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { useRef, useState } from 'react';
 import { Card, ContactPicker, Empty, Field, Hint, PersonRow, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
 import { IconLinkRound, IconShieldKey, IconUserCross, IconUserPlus } from '../../components/GroupUi/GroupIcons';
@@ -68,9 +69,7 @@ export function GroupMembersPage({ chatId }: { chatId: string }) {
         </ul>
       )}
       {list.length === 0 ? (
-        <Card>
-          <Empty>Никого не нашли</Empty>
-        </Card>
+        <ChatEmpty scene="search" title="Никого не нашли" />
       ) : (
         <Card listRef={rows}>
           {list.map((m) => (
@@ -175,9 +174,11 @@ export function GroupAdminPickPage({ chatId }: { chatId: string }) {
       <div className="gu-search">
         <SearchField value={query} onChange={setQuery} placeholder="Поиск" onClear={() => setQuery('')} />
       </div>
-      {candidates.length === 0 ? (
+      {candidates.length === 0 && query.trim() ? (
+        <ChatEmpty scene="search" title="Никого не нашли" />
+      ) : candidates.length === 0 ? (
         <Card>
-          <Empty>{query.trim() ? 'Никого не нашли' : `Сначала добавьте ${info.kind === 'channel' ? 'подписчиков' : 'пользователей'}`}</Empty>
+          <Empty>{`Сначала добавьте ${info.kind === 'channel' ? 'подписчиков' : 'пользователей'}`}</Empty>
         </Card>
       ) : (
         <Card>

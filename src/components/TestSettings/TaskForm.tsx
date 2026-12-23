@@ -529,10 +529,12 @@ function Entries({ field, values, onChange, showExamples, decorateGroup }: { fie
           );
           return (
             <li key={i} className={panels ? 'tf-entry-flow' : 'tf-entry'}>
-              <div className={panels ? 'tf-entry-flow__header' : 'tf-entry__head'}>
-                <h5 className="tf-entry__title">{title}</h5>
-                {onChange && list.length > 1 && <RemoveButton label={`Удалить: ${title}`} filled={entryFilled(field, entry)} onClick={() => set(list.filter((_, j) => j !== i))} />}
-              </div>
+              {(onChange || shown.length > 1 || field.id !== 'records') && (
+                <div className={panels ? 'tf-entry-flow__header' : 'tf-entry__head'}>
+                  <h5 className="tf-entry__title">{title}</h5>
+                  {onChange && list.length > 1 && <RemoveButton label={`Удалить: ${title}`} filled={entryFilled(field, entry)} onClick={() => set(list.filter((_, j) => j !== i))} />}
+                </div>
+              )}
               {decorateGroup ? <TaskVariantMotionList>{groups}</TaskVariantMotionList> : groups}
             </li>
           );
@@ -925,7 +927,13 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
           {!panel && (!onChange || field.item || rows.length > 1) && <Ask label={field.label} hint={field.hint} />}
           <List field={field} rows={rows} scope={scope} ratings={values.listRatings?.[field.id]}
             onChange={onChange && ((next) => onChange({ ...values, list: { ...values.list, [field.id]: next } }))} />
-          {!onChange && legacyRating !== undefined && <p className="task-answer">Сила эмоции: {legacyRating}%</p>}
+          {!onChange && legacyRating !== undefined && (
+            <div className="task-answer tf-intensity">
+              Сила эмоции: {legacyRating}%
+              <span role="meter" aria-label="Сила эмоции" aria-valuenow={legacyRating} aria-valuetext={`${legacyRating}%`}
+                aria-valuemin={0} aria-valuemax={100} style={{ '--pos': `${legacyRating}%` } as CSSProperties} />
+            </div>
+          )}
         </div>
       );
     }
