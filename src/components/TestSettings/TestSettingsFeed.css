@@ -101,8 +101,8 @@
   padding-bottom: 0;
 }
 
-.screen .test-feed__links .screen-header__chips,
-.screen .test-feed__links .screen-header__chips * {
+.screen .test-feed__links .screen-header__chips:not([data-hscroll]),
+.screen .test-feed__links .screen-header__chips:not([data-hscroll]) * {
   touch-action: pan-y pinch-zoom;
 }
 

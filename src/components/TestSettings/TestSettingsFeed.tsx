@@ -1,3 +1,5 @@
+import { chipGreen } from '../Chip/collectionPaint';
+import { isWhiteBackground } from '../../utils/appearance';
 import { useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent, type ReactNode } from 'react';
 import { type LibraryItem } from '../../data/library';
 import { edgeTouch, reducedMotion, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
@@ -52,6 +54,7 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBa
   const jumping = useRef(false);
   const scroll = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
+  const white = isWhiteBackground();
   const { row: nav, onPosition } = useChipPill();
   const [active, setActive] = useState(0);
   const swiped = useRef(false);
@@ -167,10 +170,10 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBa
           {!hideCover && <CompletionCover item={test} />}
         </div>
         {indexed && <nav className="test-feed__links" aria-label={kind === 'task' ? 'Разделы задания' : 'Разделы теста'}>
-          <div ref={nav} className="screen-header__chips ts-settings-chips">
+          <div ref={nav} data-hscroll={white || undefined} className="screen-header__chips ts-settings-chips">
             <span className="chips-pill" aria-hidden="true" />
             {sections.map(([name], i) => (
-              <Chip key={name} tone="chat" follow active={active === i} onClick={() => jump(i)}>{name}</Chip>
+              <Chip key={name} paint={white ? chipGreen : undefined} tone="chat" follow active={active === i} onClick={() => jump(i)}>{name}</Chip>
             ))}
           </div>
         </nav>}
