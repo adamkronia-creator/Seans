@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import './ChatEmpty.css';
 
-type Scene = 'folder' | 'message' | 'history' | 'note' | 'info' | 'test' | 'task' | 'archive' | 'event' | 'search';
+type Scene = 'variant' | 'folder' | 'message' | 'history' | 'note' | 'info' | 'test' | 'task' | 'archive' | 'event' | 'search';
 
 export function Illustration({ scene }: { scene: Scene }) {
   const id = useId();
@@ -10,6 +10,17 @@ export function Illustration({ scene }: { scene: Scene }) {
   const coral = `url(#${id}-coral)`;
   const drawing = () => {
     switch (scene) {
+      case 'variant':
+        return <>
+          <rect x="41" y="13" width="57" height="70" rx="9" fill="#87caff" transform="rotate(12 70 48)"/>
+          <g transform="rotate(-9 56 50)">
+            <rect x="25" y="12" width="61" height="76" rx="10" fill={blue}/>
+            <rect x="31" y="18" width="49" height="64" rx="6" fill={paper}/>
+            <path d="M41 32H68M41 44H62M41 56H53" stroke="#71b4f7" strokeWidth="5"/>
+          </g>
+          <circle cx="87" cy="68" r="22" fill={coral} stroke="white" strokeWidth="3"/>
+          <path d="M77 61H97M84 57H90M79 65L80 76Q80 79 83 79H91Q94 79 94 76L95 65M85 66V73M89 66V73" fill="none" stroke="white" strokeWidth="2.5"/>
+        </>;
       case 'folder':
         return <g transform="rotate(-6 64 52)">
           <path d="M21 33Q21 23 31 23H49L58 32H98Q106 32 106 41V76H21Z" fill="#3774de"/>

@@ -191,54 +191,14 @@
   mask-composite: intersect;
 }
 
-/* Кнопка «Отправить» при выборе: над капсулой разделов, как «Пройти или отправить» в настройках теста */
-.library-send {
+.library-send.settings-actions {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
+  inset-inline: var(--page-gutter);
+  bottom: var(--bottom-dock-top);
   z-index: 2;
-  padding: 0 var(--page-gutter) var(--actions-bottom);
-  pointer-events: none;
-}
-
-/* Выезжает снизу вместе с выбором первой строки и так же уходит, когда выбор сняли (копия узла с is-leaving, см. utils/exitAnimation.ts) */
-.library-send {
-  animation: rise-in 0.28s var(--ease-ios) backwards;
-}
-
-.library-send.is-leaving {
-  animation: library-send-out 0.2s ease-in forwards;
-}
-
-@keyframes library-send-out {
-  to {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-.library-send__button {
-  width: 100%;
-  height: var(--size-touch);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--glass-chip-active);
-  color: var(--action-primary-text);
-  font: var(--type-label);
-  font-weight: 600;
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  pointer-events: auto;
-}
-
-.library-send__button:disabled {
-  opacity: 0.5;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .library-send,
-  .library-send.is-leaving,
   .lib-card--fav-new .lib-card__heart,
   .lib-card--pin-new .lib-card__pin {
     animation: none;

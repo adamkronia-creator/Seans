@@ -62,7 +62,7 @@
   transition-delay: 0s, var(--dock-time);
 }
 
-.screen[data-action-dock] :is(.test-settings__cta:not(.tp__footer), .library-send,
+.screen[data-action-dock] :is(.test-settings__cta:not(.tp__footer),
   .pe__footer, .fp__footer, .test-settings > .question-size, .test-settings .scroll-host__down) {
   translate: 0 var(--dock-rise);
 }
@@ -83,7 +83,7 @@
   .screen .tabbar {
     transition: var(--dock-motion), visibility 0s;
   }
-  .screen[data-action-dock] :is(.test-settings__cta:not(.tp__footer), .library-send,
+  .screen[data-action-dock] :is(.test-settings__cta:not(.tp__footer),
     .pe__footer, .fp__footer, .test-settings > .question-size) {
     transition: var(--dock-motion);
   }
@@ -96,7 +96,7 @@
   }
 }
 
-.screen[data-dock-drag] :is(.tabbar, .test-settings__cta, .library-send,
+.screen[data-dock-drag] :is(.tabbar, .test-settings__cta,
   .pe__footer, .fp__footer, .test-settings > .question-size, .test-settings .scroll-host__down) {
   transition: none;
 }

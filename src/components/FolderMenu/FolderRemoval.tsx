@@ -18,6 +18,14 @@ interface RemovalProps {
 
 export function FolderRemoval({ scope, name, onConfirm, onClose }: RemovalProps & { scope: FolderScope }) {
   const title = scope === 'tasks' ? 'Удалить сборник?' : 'Удалить папку?';
+  return <RemovalSheet title={title} text={removeFolderText(scope, name)} scene="folder" onConfirm={onConfirm} onClose={onClose} />;
+}
+
+export function RemovalSheet({ title, text, scene, onConfirm, onClose }: Omit<RemovalProps, 'name'> & {
+  title: string;
+  text: string;
+  scene: 'folder' | 'variant';
+}) {
   useSheet(onClose);
   const dockId = useId();
   const description = useId();
@@ -27,9 +35,9 @@ export function FolderRemoval({ scope, name, onConfirm, onClose }: RemovalProps 
         aria-label={title} aria-describedby={description} aria-owns={dockId}>
         <div className="sheet__body">
           <div className="collection-removal__message">
-            <Illustration scene="folder" />
+            <Illustration scene={scene} />
             <h2>{title}</h2>
-            <p id={description}>{removeFolderText(scope, name)}</p>
+            <p id={description}>{text}</p>
           </div>
         </div>
       </div>

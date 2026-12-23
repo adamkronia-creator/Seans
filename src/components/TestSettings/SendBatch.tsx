@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react';
-import { CHATS, SELF_ID } from '../../data/chats';
+import { SendSheet } from './SendSheet';
+import { SELF_ID } from '../../data/chats';
 import { sendMessage } from '../../data/chatStore';
 import { logStep } from '../../data/clientStore';
 import { conclusionFor } from '../../data/conclusions';
@@ -51,97 +52,96 @@ const initialTask = (item: LibraryItem): TaskOpts => {
   return { form: data?.defaultForm ?? data?.forms?.[0] ?? '', comment: true, state: true, singlePage: false, examples: true, permanent: Boolean(data?.formCount), limit: 0, days: data?.formCount ? 7 : 0, messageOn: true, message: data?.message ?? '' };
 };
 
+export type BatchOptions = Record<string, Opts>;
+
 interface Props {
   kind: 'test' | 'task';
   items: LibraryItem[];
-  /** Кому: id чатов, «Себе» — SELF_ID */
-  recipients: string[];
-  /** Шаг назад: к выбору получателей */
-  onBack: () => void;
-  /** Отправлено: сколько материалов ушло и сколько их не удалось отправить (у части заданий настроек пока нет) */
-  onSent: (sent: number, skipped: number) => void;
+  stage: 'settings' | 'recipients';
+  saved: BatchOptions;
+  onSave: (options: BatchOptions) => void;
+  onClose: () => void;
+  onSent: () => void;
 }
 
-/** Окно «Настройки перед отправкой»: настройки всех выбранных тестов или заданий друг под другом; их можно поменять до отправки */
-export function SendBatchSheet({ kind, items, recipients, onBack, onSent }: Props) {
-  // Задания без настроек отправить нельзя (клиенту нечего показать): они в окне не показаны
-  const sendable = items.filter((item) => kind === 'test' || taskSettings(item));
-  const [opts, setOpts] = useState<Record<string, Opts>>(() => Object.fromEntries(sendable.map((item) => [item.id, kind === 'test' ? initialTest(item) : initialTask(item)])));
+export function SendBatchSheet({ kind, items, stage, saved, onSave, onClose, onSent }: Props) {
+  const [opts, setOpts] = useState<BatchOptions>(() => Object.fromEntries(items.map((item) => [
+    item.id, saved[item.id] ?? (kind === 'test' ? initialTest(item) : initialTask(item)),
+  ])));
   const change = <T extends Opts>(id: string, patch: Partial<T>) => setOpts((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } as Opts }));
 
-  const send = () => {
-    sendable.forEach((item) => {
+  const send = (to: string) => {
+    items.forEach((item) => {
       const o = opts[item.id];
-      recipients.forEach((to) => {
-        if (kind === 'test') {
-          const t = o as TestOpts;
-          const data = testSettings(item as never);
-          sendMessage(to, t.messageOn ? t.message : '', undefined, {
-            test: item.id,
-            testKind: 'sent',
-            ...(to === SELF_ID ? { toSelf: true } : {}),
-            testOptions: { blind: t.blind, ...(t.blind ? { blindTitle: blindTitle() } : {}), ...completionOptions(t), saveBlank: t.saveBlank, shuffle: t.shuffle, ...(data.forms ? { form: t.form } : {}) },
-          });
-          if (to === 'maxim') logStep('test', item.id, 'sent');
-        } else {
-          const t = o as TaskOpts;
-          const data = taskSettings(item);
-          if (!data) return;
-          const rule: PermanentRule | undefined = t.permanent ? { ...(t.limit ? { limit: t.limit } : {}), ...(t.days ? { days: t.days } : {}) } : undefined;
-          const note = t.messageOn ? t.message.trim() : '';
-          const outgoing = [note, rule ? permanentNote(rule) : ''].filter(Boolean).join('\n\n');
-          const messageId = sendMessage(to, outgoing, undefined, {
-            task: item.id,
-            ...(to === SELF_ID ? { toSelf: true } : {}),
-            taskOptions: {
-              ...(data.forms ? { form: data.formCount && rule ? '1' : t.form, ...(data.formLabel ? { formLabel: data.formLabel } : {}) } : {}),
-              completionText: t.completionText?.trim(),
-              singlePage: t.singlePage,
-              examples: t.examples,
-              comment: t.comment,
-              state: t.state,
-              deadline: TASK_DEADLINES[0],
-              remind: false,
-              note,
-              ...(rule ? { permanent: rule } : {}),
-            },
-          });
-          if (messageId && to === 'maxim') logStep('task', item.id, 'sent', rule ? { permanent: rule, assignment: messageId } : undefined);
-        }
-      });
+      if (kind === 'test') {
+        const t = o as TestOpts;
+        const data = testSettings(item as never);
+        sendMessage(to, t.messageOn ? t.message : '', undefined, {
+          test: item.id,
+          testKind: 'sent',
+          ...(to === SELF_ID ? { toSelf: true } : {}),
+          testOptions: { blind: t.blind, ...(t.blind ? { blindTitle: blindTitle() } : {}), ...completionOptions(t), saveBlank: t.saveBlank, shuffle: t.shuffle, ...(data.forms ? { form: t.form } : {}) },
+        });
+        if (to === 'maxim') logStep('test', item.id, 'sent');
+      } else {
+        const t = o as TaskOpts;
+        const data = taskSettings(item);
+        if (!data) return;
+        const rule: PermanentRule | undefined = t.permanent ? { ...(t.limit ? { limit: t.limit } : {}), ...(t.days ? { days: t.days } : {}) } : undefined;
+        const note = t.messageOn ? t.message.trim() : '';
+        const outgoing = [note, rule ? permanentNote(rule) : ''].filter(Boolean).join('\n\n');
+        const messageId = sendMessage(to, outgoing, undefined, {
+          task: item.id,
+          ...(to === SELF_ID ? { toSelf: true } : {}),
+          taskOptions: {
+            ...(data.forms ? { form: data.formCount && rule ? '1' : t.form, ...(data.formLabel ? { formLabel: data.formLabel } : {}) } : {}),
+            completionText: t.completionText?.trim(),
+            singlePage: t.singlePage,
+            examples: t.examples,
+            comment: t.comment,
+            state: t.state,
+            deadline: TASK_DEADLINES[0],
+            remind: false,
+            note,
+            ...(rule ? { permanent: rule } : {}),
+          },
+        });
+        if (messageId && to === 'maxim') logStep('task', item.id, 'sent', rule ? { permanent: rule, assignment: messageId } : undefined);
+      }
     });
-    onSent(sendable.length, items.length - sendable.length);
+    onSent();
   };
 
-  const names = recipients.map((id) => (id === SELF_ID ? 'вы' : CHATS.find((c) => c.id === id)?.name)).filter(Boolean);
-  const subtitle = `${sendable.length} ${kind === 'test' ? 'тест' : 'задан'}${kind === 'test' ? (sendable.length === 1 ? '' : sendable.length < 5 ? 'а' : 'ов') : sendable.length === 1 ? 'ие' : sendable.length < 5 ? 'ия' : 'ий'} · ${names.length === 1 ? names[0] : `получателей: ${names.length}`}`;
+  if (stage === 'recipients') {
+    return <SendSheet fromLibrary noun={kind === 'test' ? 'тесты' : 'задания'} title={items.map(item => item.title).join(', ')}
+      onDeliver={send} onClose={onClose} />;
+  }
 
   return (
     <Frame
       title="Настройки перед отправкой"
-      subtitle={subtitle}
-      onClose={onBack}
+      onClose={onClose}
       footer={
         <>
-          <button type="button" className="sheet__button" onClick={onBack}>
+          <button type="button" className="sheet__button" onClick={onClose}>
             Назад
           </button>
-          <button type="button" className="sheet__button sheet__button--primary" disabled={!sendable.length || Object.values(opts).some(o => 'result' in o ? needsCompletionText(o) : o.completionText?.trim() === '')} onClick={send}>
-            Отправить
+          <button type="button" className="sheet__button sheet__button--primary" disabled={!items.length || Object.values(opts).some(o => 'result' in o ? needsCompletionText(o) : o.completionText?.trim() === '')} onClick={() => onSave(opts)}>
+            Готово
           </button>
         </>
       }
     >
-      {sendable.map((item, index) => (
+      {items.map((item, index) => (
         <section key={item.id} className="sb-item" aria-label={item.title}>
           <header className="sb-item__head">
             <span className="sb-item__icon" style={{ '--tint': item.tint } as CSSProperties}>
               <img src={item.icon} alt="" />
             </span>
             <div className="sb-item__text">
-              {sendable.length > 1 && (
+              {items.length > 1 && (
                 <span className="sb-item__count">
-                  {kind === 'test' ? 'Тест' : 'Задание'} {index + 1} из {sendable.length}
+                  {kind === 'test' ? 'Тест' : 'Задание'} {index + 1} из {items.length}
                 </span>
               )}
               <h3 className="sb-item__title">{item.title}</h3>

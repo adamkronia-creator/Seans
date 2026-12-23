@@ -16,7 +16,7 @@ import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
 import { SettingsLinkRow } from './SettingsMaterials';
 import { HelpContext } from '../OptionHelp/HelpScenes';
-import { ConfirmSheet } from './PassParts';
+import { RemovalSheet } from '../FolderMenu/FolderRemoval';
 import { TestHeader } from './TestHeader';
 import { TaskForm } from './TaskForm';
 import { TaskDownloadSheet } from './TaskDownloadSheet';
@@ -431,7 +431,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           {locked && <div className="ts-watermark ts-watermark--task" aria-hidden="true" />}
         </>
       )}
-      {showActions && sheet !== 'send' && (
+      {showActions && (sheet === null || sheet === 'preview') && (
         <SettingsActions open={setSheet} disabled={missingText} />
       )}
 
@@ -458,8 +458,8 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           ]} />
       )}
       {sheet === 'delete-variant' && deleteTarget && (
-        <ConfirmSheet title="Удалить вариант задания?" text={`«${deleteTarget.title}» исчезнет из материалов задания.`}
-          confirm="Удалить" onClose={() => setSheet(null)} onConfirm={() => {
+        <RemovalSheet scene="variant" title="Удалить вариант задания?" text={`«${deleteTarget.title}» исчезнет из материалов задания безвозвратно.`}
+          onClose={() => setSheet(null)} onConfirm={() => {
             try {
               removeTaskVariant(deleteTarget);
             } catch {

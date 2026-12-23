@@ -193,14 +193,6 @@
   background: none;
 }
 
-[data-pm] .catalog-library.messages .library-send__button {
-  background: var(--accent-gradient);
-  border-radius: var(--radius-pill);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-  box-shadow: none;
-}
-
 [data-pm] .catalog-library.messages .lib-card--selected .test-card[aria-pressed]:not(:focus-visible) {
   outline: none;
 }

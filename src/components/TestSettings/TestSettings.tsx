@@ -514,7 +514,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       {locked ? (
         <div className="ts-watermark" aria-hidden="true" />
       ) : (
-        sheet !== 'send' && <SettingsActions open={setSheet} disabled={missingText} hasBlank={Boolean(blank)} />
+        (sheet === null || sheet === 'preview') && <SettingsActions open={setSheet} disabled={missingText} hasBlank={Boolean(blank)} />
       )}
       </>
       )}

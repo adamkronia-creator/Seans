@@ -1,9 +1,11 @@
-import { DockHandle } from '../../components/TabBar/DockHandle';
+import { useTabAction } from '../../components/TabBar/useTabAction';
+import Settings from '../../assets/icons/solar/settings.svg?react';
+import Close from '../../assets/icons/solar/close.svg?react';
+import type { BatchOptions } from '../../components/TestSettings/SendBatch';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { TaskHeart } from '../../components/LibraryCard/FavoriteButton';
 import IconPin from '../../assets/icons/solar/pin.svg?react';
 import IconAddFolder from '../../assets/icons/solar/add-folder.svg?react';
-import { SendSheet } from '../../components/TestSettings/SendSheet';
 import { Badge } from '../../components/Badge/Badge';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
@@ -12,7 +14,6 @@ import { setFolderItems, useFolders, type FolderScope } from '../../data/folders
 import type { LibraryItem } from '../../data/library';
 import { plural } from '../../data/taskValues';
 import { guardBack } from '../../router';
-import { useExitAnimation } from '../../utils/exitAnimation';
 
 /** Окно настроек тянет за собой экраны настройки теста и задания: грузится только когда понадобилось */
 const SendBatchSheet = lazy(() => import('../../components/TestSettings/SendBatch').then((m) => ({ default: m.SendBatchSheet })));
@@ -32,37 +33,35 @@ interface Options {
   canSend: (item: LibraryItem) => boolean;
 }
 
-/** Полоса с кнопкой «Отправить»: выезжает снизу и уходит копией с анимацией (стили в LibraryPage.pm.css) */
-function SendBar({ label, disabled, onClick }: { label: string; disabled: boolean; onClick: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useExitAnimation(ref, 'parent');
+function SendBar({ open, clear }: { open: (stage: 'settings' | 'recipients') => void; clear: () => void }) {
+  useTabAction({ icon: 'send', label: 'Отправить', disabled: false, onClick: () => open('recipients'), onLeave: clear });
   return (
-    <div ref={ref} className="library-send">
-      <DockHandle />
-      <button type="button" className="library-send__button" disabled={disabled} onClick={onClick}>
-        {label}
-      </button>
+    <div className="library-send settings-actions">
+      <button type="button" onClick={() => open('settings')}><Settings aria-hidden="true" />Настройки</button>
+      <button type="button" onClick={clear}><Close aria-hidden="true" />Отмена</button>
     </div>
   );
 }
 
-/**
- * Выбор нескольких тестов или заданий (долгое нажатие, как в «Диалогах»): в шапке ✕, число и кнопки «в избранное», «закрепить» и «в папку»,
- * над панелью разделов активная кнопка «Отправить». Дальше окно получателей (себе и клиентам) и окно настроек всех выбранных материалов,
- * где их можно поменять до отправки. Системная «назад» снимает выбор.
- */
 export function useLibrarySelection(o: Options) {
   const [ids, setIds] = useState<string[]>([]);
   const [menu, setMenu] = useState<{ rect: DOMRect; opener: HTMLElement } | null>(null);
   const [stage, setStage] = useState<null | 'recipients' | 'settings'>(null);
-  const [to, setTo] = useState<string[]>([]);
+  const [saved, setSaved] = useState<BatchOptions>({});
+  const sent = useRef(false);
   const folders = useFolders(o.scope);
   const selecting = ids.length > 0;
   const noun: [string, string, string] = o.kind === 'test' ? ['тест', 'теста', 'тестов'] : ['задание', 'задания', 'заданий'];
   const count = (n: number) => `${n} ${plural(n, noun)}`;
 
   const toggle = useCallback((item: LibraryItem) => setIds((prev) => (prev.includes(item.id) ? prev.filter((id) => id !== item.id) : [...prev, item.id])), []);
-  const clear = useCallback(() => setIds([]), []);
+  const clear = useCallback(() => {
+    setStage(null);
+    setIds([]);
+  }, []);
+  useEffect(() => {
+    if (!selecting) setSaved({});
+  }, [selecting]);
 
   /** Долгое нажатие: выбирает строку. Список тут же сдвигается (истории сворачиваются), и отпускание пальца может попасть в соседнюю строку, поэтому
       клик сразу после него (пока палец на экране и ещё 400 мс после) не считается нажатием */
@@ -151,7 +150,6 @@ export function useLibrarySelection(o: Options) {
     );
   };
 
-  /** Кнопка «Отправить» над панелью разделов и окна отправки; живут рядом со страницей, а не в шапке */
   const send = (): ReactNode => {
     if (!selecting) return null;
     const folderItems: ChipMenuItem[] = folders.map((f) => ({
@@ -164,9 +162,10 @@ export function useLibrarySelection(o: Options) {
       },
     }));
     const sendable = picked.filter(o.canSend);
-    const configure = (chosen: string[]) => {
-      setTo(chosen);
-      setStage('settings');
+    const open = (next: 'recipients' | 'settings') => {
+      if (!sendable.length) return o.say(o.kind === 'task' ? 'У выбранных заданий пока нет настроек для отправки' : 'Выбранное нельзя отправить');
+      sent.current = false;
+      setStage(next);
     };
     return (
       <>
@@ -178,30 +177,19 @@ export function useLibrarySelection(o: Options) {
             onClose={() => setMenu(null)}
           />
         )}
-        <SendBar
-          disabled={n === 0}
-          label={n > 1 ? `Отправить (${n})` : 'Отправить'}
-          onClick={() => {
-            if (sendable.length === 0) o.say(o.kind === 'task' ? 'У выбранных заданий пока нет настроек для отправки' : 'Выбранное нельзя отправить');
-            else setStage('recipients');
-          }}
-        />
-        {stage === 'recipients' && (
-          <SendSheet noun={o.kind === 'task' ? 'задания' : 'тесты'} batch={{ initial: to, onContinue: configure }} onClose={() => setStage(null)} />
-        )}
-        {stage === 'settings' && (
+        {!stage && <SendBar open={open} clear={clear} />}
+        {stage && (
           <Suspense fallback={null}>
-          <SendBatchSheet
-            kind={o.kind}
-            items={sendable}
-            recipients={to}
-            onBack={() => setStage('recipients')}
-            onSent={(sent, skipped) => {
-              setStage(null);
-              const who = to.length === 1 ? (to[0] === 'favorites' ? 'вам: в «Избранном»' : '1 получателю') : `${to.length} получателям`;
-              done(`Отправлено ${who}: ${count(sent)}${skipped > 0 ? `; без настроек пропущено: ${skipped + (n - sendable.length)}` : n > sendable.length ? `; без настроек пропущено: ${n - sendable.length}` : ''}`);
-            }}
-          />
+            <SendBatchSheet kind={o.kind} items={sendable} stage={stage} saved={saved}
+              onSave={(options) => { setSaved(options); setStage(null); }}
+              onSent={() => { sent.current = true; }}
+              onClose={() => {
+                setStage(null);
+                if (sent.current) {
+                  clear();
+                  if (n > sendable.length) o.say(`Без настроек пропущено: ${n - sendable.length}`);
+                }
+              }} />
           </Suspense>
         )}
       </>

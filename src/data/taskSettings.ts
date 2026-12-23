@@ -76,7 +76,7 @@ export function taskVariantDraft(task: Pick<LibraryItem, 'title' | 'id' | 'descr
   const draft: TaskVariantDraft = saved ? currentTaskDraft(saved, base) : {
     structureVersion: 2,
     baseId: task.id,
-    title: `${task.title} — мой вариант`,
+    title: `${task.title} (модификация)`,
     cardDescription: task.catalogDescription ?? task.description,
     description: data.intro,
     goal: data.goal,

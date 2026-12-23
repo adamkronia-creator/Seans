@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { SheetOverlay } from '../EditSheet/SheetOverlay';
+import { useTabAction } from '../TabBar/useTabAction';
+import { Toast } from '../Toast/Toast';
 import { useSheet } from '../EditSheet/useSheet';
 import type { TaskFormOptions, TaskSettingsData } from '../../data/taskValues';
 import type { TaskFileFormat } from './taskPrint';
@@ -19,6 +20,7 @@ export function TaskDownloadSheet(props: TaskDownloadSheetProps) {
   const [pending, setPending] = useState<TaskFileFormat | null>(null);
   const [error, setError] = useState(false);
   useSheet(onClose);
+  useTabAction({ icon: 'done', label: 'Готово', disabled: pending !== null, onClick: onClose, onLeave: onClose });
 
   async function download(format: TaskFileFormat) {
     setPending(format);
@@ -35,21 +37,13 @@ export function TaskDownloadSheet(props: TaskDownloadSheetProps) {
   }
 
   return (
-    <SheetOverlay onClose={onClose}>
-      <section className="sheet" role="dialog" aria-modal="true" aria-labelledby="task-download-title">
-        <header className="sheet__header">
-          <h2 className="sheet__heading" id="task-download-title">Печать</h2>
-        </header>
-        <div className="sheet__body">
-          <p className="test-pass__confirm" role="status">
-            {error ? 'Не удалось подготовить файл. Попробуйте ещё раз.' : pending ? 'Подготавливаем файл…' : 'Выберите формат, чтобы скачать и распечатать бланк.'}
-          </p>
-        </div>
-        <div className="sheet__footer">
-          <button type="button" className="sheet__button" disabled={pending !== null} onClick={() => void download('docx')}>DOCX</button>
-          <button type="button" className="sheet__button sheet__button--primary" disabled={pending !== null} onClick={() => void download('pdf')}>PDF</button>
-        </div>
-      </section>
-    </SheetOverlay>
+    <>
+      <div className="test-settings__cta settings-actions print-actions" role="group" aria-label="Печать">
+        <button type="button" disabled={pending !== null} onClick={() => void download('docx')}>.DOCX</button>
+        <button type="button" disabled={pending !== null} onClick={() => void download('pdf')}>.PDF</button>
+      </div>
+      {(pending || error) && <Toast className="test-settings__toast--cta"
+        text={error ? 'Не удалось подготовить файл. Попробуйте ещё раз.' : 'Подготавливаем файл…'} />}
+    </>
   );
 }
