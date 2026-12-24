@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ru" data-rhythm="base">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>Сеанс · Типографика и отступы</title>
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/inter/opsz.css">
+<link rel="stylesheet" href="../src/styles/tokens.css">
+<link rel="stylesheet" href="../src/styles/pm-tokens.css">
+<link rel="stylesheet" href="../src/styles/text-blocks.css">
+<style>
+  :root {
+    color-scheme: only light;
+    --ink: #111c2c;
+    --sub: #516074;
+    --muted: #627186;
+    --blue: #005ac5;
+    --wash: #eaf3ff;
+    --line: #d7dfe9;
+    --page: #f6f8fb;
+  }
+  [data-rhythm="compact"] { --prose-gap: var(--space-2); --prose-paragraph: var(--space-1); }
+  [data-rhythm="base"] { --prose-gap: var(--space-3); --prose-paragraph: var(--space-2); }
+  [data-rhythm="open"] { --prose-gap: var(--space-4); --prose-paragraph: var(--space-3); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); font: var(--type-body); color: var(--ink); }
+  h1,h2,h3,p,dl,dd,figure,fieldset,blockquote { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--blue); }
+  button,input,select { font: inherit; color: inherit; }
+  button,summary,label,select { cursor: pointer; }
+  button { background: none; border: 0; padding: 0; }
+  button:focus-visible, a:focus-visible, summary:focus-visible, select:focus-visible {
+    outline: 3px solid #347ade;
+    outline-offset: 3px;
+  }
+  svg { flex: none; }
+  .wrap { max-width: 1184px; width: calc(100% - 96px); margin-inline: auto; }
+  .top { border-bottom: 1px solid var(--line); background: white; }
+  .row, .brand, .nav, .subhead, .choice-head, .opt, .tool, .card-kind, .status, .right { display: flex; align-items: center; }
+  .row, .subhead, .choice-head { justify-content: space-between; gap: 16px; }
+  .brand { gap: 8px; font-size: 20px; font-weight: 650; letter-spacing: -.025em; }
+  .brand img { width: 44px; height: 44px; margin-left: -6px; }
+  .brand small { border-left: 1px solid var(--line); padding-left: 16px; margin-left: 8px; font: 500 14px/20px var(--font-sans); color: var(--sub); }
+  .top .row { min-height: 72px; }
+  .nav { font: 500 14px/20px var(--font-sans); gap: 28px; color: var(--sub); }
+  .tool { min-height: 40px; font: 550 14px/20px var(--font-sans); gap: 8px; color: var(--blue); }
+  .tool:hover { color: #042f7d; }
+  .tool svg { width: 20px; height: 20px; }
+  .hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 48px 0 40px; }
+  .eyebrow, .card-kind, .print-label {
+    font: 650 12px/16px var(--font-sans); color: var(--blue);
+    text-transform: uppercase; letter-spacing: .1em;
+  }
+  .hero h1 { font: 640 clamp(36px,4.2vw,56px)/1.08 var(--font-sans); letter-spacing: -.043em; margin: 12px 0 16px; }
+  .lead { max-width: 710px; color: var(--sub); font-size: 18px; line-height: 28px; text-wrap: pretty; }
+  .lead strong { color: var(--ink); font-weight: 600; }
+  .sample { color: var(--blue); width: 240px; flex: none; }
+  .sample text { font-family: var(--font-sans); fill: currentColor; }
+  .subhead { margin-bottom: 20px; flex-wrap: wrap; }
+  h2 { font: 620 24px/32px var(--font-sans); letter-spacing: -.023em; display: flex; gap: 12px; align-items: baseline; }
+  .number { font: 600 14px/20px var(--font-sans); letter-spacing: .025em; color: var(--blue); }
+  .right { gap: 18px; color: var(--sub); font-size: 14px; }
+  .toggle { display: flex; align-items: center; gap: 8px; color: var(--ink); font: 500 14px/20px var(--font-sans); }
+  .toggle input {
+    margin: 0; appearance: none; background: #abb7c8; border-radius: 12px; padding: 3px;
+    width: 36px; height: 22px; cursor: pointer;
+  }
+  .toggle input:after { content: ''; display: block; width: 16px; height: 16px; border-radius: 50%; background: white; }
+  .toggle input:checked { background: var(--blue); }
+  .toggle input:checked:after { transform: translateX(14px); }
+  .choices, .cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; padding: 0; border: 0; align-items: start; min-width: 0; }
+  .choice { display: block; min-width: 0; }
+  .choice-head { margin: 0 0 12px; gap: 4px; }
+  .opt { font: 600 17px/24px var(--font-sans); gap: 8px; letter-spacing: -.02em; }
+  .opt input { margin: 0; width: 18px; height: 18px; accent-color: var(--blue); cursor: pointer; }
+  .choice:has(:checked) .opt { color: var(--blue); }
+  .rec { font: 550 12px/16px var(--font-sans); color: var(--blue); background: var(--wash); padding: 4px 8px; border-radius: 8px; }
+  .sheet { position: relative; background: white; border: 1px solid var(--line); border-radius: 16px; }
+  .choice:has(:checked) .sheet { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+  .choice:hover .sheet { border-color: var(--blue); }
+  .choice:has(input:focus-visible) .sheet { outline: 3px solid #2970d8; outline-offset: 4px; }
+  .metrics { display: flex; align-items: baseline; justify-content: space-between; margin: 12px 0 0; gap: 4px; font: 450 13px/20px var(--font-sans); color: var(--sub); }
+  .metrics b { font-weight: 620; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .choice:has(:checked) .metrics b { color: var(--blue); }
+  .ruler .choice .sheet { background: #d9eaff; }
+  .ruler .choice :is(.prose-title, .prose-body p) { background: white; }
+  .ruler .choice .prose-example { background: var(--bg-subtle); }
+  .ruler .choice :is(.prose-title,.prose-body) { position: relative; }
+  .ruler .choice .prose-title::after,
+  .ruler .choice .prose-body::after,
+  .ruler .choice .prose-body p+p::before {
+    content: ''; position: absolute; inset: 100% 0 auto; height: var(--prose-gap);
+    background: repeating-linear-gradient(120deg,#90c0fd 0 2px,#d2e6ff 2px 6px);
+  }
+  .ruler .choice .prose-body p+p { position: relative; }
+  .ruler .choice .prose-body p+p::before { top: auto; bottom: 100%; height: var(--prose-paragraph); }
+  .note { font: 400 14px/20px var(--font-sans); color: var(--sub); }
+  .status { gap: 10px; margin-top: 20px; font: 450 15px/22px var(--font-sans); color: var(--sub); }
+  .status svg { color: var(--blue); }
+  .status strong { color: var(--ink); font-weight: 600; }
+  .section { margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+  .columns { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; }
+  .columns > * { min-width: 0; }
+  .columns .subhead { margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+  th { color: var(--sub); font: 500 13px/20px var(--font-sans); }
+  th,td { padding: 0; }
+  td { height: 44px; border-top: 1px solid var(--line); }
+  th { height: 32px; }
+  td:not(:first-child) { font: 500 14px/20px var(--font-sans); color: var(--sub); white-space: nowrap; }
+  table :is(td,th):not(:first-child) { text-align: right; padding-left: 12px; }
+  .scale tr td:nth-child(2) { color: var(--blue); }
+  .gaps td:first-child { font: 450 15px/20px var(--font-sans); }
+  .gaps td:last-child { color: var(--blue); width: 72px; }
+  .gaps td:nth-child(2) { width: 108px; }
+  .bar { width: calc(4px * var(--n)); height: 8px; display: block; background: #3586e9; border-radius: 2px; }
+  .gaps tr:nth-child(1) .bar { background: var(--blue); }
+  .columns .note { margin-top: 12px; }
+  .card-kind { gap: 8px; margin: 0 0 12px; color: var(--sub); }
+  .card-kind img { filter: brightness(0) saturate(100%) invert(26%) sepia(95%) saturate(2583%) hue-rotate(204deg); }
+  .entry { min-width: 0; }
+  .entry .prose-meta { align-self: flex-end; }
+  .prose-label { color: var(--text-secondary); }
+  .conversation { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .incoming { border: 1px solid var(--line); border-bottom-left-radius: var(--radius-xs); background: white; color: var(--text-primary); }
+  .outgoing { background: var(--action-primary); color: white; border-bottom-right-radius: var(--radius-xs); align-self: flex-end; }
+  .conversation .prose-message { max-width: 92%; overflow-wrap: anywhere; }
+  .bubble-time { float: right; margin: 8px 0 0 12px; font: var(--type-meta); color: inherit; }
+  .lab { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .lab .sheet { min-width: 0; }
+  #mode { padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: white; font: 550 14px/20px var(--font-sans); color: var(--blue); }
+  #draft { outline: none; min-height: 96px; max-height: 360px; overflow-y: auto; white-space: pre-wrap; caret-color: var(--blue); }
+  #draft:empty::before { content: 'Напишите сообщение'; pointer-events: none; color: var(--sub); }
+  #draft > * { flex: none; }
+  #draft:focus { outline: none; }
+  .result { min-width: 0; }
+  .result .prose-flow { min-width: 0; }
+  .lab .sheet:focus-within { outline: 2px solid var(--blue); }
+  .lab .prose-flow p { white-space: pre-wrap; }
+  .lab .row { flex-wrap: wrap; }
+  .lab .row .prose-meta { font-variant-numeric: tabular-nums; }
+  .hint-line { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .lab .result { align-self: start; }
+  #count { margin-top: 12px; }
+
+  details { margin: 32px 0; border-block: 1px solid var(--line); }
+  summary { padding: 20px 0; font: var(--type-headline); }
+  details .columns { padding-bottom: 24px; }
+  details p + p { margin-top: 8px; }
+  code { color: #114f9d; font: 500 14px/20px ui-monospace, monospace; overflow-wrap: anywhere; }
+  footer { margin: 28px 0 36px; font: 500 13px/20px var(--font-sans); color: var(--sub); }
+  .print, .short-head { display: none; }
+  @media screen and (max-width: 1080px) {
+    .wrap { width: calc(100% - 56px); }
+    .choices, .cards { gap: 16px; }
+    .columns { gap: 28px; }
+    .metrics { font-size: 12px; }
+    .choice-head { flex-wrap: wrap; }
+    .rec { padding: 2px 5px; font-size: 11px; }
+    .opt { font-size: 16px; }
+    .sample { width: 190px; }
+    .gaps td:nth-child(2) { width: 60px; }
+    .bar { width: calc(2px * var(--n)); }
+  }
+  @media screen and (max-width: 915px) {
+    .wrap { width: min(680px, calc(100% - 40px)); }
+    .choices,.cards,.columns,.lab { grid-template-columns: 1fr; gap: 28px; }
+    .nav { display: none; }
+    .choice-head { margin-bottom: 8px; }
+    .sample { width: 140px; }
+    .hero { padding: 32px 0; }
+    .hero .lead { font-size: 16px; line-height: 24px; }
+    .right { flex-wrap: wrap; gap: 8px; }
+    .choice .metrics { font-size: 14px; margin-top: 8px; }
+    .opt { font-size: 17px; }
+    .subhead { gap: 8px; margin-bottom: 16px; }
+    .section { margin-top: 28px; padding-top: 24px; }
+    .status { align-items: flex-start; }
+    .gaps td:nth-child(2) { width: 108px; }
+    .bar { width: calc(4px * var(--n)); }
+  }
+  @media screen and (max-width: 560px) {
+    .wrap { width: calc(100% - 32px); }
+    .sample, .brand small, .right .note { display: none; }
+    .brand img { width: 40px; height: 40px; }
+    .top .row { min-height: 60px; }
+    .hero h1 { font-size: 34px; }
+    h2 { font-size: 21px; line-height: 28px; gap: 8px; }
+    .subhead { align-items: start; flex-direction: column; }
+    .gaps td:nth-child(2) { width: 48px; }
+    .gaps td:last-child { width: 56px; }
+    .bar { width: calc(1.5px * var(--n)); }
+    .choice .metrics { font-size: 12px; }
+    .scale :is(th,td):not(:first-child) { padding-left: 6px; }
+    td { padding-block: 8px; }
+    .scale td:not(:first-child), th { font-size: 12px; }
+    .scale th:nth-child(2) { width: 76px; }
+    .wide-head { display: none; }
+    .short-head { display: inline; }
+    .scale th { vertical-align: bottom; padding-bottom: 4px; }
+    footer.row { flex-wrap: wrap; gap: 4px; }
+  }
+  @page { size: A3 portrait; margin: 0; }
+  @media print {
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    body { background: white; zoom: .915; }
+    .wrap { width: auto; margin: 0 48px; }
+    .screen, .tool, .right, .nav, .toggle, .opt input, details { display: none !important; }
+    .print { display: block; }
+    .top .row { min-height: 72px; }
+    .hero { padding: 28px 0; }
+    .hero h1 { font-size: 48px; }
+    .hero .lead { max-width: 720px; font-size: 17px; line-height: 26px; }
+    .sample { width: 208px; }
+    .subhead { margin-bottom: 16px; }
+    .section { margin-top: 24px; padding-top: 20px; }
+    .columns { gap: 40px; }
+    .metrics { font-size: 12px; }
+    .status { margin-top: 12px; }
+    .card-kind { margin-bottom: 8px; }
+    .columns .subhead { margin-bottom: 8px; }
+    .columns .note { margin-top: 8px; }
+    td { height: 38px; }
+    .gaps td:nth-child(2) { width: 84px; }
+    .bar { width: calc(3px * var(--n)); }
+    .choice .sheet,.entry .sheet { background: #fbfcfe; }
+    .lab { gap: 24px; grid-template-columns: 1.05fr 1fr; }
+    .lab .sheet { background: var(--page); }
+    .incoming.print { display: flex; }
+    footer.row { border-top: 1px solid var(--line); margin-block: 24px 0; padding: 12px 0 0; }
+    .choice, .section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap row">
+    <div class="brand"><img src="../public/icon-192.png" alt="">Сеанс <small>Дизайн-система</small></div>
+    <nav class="nav" aria-label="На странице">
+      <a href="#compare">Варианты</a><a href="#rules">Правила</a><a href="#cards">Примеры</a><a href="#paragraphs">Абзацы</a>
+    </nav>
+    <button class="tool" id="print" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM16 11.5h2"/></svg>Печать
+    </button>
+    <div class="print print-label">Светлая тема &nbsp; / &nbsp; Inter &nbsp; / &nbsp; Сетка 4 px</div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <p class="eyebrow screen">Светлая тема &nbsp; / &nbsp; Inter &nbsp; / &nbsp; Сетка 4 px</p>
+      <h1>Типографика и отступы</h1>
+      <p class="lead">Внутри текстовой карточки оставляем по <strong>16&nbsp;px</strong> с&nbsp;каждой стороны. Для заданий, заметок и&nbsp;профиля предлагаю <strong>12&nbsp;px</strong> от&nbsp;заголовка до&nbsp;текста и&nbsp;<strong>8&nbsp;px</strong> между абзацами.</p>
+    </div>
+    <svg class="sample" viewBox="0 0 240 136" aria-hidden="true">
+      <path d="M0 24H240M0 48H240M0 104H240M0 126H240M28 0V136M166 0V136" stroke="#bfd3ef" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="26" y="104" font-size="110" letter-spacing="-5" font-weight="570">Аа</text>
+      <path d="M202 24h12m-6 0v80m-6 0h12" stroke="currentColor" fill="none" stroke-width="1.4"/>
+      <circle cx="28" cy="104" r="3" fill="currentColor"/>
+      <circle cx="166" cy="104" r="3" fill="currentColor"/>
+    </svg>
+  </div>
+  <section id="compare" aria-labelledby="compareTitle">
+    <div class="subhead">
+      <h2 id="compareTitle"><span class="number">01</span>Плотность текста</h2>
+      <div class="right">
+        <span class="note">Выберите вариант для примеров ниже</span>
+        <label class="toggle"><input id="ruler" type="checkbox" role="switch">Показать отступы</label>
+      </div>
+      <div class="note print">Во всех трёх вариантах текст и шрифт одинаковы. Размеры указаны в px.</div>
+    </div>
+    <div class="choices" role="radiogroup" aria-label="Плотность текста"></div>
+    <div class="status">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
+      <p id="reason" aria-live="polite"></p>
+    </div>
+  </section>
+  <div id="rules" class="section columns">
+    <section>
+      <div class="subhead"><h2><span class="number">02</span>Стили текста</h2></div>
+      <table class="scale" aria-label="Размер и высота строки в пикселях, вес шрифта">
+        <thead><tr><th>Роль</th><th><span class="wide-head">Кегль / высота строки, px</span><span class="short-head">Шрифт / строка, px</span></th><th>Вес</th></tr></thead>
+        <tbody>
+          <tr><td class="prose-name">Имя в профиле</td><td>28 / 36</td><td>600</td></tr>
+          <tr><td class="prose-section-title">Заголовок раздела</td><td>20 / 28</td><td>600</td></tr>
+          <tr><td class="prose-title">Заголовок карточки</td><td>18 / 24</td><td>600</td></tr>
+          <tr><td class="prose-body">Описание, ответ, сообщение</td><td>16 / 24</td><td>400</td></tr>
+          <tr><td class="prose-label">Подпись поля</td><td>14 / 20</td><td>600</td></tr>
+          <tr><td class="prose-help">Пример, пояснение, ошибка</td><td>14 / 20</td><td>400</td></tr>
+          <tr><td class="prose-meta">Дата, время, счётчик символов</td><td>12 / 16</td><td>500</td></tr>
+        </tbody>
+      </table>
+      <p class="note">При вводе и после сохранения текст выглядит одинаково. Подсказка внутри поля сохраняет размер 16/24.</p>
+    </section>
+    <section>
+      <div class="subhead"><h2><span class="number">03</span>Отступы</h2><span class="note current"></span></div>
+      <table class="gaps" aria-label="Интервалы в пикселях">
+        <thead><tr><th colspan="2">Где применять</th><th>Размер</th></tr></thead>
+        <tbody>
+          <tr><td>Внутри карточки со всех сторон</td><td><span class="bar" style="--n:16"></span></td><td>16 px</td></tr>
+          <tr><td>Заголовок → текст, текст → пример</td><td><span class="bar" id="blockBar"></span></td><td id="blockSize"></td></tr>
+          <tr><td>Между абзацами</td><td><span class="bar" id="paraBar"></span></td><td id="paraSize"></td></tr>
+          <tr><td>Подпись → значение, пункты списка</td><td><span class="bar" style="--n:4"></span></td><td>4 px</td></tr>
+          <tr><td>Между карточками</td><td><span class="bar" style="--n:16"></span></td><td>16 px</td></tr>
+          <tr><td>Между разделами</td><td><span class="bar" style="--n:24"></span></td><td>24 px</td></tr>
+          <tr><td colspan="2">Пример и сообщение (вертикаль × горизонталь)</td><td>8 × 12 px</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Карточка задаёт padding, группа элементов — gap. У вложенного текста margin равен нулю.</p>
+    </section>
+  </div>
+  <section class="section" id="cards">
+    <div class="subhead">
+      <h2><span class="number">04</span>В интерфейсе</h2>
+      <span class="note current print"></span>
+      <select id="mode" class="screen" aria-label="Плотность текста в примерах"></select>
+    </div>
+    <div class="cards">
+      <div class="entry">
+        <p class="card-kind"><img src="../src/assets/icons/solar/notebook.svg" width="20" height="20" alt="">Заметка</p>
+        <article class="sheet prose-card">
+          <h3 class="prose-title">После встречи</h3>
+          <div class="prose-flow">
+            <p>Получилось обсудить нагрузку с&nbsp;руководителем.</p>
+            <p>Через неделю спросить, что изменилось в&nbsp;расписании.</p>
+          </div>
+          <p class="prose-meta">Обновлено сегодня в 14:20</p>
+        </article>
+      </div>
+      <div class="entry">
+        <p class="card-kind"><img src="../src/assets/icons/solar/user-rounded.svg" width="20" height="20" alt="">Профиль</p>
+        <article class="sheet prose-card">
+          <h3 class="prose-title">О себе</h3>
+          <p>Помогаю справляться с&nbsp;тревогой и&nbsp;выстраивать личные границы.</p>
+          <div class="prose-pair">
+            <p class="prose-label">Формат консультаций</p>
+            <p>Онлайн, 50 минут</p>
+          </div>
+        </article>
+      </div>
+      <div class="entry">
+        <p class="card-kind"><img src="../src/assets/icons/solar/info-circle.svg" width="20" height="20" alt="">Сведения</p>
+        <article class="sheet prose-card">
+          <h3 class="prose-title">План работы</h3>
+          <div class="prose-flow">
+            <p>До следующей встречи</p>
+            <ul class="prose-list"><li>Вести дневник эмоций</li><li>Отмечать уровень тревоги</li></ul>
+          </div>
+          <p class="prose-meta">Следующая встреча 12 мая</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="paragraphs">
+    <div class="subhead"><h2><span class="number">05</span>Абзац одним нажатием</h2><button class="tool" id="reset" type="button">Вернуть пример</button></div>
+    <div class="lab">
+      <div class="sheet prose-card screen">
+        <div class="row"><h3 id="draftTitle" class="prose-title">Текст сообщения</h3><span class="prose-meta" id="counter"></span></div>
+        <div id="draft" contenteditable="true" class="prose-input prose-flow" role="textbox" aria-multiline="true" aria-labelledby="draftTitle" aria-describedby="hint"><p>Анна, спасибо за встречу!</p><p>До пятницы попробую вести дневник эмоций.</p></div>
+        <p class="hint-line prose-help" id="hint">Попробуйте Enter для нового абзаца и Shift + Enter для переноса внутри него. Текст остаётся на устройстве.</p>
+      </div>
+      <div class="print">
+        <div class="prose-flow">
+          <p><b>Enter</b> начинает абзац. В сообщении появляется отступ <span class="paragraph-value"></span> без пустой строки.</p>
+          <p><b>Shift + Enter</b> в редакторе с форматированием переносит строку внутри абзаца. При автоматическом переносе отступ не добавляется.</p>
+        </div>
+      </div>
+      <div class="result">
+        <div class="conversation">
+          <div class="prose-message incoming screen" id="preview"></div>
+          <div class="prose-message incoming prose-flow print"><p>Анна, спасибо за встречу!</p><p>До пятницы попробую вести дневник эмоций.</p></div>
+          <div class="prose-message outgoing">Отлично, обсудим записи на встрече.<span class="bubble-time">14:32</span></div>
+        </div>
+        <p class="note screen" id="count" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="status screen">При автоматическом переносе длинной строки зазор не появляется. Несколько пустых строк между абзацами дают один интервал в сообщении.</p>
+  </section>
+  <details class="screen">
+    <summary>Как перенести правила в проект</summary>
+    <div class="columns">
+      <div>
+        <p><b>Общие стили</b></p>
+        <p>Подключите <code>text-blocks.css</code> после <code>tokens.css</code> и <code>pm-tokens.css</code>. Для заголовков используйте <code>.prose-title</code>, для текста — <code>.prose-flow</code> с отдельным элементом <code>&lt;p&gt;</code> для каждого абзаца.</p>
+        <p>Карточка <code>.prose-card</code> задаёт поля 16 px. Внутри неё <code>.prose-group</code> разделяет элементы без повторного padding. Связку «подпись и значение» задаёт <code>.prose-pair</code>.</p>
+        <p>Между карточками используйте <code>.prose-stack</code>, между разделами — <code>.prose-sections</code>. У первого и последнего абзацев нет дополнительных внешних отступов.</p>
+        <p>Для выбранного варианта <code>--prose-gap: <span id="gapVar"></span></code> и <code>--prose-paragraph: <span id="paraVar"></span></code>.</p>
+      </div>
+      <div>
+        <p><b>Ввод и сохранение</b></p>
+        <p>В обычном многострочном поле каждый явный перенос начинает абзац. Пустые строки между абзацами не увеличивают зазор при просмотре. Исходный текст сохраняется.</p>
+        <p>В редакторе с форматированием различайте абзацы, переносы, списки и цитаты. В заметках и сведениях на компьютере Enter сейчас сохраняет запись из нижнего поля. Для нового поведения сохранение можно оставить на кнопке и добавить Ctrl / ⌘ + Enter.</p>
+        <p>Существующие записи сохраняют исходную разметку. В старых заметках пустая строка уже отделяет абзац, а одиночный перенос остаётся внутри него.</p>
+        <p>В однострочных полях и строках поиска Enter сохраняет текущее действие.</p>
+      </div>
+    </div>
+  </details>
+</main>
+<footer class="wrap row"><span>Сеанс &nbsp; / &nbsp; Предложение для светлой темы</span><a class="screen" href="#compare">К выбору варианта ↑</a><span class="print">Типографика и отступы &nbsp; · &nbsp; 1 / 1</span></footer>
+<script>
+  const modes = [
+    {id:'compact', name:'А. Компактный', block:8, para:4, reason:'подходит для коротких записей. В длинном тексте границы абзацев менее заметны.'},
+    {id:'base', name:'Б. Основной', block:12, para:8, reason:'сохраняет привычные интервалы заданий. В заметках интервал под заголовком вырастет с 8 до 12 px.'},
+    {id:'open', name:'В. Свободный', block:16, para:12, reason:'сильнее разделяет длинные абзацы. На небольшом экране помещается меньше текста.'}
+  ];
+  const byId = id => document.getElementById(id);
+  const choices = document.querySelector('.choices');
+  for (const mode of modes) {
+    const item = document.createElement('label');
+    item.className = 'choice';
+    item.dataset.rhythm = mode.id;
+    item.innerHTML = `
+      <div class="choice-head">
+        <span class="opt"><input type="radio" name="rhythm" value="${mode.id}" aria-label="${mode.name}">${mode.name}</span>
+        ${mode.id === 'base' ? '<span class="rec">Рекомендую</span>' : ''}
+      </div>
+      <div class="sheet prose-card">
+        <h3 class="prose-title">Запись беспокойства</h3>
+        <div class="prose-flow prose-body">
+          <p>Запишите мысль, которая сегодня вызвала у&nbsp;вас тревогу.</p>
+          <p>Вернитесь к&nbsp;этой записи, когда придёт время для разбора.</p>
+        </div>
+        <blockquote class="prose-example"><strong>Пример.</strong> «Я не&nbsp;успею закончить отчёт к&nbsp;пятнице».</blockquote>
+      </div>
+      <p class="metrics"><span>До текста <b>${mode.block}</b></span><span>Абзацы <b>${mode.para}</b></span><span>До примера <b>${mode.block}</b></span></p>`;
+    choices.append(item);
+    byId('mode').add(new Option(mode.name,mode.id));
+  }
+  function select(mode) {
+    document.documentElement.dataset.rhythm = mode.id;
+    byId('mode').value = mode.id;
+    choices.querySelector('[value="'+mode.id+'"]').checked = true;
+    byId('reason').innerHTML = '<strong>Вариант '+mode.name[0]+'</strong> '+mode.reason;
+    for (const el of document.querySelectorAll('.current')) el.textContent = mode.name;
+    for (const [prefix,number] of [['block',mode.block],['para',mode.para]]) {
+      byId(prefix+'Size').textContent = number+' px';
+      byId(prefix+'Bar').style.setProperty('--n',number);
+    }
+    byId('gapVar').textContent = 'var(--space-'+mode.block/4+')';
+    byId('paraVar').textContent = 'var(--space-'+mode.para/4+')';
+    document.querySelector('.paragraph-value').textContent = mode.para+' px';
+    preview();
+  }
+  for (const control of [choices,byId('mode')]) {
+    control.addEventListener('change', event => select(modes.find(mode => mode.id === event.target.value)));
+  }
+  byId('ruler').addEventListener('change',event => choices.classList.toggle('ruler',event.target.checked));
+  byId('print').onclick = () => window.print();
+  const draft = byId('draft');
+  const example = draft.innerHTML;
+  // Пример редактируется локально. В превью передаётся только текст.
+  draft.addEventListener('focus', () => document.execCommand('defaultParagraphSeparator', false, 'p'));
+  draft.addEventListener('paste', event => {
+    event.preventDefault();
+    document.execCommand('insertText',false,event.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n'));
+  });
+  draft.addEventListener('drop', event => event.preventDefault());
+  function paragraphs() {
+    const parts = [];
+    let line = '';
+    function flush() {
+      if (line.trim()) parts.push(line.replace(/\n$/,''));
+      line = '';
+    }
+    function visit(node) {
+      if (node.nodeType === Node.TEXT_NODE) line += node.textContent;
+      else if (node.nodeName === 'BR') line += '\n';
+      else {
+        const block = /^(P|DIV|LI|BLOCKQUOTE)$/.test(node.nodeName);
+        if (block) flush();
+        node.childNodes.forEach(visit);
+        if (block) flush();
+      }
+    }
+    draft.childNodes.forEach(visit);
+    flush();
+    return parts;
+  }
+  function preview() {
+    const lines = paragraphs();
+    const body = document.createElement('div');
+    body.className = 'prose-flow';
+    for (const line of lines) {
+      const p = document.createElement('p');
+      p.textContent = line;
+      body.append(p);
+    }
+    byId('preview').replaceChildren(body);
+    byId('preview').hidden = !lines.length;
+    byId('counter').textContent = 'Символов — '+Array.from(lines.join('\n')).length;
+    byId('count').textContent = 'Абзацев — '+lines.length+(lines.length > 1 ? '. Интервал — '+getComputedStyle(body).rowGap.replace('px',' px')+'.' : '.');
+  }
+  byId('reset').onclick = () => { draft.innerHTML = example; preview(); };
+  draft.addEventListener('input',preview);
+  select(modes[1]);
+</script>
+</body>
+</html>
