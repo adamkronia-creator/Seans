@@ -559,14 +559,12 @@
 
 /* ——— Выбор: плитки с кружком (один) и чипсы (несколько) ——— */
 
-.tf-options,
 .tf-verdict {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.tf-option,
 .tf-verdict__row {
   position: relative;
   display: flex;
@@ -584,11 +582,11 @@
   font: var(--type-body);
 }
 
-:is(.tf-options, .tf-verdict) > li + li {
+.tf-verdict > li + li {
   margin-block-start: var(--space-4);
 }
 
-:is(.tf-options, .tf-verdict) > li + li::before {
+.tf-verdict > li + li::before {
   content: '';
   display: block;
   margin-inline-start: calc(-1 * var(--diary-pad, var(--space-4)));
@@ -597,60 +595,11 @@
   background: var(--divider);
 }
 
-.tf-option__input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.tf-option__mark {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: var(--space-5);
-  height: var(--space-5);
-  border: 2px solid var(--text-secondary);
-  border-radius: var(--radius-full);
-  transition: border-color 0.15s ease;
-}
-
-.tf-option__mark::after {
-  content: '';
-  width: var(--space-2);
-  height: var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--accent-gradient-badge);
-  transform: scale(0);
-  transition: transform 0.15s ease;
-}
-
-.tf-option__input:checked + .tf-option__mark {
-  border-color: var(--action-primary);
-}
-
-.tf-option__input:checked + .tf-option__mark::after {
-  transform: scale(1);
-}
-
-.tf-option__input:focus-visible + .tf-option__mark {
-  outline: 2px solid var(--action-primary);
-  outline-offset: 2px;
-}
-
 .tf-option__icon {
   flex-shrink: 0;
   color: var(--text-secondary);
   font-size: var(--size-icon-lg);
 }
-
-.tf-option__text {
-  flex: 1;
-  min-width: 0;
-}
-
 
 .tf-chips {
   display: flex;
@@ -931,6 +880,7 @@
 }
 
 .ts-message__foot.tf-diary-answer__tools {
+  column-gap: 0;
   margin-top: 0;
 }
 

@@ -61,6 +61,9 @@
   translate: -50% -50%;
 }
 .prior-score {
+  line-height: var(--line-height-xs);
+  text-box-trim: trim-end;
+  text-box-edge: text alphabetic;
   grid-column: 1 / -1;
   color: var(--text-secondary);
   font-size: var(--font-size-xs);
@@ -148,8 +151,6 @@
     scale: .95;
     transition: scale 80ms ease-out;
   }
-  .exercise-stage .tf-option { transition: background-color 180ms ease-out, border-color 180ms; }
-  .exercise-stage input:checked + .tf-option__mark { animation: task-pop 220ms ease-out; }
   .exercise-stage .tf-chip--on, .prior-track i, .exercise-stage .tf-entry-panel__letter,
   .smer-trail [data-lit=true] { animation: task-pop 365ms ease-out backwards; }
   .smer-trail span:nth-child(2) { animation-delay: 90ms; }

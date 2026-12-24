@@ -388,17 +388,6 @@ function Factors({ field, list, onChange, descriptionId }: {
   );
 }
 
-/** Вариант выбора на плитке: кружок и текст */
-function Option({ name, checked, onSelect, children }: { name: string; checked: boolean; onSelect: () => void; children: ReactNode }) {
-  return (
-    <label className="tf-option">
-      <input type="radio" className="tf-option__input" name={name} checked={checked} onChange={onSelect} />
-      <span className="tf-option__mark" aria-hidden="true" />
-      <span className="tf-option__text">{children}</span>
-    </label>
-  );
-}
-
 /** Выбор из вариантов: один — плитки с кружком, несколько — чипсы; в просмотре показан только выбранный */
 function Choice({ field, picked, onChange, scope, descriptionId }: {
   field: ChoiceField;
@@ -407,7 +396,6 @@ function Choice({ field, picked, onChange, scope, descriptionId }: {
   scope?: string;
   descriptionId?: string;
 }) {
-  const group = useId();
   const label = named(scope, field.label);
   if (!onChange) {
     if (picked.length === 0) return <p className="tf-empty">Не заполнено</p>;
@@ -464,15 +452,9 @@ function Choice({ field, picked, onChange, scope, descriptionId }: {
     );
   }
   return (
-    <ul className="tf-options" role="radiogroup" aria-label={label} aria-describedby={descriptionId}>
-      {field.options.map((option, i) => (
-        <li key={option}>
-          <Option name={group} checked={picked[0] === (field.values?.[i] ?? i)} onSelect={() => onChange([field.values?.[i] ?? i])}>
-            {option}
-          </Option>
-        </li>
-      ))}
-    </ul>
+    <AnswerTiles labels={field.options} groupLabel={label} descriptionId={descriptionId}
+      value={field.values ? field.values.indexOf(picked[0]) : picked[0]}
+      onChange={(i) => onChange([field.values?.[i] ?? i])} />
   );
 }
 
@@ -710,7 +692,8 @@ function EntryPanel({ title, field, section, instructions, letter, example, show
     add: () => onChange({ ...entry, factors: { ...entry.factors, [field.id]: [...factors, emptyFactor()] } }),
   } : undefined;
   return (
-    <FormPanel title={section?.title ?? title ?? label} instructions={paragraphs} diary={outlined} letter={letter} callout={section?.callout} action={action} textEditor={textEditor}
+    <FormPanel title={section?.title ?? title ?? label}
+      className={field.kind === 'choice' && !field.multiple ? 'tf-entry-panel--state' : undefined} instructions={paragraphs} diary={outlined} letter={letter} callout={section?.callout} action={action} textEditor={textEditor}
       example={showExamples ? section?.example ?? example ?? (field.kind === 'text' ? field.example : undefined) : undefined}
       beforeDivider={field.kind === 'factors' && <PieSummary list={entry.factors[field.id] ?? []} ownLabel={field.ownLabel} />}
       footer={addRow && (
@@ -744,8 +727,9 @@ function EntryPanel({ title, field, section, instructions, letter, example, show
 
 const DIARY_STATE_EMOJI = ['😣', '🙁', '😐', '🙂', '😄'];
 
-/** Шкала «Как вы себя чувствуете?»: пять плиток со значком лица */
-function StateScale({ labels, value, onChange, descriptionId }: {
+/** Общие плитки для одиночного выбора и оценки состояния. */
+function AnswerTiles({ labels, value, onChange, descriptionId, groupLabel, mood = false }: {
+  groupLabel: string; mood?: boolean;
   labels: string[]; value?: number; onChange?: (i: number) => void; descriptionId?: string;
 }) {
   const name = useId();
@@ -756,13 +740,13 @@ function StateScale({ labels, value, onChange, descriptionId }: {
   return (
     <ul ref={motion} className="blank-answers" role="radiogroup"
       onPointerDown={onChange && (e => ripple(e.target as HTMLElement, e.clientX, e.clientY))}
-      aria-label="Оценка состояния" aria-describedby={descriptionId}>
+      aria-label={groupLabel} aria-describedby={descriptionId}>
       {labels.map((label, i) => !onChange && value !== undefined && value !== i ? null : (
         <li key={label}>
           <label className={onChange ? "blank-answer" : "blank-answer blank-answer--locked"}>
             <input type="radio" className="blank-answer__input" name={name} checked={value === i} disabled={!onChange} onChange={() => onChange?.(i)} />
             <span className="blank-answer__radio" aria-hidden="true" />
-            {icon(i)}
+            {mood && icon(i)}
             <span className="blank-answer__text">{label}</span>
           </label>
         </li>
@@ -1130,7 +1114,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
   const separateTextPanels = panelLayout && sections.every((section) => section.fields.every((field) => field.kind === 'text'));
   const commentId = useId();
   const stateScale = (descriptionId?: string) => (
-    <StateScale labels={data.blank.state} value={values.state} descriptionId={descriptionId}
+    <AnswerTiles mood groupLabel="Оценка состояния" labels={data.blank.state} value={values.state} descriptionId={descriptionId}
       onChange={onChange && ((state) => onChange({ ...values, state }))} />
   );
   return (
@@ -1167,7 +1151,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
             <FormPanel key={section.id} action={action} textEditor={textEditor} className="tf-entry-panel--state" title={section.title} diary={outlined} instructions={section.instructions}
               example={options.examples === false ? undefined : section.example}>
               {(descriptionId) => section.layout === 'state' ? stateScale(descriptionId) : (
-                <StateScale labels={data.blank.state} value={values.choice[section.id]?.[0]} descriptionId={descriptionId}
+                <AnswerTiles mood groupLabel="Оценка состояния" labels={data.blank.state} value={values.choice[section.id]?.[0]} descriptionId={descriptionId}
                   onChange={onChange && ((value) => onChange({ ...values, choice: { ...values.choice, [section.id]: [value] } }))} />
               )}
             </FormPanel>
