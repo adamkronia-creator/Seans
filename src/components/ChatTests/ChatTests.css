@@ -6,18 +6,18 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: calc(var(--block-gap) + var(--heading-top));
+  gap: var(--prose-section);
   min-height: 0;
   padding: var(--space-3) 0 var(--space-4);
   overflow-y: auto;
 }
 
-/* Раздел: заголовок, под ним панель через 8; от предыдущего раздела до заголовка 24 (--heading-*, styles/layout.css) */
+/* Раздел: заголовок, под ним панель через 12; от предыдущего раздела до заголовка 24 (--heading-*, styles/layout.css) */
 .chat-tests__section {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  gap: var(--heading-bottom);
+  gap: var(--prose-gap);
 }
 
 /* Заголовок раздела: название и число рядом */
@@ -30,7 +30,7 @@
 
 .chat .chat-tests__title {
   color: var(--text-primary);
-  font: var(--type-headline);
+  font: var(--type-title);
   letter-spacing: 0;
 }
 
@@ -78,7 +78,7 @@
   display: block;
   overflow: hidden;
   color: var(--text-primary);
-  font: var(--type-headline);
+  font: var(--type-list-title);
   letter-spacing: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -86,8 +86,7 @@
 
 .chat .chat-tests__list .test-card__description {
   color: var(--text-secondary);
-  font: var(--type-label);
-  font-weight: 400;
+  font: var(--type-list-preview);
 }
 
 /* Название и время в одной строке: время справа вверху — meta, как у чата в списке */
@@ -107,7 +106,6 @@
   flex-shrink: 0;
   color: var(--text-secondary);
   font: var(--type-meta);
-  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
@@ -165,7 +163,7 @@
 /* Сведения под описанием — мелкая строка; на узком экране переносится, а не обрезается (в ней дата и срок) */
 .status-row__facts {
   color: var(--text-secondary);
-  font: var(--type-caption);
+  font: var(--type-meta);
   font-variant-numeric: tabular-nums;
   text-wrap: pretty;
 }
@@ -285,7 +283,7 @@
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: var(--block-gap);
+  gap: var(--prose-stack);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -300,23 +298,13 @@
   object-position: center 20%;
 }
 
-.chat-activity-card .test-card__title {
-  display: block;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.chat-activity-card .test-card__description {
-  white-space: normal;
-}
-
 .chat-activity-card .lib-card__abbr[data-below-reminder] {
   inset-block: auto var(--abbr-inset);
 }
 
 .chat-activity-card__facts {
   color: var(--text-secondary);
-  font: var(--type-caption);
+  font: var(--type-meta);
   font-variant-numeric: tabular-nums;
 }
 

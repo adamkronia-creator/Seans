@@ -191,8 +191,13 @@
   align-self: stretch;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding-top: var(--space-3);
+  gap: var(--prose-gap);
+  padding: var(--prose-inset);
+}
+
+.bubble--tcard > .bubble__meta {
+  right: var(--prose-inset);
+  bottom: var(--prose-inset);
 }
 
 .bubble--tcard-bare > .bubble__meta {
@@ -204,7 +209,7 @@
   /* При анимации высоты карточки меняется только место под реакциями. */
   flex: none;
   position: relative;
-  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) var(--space-1);
+  margin: calc(-1 * var(--prose-inset)) calc(-1 * var(--prose-inset)) calc(var(--prose-inset) - var(--prose-gap));
   aspect-ratio: 2.8;
   overflow: hidden;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -230,20 +235,16 @@
 }
 
 .tcard__title {
-  font: var(--type-list-title);
-  font-size: var(--font-size-name);
-  line-height: var(--space-6);
+  font: var(--type-headline);
 }
 
 .tcard__description {
-  font: var(--type-label);
-  font-weight: 400;
+  font: var(--type-body);
 }
 
 .bubble--tcard .lib-card__fact-list,
 .tcard__done {
-  font: var(--type-caption);
-  font-weight: 500;
+  font: var(--type-meta);
   white-space: normal;
 }
 
@@ -253,8 +254,8 @@
 
 .tcard__done,
 .tcard__body {
-  margin: var(--space-1) 0 0;
-  padding-top: var(--space-2);
+  margin: 0;
+  padding-top: var(--prose-gap);
   border-top: var(--hairline) solid color-mix(in srgb, currentColor 24%, transparent);
 }
 

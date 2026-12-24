@@ -3,9 +3,10 @@ import { paragraphs, softBreak } from '../../utils/paragraphs';
 
 /** Последняя строка остаётся в потоке, чтобы рядом помещалось время сообщения. */
 export function ProseText({ text, lead, render }: { text: string; lead?: string; render?: (part: string) => ReactNode }) {
+  if (!text) return null;
   const parts = paragraphs(text);
   return <>{parts.map((part, i) => {
-    const lines = part.split(softBreak).map((line, j) => (
+    const lines = !part ? <br /> : part.split(softBreak).map((line, j) => (
       <Fragment key={j}>
         {j > 0 && <br />}
         {i === 0 && j === 0 && lead && line.startsWith(lead)

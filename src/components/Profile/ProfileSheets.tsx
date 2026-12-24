@@ -1,9 +1,8 @@
-import { useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { addToNamedAlbum, ensureFull, getFullSrc, removePhoto, setAvatar, setCaption, setCover, useProfile } from '../../data/profile';
 import { clearAvatarCrop, getAvatarCrop, setAvatarCrop } from '../../data/avatarCrop';
-import { Frame } from '../Frame/Frame';
+import { Frame, FrameTextField } from '../Frame/Frame';
 import { CropSheet, type CropView } from '../CropSheet/CropSheet';
-import { AutoTextarea } from '../EditSheet/AutoTextarea';
 import { BackgroundControls } from '../BackgroundControls/BackgroundControls';
 import { IconCamera, IconCheck } from './ProfileIcons';
 import { filesOf, uploadPhotos } from './upload';
@@ -186,7 +185,6 @@ export function BackgroundSheet({ onClose }: { onClose: () => void }) {
 export function CaptionSheet({ photoId, onClose }: { photoId: string; onClose: () => void }) {
   const profile = useProfile();
   const [text, setText] = useState(() => profile.photos.find((p) => p.id === photoId)?.caption ?? '');
-  const uid = useId();
   const save = () => {
     setCaption(photoId, text.trim());
     onClose();
@@ -206,20 +204,8 @@ export function CaptionSheet({ photoId, onClose }: { photoId: string; onClose: (
         </>
       }
     >
-      <section className="sheet__card frame-card">
-        <label className="frame-label" htmlFor={`${uid}-caption`}>
-          Описание фотографии
-        </label>
-        <AutoTextarea
-          id={`${uid}-caption`}
-          className="frame-textarea"
-          rows={2}
-          value={text}
-          onChange={setText}
-          placeholder="Добавьте описание"
-          maxLength={300}
-        />
-      </section>
+      <FrameTextField label="Описание фотографии" rows={2} value={text} onChange={setText}
+        placeholder="Добавьте описание" maxLength={300} />
     </Frame>
   );
 }

@@ -50,9 +50,7 @@
   margin: 0;
   overflow-wrap: anywhere;
   color: var(--text-primary);
-  font-size: var(--font-size-read);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-read);
+  font: var(--type-list-title);
 }
 
 .tf-prompt strong {
@@ -577,7 +575,7 @@
 }
 
 .tf-verdict .tf-hint {
-  margin: var(--space-3) 0 0;
+  margin: var(--prose-gap) 0 0;
   color: var(--text-primary);
   font: var(--type-body);
 }
@@ -741,6 +739,8 @@
 
 .tf-entry__title {
   margin: 0;
+  font: var(--type-headline);
+  overflow-wrap: anywhere;
 }
 
 .tf-entry-flow {
@@ -780,7 +780,7 @@
   font: var(--type-label);
 }
 
-.tf-entry-flow__header :is(p, .tf-entry__title) {
+.tf-entry-flow__header p {
   margin: 0;
   font: inherit;
 }

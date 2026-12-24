@@ -11,6 +11,7 @@ import {
   IconFmtUnderline,
   IconFmtUndo,
 } from '../icons';
+import { syncParagraphStart } from '../../utils/paragraphs';
 import { domToText, textToHtml } from '../../utils/richText';
 import './RichEditor.css';
 
@@ -118,6 +119,7 @@ export function RichEditor({ initial, onChange, placeholder, ariaLabel, toolbarH
   const sync = () => {
     const el = ref.current;
     if (!el) return;
+    syncParagraphStart(el);
     const text = domToText(el);
     setEmpty(text === '');
     onChange(text);

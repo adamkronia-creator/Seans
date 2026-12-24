@@ -105,7 +105,7 @@ export function taskFacts(data: TaskSettingsData, deadline: string, permanent?: 
 
 /** Первый экран клиента: сообщение специалиста, инструкция и сведения перед началом, каждое своим блоком */
 export function ClientIntro({ message, rules, rulesTitle, facts, task = false }: { message: string; rules: string[]; rulesTitle?: string; facts: ClientFact[]; task?: boolean }) {
-  const parts = paragraphs(message);
+  const parts = message.trim() ? paragraphs(message) : [];
   return (
     <>
       {(task || parts.length > 0) && (
@@ -113,7 +113,7 @@ export function ClientIntro({ message, rules, rulesTitle, facts, task = false }:
           {() => (
             <div className={task ? 'blank-rules task-prose' : 'blank-rules'}>
               {!parts.length && <p>Нет сообщения</p>}
-              {parts.map((p, index) => <p key={index}><ProseText text={task ? taskProse(p) : typo(p)} /></p>)}
+              {parts.map((p, index) => <p key={index}>{p ? <ProseText text={task ? taskProse(p) : typo(p)} /> : <br />}</p>)}
             </div>
           )}
         </FormPanel>

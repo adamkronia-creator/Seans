@@ -337,7 +337,7 @@
 
 [data-pm] .test-document:is([data-reading], .result-document, .tp__phone) .test-settings__scroll :is(
   .tf-hint, .tf-prompt, .tf-option__text, .task-answer, .blank-answer__text,
-  .ts-message__input, .blank-rules p, .tf-group__title, .tf-entry__title,
+  .ts-message__input, .blank-rules p,
   .task-notes, .task-hint, .tp__done-text, .tp__completion-text, .cc-scale__text,
   .ts-card__paragraph, .tf-starter__value, .tf-chip, .tf-empty
 ) {

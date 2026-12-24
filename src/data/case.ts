@@ -246,8 +246,4 @@ export const textToBlocks = parseBlocks;
 
 /** Заметки и тексты сеансов: абзацы без списков */
 export const paragraphsToText = (paragraphs: string[]) => paragraphs.join('\n\n');
-export const textToParagraphs = (text: string) =>
-  text
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .filter(Boolean);
+export { richParagraphs as textToParagraphs } from '../utils/paragraphs';

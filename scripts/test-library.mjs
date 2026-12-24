@@ -18,6 +18,10 @@ const built = esbuild.buildSync({
       export * from './src/utils/ruText';
       export * from './src/utils/typography';
       export * from './src/utils/paragraphs';
+      export { parseBlocks, serializeBlocks, textToHtml } from './src/utils/richText';
+      export { paragraphsToText, textToParagraphs } from './src/data/case';
+      export { DEFAULT_TEST_MESSAGE } from './src/data/testMessage';
+      export { DEFAULT_TASK_MESSAGE } from './src/data/taskMessage';
       export * from './src/utils/searchIndex';
       export * from './src/data/library';
       export * from './src/data/libraryMeta';
@@ -50,9 +54,31 @@ const { LIBRARY, TASK_LIBRARY, TASKS, TASK_META, parseAge, describe, catalogOf, 
 test('Один Enter отделяет абзацы, Shift+Enter сохраняет строку внутри абзаца заметки', () => {
   const { paragraphs, softBreak, toRichParagraphs } = lib;
   const text = `Строка${softBreak}Строка\r\nАбзац\n\nДалее`;
-  assert.deepEqual(paragraphs(text), [`Строка${softBreak}Строка`, 'Абзац', 'Далее']);
-  assert.equal(toRichParagraphs(text), 'Строка\nСтрока\n\nАбзац\n\nДалее');
+  assert.deepEqual(paragraphs(text), [`Строка${softBreak}Строка`, 'Абзац', '', 'Далее']);
+  assert.equal(toRichParagraphs(text), 'Строка\nСтрока\n\nАбзац\n\n\n\nДалее');
   assert.equal(toRichParagraphs('  \n\n'), '');
+});
+
+test('Пустые абзацы сохраняются в заметках, сведениях и разметке редактора', () => {
+  const { paragraphsToText, textToParagraphs, parseBlocks, serializeBlocks, textToHtml, toRichParagraphs } = lib;
+  for (const count of [0, 1, 2]) {
+    const text = toRichParagraphs('**Начало**' + '\n'.repeat(count + 1) + 'Конец');
+    const parts = textToParagraphs(text);
+    assert.deepEqual(parts, ['**Начало**', ...Array(count).fill(''), 'Конец']);
+    assert.equal(paragraphsToText(parts), text);
+    assert.equal(serializeBlocks(parseBlocks(text)), text);
+    assert.equal(textToHtml(text), '<p><b>Начало</b></p>' + '<p><br></p>'.repeat(count) + '<p>Конец</p>');
+  }
+  assert.equal(textToHtml('А\nА\n\nБ'), '<p>А<br>А</p><p>Б</p>');
+  assert.equal(textToHtml('• А\n• Б\n\n\n\n> В'), '<ul><li>А</li><li>Б</li></ul><p><br></p><blockquote>В</blockquote>');
+});
+
+test('Шаблоны сообщений клиенту разделены одним абзацным переносом', () => {
+  for (const text of [lib.DEFAULT_TASK_MESSAGE, lib.DEFAULT_TEST_MESSAGE]) {
+    const parts = lib.paragraphs(text);
+    assert.equal(parts.length, 2);
+    assert.ok(parts.every(part => part.trim()));
+  }
 });
 
 const tests = catalogOf('test', LIBRARY);

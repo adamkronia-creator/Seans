@@ -43,6 +43,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  gap: var(--prose-tight);
   min-width: 0;
 }
 

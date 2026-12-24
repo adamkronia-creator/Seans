@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type FormEvent, type MouseEvent } from 'react';
+import { richParagraphs, syncParagraphStart } from '../../utils/paragraphs';
 import { readProse } from '../Prose/ProseInput';
 import { plainText } from '../../utils/plainText';
 import { taskProse, typo } from '../../utils/typography';
@@ -17,10 +18,9 @@ export interface VariantEditorField {
 }
 
 const editable = { ...plainText, spellCheck: false, autoCorrect: 'off', contentEditable: 'plaintext-only', suppressContentEditableWarning: true, role: 'textbox', 'aria-multiline': true } as const;
-const paragraphs = (value: string) => value ? value.split(/\r?\n+/) : [];
 const plain = (value: string) => value.replace(/\u00a0/g, ' ').replace(/\u2060/g, '').trim();
 const line = (node: HTMLElement) => plain(node.innerText.replace(/\s*\n\s*/g, ' '));
-const readParagraphs = (node: HTMLElement) => plain(readProse(node).replace(/\n+/g, '\n\n'));
+const readParagraphs = (node: HTMLElement) => plain(readProse(node).replace(/\n/g, '\n\n'));
 
 function focusExample(event: MouseEvent<HTMLElement>) {
   const field = event.currentTarget;
@@ -123,16 +123,16 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel,
     description: (
       <div {...prose} className="tf-hint task-variant__description-edit" ref={descriptionRef}
         aria-label="Описание" data-placeholder="Описание" onInput={() => edit('description')}>
-        {paragraphs(initial.description).map((text, index) => <p key={index}>{taskProse(text)}</p>)}
+        {richParagraphs(initial.description).map((text, index) => <p key={index}>{text ? taskProse(text) : <br />}</p>)}
       </div>
     ),
     example: (callout) => (
       <Collapse open={closing?.exampleOpen ?? true} className={`task-variant__example-slot${initial.example ? '' : ' task-variant__example-slot--new'}`}>
         <div className="tf-entry-panel__example">
           {!callout && <strong className="task-variant__example-prefix">Пример:</strong>}
-          <div {...prose} ref={(element) => { exampleRef.current = element; }}
-            aria-label="Пример" data-placeholder="Добавить пример" onMouseDown={focusExample} onInput={() => edit('example')}>
-            {paragraphs(initial.example).map((text, index) => <p key={index}>{taskProse(text)}</p>)}
+          <div {...prose} className="task-variant__example-edit" ref={(element) => { exampleRef.current = element; }}
+            aria-label="Пример" data-placeholder="Добавить пример" onMouseDown={focusExample} onInput={e => { syncParagraphStart(e.currentTarget); edit('example'); }}>
+            {richParagraphs(initial.example).map((text, index) => <p key={index}>{text ? taskProse(text) : <br />}</p>)}
           </div>
         </div>
       </Collapse>

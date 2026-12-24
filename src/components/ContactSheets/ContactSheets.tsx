@@ -1,7 +1,6 @@
 import { useId, useState } from 'react';
 import { LineInput } from '../LineInput/LineInput';
-import { Frame } from '../Frame/Frame';
-import { AutoTextarea } from '../EditSheet/AutoTextarea';
+import { Frame, FrameTextField } from '../Frame/Frame';
 import { roleOf, rolesOf, ROLE_MAX } from '../../data/roles';
 import { useChats } from '../../data/chatStore';
 import type { Chat } from '../../data/chats';
@@ -131,7 +130,6 @@ const REASONS = ['Спам', 'Оскорбления', 'Мошенничеств
 
 /** Жалоба: причина чипсами и необязательный комментарий */
 export function ReportSheet({ name, onSend, onClose }: { name: string; onSend: () => void; onClose: () => void }) {
-  const uid = useId();
   const [reason, setReason] = useState<string | null>(null);
   const [text, setText] = useState('');
   return (
@@ -151,12 +149,8 @@ export function ReportSheet({ name, onSend, onClose }: { name: string; onSend: (
           ))}
         </div>
       </section>
-      <section className="sheet__card frame-card">
-        <label className="frame-label" htmlFor={`${uid}-text`}>
-          Комментарий
-        </label>
-        <AutoTextarea id={`${uid}-text`} className="frame-textarea" rows={2} value={text} onChange={setText} placeholder="Что произошло (необязательно)" maxLength={500} />
-      </section>
+      <FrameTextField label="Комментарий" rows={2} value={text} onChange={setText}
+        placeholder="Что произошло (необязательно)" maxLength={500} />
     </Frame>
   );
 }

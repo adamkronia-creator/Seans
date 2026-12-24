@@ -63,14 +63,10 @@
   --type-bar-title: 600 var(--font-size-name)/22px var(--font-sans);
   --type-bar-status: 400 var(--font-size-caption)/var(--line-height-caption) var(--font-sans);
 
-  /* Имена и подписи в списках чатов, тестов и заданий. */
-  --font-list: 'Roboto Variable', Roboto, var(--font-sans);
-  --list-title-line-height: var(--space-5);
-  --type-list-title: 500 var(--font-size-md)/var(--list-title-line-height) var(--font-list);
-  --type-list-preview: 400 var(--font-size-sm)/var(--line-height-sm) var(--font-list);
-  /* Оптическая поправка между заголовком и подписью из-за разницы в кегле. */
-  --list-title-gap: calc((var(--font-size-md) - var(--font-size-sm)) / 2);
-  --list-text-height: calc(var(--list-title-line-height) + var(--list-title-gap) + var(--line-height-sm) * 2);
+  /* Компактная строка списка. В карточках заголовок крупнее — --type-headline. */
+  --type-list-title: 600 var(--font-size-md)/var(--line-height-md) var(--font-sans);
+  --type-list-preview: var(--type-help);
+  --list-text-height: calc(var(--line-height-md) + var(--prose-tight) + var(--line-height-sm) * 2);
 }
 
 /* Значения, которые у прежней системы были другими: только на экранах новой системы */

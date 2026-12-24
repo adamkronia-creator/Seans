@@ -1,4 +1,5 @@
 import type { LibraryItem } from './library';
+import { richParagraphs as paragraphs } from '../utils/paragraphs';
 import { TASKS } from './taskContent';
 import { getTaskVariant, hasRepeatAnswers, type TaskVariantBlock, type TaskVariantDraft, type TaskVariantPrompt } from './taskVariants';
 import type { EntryGroup, TaskField, TaskSection, TaskSettingsData } from './taskValues';
@@ -29,7 +30,6 @@ function groupText(group: EntryGroup): TaskVariantPrompt {
   };
 }
 
-const paragraphs = (value: string) => value ? value.split(/\n\s*\n/) : [];
 
 const specialBlocks = (draft: TaskVariantDraft, base: TaskSettingsData, form: string): TaskVariantBlock[] => [
   { id: 'variant-rules', kind: 'rules', title: 'Регламент выполнения', description: draft.rulesEdited ? draft.rules : base.blank.rules(form).join('\n\n'), example: '', edited: draft.rulesEdited ? { description: true } : undefined },

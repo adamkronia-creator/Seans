@@ -94,6 +94,13 @@
 
 .prose-editor > :is(p, div) { margin: 0; }
 .prose-editor > :is(p, div) + :is(p, div) { margin-block-start: var(--prose-paragraph); }
+
+/* Первый абзац может идти прямо в поле, без обёртки p или div. */
+:is(.prose-editor, .rich-editor, .task-variant__example-edit)[data-leading-text] > :is(p, div, ul, ol, blockquote):first-child,
+:is(.prose-editor, .rich-editor, .task-variant__example-edit) > :is(br, b, i, u, s, span, strong, em) + :is(p, div, ul, ol, blockquote) {
+  margin-block-start: var(--prose-paragraph);
+}
+
 .prose-editor[data-placeholder]::before {
   content: attr(data-placeholder);
   position: absolute;

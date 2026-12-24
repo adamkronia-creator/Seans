@@ -52,12 +52,11 @@
 [data-pm] .lib-card .test-card__description,
 [data-pm] .lib-card .lib-card__facts {
   color: var(--text-secondary);
-  font: var(--type-label);
-  font-weight: 400;
+  font: var(--type-list-preview);
 }
 
 [data-pm] .lib-card .lib-card__facts {
-  font: var(--type-caption);
+  font: var(--type-meta);
 }
 
 /* Фильтры в шапке: выбранные — синее стекло, с числом выбранного */

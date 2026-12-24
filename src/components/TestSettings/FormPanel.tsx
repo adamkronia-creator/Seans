@@ -1,5 +1,5 @@
 import { ProseText } from '../Prose/ProseText';
-import { paragraphs } from '../../utils/paragraphs';
+import { paragraphs, richParagraphs } from '../../utils/paragraphs';
 import { useId, type ReactNode } from 'react';
 import { taskProse, typo } from '../../utils/typography';
 import './FormPanel.css';
@@ -50,11 +50,11 @@ export function FormPanel({ title, instructions, letter, diary = Boolean(letter)
               </>
             ) : (
               <>
-                {instructions?.flatMap(paragraphs).map((paragraph, index) => <p className="tf-hint" key={index}><ProseText text={taskProse(paragraph)} /></p>)}
-                {example && <p className="tf-entry-panel__example"><ProseText text={`Пример: ${taskProse(example)}`} lead="Пример:" /></p>}
+                {instructions?.flatMap(paragraphs).map((paragraph, index) => <p className="tf-hint" key={index}>{paragraph ? <ProseText text={taskProse(paragraph)} /> : <br />}</p>)}
+                {example && <p className="tf-entry-panel__example"><ProseText text={`Пример: ${taskProse(richParagraphs(example).join('\n'))}`} lead="Пример:" /></p>}
                 {callout && (
                   <div className="tf-entry-panel__example">
-                    {paragraphs(callout).map((paragraph, index) => <p key={index}><ProseText text={taskProse(paragraph)} /></p>)}
+                    {richParagraphs(callout).map((paragraph, index) => <p key={index}>{paragraph ? <ProseText text={taskProse(paragraph)} /> : <br />}</p>)}
                   </div>
                 )}
               </>

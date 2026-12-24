@@ -91,7 +91,7 @@ button.chat-item__button[data-pressed] {
 }
 
 .chat-list .chat-item__row--bottom {
-  margin-block-start: var(--list-title-gap);
+  margin-block-start: var(--prose-tight);
 }
 
 .chat-item__row--bottom .chat-item__preview {
@@ -113,7 +113,6 @@ button.chat-item__button[data-pressed] {
   flex-shrink: 0;
   color: var(--text-secondary);
   font: var(--type-meta);
-  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 

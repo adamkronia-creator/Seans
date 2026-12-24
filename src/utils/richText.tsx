@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { richParagraphs } from './paragraphs';
 import './rich.css';
 
 /*
@@ -31,7 +32,11 @@ function lineKind(line: string): { type: 'p' | 'ul' | 'ol' | 'quote'; text: stri
 
 export function parseBlocks(text: string): RichBlock[] {
   const blocks: RichBlock[] = [];
-  for (const chunk of text.split(/\n\s*\n/)) {
+  for (const chunk of richParagraphs(text)) {
+    if (!chunk) {
+      blocks.push({ type: 'p', text: '' });
+      continue;
+    }
     let first = true;
     for (const raw of chunk.split('\n')) {
       const line = raw.trim();
@@ -113,7 +118,7 @@ export function RichBlocks({ blocks, textClass, listClass }: BlocksProps) {
   return (
     <>
       {blocks.map((b, i) => {
-        if (b.type === 'p') return <p key={i} className={textClass}>{renderInline(b.text)}</p>;
+        if (b.type === 'p') return <p key={i} className={textClass}>{b.text ? renderInline(b.text) : <br />}</p>;
         if (b.type === 'quote')
           return (
             <blockquote key={i} className={`${textClass} rich-quote`}>
@@ -160,7 +165,7 @@ function inlineHtml(src: string): string {
 export function textToHtml(text: string): string {
   return parseBlocks(text)
     .map((b) => {
-      if (b.type === 'p') return `<p>${inlineHtml(b.text)}</p>`;
+      if (b.type === 'p') return `<p>${inlineHtml(b.text) || '<br>'}</p>`;
       if (b.type === 'quote') return `<blockquote>${inlineHtml(b.text)}</blockquote>`;
       const tag = b.type;
       return `<${tag}>${b.items.map((i) => `<li>${inlineHtml(i)}</li>`).join('')}</${tag}>`;
@@ -242,11 +247,12 @@ export function domToText(root: HTMLElement, separator = '\n\n'): string {
         flush();
       } else {
         const t = tidy(inlineText(node));
-        if (t) parts.push(plainLine(t));
+        // Пустой p/div с br — настоящий абзац между соседними блоками.
+        parts.push(plainLine(t));
       }
     });
   };
   walk(root);
   flush();
-  return parts.join(separator);
+  return parts.join(separator).trim();
 }

@@ -3,9 +3,9 @@
 
 .test-settings--compact,
 .task-document {
-  --task-option-inset: var(--space-4);
+  --task-option-inset: var(--prose-inset);
   --task-option-icon: var(--size-icon-lg);
-  --task-option-divider-gap: var(--space-3);
+  --task-option-divider-gap: var(--prose-gap);
 }
 
 .task-notes {
@@ -47,8 +47,7 @@
 }
 
 [data-pm] :is(.task-settings__panel .ts-row__label, .ts-materials.task-settings__materials .ts-row__link) {
-  font: var(--type-list-title);
-  font-weight: var(--font-weight-regular);
+  font: var(--type-body);
 }
 
 [data-pm] :is(.task-settings__panel .ts-row + .ts-row, .ts-materials.task-settings__materials > li + li > .ts-row)::before {

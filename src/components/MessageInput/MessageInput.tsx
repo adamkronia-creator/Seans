@@ -232,6 +232,15 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     if (!el) return;
     const range = savedRange.current && el.contains(savedRange.current.commonAncestorContainer)
       ? savedRange.current : endOfInput(el);
+    // У многострочного шаблона браузер создаёт те же блоки, что при вставке из буфера.
+    if (fragment.includes('\n')) {
+      el.focus({ preventScroll: true });
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      document.execCommand('insertText', false, fragment);
+      return;
+    }
     range.deleteContents();
     const node = document.createTextNode(fragment);
     range.insertNode(node);

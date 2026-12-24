@@ -1,3 +1,4 @@
+import { ProseText } from '../Prose/ProseText';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { ensureFull, removePhoto, setAvatar, setCover, toggleLike, useProfile } from '../../data/profile';
@@ -270,7 +271,7 @@ export function PhotoViewer({ startId, ids, onClose }: PhotoViewerProps) {
             {isCover && <li>Обложка</li>}
           </ul>
         )}
-        {photo.caption && <p className="viewer__caption">{photo.caption}</p>}
+        {photo.caption && <p className="viewer__caption"><ProseText text={photo.caption} /></p>}
         <div className="viewer__actions" role="group" aria-label="Действия с фото">
           <button type="button" className={`viewer__action${photo.liked ? ' viewer__action--like' : ''}`} aria-pressed={photo.liked} aria-label="Нравится" onClick={() => toggleLike(photo.id)}>
             {photo.liked ? <IconHeartFill /> : <IconHeartLine />}

@@ -1,4 +1,5 @@
-import { useRef, type ReactNode } from 'react';
+import { useId, useRef, type ComponentProps, type ReactNode } from 'react';
+import { ProseInput } from '../Prose/ProseInput';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
 import '../EditSheet/EditSheet.css';
@@ -37,5 +38,19 @@ export function Frame({ title, subtitle, footer, bare, hideHeading, onClose, chi
         {footer && <div className="sheet__footer">{footer}</div>}
       </div>
     </SheetOverlay>
+  );
+}
+
+type TextFieldProps = Pick<ComponentProps<typeof ProseInput>, 'value' | 'onChange' | 'placeholder' | 'maxLength' | 'rows'>;
+
+/** Подпись и многострочное поле в одной карточке нижнего окна. */
+export function FrameTextField({ label, ...props }: TextFieldProps & { label: string }) {
+  const id = useId();
+  const field = useRef<HTMLDivElement>(null);
+  return (
+    <section className="sheet__card frame-card">
+      <span className="frame-label" id={id} onClick={() => field.current?.focus()}>{label}</span>
+      <ProseInput className="frame-textarea" inputRef={field} aria-labelledby={id} {...props} />
+    </section>
   );
 }

@@ -153,14 +153,15 @@
 }
 
 .pf-comment__text {
+  font: var(--type-body);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
 .pf-comment__time {
+  margin-top: var(--prose-tight);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-xs);
+  font: var(--type-meta);
 }
 
 .pf-comment__remove {

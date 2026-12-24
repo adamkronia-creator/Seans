@@ -13,7 +13,7 @@ import { plainText } from '../../utils/plainText';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { Avatar } from '../Avatar/Avatar';
 import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
-import { AutoTextarea } from '../EditSheet/AutoTextarea';
+import { ProseInput } from '../Prose/ProseInput';
 import { Frame } from '../Frame/Frame';
 import { IconEmoji } from '../icons';
 import { EmojiPanel } from '../MessageInput/EmojiPanel';
@@ -430,7 +430,7 @@ export function Field({ label, value, onChange, placeholder, max, multiline, aut
   const left = max === undefined ? undefined : max - Array.from(value).length;
   const set = (raw: string) => onChange(max === undefined ? raw : Array.from(raw).slice(0, max).join(''));
   const input = multiline ? (
-    <AutoTextarea className="fp__input gu-textarea" value={value} placeholder={placeholder} rows={3} autoFocus={autoFocus} {...plainText} onChange={set} />
+    <ProseInput className="fp__input gu-textarea" value={value} placeholder={placeholder} rows={3} aria-label={label} autoFocus={autoFocus} {...plainText} maxLength={max} countCodePoints onChange={onChange} />
   ) : (
     <LineInput
       ref={inputRef}

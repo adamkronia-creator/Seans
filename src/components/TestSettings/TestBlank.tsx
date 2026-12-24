@@ -43,8 +43,8 @@ function ruleText(rule: string, task: boolean) {
 export function BlankRules({ rules, task = false }: { rules: string[]; task?: boolean }) {
   return (
     <div className={task ? 'blank-rules task-prose' : 'blank-rules'}>
-      {rules.map((rule) => (
-        <p key={rule}>{ruleText(rule, task)}</p>
+      {rules.map((rule, index) => (
+        <p key={index}>{rule ? ruleText(rule, task) : <br />}</p>
       ))}
     </div>
   );

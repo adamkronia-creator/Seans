@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type HTMLAttributes, type RefObject } from 'react';
-import { softBreak } from '../../utils/paragraphs';
+import { paragraphs, softBreak, syncParagraphStart } from '../../utils/paragraphs';
 
 // Enter создаёт блок. Shift+Enter даёт br или LF в текстовом узле.
 // В конце строки браузер может добавлять ещё один перенос для курсора.
@@ -25,7 +25,8 @@ export function readProse(root: HTMLElement): string {
 }
 
 export function writeProse(root: HTMLElement, value: string) {
-  root.replaceChildren(...value.split(/\r?\n/).map(line => {
+  root.removeAttribute('data-leading-text');
+  root.replaceChildren(...paragraphs(value).map(line => {
     const block = document.createElement('div');
     block.textContent = line.split(softBreak).join('\n');
     if (!line || line.endsWith(softBreak)) block.append(document.createElement('br'));
@@ -43,11 +44,17 @@ export function endOfInput(root: HTMLElement) {
   return range;
 }
 
+const codePoints = (s: string) => Array.from(s).length;
+const codeUnits = (s: string) => s.length;
+const selected = () => window.getSelection()?.toString() ?? '';
+
 type Props = Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'onInput'> & {
   inputRef?: RefObject<HTMLDivElement>;
   value: string;
   onChange: (value: string) => void;
   maxLength?: number;
+  /** Счётчик описания группы учитывает один символ на кодовую точку. */
+  countCodePoints?: boolean;
   rows?: number;
   readOnly?: boolean;
   placeholder?: string;
@@ -55,7 +62,8 @@ type Props = Omit<HTMLAttributes<HTMLDivElement>, 'onChange' | 'onInput'> & {
 
 /** Поле без форматирования. Браузер отвечает за выделение, отмену и ввод с клавиатуры.
  * Внешнее значение восстанавливаем только при смене записи или сбросе. */
-export function ProseInput({ inputRef, value, onChange, maxLength, className, rows = 1, readOnly, placeholder, ...rest }: Props) {
+export function ProseInput({ inputRef, value, onChange, maxLength, countCodePoints, className, rows = 1, readOnly, placeholder, ...rest }: Props) {
+  const size = countCodePoints ? codePoints : codeUnits;
   const own = useRef<HTMLDivElement>(null);
   const ref = inputRef ?? own;
   const last = useRef<string>();
@@ -73,18 +81,19 @@ export function ProseInput({ inputRef, value, onChange, maxLength, className, ro
     const beforeInput = (event: InputEvent) => {
       if (event.inputType.startsWith('format')) event.preventDefault();
       if (maxLength === undefined || !event.cancelable || event.isComposing) return;
-      const length = event.data?.length ?? (['insertParagraph', 'insertLineBreak'].includes(event.inputType) ? 1 : 0);
-      if (length && readProse(root).length + length - (window.getSelection()?.toString().length ?? 0) > maxLength) {
+      const length = event.data ? size(event.data) : (['insertParagraph', 'insertLineBreak'].includes(event.inputType) ? 1 : 0);
+      if (length && size(readProse(root)) + length - size(selected()) > maxLength) {
         event.preventDefault();
       }
     };
     root.addEventListener('beforeinput', beforeInput);
     return () => root.removeEventListener('beforeinput', beforeInput);
-  }, [ref, maxLength, readOnly]);
+  }, [ref, maxLength, readOnly, size]);
 
   const change = (root: HTMLElement) => {
+    syncParagraphStart(root);
     const next = readProse(root);
-    if (maxLength !== undefined && next.length > maxLength) {
+    if (maxLength !== undefined && size(next) > maxLength) {
       writeProse(root, value);
       const selection = window.getSelection();
       selection?.removeAllRanges();
@@ -104,8 +113,8 @@ export function ProseInput({ inputRef, value, onChange, maxLength, className, ro
       e.preventDefault();
       if (readOnly) return;
       const plain = e.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n');
-      const room = maxLength === undefined ? plain.length : maxLength - value.length + (window.getSelection()?.toString().length ?? 0);
-      const insert = plain.slice(0, Math.max(0, room)).replace(/[\uD800-\uDBFF]$/, '');
+      const room = maxLength === undefined ? plain.length : maxLength - size(value) + size(selected());
+      const insert = countCodePoints ? Array.from(plain).slice(0, Math.max(0, room)).join('') : plain.slice(0, Math.max(0, room)).replace(/[\uD800-\uDBFF]$/, '');
       if (insert) document.execCommand('insertText', false, insert);
     }}
     onInput={e => change(e.currentTarget)} />;

@@ -106,15 +106,15 @@
 }
 
 [data-pm] .filter-sheet .sheet__card.filter-group {
-  padding: var(--space-4);
+  padding: var(--prose-inset);
   outline: var(--hairline) solid var(--divider);
   outline-offset: calc(-1 * var(--hairline));
 }
 
 .filter-group__title {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--prose-gap);
   color: var(--text-primary);
-  font: var(--type-list-title);
+  font: var(--type-headline);
 }
 
 [data-pm] .filter-group__chips .chip {

@@ -1,6 +1,7 @@
+import { ProseText } from '../Prose/ProseText';
 import { useEffect, useRef, useState } from 'react';
 import { Frame } from '../Frame/Frame';
-import { AutoTextarea } from '../EditSheet/AutoTextarea';
+import { ProseInput } from '../Prose/ProseInput';
 
 type Close = { onClose: () => void };
 function Preview({ file }: { file: File }) {
@@ -29,7 +30,7 @@ export function MediaReview({ files, onSend, onClose }: Close & {
         <Preview file={file} />
         {items.length > 1 && <button aria-label={'Убрать ' + file.name} onClick={() => setItems(items.filter((_, n) => n !== i))}>×</button>}
       </div>)}
-      <AutoTextarea className="frame-textarea" aria-label="Подпись" placeholder={items.length > 1 ? 'Подпись к первому вложению' : 'Добавить подпись'} value={caption} onChange={setCaption} />
+      <ProseInput className="frame-textarea" aria-label="Подпись" placeholder={items.length > 1 ? 'Подпись к первому вложению' : 'Добавить подпись'} value={caption} onChange={setCaption} />
     </div>
   </Frame>;
 }
@@ -55,10 +56,10 @@ export function Replies({ onClose, insert }: Close & { insert: (text: string) =>
   return <Frame title="Быстрые ответы" onClose={onClose}>
     <div className="sheet__card frame-card chat-tools">
       {items.map(item => <div key={item} className="chat-tools__row">
-        <button onClick={() => insert(item)}>{item}</button>
+        <button onClick={() => insert(item)}><ProseText text={item} /></button>
         <button aria-label="Удалить шаблон" onClick={() => save(items.filter(t => t !== item))}>×</button>
       </div>)}
-      <AutoTextarea className="frame-textarea" aria-label="Новый шаблон" placeholder="Новый шаблон" value={text} onChange={setText} />
+      <ProseInput className="frame-textarea" aria-label="Новый шаблон" placeholder="Новый шаблон" value={text} onChange={setText} />
       <button className="sheet__button" disabled={!text.trim()} onClick={() => {
         save([text.trim(), ...items.filter(t => t !== text.trim())]);
         setText('');
