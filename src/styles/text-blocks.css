@@ -74,3 +74,29 @@
 .prose-message { border-radius: var(--radius-lg); }
 .prose-input { color: inherit; }
 .prose-input::placeholder { color: var(--text-secondary); opacity: 1; }
+
+/* Сохраняем естественный перенос строк внутри абзаца. */
+.prose-paragraph {
+  display: block;
+  margin-block-end: var(--prose-paragraph);
+  overflow-wrap: anywhere;
+}
+
+.prose-editor {
+  position: relative;
+  min-inline-size: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: var(--type-body);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.prose-editor > :is(p, div) { margin: 0; }
+.prose-editor > :is(p, div) + :is(p, div) { margin-block-start: var(--prose-paragraph); }
+.prose-editor[data-placeholder]::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  color: var(--text-secondary);
+  pointer-events: none;
+}

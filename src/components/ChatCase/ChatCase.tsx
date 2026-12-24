@@ -122,7 +122,7 @@ function CaseCard({ section, onEdit, selecting, selected, onPick }: { section: C
   return (
     <li
       id={`case-s-${section.id}`}
-      className="case-card case-card--editable"
+      className="case-card case-card--editable prose-card"
       data-row={section.id}
       data-selecting={selecting || undefined}
       data-selected={selected || undefined}
@@ -170,7 +170,7 @@ function CaseCard({ section, onEdit, selecting, selected, onPick }: { section: C
         <div className="case-card__body">
           <QuickEdit
             editing={quick}
-            className="quick-edit-flow"
+            className="prose-flow"
             onCancel={() => setQuick(false)}
             onCommit={(text) => {
               setQuick(false);
@@ -227,7 +227,7 @@ function NoteCard({ note, onEdit, selecting, selected, onPick, onSource }: { onS
   return (
     <li
       id={`case-n-${note.id}`}
-      className="case-card case-card--editable"
+      className="case-card case-card--editable prose-card"
       data-row={note.id}
       data-selecting={selecting || undefined}
       data-selected={selected || undefined}
@@ -253,10 +253,10 @@ function NoteCard({ note, onEdit, selecting, selected, onPick, onSource }: { onS
           </button>
         )}
       </div>
-      <div className="case-card__body case-card__body--note">
+      <div className="case-card__body">
         <QuickEdit
           editing={quick}
-          className="quick-edit-flow"
+          className="prose-flow"
           onCancel={() => setQuick(false)}
           onCommit={(text) => {
             setQuick(false);

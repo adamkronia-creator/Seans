@@ -13,6 +13,7 @@ import App from './App';
 import './styles/theme.css';
 import './styles/typography.css';
 import './styles/pm-tokens.css';
+import './styles/text-blocks.css';
 import './styles/pm-chats.css';
 import './styles/layout.css';
 import './styles/sheet.css';

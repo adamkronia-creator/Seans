@@ -1,3 +1,5 @@
+import { ProseText } from '../Prose/ProseText';
+import { paragraphs } from '../../utils/paragraphs';
 import type { LibraryItem } from '../../data/library';
 import { CompletionCover } from './CompletionCover';
 import type { ReactNode } from 'react';
@@ -103,18 +105,15 @@ export function taskFacts(data: TaskSettingsData, deadline: string, permanent?: 
 
 /** Первый экран клиента: сообщение специалиста, инструкция и сведения перед началом, каждое своим блоком */
 export function ClientIntro({ message, rules, rulesTitle, facts, task = false }: { message: string; rules: string[]; rulesTitle?: string; facts: ClientFact[]; task?: boolean }) {
-  const paragraphs = message
-    .split(/\n{2,}/)
-    .map((p) => p.trim())
-    .filter(Boolean);
+  const parts = paragraphs(message);
   return (
     <>
-      {(task || paragraphs.length > 0) && (
+      {(task || parts.length > 0) && (
         <FormPanel title={task ? 'Сообщение для клиента' : 'Сообщение специалиста'} diary>
           {() => (
             <div className={task ? 'blank-rules task-prose' : 'blank-rules'}>
-              {!paragraphs.length && <p>Нет сообщения</p>}
-              {paragraphs.map((p) => <p key={p}>{task ? taskProse(p) : typo(p)}</p>)}
+              {!parts.length && <p>Нет сообщения</p>}
+              {parts.map((p, index) => <p key={index}><ProseText text={task ? taskProse(p) : typo(p)} /></p>)}
             </div>
           )}
         </FormPanel>
@@ -188,7 +187,7 @@ export function TaskDone({ record, limit, text, art, material }: { material?: Li
   if (text?.trim()) {
     return (
       <ClientDone material={material} art={art} title={record ? 'Запись добавлена' : 'Задание выполнено'} handover={false}>
-        <p className="tp__completion-text">{text}</p>
+        <p className="tp__completion-text"><ProseText text={text} /></p>
       </ClientDone>
     );
   }

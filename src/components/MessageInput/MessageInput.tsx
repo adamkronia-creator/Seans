@@ -1,7 +1,8 @@
+import { endOfInput, ProseInput, readProse, writeProse } from '../Prose/ProseInput';
 import { MediaReview, Replies, VoiceCapture } from '../AttachSheet/ComposeTools';
 import { getDraft, saveDraft } from '../../data/chatSession';
 import IconDone from '../../assets/icons/solar/check.svg?react';
-import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ClipboardEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import IconKeyboard from '../../assets/icons/keyboard.svg?react';
 import { useDictation } from '../../utils/useDictation';
 import { reducedMotion } from '../../utils/swipe';
@@ -30,7 +31,7 @@ interface MessageInputProps {
   edit?: { key: string; text: string };
   /** Подпись пустого поля и название поля для экранных читалок */
   placeholder?: string;
-  /** У заметок и сведений нет вложений, на компьютере их можно сохранить по Enter */
+  /** У заметок и сведений нет вложений, их можно сохранить по Ctrl/⌘ + Enter */
   extras?: boolean;
   /** Страница с полем сейчас на экране: на компьютере (с мышью) курсор сразу встаёт в поле, на телефоне — нет, чтобы не выезжала клавиатура */
   active?: boolean;
@@ -163,12 +164,10 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     if (edit) {
       if (!editing.current) beforeEdit.current = text;
       editing.current = true;
-      el.textContent = edit.text;
+      writeProse(el, edit.text);
       setText(edit.text);
       el.focus();
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      range.collapse(false);
+      const range = endOfInput(el);
       const sel = window.getSelection();
       sel?.removeAllRanges();
       sel?.addRange(range);
@@ -176,17 +175,11 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       requestAnimationFrame(() => onLayoutChange?.());
     } else if (editing.current) {
       editing.current = false;
-      el.textContent = beforeEdit.current;
+      writeProse(el, beforeEdit.current);
       setText(beforeEdit.current);
       savedRange.current = null;
     }
   }, [edit?.key]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Вместо поля побывала строка-подсказка или панель действий: поле создаётся заново пустым, а набранный текст хранится в состоянии — возвращаем его
-  useEffect(() => {
-    const el = inputRef.current;
-    if (!bar && el && text && el.textContent !== text) el.textContent = text;
-  }, [bar]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setPanel = (open: boolean) => {
     setClosingEmoji(!open && !reducedMotion());
@@ -201,7 +194,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     }
   };
 
-  const readText = useCallback(() => (inputRef.current?.innerText ?? '').replace(/\u00a0/g, ' ').replace(/\n$/, ''), []);
+  const readText = useCallback(() => inputRef.current ? readProse(inputRef.current) : '', []);
 
   useImperativeHandle(greetingRef, () => () => {
     const field = inputRef.current;
@@ -209,9 +202,9 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     field.focus({ preventScroll: true });
     if (readText().trim()) return;
     const greeting = 'Здравствуйте! 👋';
-    field.textContent = greeting;
+    writeProse(field, greeting);
     setText(greeting);
-    window.getSelection()?.collapse(field, field.childNodes.length);
+    window.getSelection()?.collapse(field.lastChild, 1);
     saveRange();
   });
 
@@ -220,38 +213,25 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     if (onSend(text.trim()) === false) return;
     setText('');
     savedRange.current = null;
-    if (inputRef.current) inputRef.current.textContent = '';
     // Фокус остаётся в поле, чтобы можно было сразу писать дальше
     inputRef.current?.focus();
     if (emojiOpen) setPanel(false);
   };
 
-  // В переписке Enter всегда начинает абзац. У заметок остаётся
-  // сочетание для сохранения на компьютере.
+  // Обычный Enter создаёт абзац и в чате, и в заметках.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (!extras && e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && window.matchMedia('(pointer: fine)').matches) {
+    if (!extras && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) {
       e.preventDefault();
       submit();
     }
-  };
-
-  // Вставляем только текст, переносы строк сохраняются
-  const onPaste = (e: ClipboardEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const plain = e.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n');
-    document.execCommand('insertText', false, plain);
   };
 
   // Эмодзи вставляется в место курсора (в конец, если курсора ещё не было)
   const insertText = useCallback((fragment: string) => {
     const el = inputRef.current;
     if (!el) return;
-    const range = (savedRange.current && el.contains(savedRange.current.commonAncestorContainer) ? savedRange.current : null) ?? (() => {
-      const r = document.createRange();
-      r.selectNodeContents(el);
-      r.collapse(false);
-      return r;
-    })();
+    const range = savedRange.current && el.contains(savedRange.current.commonAncestorContainer)
+      ? savedRange.current : endOfInput(el);
     range.deleteContents();
     const node = document.createTextNode(fragment);
     range.insertNode(node);
@@ -334,31 +314,25 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
           {emojiOpen ? <IconKeyboard aria-hidden="true" /> : <IconEmoji />}
         </button>
         <div className="composer__field">
-          <div
-            ref={inputRef}
+          <ProseInput
+            inputRef={inputRef}
             className="composer__input"
-            contentEditable="plaintext-only"
-            suppressContentEditableWarning
-            role="textbox"
+            value={text}
             aria-label={placeholder}
-            aria-multiline="true"
-            data-placeholder={listening ? 'Слушаю…' : placeholder}
+            placeholder={listening ? 'Слушаю…' : placeholder}
             inputMode="text"
             enterKeyHint="enter"
             autoCapitalize="sentences"
             spellCheck
-            onInput={(e) => {
-              if (!e.currentTarget.textContent) e.currentTarget.innerHTML = '';
-              setText(readText());
+            onChange={(next) => {
+              setText(next);
               saveRange();
-              // Поле выросло или уменьшилось: ленту нужно удержать внизу
               requestAnimationFrame(() => onLayoutChange?.());
             }}
             onKeyDown={onKeyDown}
             onKeyUp={saveRange}
             onPointerUp={saveRange}
             onBlur={saveRange}
-            onPaste={onPaste}
             onFocus={() => emojiOpen && setPanel(false)}
           />
         </div>

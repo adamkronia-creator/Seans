@@ -1,11 +1,11 @@
 /*
  * Пузыри чата на системе мессенджера: входящие — на светлой или тёмной подложке, исходящие — синий градиент акцента с белым текстом.
- * Текст — body 16/20, время — meta 12/16; поля 8 / 12, углы radius-lg, «хвостик» со стороны автора radius-xs. Размеры — токены сетки 4.
+ * Текст — body 16/24, время — meta 12/16; поля 8 / 12, углы radius-lg, «хвостик» со стороны автора radius-xs. Размеры — токены сетки 4.
  */
 .bubble {
   position: relative;
   max-width: 85%;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--prose-small-inset);
   border: 0;
   box-shadow: 0 1px var(--space-1) rgb(6 28 56 / 10%);
   border-radius: var(--radius-lg);
@@ -64,8 +64,6 @@
   gap: var(--space-1);
   max-width: 100%;
   font: var(--type-meta);
-  font-weight: 400;
-  font-family: var(--font-list);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

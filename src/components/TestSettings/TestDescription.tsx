@@ -1,3 +1,4 @@
+import { ProseText } from '../Prose/ProseText';
 export function TestDescription({ intro, lead }: { intro: string; lead?: string }) {
   const paragraphs = intro.split('\n\n');
   // Строки «● …» — маркированный список, остальные — обычный текст абзаца
@@ -8,16 +9,7 @@ export function TestDescription({ intro, lead }: { intro: string; lead?: string 
     return (
       <div key={i} className="ts-card__paragraph">
         {text && (
-          <p>
-            {i === 0 && lead && text.startsWith(lead) ? (
-              <>
-                <strong>{lead}</strong>
-                {text.slice(lead.length)}
-              </>
-            ) : (
-              text
-            )}
-          </p>
+          <p><ProseText text={text} lead={i === 0 ? lead : undefined} /></p>
         )}
         {items.length > 0 && (
           <ul className="ts-card__list">

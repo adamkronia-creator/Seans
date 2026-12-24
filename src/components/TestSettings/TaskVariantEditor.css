@@ -122,15 +122,20 @@
 .task-variant__description-edit {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--prose-paragraph);
 }
 
 .task-variant__description-edit > :is(p, div) {
   margin: 0;
 }
 
+.task-variant__example-prefix {
+  float: inline-start;
+  margin-inline-end: var(--prose-tight);
+}
+
 .task-variant__description-edit + .task-variant__example-slot .tf-entry-panel__example {
-  margin-block-start: var(--space-3);
+  margin-block-start: var(--prose-gap);
 }
 
 .task-variant__example-slot > .collapse__inner {

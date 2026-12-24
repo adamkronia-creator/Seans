@@ -1,3 +1,4 @@
+import { ProseText } from '../../components/Prose/ProseText';
 import { presenceLabel } from '../../data/contacts';
 import { anchorToggle } from '../../utils/anchorToggle';
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -241,7 +242,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
                   <li>
                     <div className="profile__field person__field">
                       <span className="profile__field-label">{personal[0].label}</span>
-                      <span className="profile__field-value">{personal[0].value}</span>
+                      <span className="profile__field-value"><ProseText text={personal[0].value} /></span>
                     </div>
                   </li>
                   {personal.length > 1 && (
@@ -252,7 +253,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
                             <li key={field.label}>
                               <div className="profile__field person__field">
                                 <span className="profile__field-label">{field.label}</span>
-                                <span className="profile__field-value">{field.value}</span>
+                                <span className="profile__field-value"><ProseText text={field.value} /></span>
                               </div>
                             </li>
                           ))}

@@ -21,7 +21,7 @@
 .save-tick { margin-left: var(--space-1); pointer-events: none; }
 .exercise-stage .tf-diary-answer:has(> .save-tick) { position: relative; }
 .exercise-stage .tf-diary-answer > .save-tick { position: absolute; right: 0; top: 0; }
-.exercise-stage .tf-diary-answer:has(.tf-diary-emotions__rating) textarea { padding-right: var(--space-5); }
+.exercise-stage .tf-diary-answer:has(.tf-diary-emotions__rating) .prose-editor { padding-right: var(--space-5); }
 .activity-lock { margin-right: var(--space-1); }
 .activity-lock[data-open=true] path:first-child {
   transform-origin: 15px 10px;

@@ -85,9 +85,9 @@
 
 .composer__input {
   min-width: 0;
-  max-height: calc(var(--space-5) * 6 + var(--space-4));
+  max-height: calc(var(--line-height-md) * 6 + var(--space-3));
   min-height: var(--space-9);
-  border-block: var(--space-2) solid transparent;
+  border-block: calc(var(--space-3) / 2) solid transparent;
   outline: 0;
   overflow-y: auto;
   scrollbar-width: none;
@@ -97,15 +97,8 @@
   caret-color: var(--action-primary);
   color: var(--text-primary);
   font: var(--type-body);
-  line-height: var(--space-5);
   -webkit-user-select: text;
   user-select: text;
-}
-
-.composer__input:empty::before {
-  content: attr(data-placeholder);
-  color: var(--text-secondary);
-  pointer-events: none;
 }
 
 .composer__emoji--active {

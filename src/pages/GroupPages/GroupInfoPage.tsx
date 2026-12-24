@@ -1,3 +1,4 @@
+import { ProseText } from '../../components/Prose/ProseText';
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
 import { IconBellOff, IconBellOn } from '../../components/FolderMenu/FolderIcons';
@@ -174,7 +175,7 @@ export function GroupInfoPage({ chatId }: { chatId: string }) {
                 <ul className="profile__fields">
                   <li>
                     <div className="profile__field person__field">
-                      <span className="profile__field-value">{info.description}</span>
+                      <span className="profile__field-value"><ProseText text={info.description} /></span>
                     </div>
                   </li>
                 </ul>

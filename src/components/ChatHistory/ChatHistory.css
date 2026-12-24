@@ -160,13 +160,13 @@
   }
 }
 
-/* Событие: карточка белого стекла, поля 12 и 16 */
+/* Событие: карточка белого стекла, поля 16 */
 .hist-card {
   position: relative;
   touch-action: manipulation; /* двойное касание открывает редактор, а не масштабирует */
   display: flex;
   flex-direction: column;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--prose-inset);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   background: var(--glass-card);
@@ -235,11 +235,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-2);
-  margin: 0 0 var(--space-2);
+  margin: var(--prose-tight) 0 var(--prose-gap);
   color: var(--text-secondary);
-  font: var(--type-caption);
+  font: var(--type-meta);
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
 }
 
 .hist-card__date span + span::before {
@@ -256,8 +255,10 @@
 .hist-flow {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--prose-paragraph);
 }
+
+.chat .hist-card__comment + .hist-card__comment { margin-top: var(--prose-paragraph); }
 
 /* Комментарий психолога: под текстом события, переносы строк сохраняются; слева акцентная черта вместо курсива */
 .chat .hist-card__comment,

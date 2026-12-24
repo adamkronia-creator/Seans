@@ -3,7 +3,7 @@ import { Exercise } from './TaskMotion';
 import { RollingValue } from './RollingValue';
 import { useDictation } from '../../utils/useDictation';
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { AutoTextarea } from '../EditSheet/AutoTextarea';
+import { endOfInput, ProseInput, readProse } from '../Prose/ProseInput';
 import { Frame } from '../Frame/Frame';
 import { EmojiPanel } from '../MessageInput/EmojiPanel';
 import { IconEmoji, IconTestMic } from '../icons';
@@ -37,18 +37,24 @@ function SaveTick({ value }: { value: string }) {
 
 export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, startAction, rows = 1, readOnly = false, onChange }: DiaryAnswerProps) {
   const exercise = useContext(Exercise);
-  const input = useRef<HTMLTextAreaElement>(null);
+  const input = useRef<HTMLDivElement>(null);
+  const savedRange = useRef<Range>();
   const [emojiOpen, setEmojiOpen] = useState(false);
   const insert = (text: string, spoken = false) => {
     const area = input.current;
     if (!area || !text || readOnly) return;
-    const { selectionStart: start, selectionEnd: end } = area;
-    const before = area.value.slice(0, start);
-    const after = area.value.slice(end);
+    const selection = window.getSelection();
+    const active = selection?.rangeCount ? selection.getRangeAt(0) : undefined;
+    const saved = active && area.contains(active.commonAncestorContainer) ? active : savedRange.current;
+    const range = saved && area.contains(saved.commonAncestorContainer) ? saved : endOfInput(area);
+    const before = range.cloneRange();
+    before.setStart(area, 0);
+    const after = range.cloneRange();
+    after.setEnd(area, area.childNodes.length);
     const fragment = spoken
-      ? `${before && /\S$/.test(before) ? ' ' : ''}${text}${/^\S/.test(after) ? ' ' : ''}`
+      ? `${/\S$/.test(before.toString()) ? ' ' : ''}${text}${/^\S/.test(after.toString()) ? ' ' : ''}`
       : text;
-    let remaining = limit - before.length - after.length;
+    let remaining = limit - value.length + range.toString().length;
     let inserted = '';
     for (const character of fragment) {
       if (character.length > remaining) break;
@@ -60,20 +66,29 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
       return;
     }
     setNotice('');
-    const shouldFocus = !emojiOpen && (!spoken || document.activeElement === area);
-    onChange(before + inserted + after);
-    requestAnimationFrame(() => {
-      if (input.current !== area) return;
-      if (shouldFocus) area.focus({ preventScroll: true });
-      area.setSelectionRange(start + inserted.length, start + inserted.length);
-    });
+    range.deleteContents();
+    const node = document.createTextNode(inserted);
+    range.insertNode(node);
+    range.setStartAfter(node);
+    range.collapse(true);
+    savedRange.current = range;
+    onChange(readProse(area));
+    if (document.activeElement === area) {
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
   };
   const { listening, speaking, notice, setNotice, toggleMic } = useDictation((text) => insert(text, true), readOnly);
 
   return (
     <div className="tf-diary-answer">
-      <label htmlFor={id} className="visually-hidden">{label}</label>
-      <AutoTextarea id={id} inputRef={input} rows={rows} className="ts-message__input" value={value} maxLength={limit} readOnly={readOnly}
+      <ProseInput id={id} aria-label={label}
+        onBlur={() => {
+          const selection = window.getSelection();
+          if (selection?.rangeCount && input.current?.contains(selection.anchorNode)) {
+            savedRange.current = selection.getRangeAt(0).cloneRange();
+          }
+        }} inputRef={input} rows={rows} className="ts-message__input" value={value} maxLength={limit} readOnly={readOnly}
         placeholder={placeholder} aria-describedby={descriptionId} onChange={(next) => {
           setNotice('');
           onChange(next);
@@ -109,6 +124,12 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
         <Frame title="Добавить эмодзи" hideHeading onClose={() => {
           setEmojiOpen(false);
           input.current?.focus({ preventScroll: true });
+          const saved = savedRange.current;
+          if (saved && input.current?.contains(saved.commonAncestorContainer)) {
+            const selection = window.getSelection();
+            selection?.removeAllRanges();
+            selection?.addRange(saved);
+          }
         }}>
           <div className="tf-diary-emoji-picker"><EmojiPanel onPick={insert} /></div>
         </Frame>

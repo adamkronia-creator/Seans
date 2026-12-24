@@ -5,10 +5,10 @@
   position: relative;
   --document-width: 680px;
   --document-item: var(--space-2);
-  --document-copy: var(--space-3);
+  --document-copy: var(--prose-gap);
   --document-control: var(--space-4);
   --header-content-gap: var(--space-3);
-  --document-gap: var(--space-3);
+  --document-gap: var(--prose-stack);
   background: var(--bg-canvas);
 }
 
@@ -78,7 +78,7 @@
 }
 
 [data-pm] .test-document .tf-entry-panel__title {
-  font: var(--font-weight-medium) var(--font-size-md)/var(--line-height-lg) var(--font-sans);
+  font: var(--type-headline);
   letter-spacing: normal;
   text-wrap: pretty;
 }
@@ -140,7 +140,7 @@
 }
 
 .test-document .blank-rules {
-  gap: var(--document-copy);
+  gap: var(--prose-paragraph);
 }
 
 .test-document .blank-questions {
@@ -170,7 +170,7 @@
 .test-document .assessment-question :is(.blank-question__prompt, .blank-answer, .blank-heading, .blank-scale__value) {
   font: var(--type-body);
   font-size: var(--font-size-md);
-  line-height: 1.5;
+  line-height: var(--line-height-md);
   overflow-wrap: anywhere;
 }
 
@@ -336,19 +336,14 @@
 }
 
 [data-pm] .test-document:is([data-reading], .result-document, .tp__phone) .test-settings__scroll :is(
-  .tf-entry-panel__title, .tf-hint, .tf-prompt, .tf-option__text, .task-answer, .blank-answer__text,
+  .tf-hint, .tf-prompt, .tf-option__text, .task-answer, .blank-answer__text,
   .ts-message__input, .blank-rules p, .tf-group__title, .tf-entry__title,
   .task-notes, .task-hint, .tp__done-text, .tp__completion-text, .cc-scale__text,
   .ts-card__paragraph, .tf-starter__value, .tf-chip, .tf-empty
 ) {
   font-size: var(--font-size-md);
-  line-height: 1.5;
+  line-height: var(--line-height-md);
   overflow-wrap: anywhere;
-}
-
-[data-pm] .task-document:is([data-reading], .result-document, .tp__phone) .tf-entry-panel__example {
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
 }
 
 [data-pm] .task-document:is([data-reading], .result-document, .tp__phone) .tf-entry-panel:not(.task-settings__panel) .tf-entry-panel__title {

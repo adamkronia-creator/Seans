@@ -47,7 +47,8 @@ export function useExerciseMotion(ref: RefObject<HTMLDivElement>, step: string, 
       if (chip) tap();
       if ((!chip && event.type !== 'input') || !next || reducedMotion()) return;
       clearTimeout(timer);
-      if (pulsed || (chip ? chip.getAttribute('aria-pressed') === 'true' : !target.matches('input:not([type=radio]),textarea,:checked'))) return;
+      if (pulsed || (chip ? chip.getAttribute('aria-pressed') === 'true' : !target.matches('input:not([type=radio]),textarea,.prose-editor,:checked'))) return;
+      if (target.matches('.prose-editor') && !target.textContent?.trim()) return;
       if (target instanceof HTMLTextAreaElement && !target.value.trim()) return;
       timer = window.setTimeout(() => {
         pulsed = true;
@@ -116,7 +117,7 @@ function TimedThought({ value, children }: { value: string; children: ReactNode 
   }}>
     {folded && <button className="thought-pill" type="button" onClick={() => {
       setEditing(true);
-      requestAnimationFrame(() => wrap.current?.querySelector('textarea')?.focus());
+      requestAnimationFrame(() => wrap.current?.querySelector<HTMLElement>('.prose-editor')?.focus());
     }}>До {label} · Открыть запись</button>}
     <Collapse open={!folded}>{children}</Collapse>
   </div>;

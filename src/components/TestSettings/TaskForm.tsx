@@ -9,7 +9,8 @@ import { flushSync } from 'react-dom';
 import { IconPlus, IconTestChevronDown } from '../icons';
 import IconTrash from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
 import { Collapse } from '../Collapse/Collapse';
-import { AutoTextarea } from '../EditSheet/AutoTextarea';
+import { ProseInput } from '../Prose/ProseInput';
+import { ProseText } from '../Prose/ProseText';
 import { DiaryAnswer } from './DiaryAnswer';
 import { ConfirmSheet } from './PassParts';
 import { IconTaskState } from './TaskIcons';
@@ -142,12 +143,12 @@ function AnswerField({ value, onChange, label, example, hint, rows = 1, max = MA
   return (
     <div className="tf-answer-field">
       <div className="tf-ask">
-        <label htmlFor={id} className="tf-prompt">{taskProse(label)}</label>
+        <span className="tf-prompt" onClick={() => document.getElementById(id)?.focus()}>{taskProse(label)}</span>
         {hint && <p className="tf-hint" id={`${id}-hint`}>{taskProse(hint)}</p>}
       </div>
       <div className={`tf-box${end ? ' tf-box--end' : ''}`}>
-        <AutoTextarea id={id} className="tf-box__input" rows={rows} maxLength={max} value={value}
-          placeholder={example} aria-label={aria} aria-describedby={hint ? `${id}-hint` : undefined} onChange={onChange} />
+        <ProseInput id={id} className="tf-box__input" rows={rows} maxLength={max} value={value}
+          placeholder={example} aria-label={aria ?? label} aria-describedby={hint ? `${id}-hint` : undefined} onChange={onChange} />
         {end}
       </div>
     </div>
@@ -156,7 +157,7 @@ function AnswerField({ value, onChange, label, example, hint, rows = 1, max = MA
 
 /** Ответ в просмотре: текст клиента акцентным цветом, пустой — тихой подписью */
 function Answer({ text }: { text?: string }) {
-  return text?.trim() ? <p className="task-answer">{text}</p> : <p className="tf-empty">Не заполнено</p>;
+  return text?.trim() ? <p className="task-answer"><ProseText text={text} /></p> : <p className="tf-empty">Не заполнено</p>;
 }
 
 /**

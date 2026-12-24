@@ -17,6 +17,7 @@ const built = esbuild.buildSync({
     contents: `
       export * from './src/utils/ruText';
       export * from './src/utils/typography';
+      export * from './src/utils/paragraphs';
       export * from './src/utils/searchIndex';
       export * from './src/data/library';
       export * from './src/data/libraryMeta';
@@ -45,6 +46,14 @@ fs.rmSync(dir, { recursive: true, force: true });
 
 const { stem, normalize, indexWords, editDistance, swapLayout } = lib;
 const { LIBRARY, TASK_LIBRARY, TASKS, TASK_META, parseAge, describe, catalogOf, listIds, markedScope, NO_MARKS, facetCounts, relaxations, EMPTY_FILTERS, NONE, countFilters, createIndex, FIELDS } = lib;
+
+test('Один Enter отделяет абзацы, Shift+Enter сохраняет строку внутри абзаца заметки', () => {
+  const { paragraphs, softBreak, toRichParagraphs } = lib;
+  const text = `Строка${softBreak}Строка\r\nАбзац\n\nДалее`;
+  assert.deepEqual(paragraphs(text), [`Строка${softBreak}Строка`, 'Абзац', 'Далее']);
+  assert.equal(toRichParagraphs(text), 'Строка\nСтрока\n\nАбзац\n\nДалее');
+  assert.equal(toRichParagraphs('  \n\n'), '');
+});
 
 const tests = catalogOf('test', LIBRARY);
 const tasks = catalogOf('task', TASK_LIBRARY);

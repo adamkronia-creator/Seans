@@ -32,6 +32,7 @@ function lineKind(line: string): { type: 'p' | 'ul' | 'ol' | 'quote'; text: stri
 export function parseBlocks(text: string): RichBlock[] {
   const blocks: RichBlock[] = [];
   for (const chunk of text.split(/\n\s*\n/)) {
+    let first = true;
     for (const raw of chunk.split('\n')) {
       const line = raw.trim();
       if (!line) continue;
@@ -43,19 +44,15 @@ export function parseBlocks(text: string): RichBlock[] {
       } else if (type === 'quote') {
         if (last && last.type === 'quote') last.text += '\n' + t;
         else blocks.push({ type, text: t });
-      } else if (last && last.type === 'p' && !chunkStart(chunk, raw)) {
+      } else if (last && last.type === 'p' && !first) {
         last.text += '\n' + t;
       } else {
         blocks.push({ type: 'p', text: t });
       }
+      first = false;
     }
   }
   return blocks;
-}
-
-// Первая непустая строка куска начинает новый абзац, остальные строки склеиваются в него
-function chunkStart(chunk: string, raw: string) {
-  return chunk.split('\n').find((l) => l.trim()) === raw;
 }
 
 export function serializeBlocks(blocks: RichBlock[]): string {

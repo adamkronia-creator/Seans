@@ -1,3 +1,4 @@
+import { ProseText } from '../../components/Prose/ProseText';
 import { useOwnStories } from '../../data/stories';
 import { StoryTile, useOwnStoryMedia } from '../../components/Profile/StoryMedia';
 import { useRef, useState, type ChangeEvent, type MouseEvent, type ReactNode } from 'react';
@@ -54,7 +55,7 @@ function InfoCard({ id, title, rows, onEdit }: { id: string; title: string; rows
               </span>
               <span className="profile__field-text">
                 <span className="profile__field-label">{row.label}</span>
-                <span className={`profile__field-value${row.value.trim() ? '' : ' profile__field-value--empty'}`}>{row.value.trim() || 'Не заполнено'}</span>
+                <span className={`profile__field-value${row.value.trim() ? '' : ' profile__field-value--empty'}`}><ProseText text={row.value.trim() || 'Не заполнено'} /></span>
               </span>
             </button>
           </li>
@@ -251,7 +252,7 @@ export function ProfilePage() {
                   <button type="button" className="profile__field" onClick={(e) => edit(field.id, e.currentTarget)}>
                     <span className="profile__field-label">{field.label.trim() || 'Без названия'}</span>
                     <span className={`profile__field-value${field.value.trim() ? '' : ' profile__field-value--empty'}`}>
-                      {field.value.trim() || 'Не заполнено'}
+                      <ProseText text={field.value.trim() || 'Не заполнено'} />
                     </span>
                   </button>
                 </li>

@@ -136,7 +136,7 @@
   grid-template-columns: minmax(0, 1fr);
   padding-inline: var(--space-3);
   gap: var(--document-gap);
-  padding-top: var(--space-4);
+  padding-top: var(--prose-section);
 }
 
 /* Даже короткий последний раздел можно прокрутить до строки чипсов. */
@@ -301,10 +301,11 @@
 }
 
 [data-pm] .test-feed .task-settings__prose .ts-card__paragraph + .ts-card__paragraph {
-  margin-top: var(--document-copy);
+  margin-top: var(--prose-paragraph);
 }
 
-.test-feed .ts-card__list li + li,
+.test-feed .ts-card__list li + li { margin-top: var(--prose-tight); }
+
 .test-feed .ts-card__paragraph p + .ts-card__list {
   margin-top: var(--document-item);
 }

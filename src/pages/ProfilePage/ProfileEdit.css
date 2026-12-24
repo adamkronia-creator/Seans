@@ -141,8 +141,11 @@
 .pe__input {
   position: relative;
   display: block;
-  padding: var(--field-pad-y) var(--row-pad-x);
+  padding: var(--prose-paragraph) var(--prose-inset);
 }
+
+.pe__input:first-child { padding-top: var(--prose-inset); }
+.pe__input:last-child { padding-bottom: var(--prose-inset); }
 
 .pe__input + .pe__input::before {
   content: '';
@@ -156,7 +159,7 @@
 
 .pe__label {
   display: block;
-  margin-bottom: var(--field-gap);
+  margin-bottom: var(--prose-tight);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-medium);
@@ -289,13 +292,13 @@
   color: var(--color-red-text);
 }
 
-/* Текст поля растёт вместе с написанным (AutoTextarea): внутренней прокрутки нет */
+/* Текст поля растёт вместе с написанным: внутренней прокрутки нет */
 .pe__field-text {
   display: block;
   /* Поле отступает от края карточки: у края экрана касание принадлежит жесту «назад», а не полю */
   width: calc(100% - var(--space-8));
   margin-inline: var(--space-4);
-  padding: var(--space-3) 0;
+  padding: 0 0 var(--prose-inset);
   border: 0;
   outline: 0;
   overflow: hidden;
@@ -436,9 +439,8 @@
 }
 
 /* Разделитель — просвет в карточке: заливку держит каждая строка, а между строками 1 px, через который виден фон экрана.
-   Так у фото профиля и обложки и у блоков «Личной информации»; между полями «Контактной» и «Общей информации» линий нет */
-[data-pm] .pe__card:has(> .pe__row),
-[data-pm] .pe__field {
+   Так у фото профиля и обложки; между полями «Контактной» и «Общей информации» линий нет */
+[data-pm] .pe__card:has(> .pe__row) {
   display: flex;
   flex-direction: column;
   gap: 1px; /* grid:ok — просвет-разделитель 1 px */
@@ -446,14 +448,12 @@
   background: none;
 }
 
-[data-pm] .pe__card:has(> .pe__row) > .pe__row,
-[data-pm] .pe__field > * {
+[data-pm] .pe__card:has(> .pe__row) > .pe__row {
   background: var(--glass-card);
 }
 
-/* Поле текста отступает от края карточки на 16 (касание у края — жест «назад»), а заливка идёт до краёв: её дорисовывают боковые тени */
-[data-pm] .pe__field > .pe__field-text {
-  box-shadow: calc(var(--space-4) * -1) 0 0 var(--glass-card), var(--space-4) 0 0 var(--glass-card);
+[data-pm] .pe__field:not(.pe__add) > .pe__field-head {
+  padding-top: var(--space-1);
 }
 
 [data-pm] .pe__row + .pe__row::before {
@@ -507,7 +507,7 @@
 
 [data-pm] .pe__label {
   color: var(--text-secondary);
-  font: var(--type-meta);
+  font: var(--type-label);
 }
 
 [data-pm] .pe__input input,
@@ -520,7 +520,7 @@
 }
 
 [data-pm] .pe__field-label {
-  font-weight: 600;
+  font: var(--type-headline);
 }
 
 [data-pm] .pe__input input::placeholder,
@@ -536,7 +536,8 @@
   margin-bottom: calc(var(--heading-bottom) * -1);
 }
 
-[data-pm] .pe__group-title,
+[data-pm] .pe__group-title { font: var(--type-title); }
+
 /* Блок устроен как «Опыт работы»: заголовок 48 и под ним содержимое с полями 12 / 16 */
 [data-pm] .pe__add {
   padding: 0;

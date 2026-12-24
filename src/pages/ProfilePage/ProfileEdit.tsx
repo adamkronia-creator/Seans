@@ -4,7 +4,7 @@ import { LineInput } from '../../components/LineInput/LineInput';
 import { FieldIcon } from '../../components/Profile/FieldIcons';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { IconChevronDown, IconChevronUp, IconTrash } from '../../components/ChatParts/ChatIcons';
-import { AutoTextarea } from '../../components/EditSheet/AutoTextarea';
+import { ProseInput } from '../../components/Prose/ProseInput';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { IconImage } from '../../components/Profile/ProfileIcons';
 import { PhotoPickSheet, RemoveSheet } from '../../components/Profile/ProfileSheets';
@@ -338,7 +338,7 @@ export function ProfileEditPage() {
                     <IconTrash />
                   </button>
                 </div>
-                <AutoTextarea
+                <ProseInput
                   className="pe__field-text"
                   rows={2}
                   value={field.value}

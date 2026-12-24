@@ -454,12 +454,11 @@
 }
 
 [data-pm] .rich-editor {
-  padding: var(--space-3);
+  padding: var(--prose-inset);
 }
 
 [data-pm] .rich-editor[data-empty='true']::before {
-  right: var(--space-3);
-  left: var(--space-3);
+  inset: var(--prose-inset) var(--prose-inset) auto;
 }
 
 /* Заголовок-карточка: плитка с вводом названия, значок слева без фона */

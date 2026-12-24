@@ -1,6 +1,6 @@
 /*
  * Вкладки «Заметки» и «Сведения» в чате на системе мессенджера: страница прокручивается под шапкой и нижним полем ввода,
- * записи — карточки в стиле входящих сообщений (шапка с цветной плиткой раздела, текст или строки «подпись — значение»), между ними --block-gap (12).
+ * записи — карточки в стиле входящих сообщений (шапка с цветной плиткой раздела, текст или строки «подпись — значение»), между ними --block-gap (16).
  * Верхний и нижний отступы страницы задаёт ChatPage.css. Размеры — токены сетки 4.
  */
 .chat-case {
@@ -12,7 +12,7 @@
   padding-left: var(--space-4);
   overflow-y: auto;
   scrollbar-width: none;
-  --block-gap: var(--space-3);
+  --block-gap: var(--prose-stack);
 }
 
 .chat-case > * {
@@ -53,7 +53,7 @@
   touch-action: manipulation;
 }
 
-/* Запись: фон и поля входящего сообщения */
+/* Геометрию текста задаёт prose-card, фон совпадает с входящим сообщением. */
 .case-card {
   overflow: hidden;
   border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs);
@@ -68,17 +68,15 @@
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
+  gap: var(--prose-gap);
 }
 
-/* Плитка 32 цвета раздела (10% цвета, значок полным цветом); без цвета — без плитки, значок акцентный */
+/* Значок раздела занимает одну строку заголовка. */
 .case-card__icon {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  /* Ширина по значку: центровка в квадрате 24 сдвигала узкий значок вправо от поля 12 */
   height: var(--space-6);
   /* Фона у значка нет: только значок цвета раздела и название */
   background: none;
@@ -99,8 +97,7 @@
   flex: 1;
   min-width: 0;
   color: var(--text-primary);
-  font: var(--type-list-title);
-  line-height: var(--space-6);
+  font: var(--type-headline);
   letter-spacing: 0;
   overflow-wrap: anywhere;
 }
@@ -119,10 +116,10 @@
   justify-content: center;
   width: var(--size-control-sm);
   height: var(--size-control-sm);
-  /* Всегда в верхнем правом углу шапки, на уровне первой строки названия (строка 24, кнопка 32); не занимает место в строке */
+  /* Кнопка не занимает место в первой строке названия. */
   position: absolute;
-  top: var(--space-1);
-  right: var(--space-1);
+  top: calc((var(--line-height-name) - var(--size-control-sm)) / 2);
+  right: calc((var(--size-icon-sm) - var(--size-control-sm)) / 2);
   border-radius: var(--radius-full);
   color: var(--text-icon);
   font-size: var(--size-icon-sm);
@@ -143,7 +140,9 @@
 /* Общая информация: подпись слева, значение справа; строки разделены только воздухом */
 .case-card__rows {
   margin: 0;
-  padding: 0 0 var(--space-2);
+  display: grid;
+  gap: var(--prose-paragraph);
+  padding: 0;
   list-style: none;
 }
 
@@ -153,7 +152,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   margin: 0;
-  padding: var(--space-1) var(--space-3);
+  padding: 0;
 }
 
 /* Подпись при нехватке места переносится, значение стоит целиком, пока не займёт больше 60% строки */
@@ -162,7 +161,6 @@
   min-width: 0;
   color: var(--text-secondary);
   font: var(--type-label);
-  font-weight: 400;
 }
 
 .case-row__value {
@@ -173,18 +171,13 @@
   text-align: right;
 }
 
-/* Текстовые разделы: поля 12, текст body, абзацы через 8, дата обновления справа */
 .case-card__body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: 0 var(--space-3) var(--space-2);
+  gap: var(--prose-gap);
 }
 
-/* Заметка: текст сразу под шапкой */
-.case-card__body--note {
-  padding-top: 0;
-}
+.case-card__body > :empty:not([contenteditable]) { display: none; }
 
 .chat .case-card__text,
 .chat .case-card__list {
@@ -196,7 +189,6 @@
   color: var(--text-secondary);
   font: var(--type-meta);
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
   text-align: right;
 }
 
@@ -252,8 +244,8 @@
 .case-card__pick {
   /* На месте карандаша 32: круг 24 стоит в его центре */
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
+  top: 0;
+  right: calc(-1 * var(--space-1));
   box-sizing: border-box;
   width: var(--space-6);
   height: var(--space-6);

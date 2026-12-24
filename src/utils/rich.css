@@ -53,38 +53,17 @@
   border-left: 2px solid var(--color-stroke);
 }
 
-.rich-editor p,
-.rich-editor blockquote {
+.rich-editor :is(p, div, blockquote) {
   margin: 0;
 }
 
-.rich-editor :is(p, ul, ol, blockquote) + :is(p, ul, ol, blockquote),
-.rich-editor p > :is(ul, ol, blockquote, p) {
-  margin-top: var(--space-3);
+.rich-editor :is(p, div, ul, ol, blockquote) + :is(p, div, ul, ol, blockquote),
+.rich-editor p > :is(ul, ol, blockquote, p):not(:first-child) {
+  margin-block-start: var(--prose-paragraph);
 }
 
-/* Списки: между пунктами 4, от основного текста над списком 4
-   (в карточках абзацы разделены промежутком 12, поэтому у списка после текста вычитаем 8) */
 .rich-ul > li + li,
 .rich-ol > li + li,
 .rich-editor li + li {
-  margin-top: var(--space-1);
-}
-
-.rich-editor p + :is(ul, ol),
-.rich-editor p > :is(ul, ol) {
-  margin-top: var(--space-1);
-}
-
-p + :is(.rich-ul, .rich-ol) {
-  margin-top: calc(var(--space-2) * -1);
-}
-
-/* Редактор вкладывает список в свой <p>: отступ 8 ставим этому <p> */
-.rich-editor p + p:has(> :is(ul, ol):first-child) {
-  margin-top: var(--space-1);
-}
-
-.rich-editor p > :is(ul, ol):first-child {
-  margin-top: 0;
+  margin-block-start: var(--prose-tight);
 }

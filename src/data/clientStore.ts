@@ -1,3 +1,4 @@
+import { toRichParagraphs } from '../utils/paragraphs';
 import { useSyncExternalStore } from 'react';
 import { CASE_SECTIONS, textToBlocks, textToParagraphs, type CaseSection } from './case';
 import { CASE_NOTES, type CaseNote } from './notes';
@@ -263,12 +264,12 @@ const splitTitle = (text: string, fallback: string) => {
  * У клиента (Максима) она попадает и в журнал, то есть в «Историю взаимодействия»; в остальных чатах заметка живёт только на своей вкладке.
  */
 export function addNote(chatId: string, text: string, sourceMessage?: string): string | null {
-  if (!textToParagraphs(text).some((p) => p.trim())) return null;
+  const paragraphs = textToParagraphs(toRichParagraphs(text));
+  if (!paragraphs.length) return null;
   // Название заметки — дата записи («Заметка от 20/10/2026»), весь набранный текст — её содержимое
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, '0');
   const title = `Заметка от ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
-  const paragraphs = textToParagraphs(text);
   const { date } = nowStamp();
   const note: CaseNote = {
     sourceMessage,
@@ -291,7 +292,7 @@ export function addNote(chatId: string, text: string, sourceMessage?: string): s
 export function addSection(chatId: string, text: string): string | null {
   if (textToBlocks(text).length === 0 || !text.trim()) return null;
   const { title, body } = splitTitle(text, 'Сведения');
-  const blocks = body ? textToBlocks(body) : [];
+  const blocks = body ? textToBlocks(toRichParagraphs(body)) : [];
   const { date } = nowStamp();
   const section: CaseSection = {
     id: `c${data.caseSections.length + 1}-${Date.now()}`,

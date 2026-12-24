@@ -1,3 +1,4 @@
+import { ProseText } from '../../components/Prose/ProseText';
 import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { IconPin } from '../../components/icons';
@@ -80,7 +81,7 @@ export function PersonProfilePage({ chatId }: { chatId: string }) {
                 <li key={field.label}>
                   <div className="profile__field person__field">
                     <span className="profile__field-label">{field.label}</span>
-                    <span className="profile__field-value">{field.value}</span>
+                    <span className="profile__field-value"><ProseText text={field.value} /></span>
                   </div>
                 </li>
               ))}

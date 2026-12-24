@@ -1,5 +1,6 @@
 import type React from 'react';
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ProseText } from '../Prose/ProseText';
 import { Chip } from '../Chip/Chip';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { EditSheet } from '../EditSheet/EditSheet';
@@ -130,14 +131,13 @@ function Card({ event, onEdit }: { event: HistoryEvent; onEdit: () => void }) {
               ? { role: 'link', tabIndex: 0, onClick: () => navigate(resultPath), onKeyDown: (e: React.KeyboardEvent) => e.key === 'Enter' && navigate(resultPath) }
               : {})}
           >
-            <p className="hist-card__text">{event.text}</p>
+            <p className="hist-card__text"><ProseText text={event.text} /></p>
             {editable && event.kind === 'task' && <IconChevron className="hist-card__chevron" />}
           </div>
           {resultPath && scaleData && scaleData.scales.length > 0 && <ScaleList data={scaleData} grouping={resultRef === '5pfq' ? 'factors' : 'main-extra'} onOpen={() => navigate(resultPath)} />}
           {editable && (
             <QuickEdit
               editing={quick}
-              separator={'\n'}
               onCancel={() => setQuick(false)}
               onCommit={saveQuick}
             >

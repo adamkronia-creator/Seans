@@ -1,3 +1,4 @@
+import { ProseText } from '../Prose/ProseText';
 import Check from '../../assets/icons/solar/check.svg?react';
 import { MaterialFacts } from '../LibraryCard/MaterialFacts';
 import { taskApproachLabel } from '../../data/libraryMeta';
@@ -77,6 +78,10 @@ function Meta({ message, post }: { message: Message; post?: boolean }) {
 
 /** Текст с подсвеченным поисковым запросом */
 function Highlighted({ text, query, active }: { text: string; query: string; active: boolean }) {
+  return <ProseText text={text} render={part => highlightedLine(part, query, active)} />;
+}
+
+function highlightedLine(text: string, query: string, active: boolean) {
   if (!query) return <>{text}</>;
   const lower = text.toLowerCase();
   const q = query.toLowerCase();
@@ -429,7 +434,7 @@ export function MessageBubble({
   if (message.service) {
     return (
       <li ref={ref} data-mid={message.id} className="chat__service">
-        <span>{message.text}</span>
+        <span><ProseText text={message.text} /></span>
       </li>
     );
   }

@@ -207,11 +207,11 @@
 .task-pad {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--prose-paragraph);
   padding: var(--space-4);
 }
 
-/* Абзацы внутри блока с полями: промежуток 12 задает сам блок, а не абзац */
+/* Абзацы внутри блока с полями: промежуток задаёт сам блок, а не абзац */
 .task-pad .ts-card__paragraph + .ts-card__paragraph {
   margin-top: 0;
 }

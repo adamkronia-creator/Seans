@@ -5,10 +5,3 @@
   -webkit-user-select: text;
   user-select: text;
 }
-
-/* Столбец абзацев в карточке заметки или сведений: те же 12 между абзацами, что и в теле карточки */
-.quick-edit-flow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}

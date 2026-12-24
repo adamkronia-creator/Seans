@@ -248,9 +248,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--field-gap);
+  gap: var(--prose-tight);
   width: 100%;
-  padding: var(--field-pad-y) var(--row-pad-x);
+  padding: var(--prose-paragraph) var(--prose-inset);
   text-align: left;
 }
 
@@ -478,7 +478,7 @@
 }
 
 [data-pm] .profile__field-label {
-  font: var(--type-meta);
+  font: var(--type-label);
 }
 
 [data-pm] .profile__field-value {
@@ -496,34 +496,28 @@
   background-color: transparent;
 }
 
-/* Как в редактировании: заголовок карточки отделён просветом 1 px, через который виден фон, линий между полями нет */
-[data-pm] .profile__card:has(#profile-info, #profile-contacts, #profile-general, #contact-info, #group-about) {
-  display: flex;
-  flex-direction: column;
-  gap: 1px; /* grid:ok — просвет-разделитель 1 px */
-  overflow: hidden;
-  background: none;
+/* Текстовые карточки. Область кнопки правки выступает за строку заголовка. */
+[data-pm] .profile__card:has(> .profile__fields, > .profile__empty) > .profile__card-head {
+  min-height: 0;
+  padding: var(--prose-inset) var(--space-2) 0 var(--prose-inset);
+  margin-bottom: var(--prose-gap);
 }
 
-[data-pm] .profile__card:has(#profile-info, #profile-contacts, #profile-general, #contact-info, #group-about) > * {
-  background: var(--glass-card);
+[data-pm] .profile__card-head > .profile__card-button {
+  margin-block: calc(-1 * var(--space-2));
+  flex: none;
+}
+
+.profile__card > .profile__fields {
+  padding-bottom: var(--prose-paragraph);
+}
+
+.profile__card > .profile__fields > li:first-child > .profile__field {
+  padding-top: 0;
 }
 
 [data-pm] .profile__fields li + li::before {
   display: none;
-}
-
-[data-pm] .profile__card:has(#profile-info) {
-  gap: 0;
-  background: var(--glass-card);
-}
-
-[data-pm] .profile__card:has(#profile-info) > :not(.profile__add[data-pressed]) {
-  background: transparent;
-}
-
-[data-pm] .profile__card:has(#profile-info) .profile__card-head {
-  border-bottom: var(--hairline) solid var(--divider);
 }
 
 [data-pm] .profile__card:has(#profile-info) .profile__add {
@@ -678,7 +672,7 @@
   flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--field-gap);
+  gap: var(--prose-tight);
   min-width: 0;
 }
 

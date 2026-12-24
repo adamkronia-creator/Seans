@@ -1,3 +1,4 @@
+import { ProseText } from '../Prose/ProseText';
 import type { ReactNode } from 'react';
 import { taskProse } from '../../utils/typography';
 
@@ -18,16 +19,7 @@ function blocks(paragraph: string, lead?: string, first = false): ReactNode[] {
     if (kind === 'text') {
       const text = taskProse(chunk.join('\n'));
       out.push(
-        <p key={start}>
-          {first && start === 0 && lead && text.startsWith(taskProse(lead)) ? (
-            <>
-              <strong>{taskProse(lead)}</strong>
-              {text.slice(taskProse(lead).length)}
-            </>
-          ) : (
-            text
-          )}
-        </p>,
+        <p key={start}><ProseText text={text} lead={first && start === 0 && lead ? taskProse(lead) : undefined} /></p>,
       );
     } else {
       const items = chunk.map((line) => taskProse(line.replace(kind === 'bullet' ? BULLET : NUMBER, '')));
