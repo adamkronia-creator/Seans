@@ -23,7 +23,7 @@ export type TaskField =
   /** Оценка до 10 ползунком, с указанием нижней границы и подписей при необходимости */
   | { kind: 'scale'; id: string; label: string; hint?: string; min?: 1; low?: string; high?: string }
   /** Выбор из вариантов: один (список) или несколько (чипсы) */
-  | { kind: 'choice'; id: string; label: string; hint?: string; options: string[]; values?: number[]; multiple?: boolean }
+  | { kind: 'choice'; id: string; label: string; hint?: string; options: string[]; descriptions?: string[]; values?: number[]; multiple?: boolean }
   /** Список коротких строк, который клиент пополняет: доказательства «за» и «против». Сначала показано `count` строк, добавить можно до `max`; `item` — подпись строки на рамке («Факт» → «Факт 1»), без неё берётся короткое название списка */
   | { kind: 'list'; id: string; label: string; item?: string; hint?: string; placeholder: string; addLabel: string; count: number; max: number; rating?: { legacyPercentId: string }; response?: QuestionResponse }
   /** Повторяющаяся запись из нескольких полей (запись дневника, дело плана, беспокойство): сначала показано `count` записей, добавить можно до `max` */

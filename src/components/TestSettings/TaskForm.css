@@ -559,42 +559,42 @@
 
 /* ——— Выбор: плитки с кружком (один) и чипсы (несколько) ——— */
 
-.tf-options {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.tf-options,
+.tf-verdict {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Плитка 48: кружок 20, до текста 12; выбранная — акцентный оттенок и кольцо 1, как у вариантов теста (внутренней тенью: размер не меняется) */
-.tf-option {
+.tf-option,
+.tf-verdict__row {
   position: relative;
   display: flex;
   gap: var(--space-3);
   align-items: center;
-  box-sizing: border-box;
-  min-height: var(--row-h);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--tf-tile);
-  box-shadow: inset 0 0 0 1px transparent;
+  justify-content: space-between;
   color: var(--text-primary);
   font: var(--type-body);
   cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    box-shadow 0.15s ease;
 }
 
-.tf-option:has(.tf-option__input:checked) {
-  background: var(--accent-gradient-soft);
-  box-shadow: inset 0 0 0 1px var(--action-primary);
+.tf-verdict .tf-hint {
+  margin: var(--space-3) 0 0;
+  color: var(--text-primary);
+  font: var(--type-body);
 }
 
-.tf-option:active {
-  background: var(--tf-tile-strong);
+:is(.tf-options, .tf-verdict) > li + li {
+  margin-block-start: var(--space-4);
+}
+
+:is(.tf-options, .tf-verdict) > li + li::before {
+  content: '';
+  display: block;
+  margin-inline-start: calc(-1 * var(--diary-pad, var(--space-4)));
+  margin-block-end: var(--space-4);
+  height: var(--hairline);
+  background: var(--divider);
 }
 
 .tf-option__input {
@@ -697,12 +697,11 @@
   color: var(--text-link);
 }
 
-.task-form-page :is(.tf-box, .tf-slider, .tf-starter, .tf-option:not(:has(:checked)), .tf-chip:not(.tf-chip--static, .tf-chip--on)) {
+.task-form-page :is(.tf-box, .tf-slider, .tf-starter, .tf-chip:not(.tf-chip--static, .tf-chip--on)) {
   background: var(--glass-card);
 }
 
-.task-form-page :is(.tf-box, .tf-slider, .tf-starter, .tf-option, .tf-chip:not(.tf-chip--static)),
-.task-form-page .tf-option:has(.tf-option__input:checked) {
+.task-form-page :is(.tf-box, .tf-slider, .tf-starter, .tf-chip:not(.tf-chip--static)) {
   box-shadow: var(--glass-shadow-panel);
 }
 
@@ -1043,54 +1042,23 @@
   min-width: 0;
 }
 
-.tf-diary-emotions[data-facts] .tf-diary-answer__tools {
-  --emotion-action-size: var(--size-control);
+.tf-diary-answer__tools > .tf-remove {
+  align-items: flex-end;
+  justify-content: flex-start;
+  align-self: flex-end;
+  width: var(--size-control);
+  height: var(--size-control);
+  padding: 0;
+  color: var(--text-icon);
 }
 
-.ts-message__foot.tf-diary-answer__tools:has(> .tf-diary-emotions__rating) {
-  --emotion-action-size: var(--space-8);
-  gap: var(--space-1);
-}
-
-.tf-diary-emotions__remove {
-  flex: none;
-  width: 0;
-  margin-inline-start: calc(-1 * var(--space-1));
-  overflow: clip;
-  opacity: 0;
-  transition: width 0.22s var(--ease-ios), margin-inline-start 0.22s var(--ease-ios), opacity 0.22s var(--ease-ios);
-}
-
-.tf-diary-emotions__remove:has(.tf-remove) {
-  width: var(--emotion-action-size);
-  margin-inline-start: 0;
-  opacity: 1;
-}
-
-.tf-diary-emotions__remove > .tf-remove {
-  width: var(--emotion-action-size);
-  height: var(--size-touch);
-}
-
-.tf-diary-emotions__remove > .tf-remove:focus-visible {
-  outline-offset: calc(-1 * var(--hairline));
-}
-
-.tf-diary-emotions__remove .tf-remove svg {
+.tf-diary-answer__tools > .tf-remove svg {
   width: var(--size-icon-lg);
   height: var(--size-icon-lg);
 }
 
-@container (width < 248px) {
-  .ts-message__foot.tf-diary-answer__tools:has(> .tf-diary-emotions__rating) {
-    --emotion-action-size: var(--space-7);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tf-diary-emotions__remove {
-    transition: none;
-  }
+.tf-entry-panel > .tf-entry-panel__body:has(.prior-score) {
+  padding-block-end: var(--space-4);
 }
 
 .tf-diary-rating {
@@ -1145,16 +1113,6 @@
   .tf-box legend {
     transition: none;
   }
-}
-
-.task-form-page .tf-body--outlined .tf-option {
-  box-shadow: inset 0 0 0 1px var(--divider);
-  background: var(--bg-raised);
-}
-
-.task-form-page .tf-body--outlined .tf-option:has(:checked) {
-  box-shadow: inset 0 0 0 1px var(--action-primary);
-  background: var(--accent-gradient-soft);
 }
 
 .tf-activity {

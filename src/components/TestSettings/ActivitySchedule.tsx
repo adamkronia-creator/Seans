@@ -37,7 +37,7 @@ export function ActivityReminder() {
   }, [due]);
   if (!due || due === dismissed) return null;
   const at = new Date(due).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-  return <Toast className="activity-reminder" text={'Напоминание о деле на ' + at + '. Не забудьте оценить настроение перед началом.'} />;
+  return <Toast className="activity-reminder" text={'Напоминание о задании на ' + at + '.'} />;
 }
 
 export function ActivitySchedule({ label, value, onChange }: {
@@ -62,7 +62,7 @@ export function ActivitySchedule({ label, value, onChange }: {
           Добавить в календарь
         </a>
       </>}
-      {now !== null && time !== undefined && time <= now && <p className="tf-hint" role="status">{lock}Вторая часть открыта. Заполните её после дела.</p>}
+      {now !== null && time !== undefined && time <= now && <p className="tf-hint" role="status">{lock}Вторая часть открыта.</p>}
     </div>
   );
 }

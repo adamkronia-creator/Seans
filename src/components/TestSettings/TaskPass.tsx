@@ -14,7 +14,6 @@ import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
 import { ConfirmSheet, FillMeter, PassStrip, TaskPassHeader, TaskStepMenu, entryStep, taskSteps, unfilledText, type TaskStep } from './PassParts';
 import { TaskForm } from './TaskForm';
-import { RegulationPanel } from './TestBlank';
 import { REGULATION_TITLE } from './FormPanel';
 import { feedback, usePassSwipe } from './usePassSwipe';
 import './TestPass.css';
@@ -122,6 +121,10 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
     timer.current = window.setTimeout(() => setToast(null), 3000);
   };
   const tryFinish = () => {
+    if (base === 'worry' && (activityTime(run.values.text.when) ?? 0) > Date.now()) {
+      notify('Записи сохранены. Завершите задание после разбора беспокойств.');
+      return;
+    }
     const pending = run.values.entries.activities?.findIndex(entry =>
       valuesFilled(entry) && (activityTime(entry.text.when) ?? Infinity) > Date.now());
     if (pending !== undefined && pending >= 0 && sections.some(section =>
@@ -168,12 +171,8 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
         {finished ? (
           <TaskDone material={header?.task} art={completed && <ExerciseFinish id={taskId} values={completed} />} text={options.completionText} record={record} limit={client?.permanent?.limit} />
         ) : step === 'rules' ? (
-          client || rules.length === 0 ? (
-            <ClientIntro task message={client?.message ?? ''} rules={rules} rulesTitle={data.blank.rulesTitle}
-              facts={taskFacts(data, client?.deadline ?? TASK_DEADLINES[0], client?.permanent)} />
-          ) : (
-            <RegulationPanel task rules={rules} title={data.blank.rulesTitle} />
-          )
+          <ClientIntro task message={client?.message ?? data.message} rules={rules} rulesTitle={data.blank.rulesTitle}
+            facts={taskFacts(data, client?.deadline ?? TASK_DEADLINES[0], client?.permanent)} />
         ) : (
           <Exercise.Provider value={{ id: base, values: run.values, saved }}>
             <ActivityClock.Provider value={now}>

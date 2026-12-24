@@ -10,10 +10,12 @@ export function activityTime(value?: string) {
 }
 
 export function activityTimes(values: TaskValues) {
-  return (values.entries.activities ?? []).flatMap(entry => {
+  const review = activityTime(values.text.when);
+  const times = (values.entries.activities ?? []).flatMap(entry => {
     const time = activityTime(entry.text.when);
     return time === undefined ? [] : [time];
   });
+  return review === undefined ? times : [...times, review];
 }
 
 export const activityDate = (time: number) => new Date(time).toLocaleString('ru-RU', {

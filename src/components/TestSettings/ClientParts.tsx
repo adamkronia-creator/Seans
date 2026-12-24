@@ -109,10 +109,11 @@ export function ClientIntro({ message, rules, rulesTitle, facts, task = false }:
     .filter(Boolean);
   return (
     <>
-      {paragraphs.length > 0 && (
-        <FormPanel title="Сообщение специалиста" diary>
+      {(task || paragraphs.length > 0) && (
+        <FormPanel title={task ? 'Сообщение для клиента' : 'Сообщение специалиста'} diary>
           {() => (
             <div className={task ? 'blank-rules task-prose' : 'blank-rules'}>
+              {!paragraphs.length && <p>Нет сообщения</p>}
               {paragraphs.map((p) => <p key={p}>{task ? taskProse(p) : typo(p)}</p>)}
             </div>
           )}

@@ -16,8 +16,7 @@ interface DiaryAnswerProps {
   value: string;
   limit: number;
   rating?: ReactNode;
-  showTools?: boolean;
-  endAction?: ReactNode;
+  startAction?: ReactNode;
   rows?: number;
   readOnly?: boolean;
   onChange: (value: string) => void;
@@ -36,7 +35,7 @@ function SaveTick({ value }: { value: string }) {
   </svg>;
 }
 
-export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, showTools = !rating, endAction, rows = 1, readOnly = false, onChange }: DiaryAnswerProps) {
+export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limit, rating, startAction, rows = 1, readOnly = false, onChange }: DiaryAnswerProps) {
   const exercise = useContext(Exercise);
   const input = useRef<HTMLTextAreaElement>(null);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -73,7 +72,6 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
 
   return (
     <div className="tf-diary-answer">
-      {!showTools && exercise?.saved && <SaveTick value={value} />}
       <label htmlFor={id} className="visually-hidden">{label}</label>
       <AutoTextarea id={id} inputRef={input} rows={rows} className="ts-message__input" value={value} maxLength={limit} readOnly={readOnly}
         placeholder={placeholder} aria-describedby={descriptionId} onChange={(next) => {
@@ -81,34 +79,28 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
           onChange(next);
         }} />
       <div className="ts-message__foot tf-diary-answer__tools">
-        {showTools ? (
-          <>
-            <span className="ts-message__count">{exercise ? <RollingValue value={value.length} format={String} /> : value.length} / {limit}
-              {exercise?.saved && <SaveTick value={value} />}
-            </span>
-            {endAction}
-            <div className="tf-diary-answer__actions">
-              <button type="button" className="ts-message__mic" disabled={readOnly} aria-label={listening ? 'Остановить диктовку' : 'Надиктовать ответ'}
-                aria-pressed={listening} onClick={() => {
-                  toggleMic();
-                  if (listening && exercise) input.current?.focus({ preventScroll: true });
-                }}>
-                {listening && exercise ? <IconKeyboard aria-hidden="true" /> : <IconTestMic aria-hidden="true" />}
-              </button>
-              <button type="button" className="ts-message__mic" disabled={readOnly} aria-label="Добавить эмодзи" aria-haspopup="dialog"
-                aria-expanded={emojiOpen} onClick={() => {
-                  input.current?.blur();
-                  setEmojiOpen(true);
-                }}>
-                <IconEmoji aria-hidden="true" />
-              </button>
-            </div>
-          </>
-        ) : (
-          <>{rating}{endAction}</>
-        )}
+        {startAction}
+        <span className="ts-message__count">{exercise ? <RollingValue value={value.length} format={String} /> : value.length} / {limit}
+          {exercise?.saved && <SaveTick value={value} />}
+        </span>
+        <div className="tf-diary-answer__actions">
+          <button type="button" className="ts-message__mic" disabled={readOnly} aria-label={listening ? 'Остановить диктовку' : 'Надиктовать ответ'}
+            aria-pressed={listening} onClick={() => {
+              toggleMic();
+              if (listening && exercise) input.current?.focus({ preventScroll: true });
+            }}>
+            {listening && exercise ? <IconKeyboard aria-hidden="true" /> : <IconTestMic aria-hidden="true" />}
+          </button>
+          <button type="button" className="ts-message__mic" disabled={readOnly} aria-label="Добавить эмодзи" aria-haspopup="dialog"
+            aria-expanded={emojiOpen} onClick={() => {
+              input.current?.blur();
+              setEmojiOpen(true);
+            }}>
+            <IconEmoji aria-hidden="true" />
+          </button>
+        </div>
       </div>
-      {showTools && rating && <div className="ts-message__foot tf-diary-answer__tools">{rating}</div>}
+      {rating && <div className="ts-message__foot tf-diary-answer__tools">{rating}</div>}
       {(listening || notice) && <p className="tf-hint tf-diary-answer__notice" role="status">
         {exercise && listening && <span className="dictation-wave" data-speaking={speaking} aria-hidden="true"><i /><i /><i /><i /><i /></span>}
         {notice || 'Идёт диктовка'}

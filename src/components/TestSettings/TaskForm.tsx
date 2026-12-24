@@ -1,3 +1,4 @@
+import { Switch } from '../Switch/Switch';
 import { useAnswerMotion, ripple } from './TestMotion';
 import { DeferredThought, Exercise, PredictionReview, SmerTrail, tap } from './TaskMotion';
 import { RollingValue } from './RollingValue';
@@ -231,7 +232,7 @@ function Slider({
         <span>{ends[0]}</span>
         <span>{ends[1]}</span>
       </div>
-      {initial !== undefined && <small className="prior-score">Первая оценка · {tenPointRating(initial)}/10</small>}
+      {initial !== undefined && <small className="prior-score">Первичная оценка · {tenPointRating(initial)}/10</small>}
     </div>
   );
 }
@@ -364,21 +365,19 @@ function Factors({ field, list, onChange, descriptionId }: {
           <li key={key}>
             <div className="tf-diary-emotions__row">
               <DiaryAnswer id={`${fieldId}-${key}`} label={`Фактор ${i + 1}`} value={factor.name} limit={400}
-                placeholder={field.namePlaceholder} descriptionId={descriptionId} showTools
+                placeholder={field.namePlaceholder} descriptionId={descriptionId}
+                startAction={rows.length > 1 && (
+                  <RemoveButton label={`Удалить фактор ${i + 1}`} filled={Boolean(factor.name.trim() || factor.percent > 0)}
+                    onClick={() => {
+                      keys.rows.splice(i, 1);
+                      onChange(rows.filter((_, j) => j !== i));
+                    }} />
+                )}
                 onChange={(name) => patch(i, { name })}
                 rating={
                   <div className="tf-diary-emotions__rating">
                     <PercentSlider value={factor.percent} max={100 - others} label={`Доля фактора ${i + 1}`}
                       tone={colorOf(i)} onChange={(percent) => patch(i, { percent })} />
-                    <div className="tf-diary-emotions__remove">
-                      {rows.length > 1 && (
-                        <RemoveButton label={`Удалить фактор ${i + 1}`} filled={Boolean(factor.name.trim() || factor.percent > 0)}
-                          onClick={() => {
-                            keys.rows.splice(i, 1);
-                            onChange(rows.filter((_, j) => j !== i));
-                          }} />
-                      )}
-                    </div>
                   </div>
                 } />
             </div>
@@ -422,6 +421,25 @@ function Choice({ field, picked, onChange, scope, descriptionId }: {
       </ul>
     ) : (
       <p className="task-answer">{field.options[field.values?.indexOf(picked[0]) ?? picked[0]]}</p>
+    );
+  }
+  if (field.multiple && field.descriptions) {
+    return (
+      <ul className="tf-verdict" aria-label={label} aria-describedby={descriptionId}>
+        {field.options.map((option, i) => {
+          const checked = picked.includes(i);
+          return (
+            <li key={option}>
+              <label className="tf-verdict__row">
+                <span className="tf-entry-panel__title">{option}</span>
+                <Switch label={option} checked={checked}
+                  onChange={(on) => onChange(on ? [...picked, i].sort((a, b) => a - b) : picked.filter(p => p !== i))} />
+              </label>
+              <p className="tf-hint">{taskProse(field.descriptions?.[i] ?? '')}</p>
+            </li>
+          );
+        })}
+      </ul>
     );
   }
   if (field.multiple) {
@@ -559,9 +577,10 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false,
 }) {
   const now = useContext(ActivityClock);
   const scheduled = field.groups.some(group => group.fields.some(f => f.kind === 'text' && f.schedule));
-  const when = activityTime(entry.text.when);
   const exercise = useContext(Exercise);
-  const waiting = now !== null && scheduled && (when === undefined || when > now);
+  const worry = exercise?.id === 'worry' && field.id === 'items';
+  const when = activityTime(worry ? exercise.values.text.when : entry.text.when);
+  const waiting = now !== null && (scheduled || (worry && when !== undefined)) && (when === undefined || when > now);
   return (
     <>
       {exercise?.id === 'smer' && groupIndex !== undefined && <SmerTrail index={groupIndex} />}
@@ -622,22 +641,18 @@ function DiaryList({ field, entry, scope, descriptionId, onChange }: {
   });
   const change = (index: number, row: typeof rows[number]) => update(rows.map((item, i) => i === index ? row : item));
   return (
-    <ul className="tf-diary-emotions" data-facts={!field.rating || undefined} ref={listRef}>
+    <ul className="tf-diary-emotions" ref={listRef}>
       {rows.map((row, index) => {
         const label = `${field.item ?? 'Эмоция'} ${index + 1}`;
         const key = keys.rows[index];
         const id = `${fieldId}-${key}`;
         const emotion = row.text.trim();
-        const remove = (
-          <div className="tf-diary-emotions__remove">
-            {rows.length > 1 && (
-              <RemoveButton label={`Удалить: ${label}`} filled={Boolean(emotion) || row.score !== null}
-                onClick={() => {
-                  keys.rows.splice(index, 1);
-                  update(rows.filter((_, i) => i !== index));
-                }} />
-            )}
-          </div>
+        const remove = rows.length > 1 && (
+          <RemoveButton label={`Удалить: ${label}`} filled={Boolean(emotion) || row.score !== null}
+            onClick={() => {
+              keys.rows.splice(index, 1);
+              update(rows.filter((_, i) => i !== index));
+            }} />
         );
         return (
           <li key={key}>
@@ -645,14 +660,13 @@ function DiaryList({ field, entry, scope, descriptionId, onChange }: {
               <DiaryAnswer id={id} label={named(scope, label)} value={row.text} limit={MAX_TEXT}
                 placeholder={field.placeholder} descriptionId={descriptionId} rows={field.rating ? 1 : 2}
                 onChange={(text) => change(index, { ...row, text })}
-                endAction={field.rating ? undefined : remove}
+                startAction={remove}
                 rating={field.rating && (
                   <div className="tf-diary-emotions__rating">
                     <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
                       onChange={(score) => change(index, { ...row, score })}
                       label={named(scope, emotion ? `Оценка: ${emotion}` : `Оценка эмоции ${index + 1}`)}
                       min={1} top={10} step={1} text={(score) => `${score}/10`} />
-                    {remove}
                   </div>
                 )} />
             </div>
