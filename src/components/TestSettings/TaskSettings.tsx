@@ -19,6 +19,7 @@ import { TestHeader } from './TestHeader';
 import { TaskForm } from './TaskForm';
 import { TaskDownloadSheet } from './TaskDownloadSheet';
 import { Paragraphs } from './TaskParts';
+import { getTaskRun } from '../../data/selfTask';
 import { TaskPass } from './TaskPass';
 import { TaskScheduleFields } from './TaskScheduleFields';
 import { TaskPreview } from './TaskPreview';
@@ -92,11 +93,12 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const locked = Boolean(sent);
   const variantBlank = Boolean(variant && !variant.deleted && !sent && !incoming);
   const homeView = variantBlank ? 'blank' : 'settings';
-  const [selectedForm, setForm] = useState(so?.form || data?.defaultForm || data?.forms?.[0] || '');
-  const [selectedComment, setComment] = useState(so?.comment ?? true);
-  const [selectedState, setState] = useState(so?.state ?? true);
-  const [selectedPage, setPage] = useState(so?.singlePage ?? false);
-  const [selectedExamples, setExamples] = useState(so?.examples ?? true);
+  const resume = sent || incoming || variant ? undefined : getTaskRun(task.id).settings;
+  const [selectedForm, setForm] = useState(so?.form || resume?.form || data?.defaultForm || data?.forms?.[0] || '');
+  const [selectedComment, setComment] = useState(so?.comment ?? resume?.comment ?? true);
+  const [selectedState, setState] = useState(so?.state ?? resume?.state ?? true);
+  const [selectedPage, setPage] = useState(so?.singlePage ?? resume?.singlePage ?? false);
+  const [selectedExamples, setExamples] = useState(so?.examples ?? resume?.examples ?? true);
   const savedSettings = variantBlank ? variant?.settings : undefined;
   const [selectedCompletion, setCompletion] = useState(so?.completionText);
   const completionText = savedSettings ? savedSettings.completionText : selectedCompletion;
@@ -110,7 +112,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const deadline = so?.deadline ?? TASK_DEADLINES[0];
   // Правила назначения: постоянное задание и сколько записей всего (0 — без ограничения)
   const [selectedSchedule, setSchedule] = useState({
-    permanent: so ? Boolean(so.permanent) : Boolean(data?.formCount),
+    permanent: so ? Boolean(so.permanent) : !resume && Boolean(data?.formCount),
     limit: so?.permanent?.limit ?? 0,
     days: so ? so.permanent?.days ?? 0 : data?.formCount ? 7 : 0,
   });

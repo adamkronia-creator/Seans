@@ -44,9 +44,7 @@ export function PassQuestion({ data, index, answer, missing, onChoose, onPick }:
   // Длинная инструкция («Выберите ответ, который наиболее точно…») клиент уже прочитал перед началом, она доступна в «Все вопросы»;
   // на каждом экране она съедает пол-экрана, и вопрос с ответами приходится прокручивать. Короткие пояснения («Сейчас, в данный момент:») остаются
   const heading = full && full.length <= HEADING_MAX ? full : undefined;
-  // Время последнего нажатия пальцем или мышью: по нему отличаем нажатие от выбора клавишей
   const question = useAnswerMotion(index, answer);
-  const pointerAt = useRef(-Infinity);
 
   return (
     <QuestionPanel index={index} rolling>
@@ -57,13 +55,12 @@ export function PassQuestion({ data, index, answer, missing, onChoose, onPick }:
           className={`blank-question${missing ? ' blank-question--missing' : ''}`}
           onPointerDown={(e) => {
             ripple(e.target as HTMLElement, e.clientX, e.clientY);
-            pointerAt.current = performance.now();
           }}
           onClick={(e) => {
             // Выбор стрелками или пробелом тоже даёт «клик» по радиокнопке, но листать после него нельзя:
             // человек ещё выбирает. Листают только нажатия пальцем или мышью, в том числе по уже выбранному ответу.
             const onAnswer = (e.target as HTMLElement).closest('.blank-answer, .blank-scale__item');
-            if (onAnswer && performance.now() - pointerAt.current < 1500) onPick();
+            if (onAnswer && e.detail > 0) onPick();
           }}
         >
           <BlankQuestionBody

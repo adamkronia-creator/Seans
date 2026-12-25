@@ -1,5 +1,5 @@
 import { activityTimes } from './activityTime';
-import { saveDialogResult, savedResults } from './chatSession';
+import { passDrafts, saveDialogResult, savedResults, storePassDraft } from './chatSession';
 import { useSyncExternalStore } from 'react';
 import { getMessages, receiveMessage } from './chatStore';
 import { findClientTaskResult } from './clientTaskResults';
@@ -46,6 +46,8 @@ interface TaskResult {
 }
 
 interface TaskRun {
+  passed?: string[];
+  settings?: Pick<TaskFormOptions, 'singlePage' | 'comment' | 'state' | 'examples'> & { form: string };
   values: TaskValues;
   /** Время первого ответа: от него считается длительность */
   startedAt?: number;
@@ -56,7 +58,8 @@ interface TaskRun {
 const EMPTY: TaskRun = { values: emptyValues() };
 const JOURNAL = 'seans-task-journal-v1';
 const saved = readTaskStorage<{ drafts: [string, TaskRun][]; results: TaskResult[] }>(JOURNAL, { drafts: [], results: [] });
-const runs = new Map<string, TaskRun>(saved.drafts);
+const runs = passDrafts<TaskRun>('task', run => !!run.values?.text && !!run.values.entries);
+for (const [id, run] of saved.drafts) runs.set(id, run);
 let results = [...saved.results, ...savedResults<TaskResult>(FAVORITES_CHAT, 'task')]
   .sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
 let nextResultId = Math.max(Date.now(), ...results.map(({ id }) => Number(id.slice(1)) || 0)) + 1;
@@ -83,7 +86,7 @@ export function usePlannedTimes() {
   return snapshot ? snapshot.split(',').map(Number) : [];
 }
 
-const getTaskRun = (taskId: string): TaskRun => runs.get(taskId) ?? EMPTY;
+export const getTaskRun = (taskId: string): TaskRun => runs.get(taskId) ?? EMPTY;
 
 /** Состояние выполнения задания; обновляется при каждой правке */
 export const useTaskRun = (taskId: string): TaskRun => useSyncExternalStore(subscribe, () => getTaskRun(taskId));
@@ -109,22 +112,30 @@ const isSelfTaskId = (id: string): boolean => /^t\d+$/.test(id);
 /** Номер относится к результату задания: собственному или клиента (остальные номера — результаты тестов) */
 export const isTaskResultId = (id: string): boolean => isSelfTaskId(id) || findClientTaskResult(id) !== undefined;
 
+function saveTaskDraft(key: string) {
+  const run = runs.get(key);
+  if (!key.startsWith('assignment:') && !run?.values.entries.activities) return storePassDraft('task', key, run);
+  if (!saveJournal()) return false;
+  // После добавления запланированного дела черновик уже хранится вместе с журналом.
+  storePassDraft('task', key);
+  return true;
+}
+
 /** Изменить заполненное: время начала ставится при первой правке */
-export function editTaskRun(taskId: string, change: (values: TaskValues) => TaskValues, step?: string, panel?: number) {
+export function editTaskRun(taskId: string, change: (values: TaskValues) => TaskValues, step?: string, panel?: number, settings?: TaskRun['settings']) {
   const run = getTaskRun(taskId);
-  runs.set(taskId, { ...run, panel, ...(step && { step }), startedAt: run.startedAt ?? Date.now(), values: change(run.values) });
-  const stored = taskId.startsWith('assignment:') || runs.get(taskId)?.values.entries.activities;
-  const accepted = !stored || saveJournal();
+  runs.set(taskId, { ...run, settings: settings ?? run.settings, panel, ...(step && { step }), startedAt: run.startedAt ?? Date.now(), values: change(run.values) });
+  const accepted = saveTaskDraft(taskId);
   emit();
   return accepted;
 }
 
 /** Запоминаем, где остановились, после появления ответов в черновике. */
-export function setTaskRunStep(key: string, step: string) {
+export function setTaskRunStep(key: string, step: string, passed?: string[]) {
   const run = runs.get(key);
   if (!run || run.step === step) return;
-  runs.set(key, { ...run, step, panel: 0 });
-  if (key.startsWith('assignment:') || run.values.entries.activities) saveJournal();
+  runs.set(key, { ...run, step, panel: 0, passed: passed ?? run.passed });
+  saveTaskDraft(key);
   emit();
 }
 
@@ -132,6 +143,7 @@ export function setTaskRunStep(key: string, step: string) {
 export function resetTaskRun(taskId: string) {
   const stored = taskId.startsWith('assignment:') || runs.get(taskId)?.values.entries.activities;
   runs.delete(taskId);
+  storePassDraft('task', taskId);
   if (stored) saveJournal();
   emit();
 }
@@ -186,6 +198,7 @@ export function finishTaskRun(taskId: string, form: string, assignment?: string,
     runs.set(key, run);
     return { error: 'Не удалось сохранить запись. Освободите место и попробуйте снова.' };
   }
+  storePassDraft('task', key);
   results = next;
   if (!assignment) saveDialogResult(result);
   emit();

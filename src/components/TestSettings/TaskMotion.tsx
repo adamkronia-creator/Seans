@@ -6,7 +6,7 @@ import { getTaskVariant } from '../../data/taskVariants';
 import type { TaskValues } from '../../data/taskValues';
 import './TaskMotion.css';
 
-export const Exercise = createContext<{ id: string; values: TaskValues; saved?: boolean } | null>(null);
+export const Exercise = createContext<{ id: string; values: TaskValues; saved?: boolean; reviewScheduled?: boolean } | null>(null);
 export const baseExercise = (id: string) => getTaskVariant(id)?.baseId ?? id;
 
 export function tap() {

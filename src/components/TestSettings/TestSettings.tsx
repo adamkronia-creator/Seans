@@ -265,7 +265,8 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   useLayoutEffect(() => {
     if (passRequest) consumePass(passRequest);
   }, [passRequest]);
-  const [form, setForm] = useState(sentOptions?.form ?? (passRequest?.form || (data.forms?.[0] ?? '')));
+  const draft = sent || passRequest ? undefined : getRun(test.id).settings;
+  const [form, setForm] = useState(sentOptions?.form ?? (passRequest?.form || draft?.form || data.forms?.[0] || ''));
   const [message, setMessage] = useState(sent ? sent.text : data.message);
   const [messageOn, setMessageOn] = useState(sent ? sent.text.trim() !== '' : true);
   const [blind, setBlind] = useState(sentOptions?.blind ?? true);
@@ -273,8 +274,8 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   const [completionText, setCompletionText] = useState(sentOptions?.completionText ?? '');
   const completion = { result, completionText };
   const missingText = needsCompletionText(completion);
-  const [shuffle, setShuffle] = useState(sentOptions?.shuffle ?? passRequest?.shuffle ?? false);
-  const [saveBlank, setSaveBlank] = useState(sentOptions?.saveBlank ?? passRequest?.saveBlank ?? true);
+  const [shuffle, setShuffle] = useState(sentOptions?.shuffle ?? passRequest?.shuffle ?? draft?.shuffle ?? false);
+  const [saveBlank, setSaveBlank] = useState(sentOptions?.saveBlank ?? passRequest?.saveBlank ?? draft?.saveBlank ?? true);
   const [sheet, setSheet] = useState<'preview' | 'send' | 'download' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   // Вместо настроек можно открыть бланк, пример заключения или прохождение
@@ -309,7 +310,9 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   const stepBack = () => {
     if (leaving) return;
     if (view === 'pass' && getRun(runKey).startedAt) {
-      const text = 'Ответы сохранены до закрытия страницы';
+      const text = getRun(runKey).unsaved
+        ? 'При обновлении страницы ответы потеряются'
+        : 'Ответы сохранены до закрытия вкладки';
       if (passRequest) {
         setLeaving(true);
         clearTimeout(toastTimer.current);

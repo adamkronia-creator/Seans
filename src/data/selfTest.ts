@@ -1,5 +1,5 @@
 import type { SentTestOptions } from './messages';
-import { saveDialogResult, savedResults } from './chatSession';
+import { passDrafts, saveDialogResult, savedResults, storePassDraft } from './chatSession';
 import { useSyncExternalStore } from 'react';
 import { receiveMessage } from './chatStore';
 import { scoreBdi, scoreBhs } from './beckScoring';
@@ -39,6 +39,9 @@ interface SelfResult {
 }
 
 interface SelfRun {
+  unsaved?: boolean;
+  settings?: { form: string; shuffle: boolean; saveBlank: boolean };
+  order?: number[];
   position?: number;
   /** Номер вопроса (с 0) → номер выбранного ответа */
   answers: Record<number, number>;
@@ -47,7 +50,11 @@ interface SelfRun {
 }
 
 const EMPTY: SelfRun = { answers: {} };
-const runs = new Map<string, SelfRun>();
+const runs = passDrafts<SelfRun>('test', run => !!run.answers && typeof run.answers === 'object');
+function saveRun(key: string, run: SelfRun) {
+  const draft = { ...run, unsaved: undefined };
+  runs.set(key, storePassDraft('test', key, draft) ? draft : { ...draft, unsaved: true });
+}
 /** Завершённые прохождения, новые сверху */
 let results = savedResults<SelfResult>(FAVORITES_CHAT, 'test');
 let nextResultId = Math.max(Date.now(), ...results.map(({ id }) => Number(id.slice(1)) || 0)) + 1;
@@ -76,13 +83,14 @@ export const useSelfResult = (id: string): SelfResult | undefined =>
 export function rememberQuestion(key: string, position: number) {
   const run = runs.get(key);
   if (!run || position < 0 || run.position === position) return;
-  runs.set(key, { ...run, position });
+  saveRun(key, { ...run, position });
   emit();
 }
 
-export function answerQuestion(testId: string, question: number, answer: number) {
+export function answerQuestion(testId: string, question: number, answer: number, settings?: SelfRun['settings']) {
   const run = getRun(testId);
-  runs.set(testId, { position: question, startedAt: run.startedAt ?? Date.now(), answers: { ...run.answers, [question]: answer } });
+  saveRun(testId, { settings, order: settings?.shuffle ? orders.get(testId) : undefined,
+    position: question, startedAt: run.startedAt ?? Date.now(), answers: { ...run.answers, [question]: answer } });
   emit();
 }
 
@@ -91,6 +99,14 @@ const orders = new Map<string, number[]>();
 export function questionOrder(testId: string, total: number, shuffle: boolean): number[] {
   if (!shuffle) return Array.from({ length: total }, (_, i) => i);
   let order = orders.get(testId);
+  if (!order) {
+    const saved = getRun(testId).order;
+    if (Array.isArray(saved) && saved.length === total && new Set(saved).size === total &&
+      saved.every(i => Number.isInteger(i) && i >= 0 && i < total)) {
+      orders.set(testId, saved);
+      return saved;
+    }
+  }
   if (!order || order.length !== total) {
     order = Array.from({ length: total }, (_, i) => i);
     for (let i = total - 1; i > 0; i--) {
@@ -106,6 +122,7 @@ export function questionOrder(testId: string, total: number, shuffle: boolean): 
 export function resetRun(testId: string) {
   runs.delete(testId);
   orders.delete(testId);
+  storePassDraft('test', testId);
   emit();
 }
 
@@ -220,6 +237,7 @@ export function finishRun(testId: string, total: number, form: string, saveBlank
   saveDialogResult(result);
   runs.delete(runKey);
   orders.delete(runKey);
+  storePassDraft('test', runKey);
   emit();
 
   receiveMessage(FAVORITES_CHAT, {

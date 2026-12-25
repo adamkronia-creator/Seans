@@ -71,7 +71,7 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
   });
   const step = steps.includes(current) ? current : steps[1];
   const at = steps.indexOf(step);
-  const { completed: doneSteps, advance, resetProgress } = useTaskProgress(steps, sections, run.values, data.blank.late, at, goTo);
+  const { completed: doneSteps, advance, resetProgress } = useTaskProgress(steps, sections, run.values, data.blank.late, at, goTo, run.passed);
   const lastStep = at === steps.length - 1;
   const [sheet, setSheet] = useState<'steps' | 'reset' | 'finish' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -84,11 +84,14 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
   const [saved, setSaved] = useState(true);
   const [completed, setCompleted] = useState<TaskValues>();
   const base = baseExercise(taskId);
-  function goTo(target: TaskStep) {
+  // В собственной версии задания шаг выбора времени может быть удалён.
+  const review = base === 'worry' && sections.find(section => section.fields.some(field =>
+    field.kind === 'text' && field.id === 'when' && field.schedule));
+  function goTo(target: TaskStep, passed?: string[]) {
     const to = steps.indexOf(target);
     if (to === at) return;
     setStep(target);
-    setTaskRunStep(runKey, target);
+    setTaskRunStep(runKey, target, passed);
   }
   // Свайп листает шаги, как кнопки «Далее» и «Назад»: влево — дальше, вправо — назад (на последнем шаге «Завершить» свайпом не нажимается)
   const swipe = usePassSwipe(scrollRef, at, !finished && sheet === null, (direction) => {
@@ -122,8 +125,12 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
     timer.current = window.setTimeout(() => setToast(null), 3000);
   };
   const tryFinish = () => {
-    if (base === 'worry' && (activityTime(run.values.text.when) ?? 0) > Date.now()) {
-      notify('Записи сохранены. Завершите задание после разбора беспокойств.');
+    const reviewTime = activityTime(run.values.text.when);
+    if (review && (reviewTime === undefined || reviewTime > Date.now())) {
+      const target = steps.find(id => id.split('+').includes(review.id));
+      if (target && reviewTime === undefined) goTo(target);
+      notify(reviewTime === undefined ? 'Укажите дату и время разбора беспокойств.'
+        : 'Записи сохранены. Завершите задание после разбора беспокойств.');
       return;
     }
     const pending = run.values.entries.activities?.findIndex(entry =>
@@ -175,10 +182,11 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
           <ClientIntro task message={client?.message ?? message} rules={rules} rulesTitle={data.blank.rulesTitle}
             facts={taskFacts(data, client?.deadline ?? TASK_DEADLINES[0], client?.permanent)} />
         ) : (
-          <Exercise.Provider value={{ id: base, values: run.values, saved }}>
+          <Exercise.Provider value={{ id: base, values: run.values, saved, reviewScheduled: Boolean(review) }}>
             <ActivityClock.Provider value={now}>
               <TaskForm data={data} form={blankForm} options={options} only={step} onEntryStep={(sectionId, index, group) => goTo(entryStep(sectionId, index, group))} values={run.values} onChange={(next) => {
-                const ok = editTaskRun(runKey, () => next, step, panel.current);
+                const { singlePage, comment, state, examples } = options;
+                const ok = editTaskRun(runKey, () => next, step, panel.current, { form, singlePage, comment, state, examples });
                 setSaved(ok);
                 if (!ok) notify('Не удалось сохранить черновик на устройстве');
               }} />

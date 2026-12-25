@@ -72,19 +72,17 @@ interface BlankQuestionBodyProps {
   onChoose: (answer: number) => void;
 }
 
-/** Подписи пяти ответов: чем ближе к утверждению, тем сильнее оно выражено */
-const WAVE_LABELS = ['+2', '+1', '0', '+1', '+2'];
 /** Цвет ответа: крайние зелёные, соседние синие, средний серый */
 const WAVE_TONES = ['green', 'blue', 'gray', 'blue', 'green'];
 
 /**
- * Шкала 5PFQ при прохождении: между двумя утверждениями пять дуг, посередине каждой «таблетка» со значением (+2, +1, 0, +1, +2).
+ * Шкала 5PFQ при прохождении: между двумя утверждениями пять дуг, посередине каждой «таблетка» со значением (−2, −1, 0, 1, 2).
  * Ряд — радио-кнопка целиком; значение хранится номером ряда сверху вниз, как у списка вариантов.
  */
-function WaveScale({ name, answer, locked, onChoose }: { name: string; answer: number | undefined; locked: boolean; onChoose: (answer: number) => void }) {
+function WaveScale({ name, labels, answer, locked, onChoose }: { name: string; labels: string[]; answer: number | undefined; locked: boolean; onChoose: (answer: number) => void }) {
   return (
     <div className="wave-scale" role="radiogroup" aria-label="Какое утверждение ближе">
-      {WAVE_LABELS.map((label, j) => (
+      {labels.map((label, j) => (
         <label key={j} className={`blank-scale__item wave-scale__zone wave-scale__zone--${WAVE_TONES[j]}${answer === j ? ' wave-scale__zone--on' : ''}${locked ? ' blank-answer--locked' : ''}`}>
           <input
             type="radio"
@@ -115,7 +113,7 @@ export function BlankQuestionBody({ data, index, answer, locked, waves, numbered
     return (
       <>
         {prompt}
-        <WaveScale name={`blank-q${index}`} answer={answer} locked={locked} onChoose={onChoose} />
+        <WaveScale labels={q.answers} name={`blank-q${index}`} answer={answer} locked={locked} onChoose={onChoose} />
         <p className="blank-question__prompt">{q.opposite}</p>
       </>
     );

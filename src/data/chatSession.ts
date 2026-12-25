@@ -13,10 +13,33 @@ function write(key: string, value: unknown) {
   try {
     if (value) sessionStorage.setItem(prefix + key, JSON.stringify(value));
     else sessionStorage.removeItem(prefix + key);
+    return true;
   } catch {
     // Не восстанавливаем старую копию после удаления или изменения.
     try { sessionStorage.removeItem(prefix + key); } catch { /* приватный режим */ }
+    return false;
   }
+}
+
+// Обычные незавершённые бланки живут только в текущей вкладке.
+// Каждый бланк хранится отдельно, чтобы при вводе не переписывать остальные ответы.
+type DraftKind = 'test' | 'task';
+export function passDrafts<T>(kind: DraftKind, valid: (run: T) => boolean) {
+  const runs = new Map<string, T>();
+  const start = 'pass:' + kind + ':';
+  try {
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const key = sessionStorage.key(i);
+      if (!key?.startsWith(prefix + start)) continue;
+      const run = read<T | null>(key.slice(prefix.length), null);
+      if (run && valid(run)) runs.set(key.slice(prefix.length + start.length), run);
+    }
+  } catch { /* Если хранилище недоступно, продолжаем в памяти. */ }
+  return runs;
+}
+
+export function storePassDraft(kind: DraftKind, id: string, value?: unknown) {
+  return write('pass:' + kind + ':' + id, value);
 }
 
 const listeners = new Set<() => void>();

@@ -81,10 +81,16 @@ export function TestPass({ message, duration, header, testId, runKey, material, 
   // Вопросы показываются по порядку order; ответы и баллы по-прежнему привязаны к исходному номеру вопроса.
   // Ниже blank и run.answers — уже в порядке показа, поэтому остальной экран о перемешивании не знает
   const order = useMemo(() => questionOrder(runKey, total, shuffle), [runKey, total, shuffle, selfRun]);
-  const blank = useMemo<TestBlankData>(
-    () => (shuffle ? { ...source, questions: order.map((q) => ({ ...source.questions[q], heading: undefined })) } : source),
-    [source, shuffle, order],
-  );
+  const blank = useMemo<TestBlankData>(() => {
+    if (!shuffle) return source;
+    // В ИТТ период оценки относится ко всей группе, даже если вопросы перемешаны.
+    let heading: string | undefined;
+    const questions = source.questions.map(question => {
+      heading = question.heading ?? heading;
+      return { ...question, heading };
+    });
+    return { ...source, questions: order.map(q => questions[q]) };
+  }, [source, shuffle, order]);
   const run = useMemo(
     () => ({ ...selfRun, answers: Object.fromEntries(order.flatMap((q, pos) => (selfRun.answers[q] === undefined ? [] : [[pos, selfRun.answers[q]]]))) as Record<number, number> }),
     [selfRun, order],
@@ -170,7 +176,7 @@ export function TestPass({ message, duration, header, testId, runKey, material, 
   const onAnswer = (question: number, answer: number) => {
     setResumed(false);
     setMissing(null);
-    answerQuestion(runKey, order[question], answer);
+    answerQuestion(runKey, order[question], answer, { form, saveBlank, shuffle });
   };
 
   /** Вариант нажат пальцем или мышью: чуть погодя открываем следующий вопрос; на последнем остаёмся — дальше «Завершить тест» */
@@ -188,7 +194,8 @@ export function TestPass({ message, duration, header, testId, runKey, material, 
   return (
     <>
       {header(finished ? undefined : { at: step + 1, total, answered, onOpen: openAll })}
-      <div className="test-settings__scroll test-run" data-finished={!!finished} key={finished ? 'thanks' : 'pass'} ref={scrollRef} {...swipe}>
+      <div className="test-settings__scroll test-run" data-finished={!!finished} key={finished ? 'thanks' : 'pass'} ref={scrollRef}
+        onKeyDownCapture={() => window.clearTimeout(advance.current)} {...swipe}>
         {finished && client ? (
           <TestDone material={material} data={finished.data} previous={finished.previous} result={client.result} completionText={client.completionText} />
         ) : step < 0 ? (

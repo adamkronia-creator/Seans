@@ -201,3 +201,15 @@
 :root[data-bg='white'] [data-pm] :is(.gu-row__note, .send-row__note) {
   font: var(--type-list-preview);
 }
+
+/* На узком экране оставляем место для даты записи и счётчика прохождения. */
+@media (max-width: 359px) {
+  :root[data-bg='white'] [data-pm] .result-document .nav-row.test-feed__bar,
+  :root[data-bg='white'] [data-pm] .nav-row.test-feed__bar:has(.task-pass-header__steps) {
+    padding-inline: var(--space-4);
+  }
+
+  :root[data-bg='white'] [data-pm] .nav-row.test-feed__bar:has(.task-pass-header__steps) h1 {
+    font-size: var(--font-size-md);
+  }
+}

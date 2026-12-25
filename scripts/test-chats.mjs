@@ -6,10 +6,13 @@ import { runInNewContext } from 'node:vm';
 const bundle = await build({
   stdin: { contents: `
     export * from './src/data/chatStore';
+    export { testBlank } from './src/data/testBlank';
+    export { testSettings } from './src/data/testSettings';
+    export { LIBRARY } from './src/data/library';
     export * from './src/data/chatSession';
     export { linkedResultId } from './src/data/resultLinks';
-    export { answerQuestion, finishRun, findSelfResult } from './src/data/selfTest';
-    export { editTaskRun, finishTaskRun, findTaskResult } from './src/data/selfTask';
+    export { answerQuestion, finishRun, findSelfResult, getRun, questionOrder, rememberQuestion, resetRun, conclusionFromAnswers } from './src/data/selfTest';
+    export { editTaskRun, finishTaskRun, findTaskResult, getTaskRun, setTaskRunStep, resetTaskRun } from './src/data/selfTask';
   `, resolveDir: process.cwd() },
   bundle: true, write: false, platform: 'node', format: 'cjs',
   define: { 'process.env.NODE_ENV': '"production"' },
@@ -19,11 +22,16 @@ const bundle = await build({
   } }],
 });
 
-function fixture() {
+function fixture({ writable = true } = {}) {
   const values = new Map();
   const sessionStorage = {
+    get length() { return values.size; },
+    key: i => Array.from(values.keys())[i] ?? null,
     getItem: key => values.get(key) ?? null,
-    setItem: (key, value) => values.set(key, value),
+    setItem(key, value) {
+      if (!writable) throw new Error('Storage unavailable');
+      values.set(key, value);
+    },
     removeItem: key => values.delete(key),
   };
   return () => {
@@ -154,10 +162,86 @@ test('Карточки в Избранном открывают конкретн
   assert.equal(next.findSelfResult(ids[1]).answers[0], 2);
   assert.equal(next.findTaskResult(ids[2]).values.text.first, 'Личный ответ');
   assert.equal(next.findTaskResult(ids[2]).options.state, false);
+  assert.equal(next.getTaskRun('choice').startedAt, undefined);
   assert.equal(next.findTaskResult(ids[2]).info.duration, task.info.duration);
   assert.ok(!JSON.stringify(cards).includes('Личный ответ'));
   next.deleteMessage('favorites', cards[0].id);
   const reopened = load();
   assert.equal(reopened.findSelfResult(first.id), undefined);
   assert.equal(reopened.findSelfResult(second.id).data.scales[0].score, 14);
+});
+
+test('После обновления сохраняются порядок вопросов и позиция, после завершения черновик удаляется', () => {
+  const load = fixture();
+  const app = load();
+  const options = { form: '', saveBlank: false, shuffle: true };
+  const order = app.questionOrder('gad7', 7, true);
+  app.answerQuestion('gad7', order[0], 3, options);
+  app.rememberQuestion('gad7', order[1]);
+  const next = load();
+  assert.deepEqual(Array.from(next.questionOrder('gad7', 7, true)), Array.from(order));
+  const run = next.getRun('gad7');
+  assert.equal(run.position, order[1]);
+  assert.equal(run.settings.saveBlank, false);
+  assert.equal(run.answers[order[0]], 3);
+  assert.equal(next.finishRun('gad7', 7, '', false), undefined);
+  for (const q of order.slice(1)) next.answerQuestion('gad7', q, 3, options);
+  const result = next.finishRun('gad7', 7, '', false);
+  const finished = load();
+  assert.equal(finished.findSelfResult(result.id).data.scales[0].score, 21);
+  assert.equal(finished.findSelfResult(result.id).answers, undefined);
+  assert.equal(finished.getRun('gad7').startedAt, undefined);
+});
+
+test('Черновик задания сохраняет абзацы, шаг и параметры, сброс удаляет только выбранную попытку', () => {
+  const load = fixture();
+  const app = load();
+  const text = 'Первая строка\n\nПродолжение';
+  app.editTaskRun('choice', values => ({ ...values, text: { first: text } }), 'first', 0,
+    { form: '', comment: false, state: true, singlePage: false, examples: true });
+  app.setTaskRunStep('choice', 'second', ['comment']);
+  app.answerQuestion('gad7', 1, 2);
+  const next = load();
+  const run = next.getTaskRun('choice');
+  assert.equal(run.values.text.first, text);
+  assert.equal(run.step, 'second');
+  assert.deepEqual(Array.from(run.passed), ['comment']);
+  assert.equal(run.settings.comment, false);
+  next.resetRun('gad7');
+  const reset = load();
+  assert.equal(reset.getRun('gad7').answers[1], undefined);
+  assert.equal(reset.getTaskRun('choice').values.text.first, text);
+  reset.resetTaskRun('choice');
+  assert.equal(load().getTaskRun('choice').startedAt, undefined);
+});
+
+test('Бланки всех тестов совпадают с настройками и дают численные баллы по всем шкалам', () => {
+  const app = fixture()();
+  const info = { date: '01.01.2026', time: '10:00–10:01', duration: '1 мин.' };
+  const limits = { gad7: 21, phq9: 27, bdi: 63, scl90: 4 };
+  for (const item of app.LIBRARY) {
+    const { questions } = app.testBlank(item.id);
+    const settings = app.testSettings(item);
+    assert.equal(settings.questions, questions.length, item.id);
+    for (const form of settings.forms ?? ['']) {
+      for (const last of [false, true]) {
+        const answers = questions.map(q => last ? q.answers.length - 1 : 0);
+        const data = app.conclusionFromAnswers(item.id, answers, form, info);
+        if (item.id in limits) assert.equal(data.scales[0].score, last ? limits[item.id] : 0, item.id);
+        assert.ok(data.scales.length && data.scales.every(s => Number.isFinite(s.score)), item.id);
+      }
+    }
+  }
+});
+
+test('При недоступном хранилище ввод остаётся в памяти без ложного подтверждения записи', () => {
+  const load = fixture({ writable: false });
+  const app = load();
+  app.answerQuestion('gad7', 0, 3);
+  assert.equal(app.getRun('gad7').unsaved, true);
+  assert.equal(app.getRun('gad7').answers[0], 3);
+  const saved = app.editTaskRun('choice', values => ({ ...values, text: { first: 'Ответ' } }));
+  assert.equal(saved, false);
+  assert.equal(app.getTaskRun('choice').values.text.first, 'Ответ');
+  assert.equal(load().getRun('gad7').startedAt, undefined);
 });

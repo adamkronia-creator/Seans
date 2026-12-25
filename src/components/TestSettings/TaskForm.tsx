@@ -561,9 +561,9 @@ function EntryGroups({ field, entry, title, skip = [], onChange, panels = false,
   const now = useContext(ActivityClock);
   const scheduled = field.groups.some(group => group.fields.some(f => f.kind === 'text' && f.schedule));
   const exercise = useContext(Exercise);
-  const worry = exercise?.id === 'worry' && field.id === 'items';
+  const worry = exercise?.reviewScheduled && field.id === 'items';
   const when = activityTime(worry ? exercise.values.text.when : entry.text.when);
-  const waiting = now !== null && (scheduled || (worry && when !== undefined)) && (when === undefined || when > now);
+  const waiting = now !== null && (scheduled || worry) && (when === undefined || when > now);
   return (
     <>
       {exercise?.id === 'smer' && groupIndex !== undefined && <SmerTrail index={groupIndex} />}

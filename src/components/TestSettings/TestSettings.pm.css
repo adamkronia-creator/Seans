@@ -510,8 +510,8 @@
   padding-bottom: calc(var(--scroll-bottom-actions) + var(--pass-meter-h));
 }
 
-/* При фокусе нижнее поле прокручивается выше плавающих кнопок задания. */
-[data-pm] .task-pass__content:has(+ .test-pass__cta) {
+/* При фокусе нижнее поле или вариант ответа прокручивается выше плавающих кнопок. */
+[data-pm] :is(.task-pass__content, .test-run):has(+ .test-pass__cta) {
   scroll-padding-bottom: var(--scroll-bottom-actions);
 }
 

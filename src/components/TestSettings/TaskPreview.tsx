@@ -33,7 +33,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
   const steps = taskSteps(options, data.blank.pages, sections, values, data.blank.variantLayout);
   const step = steps.includes(current) ? current : steps[1];
   const at = steps.indexOf(step);
-  const { completed: doneSteps, advance, resetProgress } = useTaskProgress(steps, sections, values, data.blank.late, at, setStep);
+  const { completed: doneSteps, advance, resetProgress } = useTaskProgress(steps, sections, values, data.blank.late, at, next => setStep(next));
   const [finished, setFinished] = useState(false);
   const scroll = useRef<HTMLDivElement>(null);
   useExerciseMotion(scroll, finished ? 'thanks' : step, at);
