@@ -1,0 +1,115 @@
+/* TestFeed сам восстанавливает позицию. Коррекция браузера при повторной
+   раскладке описания сдвигала раздел «Материалы» на несколько строк. */
+:root[data-bg='white'] .test-feed__page {
+  overflow-anchor: none;
+}
+
+/* Светлая тема. Короткий отклик на выбор не задерживает следующий ввод. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-bg='white'] .test-feed__links .chip--follow::before,
+  :root[data-bg='white'] .test-feed__links .chip--follow::after {
+    transition: opacity 180ms ease-out;
+  }
+
+  :root[data-bg='white'] .test-document .settings-switch .ts-row__icon {
+    transition: scale 200ms var(--ease-ios), opacity 180ms ease;
+  }
+
+  :root[data-bg='white'] .test-document .settings-switch:has([aria-checked='false']) .ts-row__icon {
+    opacity: .8;
+    scale: .93;
+  }
+
+  :root[data-bg='white'] .test-document .settings-switch:active .ts-row__icon {
+    scale: .82;
+    transition-duration: 80ms;
+  }
+
+  :root[data-bg='white'] .test-document :is(.blank-answer, .blank-scale__item:not(.wave-scale__zone)) {
+    transition: background-color 155ms ease-out, border-color 155ms ease-out, scale 180ms var(--ease-ios);
+  }
+
+  :root[data-bg='white'] .test-document :is(.blank-answer, .blank-scale__item:not(.wave-scale__zone)):not(.blank-answer--locked, :disabled):active {
+    scale: .985;
+    transition-duration: 85ms;
+  }
+
+  :root[data-bg='white'] .test-document .blank-answer__radio::after {
+    transition: transform 185ms cubic-bezier(.22,1.35,.42,1);
+  }
+
+  :root[data-bg='white'] .test-document :is(.tf-add, .profile__add, .tf-remove, .cc-icon, .task-pass-header__steps) {
+    transition: scale 170ms var(--ease-ios), opacity 160ms ease-out;
+  }
+
+  :root[data-bg='white'] .test-document :is(.tf-add, .profile__add, .tf-remove, .cc-icon, .task-pass-header__steps):enabled:active {
+    scale: .95;
+    opacity: .78;
+  }
+
+  /* При появлении корзины сдвигается только счётчик. Область касания сразу на месте. */
+  :root[data-bg='white'] .test-document .tf-diary-answer__tools {
+    position: relative;
+  }
+
+  :root[data-bg='white'] .test-document .tf-diary-answer__tools > .tf-remove {
+    position: absolute;
+    inset-inline-start: 0;
+    bottom: 0;
+  }
+
+  :root[data-bg='white'] .test-document .tf-diary-answer__tools > .tf-remove + .ts-message__count {
+    margin-inline-start: var(--size-control);
+  }
+
+  :root[data-bg='white'] .test-document .tf-diary-answer__tools > .tf-remove svg {
+    animation: document-delete 135ms 65ms var(--ease-ios) backwards;
+  }
+
+  :root[data-bg='white'] .test-document .tf-diary-answer .ts-message__count {
+    transition: color 160ms ease-out, margin-inline-start 190ms var(--ease-ios);
+  }
+
+  :root[data-bg='white'] .test-document .tf-diary-answer:has(.prose-editor:focus) .ts-message__count {
+    color: var(--text-link);
+  }
+
+  :root[data-bg='white'] .test-document .tf-box {
+    transition: box-shadow 170ms ease-out;
+  }
+
+  :root[data-bg='white'] .test-document .step-action-label,
+  :root[data-bg='white'] .test-document .tf-diary-answer__notice {
+    animation: document-label 180ms var(--ease-ios);
+  }
+
+  /* Сам шаг уже движется. Внутренние элементы не должны ждать второй длинной анимации. */
+  :root[data-bg='white'] .test-document :is(.test-run, .exercise-stage) :is(.blank-answers > li, .wave-scale__zone) {
+    animation-duration: 155ms;
+    animation-delay: min(var(--answer-delay, 0ms), 65ms);
+  }
+
+  :root[data-bg='white'] .exercise-stage .tf-entry-panel__body > :not(.tf-entry-panel__description, .collapse) {
+    animation-delay: 45ms;
+    animation-duration: 180ms;
+  }
+
+  :root[data-bg='white'] .exercise-stage .smer-trail [data-lit='true'] {
+    animation-duration: 180ms;
+    animation-delay: 20ms;
+  }
+}
+
+@keyframes document-delete {
+  from { opacity: 0; scale: .8; }
+}
+
+@keyframes document-label {
+  from { opacity: .4; translate: 0 var(--space-1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-bg='white'] :is(.test-document .test-pass__bar > span, .test-document .wave-scale__arc, .test-document .wave-scale__label, .tp__tab) {
+    transition: none;
+  }
+}

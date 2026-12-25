@@ -1,3 +1,6 @@
+import { isWhiteBackground } from '../../utils/appearance';
+import { ripple } from './TestMotion';
+import { usePanelMotion } from './DocumentMotion';
 import { RollingValue } from './RollingValue';
 import { useState, type ReactNode } from 'react';
 import type { TestBlankData } from '../../data/testBlank';
@@ -180,37 +183,39 @@ export function QuestionPanel({ index, children, rolling }: { rolling?: boolean;
   );
 }
 
+// У бланка до 91 вопроса. Пробная отметка обновляет только выбранную карточку.
+function BlankItem({ data, index, fill }: { data: TestBlankData; index: number; fill?: BlankFill }) {
+  const [picked, setPicked] = useState<number>();
+  const locked = fill !== undefined && !fill.onAnswer;
+  const heading = data.questions[index].heading;
+  return (
+    <li id={`blank-q-${index + 1}`}>
+      <QuestionPanel index={index}>
+        {heading && <p className="blank-heading">{heading}</p>}
+        <div className={`blank-question${fill?.missing === index ? ' blank-question--missing' : ''}`}
+          onPointerDown={locked ? undefined : e => {
+            if (isWhiteBackground()) ripple(e.target as HTMLElement, e.clientX, e.clientY);
+          }}>
+          <BlankQuestionBody data={data} index={index} answer={fill ? fill.answers[index] : picked}
+            locked={locked} onChoose={answer => fill ? fill.onAnswer?.(index, answer) : setPicked(answer)} />
+        </div>
+      </QuestionPanel>
+    </li>
+  );
+}
+
 /**
  * Бланк тестирования: инструкция и все вопросы с вариантами ответов (как их увидит клиент).
  * Без `fill` бланк только для просмотра: отметка никуда не сохраняется.
  */
 export function TestBlank({ data, fill }: { data: TestBlankData; fill?: BlankFill }) {
-  const [picked, setPicked] = useState<Record<number, number>>({});
-  const answers = fill ? fill.answers : picked;
-  const locked = fill !== undefined && !fill.onAnswer;
-  const choose = (question: number, answer: number) =>
-    fill ? fill.onAnswer?.(question, answer) : setPicked({ ...picked, [question]: answer });
+  const questions = usePanelMotion<HTMLOListElement>();
   return (
     <>
       <RegulationPanel rules={data.rules} />
 
-      <ol className="blank-questions" id="blank-qa" aria-label="Вопросы и ответы">
-        {data.questions.map((q, i) => (
-          <li key={i} id={`blank-q-${i + 1}`}>
-            <QuestionPanel index={i}>
-              {q.heading && <p className="blank-heading">{q.heading}</p>}
-              <div className={`blank-question${fill?.missing === i ? ' blank-question--missing' : ''}`}>
-                <BlankQuestionBody
-                  data={data}
-                  index={i}
-                  answer={answers[i]}
-                  locked={locked}
-                  onChoose={(answer) => choose(i, answer)}
-                />
-              </div>
-            </QuestionPanel>
-          </li>
-        ))}
+      <ol ref={questions} className="blank-questions" id="blank-qa" aria-label="Вопросы и ответы">
+        {data.questions.map((_, i) => <BlankItem key={i} data={data} index={i} fill={fill} />)}
       </ol>
     </>
   );

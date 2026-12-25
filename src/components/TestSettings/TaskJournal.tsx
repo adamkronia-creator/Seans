@@ -1,3 +1,4 @@
+import { usePanelMotion } from './DocumentMotion';
 import { DockHandle } from '../TabBar/DockHandle';
 import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
@@ -31,6 +32,7 @@ export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }
   groups: MessageGroup[];
   onBack: () => void;
 }) {
+  const journal = usePanelMotion<HTMLDivElement>();
   const allResults = useTaskResults();
   const draft = useAssignmentDraft(message.id);
   const [confirm, setConfirm] = useState(false);
@@ -80,7 +82,7 @@ export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }
     <section className="test-settings test-settings--compact test-document task-document">
       <TestWallpaper testId={task.variantBaseId ?? task.id} />
       <TestHeader test={task} kind="task" client={{}} status="Журнал задания" onBack={onBack} />
-      <div className="test-settings__scroll task-journal">
+      <div ref={journal} className="test-settings__scroll task-journal">
         <SettingsPanel title="Сведения о журнале">
           <ul className="ts-rows ts-info-rows">
             <li className="ts-row ts-row--info">

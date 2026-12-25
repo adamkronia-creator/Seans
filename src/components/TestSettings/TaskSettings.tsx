@@ -48,6 +48,7 @@ import {
   type TaskValues,
 } from '../../data/taskSettings';
 import { useBackHandler } from '../../utils/backHandler';
+import { usePanelMotion } from './DocumentMotion';
 import { useListMotion } from '../../utils/listMotion';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { transition } from '../../utils/transition';
@@ -140,6 +141,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const [resultId, setResultId] = useState<string | null>(null);
   const toastTimer = useRef<number>();
   const position = useRef(0);
+  const blankPage = usePanelMotion<HTMLDivElement>(view === 'blank' && !variantBlank);
   const notify = (text: string) => {
     setToast(text);
     window.clearTimeout(toastTimer.current);
@@ -331,7 +333,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
         <TaskReport task={task} data={data} form={assignmentForm} options={options}
           values={exampleValues(data, assignmentForm)} onBack={stepBack} />
       ) : view === 'blank' ? (
-        <div className="test-settings__scroll task-form-page" key="blank">
+        <div ref={blankPage} className="test-settings__scroll task-form-page" key="blank">
           {variantBlank && draft ? (
             <TaskVariantBlank draft={draft} data={data} form={blankForm} options={options} settings={settingsPanels} commit={history.commit} />
           ) : <BlankView task={task} form={blankForm} options={options} />}

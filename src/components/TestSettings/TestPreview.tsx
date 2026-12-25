@@ -119,7 +119,8 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
                 setJumpOpen(true);
               },
             }} />
-          <div className="test-settings__scroll tp__screen test-run" data-finished={stage === 'end'} {...swipe} key={stage} ref={screenRef}>
+          <div className="test-settings__scroll tp__screen test-run" data-finished={stage === 'end'}
+            onKeyDownCapture={() => window.clearTimeout(advance.current)} {...swipe} key={stage} ref={screenRef}>
             {stage === 'start' && <ClientIntro message={message} rules={blank.rules} facts={testFacts(total, duration)} />}
             {stage === 'progress' && (
               <PassQuestion

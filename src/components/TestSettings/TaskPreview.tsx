@@ -1,3 +1,4 @@
+import { isWhiteBackground } from '../../utils/appearance';
 import { useTaskProgress } from './useTaskProgress';
 import { baseExercise, Exercise, ExerciseFinish, useExerciseMotion } from './TaskMotion';
 import { TestWallpaper } from './TestWallpaper';
@@ -40,7 +41,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
   const last = at === steps.length - 1;
   const compact = data.blank.layout === 'outlined';
   const progress = !compact && last && !finished ? progressOf(sections, values) : null;
-  const swipe = usePassSwipe(scroll, at, !choosing, (direction) => {
+  const swipe = usePassSwipe(scroll, finished && isWhiteBackground() ? -2 : at, !choosing, (direction) => {
     if (finished && direction < 0) setFinished(false);
     else if (!finished && direction < 0 && at > 0) setStep(steps[at - 1]);
     else if (!finished && direction > 0 && !last) advance();

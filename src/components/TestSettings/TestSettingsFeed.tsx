@@ -1,3 +1,4 @@
+import { cancelPanelMove, movingTo, moveToPanel, usePanelMotion } from './DocumentMotion';
 import { chipGreen } from '../Chip/collectionPaint';
 import { isWhiteBackground } from '../../utils/appearance';
 import { useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent, type ReactNode } from 'react';
@@ -52,7 +53,7 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBa
 }) {
   const indexed = sections.length > 1;
   const jumping = useRef(false);
-  const scroll = useRef<HTMLDivElement>(null);
+  const scroll = usePanelMotion<HTMLDivElement>();
   const bar = useRef<HTMLElement>(null);
   const white = isWhiteBackground();
   const { row: nav, onPosition } = useChipPill();
@@ -78,6 +79,11 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBa
     const sync = () => {
       const y = page.scrollTop;
       position.current = y;
+      const destination = movingTo(page);
+      if (destination !== undefined) {
+        setActive(Number(destination));
+        return;
+      }
       const edge = y + head.offsetHeight + (links?.offsetHeight ?? 0) + 1;
       // При переходе через несколько разделов не подсвечиваем промежуточные.
       if (jumping.current) {
@@ -93,14 +99,23 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBa
     const observer = new ResizeObserver(sync);
     if (links) observer.observe(links);
     [page, head, intro, ...parts].forEach(part => observer.observe(part));
-    page.addEventListener('wheel', release, { passive: true });
-    page.addEventListener('pointerdown', release);
+    const interrupt = () => {
+      release();
+      if (movingTo(page) !== undefined) {
+        cancelPanelMove(page);
+        sync();
+      }
+    };
+    page.addEventListener('wheel', interrupt, { passive: true });
+    page.addEventListener('pointerdown', interrupt);
+    page.addEventListener('keydown', interrupt);
     page.addEventListener('scroll', sync, { passive: true });
     return () => {
       page.removeEventListener('scroll', sync);
       release();
-      page.removeEventListener('wheel', release);
-      page.removeEventListener('pointerdown', release);
+      page.removeEventListener('wheel', interrupt);
+      page.removeEventListener('pointerdown', interrupt);
+      page.removeEventListener('keydown', interrupt);
       observer.disconnect();
     };
   }, [position, hideCover, indexed]);
@@ -109,8 +124,9 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBa
     const page = scroll.current;
     const part = page?.querySelector<HTMLElement>(`[data-feed-part="${index}"]`);
     if (!page || !part) return;
-    jumping.current = true;
     setActive(index);
+    if (white) return moveToPanel(page, part);
+    jumping.current = true;
     // Меняем только положение ленты, даже если ниже видимой области есть другие слои.
     const inset = parseFloat(getComputedStyle(page).scrollPaddingTop) || 0;
     page.scrollTo({ top: part.offsetTop - inset, behavior: reducedMotion() ? 'instant' : 'smooth' });

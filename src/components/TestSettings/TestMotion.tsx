@@ -1,3 +1,4 @@
+import { isWhiteBackground } from '../../utils/appearance';
 import Check from '../../assets/icons/solar/check.svg?react';
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { reducedMotion } from '../../utils/swipe';
@@ -44,22 +45,24 @@ export function useAnswerMotion<T extends HTMLElement = HTMLDivElement>(index: n
     const labels = root.querySelectorAll<HTMLElement>(answerSelector);
     const selected = labels[answer];
     if (!selected) return;
+    const white = isWhiteBackground();
     if (old.index !== index || old.answer === answer) {
-      selected.animate([{ boxShadow: '0 0 0 0 transparent' },
+      const emphasis = selected.animate([{ boxShadow: '0 0 0 0 transparent' },
         { boxShadow: '0 0 0 3px color-mix(in srgb, var(--text-link) 32%, transparent)' },
-        { boxShadow: '0 0 0 0 transparent' }], { duration: 810 });
-      return;
+        { boxShadow: '0 0 0 0 transparent' }], { duration: white ? 490 : 810 });
+      return white ? () => emphasis.cancel() : undefined;
     }
     feedback(8);
     if (old.answer === undefined) return;
     const from = labels[old.answer];
-    if (!from) return;
+    if (!from || !selected.offsetHeight) return;
     const light = document.createElement('span');
     light.className = 'answer-glide';
     selected.append(light);
     const glide = light.animate([{ transform: 'translateY(' + (from.offsetTop - selected.offsetTop) + 'px) scaleY(' + from.offsetHeight / selected.offsetHeight + ')' },
       { transform: 'none', opacity: .25 }], { duration: 185, easing: shift });
     glide.onfinish = glide.oncancel = () => light.remove();
+    if (white) return () => { glide.cancel(); light.remove(); };
   }, [index, answer]);
   return ref;
 }
@@ -67,6 +70,7 @@ export function useAnswerMotion<T extends HTMLElement = HTMLDivElement>(index: n
 export function ripple(target: HTMLElement, x: number, y: number) {
   const label = target.closest<HTMLElement>(answerSelector);
   if (!label || reducedMotion()) return;
+  if (isWhiteBackground()) label.querySelector('.answer-wave')?.remove();
   const rect = label.getBoundingClientRect();
   const wave = document.createElement('span');
   wave.className = 'answer-wave';

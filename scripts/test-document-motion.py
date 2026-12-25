@@ -1,0 +1,137 @@
+"""После npm run build запустить с Python Playwright и Chromium."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from shutil import which
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+
+class StaticFiles(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def check(page, base, task, reduced):
+    page.goto(base + ('tasks/worry' if task else 'tests/itt'))
+    screen = page.locator('.screen[data-layer=top]').last
+    feed = screen.locator('.test-feed__page')
+    tabs = feed.locator('.test-feed__links .chip')
+    expect(tabs).to_have_count(3)
+    page.evaluate('document.fonts.ready')
+    switch = feed.locator('.settings-switch button').first
+    initial = switch.get_attribute('aria-checked')
+    switch.click()
+    expect(switch).not_to_have_attribute('aria-checked', initial)
+    switch.click()
+    expect(switch).to_have_attribute('aria-checked', initial)
+    # Смена раздела в середине перехода должна отменять прежнюю цель.
+    tabs.nth(1).click()
+    tabs.last.click()
+    expect(feed.locator('.chip--active')).to_have_text('Материалы')
+    page.wait_for_timeout(450)
+    offset = feed.evaluate("""el => el.querySelector('[data-feed-part="2"]').offsetTop -
+        el.scrollTop - parseFloat(getComputedStyle(el).scrollPaddingTop)""")
+    assert abs(offset) <= 2, offset
+    position = feed.evaluate('e => e.scrollTop')
+    links = screen.locator('.test-materials').first.locator('button')
+    links.first.click()
+    blank = screen.locator('.test-settings__scroll:has(.regulation-panel)').first
+    expect(blank).to_be_visible()
+    page.wait_for_timeout(460)
+    # При чтении следующая карточка появляется один раз. В режиме уменьшения
+    # движения её содержимое доступно сразу, без анимации.
+    card = blank.locator('.tf-entry-panel').nth(3)
+    def enter_count():
+        return card.evaluate("""async el => {
+          const page = el.closest('.test-settings__scroll');
+          page.scrollTop += el.getBoundingClientRect().top - page.getBoundingClientRect().bottom + 110;
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          return el.getAnimations().filter(a => a.id === 'panel-enter').length;
+        }""")
+    assert enter_count() == (0 if reduced else 1)
+    blank.evaluate('e => e.scrollTop = 0')
+    page.wait_for_timeout(300)
+    assert enter_count() == 0
+    if not task:
+        answer = card.locator('.blank-answer').first
+        answer.click()
+        expect(answer.locator('input')).to_be_checked()
+    screen.locator('.test-feed__back').click()
+    expect(links.first).to_be_visible()
+    assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
+    links.nth(1).click()
+    expect(screen.locator('.test-report')).to_be_visible()
+    if not task:
+        tabs.nth(1).click()
+        page.wait_for_timeout(390)
+        feed.locator('[aria-label^="К описанию шкалы"]').last.click()
+        page.wait_for_timeout(390)
+        expect(feed.locator('.chip--active')).to_have_text('Заключение')
+        meter = feed.locator('.cc-score[role=button]').last
+        expect(meter).to_be_in_viewport()
+        meter.click()
+        page.wait_for_timeout(390)
+        expect(feed.locator('.chip--active')).to_have_text('Шкалы')
+    else:
+        expect(feed.locator('.tf-entry-panel').first).to_be_visible()
+    screen.locator('.test-feed__back').click()
+    expect(feed.locator('.chip--active')).to_have_text('Материалы')
+    assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
+    screen.locator('.settings-actions > button').first.click()
+    preview = page.locator('.tp__phone').last
+    preview.locator('.tp__footer button').last.click()
+    if task:
+        expect(preview.locator('input[type=datetime-local]')).to_be_visible()
+        preview.locator('.tp__footer button').last.click()
+        expect(preview.locator('.exercise-stage')).to_contain_text('Время разбора')
+    else:
+        preview.locator('.blank-answer').first.click()
+        expect(preview.locator('.task-pass-header__steps')).to_have_attribute('aria-label', 'Все вопросы. 2 из 5')
+        preview.locator('.blank-answer input').first.press('Space')
+        page.wait_for_timeout(400)
+        expect(preview.locator('.task-pass-header__steps')).to_have_attribute('aria-label', 'Все вопросы. 2 из 5')
+    assert page.evaluate('window.scrollY') == 0
+
+
+def check_return(page, base):
+    # После возврата высота описания меняется при окончательной раскладке текста.
+    page.goto(base + 'tasks/evidence')
+    screen = page.locator('.screen[data-layer=top]').last
+    feed = screen.locator('.test-feed__page')
+    feed.locator('.test-feed__links .chip').last.click()
+    page.wait_for_timeout(450)
+    position = feed.evaluate('e => e.scrollTop')
+    for index in (0, 1):
+        feed.locator('.test-materials').first.locator('button').nth(index).click()
+        expect(screen.locator('.test-report' if index else '.task-form-page')).to_be_visible()
+        screen.locator('.test-feed__back').click()
+        expect(feed.locator('.chip--active')).to_have_text('Материалы')
+        page.wait_for_timeout(450)
+        assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
+
+
+if __name__ == '__main__':
+    handler = partial(StaticFiles, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
+    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever, daemon=True).start()
+        browser = pw.chromium.launch(executable_path=which('chromium'))
+        for reduced in (False, True):
+            for task in (False, True):
+                errors = []
+                page = browser.new_page(viewport={'width': 320 if reduced else 390, 'height': 640 if reduced else 844},
+                                        reduced_motion='reduce' if reduced else 'no-preference', locale='ru-RU')
+                page.set_default_timeout(5000)
+                page.add_init_script("if(location.protocol==='http:')localStorage.setItem('seans-bg-color', 'white')")
+                page.on('pageerror', lambda error: errors.append(str(error)))
+                base = f'http://127.0.0.1:{server.server_port}/#/'
+                check(page, base, task, reduced)
+                if task and not reduced:
+                    page.goto('about:blank')
+                    check_return(page, base)
+                assert not errors, errors
+                page.close()
+                print('OK', 'task' if task else 'test', 'reduced' if reduced else 'motion')
+        browser.close()
+        server.shutdown()

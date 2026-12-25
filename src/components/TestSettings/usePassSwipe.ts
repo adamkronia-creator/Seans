@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject, type TouchEvent } from 'react';
+import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion } from '../../utils/swipe';
 
 const MIN_DX = 60;
@@ -30,9 +31,13 @@ export function usePassSwipe(ref: RefObject<HTMLDivElement>, step: number, enabl
     host.scrollLeft = 0;
     if (reducedMotion() || !enabled) return;
     feedback(5);
-    const dir = step > previous ? 1 : -1;
-    const enter = host.animate([{ opacity: 0, transform: 'translateX(' + dir * 12 + '%)' },
-      { opacity: 1, transform: 'none' }], { duration: 260, easing: ease });
+    const white = isWhiteBackground();
+    // Экран завершения имеет служебный индекс −2, но открывается движением вперёд.
+    const forward = white && (step === -2 || previous === -2) ? step === -2 : step > previous;
+    const dir = forward ? 1 : -1;
+    const distance = white ? dir * 20 + 'px' : dir * 12 + '%';
+    const enter = host.animate([{ opacity: white ? .5 : 0, transform: 'translateX(' + distance + ')' },
+      { opacity: 1, transform: 'none' }], { duration: white ? 215 : 260, easing: ease });
     const paper = host.parentElement?.querySelector<HTMLElement>(':scope > .test-wallpaper');
     const drift = paper?.animate([{ translate: dir * 10 + 'px 0' }, { translate: '0 0' }], { duration: 360, easing: ease });
     return () => { enter.cancel(); drift?.cancel(); };

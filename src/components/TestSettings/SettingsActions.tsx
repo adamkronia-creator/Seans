@@ -60,7 +60,10 @@ function StepButtons({ label, onNext, onBack, disabled, last }: PassActionsProps
     <div className="settings-actions" ref={row}>
       <button type="button" onClick={onBack}><Left aria-hidden="true" />Назад</button>
       <button type="button" onClick={onNext} disabled={disabled} data-step-next="" aria-label={last ? label : undefined}>
-        {last ? (label === 'Сохранить запись' ? 'Сохранить' : 'Завершить') : 'Вперёд'}{!last && <Right aria-hidden="true" />}
+        <span key={last ? label : 'next'} className="step-action-label">
+          {last ? (label === 'Сохранить запись' ? 'Сохранить' : 'Завершить') : 'Вперёд'}
+        </span>
+        {!last && <Right aria-hidden="true" />}
       </button>
     </div>
   );

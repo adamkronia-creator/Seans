@@ -1,3 +1,5 @@
+import { moveToPanel } from './DocumentMotion';
+import { isWhiteBackground } from '../../utils/appearance';
 import { MaterialLinks } from './SettingsPanels';
 import { useAnimatedScore, ScoreCount } from './TestOutcome';
 import { reducedMotion } from '../../utils/swipe';
@@ -458,8 +460,14 @@ export function TestConclusion({ data, form, previous, onOpenBlank, clientView, 
   // У дополнительных шкал может быть своя система диапазонов (у ИТО — «достоверно / не достоверно»)
   const extraData: ConclusionData = data.extra ? { ...data, ...data.extra } : data;
 
+  const reportRoot = useRef<HTMLDivElement>(null);
   const scrollTo = (id: string, block: ScrollLogicalPosition = 'start') => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block });
+    const target = reportRoot.current
+      ? reportRoot.current.querySelector<HTMLElement>('#' + CSS.escape(id))
+      : document.getElementById(id);
+    const page = target?.closest<HTMLElement>('.test-settings__scroll');
+    if (page && target && isWhiteBackground()) moveToPanel(page, target, block);
+    else target?.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block });
   };
 
   const overview = (
@@ -565,7 +573,7 @@ export function TestConclusion({ data, form, previous, onOpenBlank, clientView, 
   if (data.summary || data.blocks?.length || data.overview) sections.push(['Шкалы', charts]);
   sections.push(['Заключение', details]);
   return (
-    <div className="test-report">
+    <div ref={reportRoot} className="test-report">
       <TestFeed {...report} phase={report.result ? 'Заключение' : 'Пример заключения'} sections={sections} />
     </div>
   );

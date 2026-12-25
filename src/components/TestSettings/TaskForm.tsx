@@ -1,3 +1,5 @@
+import { moveToPanel } from './DocumentMotion';
+import { isWhiteBackground } from '../../utils/appearance';
 import { Switch } from '../Switch/Switch';
 import { useAnswerMotion, ripple } from './TestMotion';
 import { DeferredThought, Exercise, PredictionReview, SmerTrail, tap } from './TaskMotion';
@@ -298,14 +300,28 @@ function PieChart({ factors, ownLabel }: { factors: PieFactor[]; ownLabel: strin
 /** Подпись для программы чтения: у полей записи впереди номер записи, иначе у трёх записей были бы три одинаковых «Ситуация» */
 const named = (scope: string | undefined, label: string) => (scope ? `${scope}: ${label}` : label);
 
-function useDiaryRows(count: number) {
-  const listRef = useRef<HTMLUListElement>(null);
+function useDiaryRows<T extends HTMLUListElement | HTMLOListElement = HTMLUListElement>(count: number) {
+  const listRef = useRef<T>(null);
   const previousCount = useRef(count);
   useLayoutEffect(() => {
     const added = count > previousCount.current;
     previousCount.current = count;
-    if (!added || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    listRef.current?.lastElementChild?.animate([
+    if (!added) return;
+    const list = listRef.current;
+    const row = list?.lastElementChild;
+    if (!list || !(row instanceof HTMLElement)) return;
+    const page = list.closest<HTMLElement>('.test-settings__scroll');
+    if (page && isWhiteBackground()) moveToPanel(page, row, 'nearest');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!list.classList.contains('tf-diary-emotions')) {
+      if (!isWhiteBackground()) return;
+      // У записи может быть несколько экранов полей. Открываем её начало без растяжения всей страницы.
+      const head = row.querySelector('.tf-entry-flow__header') ?? row;
+      head.animate([{ opacity: .4, translate: '0 8px' }, { opacity: 1, translate: 'none' }],
+        { duration: 205, easing: 'cubic-bezier(.2,.8,.25,1)' });
+      return;
+    }
+    row.animate([
       { gridTemplateRows: '0fr', opacity: 0, overflow: 'clip' },
       { gridTemplateRows: '1fr', opacity: 1, overflow: 'clip' },
     ], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
@@ -461,6 +477,7 @@ function Choice({ field, picked, onChange, scope, descriptionId }: {
 
 /** Список строк: доказательства «за» или «против». Строки можно добавлять и убирать (одна остаётся всегда) */
 function List({ field, rows, onChange, scope, ratings }: { field: ListField; rows: string[]; onChange?: (next: string[]) => void; scope?: string; ratings?: (number | null)[] }) {
+  const { listRef, keys } = useDiaryRows(rows.length);
   if (!onChange) {
     const filled = rows.map((line, index) => ({ line: line.trim(), score: ratings?.[index], number: index + 1 }))
       .filter(({ line, score }) => line || score != null);
@@ -477,11 +494,11 @@ function List({ field, rows, onChange, scope, ratings }: { field: ListField; row
   const noun = field.item ?? field.label;
   return (
     <div className="tf-list">
-      <ul className="tf-list__rows">
+      <ul ref={listRef} className="tf-list__rows">
         {rows.map((line, i) => {
           const label = rows.length > 1 ? `${noun} ${i + 1}` : noun;
           return (
-            <li key={i}>
+            <li key={keys.rows[i]}>
               <AnswerField
                 value={line}
                 label={label}
@@ -489,7 +506,10 @@ function List({ field, rows, onChange, scope, ratings }: { field: ListField; row
                 hint={!field.item && rows.length === 1 ? field.hint : undefined}
                 aria={named(scope, label)}
                 onChange={(value) => onChange(rows.map((r, j) => (j === i ? value : r)))}
-                end={rows.length > 1 ? <RemoveButton label={`Удалить: ${label}`} filled={Boolean(line.trim())} onClick={() => onChange(rows.filter((_, j) => j !== i))} /> : undefined}
+                end={rows.length > 1 ? <RemoveButton label={`Удалить: ${label}`} filled={Boolean(line.trim())} onClick={() => {
+                  keys.rows.splice(i, 1);
+                  onChange(rows.filter((_, j) => j !== i));
+                }} /> : undefined}
               />
             </li>
           );
@@ -516,12 +536,13 @@ type DecorateGroup = (index: number, title: string, renderPanel: RenderTaskPanel
 function Entries({ field, values, onChange, showExamples, decorateGroup }: { field: EntriesField; values: TaskValues; onChange?: (next: TaskValues) => void; showExamples?: boolean; decorateGroup?: DecorateGroup }) {
   const list = entriesOf(field, values);
   const shown = onChange ? list : filledEntries(field, values);
+  const { listRef, keys } = useDiaryRows<HTMLOListElement>(shown.length);
   const panels = field.layout === 'panels';
   const set = (next: TaskValues[]) => onChange?.({ ...values, entries: { ...values.entries, [field.id]: next } });
   if (shown.length === 0) return <p className="tf-empty">Не заполнено</p>;
   return (
     <>
-      <ol className="tf-entries">
+      <ol ref={listRef} className="tf-entries">
         {shown.map((entry, i) => {
           const title = `${field.title} ${i + 1}`;
           const groups = (
@@ -529,11 +550,14 @@ function Entries({ field, values, onChange, showExamples, decorateGroup }: { fie
               onChange={onChange && ((next) => set(list.map((e, j) => (j === i ? next : e))))} />
           );
           return (
-            <li key={i} className={panels ? 'tf-entry-flow' : 'tf-entry'}>
+            <li key={keys.rows[i]} className={panels ? 'tf-entry-flow' : 'tf-entry'}>
               {(onChange || shown.length > 1 || field.id !== 'records') && (
                 <div className={panels ? 'tf-entry-flow__header' : 'tf-entry__head'}>
                   <h5 className="tf-entry__title">{title}</h5>
-                  {onChange && list.length > 1 && <RemoveButton label={`Удалить: ${title}`} filled={entryFilled(field, entry)} onClick={() => set(list.filter((_, j) => j !== i))} />}
+                  {onChange && list.length > 1 && <RemoveButton label={`Удалить: ${title}`} filled={entryFilled(field, entry)} onClick={() => {
+                    keys.rows.splice(i, 1);
+                    set(list.filter((_, j) => j !== i));
+                  }} />}
                 </div>
               )}
               {decorateGroup ? <TaskVariantMotionList>{groups}</TaskVariantMotionList> : groups}
