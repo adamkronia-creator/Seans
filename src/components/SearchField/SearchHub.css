@@ -287,7 +287,7 @@ span.hub-picture {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  gap: var(--field-gap);
+  gap: var(--list-copy-gap);
   color: var(--text-secondary);
   font: var(--type-list-preview);
 }

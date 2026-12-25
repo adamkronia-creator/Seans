@@ -8,7 +8,6 @@ import type { TestBlankData } from '../../data/testBlank';
 import { Toast } from '../Toast/Toast';
 import { useSheet } from '../EditSheet/useSheet';
 import { ClientIntro, testFacts } from './ClientParts';
-import { RegulationPanel } from './TestBlank';
 import { REGULATION_TITLE } from './FormPanel';
 import { TestDone } from './TestDone';
 import { ADVANCE_MS, JumpSheet, PassQuestion } from './TestPassSingle';
@@ -21,15 +20,15 @@ import './TestPass.css';
 /** Экран клиента: тест, присланный специалистом (или отправленный себе). Прохождение то же, что у специалиста, с сообщением и выбранным экраном завершения */
 interface TestClient extends Completion {
   toSelf?: boolean;
-  /** Сообщение специалиста; пустое, если оно выключено */
-  message: string;
-  /** Время выполнения из описания теста («15–20 мин.») */
-  duration?: string;
   /** «Завершить» на экране «Спасибо» */
   onExit: () => void;
 }
 
 interface TestPassProps {
+  /** Сообщение специалиста; пустое, если оно выключено */
+  message: string;
+  /** Время выполнения из описания теста («15–20 мин.») */
+  duration?: string;
   runKey: string;
   /** В слепом тесте иллюстрации и аватар не передаются. */
   material?: LibraryTest;
@@ -76,7 +75,7 @@ function ResetSheet({ answered, onConfirm, onClose }: { answered: number; onConf
  * Вопросы идут по одному: сначала инструкция, затем вопрос за вопросом с кнопками «Назад» и «Далее».
  * У клиента тот же экран: на первом шаге добавляются сообщение специалиста и сведения, после завершения — «Спасибо».
  */
-export function TestPass({ header, testId, runKey, material, blank: source, form, saveBlank, shuffle = false, onDone, client }: TestPassProps) {
+export function TestPass({ message, duration, header, testId, runKey, material, blank: source, form, saveBlank, shuffle = false, onDone, client }: TestPassProps) {
   const selfRun = useSelfRun(runKey);
   const total = source.questions.length;
   // Вопросы показываются по порядку order; ответы и баллы по-прежнему привязаны к исходному номеру вопроса.
@@ -193,11 +192,7 @@ export function TestPass({ header, testId, runKey, material, blank: source, form
         {finished && client ? (
           <TestDone material={material} data={finished.data} previous={finished.previous} result={client.result} completionText={client.completionText} />
         ) : step < 0 ? (
-          client ? (
-            <ClientIntro message={client.message} rules={blank.rules} facts={testFacts(total, client.duration)} />
-          ) : (
-            <RegulationPanel rules={blank.rules} />
-          )
+          <ClientIntro message={message} rules={blank.rules} facts={testFacts(total, duration)} />
         ) : (
           <PassQuestion
             data={blank}

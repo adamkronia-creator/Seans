@@ -312,6 +312,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           header={{ task, onBack: stepBack }}
           taskId={task.id}
           data={data}
+          message={note}
           form={blankForm}
           options={options}
           client={client}

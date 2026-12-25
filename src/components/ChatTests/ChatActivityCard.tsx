@@ -46,7 +46,7 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
           {cover && badge && <span className="lib-card__abbr" data-below-reminder={onRemind ? '' : undefined}>{badge}</span>}
         </span>
         <span className="test-card__body">
-          <span className="test-card__title">{item.title}</span>
+          <span className="test-card__top"><span className="test-card__title">{item.title}</span></span>
           <span className="test-card__description">{description || item.description}</span>
           <span className="chat-activity-card__facts lib-card__fact-list">
             {done && item.sentDate && <><span><IconCalendar aria-hidden="true" />Отправлен {item.sentDate}</span>{' '}</>}

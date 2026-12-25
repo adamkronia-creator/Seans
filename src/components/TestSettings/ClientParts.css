@@ -1,31 +1,5 @@
 /* Экран клиента: сведения перед началом и благодарность в конце. Шапка, карточки бланка, счётчик и кнопки — те же, что при самостоятельном прохождении */
 
-/* Что нужно знать перед началом: карточка со строками и значками, строки разделены линией */
-.tp__facts {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font: var(--type-body);
-}
-
-.tp__facts li {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-}
-
-.tp__facts li + li {
-  padding-block-start: var(--space-2);
-  border-top: var(--hairline) solid var(--divider);
-}
-
-.tp__fact-icon {
-  flex-shrink: 0;
-  color: var(--color-accent);
-}
-
 /* Благодарность и пояснения на экране завершения. */
 .tp__done {
   display: flex;

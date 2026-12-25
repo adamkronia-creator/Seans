@@ -91,7 +91,7 @@ button.chat-item__button[data-pressed] {
 }
 
 .chat-list .chat-item__row--bottom {
-  margin-block-start: var(--prose-tight);
+  margin-block-start: var(--list-copy-gap);
 }
 
 .chat-item__row--bottom .chat-item__preview {

@@ -191,7 +191,7 @@
   align-self: stretch;
   display: flex;
   flex-direction: column;
-  gap: var(--prose-gap);
+  gap: var(--material-gap, var(--prose-gap));
   padding: var(--prose-inset);
 }
 
@@ -209,7 +209,7 @@
   /* При анимации высоты карточки меняется только место под реакциями. */
   flex: none;
   position: relative;
-  margin: calc(-1 * var(--prose-inset)) calc(-1 * var(--prose-inset)) calc(var(--prose-inset) - var(--prose-gap));
+  margin: calc(-1 * var(--prose-inset)) calc(-1 * var(--prose-inset)) calc(var(--prose-inset) - var(--material-gap, var(--prose-gap)));
   aspect-ratio: 2.8;
   overflow: hidden;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -255,7 +255,7 @@
 .tcard__done,
 .tcard__body {
   margin: 0;
-  padding-top: var(--prose-gap);
+  padding-top: var(--material-gap, var(--prose-gap));
   border-top: var(--hairline) solid color-mix(in srgb, currentColor 24%, transparent);
 }
 

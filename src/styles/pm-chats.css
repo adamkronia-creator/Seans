@@ -635,7 +635,7 @@ html:has([data-pm]) body {
 }
 
 /* Единая капсула для поиска, списков и настроек. Плашка выбора движется поверх общего фона. */
-[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs]) .screen-header__chips {
+[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs], :where([data-bg="white"]) .hist-host) .screen-header__chips {
   --controls-blur: blur(var(--space-2));
 }
 
@@ -643,7 +643,7 @@ html:has([data-pm]) body {
   display: none;
 }
 
-[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs], .send-sheet--delivery) .screen-header__chips .chips-pill,
+[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs], .send-sheet--delivery, :where([data-bg="white"]) .hist-host) .screen-header__chips .chips-pill,
 [data-pm] :is(.messages--dialogs, .catalog-library) .screen-header__chips .chip--dragging.chip--active::before {
   outline: none;
 }

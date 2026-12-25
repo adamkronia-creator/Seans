@@ -183,6 +183,18 @@
   background: linear-gradient(135deg, var(--row-start), var(--row-end));
 }
 
+.ts-row__icon[data-icon="privacy"] {
+  --row-icon: url('../../assets/icons/solar/lock-keyhole-minimalistic.svg');
+  --row-start: #36dca8;
+  --row-end: #008d91;
+}
+
+.ts-row__icon[data-icon="edit-answers"] {
+  --row-icon: url('../../assets/icons/solar/pen-new-round.svg');
+  --row-start: #ffb84c;
+  --row-end: #ef5515;
+}
+
 .ts-row__icon[data-icon="eye"] {
   --row-icon: url('../../assets/icons/solar/eye.svg');
   --row-start: #50c8ff;

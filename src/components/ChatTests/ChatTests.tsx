@@ -16,8 +16,7 @@ import { useMessages } from '../../data/chatStore';
 import { assignmentMessages, journalDate, journalProgress, journalStatus, taskAssignments } from '../../data/taskJournal';
 import { navigate } from '../../router';
 import { useSelfResults } from '../../data/selfTest';
-import { TASKS } from '../../data/taskContent';
-import { testCardDescription, testSettings } from '../../data/testSettings';
+import { isWhiteBackground } from '../../utils/appearance';
 import type { PsyTest, TestStatus } from '../../data/tests';
 import { centerChips } from '../../utils/centerChips';
 import { followChips, type PositionVia } from '../../utils/followChips';
@@ -37,28 +36,32 @@ interface SectionConfig {
 }
 
 const TEST_SECTIONS: SectionConfig[] = [
-  { status: 'sent', title: 'Отправленные', empty: 'Нет тестов, ожидающих ответа' },
-  { status: 'done', title: 'Завершённые', empty: 'Нет завершённых тестов' },
+  { status: 'sent', title: 'Отправлены', empty: 'Нет тестов, ожидающих ответа' },
+  { status: 'done', title: 'Завершены', empty: 'Нет завершённых тестов' },
 ];
 
 const TASK_SECTIONS: SectionConfig[] = [
-  { status: 'sent', title: 'Отправленные', empty: 'Нет заданий, ожидающих ответа' },
-  { status: 'permanent', title: 'Назначенные', empty: 'Нет назначенных заданий' },
-  { status: 'done', title: 'Завершённые', empty: 'Нет завершённых заданий' },
+  { status: 'sent', title: 'Отправлены', empty: 'Нет заданий, ожидающих ответа' },
+  { status: 'permanent', title: 'Активные', empty: 'Нет назначенных заданий' },
+  { status: 'done', title: 'Завершены', empty: 'Нет завершённых заданий' },
 ];
 
-const introParagraph = (intro?: string) => intro?.split('\n\n', 1)[0].trim();
-
 /** Выполненное задание: дата берётся из результата (у записи постоянного задания добавлен её номер) */
-function DoneTaskRow({ item, onOpen }: { item: PsyTest; onOpen: (id: string) => void }) {
+function DoneTaskRow({ item, onOpen, catalog = isWhiteBackground() }: { item: PsyTest; onOpen: (id: string) => void; catalog?: boolean }) {
   const resultId = item.id;
   const own = useTaskResult(resultId);
   const result = own ?? findClientTaskResult(resultId);
   const date = result?.info.date ?? item.date;
+  const task = findLibraryTask(result?.taskId, own?.variant);
+  if (catalog) {
+    return <ChatActivityCard item={item} kind="task" cover={task?.catalogCover} date={date}
+      badge={task && taskApproachLabel(task.id)} description={task?.catalogDescription ?? task?.description}
+      details={result?.record ? `Запись № ${result.record}` : undefined} onOpen={() => onOpen(resultId)} />;
+  }
   return (
     <StatusRow
       item={item}
-      description={findLibraryTask(result?.taskId, own?.variant)?.description}
+      description={task?.description}
       facts={result?.record ? `Запись № ${result.record}` : 'Выполнено'} time={date}
       onOpen={() => onOpen(resultId)}
     />
@@ -81,7 +84,7 @@ function CompletedList({ items, empty, renderCard }: {
           <h2 className="chat-tests__title">Завершённые</h2>
           <Badge count={items.length} variant="neutral" />
         </div>
-        <ul className="chat-tests__list">{items.map(renderCard)}</ul>
+        <ul className={isWhiteBackground() ? 'chat-tests__catalog catalog-cards' : 'chat-tests__list'}>{items.map(renderCard)}</ul>
       </section>
     </div>
   );
@@ -186,10 +189,10 @@ export function ChatTests({
             kind="test"
             item={item}
             cover={test?.catalogCover}
-            badge={done ? test?.abbr : undefined}
+            badge={test?.abbr}
             date={item.fullDate || result?.info.date || item.date}
             result={result}
-            description={testCardDescription(item.id) ?? introParagraph(test && testSettings(test).intro)}
+            description={test?.catalogDescription ?? test?.description}
             onOpen={() => done ? onOpenResult?.(item.id) : onOpenTest?.(item.id)}
             onMenu={onCardMenu}
             onRemind={!done && onRemind ? () => onRemind([item]) : undefined}
@@ -215,7 +218,15 @@ export function SelfTests({ onOpen }: { onOpen: (resultId: string) => void }) {
     <CompletedList
       items={items}
       empty={{ kind: 'test', title: 'Пройденных тестов пока нет', text: 'Тесты, которые вы пройдёте сами, будут храниться здесь.' }}
-      renderCard={(item) => <StatusRow key={item.id} item={item} facts="Пройден" time={results.find((r) => r.id === item.id)?.data?.info.date ?? item.date} badgeLabel="Пройден" onOpen={(t) => onOpen(t.id)} />}
+      renderCard={(item) => {
+        const result = results.find((r) => r.id === item.id);
+        const date = result?.data?.info.date ?? item.date;
+        const test = LIBRARY.find((entry) => entry.id === result?.testId);
+        return isWhiteBackground()
+          ? <ChatActivityCard key={item.id} item={item} kind="test" cover={test?.catalogCover} badge={test?.abbr}
+              description={test?.catalogDescription} date={date} dateLabel="Пройден" onOpen={() => onOpen(item.id)} />
+          : <StatusRow key={item.id} item={item} facts="Пройден" time={date} badgeLabel="Пройден" onOpen={(t) => onOpen(t.id)} />;
+      }}
     />
   );
 }
@@ -291,7 +302,7 @@ export function ChatTasks({
             cover={task?.catalogCover}
             badge={taskApproachLabel(taskId)}
             date={result?.info.date ?? item.records?.since ?? item.fullDate ?? item.date}
-            description={introParagraph(TASKS[taskId]?.intro) ?? task?.description}
+            description={task?.catalogDescription ?? task?.description}
             details={details}
             onOpen={() => done ? onOpenResult?.(item.id) : onOpenTask?.(item.id)}
             onMenu={onCardMenu}
@@ -324,10 +335,7 @@ export function SelfTasks({ chatId, onOpen }: { chatId: string; onOpen: (resultI
         renderCard={(item) => {
           const assignment = assignments.find((entry) => entry.item.id === item.id);
           if (assignment) return <AssignmentCard key={item.id} entry={assignment} chatId={chatId} />;
-          const result = results.find((entry) => entry.id === item.id);
-          const task = findLibraryTask(result?.taskId, result?.variant);
-          return <ChatActivityCard key={item.id} item={item} kind="task" cover={task?.catalogCover}
-            details={result?.record ? `Запись №${result.record}` : undefined} onOpen={() => onOpen(item.id)} />;
+          return <DoneTaskRow catalog key={item.id} item={item} onOpen={onOpen} />;
         }} />
     );
   }

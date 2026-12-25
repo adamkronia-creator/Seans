@@ -519,12 +519,6 @@
   scroll-padding-bottom: calc(var(--scroll-bottom-actions) + var(--pass-meter-h));
 }
 
-[data-pm] .tp__fact-icon {
-  width: var(--size-icon-lg);
-  height: var(--size-icon-lg);
-  color: var(--text-secondary);
-}
-
 /* Над предпросмотром оставляем место для индикатора */
 .sheet-overlay[data-pm]:has(.sheet--bare) {
   padding: calc(var(--space-4) + var(--safe-top)) var(--space-4) calc(var(--space-4) + var(--safe-bottom));

@@ -122,7 +122,7 @@
 }
 
 .at-row__text {
-  gap: var(--field-gap);
+  gap: var(--list-copy-gap);
   display: flex;
   flex: 1;
   flex-direction: column;

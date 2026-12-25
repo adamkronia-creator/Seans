@@ -94,7 +94,7 @@
 
 /* Одна и та же карточка в каталоге и во вкладках чата. */
 [data-pm] .catalog-cards > li .test-card__body {
-  gap: var(--prose-gap);
+  gap: var(--material-gap, var(--prose-gap));
   padding: var(--prose-inset);
   overflow-wrap: anywhere;
 }
@@ -109,4 +109,43 @@
   color: var(--text-secondary);
   font: var(--type-body);
   white-space: normal;
+}
+
+/* Ритм ленты сохраняется в чате, включая отправленные материалы. */
+:root[data-bg='white'] :is(.catalog-cards .lib-card__abbr, .tcard__badge) {
+  --abbr-inset: var(--prose-inset);
+  inset-inline-start: var(--abbr-inset);
+  display: grid;
+  place-items: center;
+  height: var(--space-8);
+  padding: 0 var(--space-3);
+  background: color-mix(in srgb, var(--palette-white) 90%, transparent);
+  color: #233346;
+  font: var(--type-meta);
+}
+
+:root[data-bg='white'] .tcard__cover {
+  aspect-ratio: 960 / 317;
+}
+
+:root[data-bg='white'] .tcard__badge {
+  inset-block-start: var(--abbr-inset);
+}
+
+:root[data-bg='white'] :is(.catalog-cards, .bubble--tcard) .lib-card__fact-list {
+  gap: var(--space-2) var(--space-4);
+}
+
+:root[data-bg='white'] :is(.catalog-cards, .bubble--in) .lib-card__fact-list svg {
+  color: var(--text-link);
+}
+
+/* Убираем только внешние полупробелы интерлиньяжа. Внутренний шаг строк остаётся прежним. */
+:root[data-bg='white'] [data-pm] :is(.catalog-cards .test-card__title, .tcard__title,
+  .catalog-cards .test-card__description, .tcard__description) {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-box: trim-both cap alphabetic;
 }

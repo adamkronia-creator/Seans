@@ -2,6 +2,8 @@ import type React from 'react';
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ProseText } from '../Prose/ProseText';
 import { Chip } from '../Chip/Chip';
+import { chipGreen } from '../Chip/collectionPaint';
+import { isWhiteBackground } from '../../utils/appearance';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { EditSheet } from '../EditSheet/EditSheet';
 import { QuickEdit } from '../QuickEdit/QuickEdit';
@@ -296,6 +298,7 @@ export function ChatHistory({ hasData }: { hasData: boolean }) {
             key={id}
             follow
             tone="chat"
+            paint={isWhiteBackground() ? chipGreen : undefined}
             active={shown === i}
             count={c ? (c.total ?? c.value) : undefined}
             onClick={() => setFilter(id)}

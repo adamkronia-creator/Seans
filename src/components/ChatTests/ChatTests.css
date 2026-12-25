@@ -294,7 +294,7 @@
   --cover-action-inset: var(--space-1);
 }
 
-.chat-activity-card[data-kind='test'] .lib-card__cover {
+:root:not([data-bg='white']) .chat-activity-card[data-kind='test'] .lib-card__cover {
   object-position: center 20%;
 }
 
@@ -369,4 +369,61 @@
   inset-inline-end: var(--pick-inset);
   transform: none;
   border-color: var(--palette-white);
+}
+
+/* В светлой теме лента в чате идёт от края до края, как библиотека. */
+:root[data-bg='white'] .chat-tests__status-page {
+  padding-inline: 0;
+}
+
+:root[data-bg='white'] [data-pm] .chat-tests__catalog {
+  gap: 0;
+  background: var(--glass-card);
+}
+
+:root[data-bg='white'] [data-pm] .chat-tests__catalog > li {
+  --cover-action-inset: calc(var(--prose-inset) - (var(--size-touch) - var(--space-8)) / 2);
+  border-radius: 0;
+  outline: none;
+  background: none;
+}
+
+:root[data-bg='white'] [data-pm] .chat-tests__catalog .test-card__avatar {
+  height: auto;
+  aspect-ratio: 960 / 317;
+  min-height: calc(2 * var(--space-16));
+}
+
+:root[data-bg='white'] .chat-activity-card :is(.chat-activity-card__menu, .chat-activity-card__remind) {
+  color: #233346;
+}
+
+:root[data-bg='white'] .chat-activity-card :is(.chat-activity-card__menu, .chat-activity-card__remind)::before {
+  background: color-mix(in srgb, var(--palette-white) 90%, transparent);
+}
+
+/* Три статуса со счётчиками помещаются на узком экране. */
+:root[data-bg='white'] [data-pm] .chat-tests__filters {
+  container-type: inline-size;
+  margin-inline: var(--chip-capsule-inset);
+  gap: var(--space-1);
+}
+
+@container (max-width: 364px) {
+  :root[data-bg='white'] [data-pm] .chat-tests__filters .chip {
+    padding-inline: var(--space-1);
+  }
+}
+
+@container (max-width: 340px) {
+  :root[data-bg='white'] [data-pm] .chat-tests__filters .chip {
+    font: var(--type-meta);
+  }
+}
+
+@container (max-width: 298px) {
+  :root[data-bg='white'] [data-pm] .chat-tests__filters .chip {
+    gap: calc(var(--space-1) / 2);
+    padding-inline: calc(var(--space-1) / 2);
+  }
 }

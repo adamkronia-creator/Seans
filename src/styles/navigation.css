@@ -186,8 +186,8 @@
 }
 
 /* Имя и статус в списках людей оформлены как в выборе получателя. */
-:root[data-bg='white'] [data-pm] .avatar + .collection-copy {
-  gap: 0;
+:root[data-bg='white'] [data-pm] :is(.gu-row__text:has(.gu-row__name), .send-row__text) {
+  gap: var(--list-copy-gap);
 }
 
 :root[data-bg='white'] [data-pm] :is(.gu-row:has(.gu-row__name), .send-row, :is(.fp-pick__row, .collection-entry):has(> .avatar)) {
@@ -195,7 +195,7 @@
 }
 
 :root[data-bg='white'] [data-pm] :is(.gu-row__title:has(.gu-row__name), .send-row__name, .avatar + .collection-copy strong) {
-  font: var(--font-weight-medium) var(--font-size-md)/var(--line-height-md) var(--font-sans);
+  font: var(--font-weight-medium) var(--font-size-md)/var(--list-title-leading) var(--font-sans);
 }
 
 :root[data-bg='white'] [data-pm] :is(.gu-row__note, .send-row__note) {

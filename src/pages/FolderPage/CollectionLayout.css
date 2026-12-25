@@ -195,7 +195,7 @@
   display: grid;
   flex: 1;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--field-gap);
+  gap: var(--list-copy-gap);
   min-width: 0;
   text-align: start;
 }

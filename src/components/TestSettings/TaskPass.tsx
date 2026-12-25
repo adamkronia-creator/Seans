@@ -36,6 +36,7 @@ interface TaskClient {
 interface TaskPassProps {
   taskId: string;
   data: TaskSettingsData;
+  message: string;
   /** Форма бланка выбрана заранее в настройках задания: при выполнении её не спрашивают */
   form: string;
   /** Что включено в настройках: комментарий и оценка состояния */
@@ -53,7 +54,7 @@ interface TaskPassProps {
  * Внизу счётчик заполненных полей и кнопки; пустые поля можно пропустить, но не все сразу.
  * У клиента тот же экран: на первом шаге добавляются сообщение специалиста и сведения, после завершения — «Спасибо».
  */
-export function TaskPass({ taskId, data, form, options, onDone, client, stripHost, header }: TaskPassProps) {
+export function TaskPass({ taskId, data, message, form, options, onDone, client, stripHost, header }: TaskPassProps) {
   const runKey = client?.assignment ? assignmentRunKey(client.assignment) : client?.draftKey ?? taskId;
   const run = useTaskRun(runKey);
   const blankForm = client?.assignment && data.formCount ? JOURNAL_FORM : form;
@@ -171,7 +172,7 @@ export function TaskPass({ taskId, data, form, options, onDone, client, stripHos
         {finished ? (
           <TaskDone material={header?.task} art={completed && <ExerciseFinish id={taskId} values={completed} />} text={options.completionText} record={record} limit={client?.permanent?.limit} />
         ) : step === 'rules' ? (
-          <ClientIntro task message={client?.message ?? data.message} rules={rules} rulesTitle={data.blank.rulesTitle}
+          <ClientIntro task message={client?.message ?? message} rules={rules} rulesTitle={data.blank.rulesTitle}
             facts={taskFacts(data, client?.deadline ?? TASK_DEADLINES[0], client?.permanent)} />
         ) : (
           <Exercise.Provider value={{ id: base, values: run.values, saved }}>

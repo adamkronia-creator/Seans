@@ -2,6 +2,7 @@
    Поля бланка и ползунки лежат в TaskForm.css: они же нужны в прохождении и результате */
 
 .test-settings--compact,
+.test-document,
 .task-document {
   --task-option-inset: var(--prose-inset);
   --task-option-icon: var(--size-icon-lg);
@@ -202,12 +203,6 @@
 
 [data-pm] .task-document .task-settings__panel .ts-rows > .ts-row + .ts-row::before {
   inset-inline: calc(var(--task-option-inset) + var(--task-option-icon)) 0;
-}
-
-.task-document .ts-row__icon .tp__fact-icon {
-  width: 100%;
-  height: 100%;
-  color: var(--text-link);
 }
 
 .task-facts {

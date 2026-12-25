@@ -366,10 +366,12 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
           runKey={runKey}
           testId={test.id}
           blank={blank}
+          message={passRequest ? passRequest.message : messageOn ? message : ''}
+          duration={data.duration}
           form={form}
           saveBlank={saveBlank}
           shuffle={shuffle}
-          client={passRequest ? { toSelf: passRequest.toSelf, message: passRequest.message, result: passRequest.result, completionText: passRequest.completionText, duration: data.duration, onExit: onBack } : undefined}
+          client={passRequest ? { toSelf: passRequest.toSelf, result: passRequest.result, completionText: passRequest.completionText, onExit: onBack } : undefined}
           onDone={(id) => {
             // Заключение открывается сразу; его копия лежит в «Избранное» → «Тесты», в чате — сообщение с кнопкой
             transition(() => {

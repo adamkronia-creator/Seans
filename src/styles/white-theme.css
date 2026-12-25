@@ -1,4 +1,8 @@
 :root[data-bg='white'] {
+  /* У названия и превью одинаковый шаг строк, между ними ещё 2 px. */
+  --list-title-leading: var(--line-height-sm);
+  --list-copy-gap: calc(var(--space-1) / 2);
+  --material-gap: var(--prose-inset);
   --body-bg: var(--palette-white);
   --action-primary: var(--palette-blue);
   --color-accent: var(--action-primary);
@@ -68,9 +72,11 @@
 }
 
 :root[data-bg='white'] [data-pm] .hist-host .screen-header__chips {
-  box-shadow: 0 0 0 var(--hairline) var(--border-subtle);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  background: var(--controls-fill);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+  -webkit-backdrop-filter: var(--controls-blur);
+  backdrop-filter: var(--controls-blur);
 }
 
 :root[data-bg='white'] [data-pm] .screen-header__chips .chip--follow:not(.chip--active, [data-filtered])::before {
@@ -96,4 +102,24 @@
 
 :root[data-bg='white'] [data-pm] .test-settings__scroll :is(.blank-card, .ts-card):where(:not(.task-settings__materials)) {
   box-shadow: var(--glass-shadow-panel);
+}
+
+/* Внутренние границы капсулы принадлежат первому и последнему чипсам. */
+:root[data-bg='white'] [data-pm] .ts-settings-chips {
+  justify-content: space-between;
+  column-gap: var(--space-1);
+  container-type: inline-size;
+}
+
+@container (max-width: 344px) {
+  :root[data-bg='white'] [data-pm] .ts-settings-chips .chip {
+    padding-inline: var(--space-2);
+    font-size: var(--font-size-sm);
+  }
+}
+
+/* Первый переключатель на 4 px выше строки текста. Совмещаем подпись с началом описания. */
+:root[data-bg='white'] [data-pm] .test-document .task-settings__panel[data-diary]
+  > .tf-entry-panel__body:has(> .ts-rows > li:first-child > .settings-switch) {
+  padding-block-start: calc(var(--document-copy) - var(--space-1) / 2);
 }
