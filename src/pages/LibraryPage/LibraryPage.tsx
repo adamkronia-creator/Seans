@@ -50,6 +50,7 @@ import { clearFilters, readLibraryView, setFilters, setQuery, toggleOption, useL
 import { plural } from '../../data/taskValues';
 import { centerChips } from '../../utils/centerChips';
 import { useFloatingSearch } from '../../utils/floatingRow';
+import { useCatalogLayout } from './useCatalogLayout';
 import { useListMotion } from '../../utils/listMotion';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
@@ -59,6 +60,7 @@ import { testCardDescription } from '../../data/testSettings';
 import { ChatsHeader } from '../MessagesPage/ChatsHeader';
 import { useLibrarySelection } from './LibrarySelection';
 import '../MessagesPage/MessagesPage.css';
+import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion } from '../../utils/swipe';
 import { normalize } from '../../utils/ruText';
 import './LibraryPage.css';
@@ -66,6 +68,7 @@ import './LibraryPage.pm.css';
 import { CatalogLayoutSwitch, type CatalogLayout } from './CatalogLayoutSwitch';
 import '../../components/TestSettings/TaskHeader.css';
 import './Catalog.css';
+import './CatalogMotion.css';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import { filterTokens, SearchNotice, SEARCH_HINTS, QuickFilters, LibrarySearchRow } from './LibrarySearch';
 
@@ -184,8 +187,11 @@ function LibraryList(p: ListProps) {
     return () => io.disconnect();
   }, [shown, total]);
 
+  const illustratedFeed = p.catalogLayout === 'cards';
+  const grid = !illustratedFeed && isWhiteBackground();
   useListMotion(rows, {
-    attr: 'data-item', view: p.resetKey, enter: p.animateFilterRemoval, leave: p.catalogLayout === 'cards', animateViewChange: p.animateFilterRemoval,
+    attr: 'data-item', view: p.catalogLayout + p.resetKey, enter: p.animateFilterRemoval || grid,
+    leave: illustratedFeed || grid, animateViewChange: p.animateFilterRemoval, grid,
   });
 
   const search = listing.search;
@@ -196,7 +202,6 @@ function LibraryList(p: ListProps) {
   const describe = (n: number) => `${n} ${plural(n, p.noun)}`;
   const marked = hasMarks(ctx.marks);
   const setFavorites = p.onSetFavorites;
-  const illustratedFeed = p.catalogLayout === 'cards';
 
   const cards = (
     <ul ref={rows} className={`library-page__list${illustratedFeed ? ' library-page__list--cards catalog-cards' : ' catalog-test-tiles'}`}>
@@ -289,7 +294,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   // data-ink обозначает цвет текста: тёмный текст соответствует светлой теме.
   const lightSearch = catalogDesign && document.documentElement.dataset.ink === 'dark';
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [layout, setLayout] = useState<CatalogLayout>('cards');
+  const root = useRef<HTMLElement>(null);
+  const { layout, change: setLayout } = useCatalogLayout(root);
   const [section, setSection] = useState<Section>('all');
   // Пока страницы ведёт палец, чипс подсвечивает ту, что ближе к положению; отпустили — выбранный раздел
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -324,13 +330,12 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     }
   }, [sections]);
   const folderMenu = useFolderMenu(scope);
-  const root = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const wasSearching = useRef(searching);
   useLayoutEffect(() => {
     const leaving = wasSearching.current && !searching;
     wasSearching.current = searching;
-    if (!leaving || !lightSearch || reducedMotion()) return;
+    if (!leaving || !lightSearch || isWhiteBackground() || reducedMotion()) return;
     root.current?.querySelectorAll(':scope > .library-page__body, :scope > .chats-header > .screen-header__chips')
       .forEach(el => el.animate({ opacity: [0, 1] }, { duration: 180, easing: 'ease-out' }));
   }, [searching, lightSearch]);

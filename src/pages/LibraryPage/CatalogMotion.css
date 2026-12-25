@@ -1,0 +1,189 @@
+/* Смена вида не меняет размеры самой страницы и область касания кнопки. */
+.chats-header__action.catalog-layout {
+  display: grid;
+  place-items: center;
+}
+
+.catalog-layout > svg {
+  grid-area: 1 / 1;
+  pointer-events: none;
+}
+
+.catalog-layout > svg:not([data-current]) { opacity: 0; }
+
+:root[data-bg='white'] .library-page__body .swipe-pager__page,
+:root[data-bg='white'] .catalog-test-tiles {
+  position: relative;
+}
+
+.catalog-transition {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.catalog-transition img {
+  position: absolute;
+  inset: 0 auto auto 0;
+  object-fit: cover;
+  max-width: none;
+}
+
+.catalog-test-tiles > .row-ghost--grid {
+  position: absolute;
+  z-index: 1;
+  min-height: 0;
+  pointer-events: none;
+  animation: catalog-tile-out var(--dur-quick) ease-out forwards;
+}
+
+@keyframes catalog-tile-out {
+  to { scale: .88; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-bg='white'] .catalog-library {
+    .catalog-layout > svg {
+      transition: opacity var(--dur-quick) ease, transform var(--dur-base) var(--ease-ios);
+    }
+
+    .catalog-layout > svg:not([data-current]) {
+      transform: rotate(-35deg) scale(.65);
+    }
+
+    /* У списка и плиток разные размеры, но одинаковый отклик на касание. */
+    .test-card__avatar { overflow: clip; }
+    :is(.lib-card__cover, .test-tile__image, .hub-topic img) {
+      transition: scale var(--dur-release) var(--ease-ios), filter var(--dur-quick) ease;
+    }
+
+    :is(.test-card, .test-tile)[data-pressed] img {
+      scale: 1.025;
+      filter: brightness(.94);
+    }
+
+    :is(.test-card, .test-tile):focus-visible img {
+      scale: 1.015;
+    }
+
+    .lib-card__favorite:disabled {
+      opacity: .48;
+    }
+
+    .lib-card__favorite {
+      transition: opacity var(--dur-quick) ease;
+    }
+
+    /* Оба состояния сердца остаются на месте во время быстрого повтора. */
+    .task-heart {
+      position: relative;
+      transition: filter var(--dur-base) ease;
+    }
+
+    .task-heart::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      mask: url('../../assets/icons/solar/heart-bold.svg') center / contain no-repeat;
+      background: linear-gradient(135deg, var(--palette-mix-blossom), var(--palette-pink));
+      opacity: 0;
+      scale: .5;
+      transition: opacity var(--dur-quick) ease, scale var(--dur-base) var(--ease-ios);
+    }
+
+    .task-heart.is-filled::after {
+      opacity: 1;
+      scale: 1;
+    }
+
+    .task-heart.is-filled::before {
+      mask-image: url('../../assets/icons/solar/heart.svg');
+    }
+
+    .lib-card__favorite.is-pop .task-heart {
+      animation: catalog-heart 320ms var(--ease-ios);
+    }
+
+    /* Рамка постоянно присутствует, поэтому и снятие выбора плавное. */
+    .lib-card:not(.row-ghost)::after {
+      position: absolute;
+      content: '';
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      border: var(--hairline) solid var(--text-link);
+      background: color-mix(in srgb, var(--text-link) 8%, transparent);
+      opacity: 0;
+      transition: opacity var(--dur-quick) ease;
+    }
+
+    .lib-card.lib-card--selected::after { opacity: 1; }
+    .catalog-test-tiles .lib-card--selected { outline: none; }
+    .lib-card--selected .test-tile:not(:focus-visible)::after { content: none; }
+    .test-tile__badge {
+      transition: color var(--dur-quick) ease, background-color var(--dur-quick) ease, scale var(--dur-base) var(--ease-ios);
+    }
+
+    .lib-card--selected .test-tile__badge {
+      background: var(--action-primary);
+      scale: .95;
+    }
+
+    .chats-header__top--select .chats-header__action {
+      animation: swap-in var(--dur-base) var(--ease-ios) backwards;
+    }
+    .chats-header__top--select .chats-header__action:nth-last-child(2) { animation-delay: 30ms; }
+    .chats-header__top--select .chats-header__action:last-child { animation-delay: 60ms; }
+
+    /* Поиск сохраняет фокус, а старая лента гаснет под выдачей. */
+    > .chats-header > .chats-header__top {
+      transition: opacity var(--dur-quick) ease, transform var(--dur-base) var(--ease-ios), visibility var(--dur-base);
+    }
+    > .library-page__body,
+    > .chats-header > .screen-header__chips {
+      transition: opacity var(--dur-quick) ease-out, visibility var(--dur-quick);
+    }
+    &[data-searching] > .library-page__body,
+    &[data-searching] > .chats-header > .screen-header__chips {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .test-wallpaper { animation: fade-in var(--dur-base) ease backwards; }
+    .hub-topic { animation: catalog-topic var(--dur-base) var(--ease-ios) backwards; }
+    .hub-topic:nth-child(2) { animation-delay: 30ms; }
+    .hub-topic:nth-child(n + 3) { animation-delay: 60ms; }
+    .library-filter-picked, .library-filter-picked button {
+      transition: background-color var(--dur-quick) ease, color var(--dur-quick) ease;
+    }
+    .library-filter-picked button:last-child svg {
+      transition: rotate var(--dur-base) var(--ease-ios);
+    }
+    .library-filter-picked button:last-child[data-pressed] svg { rotate: 45deg; }
+    .library-match .hub-row { transition: background-color var(--dur-quick) ease; }
+    .library-match .hub-row[data-pressed] { background: var(--glass); }
+  }
+
+  :root[data-bg='white'] :is([data-library-filters], .library-filter-options) .chip .badge {
+    transition: color var(--dur-quick) ease, background-color var(--dur-quick) ease;
+  }
+
+  :root[data-bg='white'] [data-library-filters] .filter-group:nth-child(2) { animation-delay: 30ms; }
+  :root[data-bg='white'] [data-library-filters] .filter-group:nth-child(n + 3) { animation-delay: 60ms; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :root[data-bg='white'] .catalog-library :is(.test-card, .test-tile):hover:not([data-pressed]) img {
+    scale: 1.02;
+  }
+}
+
+@keyframes catalog-heart {
+  0% { scale: .88; }
+  45% { scale: 1.16; }
+  100% { scale: 1; }
+}
+
+@keyframes catalog-topic {
+  from { opacity: 0; translate: 0 var(--space-2); }
+}

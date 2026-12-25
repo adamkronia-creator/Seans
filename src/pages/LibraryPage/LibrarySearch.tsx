@@ -47,7 +47,8 @@ function useFilterMotion(key: string) {
   const motion = useRef<Animation>();
   useLayoutEffect(() => {
     const node = box.current;
-    if (!node || reducedMotion() || node.closest('[inert]')) {
+    if (!node || reducedMotion()) {
+      motion.current?.cancel();
       previous.current = undefined;
       return;
     }
@@ -61,7 +62,8 @@ function useFilterMotion(key: string) {
       left: new Map(chips.map(chip => [chip, chip.offsetLeft])),
       top: new Map(chips.map(chip => [chip, chip.offsetTop])),
     };
-    if (!before || start === undefined || before.width !== node.offsetWidth) return;
+    // Для соседних вкладок запоминаем размеры, чтобы первое изменение после свайпа тоже было плавным.
+    if (!before || start === undefined || before.width !== node.offsetWidth || node.closest('[inert]')) return;
     flip(chips, before.left, 'x');
     flip(chips, before.top, 'y');
     if (start !== height) {

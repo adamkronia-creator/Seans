@@ -15,6 +15,7 @@ import { flip } from './flip';
 interface Snap {
   el: HTMLElement;
   size: number;
+  cell?: { left: number; top: number; width: number };
   /** Номер среди потомков списка без копий: туда ставится копия ушедшей строки */
   at: number;
 }
@@ -28,6 +29,8 @@ interface ListMotionOptions {
   animateViewChange?: boolean;
   /** Направление списка */
   axis?: 'x' | 'y';
+  /** В сетке соседи смещаются по двум осям. Копия удалённой ячейки не занимает место. */
+  grid?: boolean;
   /** Новые строки проявляются (по умолчанию да) */
   enter?: boolean;
   /** Вертикальный список растёт вместе с новыми строками, в том числе при первом добавлении. */
@@ -41,7 +44,7 @@ const EASE = 'cubic-bezier(0.25, 0.8, 0.25, 1)';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function useListMotion(ref: RefObject<HTMLElement>, { attr = 'data-row', view = '', animateViewChange = false, axis = 'y', enter = true, expand = false, leave = false }: ListMotionOptions = {}) {
+export function useListMotion(ref: RefObject<HTMLElement>, { attr = 'data-row', view = '', animateViewChange = false, axis = 'y', grid = false, enter = true, expand = false, leave = false }: ListMotionOptions = {}) {
   const last = useRef<{ view: string; sig: string; rows: Map<string, Snap>; positions: Map<HTMLElement, number> } | null>(null);
 
   // Без списка зависимостей: считаем после каждого показа, а двигаем только когда изменился набор или порядок строк
@@ -89,6 +92,12 @@ export function useListMotion(ref: RefObject<HTMLElement>, { attr = 'data-row', 
           ghost.removeAttribute('id');
           ghost.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
           ghost.classList.add('row-ghost');
+          if (grid && snap.cell) {
+            ghost.classList.add('row-ghost--grid');
+            ghost.style.left = snap.cell.left + 'px';
+            ghost.style.top = snap.cell.top + 'px';
+            ghost.style.width = snap.cell.width + 'px';
+          }
           if (horizontal) ghost.classList.add('row-ghost--horizontal');
           ghost.dataset.motionGhost = id;
           ghost.setAttribute('aria-hidden', 'true');
@@ -108,7 +117,14 @@ export function useListMotion(ref: RefObject<HTMLElement>, { attr = 'data-row', 
       // Прежнее место строк, что остались (узел тот же): от него они и переезжают
       const grow = enter && expand && !horizontal && rows.some(el => !prev.positions.has(el));
       // При плавном изменении высоты дополнительный FLIP сдвинул бы соседей дважды.
-      if (!grow && !shrinking) flip(movers, prev.positions, axis, positionOf);
+      if (grid) {
+        const left = new Map<HTMLElement, number>();
+        for (const { el, cell } of prev.rows.values()) {
+          if (cell && cell.width === el.offsetWidth) left.set(el, cell.left);
+        }
+        flip(rows, left, 'x');
+        flip(rows, prev.positions, 'y', positionOf);
+      } else if (!grow && !shrinking) flip(movers, prev.positions, axis, positionOf);
 
       if (enter && (grow || animateViewChange || prev.rows.size > 0)) {
         const gap = grow && kids().length > 1 ? parseFloat(getComputedStyle(list).rowGap) || 0 : 0;
@@ -127,7 +143,10 @@ export function useListMotion(ref: RefObject<HTMLElement>, { attr = 'data-row', 
     last.current = {
       view,
       sig,
-      rows: new Map(rows.map((el, i) => [ids[i], { el, size: el[size], at: live.indexOf(el) }])),
+      rows: new Map(rows.map((el, i) => [ids[i], {
+        el, size: el[size], at: live.indexOf(el),
+        cell: grid ? { left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth } : undefined,
+      }])),
       positions: new Map(movers.map((el) => [el, positionOf(el)])),
     };
   });

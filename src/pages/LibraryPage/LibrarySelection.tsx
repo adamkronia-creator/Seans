@@ -1,3 +1,5 @@
+import { isWhiteBackground } from '../../utils/appearance';
+import { useExitAnimation } from '../../utils/exitAnimation';
 import { useTabAction } from '../../components/TabBar/useTabAction';
 import { SendSheet } from '../../components/TestSettings/SendSheet';
 import Close from '../../assets/icons/solar/close.svg?react';
@@ -31,9 +33,11 @@ interface Options {
 }
 
 function SendBar({ open, clear }: { open: () => void; clear: () => void }) {
+  const dock = useRef<HTMLDivElement>(null);
+  useExitAnimation(dock, 'parent');
   useTabAction({ icon: 'send', label: 'Отправить', disabled: false, onClick: open, onLeave: clear });
   return (
-    <div className="library-send settings-actions">
+    <div ref={dock} className="library-send settings-actions" data-no-exit={isWhiteBackground() ? undefined : ''}>
       <button type="button" onClick={clear}><Close aria-hidden="true" />Отмена</button>
     </div>
   );

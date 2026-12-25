@@ -8,11 +8,11 @@ export function CatalogLayoutSwitch({ layout, onLayout }: {
   onLayout: (layout: CatalogLayout) => void;
 }) {
   const next = layout === 'cards' ? 'tiles' : 'cards';
-  const Icon = next === 'tiles' ? Widget : Card;
   return (
     <button className="chats-header__action catalog-layout" type="button"
       aria-label={next === 'tiles' ? 'Показать плитками' : 'Показать карточки'} onClick={() => onLayout(next)}>
-      <Icon aria-hidden="true" />
+      <Widget aria-hidden="true" data-current={next === 'tiles' || undefined} />
+      <Card aria-hidden="true" data-current={next === 'cards' || undefined} />
     </button>
   );
 }
