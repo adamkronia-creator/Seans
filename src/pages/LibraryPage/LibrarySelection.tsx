@@ -19,6 +19,8 @@ import { guardBack } from '../../router';
 
 interface Options {
   kind: 'test' | 'task';
+  searching: boolean;
+  favoritesOnly: boolean;
   scope: FolderScope;
   /** Все материалы раздела по id: из них берутся выбранные */
   byId: ReadonlyMap<string, LibraryItem>;
@@ -59,37 +61,22 @@ export function useLibrarySelection(o: Options) {
     setIds([]);
   }, []);
 
-  /** Долгое нажатие: выбирает строку. Список тут же сдвигается (истории сворачиваются), и отпускание пальца может попасть в соседнюю строку, поэтому
-      клик сразу после него (пока палец на экране и ещё 400 мс после) не считается нажатием */
-  const heldAt = useRef(0);
-  const hold = useCallback(
-    (item: LibraryItem) => {
-      heldAt.current = Infinity;
-      const release = () => {
-        heldAt.current = Date.now();
-        window.removeEventListener('pointerup', release, true);
-        window.removeEventListener('pointercancel', release, true);
-      };
-      window.addEventListener('pointerup', release, true);
-      window.addEventListener('pointercancel', release, true);
-      toggle(item);
-    },
-    [toggle],
-  );
-  const justHeld = useCallback(() => Date.now() - heldAt.current < 400, []);
+  // Клик от самого удержания уже отсекает useLongPress на карточке.
+  // Следующее касание другой карточки должно срабатывать сразу.
+  const active = selecting && !o.searching;
 
   // Системная «назад» снимает выбор, а не уводит со страницы
   useEffect(() => {
-    if (!selecting) return;
+    if (!active) return;
     return guardBack(clear);
-  }, [selecting, clear]);
+  }, [active, clear]);
 
   useEffect(() => {
-    if (!selecting) return;
+    if (!active) return;
     const key = (e: KeyboardEvent) => e.key === 'Escape' && !menu && !sending && clear();
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
-  }, [selecting, menu, sending, clear]);
+  }, [active, menu, sending, clear]);
 
   // Выбранный материал мог исчезнуть из каталога: берём только те, что есть
   const picked = ids.map((id) => o.byId.get(id)).filter((x): x is LibraryItem => Boolean(x));
@@ -117,6 +104,7 @@ export function useLibrarySelection(o: Options) {
           aria-label={allFav ? 'Убрать из избранного' : 'Добавить в избранное'}
           onClick={() => {
             o.onSetFavorites(ids, !allFav);
+            if (allFav && o.favoritesOnly) clear();
             o.say(allFav ? `Убрано из избранного: ${count(n)}` : `Добавлено в избранное: ${count(n)}`);
           }}
         >
@@ -147,14 +135,16 @@ export function useLibrarySelection(o: Options) {
   };
 
   const send = (): ReactNode => {
-    if (!selecting) return null;
+    if (!active) return null;
     const folderItems: ChipMenuItem[] = folders.map((f) => ({
       key: f.id,
       label: f.name,
       Icon: IconFolderPlus,
       run: () => {
-        setFolderItems(o.scope, f.id, [...new Set([...f.ids, ...ids])]);
-        done(`Добавлено в ${o.scope === 'tasks' ? 'сборник' : 'папку'} «${f.name}»: ${count(n)}`);
+        const added = ids.filter(id => !f.ids.includes(id));
+        if (!added.length) return o.say(`Все выбранные материалы уже в ${o.scope === 'tasks' ? 'сборнике' : 'папке'} «${f.name}»`);
+        setFolderItems(o.scope, f.id, [...f.ids, ...added]);
+        done(`Добавлено в ${o.scope === 'tasks' ? 'сборник' : 'папку'} «${f.name}»: ${count(added.length)}`);
       },
     }));
     const sendable = picked.filter(o.canSend);
@@ -190,5 +180,5 @@ export function useLibrarySelection(o: Options) {
     );
   };
 
-  return { ids, selecting, toggle, hold, justHeld, clear, header, send };
+  return { ids, selecting, toggle, header, send };
 }

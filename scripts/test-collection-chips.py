@@ -53,7 +53,7 @@ def check_folders(page, chats):
     page.locator('.fs-row--create').click()
     expect(page.locator('.screen[data-layer=top] .collection-header')).to_have_text('Настройка папки')
     page.locator('.fp__input').fill('Проверка')
-    expect(page.locator('.folder-marker')).to_have_count(4)
+    expect(page.locator('.folder-marker')).to_have_count(4 if chats else 2)
     page.get_by_role('button', name='Цвет папки').click()
     page.get_by_role('radio', name='Красный', exact=True).click()
     page.locator('.collection-add').click()
@@ -219,31 +219,44 @@ def check_library(page):
     page.get_by_role('menuitem', name='Настроить сборник', exact=True).click()
     check_picker(page)
 
-    page.get_by_role('button', name='Цвет цифр').click()
-    red = page.get_by_role('radio', name='Красный', exact=True)
-    color = red.evaluate('el => getComputedStyle(el).backgroundColor')
-    red.click()
-    samples = page.locator('.collection-samples .badge')
+    # В библиотеках счётчик есть в окне выбора материалов, но не на чипсах разделов.
+    expect(page.locator('.folder-marker')).to_have_count(2)
+    expect(page.locator('.collection-samples .badge')).to_have_count(0)
+    page.get_by_role('button', name='Цвет текста').click()
+    ink = page.get_by_role('radio', name='Чёрный', exact=True)
+    color = ink.evaluate('el => getComputedStyle(el).backgroundColor')
+    ink.click()
+    samples = page.locator('.collection-samples .fp__preview')
     expect(samples).to_have_count(2)
-    for badge in samples.all():
-        expect(badge).to_have_css('color', color)
+    for sample in samples.all():
+        expect(sample).to_have_css('color', color)
     page.locator('.fp__actions button').click()
     dialog = page.get_by_role('dialog', name='Удалить сборник?')
     expect(dialog).to_contain_text('Сборник «Практика» исчезнет без возможности восстановления.')
     page.locator('.filter-dock').get_by_text('Отмена', exact=True).click()
     expect(page.locator('.collection-removal')).to_have_count(0)
     page.locator('.collection-header button').click()
-    expect(item.locator('.badge')).to_have_css('color', color)
+    expect(item.locator('.badge')).to_have_count(0)
+    # Браузер сериализует результат color-mix как color(srgb …).
+    mixed = item.evaluate('''(el, ink) => {
+        const sample = document.createElement('span');
+        sample.style.color = 'color-mix(in srgb, ' + ink + ' 50%, ' + ink + ')';
+        el.append(sample);
+        const value = getComputedStyle(sample).color;
+        sample.remove();
+        return value;
+    }''', color)
+    expect(item).to_have_css('color', mixed)
     item.click()
-    expect(item.locator('.badge')).to_have_css('color', color)
+    expect(item).to_have_css('color', mixed)
     item.click(button='right')
     page.get_by_role('menuitem', name='Удалить', exact=True).click()
     expect(dialog).to_contain_text('Задания из сборника остаются в списке «Все».')
-    total = row.locator('.chip').filter(has_text='Все').locator('.badge').text_content()
+    total = page.locator('.library-page__page').first.locator('.lib-card[data-item]').count()
     page.locator('.filter-dock').get_by_text('Удалить', exact=True).click()
     expect(item).to_have_count(0)
     expect(row.locator('.chip--active')).to_contain_text('Все')
-    expect(row.locator('.chip--active .badge')).to_have_text(total)
+    expect(listing.locator('.lib-card[data-item]')).to_have_count(total)
 
 
 def check_collection_editor(page):
@@ -311,6 +324,7 @@ if __name__ == '__main__':
         page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True,
                                 reduced_motion='no-preference')
         page.set_default_timeout(6000)
+        page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
         page.goto(f'http://127.0.0.1:{server.server_port}/#/tasks/')
         check_reorder_exit(page)
         check_collection_settings(page)
@@ -322,6 +336,8 @@ if __name__ == '__main__':
             page = browser.new_page(viewport={'width': 320, 'height': 720}, has_touch=True,
                                     reduced_motion='no-preference')
             page.set_default_timeout(6000)
+            if route == 'tests/':
+                page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
             page.goto(f'http://127.0.0.1:{server.server_port}/#/{route}')
             check_reorder_exit(page)
             check_folders(page, chats=not route)

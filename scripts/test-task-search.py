@@ -22,6 +22,67 @@ def keyboard(page, height=None):
     }""", height)
 
 
+def check_catalog(page, url):
+    page.goto(url)
+    catalog = page.locator('.catalog-library')
+    listing = catalog.locator('.library-page__body .swipe-pager__page:not([inert]) > .library-page__page')
+    switch = catalog.locator('.catalog-layout')
+    tiles = listing.locator('.test-tile')
+    expect(listing.locator('.test-card').first).to_be_visible()
+    page.evaluate('document.fonts.ready')
+
+    # Проверяем координату материала, а не только scrollTop. Расчётная высота
+    # скрытых карточек могла сдвинуть конец ленты после смены вида.
+    listing.evaluate('el => el.scrollTop = el.scrollHeight')
+    last = listing.locator('.lib-card[data-item]').last
+    expect(last).to_be_in_viewport()
+    bottom = last.bounding_box()['y']
+    for _ in range(2):
+        switch.click()
+        expect(catalog.locator('.catalog-transition')).to_have_count(0)
+    assert abs(last.bounding_box()['y'] - bottom) < 1
+
+    listing.evaluate('el => el.scrollTop = 0')
+    catalog.locator('.chats-header .chip').get_by_text('Избранное', exact=True).click()
+    switch.click()
+    expect(tiles.first).to_be_in_viewport(ratio=1)
+    expect(catalog.locator('.catalog-transition')).to_have_count(0)
+    count = tiles.count()
+    assert count >= 2
+    assert listing.evaluate("""el => [...el.querySelectorAll('.lib-card[data-item]')].every(row => {
+        const label = row.querySelector('.test-tile__badge').getBoundingClientRect();
+        const heart = row.querySelector('.lib-card__favorite').getBoundingClientRect();
+        return label.top >= heart.bottom - 1;
+    })""")
+
+    # Отпускание после удержания не открывает материал, второе нажатие срабатывает сразу.
+    box = tiles.first.bounding_box()
+    page.mouse.move(box['x'] + 24, box['y'] + box['height'] / 2)
+    page.mouse.down()
+    expect(catalog.locator('.library-selection__title .badge')).to_have_text('1')
+    page.mouse.up()
+    tiles.nth(1).click()
+    expect(catalog.locator('.library-selection__title .badge')).to_have_text('2')
+
+    # Поиск временно управляет панелью действий, выбор восстанавливается после закрытия.
+    field = catalog.locator('.catalog-search input')
+    field.click()
+    field.fill('тревога')
+    expect(catalog.locator('.library-send')).to_be_hidden()
+    catalog.locator('.search-hub .filter-dock button[aria-label^="Показать"]').click()
+    catalog.locator('.search-field__back').click()
+    expect(catalog.locator('.library-selection__title .badge')).to_have_text('2')
+    expect(catalog.locator('.library-send')).to_be_visible()
+    catalog.get_by_role('button', name='Убрать из избранного', exact=True).click()
+    expect(listing.locator('.lib-card[data-item]')).to_have_count(count - 2)
+    expect(catalog.locator('.library-selection__title')).to_have_count(0)
+    toast = catalog.locator('.test-settings__toast')
+    expect(toast).to_contain_text('Убрано из избранного: 2')
+    toast.evaluate('el => Promise.all(el.getAnimations().map(a => a.finished))')
+    box = toast.bounding_box()
+    assert box['y'] + box['height'] <= page.locator('.tabbar__create').first.bounding_box()['y']
+
+
 def check_search(page, url, reduced, kind):
     topic = 'Депрессия' if kind == 'test' else 'Тревога'
     page.goto(url)
@@ -153,8 +214,12 @@ if __name__ == '__main__':
             page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=True,
                                     color_scheme='light', reduced_motion='reduce' if reduced else 'no-preference')
             page.set_default_timeout(5000)
-            check_search(page, f'http://127.0.0.1:{server.server_port}/#/{kind}s/', reduced, kind)
+            url = f'http://127.0.0.1:{server.server_port}/#/{kind}s/'
+            check_search(page, url, reduced, kind)
+            page.goto('about:blank')
+            page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
+            check_catalog(page, url)
             page.close()
         browser.close()
         server.shutdown()
-        print('Поиск заданий и тестов проверен с анимациями и без них')
+        print('Библиотеки заданий и тестов и поиск проверены с анимациями и без них')

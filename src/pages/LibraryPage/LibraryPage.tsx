@@ -424,7 +424,9 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   useTabSwipe(root, 'left', nextTab, (o) => onChips(o) && atEnd.current);
   useTabSwipe(root, 'right', 'tasks', (o) => prevTab !== null && onChips(o) && atStart.current);
 
-  const tokens = useMemo(() => filterTokens(catalog, view.filters), [catalog, view.filters]);
+  // Фильтры поиска не меняют списки под ним. Не перерисовываем все папки при каждом выборе.
+  const tokens = useMemo(() => filterTokens(catalog, filters), [catalog, filters]);
+  const searchTokens = useMemo(() => filterTokens(catalog, view.filters), [catalog, view.filters]);
   const previousFilters = useRef({ query, tokens });
   const animateFilterRemoval = !catalogDesign && previousFilters.current.query === query &&
     previousFilters.current.tokens.some((old) => !tokens.some((token) => token.key === old.key));
@@ -445,6 +447,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     kind,
     scope,
     byId: byItem,
+    searching,
+    favoritesOnly: section === FAVORITES,
     favorites,
     pinned,
     onSetFavorites,
@@ -458,11 +462,10 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   // Пока идёт выбор, нажатие на строку выделяет её, а не открывает
   const tap = useCallback(
     (item: LibraryItem, origin: HTMLElement) => {
-      if (sel.justHeld()) return;
       if (!sel.selecting) open(item, origin);
       else sel.toggle(item);
     },
-    [sel.selecting, sel.toggle, sel.justHeld, open],
+    [sel.selecting, sel.toggle, open],
   );
 
   const relax = useCallback(
@@ -492,11 +495,11 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
             noun={labels.noun}
             everywhere={labels.everywhere}
             empty={emptyText(marksOf(id), wholeCatalog(id), kind === 'task')}
-            tokens={catalogDesign ? [] : tokens}
+            tokens={tokens}
             resetKey={resetKey}
             pinned={pinned}
             selected={sel.ids}
-            onHold={sel.hold}
+            onHold={sel.toggle}
             onOpen={tap}
             onRelax={relax}
             onResetFilters={() => clearFilters(kind)}
@@ -507,7 +510,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           />
         ),
       })),
-    [sections, catalog, bases, everything, listings, q, query, labels, favorites, recent, tokens, resetKey, tap, relax, kind, pinned, sel.ids, sel.hold, sel.selecting, catalogDesign, layout, animateFilterRemoval, onSetFavorites],
+    [sections, catalog, bases, everything, listings, q, query, labels, favorites, recent, tokens, resetKey, tap, relax, kind, pinned, sel.ids, sel.toggle, sel.selecting, catalogDesign, layout, animateFilterRemoval, onSetFavorites],
   );
 
   const onDrag = useCallback(
@@ -722,15 +725,18 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           renderRow={lightSearch ? (id, onOpen, selection) => {
             const item = byItem.get(id)!;
             return <LibrarySearchRow key={id} item={item} note={searchNote(kind, item)} search={results?.search}
-              favorite={favorites.has(id)} onFavorite={() => onSetFavorites([id], !favorites.has(id))}
+              favorite={favorites.has(id)} onFavorite={() => {
+                if (section === FAVORITES && favorites.has(id) && sel.ids.includes(id)) sel.toggle(item);
+                onSetFavorites([id], !favorites.has(id));
+              }}
               onOpen={onOpen} selection={selection} />;
           } : undefined}
           resultsLabel={lightSearch ? 'Найдено' : undefined}
           emptyText={lightSearch ? 'Вероятно, материал ещё не добавлен или произошла ошибка в запросе' : undefined}
           notice={lightSearch && <SearchNotice search={results?.search} />}
-          tools={!lightSearch && <SearchFilters catalog={catalog} matches={matches} tokens={tokens} />}
+          tools={!lightSearch && <SearchFilters catalog={catalog} matches={matches} tokens={searchTokens} />}
           topics={<SearchTopics catalog={catalog} taskCovers={lightSearch && kind === 'task'} />}
-          filterKey={tokens.filter((t) => !pager || t.facet !== searchTabFacet[kind]).map((t) => t.key).join('|')}
+          filterKey={searchTokens.filter((t) => !pager || t.facet !== searchTabFacet[kind]).map((t) => t.key).join('|')}
           showAll={showAll}
           dock={!sheet && (
             <FilterDock total={matches.length} noun={labels.noun} canReset={activeCount > 0}
@@ -739,7 +745,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
               onReset={() => { clearFilters(kind); setExpanded(null); setShowAll(false); }}
             />
           )}
-          onOpen={(id, origin) => tap(byItem.get(id)!, origin)}
+          onOpen={(id, origin) => open(byItem.get(id)!, origin)}
         />
       )}
       <div className="library-page__body" onScrollCapture={catalogDesign ? onCatalogScroll : undefined}>
@@ -765,7 +771,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       )}
       {folderMenu.node}
       {chatLike && sel.send()}
-      {toast && <Toast text={toast} />}
+      {toast && !searching && <Toast text={toast} />}
     </section>
   );
 }

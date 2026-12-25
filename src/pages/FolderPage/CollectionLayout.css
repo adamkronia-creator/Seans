@@ -228,6 +228,22 @@
   --sheet-top: calc(var(--safe-top) + var(--size-touch) + var(--space-3));
 }
 
+/* Обе вкладки занимают половину капсулы даже при появлении и скрытии счётчика. */
+:root[data-bg='white'] .folder-picker[data-material-picker] .send-sheet__folders > .chip {
+  width: calc((100% - var(--space-2)) / 2);
+  justify-content: center;
+  padding-inline: var(--space-1);
+}
+
+:root[data-bg='white'] .folder-picker[data-material-picker] .send-sheet__folders > .chip--counted {
+  padding-inline-start: var(--space-8);
+}
+
+:root[data-bg='white'] .folder-picker[data-material-picker] .send-sheet__folders .badge {
+  position: absolute;
+  inset-inline-start: 0;
+}
+
 [data-pm] .folder-picker[data-with-tabs] .chat-empty {
   background: none;
 }

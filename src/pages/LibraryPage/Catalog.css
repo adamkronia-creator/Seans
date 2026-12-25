@@ -338,3 +338,44 @@
     line-height: var(--space-7);
   }
 }
+
+/* Лента и сетка используют одни и те же узлы. Оценочная высота вместо реальной
+   сдвигала последние карточки при возвращении из сетки. */
+:root[data-bg='white'] .catalog-library .catalog-cards > .lib-card {
+  content-visibility: visible;
+}
+
+/* Нижняя панель лежит поверх библиотеки. Подсказка остаётся выше её кнопок. */
+:root[data-bg='white'] .catalog-library {
+  --toast-bottom: var(--scroll-bottom-tabbar);
+}
+
+:root[data-bg='white'] .catalog-library[data-selecting] {
+  --toast-bottom: var(--scroll-bottom-actions);
+}
+
+:root[data-bg='white'] .catalog-library > .test-settings__toast {
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+
+:root[data-bg='white'] .catalog-library[data-searching] > :is(.library-send, .test-settings__toast) {
+  display: none;
+}
+
+/* При наличии обоих значков закрепление ставим под меткой варианта. */
+:root[data-bg='white'] .test-tile .test-tile__variant ~ .task-pin {
+  top: auto;
+  bottom: var(--space-2);
+}
+
+/* В узкой плитке подпись не должна перехватываться кнопкой избранного. */
+:root[data-bg='white'] .catalog-library .test-tile__badge {
+  translate: 0 max(0px, calc(var(--size-touch) + var(--tile-badge) / 2 - 50cqw));
+}
+
+@media (max-width: 352px) {
+  :root[data-bg='white'] .catalog-library .chats-header__top--select {
+    gap: var(--space-1);
+  }
+}

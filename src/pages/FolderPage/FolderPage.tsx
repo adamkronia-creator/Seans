@@ -1,3 +1,4 @@
+import { isWhiteBackground } from '../../utils/appearance';
 import { taskNote } from '../../data/taskNote';
 import { chipBlue, chipGreen, collectionPaint } from '../../components/Chip/collectionPaint';
 import { useFloatingSearch } from '../../utils/floatingRow';
@@ -93,6 +94,9 @@ function ToneGrid({ part, label, value, onChange }: { part: Paint; label: string
 const paintLabels = { color: 'Цвет папки', ink: 'Цвет текста', badge: 'Цвет счётчика', badgeInk: 'Цвет цифр' };
 type Paint = keyof typeof paintLabels;
 
+// В светлой библиотеке на чипсах нет счётчиков. Превью и палитра повторяют вид чипса.
+const showsBadge = (scope: FolderScope) => scope === 'chats' || !isWhiteBackground();
+
 function Palette({ part, label, value, apply }: { part: Paint; label: string; value?: string; apply: (value?: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useExitAnimation(ref, 'parent');
@@ -113,6 +117,7 @@ function Palette({ part, label, value, apply }: { part: Paint; label: string; va
 }
 
 function FolderPaint({ scope, folder, onOpen }: { scope: FolderScope; folder: Folder; onOpen: () => void }) {
+  const parts: Paint[] = showsBadge(scope) ? ['color', 'ink', 'badge', 'badgeInk'] : ['color', 'ink'];
   const labels = scope === 'tasks' ? { ...paintLabels, color: 'Цвет сборника' } : paintLabels;
   const [active, setActive] = useState<Paint | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -138,7 +143,7 @@ function FolderPaint({ scope, folder, onOpen }: { scope: FolderScope; folder: Fo
   };
   return (
     <div className="folder-paint" ref={root}>
-      {(Object.keys(paintLabels) as Paint[]).map(key => (
+      {parts.map(key => (
         <button type="button" className="folder-marker" key={key} aria-label={labels[key]}
           aria-expanded={key === active} onClick={() => {
             onOpen();
@@ -321,7 +326,7 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
   }));
   return (
     <SheetOverlay onClose={onClose} keyboardOverlay>
-      <div ref={sheet} className="sheet send-sheet folder-picker" data-with-tabs
+      <div ref={sheet} className="sheet send-sheet folder-picker" data-with-tabs data-material-picker={scope !== 'chats' || undefined}
         aria-owns={dockId} role="dialog" aria-modal="true" aria-label={text.add}>
         <div className="send-sheet__filters sheet-menu-search">
           <div className="send-sheet__search" ref={search} {...({ inert: collapsed ? '' : undefined } as object)}>
@@ -469,7 +474,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
         '--badge-on': colors.badgeInk,
       } as CSSProperties}>
         <span className="fp__preview-text">{folder.name}</span>
-        <Badge count={count} variant={folder.muted ? (active ? 'quiet-inverse' : 'quiet') : active ? 'inverse' : 'neutral'} />
+        {showsBadge(scope) && <Badge count={count} variant={folder.muted ? (active ? 'quiet-inverse' : 'quiet') : active ? 'inverse' : 'neutral'} />}
       </span>
     );
   };

@@ -71,11 +71,16 @@ function animateLayout(page: HTMLElement, photos: ReturnType<typeof snapshot>['p
   const start = page.scrollTop;
   const stop = () => {
     page.removeEventListener('scroll', onScroll);
+    page.removeEventListener('pointerdown', stop);
+    window.removeEventListener('resize', stop);
     overlay.remove();
     animations.forEach(animation => animation.cancel());
   };
   const onScroll = () => { if (page.scrollTop !== start) stop(); };
+  // После поворота экрана или нового касания прежние координаты уже не подходят.
   page.addEventListener('scroll', onScroll, { passive: true });
+  page.addEventListener('pointerdown', stop);
+  window.addEventListener('resize', stop);
   void Promise.allSettled(animations.map(animation => animation.finished)).then(stop);
   return stop;
 }
