@@ -181,23 +181,34 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     };
   }, []);
 
-  // Мобильная клавиатура часто уменьшает только visualViewport. Учитываем её
-  // в высоте панели, чтобы последняя реплика оставалась над полем.
+  // При показе клавиатуры браузер может одновременно уменьшать видимую
+  // область и сдвигать её к курсору. Следим за обоими краями в том же кадре.
   useLayoutEffect(() => {
     const viewport = window.visualViewport;
     const wrap = wrapRef.current;
     const field = inputRef.current;
-    if (!docked || !viewport || !wrap || !field || active === false) return;
-    const fit = () => {
-      const covered = window.innerHeight - viewport.height - viewport.offsetTop;
-      const keyboard = viewport.scale === 1 && covered > 80 && document.activeElement === field;
-      wrap.style.setProperty('--composer-keyboard', keyboard ? `${covered}px` : '');
-      wrap.toggleAttribute('data-keyboard', keyboard);
-    };
+    const chat = wrap?.closest<HTMLElement>('.chat');
+    if (!docked || !viewport || !wrap || !field || !chat || active === false) return;
     const resize = () => layoutRef.current?.();
+    const fit = () => {
+      // После blur клавиатура может ещё уезжать. Не опускаем поле раньше неё.
+      const tracking = document.activeElement === field || wrap.hasAttribute('data-keyboard');
+      const hidden = document.documentElement.clientHeight - viewport.height;
+      const keyboard = tracking && viewport.scale === 1 && hidden > 1;
+      const top = keyboard ? Math.max(0, viewport.offsetTop + window.scrollY) : 0;
+      const bottom = keyboard ? Math.max(0, hidden - top) : 0;
+      const pan = top ? `${top}px` : '';
+      wrap.style.setProperty('--composer-keyboard', bottom ? `${bottom}px` : '');
+      wrap.toggleAttribute('data-keyboard', keyboard);
+      if (chat.style.getPropertyValue('--chat-pan') !== pan) {
+        chat.style.setProperty('--chat-pan', pan);
+        resize();
+      }
+    };
     const observer = new ResizeObserver(() => revealCaret(field, savedRange.current));
     observer.observe(field);
     window.addEventListener('resize', resize);
+    window.addEventListener('scroll', fit);
     fit();
     viewport.addEventListener('resize', fit);
     viewport.addEventListener('scroll', fit);
@@ -206,6 +217,8 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     return () => {
       observer.disconnect();
       window.removeEventListener('resize', resize);
+      window.removeEventListener('scroll', fit);
+      chat.style.removeProperty('--chat-pan');
       viewport.removeEventListener('resize', fit);
       viewport.removeEventListener('scroll', fit);
       field.removeEventListener('focus', fit);
@@ -441,7 +454,9 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       onMouseDown={docked ? e => e.preventDefault() : undefined}
       onClick={toggleEmoji}
     >
-      {emojiOpen ? <IconKeyboard aria-hidden="true" /> : <IconEmoji />}
+      {emojiOpen
+        ? docked ? <span className="composer__keyboard" aria-hidden="true" /> : <IconKeyboard aria-hidden="true" />
+        : <IconEmoji />}
     </button>
   );
 

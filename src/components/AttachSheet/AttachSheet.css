@@ -159,7 +159,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .attach-sheet :is(.at-card, .send-sheet__recipients, .send-sheet__filters) {
+  /* Копия листа для анимации выхода уже видна, не показываем содержимое заново. */
+  :root:not([data-bg='white']) .attach-sheet :is(.at-card, .send-sheet__recipients, .send-sheet__filters),
+  .sheet-overlay:not(.is-leaving) .attach-sheet :is(.at-card, .send-sheet__recipients, .send-sheet__filters) {
     animation: dialog-copy-in 200ms var(--ease-ios);
   }
 }

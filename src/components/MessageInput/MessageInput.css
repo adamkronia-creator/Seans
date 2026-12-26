@@ -56,7 +56,8 @@
   --composer-safe: var(--safe-bottom);
   --picker-size: min(var(--emoji-panel-h), 42dvh);
   --picker-height: 0px;
-  --composer-room: calc(100dvh - max(var(--picker-height), var(--composer-keyboard, 0px)) - var(--chat-top, var(--size-bar)));
+  --keyboard-height: calc(var(--chat-pan, 0px) + var(--composer-keyboard, 0px));
+  --composer-room: calc(100dvh - max(var(--picker-height), var(--keyboard-height)) - var(--chat-top, var(--size-bar)));
   padding-bottom: 0;
 }
 
@@ -137,6 +138,18 @@
   color: var(--action-primary);
 }
 
+.composer__keyboard {
+  width: var(--dock-icon-size);
+  height: var(--dock-icon-size);
+  background: var(--accent-gradient-circle);
+  -webkit-mask: url('../../assets/icons/keyboard.svg') center / contain no-repeat;
+  mask: url('../../assets/icons/keyboard.svg') center / contain no-repeat;
+}
+
+@media (forced-colors: active) {
+  .composer__keyboard { background: ButtonText; forced-color-adjust: none; }
+}
+
 .composer-wrap--dock :is(.composer__attach, .composer__emoji) svg > * {
   vector-effect: none;
 }
@@ -176,7 +189,11 @@
 }
 
 .composer-wrap--dock .composer-picker {
-  height: max(var(--picker-height), var(--composer-keyboard, 0px));
+  /* Анимируем только эмодзи. Системная клавиатура уже движется сама. */
+  height: var(--picker-height);
+  min-height: var(--composer-keyboard, 0px);
+  /* Пока браузер возвращает экран после blur, сдвиг уже освобождает часть места. */
+  max-height: max(0px, var(--picker-size) - var(--chat-pan, 0px));
   margin-top: calc(-1 * var(--space-2));
   overflow: clip;
   background: var(--palette-white);
@@ -232,12 +249,12 @@
     transition: translate var(--move), color var(--dur-quick) ease;
   }
 
-  .composer-wrap--dock :is(.composer__attach, .composer__emoji) > svg,
+  .composer-wrap--dock :is(.composer__attach, .composer__emoji) > :is(svg, .composer__keyboard),
   .composer-wrap--dock .emoji-panel__item {
     transition: scale var(--dur-quick) var(--ease-spring);
   }
 
-  .composer-wrap--dock :is(.composer__attach, .composer__emoji):active > svg,
+  .composer-wrap--dock :is(.composer__attach, .composer__emoji):active > :is(svg, .composer__keyboard),
   .composer-wrap--dock .emoji-panel__item:active {
     scale: .86;
   }
@@ -246,7 +263,7 @@
     transition: width var(--move), height var(--move), translate var(--move), font-size var(--move);
   }
 
-  .composer-wrap--dock :is(.composer__mic, .composer__round--send, .composer__emoji) > svg {
+  .composer-wrap--dock :is(.composer__mic, .composer__round--send, .composer__emoji) > :is(svg, .composer__keyboard) {
     animation: pop-in var(--dur-base) var(--ease-spring) backwards;
   }
 }

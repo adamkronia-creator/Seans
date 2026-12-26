@@ -16,6 +16,11 @@
   position: relative;
 }
 
+/* Браузер сдвигает видимую область к полю ввода вместе с клавиатурой. */
+:root[data-bg='white'] .chat {
+  margin-block-start: var(--chat-pan, 0px);
+}
+
 /* ——— Шапка: слева «назад», фото, имя и подпись, справа меню ——— */
 .chat__header {
   position: absolute;

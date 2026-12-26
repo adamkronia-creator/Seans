@@ -63,10 +63,6 @@
   background: var(--accent-gradient-circle);
 }
 
-.tabbar__item[aria-current] .tabbar__icon:has(.tabbar__glyph) {
-  filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--accent-gradient-from) 24%, transparent));
-}
-
 .tabbar__icon:has(.avatar) {
   --avatar-size: var(--nav-avatar-size);
   width: var(--avatar-size);
