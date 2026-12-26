@@ -1,7 +1,7 @@
+import { RecipientPager } from '../../components/TestSettings/RecipientPager';
 import { isWhiteBackground } from '../../utils/appearance';
 import { taskNote } from '../../data/taskNote';
 import { chipBlue, chipGreen, collectionPaint } from '../../components/Chip/collectionPaint';
-import { useFloatingSearch } from '../../utils/floatingRow';
 import { CollectionHeader, CollectionIntro, CollectionPanel, CollectionSamples, FolderDone } from './CollectionLayout';
 import { useTabAction } from '../../components/TabBar/useTabAction';
 import Trash from '../../assets/icons/solar/trash-bin-trash.svg?react';
@@ -34,14 +34,10 @@ import {
   type FolderScope,
 } from '../../data/folders';
 import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
-import { SearchField } from '../../components/SearchField/SearchField';
 import { Chip } from '../../components/Chip/Chip';
-import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { SheetOverlay } from '../../components/EditSheet/SheetOverlay';
 import { useSheet } from '../../components/EditSheet/useSheet';
-import { useChipPill } from '../../utils/useChipPill';
 import { normalize } from '../../utils/ruText';
-import '../../components/TestSettings/SendSheet.css';
 import { setFavorites, setTaskFavorites, useTaskFavorites, useTaskPinned, usePinned, useFavorites, LIBRARY, TASK_LIBRARY } from '../../data/library';
 import { goBack, goBackBy, guardBack, navigate } from '../../router';
 import { useListMotion } from '../../utils/listMotion';
@@ -296,13 +292,6 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
 
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
-  const { row, onPosition } = useChipPill(`folder-${scope}`);
-  const sheet = useRef<HTMLDivElement>(null);
-  const { search, collapsed, sync, follow } = useFloatingSearch(sheet);
-  useLayoutEffect(() => {
-    const active = sheet.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) .send-sheet__recipients');
-    sync(active ?? null);
-  }, [index, query, sync]);
   const term = normalize(query);
   const matches = entries.filter(e => normalize([e.title, e.note, e.abbr].join(' ')).includes(term));
   const groups = [
@@ -312,8 +301,7 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
   const pages = groups.map(({ name, items }, tab) => ({
     key: name,
     node: (
-      <div className="send-sheet__recipients" data-sheet-scroll key={term}
-        onScroll={tab === index ? (event) => sync(event.currentTarget) : undefined}>
+      <>
         {/* При смене галочки сохраняем обе строки с аватаркой. В «Выбранных» сворачиваем саму строку без копии. */}
         {tab === 1 ? rows(matches, true) : items.length > 0 && rows(items)}
         {!items.length && (term ? (
@@ -321,30 +309,20 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
         ) : (
           <p className="send-empty">{tab === 1 ? text.none : text.empty}</p>
         ))}
-      </div>
+      </>
     ),
   }));
   return (
     <SheetOverlay onClose={onClose} keyboardOverlay>
-      <div ref={sheet} className="sheet send-sheet folder-picker" data-with-tabs data-material-picker={scope !== 'chats' || undefined}
+      <div className="sheet send-sheet folder-picker" data-with-tabs
         aria-owns={dockId} role="dialog" aria-modal="true" aria-label={text.add}>
-        <div className="send-sheet__filters sheet-menu-search">
-          <div className="send-sheet__search" ref={search} {...({ inert: collapsed ? '' : undefined } as object)}>
-            <SearchField value={query} onChange={setQuery} placeholder={text.search} onClear={() => setQuery('')} />
-          </div>
-          <div className="screen-header__chips send-sheet__folders" ref={row} role="group" aria-label={text.selected} data-hscroll>
-            <span className="chips-pill" aria-hidden="true" />
-            {groups.map(({ name, items }, tab) => (
-              <Chip key={name} follow paint={{}} tone="chat" active={tab === index} count={tab === 0 || term ? undefined : items.length} onClick={() => setIndex(tab)}>{name}</Chip>
-            ))}
-          </div>
-        </div>
-        <div className="send-sheet__content">
-          <SwipePager className="send-sheet__pager" pages={pages} index={index} onPosition={(position, via) => {
-            follow('.send-sheet__pager .swipe-pager__track', position, via);
-            onPosition(position, via);
-          }} onIndexChange={setIndex} />
-        </div>
+        <RecipientPager picker label={text.selected} placeholder={text.search} query={query} onQuery={setQuery}
+          pages={pages} index={index} onIndexChange={setIndex}>
+          {groups.map(({ name, items }, tab) => (
+            <Chip key={name} follow paint={{}} tone="chat" active={tab === index}
+              count={tab === 0 || term ? undefined : items.length} onClick={() => setIndex(tab)}>{name}</Chip>
+          ))}
+        </RecipientPager>
       </div>
       <CollectionDock id={dockId} count={chosen.size} cancel={onClose} save={save} />
     </SheetOverlay>

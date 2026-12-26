@@ -1,3 +1,4 @@
+import { RecipientPager } from './RecipientPager';
 import { isWhiteBackground } from '../../utils/appearance';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
@@ -14,19 +15,14 @@ import { copyText } from '../../utils/clipboard';
 import { Toast } from '../Toast/Toast';
 import { useToast } from '../Toast/useToast';
 import { useTabAction } from '../TabBar/useTabAction';
-import { useFloatingSearch } from '../../utils/floatingRow';
 import { IconShareLine } from '../GroupUi/GroupIcons';
 import { Frame } from '../Frame/Frame';
-import { SearchField } from '../SearchField/SearchField';
 import { Chip } from '../Chip/Chip';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
-import { SwipePager } from '../SwipePager/SwipePager';
-import { useChipPill } from '../../utils/useChipPill';
 import { pinSheetForExit } from '../../utils/exitAnimation';
 import { normalize } from '../../utils/ruText';
 import { SELF_ID } from '../../data/chats';
-import './SendSheet.css';
 
 /** Сколько заполняется обводка кнопки: пока она идёт, отправку можно отменить */
 export const SEND_MS = 3000;
@@ -119,8 +115,6 @@ export function SendSheet(delivery: DeliveryProps) {
     return [section];
   });
   const index = Math.max(0, sections.findIndex(({ id }) => id === folder));
-  const folderKey = sections.map(({ id }) => id).join('|');
-  const { row: folderRow, onPosition } = useChipPill(folderKey);
 
   const candidates = origin && !chats.some(({ id }) => id === origin.id) ? [...chats, origin] : chats;
   const rows = [
@@ -135,11 +129,6 @@ export function SendSheet(delivery: DeliveryProps) {
   }
   if (chatId) rows.sort((a, b) => Number(b.id === chatId) - Number(a.id === chatId));
   const [query, setQuery] = useState('');
-  const { search, collapsed, sync } = useFloatingSearch(sheet);
-  useLayoutEffect(() => {
-    const active = sheet.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) .send-sheet__recipients');
-    sync(active ?? null);
-  }, [folderKey, index, query, sync]);
   const [state, setState] = useState<Record<string, State>>({});
   const deliver = useRef(onDeliver);
   deliver.current = onDeliver;
@@ -211,14 +200,13 @@ export function SendSheet(delivery: DeliveryProps) {
 
   const q = normalize(query);
   const found = q ? rows.filter((row) => normalize(row.name).includes(q)) : rows;
-  const pages = sections.map(({ id, ids }, tab) => {
+  const pages = sections.map(({ id, ids }) => {
     const members = ids && new Set(ids);
     const shown = members ? found.filter((row) => members.has(row.id)) : found;
     return {
       key: id,
       node: (
-        <div className="send-sheet__recipients" data-sheet-scroll
-          onScroll={tab === index ? (event) => sync(event.currentTarget) : undefined}>
+        <>
           <ul className="send-list" aria-label={`Кому отправить ${noun}`}>
             {shown.map((r) => {
               const sent = state[r.id] === 'sent';
@@ -235,7 +223,7 @@ export function SendSheet(delivery: DeliveryProps) {
             })}
           </ul>
           {shown.length === 0 && (q ? <ChatEmpty scene="search" title="Никого не нашли" /> : <p className="send-empty">В этой папке нет доступных чатов</p>)}
-        </div>
+        </>
       ),
     };
   });
@@ -243,22 +231,14 @@ export function SendSheet(delivery: DeliveryProps) {
   return (
     <SheetOverlay onClose={dismiss}>
       <div ref={sheet} className="sheet send-sheet send-sheet--delivery" aria-owns={dockId} data-with-tabs="" role="dialog" aria-modal="true" aria-label="Отправить">
-        <div className="send-sheet__filters sheet-menu-search">
-          <div className="send-sheet__search" ref={search} {...({ inert: collapsed ? '' : undefined } as object)}>
-            <SearchField value={query} onChange={setQuery} placeholder="Поиск чатов" onClear={() => setQuery('')} />
-          </div>
-          <div className="screen-header__chips send-sheet__folders" role="group" aria-label="Папки чатов" ref={folderRow} data-hscroll>
-            <span className="chips-pill" aria-hidden="true" />
-            {sections.map(({ id, name, color, ink }, tab) => (
-              <Chip key={id} follow tone="chat" active={tab === index}
-                paint={{ color, ink }} onClick={() => setFolder(id)}>{name}</Chip>
-            ))}
-          </div>
-        </div>
-        <div className="send-sheet__content">
-          <SwipePager key={folderKey} className="send-sheet__pager" onPosition={onPosition} index={index} pages={pages} onIndexChange={(tab) => setFolder(sections[tab].id)} />
-          {linkError && <p className="task-hint send-tools__error" role="status">Не удалось подготовить ссылку на вариант</p>}
-        </div>
+        <RecipientPager label="Папки чатов" placeholder="Поиск чатов" query={query} onQuery={setQuery}
+          pages={pages} index={index} onIndexChange={tab => setFolder(sections[tab].id)}
+          footer={linkError && <p className="task-hint send-tools__error" role="status">Не удалось подготовить ссылку на вариант</p>}>
+          {sections.map(({ id, name, color, ink }, tab) => (
+            <Chip key={id} follow tone="chat" active={tab === index}
+              paint={{ color, ink }} onClick={() => setFolder(id)}>{name}</Chip>
+          ))}
+        </RecipientPager>
       </div>
       <SendDock id={dockId} delivery={delivery} copy={copy} share={share} notice={notice} />
     </SheetOverlay>

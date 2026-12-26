@@ -298,3 +298,58 @@
   [data-pm] .sheet.send-sheet[data-with-tabs] { --folder-row: 0px; }
   .send-sheet__folders { display: none; }
 }
+
+/* Как в библиотеках, поле находится внутри каждой страницы. Для перехода
+   между страницами оставляем над ними место той же высоты под общую капсулу. */
+:root[data-bg='white'] [data-pm] .sheet.send-sheet[data-with-tabs] {
+  --floating-gap: var(--space-4);
+  --floating-inset: 0px;
+  --floating-search-row: var(--search-row);
+  --floating-chips-height: max(0px, var(--folder-row) - var(--controls-gap));
+  --pinned-inset: calc(var(--floating-gap) + var(--floating-chips-height) + var(--block-gap));
+
+  .send-sheet__content {
+    position: relative;
+  }
+
+  .send-sheet__filters {
+    gap: var(--floating-gap);
+  }
+
+  .send-sheet__recipients {
+    position: relative;
+    padding-inline: var(--space-4);
+    padding-top: 0;
+    scroll-padding-top: var(--pinned-inset);
+    /* Маска смягчает только край панели, сама закреплённая капсула остаётся непрозрачной. */
+    --fade-start: 0px;
+    --fade-end: var(--floating-gap);
+  }
+
+  .send-sheet__recipients > .send-sheet__search {
+    position: absolute;
+    inset: var(--floating-gap) var(--space-4) auto;
+    padding: 0;
+  }
+
+  .search-field {
+    animation: none;
+    translate: none;
+  }
+
+  .sticky-tabs {
+    margin-bottom: var(--block-gap);
+  }
+
+  .send-sheet__folders {
+    --controls-blur: blur(var(--space-2));
+    margin: 0;
+    height: var(--floating-chips-height);
+    translate: none;
+  }
+
+  .send-sheet__filters .send-sheet__folders {
+    margin-inline: var(--space-4);
+    translate: 0 calc(-1 * var(--floating-shift, 0px));
+  }
+}

@@ -1,0 +1,30 @@
+/* Отступ для прокрутки к карточкам не должен сдвигать список при фокусе на самом чипсе. */
+.sticky-tabs .chip {
+  scroll-margin-top: calc(-1 * var(--pinned-inset));
+}
+
+.sticky-tabs {
+  position: sticky;
+  top: var(--floating-gap);
+  z-index: 3;
+  flex: none;
+  height: var(--floating-chips-height);
+  margin-inline: var(--floating-inset);
+  margin-top: calc(var(--floating-search-row) + var(--floating-gap));
+  pointer-events: none;
+}
+
+.section-tabs {
+  display: contents;
+}
+
+[data-pm] :is(.messages:not([data-selecting]), .send-sheet[data-with-tabs]) .section-tabs[data-faded] > .screen-header__chips:not(:has(:focus-visible, .chip--editing, .chip--dragging)) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-pm] :is(.messages, .send-sheet[data-with-tabs]) .section-tabs > .screen-header__chips {
+    transition: opacity var(--dur-quick) ease;
+  }
+}

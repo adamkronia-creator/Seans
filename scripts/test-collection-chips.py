@@ -40,6 +40,42 @@ def check_reorder_exit(page):
         expect(page.locator('.screen[data-layer=top] .tabbar__create')).to_have_attribute('data-action', 'plus')
 
 
+def check_sheet_controls(panel, picker=True):
+    active = panel.locator('.swipe-pager__page:not([inert]) > .send-sheet__recipients')
+    field = active.locator('.search-field')
+    tabs = panel.locator('.send-sheet__folders')
+    expect(field).to_be_visible()
+    expect(tabs).to_be_visible()
+    expect(field).to_have_css('animation-name', 'none')
+    panel.evaluate('el => Promise.all(el.getAnimations().map(a => a.finished))')
+    bounds = panel.bounding_box()
+
+    def position(node, top):
+        box = node.bounding_box()
+        assert abs(box['x'] - bounds['x'] - 16) < 1 and abs(bounds['width'] - box['width'] - 32) < 1
+        assert abs(box['y'] - bounds['y'] - top) < 1, (box, bounds, top)
+
+    position(field, 16)
+    position(tabs, 68)
+    if picker:
+        first, last = tabs.locator('.chip').all()
+        assert first.bounding_box()['width'] == last.bounding_box()['width']
+        assert abs(last.bounding_box()['x'] + last.bounding_box()['width'] - bounds['x'] - bounds['width'] + 20) < 1
+    active.evaluate('el => el.scrollTop = 24')
+    position(field, -8)
+    position(tabs, 44)
+    active.evaluate('el => el.scrollTop = 112')
+    position(tabs, 16)
+    expect(tabs).to_have_css('opacity', '0')
+    expect(tabs).to_have_css('pointer-events', 'none')
+    active.evaluate('el => el.scrollTop = 80')
+    expect(tabs).to_have_css('opacity', '1')
+    position(tabs, 16)
+    active.evaluate('el => el.scrollTop = 0')
+    position(tabs, 68)
+    return field.locator('input')
+
+
 def check_folders(page, chats):
     row = page.locator('[data-collections] .screen-header__chips')
     all_chip = row.locator('.chip').first
@@ -63,12 +99,15 @@ def check_folders(page, chats):
         tests = picker.locator('.send-sheet__recipients').first
         for note in ('Комплексная оценка личности', 'Типологическая оценка личности', 'Клиническая симптоматика'):
             expect(tests.get_by_text(note, exact=True)).to_have_count(1)
-    picker.locator('input').fill('Максим' if chats else 'PHQ-9')
+    field = check_sheet_controls(picker)
+    field.fill('Максим' if chats else 'PHQ-9')
+    expect(field).to_be_focused()
     result = picker.locator('.send-sheet__recipients').first.get_by_role('checkbox').first
     expect(result).to_be_visible()
     name = result.locator('strong').inner_text()
     result.click()
-    picker.locator('input').fill('')
+    field.fill('')
+    expect(picker.locator('.chip .badge')).to_have_css('outline-style', 'solid')
     picker.locator('.chip').last.click()
     picked = picker.locator('.send-sheet__recipients').last.get_by_role('checkbox')
     expect(picked).to_have_count(1)
@@ -151,9 +190,14 @@ def check_picker(page):
         segment = tabs.last.bounding_box()
         assert abs(badge['x'] - segment['x']) < 1 and badge['height'] == badge['width'] == segment['height']
         assert abs(tabs.first.bounding_box()['width'] - segment['width']) < 1
-        if mode == 'query':
+        expect(tabs.last.locator('.badge')).to_have_css('outline-style', 'solid')
+        active = picker.locator('.swipe-pager__page:not([inert]) > .send-sheet__recipients')
+        field = active.locator('input')
+        if mode == 'empty':
+            check_sheet_controls(picker)
+        elif mode == 'query':
             # Экранная клавиатура уменьшает visualViewport, размер окна страницы прежний.
-            picker.locator('input').focus()
+            field.focus()
             panels = page.locator('.folder-picker, .filter-dock')
             bounds = 'els => els.map(e => e.getBoundingClientRect().toJSON())'
             fixed = panels.evaluate_all(bounds)
@@ -161,11 +205,11 @@ def check_picker(page):
                 Object.defineProperty(visualViewport, 'height', {value: innerHeight - 360, configurable: true});
                 visualViewport.dispatchEvent(new Event('resize'));
             }""")
-            picker.locator('input').fill('несуществующеезадание')
+            field.fill('несуществующеезадание')
             empty = picker.locator('.send-sheet__recipients').first.locator('.chat-empty')
             expect(empty).to_have_text('Ничего не найдено')
             expect(empty).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
-            picker.locator('input').fill('пирог')
+            field.fill('пирог')
             assert panels.evaluate_all(bounds) == fixed
             expect(picker.locator('.send-sheet__recipients').first).to_have_css('padding-bottom', '376px')
             page.evaluate("""() => {
@@ -174,8 +218,9 @@ def check_picker(page):
             }""")
             expect(picker.locator('.chip .badge')).to_have_count(0)
         elif mode == 'collapsed':
-            picker.locator('.send-sheet__recipients').first.evaluate('el => el.scrollTop = 300')
-            expect(picker.locator('.send-sheet__search')).to_have_attribute('inert', '')
+            active.evaluate('el => el.scrollTop = 300')
+            expect(field).not_to_be_in_viewport()
+            assert abs(picker.locator('.send-sheet__folders').bounding_box()['y'] - picker.bounding_box()['y'] - 16) < 1
 
         # Сравниваем координаты относительно самой панели, пока она уезжает вниз.
         frames = page.evaluate("""() => new Promise(resolve => {
@@ -340,11 +385,21 @@ if __name__ == '__main__':
             page = browser.new_page(viewport={'width': 320, 'height': 720}, has_touch=True,
                                     reduced_motion='no-preference')
             page.set_default_timeout(6000)
-            if route == 'tests/':
-                page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
+            page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
             page.goto(f'http://127.0.0.1:{server.server_port}/#/{route}')
             check_reorder_exit(page)
             check_folders(page, chats=not route)
+            page.close()
+        for route in ('tests/itt', 'tasks/evidence'):
+            page = browser.new_page(viewport={'width': 390, 'height': 720}, has_touch=True, reduced_motion='no-preference')
+            page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
+            page.goto(f'http://127.0.0.1:{server.server_port}/#/{route}')
+            page.get_by_role('button', name='Отправить', exact=True).last.click()
+            delivery = page.locator('.send-sheet--delivery')
+            field = check_sheet_controls(delivery, picker=False)
+            field.fill('Максим')
+            expect(field).to_be_focused()
+            expect(delivery.locator('.swipe-pager__page:not([inert]) .send-row').first).to_contain_text('Максим')
             page.close()
         browser.close()
         server.shutdown()

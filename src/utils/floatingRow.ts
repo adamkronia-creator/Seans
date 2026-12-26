@@ -1,6 +1,7 @@
 import { useLayer } from './layer';
 import type { PositionVia } from './followChips';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import '../styles/sticky-tabs.css';
 
 /** Синхронизирует строку поиска и капсулу с прокруткой активного списка. */
 export function useFloatingSearch(root: RefObject<HTMLElement>, sticky = false) {
@@ -81,7 +82,7 @@ export function useFloatingSearch(root: RefObject<HTMLElement>, sticky = false) 
         dock(list(position));
         return;
       }
-      const header = root.current?.querySelector(':scope > .chats-header');
+      const header = root.current?.querySelector(':scope > :is(.chats-header, .send-sheet__filters)');
       if (header && chipsHost.parentElement !== header) {
         reveal(null);
         header.append(chipsHost);
