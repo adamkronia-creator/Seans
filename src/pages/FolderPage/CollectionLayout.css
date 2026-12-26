@@ -242,8 +242,6 @@
 :root[data-bg='white'] .folder-picker[data-with-tabs] .send-sheet__folders .badge {
   position: absolute;
   inset-inline-start: 0;
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
 }
 
 [data-pm] .folder-picker[data-with-tabs] .chat-empty {
