@@ -59,7 +59,7 @@
 }
 
 .composer-wrap--dock {
-  --composer-safe: var(--safe-bottom);
+  --composer-safe: max(0px, var(--safe-bottom) - var(--panel-height));
   --picker-height: 0px;
   --panel-height: max(var(--picker-height), var(--composer-keyboard, 0px));
   --composer-room: calc(100dvh - var(--panel-height) - var(--chat-top, var(--size-bar)) - var(--composer-safe));
@@ -180,6 +180,9 @@
 
 .composer-wrap--dock .composer__attach {
   grid-column: 1;
+  /* У скрепки первый штрих начинается в 2.25 единицы от края viewBox 24.
+     Выравниваем его по полю страницы, оставляя область касания 44 px. */
+  margin-inline-start: calc((var(--dock-icon-size) - var(--size-touch)) / 2 - var(--dock-icon-size) * 2.25 / 24);
   margin-inline-end: var(--space-2);
 }
 
@@ -229,11 +232,17 @@
   vector-effect: none;
 }
 
-.composer-wrap--dock:is(.composer-wrap--panel, [data-keyboard], [data-await-keyboard]) {
+@property --panel-height {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.composer-wrap--dock[data-resized] {
   --composer-safe: 0px;
 }
 
-.composer-wrap--dock:is(.composer-wrap--panel, [data-await-keyboard]) {
+.composer-wrap--dock:is([data-picker], [data-await-keyboard]) {
   --default-picker-top: max(58dvh, 100dvh - var(--emoji-panel-h));
   --picker-height: max(0px, 100dvh - var(--picker-top, var(--default-picker-top)));
 }
@@ -242,6 +251,7 @@
   height: var(--panel-height);
   margin: 0;
   overflow: clip;
+  background: var(--bg-bar);
 }
 
 .composer-wrap--dock .emoji-panel {
@@ -324,7 +334,7 @@
     animation: composer-icon var(--dur-quick) ease-out;
   }
 
-  .composer-wrap--dock :is(.reply-bar, .composer-notice, .emoji-panel) {
+  .composer-wrap--dock :is(.reply-bar, .composer-notice) {
     --rise: var(--space-2);
     animation: rise-in var(--dur-quick) var(--ease-ios);
   }

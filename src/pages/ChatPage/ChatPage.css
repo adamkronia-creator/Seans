@@ -240,6 +240,13 @@
   --page-bottom: var(--space-2);
 }
 
+/* За выступающей частью кнопки сообщения видны до белого края панели.
+   Дополнительное поле внизу сохраняет зазор у последней реплики. */
+.chat__feed--docked:has(+ .composer-wrap--dock > .composer:first-child) {
+  margin-bottom: calc(-1 * var(--tabbar-rise));
+  --page-bottom: calc(var(--space-2) + var(--tabbar-rise));
+}
+
 .chat__feed--docked .chat__messages {
   scroll-padding-top: calc(var(--chat-top) + var(--header-content-gap));
   overflow-anchor: none;

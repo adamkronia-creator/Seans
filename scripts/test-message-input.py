@@ -65,20 +65,22 @@ def check_motion(page, native):
 def controls(page, expanded=False):
     # Ждём только перемещения поля и кнопок. Значки могут ещё меняться,
     # когда клавиатура уже должна занять место панели эмодзи.
-    page.wait_for_function("""() => !document.querySelector('.composer')
+    page.wait_for_function("""() => !document.querySelector('.composer-wrap')
       .getAnimations({subtree: true}).some(a => a.playState === 'running' &&
-        a.effect.target.matches('.composer, .composer__field, button'))""")
+        a.effect.target.matches('.composer-wrap, .composer, .composer__field, button'))""")
     return page.evaluate("""expanded => {
       const rect = name => document.querySelector(name).getBoundingClientRect();
       const p = rect('.composer'), f = rect('.composer__input'), a = rect('.composer__attach');
       const e = rect('.composer__emoji'), s = rect('.composer__round--send, .composer__mic');
       if (f.top < rect('.chat__header').bottom || e.right > s.left || a.right > e.left)
         throw new Error('Элементы панели перекрываются');
-      if (a.left - p.left !== 16 || p.right - s.right !== 16 || a.y !== e.y ||
+      const clip = document.querySelector('.composer__attach svg path');
+      const ink = clip.getBoundingClientRect().left - parseFloat(getComputedStyle(clip).strokeWidth) * clip.getScreenCTM().a / 2;
+      if (Math.abs(ink - p.left - 16) > .5 || p.right - s.right !== 16 || a.y !== e.y ||
           ![a,e].every(b => b.height === 44 && b.width === 44))
         throw new Error('Изменились отступы или размер кнопок');
       if (expanded) {
-        if (f.left !== a.left || f.right !== s.right || f.bottom > a.top ||
+        if (f.left - p.left !== 16 || f.right !== s.right || f.bottom > a.top ||
             s.y !== a.y || s.width !== 44 || s.height !== 44)
           throw new Error('Текст должен занять всю ширину над кнопками');
       } else if (p.height !== 76 || a.right > f.left || f.right > e.left || a.y !== f.y ||
@@ -93,6 +95,12 @@ def check_wrap(page):
     field = page.get_by_role('textbox', name='Сообщение')
     field.wait_for()
     initial = controls(page)
+    # Под выступом синей кнопки лента доходит до самой белой подложки.
+    assert page.evaluate("""() => {
+      const panel = document.querySelector('.composer');
+      const edge = panel.getBoundingClientRect().top + parseFloat(getComputedStyle(panel, '::before').top);
+      return document.querySelector('.chat__messages').getBoundingClientRect().bottom >= edge;
+    }""")
     # Текст не помещается между кнопками, но занимает одну широкую строку.
     field.fill('Проверка ширины строки')
     controls(page, True)
@@ -111,6 +119,53 @@ def check_wrap(page):
     controls(page, True)
     field.fill('')
     assert controls(page) == initial
+
+
+def check_switch(page):
+    field = page.get_by_role('textbox', name='Сообщение')
+    toggle = page.locator('.composer__emoji')
+    panel = page.locator('.composer')
+    emojis = page.locator('.emoji-panel')
+    field.fill('АБ')
+    field.press('Home')
+    field.press('ArrowRight')
+    page.evaluate('keyboard(344)')
+    controls(page)
+    toggle.tap()
+    page.evaluate('keyboard(0)')
+    controls(page)
+    item = page.locator('.emoji-panel__item').first
+    emoji = item.inner_text()
+    item.tap()
+    toggle.tap()
+    expect(field).to_be_focused()
+    # Пока открывается клавиатура, список остаётся видимым, но не принимает нажатия.
+    expect(page.locator('.composer-picker[inert] .emoji-panel')).to_be_visible()
+    assert panel.evaluate('el => el.getBoundingClientRect().bottom') == 406
+    for height in (92, 176, 295):
+        page.evaluate('height => keyboard(height)', height)
+    expect(emojis).to_have_count(0)
+    assert panel.evaluate('el => el.getBoundingClientRect().bottom') == 455
+    page.keyboard.insert_text('!')
+    expect(field).to_have_text('А' + emoji + '!Б')
+
+    # Снова открываем эмодзи во время ожидания. Старый таймер не должен убрать новую панель.
+    toggle.tap()
+    page.evaluate('keyboard(0)')
+    toggle.tap()
+    toggle.tap()
+    expect(emojis).to_be_visible()
+    assert page.locator('.composer-wrap[data-await-keyboard]').count() == 0
+    assert page.locator('.composer-picker[inert]').count() == 0
+    page.keyboard.press('Escape')
+    expect(emojis).to_have_count(0)
+    # Клавиатура не пришла (например, подключена физическая).
+    toggle.tap()
+    controls(page)
+    toggle.tap()
+    expect(emojis).to_have_count(0)
+    assert panel.evaluate('el => el.getBoundingClientRect().bottom') == 750
+    field.fill('')
 
 
 def check_input(page):
@@ -261,6 +316,7 @@ if __name__ == '__main__':
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(f'http://127.0.0.1:{server.server_port}/#/chat/maxim')
         check_wrap(page)
+        check_switch(page)
         check_input(page)
         page.emulate_media(reduced_motion='no-preference')
         page.reload()

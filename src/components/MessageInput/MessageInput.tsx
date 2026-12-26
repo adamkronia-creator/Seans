@@ -89,6 +89,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   const [attaching, setAttaching] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<ReturnType<typeof watchComposerViewport>>();
   const measureRef = useRef<HTMLSpanElement>(null);
   // Последняя позиция курсора в поле: нужна, чтобы вставить эмодзи, когда поле не в фокусе
   const savedRange = useRef<Range | null>(null);
@@ -170,7 +171,8 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     const field = inputRef.current;
     const chat = wrap?.closest<HTMLElement>('.chat');
     if (!docked || !top || !wrap || !field || !chat || active === false) return;
-    const stop = watchComposerViewport(field, wrap, chat);
+    const viewport = watchComposerViewport(field, wrap, chat, () => setClosingEmoji(false));
+    viewportRef.current = viewport;
     const picker = wrap.querySelector<HTMLElement>('.composer-picker');
     const observer = new ResizeObserver(() => {
       // Для закрепа, ответа, сообщения и поля нужна высота около 300 px.
@@ -184,9 +186,14 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     return () => {
       observer.disconnect();
       chat.removeAttribute('data-compact-input');
-      stop();
+      viewportRef.current = undefined;
+      viewport.stop();
     };
   }, [docked, top, active, !!bar]);
+
+  useLayoutEffect(() => {
+    viewportRef.current?.setPicker(emojiOpen);
+  }, [emojiOpen, docked, top, active, !!bar]);
 
   // В плавающей панели закрытие по-прежнему анимируется сдвигом всей ленты.
   useLayoutEffect(() => {
@@ -263,7 +270,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   }, [edit?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setPanel = useCallback((open: boolean) => {
-    setClosingEmoji(!docked && !open && !reducedMotion());
+    setClosingEmoji(!open && (docked ? !!viewportRef.current : !reducedMotion()));
     setEmojiOpen(open);
   }, [docked]);
 
@@ -398,7 +405,12 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   const toggleEmoji = () => {
     const field = inputRef.current;
     if (!emojiOpen) {
-      if (docked) saveRange();
+      if (docked) {
+        saveRange();
+        // Браузер может синхронно обнулить высоту клавиатуры на blur.
+        // Сначала передаём это место эмодзи, чтобы не прокрутить ленту.
+        viewportRef.current?.setPicker(true);
+      }
       field?.blur();
       setPanel(true);
       return;
@@ -601,7 +613,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
 
       {(docked || emojiOpen || closingEmoji) && (
         <div
-          className={closingEmoji ? 'composer-picker composer-picker--closing' : 'composer-picker'}
+          className={closingEmoji && !docked ? 'composer-picker composer-picker--closing' : 'composer-picker'}
           {...(closingEmoji ? { inert: '' } : {})}
         >
           {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText} />}
