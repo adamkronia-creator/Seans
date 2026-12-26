@@ -60,10 +60,12 @@
 .composer-wrap--dock > .composer {
   --composer-pad: calc((var(--tabbar-height) - var(--space-9) - var(--hairline)) / 2);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  /* Не меняем ширину замера при уменьшении кнопки, иначе строка снова свернётся. */
+  grid-template-columns: auto minmax(0, 1fr) auto var(--tabbar-height);
   grid-template-rows: minmax(0, 0fr) var(--space-9);
   align-items: center;
   gap: 0 var(--space-2);
+  margin-top: var(--tabbar-rise);
   margin-inline: calc(-1 * var(--page-gutter));
   padding: var(--composer-pad) var(--page-gutter) calc(var(--composer-safe) + var(--composer-pad));
   border-radius: 0;
@@ -100,6 +102,7 @@
 
 .composer-wrap--dock > .composer[data-expanded] {
   --composer-pad: var(--space-2);
+  margin-top: 0;
   grid-template-rows: minmax(0, 1fr) var(--space-9);
 }
 
@@ -109,15 +112,43 @@
 
 .composer-wrap--dock .composer__attach {
   grid-area: 2 / 1;
-  margin-inline-start: calc((var(--space-7) - var(--size-control)) / 2);
+  margin-inline-start: calc((var(--dock-icon-size) - var(--size-control)) / 2);
 }
 
 .composer-wrap--dock .composer__emoji {
   grid-area: 2 / 3;
 }
 
+.composer-wrap--dock > .composer > :is(.composer__attach, .composer__emoji) {
+  font-size: var(--dock-icon-size);
+  color: var(--dock-icon-color);
+}
+
+.composer-wrap--dock .composer > .composer__emoji--active {
+  color: var(--action-primary);
+}
+
+.composer-wrap--dock :is(.composer__attach, .composer__emoji) svg > * {
+  vector-effect: none;
+}
+
 .composer-wrap--dock :is(.composer__mic, .composer__round--send) {
   grid-area: 2 / 4;
+  justify-self: end;
+  --press-scale: .93;
+  --icon-stroke: 2.5;
+}
+
+.composer-wrap--dock .composer[data-expanded] > :is(.composer__mic, .composer__round--send) {
+  width: var(--space-9);
+  height: var(--space-9);
+  translate: 0 0;
+  font-size: var(--space-5);
+  --icon-stroke: 1.5;
+}
+
+.composer-wrap--dock .composer[data-expanded] .composer__emoji {
+  translate: calc(var(--tabbar-height) - var(--space-9)) 0;
 }
 
 .composer-wrap--dock.composer-wrap--panel {
@@ -130,7 +161,20 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .composer-wrap--dock > .composer {
-    transition: grid-template-rows 220ms var(--ease-ios), padding-block 220ms var(--ease-ios);
+    --move: 220ms var(--ease-ios);
+    transition: grid-template-rows var(--move), padding-block var(--move), margin-top var(--move);
+  }
+
+  .composer-wrap--dock .composer__emoji {
+    transition: translate var(--move);
+  }
+
+  .composer-wrap--dock :is(.composer__mic, .composer__round--send) {
+    transition: width var(--move), height var(--move), translate var(--move), font-size var(--move);
+  }
+
+  .composer-wrap--dock :is(.composer__mic, .composer__round--send) > svg {
+    animation: pop-in var(--dur-base) var(--ease-spring) backwards;
   }
 }
 

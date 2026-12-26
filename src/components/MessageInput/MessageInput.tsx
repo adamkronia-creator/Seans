@@ -1,6 +1,7 @@
 import { endOfInput, ProseInput, readProse, writeProse } from '../Prose/ProseInput';
 import { MediaReview, Replies, VoiceCapture } from '../AttachSheet/ComposeTools';
 import { getDraft, saveDraft } from '../../data/chatSession';
+import IconPlane from '../../assets/icons/solar/plane-bold.svg?react';
 import IconDone from '../../assets/icons/solar/check.svg?react';
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import IconKeyboard from '../../assets/icons/keyboard.svg?react';
@@ -463,19 +464,19 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
         {docked && emojiButton}
         {hasText ? (
           <RoundButton
-            key="send"
+            key={docked ? 'action' : 'send'}
             settled={settled.current}
             className="composer__round composer__round--send"
             aria-label={edit ? 'Сохранить правку' : 'Отправить'}
             onClick={submit}
             onMouseDown={(e) => e.preventDefault()}
           >
-            {edit ? <IconDone aria-hidden="true" /> : <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            {edit ? <IconDone aria-hidden="true" /> : docked ? <IconPlane aria-hidden="true" /> : <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M2.6 10.6 20.2 3c1.4-.6 2.2.2 1.9 1.8l-3 15.1c-.2 1.3-1.1 1.7-2.2.9l-6-4.5c-.9-.7-.8-1.2-.1-1.9l6.5-6.2c.4-.4.1-.7-.4-.4L8 13.5c-.7.4-1.3.5-2.1.2l-3.3-1.1c-1.5-.5-1.5-1.4 0-2Z" />
             </svg>}
           </RoundButton>
         ) : (
-          <RoundButton key="mic" settled={settled.current} className="composer__round composer__mic"
+          <RoundButton key={docked ? 'action' : 'mic'} settled={settled.current} className="composer__round composer__mic"
             aria-label={listening ? 'Остановить диктовку' : 'Надиктовать текст'} aria-pressed={listening} onClick={toggleMic}>
             <IconMicrophone />
           </RoundButton>
