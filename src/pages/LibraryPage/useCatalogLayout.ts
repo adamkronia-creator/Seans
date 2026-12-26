@@ -108,7 +108,7 @@ export function useCatalogLayout(root: RefObject<HTMLElement>) {
       } else if (!scroll) {
         page.scrollTop = 0;
       } else {
-        const inset = parseFloat(getComputedStyle(page).paddingTop);
+        const inset = parseFloat(getComputedStyle(page).scrollPaddingTop) || 0;
         const offset = first.getBoundingClientRect().top - page.getBoundingClientRect().top;
         page.scrollTop += offset - inset;
       }

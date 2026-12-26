@@ -22,6 +22,41 @@ def keyboard(page, height=None):
     }""", height)
 
 
+def check_sticky_tabs(page, listing, first):
+    field = listing.locator('.list-search .search-field')
+    tabs = listing.locator('.screen-header__chips')
+    expect(tabs).to_be_visible()
+    expect(field.locator('input')).to_be_visible()
+    expect(listing.locator('.sticky-tabs')).to_have_css('position', 'sticky')
+    controls = [field, tabs, first]
+    initial = [node.bounding_box()['y'] for node in controls]
+
+    # Прокрутка начинается прямо над чипсом. До шапки все три элемента идут вместе.
+    page.mouse.move(tabs.bounding_box()['x'] + 40, initial[1] + 20)
+    page.mouse.wheel(0, 24)
+    page.wait_for_function('el => el.scrollTop === 24', arg=listing.element_handle())
+    for node, y in zip(controls, initial):
+        assert abs(y - node.bounding_box()['y'] - 24) < 1
+
+    # После закрепления поиск уезжает дальше, ряд гаснет и возвращается на том же месте.
+    listing.evaluate('el => el.scrollTop = 140')
+    expect(tabs).to_have_css('opacity', '0')
+    expect(tabs).to_have_css('pointer-events', 'none')
+    assert field.bounding_box()['y'] < 0
+    pinned = initial[0]
+    assert tabs.bounding_box()['y'] == pinned
+    listing.evaluate('el => el.scrollTop = 160')
+    expect(tabs).to_have_css('opacity', '1')
+    assert tabs.bounding_box()['y'] == pinned
+
+    # На обратном пути нет скачка в точке открепления.
+    distance = initial[1] - pinned
+    for top in (distance + 1, distance, distance - 1, 0):
+        listing.evaluate('(el, y) => el.scrollTop = y', top)
+        assert tabs.bounding_box()['y'] == max(pinned, initial[1] - top)
+    return tabs
+
+
 def check_catalog(page, url):
     page.goto(url)
     catalog = page.locator('.catalog-library')
@@ -31,23 +66,7 @@ def check_catalog(page, url):
     expect(listing.locator('.test-card').first).to_be_visible()
     page.evaluate('document.fonts.ready')
 
-    # До скрытия поля все три элемента должны смещаться синхронно.
-    controls = [catalog.locator('.catalog-search .search-field'), catalog.locator('.chats-header .screen-header__chips'),
-                listing.locator('.lib-card[data-item]').first]
-    initial = [node.bounding_box()['y'] for node in controls]
-    listing.evaluate('el => { el.scrollTop = 24; return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))) }')
-    for node, y in zip(controls, initial):
-        assert abs(y - node.bounding_box()['y'] - 24) < 1
-
-    # Поле находится внутри списка. Чипсы останавливаются у шапки и гаснут в покое.
-    expect(listing.locator('.list-search input')).to_be_visible()
-    listing.evaluate('el => el.scrollTop = 140')
-    expect(controls[1]).to_have_css('opacity', '0')
-    assert controls[0].bounding_box()['y'] < 0
-    pinned = controls[1].bounding_box()['y']
-    listing.evaluate('el => el.scrollTop = 160')
-    expect(controls[1]).to_have_css('opacity', '1')
-    assert controls[1].bounding_box()['y'] == pinned
+    tabs = check_sticky_tabs(page, listing, listing.locator('.lib-card[data-item]').first)
 
     # Проверяем координату материала, а не только scrollTop. Расчётная высота
     # скрытых карточек могла сдвинуть конец ленты после смены вида.
@@ -61,7 +80,7 @@ def check_catalog(page, url):
     assert abs(last.bounding_box()['y'] - bottom) < 1
 
     listing.evaluate('el => el.scrollTop = 0')
-    catalog.locator('.chats-header .chip').get_by_text('Избранное', exact=True).click()
+    tabs.locator('.chip').get_by_text('Избранное', exact=True).click()
     switch.click()
     expect(tiles.first).to_be_in_viewport(ratio=1)
     expect(catalog.locator('.catalog-transition')).to_have_count(0)
@@ -92,7 +111,7 @@ def check_catalog(page, url):
         }''')
 
     field = catalog.locator('.catalog-search input')
-    colors = chip_style(controls[1])
+    colors = chip_style(tabs)
     field.click()
     expect(catalog.locator('.hub-tabs .chip--active')).to_be_visible()
     expect(field).to_be_focused()
@@ -249,6 +268,11 @@ if __name__ == '__main__':
             page.goto('about:blank')
             page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
             check_catalog(page, url)
+            if kind == 'test':
+                page.goto('about:blank')
+                page.goto(f'http://127.0.0.1:{server.server_port}/#/')
+                dialogs = page.locator('.messages--dialogs .swipe-pager__page:not([inert]) > .messages__list')
+                check_sticky_tabs(page, dialogs, dialogs.locator('.messages__rows'))
             page.close()
         browser.close()
         server.shutdown()

@@ -135,6 +135,7 @@ export function MessagesPage() {
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
+  const chipsRef = useRef<HTMLDivElement>(null);
   const inList = isWhiteBackground();
   const openSearch = useCallback(() => { stopFolderEdit(); setSearching(true); }, []);
   useLayoutEffect(() => {
@@ -275,13 +276,13 @@ export function MessagesPage() {
   }, []);
 
   const index = Math.max(0, filters.indexOf(filter));
-  const { search: floatingSearch, collapsed: searchCollapsed, sync: syncSearch, follow: followSearch } = useFloatingSearch(root);
+  const { search: floatingSearch, collapsed: searchCollapsed, sync: syncSearch, follow: followSearch, chipsHost } = useFloatingSearch(root, inList);
   useLayoutEffect(() => {
-    syncSearch(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .messages__list') ?? null);
-  }, [index, order, query, selecting, syncSearch]);
+    syncSearch(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > :is(.messages__list, .messages__empty)') ?? null);
+  }, [index, order, query, lists, selecting, syncSearch]);
   const onListScroll = (event: UIEvent<HTMLElement>) => {
     const list = event.target;
-    if (list instanceof HTMLElement && list.matches('.messages__list:not([inert] *)')) {
+    if (list instanceof HTMLElement && list.matches(':is(.messages__list, .messages__empty):not([inert] *)')) {
       syncSearch(list);
     }
   };
@@ -303,11 +304,14 @@ export function MessagesPage() {
       key: id,
       node: (
         <ChatList
-          searchRow={inList && !searching && (
-            <div className="list-search">
-              <SearchField value="" onChange={setQuery} placeholder="Поиск по чатам" onFocus={openSearch} />
-            </div>
-          )}
+          searchRow={inList && <>
+            {!searching && (
+              <div className="list-search">
+                <SearchField value="" onChange={setQuery} placeholder="Поиск по чатам" onFocus={openSearch} />
+              </div>
+            )}
+            <div className="sticky-tabs" data-no-page-swipe />
+          </>}
           chats={lists[i]}
           found={id === 'all' ? found : []}
           folderId={id === 'all' ? undefined : id}
@@ -347,9 +351,9 @@ export function MessagesPage() {
   // Цвет чипсов идёт за положением страниц, а не прыгает на середине
   const onPosition = useCallback((position: number, via?: PositionVia) => {
     if (inList) followSearch(':scope > .swipe-pager .swipe-pager__track', position, via);
-    const chips = root.current?.querySelectorAll<HTMLElement>('.chats-header .screen-header__chips .chip');
+    const chips = chipsRef.current?.querySelectorAll<HTMLElement>('.chip');
     if (chips) followChips(chips, position, via);
-    const row = root.current?.querySelector<HTMLElement>('.screen-header__chips');
+    const row = chipsRef.current;
     if (row) centerChips(row, position, '.chip', via);
   }, [inList, followSearch]);
 
@@ -357,7 +361,7 @@ export function MessagesPage() {
   const keptOrder = useRef('');
   const countsKey = chats.map((c) => (c.archived || c.favorites ? 0 : c.unread > 0 ? 1 : 0)).join('');
   useLayoutEffect(() => {
-    const row = root.current?.querySelector<HTMLElement>('.screen-header__chips');
+    const row = chipsRef.current;
     if (!row) return;
     const place = () => {
       const chips = Array.from(row.querySelectorAll<HTMLElement>(':scope > .chip'));
@@ -378,6 +382,8 @@ export function MessagesPage() {
   return (
     <section ref={setRoot} data-collections className="messages messages--dialogs" onScrollCapture={onListScroll} data-selecting={selecting ? '' : undefined} data-searching={searching ? '' : undefined}>
       <ChatsHeader
+        chipsHost={chipsHost}
+        chipsRef={chipsRef}
         inlineSearch={
           <div className="floating-search" ref={floatingSearch} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
             {(!inList || searching) && <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"

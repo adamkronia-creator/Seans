@@ -406,7 +406,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const resetKey = `${query}|${JSON.stringify(filters)}`;
 
   const index = Math.max(0, sections.indexOf(section));
-  const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll, follow: followSearch } = useFloatingSearch(root);
+  const inList = catalogDesign && isWhiteBackground();
+  const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll, follow: followSearch, chipsHost } = useFloatingSearch(root, inList);
 
   const onCatalogScroll = (event: UIEvent<HTMLDivElement>) => {
     const page = event.target;
@@ -482,7 +483,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     [kind],
   );
 
-  const inList = catalogDesign && isWhiteBackground();
   const openSearch = useCallback(() => {
     stopFolderEdit();
     setExpanded(null);
@@ -495,12 +495,15 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
         key: id,
         node: (
           <LibraryList
-            searchRow={inList && !searching && (
-              <div className={i === index ? 'list-search catalog-search' : 'list-search'}>
-                <SearchField value="" placeholder={searchPlaceholder} onFocus={openSearch}
-                  onChange={value => setQuery(kind, value)} />
-              </div>
-            )}
+            searchRow={inList && <>
+              {!searching && (
+                <div className={i === index ? 'list-search catalog-search' : 'list-search'}>
+                  <SearchField value="" placeholder={searchPlaceholder} onFocus={openSearch}
+                    onChange={value => setQuery(kind, value)} />
+                </div>
+              )}
+              <div className="sticky-tabs" data-no-page-swipe />
+            </>}
             section={id}
             scrollPositions={scrollPositions.current}
             catalog={catalog}
@@ -538,9 +541,9 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
   // Цвет чипсов идёт за положением страниц
   const onPosition = useCallback((position: number, via?: PositionVia) => {
-    const row = root.current?.querySelector<HTMLElement>('.screen-header__chips');
-    if (!row) return;
     if (catalogDesign) followSearch('.library-page__body .swipe-pager__track', position, via);
+    const row = catalogChips.current ?? root.current?.querySelector<HTMLElement>('.screen-header__chips');
+    if (!row) return;
     followChips(row.querySelectorAll<HTMLElement>(SECTION_CHIP), position, via);
     centerChips(row, position, SECTION_CHIP, via, catalogDesign);
   }, [catalogDesign, followSearch]);
@@ -682,6 +685,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
       {lightSearch && searching && <TestWallpaper testId="library-search" />}
       {chatLike ? (
         <ChatsHeader
+          chipsHost={chipsHost}
           heading={title}
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}

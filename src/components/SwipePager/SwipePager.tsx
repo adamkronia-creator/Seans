@@ -147,7 +147,7 @@ interface ScrollMetrics {
  *  - вертикальная прокрутка остаётся за браузером (touch-action: pan-y), пейджер берёт только горизонтальное движение;
  *  - блок с data-hscroll (чипсы) сам прокручивается вбок, пока есть куда, а на краю движение переходит к пейджеру;
  *  - data-swipe-lock="right" (пузырь сообщения): вправо жест остаётся у пузыря — это ответ, влево листает страницу;
- *  - поля ввода и data-no-swipe пейджер не трогает;
+ *  - data-no-page-swipe оставляет жесты вкладок приложения, data-no-swipe отключает и их;
  *  - пейджеры вложены друг в друга (фильтры истории внутри раздела чата): палец ведёт внутренний, пока ему есть
  *    куда листать, а на его краю тот же жест листает внешний.
  * Мышью тоже можно тянуть (там, где не выделяется текст), а двухпальцевый жест по тачпаду листает страницы шагами.
@@ -539,7 +539,7 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
       const scroller = origin.closest<HTMLElement>('[data-hscroll]');
       // Мышью тянем только левой кнопкой; в поле ввода жест принадлежит полю (поставить курсор, выделить)
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (origin.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [data-no-swipe]')) return;
+      if (origin.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [data-no-swipe], [data-no-page-swipe]')) return;
       stopFling?.();
       stopFling = null;
       gesture = {
@@ -657,7 +657,7 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
         wheelTaken.add(e);
         return;
       }
-      if (e.target instanceof Element && e.target.closest('input, textarea, [contenteditable]:not([contenteditable="false"]), [data-no-swipe]')) return;
+      if (e.target instanceof Element && e.target.closest('input, textarea, [contenteditable]:not([contenteditable="false"]), [data-no-swipe], [data-no-page-swipe]')) return;
       // Пауза в событиях — новый жест; хвост инерции тачпада после шага игнорируем
       if (e.timeStamp - wheelLast > 200) {
         wheelSum = 0;

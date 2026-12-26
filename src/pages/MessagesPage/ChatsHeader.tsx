@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef, type ReactNode, type Ref } from 'react';
 import { IconArchiveMk, IconBellMk } from '../../components/ChatItem/ChatIcons';
 import Settings from '../../assets/icons/solar/settings.svg?react';
@@ -7,6 +8,7 @@ import './FloatingHeader.css';
 interface ChatsHeaderProps {
   chips?: ReactNode;
   leading?: ReactNode;
+  chipsHost?: HTMLElement | null;
   chipsRef?: Ref<HTMLDivElement>;
   heading?: string;
   status?: string;
@@ -18,7 +20,7 @@ interface ChatsHeaderProps {
 
 /** Общая шапка библиотеки и диалогов. При выборе меняется только верхняя строка. */
 export function ChatsHeader({
-  chips, chipsRef, heading = 'Диалоги', status, chipsLabel = 'Фильтр диалогов',
+  chips, chipsRef, chipsHost, heading = 'Диалоги', status, chipsLabel = 'Фильтр диалогов',
   leading, aside, inlineSearch, selection,
 }: ChatsHeaderProps) {
   const wasSelecting = useRef(false);
@@ -68,7 +70,7 @@ export function ChatsHeader({
         </div>
       )}
       {inlineSearch}
-      {chips && chipsRow}
+      {chips && (chipsHost ? createPortal(chipsRow, chipsHost) : chipsRow)}
     </header>
   );
 }

@@ -238,17 +238,62 @@
   transition: none;
 }
 
-:root[data-bg='white'] [data-pm] .messages:not([data-searching]) > .chats-header > .screen-header__chips {
-  transition: opacity var(--dur-quick) ease;
+/* Место под ряд остаётся и на соседней странице, пока папки сменяют друг друга. */
+:root[data-bg='white'] [data-pm] .messages[data-collections] :is(.library-page__page, .messages__list, .messages__empty) {
+  --pinned-inset: calc(var(--floating-gap) + var(--floating-chips-height) + var(--header-content-gap));
+  padding-top: 0;
+  scroll-padding-top: var(--pinned-inset);
 }
 
-:root[data-bg='white'] [data-pm] .messages[data-chips-faded]:not([data-selecting]) > .chats-header > .screen-header__chips:not(:has(:focus-visible, .chip--editing, .chip--dragging)) {
+/* Отступ для прокрутки к карточкам не должен сдвигать список при фокусе на самом чипсе. */
+.sticky-tabs .chip {
+  scroll-margin-top: calc(-1 * var(--pinned-inset));
+}
+
+.sticky-tabs {
+  position: sticky;
+  top: var(--floating-gap);
+  z-index: 3;
+  flex: none;
+  height: var(--floating-chips-height);
+  margin-inline: var(--floating-inset);
+  margin-top: calc(var(--floating-search-row) + var(--floating-gap));
+  pointer-events: none;
+}
+
+.library-page__page > .sticky-tabs {
+  margin-inline: calc(var(--floating-inset) - var(--page-gutter));
+  margin-bottom: calc(var(--header-content-gap) - var(--block-gap));
+}
+
+.messages__list > .sticky-tabs {
+  margin-bottom: calc(var(--header-content-gap) - var(--row-pad-y));
+}
+
+.section-tabs {
+  display: contents;
+}
+
+[data-pm] .messages:not([data-searching]) .section-tabs > .screen-header__chips {
+  pointer-events: auto;
+}
+
+[data-pm] .messages .sticky-tabs .screen-header__chips {
+  inset: 0;
+  translate: none;
+}
+
+[data-pm] .messages .chats-header > .section-tabs > .screen-header__chips {
+  inset-block-start: calc(100% + var(--hairline) + var(--floating-gap) + var(--floating-row));
+}
+
+[data-pm] .messages:not([data-selecting]) .section-tabs[data-faded] > .screen-header__chips:not(:has(:focus-visible, .chip--editing, .chip--dragging)) {
   opacity: 0;
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root[data-bg='white'] [data-pm] .messages:not([data-searching]) > .chats-header > .screen-header__chips {
-    transition: none;
+@media (prefers-reduced-motion: no-preference) {
+  [data-pm] .messages .section-tabs > .screen-header__chips {
+    transition: opacity var(--dur-quick) ease;
   }
 }
