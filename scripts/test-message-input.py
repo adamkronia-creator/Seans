@@ -35,6 +35,47 @@ window.keyboard = (height, pan = 0, native = true) => {
 """
 
 
+def check_first_open(page):
+    field = page.get_by_role('textbox', name='Сообщение')
+    field.tap()
+    # Chrome на Android может прислать вторую высоту до первого кадра
+    # либо после начала подъёма. Обе реплики и поле должны ехать вместе.
+    for heights in ([318, 344], [16, 318, 344]):
+        frames = page.evaluate("""async heights => {
+          const wrap = document.querySelector('.composer-wrap');
+          const panel = wrap.querySelector('.composer');
+          const feed = document.querySelector('.chat__messages');
+          const [prev, last] = [...feed.querySelectorAll('[data-mid]')].slice(-2);
+          const points = [];
+          const sample = () => points.push([panel, last, prev].map(el => el.getBoundingClientRect().bottom));
+          const observer = new ResizeObserver(sample);
+          observer.observe(feed);
+          sample();
+          for (const height of heights) {
+            keyboard(height);
+            await new Promise(requestAnimationFrame);
+          }
+          await Promise.all(wrap.getAnimations().map(a => a.finished));
+          // После последнего кадра ResizeObserver ещё выравнивает ленту.
+          await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+          observer.disconnect();
+          sample();
+          return points;
+        }""", heights)
+        edge = [row[0] for row in frames]
+        assert edge[0] == 750 and edge[-1] == 406, frames
+        assert any(430 < y < 710 for y in edge), frames
+        assert all(a >= b for a, b in zip(edge, edge[1:])), frames
+        for i in (1, 2):
+            # scrollTop округляется до пикселя, высота панели дробная.
+            gap = frames[0][0] - frames[0][i]
+            assert all(abs(row[0] - row[i] - gap) <= 1 for row in frames), frames
+        page.evaluate('keyboard(0)')
+        controls(page)
+        field.evaluate('el => el.blur()')
+        field.tap()
+
+
 def check_motion(page, native):
     # Измеряем границу на экране, включая уточнение высоты и смену
     # направления посередине жеста. Панель не должна догонять клавиатуру.
@@ -315,6 +356,7 @@ if __name__ == '__main__':
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(f'http://127.0.0.1:{server.server_port}/#/chat/maxim')
+        check_first_open(page)
         check_wrap(page)
         check_switch(page)
         check_input(page)

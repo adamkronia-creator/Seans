@@ -62,7 +62,7 @@
   --composer-safe: max(0px, var(--safe-bottom) - var(--panel-height));
   --picker-height: 0px;
   --panel-height: max(var(--picker-height), var(--composer-keyboard, 0px));
-  --composer-room: calc(100dvh - var(--panel-height) - var(--chat-top, var(--size-bar)) - var(--composer-safe));
+  --composer-room: calc(var(--composer-viewport, 100dvh) - var(--panel-height) - var(--chat-top, var(--size-bar)) - var(--composer-safe));
   padding: 0;
   gap: 0;
 }
@@ -238,13 +238,9 @@
   initial-value: 0px;
 }
 
-.composer-wrap--dock[data-resized] {
-  --composer-safe: 0px;
-}
-
 .composer-wrap--dock:is([data-picker], [data-await-keyboard]) {
   --default-picker-top: max(58dvh, 100dvh - var(--emoji-panel-h));
-  --picker-height: max(0px, 100dvh - var(--picker-top, var(--default-picker-top)));
+  --picker-height: max(0px, var(--composer-viewport, 100dvh) - var(--picker-top, var(--default-picker-top)));
 }
 
 .composer-wrap--dock .composer-picker {
