@@ -56,8 +56,8 @@
   --composer-safe: var(--safe-bottom);
   --picker-size: min(var(--emoji-panel-h), 42dvh);
   --picker-height: 0px;
-  --keyboard-height: calc(var(--chat-pan, 0px) + var(--composer-keyboard, 0px));
-  --composer-room: calc(100dvh - max(var(--picker-height), var(--keyboard-height)) - var(--chat-top, var(--size-bar)));
+  --panel-height: max(var(--picker-height), var(--composer-keyboard, 0px));
+  --composer-room: calc(100dvh - var(--panel-height) - var(--chat-top, var(--size-bar)));
   padding-bottom: 0;
 }
 
@@ -181,6 +181,14 @@
   --picker-height: var(--picker-size);
 }
 
+/* При возврате к набору фокус появляется раньше экранной клавиатуры.
+   Пока эмодзи закрываются, сохраняем их место, чтобы поле не ныряло вниз. */
+@media (pointer: coarse) {
+  .composer-wrap--dock:has(> .composer-picker[inert]):has(.composer__input:focus) {
+    --picker-height: var(--picker-size);
+  }
+}
+
 .composer-wrap--dock .composer[data-expanded] .composer__input {
   /* Оставляем место для кнопок, плашки ответа и промежутка над панелью. */
   --field-limit: calc(var(--composer-room) - 2 * var(--space-16) - var(--space-4));
@@ -189,11 +197,8 @@
 }
 
 .composer-wrap--dock .composer-picker {
-  /* Анимируем только эмодзи. Системная клавиатура уже движется сама. */
-  height: var(--picker-height);
-  min-height: var(--composer-keyboard, 0px);
-  /* Пока браузер возвращает экран после blur, сдвиг уже освобождает часть места. */
-  max-height: max(0px, var(--picker-size) - var(--chat-pan, 0px));
+  /* При смене клавиатуры на эмодзи двигаемся прямо между двумя высотами. */
+  height: var(--panel-height);
   margin-top: calc(-1 * var(--space-2));
   overflow: clip;
   background: var(--palette-white);
@@ -233,8 +238,8 @@
     --move: 220ms var(--ease-ios);
   }
 
-  .composer-wrap--dock .composer-picker {
-    transition: height var(--move);
+  .composer-wrap--dock:not([data-keyboard-moving]) .composer-picker {
+    transition: height 260ms cubic-bezier(.32, .08, .24, 1);
   }
 
   .composer-wrap--dock .composer[data-expanded] .composer__input {

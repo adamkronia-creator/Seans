@@ -190,20 +190,29 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     const chat = wrap?.closest<HTMLElement>('.chat');
     if (!docked || !viewport || !wrap || !field || !chat || active === false) return;
     const resize = () => layoutRef.current?.();
+    let inset = 0;
+    let followTimer: number | undefined;
+    const stopFollowing = () => wrap.removeAttribute('data-keyboard-moving');
     const fit = () => {
       // После blur клавиатура может ещё уезжать. Не опускаем поле раньше неё.
       const tracking = document.activeElement === field || wrap.hasAttribute('data-keyboard');
-      const hidden = document.documentElement.clientHeight - viewport.height;
+      const height = document.documentElement.clientHeight;
+      const hidden = height - viewport.height;
       const keyboard = tracking && viewport.scale === 1 && hidden > 1;
       const top = keyboard ? Math.max(0, viewport.offsetTop + window.scrollY) : 0;
-      const bottom = keyboard ? Math.max(0, hidden - top) : 0;
-      const pan = top ? `${top}px` : '';
-      wrap.style.setProperty('--composer-keyboard', bottom ? `${bottom}px` : '');
+      chat.style.setProperty('--chat-pan', top ? `${top}px` : '');
+
+      const next = keyboard ? hidden : 0;
+      if (next === inset) return;
+      // Некоторые браузеры передают каждый кадр клавиатуры, другие — только
+      // конечную высоту. Сглаживаем только большой скачок за один кадр.
+      const follow = viewport.scale !== 1 || Math.abs(next - inset) < Math.min(150, height / 4);
+      window.clearTimeout(followTimer);
+      wrap.toggleAttribute('data-keyboard-moving', follow);
+      if (follow) followTimer = window.setTimeout(stopFollowing, 80);
+      inset = next;
+      wrap.style.setProperty('--composer-keyboard', inset ? `${inset}px` : '');
       wrap.toggleAttribute('data-keyboard', keyboard);
-      if (chat.style.getPropertyValue('--chat-pan') !== pan) {
-        chat.style.setProperty('--chat-pan', pan);
-        resize();
-      }
     };
     const observer = new ResizeObserver(() => revealCaret(field, savedRange.current));
     observer.observe(field);
@@ -218,6 +227,8 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       observer.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', fit);
+      window.clearTimeout(followTimer);
+      stopFollowing();
       chat.style.removeProperty('--chat-pan');
       viewport.removeEventListener('resize', fit);
       viewport.removeEventListener('scroll', fit);
