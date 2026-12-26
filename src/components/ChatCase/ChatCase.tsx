@@ -285,7 +285,7 @@ const dayKey = (date?: string) => {
   return m ? Number(m[3]) * 372 + Number(m[2]) * 31 + Number(m[1]) : 0;
 };
 /** Как в переписке: давние выше, свежие ниже (при одной дате порядок записи сохраняется) */
-const oldestFirst = <T extends { updated?: string }>(list: T[]) => list.map((x, i) => ({ x, i })).sort((a, b) => dayKey(a.x.updated) - dayKey(b.x.updated) || a.i - b.i).map(({ x }) => x);
+export const oldestFirst = <T extends { updated?: string }>(list: T[]) => list.map((x, i) => ({ x, i })).sort((a, b) => dayKey(a.x.updated) - dayKey(b.x.updated) || a.i - b.i).map(({ x }) => x);
 
 /** Вкладка «Заметки» в открытом чате: заметки этого чата, новые добавляются полем внизу (см. CaseComposer) */
 export function ChatNotes({ chatId, selected, onPick, onSource }: { onSource?: (id: string) => void; chatId: string; selected?: string[] | null; onPick?: (id: string) => void }) {

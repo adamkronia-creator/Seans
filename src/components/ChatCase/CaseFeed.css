@@ -1,0 +1,152 @@
+.composer.case-add:not(.composer--bar) {
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
+  padding-inline: var(--space-4);
+  color: var(--text-secondary);
+  font: var(--type-body);
+}
+
+.case-add svg {
+  color: var(--action-primary);
+  font-size: var(--size-icon);
+}
+
+.case-panel.case-card {
+  background: transparent;
+  box-shadow: none;
+  border-radius: var(--radius-lg);
+}
+
+.case-panel[data-selected] .tf-entry-panel {
+  background: transparent;
+}
+
+.case-panel[data-editing] .tf-entry-panel {
+  border-color: var(--border-focus);
+}
+
+.case-panel .tf-entry-panel__head {
+  position: relative;
+}
+
+.case-panel .tf-entry-panel__title {
+  flex: 1;
+}
+
+.case-panel .case-card__edit,
+.case-panel .case-card__pick {
+  position: relative;
+  inset: auto;
+  flex: none;
+}
+
+.case-panel .case-card__edit {
+  margin: calc((var(--size-icon-sm) - var(--size-control-sm)) / 2);
+}
+
+.case-panel__actions {
+  display: flex;
+  flex: none;
+  margin: calc((var(--space-6) - var(--size-control)) / 2);
+}
+
+.case-panel__actions button:last-child {
+  color: var(--text-link);
+}
+
+.case-panel__actions button:disabled {
+  opacity: .35;
+}
+
+.case-panel textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  caret-color: var(--action-primary);
+  resize: none;
+  overflow: hidden;
+}
+
+.case-panel .tf-entry-panel__body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.case-text .rich-editor {
+  font: var(--type-body);
+  color: var(--text-primary);
+  min-height: var(--line-height-md);
+  padding: 0;
+}
+
+.case-text .rich-editor[data-empty='true']::before {
+  inset: 0;
+  color: var(--text-secondary);
+}
+
+.case-text .rich-toolbar {
+  padding: var(--space-2) 0 0;
+  margin-top: var(--prose-gap);
+  border-color: var(--divider);
+  background: transparent;
+  overflow-x: auto;
+}
+
+.case-text .rich-toolbar__button {
+  color: var(--text-primary);
+}
+
+.case-text .rich-toolbar__button--active {
+  background: var(--bg-subtle);
+  color: var(--text-link);
+}
+
+.case-text .ts-message__count {
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .case-panel .tf-entry-panel {
+    transition: border-color var(--dur-quick) ease;
+  }
+
+  .case-text__tools,
+  .case-panel__actions {
+    animation: case-tools-in var(--collapse-time) var(--collapse-ease);
+  }
+}
+
+@keyframes case-tools-in {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--space-2))); }
+}
+
+.case-panel .tf-entry-panel {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.case-panel .tf-entry-panel__title .tf-entry-panel__title-text {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+}
+
+.case-panel .tf-entry-panel__title textarea {
+  display: block;
+}
+
+.scroll-host:has(.case-feed [data-editing]) + .composer-wrap {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-host:has(.case-feed) + .composer-wrap {
+    transition: opacity var(--dur-quick) ease, visibility var(--dur-quick);
+  }
+}

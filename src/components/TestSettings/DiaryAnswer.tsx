@@ -98,22 +98,15 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
         <span className="ts-message__count">{exercise ? <RollingValue value={value.length} format={String} /> : value.length} / {limit}
           {exercise?.saved && <SaveTick value={value} />}
         </span>
-        <div className="tf-diary-answer__actions">
-          <button type="button" className="ts-message__mic" disabled={readOnly} aria-label={listening ? 'Остановить диктовку' : 'Надиктовать ответ'}
-            aria-pressed={listening} onClick={() => {
-              toggleMic();
-              if (listening && exercise) input.current?.focus({ preventScroll: true });
-            }}>
-            {listening && exercise ? <IconKeyboard aria-hidden="true" /> : <IconTestMic aria-hidden="true" />}
-          </button>
-          <button type="button" className="ts-message__mic" disabled={readOnly} aria-label="Добавить эмодзи" aria-haspopup="dialog"
-            aria-expanded={emojiOpen} onClick={() => {
-              input.current?.blur();
-              setEmojiOpen(true);
-            }}>
-            <IconEmoji aria-hidden="true" />
-          </button>
-        </div>
+        <DiaryActions listening={listening} readOnly={readOnly} emojiOpen={emojiOpen}
+          onMic={() => {
+            toggleMic();
+            if (listening && exercise) input.current?.focus({ preventScroll: true });
+          }}
+          onEmoji={() => {
+            input.current?.blur();
+            setEmojiOpen(true);
+          }} />
       </div>
       {rating && <div className="ts-message__foot tf-diary-answer__tools">{rating}</div>}
       {(listening || notice) && <p className="tf-hint tf-diary-answer__notice" role="status">
@@ -134,6 +127,29 @@ export function DiaryAnswer({ id, label, descriptionId, placeholder, value, limi
           <div className="tf-diary-emoji-picker"><EmojiPanel onPick={insert} /></div>
         </Frame>
       )}
+    </div>
+  );
+}
+
+export function DiaryActions({ listening, readOnly, emojiOpen, onMic, onEmoji, micLabel = 'Надиктовать ответ' }: {
+  listening: boolean;
+  readOnly: boolean;
+  emojiOpen: boolean;
+  onMic: () => void;
+  onEmoji: () => void;
+  micLabel?: string;
+}) {
+  const exercise = useContext(Exercise);
+  return (
+    <div className="tf-diary-answer__actions">
+      <button type="button" className="ts-message__mic" disabled={readOnly} aria-label={listening ? 'Остановить диктовку' : micLabel}
+        aria-pressed={listening} onClick={onMic}>
+        {listening && exercise ? <IconKeyboard aria-hidden="true" /> : <IconTestMic aria-hidden="true" />}
+      </button>
+      <button type="button" className="ts-message__mic" disabled={readOnly} aria-label="Добавить эмодзи" aria-haspopup="dialog"
+        aria-expanded={emojiOpen} onClick={onEmoji}>
+        <IconEmoji aria-hidden="true" />
+      </button>
     </div>
   );
 }

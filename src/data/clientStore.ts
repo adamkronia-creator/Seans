@@ -259,17 +259,16 @@ const splitTitle = (text: string, fallback: string) => {
   return { title: `${(space > 24 ? cut.slice(0, space) : cut).replace(/[\s.,;:—-]+$/, '')}…`, body: text.trim() };
 };
 
-/**
- * Новая заметка из текста, набранного в поле внизу вкладки «Заметки». Название — «Заметка от дд/мм/гггг», набранный текст целиком — в заметке (дата — и в «Последнем обновлении»).
- * У клиента (Максима) она попадает и в журнал, то есть в «Историю взаимодействия»; в остальных чатах заметка живёт только на своей вкладке.
- */
-export function addNote(chatId: string, text: string, sourceMessage?: string): string | null {
-  const paragraphs = textToParagraphs(toRichParagraphs(text));
-  if (!paragraphs.length) return null;
-  // Название заметки — дата записи («Заметка от 20/10/2026»), весь набранный текст — её содержимое
+// Поле чата передаёт простой текст, встроенный редактор — отдельное название и текст с разметкой.
+type CaseInput = string | { title: string; text: string };
+
+/** У Максима заметка попадает и в историю взаимодействия. */
+export function addNote(chatId: string, input: CaseInput, sourceMessage?: string): string | null {
+  const paragraphs = textToParagraphs(typeof input === 'string' ? toRichParagraphs(input) : input.text);
+  if (!paragraphs.length && typeof input === 'string') return null;
   const now = new Date();
   const pad = (n: number) => String(n).padStart(2, '0');
-  const title = `Заметка от ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
+  const title = typeof input !== 'string' ? input.title : `Заметка от ${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
   const { date } = nowStamp();
   const note: CaseNote = {
     sourceMessage,
@@ -288,11 +287,10 @@ export function addNote(chatId: string, text: string, sourceMessage?: string): s
   return note.id;
 }
 
-/** Новое сведение из текста, набранного в поле внизу вкладки «Сведения»: название — первая строка текста, остальное внутри */
-export function addSection(chatId: string, text: string): string | null {
-  if (textToBlocks(text).length === 0 || !text.trim()) return null;
-  const { title, body } = splitTitle(text, 'Сведения');
-  const blocks = body ? textToBlocks(toRichParagraphs(body)) : [];
+export function addSection(chatId: string, input: CaseInput): string | null {
+  if (typeof input === 'string' && !textToBlocks(input).length) return null;
+  const { title, body } = typeof input === 'string' ? splitTitle(input, 'Сведения') : { title: input.title, body: input.text };
+  const blocks = textToBlocks(typeof input === 'string' ? toRichParagraphs(body) : body);
   const { date } = nowStamp();
   const section: CaseSection = {
     id: `c${data.caseSections.length + 1}-${Date.now()}`,

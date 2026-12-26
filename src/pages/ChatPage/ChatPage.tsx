@@ -1,3 +1,5 @@
+import { isWhiteBackground } from '../../utils/appearance';
+import { CaseFeed } from '../../components/ChatCase/CaseFeed';
 import { prepareRemoval } from './removeMotion';
 import { takeMatch } from '../../data/chatSession';
 import { Frame } from '../../components/Frame/Frame';
@@ -352,6 +354,9 @@ interface SectionPageProps {
  * зашёл во вкладку и сразу пишешь; у остальных — панель приложения. Не перерисовывается, пока не изменились эти поля
  */
 const SectionPage = memo(function SectionPage({ id, chatId, favorites, hasClientData, active, picked, onPick, onCardMenu, onRemind, onSource }: SectionPageProps) {
+  if ((id === 'notes' || id === 'info') && isWhiteBackground()) {
+    return <CaseFeed key={chatId + id} kind={id} chatId={chatId} active={active} selected={picked} onPick={onPick} onSource={onSource} />;
+  }
   return (
     <>
       {id === 'tests' &&

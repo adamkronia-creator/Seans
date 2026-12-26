@@ -74,13 +74,15 @@ interface Props {
   placeholder?: string;
   ariaLabel: string;
   toolbarHost: HTMLElement | null;
+  inputRef?: React.RefObject<HTMLDivElement>;
 }
 
 type ToolState = Partial<Record<Tool, boolean>>;
 
 /** Редактор текста с панелью форматирования: панель вынесена из прокручиваемой области */
-export function RichEditor({ initial, onChange, placeholder, ariaLabel, toolbarHost }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
+export function RichEditor({ initial, onChange, placeholder, ariaLabel, toolbarHost, inputRef }: Props) {
+  const ownRef = useRef<HTMLDivElement>(null);
+  const ref = inputRef ?? ownRef;
   const [empty, setEmpty] = useState(initial.trim() === '');
   const [state, setState] = useState<ToolState>({});
 
