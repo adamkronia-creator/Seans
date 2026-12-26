@@ -1,7 +1,7 @@
 [data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) {
   --floating-inset: var(--chip-capsule-inset);
   --floating-gap: var(--controls-gap);
-  --floating-chips-height: calc(var(--space-8) + var(--chip-capsule-pad) * 2);
+  --floating-chips-height: var(--chip-capsule-height);
   --floating-controls-space: calc(var(--floating-row) + var(--floating-gap) + var(--floating-chips-height));
   --floating-motion: 120ms ease-out;
 }

@@ -40,6 +40,19 @@ def check_reorder_exit(page):
         expect(page.locator('.screen[data-layer=top] .tabbar__create')).to_have_attribute('data-action', 'plus')
 
 
+def check_chip_fill(row):
+    # Поровну распределяется свободная ширина после учёта подписей и счётчиков.
+    extra = row.evaluate("""row => {
+        const chips = [...row.querySelectorAll(':scope > .chip')];
+        const widths = chips.map(chip => chip.getBoundingClientRect().width);
+        chips.forEach(chip => chip.style.flexGrow = '0');
+        const extra = chips.map((chip, i) => widths[i] - chip.getBoundingClientRect().width);
+        chips.forEach(chip => chip.style.removeProperty('flex-grow'));
+        return extra;
+    }""")
+    assert min(extra) > 0 and max(extra) - min(extra) < 1, extra
+
+
 def check_sheet_controls(panel, picker=True):
     active = panel.locator('.swipe-pager__page:not([inert]) > .send-sheet__recipients')
     field = active.locator('.search-field')
@@ -59,7 +72,9 @@ def check_sheet_controls(panel, picker=True):
     position(tabs, 68)
     if picker:
         first, last = tabs.locator('.chip').all()
-        assert first.bounding_box()['width'] == last.bounding_box()['width']
+        assert abs(first.bounding_box()['x'] - bounds['x'] - 20) < 1
+        assert abs(last.bounding_box()['x'] - first.bounding_box()['x'] - first.bounding_box()['width'] - 8) < 1
+        check_chip_fill(tabs)
         assert abs(last.bounding_box()['x'] + last.bounding_box()['width'] - bounds['x'] - bounds['width'] + 20) < 1
     active.evaluate('el => el.scrollTop = 24')
     position(field, -8)
@@ -189,7 +204,7 @@ def check_picker(page):
         badge = tabs.last.locator('.badge').bounding_box()
         segment = tabs.last.bounding_box()
         assert abs(badge['x'] - segment['x']) < 1 and badge['height'] == badge['width'] == segment['height']
-        assert abs(tabs.first.bounding_box()['width'] - segment['width']) < 1
+        check_chip_fill(picker.locator('.send-sheet__folders'))
         expect(tabs.last.locator('.badge')).to_have_css('outline-style', 'solid')
         active = picker.locator('.swipe-pager__page:not([inert]) > .send-sheet__recipients')
         field = active.locator('input')
@@ -362,6 +377,27 @@ def check_collection_editor(page):
     expect(page.get_by_role('dialog', name='Удалить сборник?')).to_contain_text(name)
 
 
+def check_media_tabs(page, base):
+    for path in ('profile/', 'profile/photos', 'chat/maxim/contact', 'chat/supervision/g'):
+        page.goto('about:blank')
+        page.goto(base + path)
+        row = page.locator('.ptabs[role=tablist]').last
+        row.scroll_into_view_if_needed()
+        page.evaluate('document.fonts.ready')
+        tabs = row.get_by_role('tab')
+        for key, target in [('End', tabs.last), ('Home', tabs.first)]:
+            row.locator('[aria-selected=true]').press(key)
+            expect(target).to_have_attribute('aria-selected', 'true')
+            expect(target).to_be_focused()
+            page.wait_for_function("""row => {
+                const active = row.querySelector('[aria-selected=true]').getBoundingClientRect();
+                const pill = row.querySelector('.chips-pill').getBoundingClientRect();
+                const frame = row.getBoundingClientRect();
+                return active.left >= frame.left && active.right <= frame.right &&
+                    Math.abs(active.left - pill.left) < 1 && Math.abs(active.width - pill.width) < 1;
+            }""", arg=row.element_handle())
+
+
 if __name__ == '__main__':
     dist = Path(__file__).resolve().parents[1] / 'dist'
     if not (dist / 'index.html').exists():
@@ -401,6 +437,11 @@ if __name__ == '__main__':
             expect(field).to_be_focused()
             expect(delivery.locator('.swipe-pager__page:not([inert]) .send-row').first).to_contain_text('Максим')
             page.close()
+        page = browser.new_page(viewport={'width': 320, 'height': 720}, reduced_motion='reduce')
+        page.set_default_timeout(5000)
+        page.add_init_script("if(location.protocol==='http:')localStorage.setItem('seans-bg-color', 'white')")
+        check_media_tabs(page, f'http://127.0.0.1:{server.server_port}/#/')
+        page.close()
         browser.close()
         server.shutdown()
         print('Чипсы, настройки и выбор содержимого проверены в заданиях, тестах и чатах')

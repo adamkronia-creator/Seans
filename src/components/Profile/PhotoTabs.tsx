@@ -1,4 +1,8 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from 'react';
+import { Chip } from '../Chip/Chip';
+import { chipGreen } from '../Chip/collectionPaint';
+import { isWhiteBackground } from '../../utils/appearance';
+import { useChipPill } from '../../utils/useChipPill';
 import { Badge } from '../Badge/Badge';
 import { IconAlbum, IconImage, IconStories } from './ProfileIcons';
 import './PhotoTabs.css';
@@ -14,6 +18,7 @@ export const PHOTO_PATHS: Record<PhotoView, string> = {
 export const PHOTO_VIEWS: readonly PhotoView[] = ['photos', 'albums', 'stories'];
 
 interface PhotoTabsProps {
+  chipRow?: RefObject<HTMLDivElement>;
   value: PhotoView;
   onChange: (view: PhotoView) => void;
   photos: number;
@@ -28,13 +33,15 @@ interface MediaTab<T extends string> {
   Icon: typeof IconImage;
 }
 
-export function MediaTabs<T extends string>({ value, onChange, tabs, label, chipRow }: {
+export function MediaTabs<T extends string>({ value, onChange, tabs, label, chipRow, compact }: {
   value: T;
   onChange: (value: T) => void;
   tabs: readonly MediaTab<T>[];
   label: string;
+  compact?: boolean;
   chipRow?: RefObject<HTMLDivElement>;
 }) {
+  const white = isWhiteBackground();
   const defaultRow = useRef<HTMLDivElement>(null);
   const row = chipRow ?? defaultRow;
   useLayoutEffect(() => {
@@ -70,6 +77,21 @@ export function MediaTabs<T extends string>({ value, onChange, tabs, label, chip
     onChange(tabs[next].id);
   };
 
+  if (white && chipRow) {
+    return (
+      <div ref={row} className="ptabs ptabs--compact screen-header__chips" role="tablist" aria-label={label} data-hscroll>
+        <span className="chips-pill" aria-hidden="true" />
+        {tabs.map(({ id, label, count, Icon }, index) => (
+          <Chip key={id} follow paint={chipGreen} active={value === id}
+            count={compact ? undefined : count} showZero onTabKeyDown={e => moveFocus(e, index)}
+            onClick={() => onChange(id)}>
+            <span className="ptabs__label">{!compact && <Icon aria-hidden="true" />}{label}</span>
+          </Chip>
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div ref={row} className={chipRow ? 'ptabs ptabs--compact screen-header__chips' : 'ptabs'} role="tablist" aria-label={label} data-hscroll>
       {chipRow && <span className="chips-pill" aria-hidden="true" />}
@@ -94,12 +116,17 @@ export function MediaTabs<T extends string>({ value, onChange, tabs, label, chip
   );
 }
 
+export function useMediaChips(compact = false) {
+  const { row, onPosition } = useChipPill();
+  return compact || isWhiteBackground() ? { chipRow: row, onPosition } : {};
+}
+
 /** Разделы собственной галереи с количеством фото, альбомов и историй. */
-export function PhotoTabs({ value, onChange, photos, albums, stories }: PhotoTabsProps) {
+export function PhotoTabs({ chipRow, value, onChange, photos, albums, stories }: PhotoTabsProps) {
   const tabs: MediaTab<PhotoView>[] = [
     { id: 'photos', label: 'Фото', count: photos, Icon: IconImage },
     { id: 'albums', label: 'Альбомы', count: albums, Icon: IconAlbum },
     { id: 'stories', label: 'Истории', count: stories, Icon: IconStories },
   ];
-  return <MediaTabs value={value} onChange={onChange} tabs={tabs} label="Раздел фото" />;
+  return <MediaTabs chipRow={chipRow} value={value} onChange={onChange} tabs={tabs} label="Раздел фото" />;
 }

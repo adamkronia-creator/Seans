@@ -18,6 +18,7 @@ import './styles/layout.css';
 import './styles/sheet.css';
 import './styles/white-theme.css';
 import './styles/navigation.css';
+import './styles/chips.css';
 import { initAppearance } from './utils/appearance';
 import { installHoverTitles } from './utils/hoverTitles';
 import { installInertiaScroll } from './utils/inertiaScroll';

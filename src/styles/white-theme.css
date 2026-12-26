@@ -71,14 +71,6 @@
   box-shadow: 0 var(--hairline) 0 var(--border-subtle);
 }
 
-:root[data-bg='white'] [data-pm] .hist-host .screen-header__chips {
-  background: var(--controls-fill);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-  -webkit-backdrop-filter: var(--controls-blur);
-  backdrop-filter: var(--controls-blur);
-}
-
 :root[data-bg='white'] [data-pm] .screen-header__chips .chip--follow:not(.chip--active, [data-filtered])::before {
   border-color: transparent;
 }
@@ -95,27 +87,13 @@
   box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 12%, transparent);
 }
 
-:root[data-bg='white'] [data-pm] :is(.profile__card, .profile__photos, .profile__stats, .ct__tabs-block):not(.profile__card--joined, .ct__personal > .profile__card, .ct--contact .ct__tabs-block) {
+:root[data-bg='white'] [data-pm] :is(.profile__card, .profile__stats):not(.profile__card--joined, .ct__personal > .profile__card) {
   border: 0;
   box-shadow: var(--glass-shadow-panel);
 }
 
 :root[data-bg='white'] [data-pm] .test-settings__scroll :is(.blank-card, .ts-card):where(:not(.task-settings__materials)) {
   box-shadow: var(--glass-shadow-panel);
-}
-
-/* Внутренние границы капсулы принадлежат первому и последнему чипсам. */
-:root[data-bg='white'] [data-pm] .ts-settings-chips {
-  justify-content: space-between;
-  column-gap: var(--space-1);
-  container-type: inline-size;
-}
-
-@container (max-width: 344px) {
-  :root[data-bg='white'] [data-pm] .ts-settings-chips .chip {
-    padding-inline: var(--space-2);
-    font-size: var(--font-size-sm);
-  }
 }
 
 /* Первый переключатель на 4 px выше строки текста. Совмещаем подпись с началом описания. */

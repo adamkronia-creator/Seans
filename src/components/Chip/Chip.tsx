@@ -1,7 +1,7 @@
 import Close from '../../assets/icons/solar/close.svg?react';
 import { collectionPaint } from './collectionPaint';
 import { reducedMotion } from '../../utils/swipe';
-import { useLayoutEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type KeyboardEventHandler, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { Badge } from '../Badge/Badge';
 import type { Tone } from '../../utils/tone';
 import { askRemoveFolder, useFolderEditing } from '../../data/folderEdit';
@@ -29,6 +29,8 @@ interface ChipProps {
    */
   onLongPress?: (chip: HTMLElement) => void;
   ariaLabel?: string;
+  /** В tablist активная вкладка получает фокус, стрелки переключают соседей. */
+  onTabKeyDown?: KeyboardEventHandler<HTMLButtonElement>;
   /** Дополнительный класс (затемнение пустого раздела и т.п.) */
   className?: string;
   /** За чипсом идут страницы пейджера: цвет перетекает вслед за пальцем (см. followChips) */
@@ -54,7 +56,7 @@ interface ChipProps {
   paint?: FolderPaint;
 }
 
-export function Chip({ children, count, showZero = false, muted = false, active = false, onClick, onLongPress, ariaLabel, className, follow = false, icon, split = false, tone, disabled = false, folder, paint }: ChipProps) {
+export function Chip({ children, count, showZero = false, muted = false, active = false, onClick, onLongPress, ariaLabel, onTabKeyDown, className, follow = false, icon, split = false, tone, disabled = false, folder, paint }: ChipProps) {
   const editing = useFolderEditing(folder?.scope ?? 'chats') && folder !== undefined;
   const button = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
@@ -162,7 +164,11 @@ export function Chip({ children, count, showZero = false, muted = false, active 
       onPointerLeave={onLongPress ? stop : undefined}
       onContextMenu={onLongPress ? onContextMenu : undefined}
       disabled={disabled}
-      aria-pressed={active}
+      role={onTabKeyDown ? 'tab' : undefined}
+      aria-selected={onTabKeyDown ? active : undefined}
+      tabIndex={onTabKeyDown ? (active ? 0 : -1) : undefined}
+      onKeyDown={onTabKeyDown}
+      aria-pressed={onTabKeyDown ? undefined : active}
       aria-label={ariaLabel}
       data-tone={tone}
       style={style}
@@ -179,7 +185,7 @@ export function Chip({ children, count, showZero = false, muted = false, active 
             <span className="chip__label">{children}</span>
           </span>
         </>
-      ) : folder ? (
+      ) : folder || (follow && hasCount && paint) ? (
         <span className="chip__collection-name">{children}</span>
       ) : children}
       {hasCount && <Badge count={count} showZero={showZero} variant={muted ? (active ? 'quiet-inverse' : 'quiet') : active ? 'inverse' : 'neutral'} />}

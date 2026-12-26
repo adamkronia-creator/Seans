@@ -263,7 +263,7 @@ export function SearchHub({
       <div ref={tabs} className="screen-header__chips hub-tabs" data-hscroll role="group" aria-label={pager?.label ?? 'Раздел поиска'}>
         <span className="chips-pill" aria-hidden="true" />
         {categories.map(({ id, label }, i) => (
-          <Chip key={id} tone="chat" follow paint={scope !== 'chats' && isWhiteBackground() ? chipGreen : undefined}
+          <Chip key={id} tone="chat" follow paint={isWhiteBackground() ? chipGreen : undefined}
             active={(drag ?? index) === i}
             onClick={() => setIndex(i)}>{label}</Chip>
         ))}

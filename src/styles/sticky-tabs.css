@@ -28,17 +28,3 @@
     transition: opacity var(--dur-quick) ease;
   }
 }
-
-/* Подложки заполняют свободное место внутри капсулы. Длинный ряд остаётся прокручиваемым. */
-:root[data-bg='white'] [data-pm] .messages[data-collections] .section-tabs .screen-header__chips > .chip {
-  flex-grow: 1;
-
-  & > .chip__collection-name {
-    margin-inline: auto;
-  }
-}
-
-:root[data-bg='white'] [data-pm] :is(.folder-picker, .messages[data-collections]) .section-tabs .chip > .badge {
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-}

@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { useChipPill } from '../../utils/useChipPill';
 import { createPortal } from 'react-dom';
-import { MediaTabs } from '../../components/Profile/PhotoTabs';
+import { MediaTabs, useMediaChips } from '../../components/Profile/PhotoTabs';
 import { IconImage as PhotoIcon, IconStories } from '../../components/Profile/ProfileIcons';
 import { StoryViewer } from '../../components/Stories/Stories';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
@@ -32,7 +31,7 @@ interface Props {
 /** Общие материалы собеседника на вкладках в стиле галереи. */
 export function ContactTabs({ author, root, stories, media, files, links, onCopy, whose = 'собеседника', compactTabs }: Props) {
   const [tab, setTab] = useState<Tab>('Истории');
-  const { row, onPosition } = useChipPill();
+  const { chipRow, onPosition } = useMediaChips(compactTabs);
   const [viewing, setViewing] = useState<{ at: number; x: number; y: number } | null>(null);
   const tabs = [
     { id: 'Истории', label: 'Истории', count: stories.length, Icon: IconStories },
@@ -42,14 +41,14 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
   ] as const;
   return (
     <section className="ct__tabs-block" data-no-swipe-back>
-      <MediaTabs value={tab} onChange={setTab} tabs={tabs} label="Материалы" chipRow={compactTabs ? row : undefined} />
+      <MediaTabs value={tab} onChange={setTab} tabs={tabs} label="Материалы" compact={compactTabs} chipRow={chipRow} />
       <SwipePager
         autoHeight
         animateHeight
         boundedSwipe
         className="ct__pager"
         index={TABS.indexOf(tab)}
-        onPosition={compactTabs ? onPosition : undefined}
+        onPosition={onPosition}
         onIndexChange={(index) => setTab(TABS[index])}
         pages={TABS.map((name) => ({
           key: name,

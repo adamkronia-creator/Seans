@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '../Badge/Badge';
+import { chipGreen } from '../Chip/collectionPaint';
 import { Chip } from '../Chip/Chip';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { SwipePager } from '../SwipePager/SwipePager';
@@ -143,7 +144,7 @@ function ChatActivityList({ empty, items, renderCard }: {
       <div ref={statuses} className="screen-header__chips chat-tests__filters" role="group" aria-label={isTest ? 'Статусы опросников' : 'Статусы заданий'} data-hscroll>
         <span className="chips-pill" aria-hidden="true" />
         {sections.map(({ status, items, title }, position) => (
-          <Chip key={status} follow active={index === position} count={items.length} onClick={() => setFilter(status)}>{title}</Chip>
+          <Chip key={status} follow paint={isWhiteBackground() ? chipGreen : undefined} active={index === position} count={items.length} onClick={() => setFilter(status)}>{title}</Chip>
         ))}
       </div>
       <SwipePager nested index={index} pages={pages} onIndexChange={(next) => setFilter(sections[next].status)} onPosition={moveStatusPill} />

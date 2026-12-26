@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { CATEGORIES } from '../../data/chats';
 import { ME, presenceLabel, avatarOf, byName, contactOf, firstNameOf, nameOf, type Contact } from '../../data/contacts';
 import { useAvatarSrc, useProfile } from '../../data/profile';
+import { isWhiteBackground } from '../../utils/appearance';
 import { initialsAvatar } from '../../utils/initialsAvatar';
 import { squareAvatar } from '../../utils/imageResize';
 import { CropSheet } from '../CropSheet/CropSheet';
@@ -292,7 +293,7 @@ export function ChosenChips({ ids, onRemove, none = 'Выберите людей
       {ids.length === 0 && <p className="gu-chosen__none">{none}</p>}
       {ids.map((id) => (
         <button key={id} type="button" className="gu-chosen__chip" aria-label={`Убрать: ${nameOf(id)}`} onClick={() => onRemove(id)}>
-          <PersonAvatar id={id} size={40} presence={false} />
+          <PersonAvatar id={id} size={isWhiteBackground() ? 32 : 40} presence={false} />
           <span className="gu-chosen__name">{firstNameOf(id)}</span>
         </button>
       ))}

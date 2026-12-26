@@ -9,7 +9,7 @@ import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { CollectionCaption } from '../../components/Profile/CollectionCaption';
 import { AlbumCover } from '../../components/Profile/AlbumCover';
 import { AlbumNameSheet } from '../../components/Profile/AlbumSheets';
-import { PhotoTabs, PHOTO_PATHS, PHOTO_VIEWS, type PhotoView } from '../../components/Profile/PhotoTabs';
+import { PhotoTabs, useMediaChips, PHOTO_PATHS, PHOTO_VIEWS, type PhotoView } from '../../components/Profile/PhotoTabs';
 import { IconAlbum, IconCamera, IconImage, IconPencil, IconStories, IconWallpaper } from '../../components/Profile/ProfileIcons';
 import { BackgroundSheet, PhotoPickSheet } from '../../components/Profile/ProfileSheets';
 import { filesOf, uploadPhotos } from '../../components/Profile/upload';
@@ -79,6 +79,7 @@ export function ProfilePage() {
   const stories = useOwnStories();
   const recentStories = stories.slice(-PHOTOS_SHOWN).reverse();
   const storyMedia = useOwnStoryMedia(recentStories);
+  const { chipRow, onPosition } = useMediaChips();
   const [tab, setTab] = useState<PhotoView>('photos');
   const [newAlbum, setNewAlbum] = useState(false);
   const [qr, setQr] = useState(false);
@@ -269,12 +270,13 @@ export function ProfilePage() {
         <div className="profile__photos">
         <section className="profile__card profile__card--joined" aria-label="Фото и альбомы">
           <header className="profile__card-head profile__card-head--tabs">
-            <PhotoTabs value={tab} onChange={setTab} photos={photos.length} albums={albums.length} stories={stories.length} />
+            <PhotoTabs chipRow={chipRow} value={tab} onChange={setTab} photos={photos.length} albums={albums.length} stories={stories.length} />
           </header>
 
           <SwipePager
             stableHeight
             boundedSwipe
+            onPosition={onPosition}
             index={PHOTO_VIEWS.indexOf(tab)}
             onIndexChange={(index) => setTab(PHOTO_VIEWS[index])}
             pages={[

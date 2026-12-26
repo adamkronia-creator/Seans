@@ -1,0 +1,190 @@
+/* Светлая тема. Капсула обрамляет одну прокручиваемую строку. У отдельных
+   вариантов ответа и фильтров те же чипсы, но они переносятся без общей рамки. */
+:root[data-bg='white'] [data-pm] {
+  --chip-capsule-inset: var(--space-4);
+  --chip-gap: var(--space-2);
+  --chip-content-gap: var(--space-4);
+
+  :is(.screen-header__chips, .tp__tabs) {
+    --controls-blur: blur(var(--space-2));
+    align-items: center;
+    flex-shrink: 0;
+    height: var(--chip-capsule-height);
+    min-width: 0;
+    gap: var(--chip-gap);
+    padding: 0;
+    border: var(--chip-capsule-pad) solid transparent;
+    border-radius: var(--radius-full);
+    background: var(--controls-fill);
+    outline: var(--controls-outline);
+    outline-offset: var(--controls-outline-offset);
+    -webkit-backdrop-filter: var(--controls-blur);
+    backdrop-filter: var(--controls-blur);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* Учитываем длину подписи, поровну раздаём только остаток. */
+  :is(.screen-header__chips, .tp__tabs) > :is(.chip, .tp__tab) {
+    flex: 1 0 auto;
+    height: var(--chip-height);
+    justify-content: center;
+    gap: var(--chip-gap);
+    font: var(--type-body);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+    border-radius: var(--radius-full);
+  }
+
+  .screen-header__chips > .chips-pill {
+    height: var(--chip-height);
+    outline: none;
+  }
+
+  /* Счётчик остаётся у левого края даже при расширении чипса. */
+  .screen-header__chips .chip > .chip__collection-name {
+    margin-inline: auto;
+  }
+
+  :is(.screen-header__chips, .filter-group__chips) > button > .badge {
+    outline: var(--controls-outline);
+    outline-offset: var(--controls-outline-offset);
+  }
+
+  .tp__tabs {
+    display: flex;
+  }
+
+  .chat-tests__filters .chip:not(.chip--counted),
+  .tp__tab {
+    padding-inline: var(--space-3);
+  }
+
+  /* Варианты ответа и фильтры могут занимать несколько строк. */
+  :is(.ct-chips, .pe__chips, .tf-chips, .filter-group__chips, .hub-options) {
+    gap: var(--chip-gap);
+  }
+
+  :is(.ct-chip, .pe__chip, .tf-chip:not(.tf-chip--static), .filter-group__chips .chip,
+      .hub-time, .hub-token, .filter-token:not(.filter-token--reset), .gu-chosen__chip) {
+    min-height: var(--chip-height);
+    height: auto;
+    gap: var(--chip-gap);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    font: var(--type-body);
+    font-weight: var(--font-weight-medium);
+    overflow-wrap: anywhere;
+  }
+
+  :is(.tp__tab, .ct-chip, .pe__chip, .tf-chip:not(.tf-chip--static), .filter-group__chips .chip, .hub-time) {
+    background: var(--action-secondary);
+    color: var(--palette-blue-pressed);
+    border: 0;
+    box-shadow: none;
+  }
+
+  :is(.tp__tab--on, .ct-chip[aria-pressed='true'], .tf-chip--on, .filter-group__chips .chip--active,
+      .gu-chosen__chip, .filter-token:not(.filter-token--reset), .hub-token) {
+    background: var(--picked-fill);
+    color: var(--picked-ink);
+  }
+
+  .filter-group__chips .chip--counted,
+  .gu-chosen__chip {
+    padding: 0 var(--space-3) 0 0;
+  }
+
+  .filter-group__chips .chip > .badge {
+    order: -1;
+    width: var(--chip-height);
+    height: var(--chip-height);
+    padding: 0;
+  }
+
+  .filter-group__chips .chip--active > .badge {
+    background: var(--picked-badge);
+    color: var(--palette-white);
+  }
+
+  .hub-filters {
+    margin-bottom: var(--chip-content-gap);
+  }
+
+  /* Отступ измеряем от капсулы до видимого содержимого. */
+  .chat .chat-tests--catalog {
+    padding-top: calc(var(--chat-top) + var(--controls-gap));
+    gap: var(--chip-content-gap);
+  }
+
+  .hist-host,
+  .messages[data-collections] .swipe-pager__page > :is(.library-page__page, .messages__list) {
+    --header-content-gap: var(--chip-content-gap);
+  }
+
+  .messages[data-library-search] .search-hub .hub-results {
+    padding-top: var(--chip-content-gap);
+    scroll-padding-top: var(--chip-content-gap);
+  }
+
+  .test-feed__links ~ [data-feed-part] {
+    padding-top: var(--chip-content-gap);
+  }
+
+  :is(.ct__tabs-block, .ph-gallery__scroll, .tp:has(> .tp__tabs)) {
+    gap: var(--chip-content-gap);
+  }
+
+  .gu-info .ct__tabs-block {
+    padding: 0;
+    background: none;
+  }
+
+  .ptabs.ptabs--compact {
+    margin: 0;
+  }
+
+  .ct--contact .ptabs.ptabs--compact {
+    margin-inline: var(--chip-capsule-inset);
+  }
+
+  .ptabs__label {
+    display: flex;
+    align-items: center;
+    gap: var(--chip-gap);
+  }
+
+  .ptabs__label svg {
+    font-size: var(--size-icon-sm);
+  }
+
+  .profile__card-head--tabs {
+    padding: 0;
+    margin-bottom: var(--chip-content-gap);
+  }
+
+  .profile__photos {
+    border: 0;
+    box-shadow: none;
+  }
+
+  .profile__photos :is(.profile__grid, .profile__albums, .profile__drop) {
+    margin-top: 0;
+  }
+
+  /* Для коротких подписей на небольшом экране уменьшаем поля, сохраняя высоту. */
+  .ts-settings-chips, .folder-picker .send-sheet__folders {
+    container-type: inline-size;
+  }
+}
+
+@container (max-width: 344px) {
+  :root[data-bg='white'] [data-pm] :is(.ts-settings-chips, .folder-picker .send-sheet__folders) > .chip {
+    padding-inline: var(--space-2);
+    font-size: var(--font-size-sm);
+  }
+
+  :root[data-bg='white'] [data-pm] .folder-picker .send-sheet__folders > .chip--counted {
+    padding-inline-start: 0;
+  }
+}

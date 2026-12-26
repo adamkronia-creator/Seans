@@ -1,6 +1,6 @@
 .test-feed {
   --feed-bar: calc(var(--safe-top) + var(--size-bar));
-  --feed-index: calc(var(--controls-gap) + var(--space-8) + 2 * var(--chip-capsule-pad));
+  --feed-index: calc(var(--controls-gap) + var(--chip-capsule-height));
   position: relative;
   min-height: 0;
   display: flex;

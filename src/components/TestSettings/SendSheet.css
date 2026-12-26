@@ -209,7 +209,7 @@
 [data-pm] .sheet.send-sheet[data-with-tabs] {
   --sheet-max-h: calc(100% - var(--sheet-top));
   --search-row: calc(var(--size-touch) + var(--controls-gap));
-  --folder-row: calc(var(--space-8) + 2 * var(--chip-capsule-pad) + var(--controls-gap));
+  --folder-row: calc(var(--chip-capsule-height) + var(--controls-gap));
   --search-shift: calc(-1 * var(--floating-search-offset, 0px));
   padding-bottom: 0;
 }

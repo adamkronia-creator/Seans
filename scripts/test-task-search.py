@@ -30,6 +30,13 @@ def check_sticky_tabs(page, listing, first):
     expect(listing.locator('.sticky-tabs')).to_have_css('position', 'sticky')
     controls = [field, tabs, first]
     initial = [node.bounding_box()['y'] for node in controls]
+    box, area = tabs.bounding_box(), listing.bounding_box()
+    assert abs(box['x'] - area['x'] - 16) < 1 and abs(area['width'] - box['width'] - 32) < 1
+    assert box['height'] == 40
+    expect(tabs).to_have_css('column-gap', '8px')
+    expect(tabs.locator('.chip').first).to_have_css('height', '32px')
+    content = first.locator('.chat-item__body').first if first.evaluate("el => el.matches('.messages__rows')") else first
+    assert abs(content.bounding_box()['y'] - initial[1] - box['height'] - 16) < 1
 
     # Прокрутка начинается прямо над чипсом. До шапки все три элемента идут вместе.
     page.mouse.move(tabs.bounding_box()['x'] + 40, initial[1] + 20)
