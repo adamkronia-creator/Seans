@@ -10,11 +10,14 @@ import { useDictation } from '../../utils/useDictation';
 import { reducedMotion } from '../../utils/swipe';
 import { guardBack } from '../../router';
 import { useBackHandler } from '../../utils/backHandler';
+import { useLayer } from '../../utils/layer';
 import { EmojiPanel } from './EmojiPanel';
 import { IconClose, IconReply } from '../ChatParts/ChatIcons';
 import { IconAttach, IconEmoji, IconMicrophone } from '../icons';
 import { IconPenNew } from '../GroupUi/GroupIcons';
 import { AttachSheet } from '../AttachSheet/AttachSheet';
+import { composerMotion } from './composerMotion';
+import { watchComposerViewport } from './composerViewport';
 import './MessageInput.css';
 
 const ComposerEmojiPanel = memo(EmojiPanel);
@@ -101,8 +104,8 @@ function useComposerLayout(enabled: boolean, text: string, input: React.RefObjec
       { transform: `translateX(${shift}px)`, clipPath: `inset(0 ${extra}px calc(100% - var(--space-9)) 0)` },
       { transform: 'translateX(0)', clipPath: 'inset(0)' },
     ] : [
-      { transform: `translateX(${-shift}px)` },
-      { transform: 'translateX(0)' },
+      { transform: `translateX(${-shift}px)`, clipPath: `inset(0 0 0 ${shift}px)` },
+      { transform: 'translateX(0)', clipPath: 'inset(0)' },
     ], { duration: 220, easing: 'cubic-bezier(.25,.8,.25,1)' });
     return () => animation.cancel();
   }, [expanded, input]);
@@ -146,103 +149,68 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
 
   const syncHeight = useRef<() => void>();
   const docked = extras && isWhiteBackground();
+  const { top } = useLayer();
   const hasText = text.trim().length > 0;
 
   const { expanded, measureRef } = useComposerLayout(docked && !bar, text, inputRef);
 
   // Панель лежит поверх страницы, поэтому сообщает ей свою высоту: --page-bottom — сколько снизу оставить ленте (панель и промежуток над ней).
   // Высота меняется, когда поле растёт на несколько строк, появляется плашка ответа или открывается панель эмодзи
-  useEffect(() => {
+  useLayoutEffect(() => {
     const wrap = wrapRef.current;
     const page = wrap?.closest<HTMLElement>('.swipe-pager__page');
     if (!wrap || !page) return;
+    const motion = docked ? composerMotion(wrap, page) : null;
     let last = -1;
-    const apply = () => {
-      // Панель выбора временно заменяет поле. Сохраняем отступ и положение ленты.
-      if (last >= 0 && wrap.querySelector('.composer__select')) return;
+    let pageHeight = page.clientHeight;
+    const layout = () => {
       const height = wrap.offsetHeight;
-      if (height === last) return;
+      if (height === last && pageHeight === page.clientHeight) return;
       const first = last < 0;
       last = height;
+      pageHeight = page.clientHeight;
       page.style.setProperty('--page-bottom', `calc(${height}px + var(--space-2))`);
-      page.style.setProperty('--down-gap', 'var(--space-2)'); // кнопке «в конец страницы» до 16 над капсулой не хватает 8
-      // Лента подстраивается под новый отступ после перерисовки; при первом замере её ставит на место сам чат
+      page.style.setProperty('--down-gap', 'var(--space-2)');
       if (!first) layoutRef.current?.();
+    };
+    const apply = () => {
+      // При выборе сообщений сохраняем отступ и положение ленты.
+      if (last >= 0 && wrap.querySelector('.composer__select')) return;
+      if (motion) motion.update(layout);
+      else layout();
     };
     syncHeight.current = apply;
     const observer = new ResizeObserver(apply);
     observer.observe(wrap);
+    if (motion) observer.observe(page);
     apply();
     return () => {
       syncHeight.current = undefined;
       observer.disconnect();
+      motion?.cancel();
       page.style.removeProperty('--page-bottom');
       page.style.removeProperty('--down-gap');
     };
-  }, []);
+  }, [docked]);
 
-  // При показе клавиатуры браузер может одновременно уменьшать видимую
-  // область и сдвигать её к курсору. Следим за обоими краями в том же кадре.
   useLayoutEffect(() => {
-    const viewport = window.visualViewport;
     const wrap = wrapRef.current;
     const field = inputRef.current;
     const chat = wrap?.closest<HTMLElement>('.chat');
-    if (!docked || !viewport || !wrap || !field || !chat || active === false) return;
-    const resize = () => layoutRef.current?.();
-    let inset = 0;
-    let followTimer: number | undefined;
-    const stopFollowing = () => wrap.removeAttribute('data-keyboard-moving');
-    const fit = () => {
-      // После blur клавиатура может ещё уезжать. Не опускаем поле раньше неё.
-      const tracking = document.activeElement === field || wrap.hasAttribute('data-keyboard');
-      const height = document.documentElement.clientHeight;
-      const hidden = height - viewport.height;
-      const keyboard = tracking && viewport.scale === 1 && hidden > 1;
-      const top = keyboard ? Math.max(0, viewport.offsetTop + window.scrollY) : 0;
-      chat.style.setProperty('--chat-pan', top ? `${top}px` : '');
-
-      const next = keyboard ? hidden : 0;
-      if (next === inset) return;
-      // Некоторые браузеры передают каждый кадр клавиатуры, другие — только
-      // конечную высоту. Сглаживаем только большой скачок за один кадр.
-      const follow = viewport.scale !== 1 || Math.abs(next - inset) < Math.min(150, height / 4);
-      window.clearTimeout(followTimer);
-      wrap.toggleAttribute('data-keyboard-moving', follow);
-      if (follow) followTimer = window.setTimeout(stopFollowing, 80);
-      inset = next;
-      wrap.style.setProperty('--composer-keyboard', inset ? `${inset}px` : '');
-      wrap.toggleAttribute('data-keyboard', keyboard);
-    };
+    if (!docked || !top || !wrap || !field || !chat || active === false) return;
+    const stop = watchComposerViewport(field, wrap, chat, () => syncHeight.current?.());
     const observer = new ResizeObserver(() => revealCaret(field, savedRange.current));
     observer.observe(field);
-    window.addEventListener('resize', resize);
-    window.addEventListener('scroll', fit);
-    fit();
-    viewport.addEventListener('resize', fit);
-    viewport.addEventListener('scroll', fit);
-    field.addEventListener('focus', fit);
-    field.addEventListener('blur', fit);
     return () => {
       observer.disconnect();
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('scroll', fit);
-      window.clearTimeout(followTimer);
-      stopFollowing();
-      chat.style.removeProperty('--chat-pan');
-      viewport.removeEventListener('resize', fit);
-      viewport.removeEventListener('scroll', fit);
-      field.removeEventListener('focus', fit);
-      field.removeEventListener('blur', fit);
-      wrap.style.removeProperty('--composer-keyboard');
-      wrap.removeAttribute('data-keyboard');
+      stop();
     };
-  }, [docked, active, !!bar]);
+  }, [docked, top, active, !!bar]);
 
   // В плавающей панели закрытие по-прежнему анимируется сдвигом всей ленты.
   useLayoutEffect(() => {
     if (docked && closingEmoji) {
-      // Высота плавно меняется в CSS. При быстром повторном открытии сохраняем список.
+      // До конца сдвига сохраняем сетку эмодзи на экране.
       const id = window.setTimeout(() => setClosingEmoji(false), 260);
       return () => window.clearTimeout(id);
     }
@@ -276,7 +244,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   // Выбран ответ: фокус в поле, ленту удерживаем внизу после появления плашки
   useEffect(() => {
     if (!reply) return;
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: docked });
     requestAnimationFrame(() => onLayoutChange?.());
   }, [reply]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -294,7 +262,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       editing.current = true;
       writeProse(el, edit.text);
       setText(edit.text);
-      el.focus();
+      el.focus({ preventScroll: docked });
       const range = endOfInput(el);
       const sel = window.getSelection();
       sel?.removeAllRanges();
@@ -347,14 +315,19 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     saveRange();
   });
 
+  const lastSent = useRef(-Infinity);
   const submit = () => {
     if (!hasText) return;
     if (onSend(text.trim()) === false) return;
+    lastSent.current = performance.now();
     setText('');
     savedRange.current = null;
-    // Фокус остаётся в поле, чтобы можно было сразу писать дальше
-    inputRef.current?.focus();
-    if (emojiOpen) setPanel(false);
+    // После отправки сохраняем выбранный способ ввода. Принудительный
+    // focus снова открывает клавиатуру, даже если пользователь её скрыл.
+    if (!docked) {
+      inputRef.current?.focus();
+      if (emojiOpen) setPanel(false);
+    }
   };
 
   // Обычный Enter создаёт абзац и в чате, и в заметках.
@@ -526,7 +499,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
             onChange={(next) => {
               setText(next);
               saveRange();
-              requestAnimationFrame(() => onLayoutChange?.());
+              if (!docked) requestAnimationFrame(() => onLayoutChange?.());
             }}
             onPasteCapture={allowFiles ? e => {
               if (!e.clipboardData.files.length) return;
@@ -620,7 +593,11 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
           </RoundButton>
         ) : (
           <RoundButton key={docked ? 'action' : 'mic'} settled={settled.current} className="composer__round composer__mic"
-            aria-label={listening ? 'Остановить диктовку' : 'Надиктовать текст'} aria-pressed={listening} onClick={toggleMic}>
+            aria-label={listening ? 'Остановить диктовку' : 'Надиктовать текст'} aria-pressed={listening} onClick={e => {
+              // Повторное касание «Отправить» не должно запускать диктовку.
+              if (docked && e.detail && performance.now() - lastSent.current < 300) return;
+              toggleMic();
+            }}>
             <IconMicrophone />
           </RoundButton>
         )}

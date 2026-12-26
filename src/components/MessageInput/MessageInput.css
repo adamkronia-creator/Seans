@@ -184,7 +184,7 @@
 /* При возврате к набору фокус появляется раньше экранной клавиатуры.
    Пока эмодзи закрываются, сохраняем их место, чтобы поле не ныряло вниз. */
 @media (pointer: coarse) {
-  .composer-wrap--dock:has(> .composer-picker[inert]):has(.composer__input:focus) {
+  .composer-wrap--dock:not([data-keyboard]):has(> .composer-picker[inert]):has(.composer__input:focus) {
     --picker-height: var(--picker-size);
   }
 }
@@ -202,6 +202,22 @@
   margin-top: calc(-1 * var(--space-2));
   overflow: clip;
   background: var(--palette-white);
+}
+
+/* При закрытии высота уже пересчитана, а содержимое ещё уезжает вниз. */
+.composer-wrap--dock .composer-picker[inert] {
+  overflow: visible;
+  pointer-events: none;
+}
+
+.composer-wrap--dock::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 100dvh;
+  background: var(--palette-white);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .composer-wrap--dock .emoji-panel {
@@ -236,10 +252,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .composer-wrap--dock {
     --move: 220ms var(--ease-ios);
-  }
-
-  .composer-wrap--dock:not([data-keyboard-moving]) .composer-picker {
-    transition: height 260ms cubic-bezier(.32, .08, .24, 1);
   }
 
   .composer-wrap--dock .composer[data-expanded] .composer__input {

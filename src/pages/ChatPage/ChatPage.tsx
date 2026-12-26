@@ -680,10 +680,13 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
   const onFeedScroll = () => {
     const el = listRef.current;
     if (!el) return;
+    // После отправки плавная прокрутка ещё догоняет новую реплику.
+    // Если в этот момент выехала клавиатура, сохраняем привязку к концу.
+    const following = atBottom.current && el.scrollTop > feedY.current && isWhiteBackground();
     feedY.current = el.scrollTop;
     const d = el.scrollHeight - el.scrollTop - el.clientHeight;
-    atBottom.current = latest && d < 80;
-    setShowDown(!latest || d > 240);
+    atBottom.current = latest && (d < 80 || following);
+    setShowDown(!latest || (!following && d > 240));
     shiftWindow();
     if (atBottom.current) setUnseen(0);
   };
