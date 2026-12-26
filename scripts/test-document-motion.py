@@ -75,7 +75,20 @@ def check(page, base, task, reduced):
         page.wait_for_timeout(390)
         expect(feed.locator('.chip--active')).to_have_text('Шкалы')
     else:
-        expect(feed.locator('.tf-entry-panel').first).to_be_visible()
+        expect(tabs).to_have_text(['Начало', 'Задание', 'Окончание'])
+        scores = feed.locator('.tf-slider')
+        expect(scores).to_have_count(2)
+        for score in scores.all():
+            expect(score.locator('input')).to_be_disabled()
+            expect(score.locator('.tf-slider__ends span')).to_have_text(['Совсем нет', 'Максимальная оценка'])
+        for index, title in [(1, 'Время для беспокойства'), (2, 'Комментарий'), (0, 'Пример выполнения')]:
+            tabs.nth(index).click()
+            page.wait_for_timeout(430)
+            expect(feed.locator('.chip--active')).to_have_text(tabs.nth(index).inner_text())
+            block = feed.get_by_role('heading', name=title, exact=True).last
+            expect(block).to_be_in_viewport()
+            bar = feed.locator('.test-feed__links').bounding_box()
+            assert bar['y'] + bar['height'] <= block.bounding_box()['y'] <= bar['y'] + bar['height'] + 64
     screen.locator('.test-feed__back').click()
     expect(feed.locator('.chip--active')).to_have_text('Материалы')
     assert abs(feed.evaluate('e => e.scrollTop') - position) < 2

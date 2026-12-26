@@ -14,7 +14,7 @@
 }
 
 [data-pm] .catalog-library[data-library-search] .catalog-search .search-field,
-[data-pm] .catalog-library[data-library-search] .hub-tabs {
+:root:not([data-bg='white']) [data-pm] .catalog-library[data-library-search] .hub-tabs {
   background: color-mix(in srgb, var(--palette-white) 90%, transparent);
   outline: var(--hairline) solid var(--divider);
   box-shadow: none;

@@ -46,12 +46,15 @@ export function TestSettingsFeed({ setup, description, materials, locked, ...nav
   ]} />;
 }
 
-export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBack, sections }: FeedNavigation & {
+export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBack, sections, endAnchor }: FeedNavigation & {
   phase: string;
   hideCover?: boolean;
   sections: [string, ReactNode][];
+  /** Начало заключительной части может находиться в последней записи бланка. */
+  endAnchor?: (previous: HTMLElement) => HTMLElement | undefined;
 }) {
   const indexed = sections.length > 1;
+  const anchor = useRef<HTMLElement>();
   const jumping = useRef(false);
   const scroll = usePanelMotion<HTMLDivElement>();
   const bar = useRef<HTMLElement>(null);
@@ -71,6 +74,10 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBa
     const links = page.querySelector<HTMLElement>('.test-feed__links');
     const intro = page.querySelector<HTMLElement>('.test-feed__intro')!;
     const parts = Array.from(page.querySelectorAll<HTMLElement>('[data-feed-part]'));
+    const last = parts[parts.length - 1];
+    const previous = parts[parts.length - 2];
+    anchor.current = previous && endAnchor?.(previous);
+    let lead = 0;
     let settle: number | undefined;
     const release = () => {
       window.clearTimeout(settle);
@@ -92,11 +99,34 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBa
         return;
       }
       const end = y + page.clientHeight >= page.scrollHeight - 1;
-      setActive(end ? parts.length - 1 : parts.reduce((current, part, i) => edge >= part.offsetTop ? i : current, 0));
+      const index = parts.reduce((current, part, i) => {
+        const top = part === last ? part.offsetTop - lead : part.offsetTop;
+        return edge >= top ? i : current;
+      }, 0);
+      // В задании из одного блока обе ссылки ведут к одному и тому же ответу.
+      if (lead && last.offsetTop - lead === previous.offsetTop && Math.abs(edge - previous.offsetTop) <= 2) {
+        setActive(current => current === parts.length - 1 ? current : parts.length - 2);
+      } else {
+        setActive(end ? parts.length - 1 : index);
+      }
     };
+    // В отчёте окончание начинается внутри заполненного бланка. Учитываем
+    // вложенные записи и не добавляем лишний экран после последнего ответа.
+    const measure = () => {
+      if (!anchor.current) return;
+      let top = 0;
+      for (let node: HTMLElement | null = anchor.current; node && node !== page; node = node.offsetParent as HTMLElement | null) {
+        top += node.offsetTop;
+      }
+      const gap = parseFloat(getComputedStyle(last).paddingTop) || 0;
+      lead = Math.max(0, last.offsetTop - top + gap);
+      last.style.setProperty('--feed-lead', lead + 'px');
+    };
+    measure();
     page.scrollTop = position.current;
     sync();
-    const observer = new ResizeObserver(sync);
+    const observer = new ResizeObserver(() => { measure(); sync(); });
+    if (anchor.current) observer.observe(anchor.current);
     if (links) observer.observe(links);
     [page, head, intro, ...parts].forEach(part => observer.observe(part));
     const interrupt = () => {
@@ -118,14 +148,14 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBa
       page.removeEventListener('keydown', interrupt);
       observer.disconnect();
     };
-  }, [position, hideCover, indexed]);
+  }, [position, hideCover, indexed, endAnchor]);
 
   function jump(index: number) {
     const page = scroll.current;
     const part = page?.querySelector<HTMLElement>(`[data-feed-part="${index}"]`);
     if (!page || !part) return;
     setActive(index);
-    if (white) return moveToPanel(page, part);
+    if (white) return moveToPanel(page, part, 'start', index === sections.length - 1 ? anchor.current : undefined);
     jumping.current = true;
     // Меняем только положение ленты, даже если ниже видимой области есть другие слои.
     const inset = parseFloat(getComputedStyle(page).scrollPaddingTop) || 0;

@@ -301,6 +301,20 @@
   appearance: none;
 }
 
+.tf-slider__range:disabled {
+  opacity: 1;
+  pointer-events: none;
+}
+
+.tf-rating-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
 .tf-slider__range:focus {
   outline: 0;
 }

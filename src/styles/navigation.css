@@ -89,9 +89,29 @@
   --side: var(--space-16);
 }
 
+:root[data-bg='white'] [data-pm] .nav-row.chat__top {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--space-2);
+}
+
 :root[data-bg='white'] [data-pm] .nav-row .chat__peer {
-  max-width: 100%;
-  justify-content: center;
+  justify-self: stretch;
+  justify-content: flex-start;
+  gap: var(--space-4);
+}
+
+:root[data-bg='white'] [data-pm] .nav-row .chat__who {
+  gap: var(--list-copy-gap);
+}
+
+:root[data-bg='white'] [data-pm] .nav-row .chat__name {
+  font: var(--type-list-title);
+  text-align: start;
+}
+
+:root[data-bg='white'] [data-pm] .nav-row .chat__status {
+  font: var(--type-list-preview);
+  text-align: start;
 }
 
 :root[data-bg='white'] [data-pm] .nav-row > :is(.fp__back, .chat__action, .pe__back):not(:focus-visible) {

@@ -31,6 +31,14 @@ def check_catalog(page, url):
     expect(listing.locator('.test-card').first).to_be_visible()
     page.evaluate('document.fonts.ready')
 
+    # До скрытия поля все три элемента должны смещаться синхронно.
+    controls = [catalog.locator('.catalog-search .search-field'), catalog.locator('.chats-header .screen-header__chips'),
+                listing.locator('.lib-card[data-item]').first]
+    initial = [node.bounding_box()['y'] for node in controls]
+    listing.evaluate('el => { el.scrollTop = 24; return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))) }')
+    for node, y in zip(controls, initial):
+        assert abs(y - node.bounding_box()['y'] - 24) < 1
+
     # Проверяем координату материала, а не только scrollTop. Расчётная высота
     # скрытых карточек могла сдвинуть конец ленты после смены вида.
     listing.evaluate('el => el.scrollTop = el.scrollHeight')
@@ -65,8 +73,19 @@ def check_catalog(page, url):
     expect(catalog.locator('.library-selection__title .badge')).to_have_text('2')
 
     # Поиск временно управляет панелью действий, выбор восстанавливается после закрытия.
+    def chip_style(row):
+        return row.evaluate('''el => {
+            const active = getComputedStyle(el.querySelector('.chip--active'));
+            const inactive = getComputedStyle(el.querySelector('.chip:not(.chip--active)'));
+            return [getComputedStyle(el).backgroundColor, getComputedStyle(el.querySelector('.chips-pill')).backgroundColor,
+                    active.color, inactive.color, active.height, active.font];
+        }''')
+
     field = catalog.locator('.catalog-search input')
+    colors = chip_style(controls[1])
     field.click()
+    expect(catalog.locator('.hub-tabs .chip--active')).to_be_visible()
+    assert chip_style(catalog.locator('.hub-tabs')) == colors
     field.fill('тревога')
     expect(catalog.locator('.library-send')).to_be_hidden()
     catalog.locator('.search-hub .filter-dock button[aria-label^="Показать"]').click()

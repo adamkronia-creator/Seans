@@ -8,6 +8,8 @@ import { useLayer } from '../../utils/layer';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { IconBookmarkMk } from '../ChatItem/ChatIcons';
 import { Badge } from '../Badge/Badge';
+import { chipGreen } from '../Chip/collectionPaint';
+import { isWhiteBackground } from '../../utils/appearance';
 import { Chip } from '../Chip/Chip';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import './SearchHub.css';
@@ -261,7 +263,8 @@ export function SearchHub({
       <div ref={tabs} className="screen-header__chips hub-tabs" data-hscroll role="group" aria-label={pager?.label ?? 'Раздел поиска'}>
         <span className="chips-pill" aria-hidden="true" />
         {categories.map(({ id, label }, i) => (
-          <Chip key={id} tone="chat" follow active={(drag ?? index) === i}
+          <Chip key={id} tone="chat" follow paint={scope !== 'chats' && isWhiteBackground() ? chipGreen : undefined}
+            active={(drag ?? index) === i}
             onClick={() => setIndex(i)}>{label}</Chip>
         ))}
       </div>

@@ -50,14 +50,15 @@ export function movingTo(page: HTMLElement) {
 }
 
 /** Короткий переход внутри текущей ленты. Через десятки вопросов не прокручиваем. */
-export function moveToPanel(page: HTMLElement, target: HTMLElement, align: ScrollLogicalPosition = 'start') {
+export function moveToPanel(page: HTMLElement, target: HTMLElement, align: ScrollLogicalPosition = 'start', anchor?: HTMLElement) {
   cancelPanelMove(page);
-  target.closest(panels)?.getAnimations().find(a => a.id === 'panel-enter')?.cancel();
+  const startNode = anchor ?? target;
+  startNode.closest(panels)?.getAnimations().find(a => a.id === 'panel-enter')?.cancel();
   const style = getComputedStyle(page);
-  const inset = parseFloat(style.scrollPaddingTop) || 0;
+  const inset = (parseFloat(style.scrollPaddingTop) || 0) + (anchor ? parseFloat(getComputedStyle(target).paddingTop) : 0);
   const bottom = parseFloat(style.scrollPaddingBottom) || parseFloat(style.paddingBottom) || 0;
   const from = page.scrollTop;
-  const top = target.getBoundingClientRect().top - page.getBoundingClientRect().top + from;
+  const top = startNode.getBoundingClientRect().top - page.getBoundingClientRect().top + from;
   const room = Math.max(0, page.clientHeight - inset - bottom - target.offsetHeight);
   // Новая строка должна целиком поместиться над кнопками. Видимую строку не двигаем.
   const spare = align === 'nearest' ? room : align === 'center' ? room / 2 : 0;
@@ -72,7 +73,7 @@ export function moveToPanel(page: HTMLElement, target: HTMLElement, align: Scrol
   // Чипс можно нажать, пока раскрываются параметры дневника или поле сообщения.
   // Их высота ещё меняется, поэтому следим за положением раздела до конца раскрытия.
   const section = target.hasAttribute('data-feed-part');
-  const resizing = section ? Array.from(page.querySelectorAll('.collapse')).flatMap(el => el.getAnimations()) : [];
+  const resizing = section && !anchor ? Array.from(page.querySelectorAll('.collapse')).flatMap(el => el.getAnimations()) : [];
   if (Math.abs(delta) < 2 && !resizing.length) {
     page.scrollTop = to;
     return;
@@ -101,7 +102,7 @@ export function moveToPanel(page: HTMLElement, target: HTMLElement, align: Scrol
   page.addEventListener('keydown', cancel);
   if (far) {
     page.scrollTop = to;
-    const items = section ? Array.from(target.children).slice(0, 3) : [target];
+    const items = section && !anchor ? Array.from(target.children).slice(0, 3) : [startNode];
     items.forEach((item, index) => reveal(item, Math.sign(delta) * 16, index * 30));
   }
   frame = requestAnimationFrame(tick);

@@ -181,7 +181,7 @@ function Slider({
   descriptionId,
 }: {
   value: number | undefined;
-  onChange: (v: number) => void;
+  onChange?: (v: number) => void;
   label: string;
   min?: number;
   top: number;
@@ -201,6 +201,7 @@ function Slider({
     <div className={`tf-slider${value === undefined ? ' tf-slider--unset' : ''}`} style={tone ? ({ '--tone': tone } as CSSProperties) : undefined}>
       <input
         type="range"
+        disabled={!onChange}
         className="tf-slider__range"
         onPointerDown={(event) => {
           // На сенсорном экране range сам не снимает фокус с параметра варианта.
@@ -219,12 +220,12 @@ function Slider({
         onChange={(e) => {
           const number = Math.min(Number(e.target.value), cap);
           if (exercise && number !== value && (number === min || number === cap)) tap();
-          onChange(number);
+          onChange?.(number);
         }}
         // Нажатие на начальную позицию не меняет значение input, но считается выбором.
-        onPointerUp={(e) => value === undefined && onChange(Math.min(Number(e.currentTarget.value), cap))}
+        onPointerUp={(e) => value === undefined && onChange?.(Math.min(Number(e.currentTarget.value), cap))}
         onKeyDown={(e) => {
-          if (e.key === 'Home' && value === undefined) onChange(min);
+          if (e.key === 'Home' && value === undefined) onChange?.(min);
         }}
       />
       {initial !== undefined && <span className="prior-track" aria-hidden="true">
@@ -243,7 +244,7 @@ function Slider({
 /** Ползунок процентов (0–100, шаг 5) */
 function PercentSlider({ value, onChange, label, max = 100, tone, descriptionId }: {
   value: number | undefined;
-  onChange: (v: number) => void;
+  onChange?: (v: number) => void;
   label: string;
   max?: number;
   tone?: string;
@@ -359,6 +360,16 @@ function Factors({ field, list, onChange, descriptionId }: {
   const { listRef, keys } = useDiaryRows(rows.length);
 
   if (!onChange) {
+    if (isWhiteBackground() && list.length) return (
+      <ul className="tf-rating-list">
+        {list.map((factor, i) => (
+          <li className="tf-diary-rating" key={i}>
+            <Answer text={factor.name} />
+            <PercentSlider value={factor.percent} label={`Доля фактора ${i + 1}`} tone={colorOf(i)} />
+          </li>
+        ))}
+      </ul>
+    );
     return list.length ? (
       <ul className="tf-legend">
         {list.map((factor, i) => (
@@ -481,6 +492,17 @@ function List({ field, rows, onChange, scope, ratings }: { field: ListField; row
   if (!onChange) {
     const filled = rows.map((line, index) => ({ line: line.trim(), score: ratings?.[index], number: index + 1 }))
       .filter(({ line, score }) => line || score != null);
+    if (field.rating && filled.length && isWhiteBackground()) return (
+      <ul className="tf-rating-list">
+        {filled.map(({ line, score, number }) => (
+          <li className="tf-diary-rating" key={number}>
+            <Answer text={line || `${field.item ?? field.label} ${number}`} />
+            {score != null && <Slider min={1} top={10} step={1} value={score} text={(v) => `${v}/10`}
+              label={named(scope, line ? `Оценка: ${line}` : `Оценка эмоции ${number}`)} />}
+          </li>
+        ))}
+      </ul>
+    );
     return filled.length > 0 ? (
       <ul className="tf-bullets">
         {filled.map(({ line, score, number }) => (
@@ -727,7 +749,7 @@ function EntryPanel({ title, field, section, instructions, letter, example, show
       </Collapse>
     )}>
       {(descriptionId) => <>
-        {exercise?.id === 'good-enough' && field.id === 'takeaway' && <PredictionReview values={entry} />}
+        {onChange && exercise?.id === 'good-enough' && field.id === 'takeaway' && <PredictionReview values={entry} />}
         {field.kind === 'text' && field.schedule ? (
           <ActivitySchedule label={named(scope, label)} value={textAnswerOf(field, entry)}
             onChange={onChange && ((text) => onChange(withTextAnswer(field, entry, text)))} />
@@ -798,6 +820,7 @@ interface FieldProps {
 function FieldBody({ field, number, values, onChange, scope, outlined, panel, descriptionId }: FieldProps) {
   const inputId = useId();
   const exercise = useContext(Exercise);
+  const showSlider = (value?: number) => onChange || (isWhiteBackground() && value !== undefined);
   const text = field.kind === 'text' ? textAnswerOf(field, values) : values.text[field.id] ?? '';
   const setText = (value: string) => onChange?.(field.kind === 'text'
     ? withTextAnswer(field, values, value)
@@ -879,19 +902,19 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
         const min = field.display === 'ten-point' ? 1 : 0;
         const score = value === undefined ? undefined : min ? tenPointRating(value) : Math.round(value / 10);
         const format = (rating: number) => `${rating}/10`;
-        return onChange ? (
+        return showSlider(score) ? (
           <div className="tf-diary-rating">
             <Slider min={min} top={10} step={1} value={score} label={named(scope, field.label)} descriptionId={descriptionId}
               initial={exercise?.id === 'evidence' && field.id === 'after' ? values.percent.before : undefined}
-              text={format} onChange={(next) => setPercent(next * 10)} />
+              text={format} onChange={onChange && ((next) => setPercent(next * 10))} />
           </div>
         ) : score === undefined ? <p className="tf-empty">Не заполнено</p> : <p className="task-answer">{format(score)}</p>;
       }
       return (
         <div className={panel || outlined ? 'tf-q tf-diary-rating' : 'tf-q'}>
           {!panel && <Ask label={field.label} hint={field.hint} />}
-          {onChange ? (
-            <PercentSlider value={value} label={named(scope, field.label)} descriptionId={descriptionId} onChange={setPercent} />
+          {showSlider(value) ? (
+            <PercentSlider value={value} label={named(scope, field.label)} descriptionId={descriptionId} onChange={onChange && setPercent} />
           ) : value === undefined ? (
             <p className="tf-empty">Не заполнено</p>
           ) : (
@@ -914,7 +937,7 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
       return (
         <div className={panel || outlined ? 'tf-q tf-diary-rating' : 'tf-q'}>
           {!panel && <Ask label={field.label} hint={field.hint} />}
-          {onChange ? (
+          {showSlider(value) ? (
             <Slider
               value={value}
               min={field.min}
@@ -924,7 +947,7 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
               ends={[field.low || TASK_SCALE_LOW, field.high || TASK_SCALE_HIGH]}
               label={named(scope, field.label)}
               descriptionId={descriptionId}
-              onChange={(v) => onChange({ ...values, scale: { ...values.scale, [field.id]: v } })}
+              onChange={onChange && ((v) => onChange({ ...values, scale: { ...values.scale, [field.id]: v } }))}
             />
           ) : value === undefined ? (
             <p className="tf-empty">Не заполнено</p>
@@ -950,13 +973,17 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
           {!panel && (!onChange || field.item || rows.length > 1) && <Ask label={field.label} hint={field.hint} />}
           <List field={field} rows={rows} scope={scope} ratings={values.listRatings?.[field.id]}
             onChange={onChange && ((next) => onChange({ ...values, list: { ...values.list, [field.id]: next } }))} />
-          {!onChange && legacyRating !== undefined && (
+          {!onChange && legacyRating !== undefined && (isWhiteBackground() ? (
+            <div className="tf-diary-rating">
+              <PercentSlider value={legacyRating} label="Сила эмоции" />
+            </div>
+          ) : (
             <div className="task-answer tf-intensity">
               Сила эмоции: {legacyRating}%
               <span role="meter" aria-label="Сила эмоции" aria-valuenow={legacyRating} aria-valuetext={`${legacyRating}%`}
                 aria-valuemin={0} aria-valuemax={100} style={{ '--pos': `${legacyRating}%` } as CSSProperties} />
             </div>
-          )}
+          ))}
         </div>
       );
     }
@@ -1162,7 +1189,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         if (section.layout === 'comment') {
           if (!options.comment) return null;
           panel = (action, textEditor) => (
-            <FormPanel key={section.id} action={action} textEditor={textEditor} title={section.title} diary={outlined} instructions={section.instructions}
+            <FormPanel key={section.id} action={action} textEditor={textEditor} className="tf-completion" title={section.title} diary={outlined} instructions={section.instructions}
               example={options.examples === false ? undefined : section.example}>
               {(descriptionId) => onChange ? (
                 <DiaryAnswer id={commentId} label="Ваш комментарий" placeholder="Ваш ответ" descriptionId={descriptionId}
@@ -1173,7 +1200,8 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         } else if (section.layout === 'state' || section.layout === 'mood') {
           if (section.layout === 'state' && !options.state) return null;
           panel = (action, textEditor) => (
-            <FormPanel key={section.id} action={action} textEditor={textEditor} className="tf-entry-panel--state" title={section.title} diary={outlined} instructions={section.instructions}
+            <FormPanel key={section.id} action={action} textEditor={textEditor}
+              className={section.layout === 'state' ? 'tf-entry-panel--state tf-completion' : 'tf-entry-panel--state'} title={section.title} diary={outlined} instructions={section.instructions}
               example={options.examples === false ? undefined : section.example}>
               {(descriptionId) => section.layout === 'state' ? stateScale(descriptionId) : (
                 <AnswerTiles mood groupLabel="Оценка состояния" labels={data.blank.state} value={values.choice[section.id]?.[0]} descriptionId={descriptionId}
@@ -1202,7 +1230,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         return decorate ? decorate(section.id, section.title, panel, undefined, isQuestion(section.fields)) : panel();
       })}
       {!data.blank.variantLayout && options.comment && (!only || wholePage || ids.includes('comment')) && (panelLayout ? (
-        <FormPanel title="Комментарий" diary={outlined}
+        <FormPanel className="tf-completion" title="Комментарий" diary={outlined}
           instructions={[data.blank.commentHint.replace(/[^.!?…]$/, '$&.')]}>
           {(descriptionId) => onChange ? (
             <DiaryAnswer id={commentId} label="Ваш комментарий" placeholder="Ваш ответ" descriptionId={descriptionId}
@@ -1222,7 +1250,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         </CollapseCard>
       ))}
       {!data.blank.variantLayout && options.state && (!only || wholePage || ids.includes('state')) && (panelLayout ? (
-        <FormPanel className="tf-entry-panel--state" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} diary={outlined}
+        <FormPanel className="tf-entry-panel--state tf-completion" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} diary={outlined}
           instructions={[data.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.']}>{stateScale}</FormPanel>
       ) : (
         <CollapseCard title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'}>

@@ -141,7 +141,7 @@
 
 /* Даже короткий последний раздел можно прокрутить до строки чипсов. */
 .test-feed [data-feed-part]:last-child {
-  min-height: calc(100% - var(--feed-bar) - var(--feed-index));
+  min-height: calc(100% - var(--feed-bar) - var(--feed-index) - var(--feed-lead, 0px));
   align-content: start;
 }
 

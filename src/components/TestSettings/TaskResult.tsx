@@ -1,3 +1,4 @@
+import { isWhiteBackground } from '../../utils/appearance';
 import { useRef } from 'react';
 import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
@@ -8,6 +9,7 @@ import { findClientTaskResult } from '../../data/clientTaskResults';
 import { findLibraryTask, type LibraryTask } from '../../data/library';
 import { useTaskResult, type TaskInfo } from '../../data/selfTask';
 import { formText, JOURNAL_FORM, progressOf, taskSettings, type TaskFormOptions, type TaskSettingsData, type TaskValues } from '../../data/taskSettings';
+import { Exercise } from './TaskMotion';
 import { TaskForm } from './TaskForm';
 import { SettingsPanel } from './SettingsPanels';
 import { TestFeed, TestInfoRow } from './TestSettingsFeed';
@@ -85,38 +87,51 @@ export function TaskReport({ task, data, form, values, options, info, record, on
     ...(data.summary?.(values) ?? []),
   ];
 
-  const content = (
-    <>
-      <SettingsPanel title={example ? 'Пример выполнения' : 'Общая информация:'}>
-        <ul className="ts-rows ts-info-rows">
-          {rows.map(row => (
-            <TestInfoRow key={row.label} icon={'icon' in row ? row.icon : 'clipboard'} label={row.label} value={row.value} />
+  const introduction = (
+    <SettingsPanel title={example ? 'Пример выполнения' : 'Общая информация:'}>
+      <ul className="ts-rows ts-info-rows">
+        {rows.map(row => (
+          <TestInfoRow key={row.label} icon={'icon' in row ? row.icon : 'clipboard'} label={row.label} value={row.value} />
+        ))}
+      </ul>
+    </SettingsPanel>
+  );
+  const white = isWhiteBackground();
+  const answers = (
+    <Exercise.Provider value={white ? { id: task.variantBaseId ?? task.id, values } : null}>
+      <TaskForm data={data} form={form} options={display} values={values} />
+    </Exercise.Provider>
+  );
+  const notes = example && data.example.notes.length > 0 && (
+    <SettingsPanel title="Что можно отметить">
+      <div className="task-pad">
+        <ul className="ts-scale__list task-notes">
+          {data.example.notes.map((note) => (
+            <li key={note}>
+              <span className="ts-dot ts-dot--text" />
+              {note}
+            </li>
           ))}
         </ul>
-      </SettingsPanel>
-      <TaskForm data={data} form={form} options={display}
-        values={values} />
-      {example && data.example.notes.length > 0 && (
-        <SettingsPanel title="Что можно отметить">
-          <div className="task-pad">
-            <ul className="ts-scale__list task-notes">
-              {data.example.notes.map((note) => (
-                <li key={note}>
-                  <span className="ts-dot ts-dot--text" />
-                  {note}
-                </li>
-              ))}
-            </ul>
-            <p className="task-hint">Пример учебный: выводы по реальному заданию делайте вместе с клиентом</p>
-          </div>
-        </SettingsPanel>
-      )}
-    </>
+        <p className="task-hint">Пример учебный: выводы по реальному заданию делайте вместе с клиентом</p>
+      </div>
+    </SettingsPanel>
   );
 
   return (
     <div className="test-report task-form-page">
-      <TestFeed test={task} kind="task" phase={phase} position={position} onBack={onBack} sections={[[phase, content]]} />
+      <TestFeed test={task} kind="task" phase={phase} position={position} onBack={onBack}
+        endAnchor={white ? taskEnding : undefined} sections={white ? [
+          ['Начало', introduction], ['Задание', answers], ['Окончание', notes],
+        ] : [[phase, <>{introduction}{answers}{notes}</>]]} />
     </div>
   );
+}
+
+// В дневниках несколько записей и блоков могут принадлежать одному разделу бланка.
+function taskEnding(answers: HTMLElement) {
+  const completion = answers.querySelector<HTMLElement>('.tf-completion');
+  if (completion) return completion;
+  const panels = answers.querySelectorAll<HTMLElement>('.tf-entry-panel, .blank-card');
+  return panels[panels.length - 1];
 }
