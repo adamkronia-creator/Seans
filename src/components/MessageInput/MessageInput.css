@@ -54,6 +54,9 @@
    Нулевая первая строка сетки оставляет текст на уровне кнопок. */
 .composer-wrap--dock {
   --composer-safe: var(--safe-bottom);
+  --picker-size: min(var(--emoji-panel-h), 42dvh);
+  --picker-height: 0px;
+  --composer-room: calc(100dvh - max(var(--picker-height), var(--composer-keyboard, 0px)) - var(--chat-top, var(--size-bar)));
   padding-bottom: 0;
 }
 
@@ -72,6 +75,12 @@
   outline: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+.composer-wrap--dock > .composer[data-dragging] {
+  outline: var(--hairline) dashed var(--action-primary);
+  outline-offset: calc(-1 * var(--space-1));
+  background: color-mix(in srgb, var(--action-primary) 8%, var(--palette-white));
 }
 
 .composer-wrap--dock .composer__field {
@@ -124,7 +133,7 @@
   color: var(--dock-icon-color);
 }
 
-.composer-wrap--dock .composer > .composer__emoji--active {
+.composer-wrap--dock .composer > :is(.composer__emoji--active, .composer__attach[aria-expanded="true"]) {
   color: var(--action-primary);
 }
 
@@ -151,29 +160,93 @@
   translate: calc(var(--tabbar-height) - var(--space-9)) 0;
 }
 
-.composer-wrap--dock.composer-wrap--panel {
+.composer-wrap--dock:is(.composer-wrap--panel, [data-keyboard]) {
   --composer-safe: 0px;
 }
 
-.composer-wrap--dock.composer-wrap--panel > .composer {
-  margin-bottom: calc(-1 * var(--space-2));
+.composer-wrap--dock.composer-wrap--panel {
+  --picker-height: var(--picker-size);
+}
+
+.composer-wrap--dock .composer[data-expanded] .composer__input {
+  /* Оставляем место для кнопок, плашки ответа и промежутка над панелью. */
+  --field-limit: calc(var(--composer-room) - 2 * var(--space-16) - var(--space-4));
+  max-height: clamp(var(--space-9), var(--field-limit), var(--line-height-md) * 6 + var(--space-3));
+  overscroll-behavior: contain;
+}
+
+.composer-wrap--dock .composer-picker {
+  height: max(var(--picker-height), var(--composer-keyboard, 0px));
+  margin-top: calc(-1 * var(--space-2));
+  overflow: clip;
+  background: var(--palette-white);
+}
+
+.composer-wrap--dock .emoji-panel {
+  height: var(--picker-size);
+  border: none;
+  border-top: var(--hairline) solid var(--divider);
+  border-radius: 0;
+  background: var(--palette-white);
+  box-shadow: none;
+  animation: none;
+}
+
+.composer-wrap--dock .emoji-panel__grid {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.composer-wrap--dock .emoji-panel__item {
+  min-width: 0;
+  font-size: min(var(--space-7), 8vw);
+}
+
+@media (max-height: 480px) {
+  .composer-wrap--dock .emoji-panel__tabs {
+    padding-block: 0;
+  }
+
+  .composer-wrap--dock .emoji-panel__title {
+    padding-block: var(--space-1);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .composer-wrap--dock > .composer {
+  .composer-wrap--dock {
     --move: 220ms var(--ease-ios);
-    transition: grid-template-rows var(--move), padding-block var(--move), margin-top var(--move);
   }
 
-  .composer-wrap--dock .composer__emoji {
-    transition: translate var(--move);
+  .composer-wrap--dock .composer-picker {
+    transition: height var(--move);
+  }
+
+  .composer-wrap--dock .composer[data-expanded] .composer__input {
+    transition: max-height var(--move);
+  }
+
+  .composer-wrap--dock > .composer {
+    transition: grid-template-rows var(--move), padding-block var(--move), margin-top var(--move), background-color var(--dur-quick) ease;
+  }
+
+  .composer-wrap--dock :is(.composer__emoji, .composer__attach) {
+    transition: translate var(--move), color var(--dur-quick) ease;
+  }
+
+  .composer-wrap--dock :is(.composer__attach, .composer__emoji) > svg,
+  .composer-wrap--dock .emoji-panel__item {
+    transition: scale var(--dur-quick) var(--ease-spring);
+  }
+
+  .composer-wrap--dock :is(.composer__attach, .composer__emoji):active > svg,
+  .composer-wrap--dock .emoji-panel__item:active {
+    scale: .86;
   }
 
   .composer-wrap--dock :is(.composer__mic, .composer__round--send) {
     transition: width var(--move), height var(--move), translate var(--move), font-size var(--move);
   }
 
-  .composer-wrap--dock :is(.composer__mic, .composer__round--send) > svg {
+  .composer-wrap--dock :is(.composer__mic, .composer__round--send, .composer__emoji) > svg {
     animation: pop-in var(--dur-base) var(--ease-spring) backwards;
   }
 }

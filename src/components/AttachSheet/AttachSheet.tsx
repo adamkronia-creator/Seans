@@ -2,7 +2,9 @@ import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import IconVoice from '../../assets/icons/solar/microphone.svg?react';
 import IconReplies from '../../assets/icons/solar/chat-round-dots.svg?react';
 import { guardBack } from '../../router';
-import { useEffect, useState, type ReactNode } from 'react';
+import { isWhiteBackground } from '../../utils/appearance';
+import { reducedMotion } from '../../utils/swipe';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { useSheet } from '../EditSheet/useSheet';
 import '../TestSettings/SendSheet.css';
@@ -49,12 +51,30 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
   const profile = useProfile();
   const photos = profile.photos.filter((p) => profile.thumbs[p.id]).slice(0, PHOTO_TILES);
 
-  const back = () => { setView('menu'); setQuery(''); };
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const fromHeight = useRef(0);
+  const switchView = (next: View) => {
+    fromHeight.current = sheetRef.current?.offsetHeight ?? 0;
+    setView(next);
+    setQuery('');
+  };
+  useLayoutEffect(() => {
+    const node = sheetRef.current;
+    const from = fromHeight.current;
+    if (!node || !from || !isWhiteBackground() || reducedMotion()) return;
+    const to = node.offsetHeight;
+    if (from === to) return;
+    const animation = node.animate([{ blockSize: `${from}px` }, { blockSize: `${to}px` }],
+      { duration: 240, easing: 'cubic-bezier(.25,.8,.25,1)' });
+    return () => animation.cancel();
+  }, [view]);
+
+  const back = () => switchView('menu');
   useSheet(view === 'menu' ? onClose : back);
   useEffect(() => view !== 'menu' ? guardBack(back) : undefined, [view]);
   const sheet = (label: string, content: ReactNode) => (
     <SheetOverlay onClose={onClose}>
-      <div className={`sheet send-sheet attach-sheet${view === 'menu' ? ' attach-sheet--menu' : ''}`}
+      <div ref={sheetRef} className={`sheet send-sheet attach-sheet${view === 'menu' ? ' attach-sheet--menu' : ''}`}
         role="dialog" aria-modal="true" aria-label={label}>
         {content}
       </div>
@@ -67,8 +87,8 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
       { key: 'file', label: 'Файл', Icon: IconFile, run: () => { onFile(); onClose(); } },
       ...(onVoice ? [{ key: 'voice', label: 'Голосовое', Icon: IconVoice, run: onVoice }] : []),
       ...(onReplies ? [{ key: 'replies', label: 'Шаблоны', Icon: IconReplies, run: onReplies }] : []),
-      ...(onTest ? [{ key: 'test', label: 'Тест', Icon: IconTest, run: () => setView('test') }] : []),
-      ...(onTask ? [{ key: 'task', label: 'Задание', Icon: IconTask, run: () => setView('task') }] : []),
+      ...(onTest ? [{ key: 'test', label: 'Тест', Icon: IconTest, run: () => switchView('test') }] : []),
+      ...(onTask ? [{ key: 'task', label: 'Задание', Icon: IconTask, run: () => switchView('task') }] : []),
     ];
     return sheet('Прикрепить',
       <div className="at-card" data-sheet-scroll>

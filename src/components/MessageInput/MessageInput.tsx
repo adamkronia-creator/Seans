@@ -110,6 +110,17 @@ function useComposerLayout(enabled: boolean, text: string, input: React.RefObjec
   return { expanded, measureRef };
 }
 
+// При уменьшении поля держим строку с курсором в кадре, не вызывая экранную клавиатуру.
+function revealCaret(field: HTMLElement, range: Range | null) {
+  if (!range || !field.contains(range.commonAncestorContainer) || field.scrollHeight <= field.clientHeight) return;
+  const caret = range.getBoundingClientRect();
+  if (!caret.height) return;
+  const top = field.getBoundingClientRect().top + field.clientTop;
+  const bottom = top + field.clientHeight;
+  if (caret.top < top) field.scrollTop += caret.top - top;
+  else if (caret.bottom > bottom) field.scrollTop += caret.bottom - bottom;
+}
+
 export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead, above }: MessageInputProps) {
   const [text, setText] = useState(() => draftId ? getDraft(draftId) : '');
   const [closingEmoji, setClosingEmoji] = useState(false);
@@ -170,8 +181,47 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     };
   }, []);
 
-  // Один пересчёт отступа вместо изменения высоты и прокрутки на каждом кадре.
+  // Мобильная клавиатура часто уменьшает только visualViewport. Учитываем её
+  // в высоте панели, чтобы последняя реплика оставалась над полем.
   useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const wrap = wrapRef.current;
+    const field = inputRef.current;
+    if (!docked || !viewport || !wrap || !field || active === false) return;
+    const fit = () => {
+      const covered = window.innerHeight - viewport.height - viewport.offsetTop;
+      const keyboard = viewport.scale === 1 && covered > 80 && document.activeElement === field;
+      wrap.style.setProperty('--composer-keyboard', keyboard ? `${covered}px` : '');
+      wrap.toggleAttribute('data-keyboard', keyboard);
+    };
+    const resize = () => layoutRef.current?.();
+    const observer = new ResizeObserver(() => revealCaret(field, savedRange.current));
+    observer.observe(field);
+    window.addEventListener('resize', resize);
+    fit();
+    viewport.addEventListener('resize', fit);
+    viewport.addEventListener('scroll', fit);
+    field.addEventListener('focus', fit);
+    field.addEventListener('blur', fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', resize);
+      viewport.removeEventListener('resize', fit);
+      viewport.removeEventListener('scroll', fit);
+      field.removeEventListener('focus', fit);
+      field.removeEventListener('blur', fit);
+      wrap.style.removeProperty('--composer-keyboard');
+      wrap.removeAttribute('data-keyboard');
+    };
+  }, [docked, active, !!bar]);
+
+  // В плавающей панели закрытие по-прежнему анимируется сдвигом всей ленты.
+  useLayoutEffect(() => {
+    if (docked && closingEmoji) {
+      // Высота плавно меняется в CSS. При быстром повторном открытии сохраняем список.
+      const id = window.setTimeout(() => setClosingEmoji(false), 260);
+      return () => window.clearTimeout(id);
+    }
     const wrap = wrapRef.current;
     const picker = wrap?.querySelector<HTMLElement>('.composer-picker--closing');
     if (!closingEmoji || !wrap || !picker) return;
@@ -192,7 +242,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       motion.cancel();
       rows.forEach((animation) => animation.cancel());
     };
-  }, [closingEmoji]);
+  }, [closingEmoji, docked]);
 
   // Страница открылась: на компьютере писать можно сразу, не нажимая на поле
   useEffect(() => {
@@ -235,16 +285,27 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     }
   }, [edit?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const setPanel = (open: boolean) => {
+  const setPanel = useCallback((open: boolean) => {
     setClosingEmoji(!open && !reducedMotion());
     setEmojiOpen(open);
-  };
+  }, []);
 
   const saveRange = () => {
     const sel = window.getSelection();
     const el = inputRef.current;
     if (sel && sel.rangeCount > 0 && el?.contains(sel.anchorNode)) {
       savedRange.current = sel.getRangeAt(0).cloneRange();
+    }
+  };
+
+  const resumeTyping = () => {
+    const field = inputRef.current;
+    const range = savedRange.current;
+    field?.focus({ preventScroll: true });
+    const selection = window.getSelection();
+    if (range && selection && field?.contains(range.commonAncestorContainer)) {
+      selection.removeAllRanges();
+      selection.addRange(range);
     }
   };
 
@@ -274,7 +335,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
 
   // Обычный Enter создаёт абзац и в чате, и в заметках.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (!extras && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) {
+    if ((!extras || docked) && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) {
       e.preventDefault();
       submit();
     }
@@ -299,10 +360,12 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     range.deleteContents();
     const node = document.createTextNode(fragment);
     range.insertNode(node);
-    range.setStartAfter(node);
+    if (docked) range.setStart(node, node.length);
+    else range.setStartAfter(node);
     range.collapse(true);
     savedRange.current = range;
     setText(readText());
+    if (docked) requestAnimationFrame(() => revealCaret(el, range));
   }, [docked, readText]);
 
   const { listening, notice, setNotice, toggleMic } = useDictation((spoken) => {
@@ -316,7 +379,25 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
 
   const panelVisible = emojiOpen && !bar;
   useBackHandler(panelVisible, () => setPanel(false));
-  useEffect(() => panelVisible ? guardBack(() => setPanel(false)) : undefined, [panelVisible]);
+  useEffect(() => panelVisible ? guardBack(() => setPanel(false)) : undefined, [panelVisible, setPanel]);
+  useEffect(() => {
+    if (!docked || !panelVisible) return;
+    const outside = (event: PointerEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setPanel(false);
+    };
+    const escape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+      event.preventDefault();
+      setPanel(false);
+      wrapRef.current?.querySelector<HTMLButtonElement>('.composer__emoji')?.focus({ preventScroll: true });
+    };
+    document.addEventListener('pointerdown', outside, true);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [docked, panelVisible, setPanel]);
   useEffect(() => {
     if (bar || active === false) {
       setEmojiOpen(false);
@@ -327,18 +408,20 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   const toggleEmoji = () => {
     const field = inputRef.current;
     if (!emojiOpen) {
+      if (docked) saveRange();
       field?.blur();
       setPanel(true);
       return;
     }
-    const range = savedRange.current;
     setPanel(false);
-    field?.focus({ preventScroll: true });
-    const selection = window.getSelection();
-    if (range && selection && field?.contains(range.startContainer)) {
-      selection.removeAllRanges();
-      selection.addRange(range);
-    }
+    resumeTyping();
+  };
+
+  const allowFiles = docked && !!onAttach && !noAttach && !edit && !listening && !attaching && !tool;
+  const review = (files: FileList) => {
+    inputRef.current?.blur();
+    if (emojiOpen) setPanel(false);
+    setTool(Array.from(files));
   };
 
   if (bar) {
@@ -355,6 +438,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       className={`composer__emoji${emojiOpen ? ' composer__emoji--active' : ''}`}
       aria-label={emojiOpen ? 'Показать клавиатуру' : 'Эмодзи'}
       aria-expanded={emojiOpen}
+      onMouseDown={docked ? e => e.preventDefault() : undefined}
       onClick={toggleEmoji}
     >
       {emojiOpen ? <IconKeyboard aria-hidden="true" /> : <IconEmoji />}
@@ -378,7 +462,23 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       {above?.(text)}
       {notice && <div role="status" className="composer-notice">{notice}</div>}
       {/* Не <form> и не <input>: иначе телефон предлагает пароли, карты и адреса */}
-      <div className="composer" data-expanded={expanded || undefined}>
+      <div className="composer" data-expanded={expanded || undefined}
+        onDragOver={allowFiles ? e => {
+          if (!e.dataTransfer.types.includes('Files')) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+          e.currentTarget.setAttribute('data-dragging', '');
+        } : undefined}
+        onDragLeave={allowFiles ? e => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) e.currentTarget.removeAttribute('data-dragging');
+        } : undefined}
+        onDrop={allowFiles ? e => {
+          e.currentTarget.removeAttribute('data-dragging');
+          if (!e.dataTransfer.files.length) return;
+          e.preventDefault();
+          review(e.dataTransfer.files);
+        } : undefined}
+      >
         {docked && (
           <div className="composer__measure" aria-hidden="true" ref={measureRef}>
             <span>{text}</span>
@@ -402,6 +502,12 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
               saveRange();
               requestAnimationFrame(() => onLayoutChange?.());
             }}
+            onPasteCapture={allowFiles ? e => {
+              if (!e.clipboardData.files.length) return;
+              e.preventDefault();
+              e.stopPropagation();
+              review(e.clipboardData.files);
+            } : undefined}
             onKeyDown={onKeyDown}
             onKeyUp={saveRange}
             onPointerUp={saveRange}
@@ -427,14 +533,25 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
                 }}
               />
             ))}
-            <button type="button" className="composer__round composer__attach" hidden={(!docked && hasText) || listening || !!edit} aria-label="Прикрепить" onClick={() => setAttaching(true)}>
+            <button type="button" className="composer__round composer__attach" hidden={(!docked && hasText) || listening || !!edit} aria-label="Прикрепить"
+              aria-haspopup={docked ? 'dialog' : undefined} aria-expanded={docked ? attaching : undefined}
+              onMouseDown={docked ? e => e.preventDefault() : undefined}
+              onClick={() => {
+                if (docked) {
+                  saveRange();
+                  inputRef.current?.blur();
+                  if (emojiOpen) setPanel(false);
+                }
+                setAttaching(true);
+              }}>
               <IconAttach />
             </button>
             {tool === 'voice' && <VoiceCapture onClose={() => setTool(undefined)} review={file => setTool([file])} />}
             {tool === 'replies' && <Replies onClose={() => setTool(undefined)} insert={value => {
               setTool(undefined);
               insertText(value);
-              inputRef.current?.focus();
+              if (docked) resumeTyping();
+              else inputRef.current?.focus();
             }} />}
             {Array.isArray(tool) && <MediaReview files={tool} onClose={() => setTool(undefined)} onSend={(items, caption) => {
               onAttach?.(items, caption);
@@ -483,12 +600,12 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
         )}
       </div>
 
-      {(emojiOpen || closingEmoji) && (
+      {(docked || emojiOpen || closingEmoji) && (
         <div
-          className={closingEmoji ? 'composer-picker composer-picker--closing' : 'composer-picker'}
+          className={!docked && closingEmoji ? 'composer-picker composer-picker--closing' : 'composer-picker'}
           {...(closingEmoji ? { inert: '' } : {})}
         >
-          <ComposerEmojiPanel onPick={insertText} />
+          {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText} />}
         </div>
       )}
     </div>
