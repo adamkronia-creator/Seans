@@ -89,6 +89,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   const [attaching, setAttaching] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLSpanElement>(null);
   // Последняя позиция курсора в поле: нужна, чтобы вставить эмодзи, когда поле не в фокусе
   const savedRange = useRef<Range | null>(null);
   // Обработчик меняется при каждой перерисовке чата: наблюдатель ниже держит свежий, а сам не пересоздаётся
@@ -101,6 +102,39 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   const docked = extras && isWhiteBackground();
   const { top } = useLayer();
   const hasText = text.trim().length > 0;
+
+  // Колонка замера всегда имеет ширину короткого поля, даже когда
+  // редактор занял всю строку. Поэтому перенос не отменяет сам себя.
+  const fitComposer = useCallback(() => {
+    const measure = measureRef.current;
+    const field = inputRef.current;
+    const panel = measure?.parentElement;
+    if (!measure || !field || !panel || !measure.clientWidth) return;
+    const expanded = measure.scrollHeight > measure.clientHeight || /[\n\u2028]/.test(measure.textContent ?? '');
+    panel.toggleAttribute('data-expanded', expanded);
+    // Высота текста до ограничения клавиатурой. Если взять offsetHeight,
+    // каждое движение клавиатуры заново запустит анимацию роста поля.
+    const style = getComputedStyle(field);
+    const max = parseFloat(style.lineHeight) * Number(style.getPropertyValue('--composer-lines'));
+    const height = expanded ? Math.min(field.scrollHeight, max) : 0;
+    panel.style.setProperty('--composer-extra', `${height}px`);
+  }, []);
+
+  useLayoutEffect(() => {
+    if (docked) fitComposer();
+  }, [docked, text, noAttach, !!edit, !!bar, fitComposer]);
+
+  useLayoutEffect(() => {
+    const measure = measureRef.current;
+    if (!measure) return;
+    const observer = new ResizeObserver(fitComposer);
+    observer.observe(measure);
+    document.fonts.addEventListener('loadingdone', fitComposer);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', fitComposer);
+    };
+  }, [docked, !!bar, fitComposer]);
 
   // Только плавающая панель перекрывает ленту. В белой теме обе части
   // занимают своё место в колонке, включая режим выбора сообщений.
@@ -455,6 +489,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       >
         {lead}
         {docked ? attachButton : emojiButton}
+        {docked && <span ref={measureRef} className="composer__measure" aria-hidden="true">{text}</span>}
         <div className="composer__field" onClick={docked ? e => {
           if (e.target === e.currentTarget) inputRef.current?.focus({ preventScroll: true });
         } : undefined}>
@@ -485,8 +520,8 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
             onBlur={saveRange}
             onFocus={() => emojiOpen && setPanel(false)}
           />
-          {docked && emojiButton}
         </div>
+        {docked && emojiButton}
         {extras && !noAttach && (
           <>
             {([[fileRef, undefined, undefined], [photoRef, 'image/*', undefined], [cameraRef, 'image/*', 'environment']] as const).map(([ref, accept, capture], i) => (

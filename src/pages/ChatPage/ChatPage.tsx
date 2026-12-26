@@ -528,7 +528,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
     const feed = listRef.current;
     if (!docked || !feed) return;
     const resize = new ResizeObserver(() => {
-      if (atBottom.current && feed.scrollHeight - feed.clientHeight - feed.scrollTop > 1) {
+      if (atBottom.current && feed.scrollHeight - feed.clientHeight - feed.scrollTop > 0) {
         feed.scrollTop = feed.scrollHeight;
       }
     });
@@ -649,12 +649,10 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
     const added = flat.length - prevCount.current;
     // Вставку сообщения и сброс многострочного поля показываем за один
     // кадр. Прокрутка с догоняющей анимацией здесь прятала конец текста.
-    if (docked) {
-      if (added > 0 && (flat[flat.length - 1]?.from === 'me' || atBottom.current)) {
-        atBottom.current = true;
-        scrollToBottom();
-      }
-      return;
+    if (docked && added > 0) {
+      if (flat[flat.length - 1]?.from !== 'me' && !atBottom.current) return;
+      atBottom.current = true;
+      scrollToBottom();
     }
     if (added <= 0 || !prevCount.current && flat.length > 1 || !listRef.current?.hasAttribute('data-live')) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

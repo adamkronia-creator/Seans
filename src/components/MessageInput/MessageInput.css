@@ -65,57 +65,107 @@
   --composer-room: calc(100dvh - var(--panel-height) - var(--chat-top, var(--size-bar)) - var(--composer-safe));
   padding: 0;
   gap: 0;
-  background: var(--bg-bar);
 }
 
 .composer-wrap--dock > .composer {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  /* Первая строка раскрывается над кнопками. Вторая сохраняет ширину
+     короткого поля независимо от размера синей кнопки. */
+  --composer-lines: 6;
+  --composer-space: min(var(--composer-room) * .4, var(--composer-room) - var(--dock-height) - var(--size-touch) - var(--composer-above, 0px));
+  --composer-limit: clamp(var(--line-height-md), var(--composer-space), var(--line-height-md) * var(--composer-lines));
+  grid-template-rows: min(var(--composer-extra, 0px), var(--composer-limit)) var(--tabbar-height);
+  grid-template-columns: auto minmax(0, 1fr) calc(var(--size-touch) + 2 * var(--space-2)) var(--tabbar-height);
+  align-items: center;
+  gap: 0;
   margin: 0;
-  padding: var(--space-2) var(--space-3) calc(var(--composer-safe) + var(--space-2)) var(--space-2);
-  gap: var(--space-2);
+  padding: var(--tabbar-rise) var(--page-gutter) var(--composer-safe);
   border-radius: 0;
   outline: none;
+  background: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+.composer-wrap--dock > .composer::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--tabbar-rise) 0 0;
+}
+
+.composer-wrap--dock > .composer[data-expanded]::before {
+  top: 0;
 }
 
 .composer-wrap--dock > .composer[data-dragging] {
   outline: var(--hairline) dashed var(--action-primary);
   outline-offset: calc(-1 * var(--space-1));
+}
+
+.composer-wrap--dock > .composer[data-dragging]::before {
   background: color-mix(in srgb, var(--action-primary) 8%, var(--palette-white));
 }
 
+.composer-wrap--dock .composer__measure,
 .composer-wrap--dock .composer__field {
-  display: flex;
-  align-items: flex-end;
-  padding-inline-start: var(--space-3);
-  border-radius: calc(var(--size-touch) / 2);
-  background: var(--bg-subtle);
-  box-shadow: inset 0 0 0 var(--hairline) var(--border-subtle);
-  cursor: text;
+  grid-area: 2 / 2;
+  min-width: 0;
 }
 
-/* Кнопки остаются на линии последней строки. Переносы и высоту
-   определяет сам редактор, без второго экземпляра текста для замера. */
+.composer__measure {
+  visibility: hidden;
+  height: var(--line-height-md);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  font: var(--type-body);
+}
+
+.composer-wrap--dock .composer__field {
+  cursor: text;
+  overflow: clip;
+}
+
 .composer-wrap--dock .composer__input {
-  --text-pad: calc((var(--size-touch) - var(--line-height-md)) / 2);
-  flex: 1;
   min-height: var(--size-touch);
-  max-height: clamp(var(--size-touch), var(--composer-room) * .4, var(--line-height-md) * 6 + 2 * var(--text-pad));
-  border-block-width: var(--text-pad);
+  max-height: var(--size-touch);
+  border: none;
+  padding-block: calc((var(--size-touch) - var(--line-height-md)) / 2);
   overscroll-behavior: contain;
 }
 
+.composer-wrap--dock .composer__input[data-placeholder]::before {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.composer-wrap--dock [data-expanded] > .composer__field {
+  grid-area: 1 / 1 / 2 / -1;
+  align-self: stretch;
+}
+
+.composer-wrap--dock [data-expanded] .composer__input {
+  min-height: var(--line-height-md);
+  max-height: var(--composer-limit);
+  padding-block: 0;
+}
+
 @supports (height: round(down, 5px, 2px)) {
-  .composer-wrap--dock .composer__input {
-    --lines: round(down, var(--composer-room) * .4 - 2 * var(--text-pad), var(--line-height-md));
-    max-height: calc(clamp(var(--line-height-md), var(--lines), var(--line-height-md) * 6) + 2 * var(--text-pad));
+  .composer-wrap--dock > .composer {
+    --lines: round(down, var(--composer-space), var(--line-height-md));
+    --composer-limit: clamp(var(--line-height-md), var(--lines), var(--line-height-md) * var(--composer-lines));
   }
 }
 
 .composer-wrap--dock .composer :is(.composer__round, .composer__emoji) {
+  grid-row: 2;
   width: var(--size-touch);
   height: var(--size-touch);
-  flex: none;
   --press-scale: 1;
 }
 
@@ -129,13 +179,30 @@
 }
 
 .composer-wrap--dock .composer__attach {
-  margin-right: calc(-1 * var(--space-1));
+  grid-column: 1;
+  margin-inline-end: var(--space-2);
+}
+
+.composer-wrap--dock .composer__emoji {
+  grid-column: 3;
+  justify-self: center;
 }
 
 .composer-wrap--dock .composer > .composer__round:is(.composer__mic, .composer__round--send) {
-  width: var(--size-touch);
-  font-size: var(--size-icon-lg);
+  grid-column: 4;
+  justify-self: end;
   --icon-stroke: 2;
+}
+
+.composer-wrap--dock .composer[data-expanded] > .composer__round:is(.composer__mic, .composer__round--send) {
+  width: var(--size-touch);
+  height: var(--size-touch);
+  translate: 0 0;
+  font-size: var(--size-icon-lg);
+}
+
+.composer-wrap--dock [data-expanded] > .composer__emoji {
+  translate: calc(var(--tabbar-height) - var(--size-touch)) 0;
 }
 
 .composer-wrap--dock :is(.composer__round, .composer__emoji)[data-pressed] {
@@ -188,7 +255,7 @@
 }
 
 .composer-wrap--dock :is(.reply-bar, .cross-bar, .composer-notice) {
-  margin: var(--space-2) var(--space-3);
+  margin: var(--space-2) var(--page-gutter);
   border-radius: var(--radius-md);
   box-shadow: none;
   background: var(--bg-subtle);
@@ -212,6 +279,71 @@
 .composer-wrap--dock .emoji-panel__item {
   min-width: 0;
   font-size: min(var(--space-7), 8vw);
+}
+
+/* Анимируем только набор текста. Ограничение по высоте клавиатуры
+   применяется сразу, даже когда строка ещё раскрывается. */
+@property --composer-extra {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .composer-wrap--dock > .composer {
+    transition: --composer-extra var(--dur-base) var(--ease-ios);
+  }
+
+  .composer-wrap--dock > .composer::before {
+    transition: top var(--dur-base) var(--ease-ios);
+  }
+
+  .composer-wrap--dock .composer > :is(.composer__mic, .composer__round--send, .composer__emoji) {
+    transition-property: translate, width, height, font-size, color;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-ios);
+  }
+
+  .composer-wrap--dock .composer :is(.composer__round, .composer__emoji) > :is(svg, .composer__keyboard) {
+    transition: scale var(--dur-quick) var(--ease-ios);
+  }
+
+  .composer-wrap--dock .composer [data-pressed] > :is(svg, .composer__keyboard) {
+    scale: .88;
+  }
+
+  .composer-wrap--dock [data-expanded] > .composer__field {
+    animation: composer-expand var(--dur-base) var(--ease-ios);
+  }
+
+  .composer-wrap--dock .composer:not([data-expanded]) > .composer__field {
+    animation: composer-collapse var(--dur-quick) ease-out;
+  }
+
+  .composer-wrap--dock :is(.composer__mic, .composer__round--send, .composer__emoji) > :is(svg, .composer__keyboard) {
+    animation: composer-icon var(--dur-quick) ease-out;
+  }
+
+  .composer-wrap--dock :is(.reply-bar, .composer-notice, .emoji-panel) {
+    --rise: var(--space-2);
+    animation: rise-in var(--dur-quick) var(--ease-ios);
+  }
+}
+
+@keyframes composer-expand {
+  from { opacity: .6; translate: var(--space-3) 0; }
+}
+
+@keyframes composer-collapse {
+  from { opacity: .6; translate: 0 calc(-1 * var(--space-2)); }
+}
+
+@keyframes composer-icon {
+  from { opacity: .4; scale: .72; rotate: -12deg; }
+}
+
+.composer-wrap--dock > :is(.reply-bar, .cross-bar, .composer-notice) ~ .composer {
+  --composer-above: calc(var(--size-touch) + var(--space-6));
 }
 
 /* В альбомной ориентации оставляем одну строку цитаты и кнопку отмены. */
@@ -311,7 +443,8 @@
 
 .composer__mic svg path:first-child { fill: currentColor; }
 .composer__mic svg { stroke-width: 2; }
-.composer > .composer__round.composer__mic[aria-pressed='true'] { background: var(--color-red); }
+.composer > .composer__round.composer__mic[aria-pressed='true'],
+.composer-wrap--dock .composer > .composer__round.composer__mic[aria-pressed='true'] { background: var(--color-red); }
 .composer__round:active { filter: brightness(0.9); }
 
 .composer-notice {

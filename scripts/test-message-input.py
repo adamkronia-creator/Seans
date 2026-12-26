@@ -62,17 +62,55 @@ def check_motion(page, native):
     assert max(point[3] for point in frames) - min(point[3] for point in frames) <= 1, frames
 
 
-def controls(page):
-    return page.evaluate("""() => {
+def controls(page, expanded=False):
+    # Ждём только перемещения поля и кнопок. Значки могут ещё меняться,
+    # когда клавиатура уже должна занять место панели эмодзи.
+    page.wait_for_function("""() => !document.querySelector('.composer')
+      .getAnimations({subtree: true}).some(a => a.playState === 'running' &&
+        a.effect.target.matches('.composer, .composer__field, button'))""")
+    return page.evaluate("""expanded => {
       const rect = name => document.querySelector(name).getBoundingClientRect();
-      const f = rect('.composer__input'), a = rect('.composer__attach');
+      const p = rect('.composer'), f = rect('.composer__input'), a = rect('.composer__attach');
       const e = rect('.composer__emoji'), s = rect('.composer__round--send, .composer__mic');
-      if (a.right > f.left || f.right > e.left || e.right > s.left || f.top < rect('.chat__header').bottom)
+      if (f.top < rect('.chat__header').bottom || e.right > s.left || a.right > e.left)
         throw new Error('Элементы панели перекрываются');
-      if (![a,e,s].every(b => b.height === 44 && b.width === 44 && b.bottom === f.bottom))
-        throw new Error('Изменились размер или положение кнопок');
+      if (a.left - p.left !== 16 || p.right - s.right !== 16 || a.y !== e.y ||
+          ![a,e].every(b => b.height === 44 && b.width === 44))
+        throw new Error('Изменились отступы или размер кнопок');
+      if (expanded) {
+        if (f.left !== a.left || f.right !== s.right || f.bottom > a.top ||
+            s.y !== a.y || s.width !== 44 || s.height !== 44)
+          throw new Error('Текст должен занять всю ширину над кнопками');
+      } else if (p.height !== 76 || a.right > f.left || f.right > e.left || a.y !== f.y ||
+                 s.width !== 64 || s.height !== 64 || s.top !== p.top) {
+        throw new Error('Размеры не совпадают с нижней панелью');
+      }
       return [f.left, f.right, f.bottom, ...[a,e,s].flatMap(b => [b.x,b.y,b.width,b.height])];
-    }""")
+    }""", expanded)
+
+
+def check_wrap(page):
+    field = page.get_by_role('textbox', name='Сообщение')
+    field.wait_for()
+    initial = controls(page)
+    # Текст не помещается между кнопками, но занимает одну широкую строку.
+    field.fill('Проверка ширины строки')
+    controls(page, True)
+    assert field.evaluate('el => el.offsetHeight === 24')
+    page.set_viewport_size({'width': 640, 'height': 750})
+    controls(page)
+    page.set_viewport_size({'width': 360, 'height': 750})
+    controls(page, True)
+    field.fill('я' * 500)
+    controls(page, True)
+    assert field.evaluate('el => el.clientHeight === 144 && el.scrollHeight > el.clientHeight')
+    check_motion(page, True)
+    field.fill('Да')
+    assert controls(page) == initial
+    field.press('Shift+Enter')
+    controls(page, True)
+    field.fill('')
+    assert controls(page) == initial
 
 
 def check_input(page):
@@ -86,7 +124,7 @@ def check_input(page):
     assert controls(page) == empty
     field.press('Enter')
     page.keyboard.insert_text('Ещё одна строка')
-    assert controls(page) == empty
+    controls(page, True)
     assert field.evaluate('el => el.clientHeight > 44')
     field.fill('Проверка повтора')
     page.evaluate("""async () => {
@@ -103,20 +141,21 @@ def check_input(page):
     compact = controls(page)
     field.fill('Длинный текст сообщения ' * 18)
     field.press('Control+End')
-    assert controls(page) == compact
+    wide = controls(page, True)
     page.wait_for_function("""() => {
       const feed = document.querySelector('.chat__messages');
       return feed.scrollHeight - feed.clientHeight - feed.scrollTop <= 1;
     }""")
     page.get_by_role('button', name='Эмодзи', exact=True).tap()
     page.evaluate('keyboard(0)')
-    assert controls(page) == compact
+    assert controls(page, True) == wide
     assert not page.evaluate('navigator.virtualKeyboard.overlaysContent')
     page.locator('.emoji-panel__item').first.tap()
     page.get_by_role('button', name='Отправить', exact=True).tap()
     expect(field).to_be_empty()
     expect(page.locator('.emoji-panel')).to_have_count(1)
     expect(field).not_to_be_focused()
+    assert controls(page) == compact
     page.get_by_role('button', name='Показать клавиатуру').tap()
     expect(field).to_be_focused()
     assert controls(page) == compact
@@ -143,6 +182,11 @@ def check_input(page):
     feed.evaluate('el => el.scrollTop -= 800')
     expect(page.locator('.chat__down[data-shown]').first).to_be_visible()
     position = feed.evaluate('el => el.scrollTop')
+    field.fill('Читаю историю и набираю ответ ' * 10)
+    assert not page.locator('.composer').evaluate('el => el.getAnimations({subtree: true}).length')
+    controls(page, True)
+    assert abs(feed.evaluate('el => el.scrollTop') - position) < 2
+    field.fill('')
     for height in (0, 344, 0):
         page.evaluate('height => keyboard(height)', height)
         assert abs(feed.evaluate('el => el.scrollTop') - position) < 2
@@ -216,6 +260,7 @@ if __name__ == '__main__':
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(f'http://127.0.0.1:{server.server_port}/#/chat/maxim')
+        check_wrap(page)
         check_input(page)
         page.emulate_media(reduced_motion='no-preference')
         page.reload()
