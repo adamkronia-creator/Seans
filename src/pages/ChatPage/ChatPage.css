@@ -234,6 +234,28 @@
   min-height: 0;
 }
 
+/* Панель занимает отдельную строку. У ленты остаётся только зазор
+   для последнего сообщения и кнопок перехода. */
+.chat__feed--docked {
+  --page-bottom: var(--space-2);
+}
+
+.chat__feed--docked .chat__messages {
+  scroll-padding-top: calc(var(--chat-top) + var(--header-content-gap));
+  overflow-anchor: none;
+}
+
+.chat__feed--docked .chat__messages[data-at-end] .chat__day {
+  position: static;
+}
+
+/* Часы, одна и две галочки занимают одно и то же место в строке. */
+.chat__feed--docked .chat__messages .bubble__ticks {
+  width: var(--space-4);
+  height: var(--space-4);
+  animation: none;
+}
+
 .chat-wallpaper {
   position: relative;
   display: flex;
@@ -538,6 +560,14 @@
 /* ——— Плашка закреплённого сообщения под шапкой: синяя черта, подпись и текст в одну строку, справа «открепить» ——— */
 .chat[data-pinned] {
   --chat-pin: calc(var(--space-3) + var(--space-10));
+}
+
+.chat[data-compact-input] {
+  --chat-pin: 0px;
+}
+
+.chat[data-compact-input] .chat__pin-slot {
+  display: none;
 }
 
 /* Двигается только плашка. Высота шапки и область размытия не меняются. */

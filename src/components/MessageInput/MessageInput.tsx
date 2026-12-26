@@ -16,7 +16,6 @@ import { IconClose, IconReply } from '../ChatParts/ChatIcons';
 import { IconAttach, IconEmoji, IconMicrophone } from '../icons';
 import { IconPenNew } from '../GroupUi/GroupIcons';
 import { AttachSheet } from '../AttachSheet/AttachSheet';
-import { composerMotion } from './composerMotion';
 import { watchComposerViewport } from './composerViewport';
 import './MessageInput.css';
 
@@ -30,7 +29,7 @@ interface MessageInputProps {
   onLayoutChange?: () => void;
   greetingRef?: React.Ref<() => void>;
   /** Сообщение, на которое пишется ответ; с edit — сообщение, которое правится (плашка «Редактирование») */
-  reply?: { name: string; text: string; edit?: boolean };
+  reply?: { id: string; name: string; text: string; edit?: boolean };
   onCancelReply?: () => void;
   /** Правка: текст сообщения встаёт в поле, отправка заменяет его (key меняется — поле заполняется заново; пропал — поле очищается) */
   edit?: { key: string; text: string };
@@ -62,55 +61,6 @@ interface MessageInputProps {
 function RoundButton({ settled, className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { settled: boolean }) {
   const [pop] = useState(settled);
   return <button type="button" className={`${className}${pop ? ' composer__round--pop' : ''}`} {...props} />;
-}
-
-// Для замера всегда оставляем ширину между кнопками. Если ориентироваться на
-// ширину самого поля, то после раскрытия текст снова уместится в одну строку.
-function useComposerLayout(enabled: boolean, text: string, input: React.RefObject<HTMLDivElement>) {
-  const measureRef = useRef<HTMLDivElement>(null);
-  const [overflow, setOverflow] = useState(false);
-  const expanded = enabled && (overflow || /[\n\u2028]/.test(text));
-  const check = useCallback(() => {
-    const measure = measureRef.current;
-    const line = measure?.firstElementChild;
-    if (measure && line) setOverflow(line.getBoundingClientRect().width > measure.getBoundingClientRect().width);
-  }, []);
-
-  useLayoutEffect(check, [check, text, enabled]);
-  useLayoutEffect(() => {
-    const measure = measureRef.current;
-    if (!measure || !measure.firstElementChild) return;
-    const observer = new ResizeObserver(check);
-    observer.observe(measure);
-    observer.observe(measure.firstElementChild);
-    return () => observer.disconnect();
-  }, [enabled, check]);
-
-  // Сетка двигает кнопки вниз. Сдвигаем текст от прежнего края и открываем
-  // новые строки только по мере освобождения места под ними.
-  const previous = useRef(expanded);
-  useLayoutEffect(() => {
-    const field = input.current;
-    const measure = measureRef.current;
-    const changed = previous.current !== expanded;
-    previous.current = expanded;
-    if (!changed || !field || !measure || reducedMotion()) return;
-    const compact = measure.getBoundingClientRect();
-    const panel = measure.parentElement!.getBoundingClientRect();
-    const inset = parseFloat(getComputedStyle(measure.parentElement!).paddingLeft);
-    const shift = compact.left - panel.left - inset;
-    const extra = panel.width - 2 * inset - compact.width;
-    const animation = field.animate(expanded ? [
-      { transform: `translateX(${shift}px)`, clipPath: `inset(0 ${extra}px calc(100% - var(--space-9)) 0)` },
-      { transform: 'translateX(0)', clipPath: 'inset(0)' },
-    ] : [
-      { transform: `translateX(${-shift}px)`, clipPath: `inset(0 0 0 ${shift}px)` },
-      { transform: 'translateX(0)', clipPath: 'inset(0)' },
-    ], { duration: 220, easing: 'cubic-bezier(.25,.8,.25,1)' });
-    return () => animation.cancel();
-  }, [expanded, input]);
-
-  return { expanded, measureRef };
 }
 
 // При уменьшении поля держим строку с курсором в кадре, не вызывая экранную клавиатуру.
@@ -152,42 +102,30 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   const { top } = useLayer();
   const hasText = text.trim().length > 0;
 
-  const { expanded, measureRef } = useComposerLayout(docked && !bar, text, inputRef);
-
-  // Панель лежит поверх страницы, поэтому сообщает ей свою высоту: --page-bottom — сколько снизу оставить ленте (панель и промежуток над ней).
-  // Высота меняется, когда поле растёт на несколько строк, появляется плашка ответа или открывается панель эмодзи
+  // Только плавающая панель перекрывает ленту. В белой теме обе части
+  // занимают своё место в колонке, включая режим выбора сообщений.
   useLayoutEffect(() => {
     const wrap = wrapRef.current;
     const page = wrap?.closest<HTMLElement>('.swipe-pager__page');
-    if (!wrap || !page) return;
-    const motion = docked ? composerMotion(wrap, page) : null;
+    if (docked || !wrap || !page) return;
     let last = -1;
-    let pageHeight = page.clientHeight;
-    const layout = () => {
+    const apply = () => {
+      if (last >= 0 && wrap.querySelector('.composer__select')) return;
       const height = wrap.offsetHeight;
-      if (height === last && pageHeight === page.clientHeight) return;
+      if (height === last) return;
       const first = last < 0;
       last = height;
-      pageHeight = page.clientHeight;
       page.style.setProperty('--page-bottom', `calc(${height}px + var(--space-2))`);
       page.style.setProperty('--down-gap', 'var(--space-2)');
       if (!first) layoutRef.current?.();
     };
-    const apply = () => {
-      // При выборе сообщений сохраняем отступ и положение ленты.
-      if (last >= 0 && wrap.querySelector('.composer__select')) return;
-      if (motion) motion.update(layout);
-      else layout();
-    };
     syncHeight.current = apply;
     const observer = new ResizeObserver(apply);
     observer.observe(wrap);
-    if (motion) observer.observe(page);
     apply();
     return () => {
       syncHeight.current = undefined;
       observer.disconnect();
-      motion?.cancel();
       page.style.removeProperty('--page-bottom');
       page.style.removeProperty('--down-gap');
     };
@@ -198,25 +136,30 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     const field = inputRef.current;
     const chat = wrap?.closest<HTMLElement>('.chat');
     if (!docked || !top || !wrap || !field || !chat || active === false) return;
-    const stop = watchComposerViewport(field, wrap, chat, () => syncHeight.current?.());
-    const observer = new ResizeObserver(() => revealCaret(field, savedRange.current));
+    const stop = watchComposerViewport(field, wrap, chat);
+    const picker = wrap.querySelector<HTMLElement>('.composer-picker');
+    const observer = new ResizeObserver(() => {
+      // Для закрепа, ответа, сообщения и поля нужна высота около 300 px.
+      const room = chat.clientHeight - (picker?.offsetHeight ?? 0);
+      chat.toggleAttribute('data-compact-input', room < 300);
+      revealCaret(field, savedRange.current);
+    });
     observer.observe(field);
+    observer.observe(chat);
+    if (picker) observer.observe(picker);
     return () => {
       observer.disconnect();
+      chat.removeAttribute('data-compact-input');
       stop();
     };
   }, [docked, top, active, !!bar]);
 
   // В плавающей панели закрытие по-прежнему анимируется сдвигом всей ленты.
   useLayoutEffect(() => {
-    if (docked && closingEmoji) {
-      // До конца сдвига сохраняем сетку эмодзи на экране.
-      const id = window.setTimeout(() => setClosingEmoji(false), 260);
-      return () => window.clearTimeout(id);
-    }
+    if (docked || !closingEmoji) return;
     const wrap = wrapRef.current;
     const picker = wrap?.querySelector<HTMLElement>('.composer-picker--closing');
-    if (!closingEmoji || !wrap || !picker) return;
+    if (!wrap || !picker) return;
     const page = wrap.closest('.swipe-pager__page');
     const groups = page?.querySelectorAll<HTMLElement>('.chat__messages > .chat__group');
     const anchor = groups?.[0];
@@ -241,12 +184,14 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     if (active && !extras && window.matchMedia('(hover: hover) and (pointer: fine)').matches) inputRef.current?.focus({ preventScroll: true });
   }, [active, extras]);
 
-  // Выбран ответ: фокус в поле, ленту удерживаем внизу после появления плашки
-  useEffect(() => {
-    if (!reply) return;
+  // Изменение статуса доставки тоже перерисовывает чат. Фокус нужен
+  // только при выборе другого сообщения, иначе он закроет эмодзи.
+  const replyKey = docked ? reply?.id : reply;
+  useLayoutEffect(() => {
+    if (!reply || (docked && reply.edit)) return;
     inputRef.current?.focus({ preventScroll: docked });
-    requestAnimationFrame(() => onLayoutChange?.());
-  }, [reply]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!docked) requestAnimationFrame(() => onLayoutChange?.());
+  }, [replyKey, reply?.edit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Отдельно держим черновик до входа в правку и восстанавливаем даже после сохранения.
   const beforeEdit = useRef('');
@@ -268,19 +213,25 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       sel?.removeAllRanges();
       sel?.addRange(range);
       savedRange.current = range.cloneRange();
-      requestAnimationFrame(() => onLayoutChange?.());
+      if (!docked) requestAnimationFrame(() => onLayoutChange?.());
     } else if (editing.current) {
       editing.current = false;
       writeProse(el, beforeEdit.current);
       setText(beforeEdit.current);
       savedRange.current = null;
+      if (docked && document.activeElement === el) {
+        const range = endOfInput(el);
+        window.getSelection()?.collapse(range.startContainer, range.startOffset);
+        savedRange.current = range;
+        revealCaret(el, range);
+      }
     }
   }, [edit?.key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setPanel = useCallback((open: boolean) => {
-    setClosingEmoji(!open && !reducedMotion());
+    setClosingEmoji(!docked && !open && !reducedMotion());
     setEmojiOpen(open);
-  }, []);
+  }, [docked]);
 
   const saveRange = () => {
     const sel = window.getSelection();
@@ -315,11 +266,19 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     saveRange();
   });
 
-  const lastSent = useRef(-Infinity);
+  // Отсчитываем паузу с момента появления микрофона: на медленном
+  // телефоне сама отправка может занять больше времени, чем двойной тап.
+  const justSent = useRef(false);
+  useEffect(() => {
+    if (hasText) justSent.current = false;
+    if (!justSent.current) return;
+    const id = window.setTimeout(() => { justSent.current = false; }, 350);
+    return () => window.clearTimeout(id);
+  }, [hasText]);
   const submit = () => {
     if (!hasText) return;
     if (onSend(text.trim()) === false) return;
-    lastSent.current = performance.now();
+    justSent.current = docked;
     setText('');
     savedRange.current = null;
     // После отправки сохраняем выбранный способ ввода. Принудительный
@@ -334,7 +293,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if ((!extras || docked) && e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) {
       e.preventDefault();
-      submit();
+      if (!docked || !e.repeat) submit();
     }
   };
 
@@ -423,11 +382,27 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
 
   if (bar) {
     return (
-      <div ref={wrapRef} className="composer-wrap">
+      <div ref={wrapRef} className={docked ? 'composer-wrap composer-wrap--inline' : 'composer-wrap'}>
         <div className="composer composer--bar">{bar}</div>
       </div>
     );
   }
+
+  const attachButton = extras && !noAttach && (
+    <button type="button" className="composer__round composer__attach" hidden={(!docked && hasText) || listening || !!edit} aria-label="Прикрепить"
+      aria-haspopup={docked ? 'dialog' : undefined} aria-expanded={docked ? attaching : undefined}
+      onMouseDown={docked ? e => e.preventDefault() : undefined}
+      onClick={() => {
+        if (docked) {
+          saveRange();
+          inputRef.current?.blur();
+          if (emojiOpen) setPanel(false);
+        }
+        setAttaching(true);
+      }}>
+      <IconAttach />
+    </button>
+  );
 
   const emojiButton = (
     <button
@@ -445,7 +420,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   );
 
   return (
-    <div ref={wrapRef} className={`composer-wrap${docked ? ' composer-wrap--dock' : ''}${emojiOpen ? ' composer-wrap--panel' : ''}`}>
+    <div ref={wrapRef} data-no-swipe={docked || undefined} className={`composer-wrap${docked ? ' composer-wrap--dock' : ''}${emojiOpen ? ' composer-wrap--panel' : ''}`}>
       {reply && (
         <div className="reply-bar">
           {reply.edit ? <IconPenNew className="reply-bar__icon" /> : <IconReply className="reply-bar__icon" />}
@@ -453,7 +428,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
             <span className="reply-bar__name">{reply.edit ? `Редактирование${reply.name ? ` · ${reply.name}` : ''}` : `Ответ: ${reply.name}`}</span>
             <span className="reply-bar__quote">{reply.text}</span>
           </div>
-          <button type="button" className="reply-bar__close" aria-label={reply.edit ? 'Отменить правку' : 'Отменить ответ'} onClick={onCancelReply}>
+          <button type="button" className="reply-bar__close" aria-label={reply.edit ? 'Отменить правку' : 'Отменить ответ'} onMouseDown={docked ? e => e.preventDefault() : undefined} onClick={onCancelReply}>
             <IconClose />
           </button>
         </div>
@@ -461,7 +436,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       {above?.(text)}
       {notice && <div role="status" className="composer-notice">{notice}</div>}
       {/* Не <form> и не <input>: иначе телефон предлагает пароли, карты и адреса */}
-      <div className="composer" data-expanded={expanded || undefined}
+      <div className="composer"
         onDragOver={allowFiles ? e => {
           if (!e.dataTransfer.types.includes('Files')) return;
           e.preventDefault();
@@ -478,14 +453,11 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
           review(e.dataTransfer.files);
         } : undefined}
       >
-        {docked && (
-          <div className="composer__measure" aria-hidden="true" ref={measureRef}>
-            <span>{text}</span>
-          </div>
-        )}
         {lead}
-        {!docked && emojiButton}
-        <div className="composer__field">
+        {docked ? attachButton : emojiButton}
+        <div className="composer__field" onClick={docked ? e => {
+          if (e.target === e.currentTarget) inputRef.current?.focus({ preventScroll: true });
+        } : undefined}>
           <ProseInput
             inputRef={inputRef}
             className="composer__input"
@@ -513,6 +485,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
             onBlur={saveRange}
             onFocus={() => emojiOpen && setPanel(false)}
           />
+          {docked && emojiButton}
         </div>
         {extras && !noAttach && (
           <>
@@ -532,19 +505,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
                 }}
               />
             ))}
-            <button type="button" className="composer__round composer__attach" hidden={(!docked && hasText) || listening || !!edit} aria-label="Прикрепить"
-              aria-haspopup={docked ? 'dialog' : undefined} aria-expanded={docked ? attaching : undefined}
-              onMouseDown={docked ? e => e.preventDefault() : undefined}
-              onClick={() => {
-                if (docked) {
-                  saveRange();
-                  inputRef.current?.blur();
-                  if (emojiOpen) setPanel(false);
-                }
-                setAttaching(true);
-              }}>
-              <IconAttach />
-            </button>
+            {!docked && attachButton}
             {tool === 'voice' && <VoiceCapture onClose={() => setTool(undefined)} review={file => setTool([file])} />}
             {tool === 'replies' && <Replies onClose={() => setTool(undefined)} insert={value => {
               setTool(undefined);
@@ -577,11 +538,10 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
           </>
         )}
 
-        {docked && emojiButton}
         {hasText ? (
           <RoundButton
             key={docked ? 'action' : 'send'}
-            settled={settled.current}
+            settled={!docked && settled.current}
             className="composer__round composer__round--send"
             aria-label={edit ? 'Сохранить правку' : 'Отправить'}
             onClick={submit}
@@ -592,10 +552,11 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
             </svg>}
           </RoundButton>
         ) : (
-          <RoundButton key={docked ? 'action' : 'mic'} settled={settled.current} className="composer__round composer__mic"
+          <RoundButton key={docked ? 'action' : 'mic'} settled={!docked && settled.current} className="composer__round composer__mic"
+            onMouseDown={docked ? e => e.preventDefault() : undefined}
             aria-label={listening ? 'Остановить диктовку' : 'Надиктовать текст'} aria-pressed={listening} onClick={e => {
               // Повторное касание «Отправить» не должно запускать диктовку.
-              if (docked && e.detail && performance.now() - lastSent.current < 300) return;
+              if (docked && e.detail && justSent.current) return;
               toggleMic();
             }}>
             <IconMicrophone />
@@ -605,7 +566,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
 
       {(docked || emojiOpen || closingEmoji) && (
         <div
-          className={!docked && closingEmoji ? 'composer-picker composer-picker--closing' : 'composer-picker'}
+          className={closingEmoji ? 'composer-picker composer-picker--closing' : 'composer-picker'}
           {...(closingEmoji ? { inert: '' } : {})}
         >
           {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText} />}

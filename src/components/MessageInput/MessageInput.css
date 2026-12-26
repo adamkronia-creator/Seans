@@ -50,28 +50,28 @@
   backdrop-filter: blur(var(--space-3));
 }
 
-/* В одну строку панель совпадает по высоте с видимой частью нижнего меню.
-   Нулевая первая строка сетки оставляет текст на уровне кнопок. */
+/* Поле и переписка делят высоту страницы. У эмодзи и клавиатуры
+   одно место под полем, даже если браузер ещё закрывает клавиатуру. */
+.composer-wrap--inline,
+.composer-wrap--dock {
+  position: relative;
+  flex: none;
+}
+
 .composer-wrap--dock {
   --composer-safe: var(--safe-bottom);
-  --picker-size: min(var(--emoji-panel-h), 42dvh);
   --picker-height: 0px;
   --panel-height: max(var(--picker-height), var(--composer-keyboard, 0px));
-  --composer-room: calc(100dvh - var(--panel-height) - var(--chat-top, var(--size-bar)));
-  padding-bottom: 0;
+  --composer-room: calc(100dvh - var(--panel-height) - var(--chat-top, var(--size-bar)) - var(--composer-safe));
+  padding: 0;
+  gap: 0;
+  background: var(--bg-bar);
 }
 
 .composer-wrap--dock > .composer {
-  --composer-pad: calc((var(--tabbar-height) - var(--space-9) - var(--hairline)) / 2);
-  display: grid;
-  /* Не меняем ширину замера при уменьшении кнопки, иначе строка снова свернётся. */
-  grid-template-columns: auto minmax(0, 1fr) auto var(--tabbar-height);
-  grid-template-rows: minmax(0, 0fr) var(--space-9);
-  align-items: center;
-  gap: 0 var(--space-2);
-  margin-top: var(--tabbar-rise);
-  margin-inline: calc(-1 * var(--page-gutter));
-  padding: var(--composer-pad) var(--page-gutter) calc(var(--composer-safe) + var(--composer-pad));
+  margin: 0;
+  padding: var(--space-2) var(--space-3) calc(var(--composer-safe) + var(--space-2)) var(--space-2);
+  gap: var(--space-2);
   border-radius: 0;
   outline: none;
   -webkit-backdrop-filter: none;
@@ -85,56 +85,64 @@
 }
 
 .composer-wrap--dock .composer__field {
-  grid-area: 1 / 2;
-  min-height: 0;
-  align-self: start;
-  padding-bottom: var(--space-1);
+  display: flex;
+  align-items: flex-end;
+  padding-inline-start: var(--space-3);
+  border-radius: calc(var(--size-touch) / 2);
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 var(--hairline) var(--border-subtle);
+  cursor: text;
 }
 
-.composer-wrap--dock > .composer:not([data-expanded]) .composer__input {
-  max-height: var(--space-9);
+/* Кнопки остаются на линии последней строки. Переносы и высоту
+   определяет сам редактор, без второго экземпляра текста для замера. */
+.composer-wrap--dock .composer__input {
+  --text-pad: calc((var(--size-touch) - var(--line-height-md)) / 2);
+  flex: 1;
+  min-height: var(--size-touch);
+  max-height: clamp(var(--size-touch), var(--composer-room) * .4, var(--line-height-md) * 6 + 2 * var(--text-pad));
+  border-block-width: var(--text-pad);
+  overscroll-behavior: contain;
 }
 
-.composer__measure {
-  grid-area: 2 / 2;
-  min-width: 0;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  font: var(--type-body);
+@supports (height: round(down, 5px, 2px)) {
+  .composer-wrap--dock .composer__input {
+    --lines: round(down, var(--composer-room) * .4 - 2 * var(--text-pad), var(--line-height-md));
+    max-height: calc(clamp(var(--line-height-md), var(--lines), var(--line-height-md) * 6) + 2 * var(--text-pad));
+  }
 }
 
-.composer__measure > span {
-  display: block;
-  width: max-content;
-  white-space: pre;
+.composer-wrap--dock .composer :is(.composer__round, .composer__emoji) {
+  width: var(--size-touch);
+  height: var(--size-touch);
+  flex: none;
+  --press-scale: 1;
 }
 
-.composer-wrap--dock > .composer[data-expanded] {
-  --composer-pad: var(--space-2);
-  margin-top: 0;
-  grid-template-rows: minmax(0, 1fr) var(--space-9);
+.composer-wrap--dock .composer :is(.composer__round, .composer__emoji)::after {
+  inset: 0;
 }
 
-.composer-wrap--dock .composer[data-expanded] .composer__field {
-  grid-column: 1 / -1;
+.composer-wrap--dock :is(.composer__attach, .composer__emoji) {
+  font-size: var(--dock-icon-size);
+  color: var(--text-icon);
 }
 
 .composer-wrap--dock .composer__attach {
-  grid-area: 2 / 1;
-  margin-inline-start: calc((var(--dock-icon-size) - var(--size-control)) / 2);
+  margin-right: calc(-1 * var(--space-1));
 }
 
-.composer-wrap--dock .composer__emoji {
-  grid-area: 2 / 3;
+.composer-wrap--dock .composer > .composer__round:is(.composer__mic, .composer__round--send) {
+  width: var(--size-touch);
+  font-size: var(--size-icon-lg);
+  --icon-stroke: 2;
 }
 
-.composer-wrap--dock > .composer > :is(.composer__attach, .composer__emoji) {
-  font-size: var(--dock-icon-size);
-  color: var(--dock-icon-color);
+.composer-wrap--dock :is(.composer__round, .composer__emoji)[data-pressed] {
+  filter: brightness(.88);
 }
 
-.composer-wrap--dock .composer > :is(.composer__emoji--active, .composer__attach[aria-expanded="true"]) {
+.composer-wrap--dock .composer :is(.composer__emoji--active, .composer__attach[aria-expanded="true"]) {
   color: var(--action-primary);
 }
 
@@ -154,80 +162,47 @@
   vector-effect: none;
 }
 
-.composer-wrap--dock :is(.composer__mic, .composer__round--send) {
-  grid-area: 2 / 4;
-  justify-self: end;
-  --press-scale: .93;
-  --icon-stroke: 2.5;
-}
-
-.composer-wrap--dock .composer[data-expanded] > :is(.composer__mic, .composer__round--send) {
-  width: var(--space-9);
-  height: var(--space-9);
-  translate: 0 0;
-  font-size: var(--space-5);
-  --icon-stroke: 1.5;
-}
-
-.composer-wrap--dock .composer[data-expanded] .composer__emoji {
-  translate: calc(var(--tabbar-height) - var(--space-9)) 0;
-}
-
-.composer-wrap--dock:is(.composer-wrap--panel, [data-keyboard]) {
+.composer-wrap--dock:is(.composer-wrap--panel, [data-keyboard], [data-await-keyboard]) {
   --composer-safe: 0px;
 }
 
-.composer-wrap--dock.composer-wrap--panel {
-  --picker-height: var(--picker-size);
-}
-
-/* При возврате к набору фокус появляется раньше экранной клавиатуры.
-   Пока эмодзи закрываются, сохраняем их место, чтобы поле не ныряло вниз. */
-@media (pointer: coarse) {
-  .composer-wrap--dock:not([data-keyboard]):has(> .composer-picker[inert]):has(.composer__input:focus) {
-    --picker-height: var(--picker-size);
-  }
-}
-
-.composer-wrap--dock .composer[data-expanded] .composer__input {
-  /* Оставляем место для кнопок, плашки ответа и промежутка над панелью. */
-  --field-limit: calc(var(--composer-room) - 2 * var(--space-16) - var(--space-4));
-  max-height: clamp(var(--space-9), var(--field-limit), var(--line-height-md) * 6 + var(--space-3));
-  overscroll-behavior: contain;
+.composer-wrap--dock:is(.composer-wrap--panel, [data-await-keyboard]) {
+  --default-picker-top: max(58dvh, 100dvh - var(--emoji-panel-h));
+  --picker-height: max(0px, 100dvh - var(--picker-top, var(--default-picker-top)));
 }
 
 .composer-wrap--dock .composer-picker {
-  /* При смене клавиатуры на эмодзи двигаемся прямо между двумя высотами. */
   height: var(--panel-height);
-  margin-top: calc(-1 * var(--space-2));
+  margin: 0;
   overflow: clip;
-  background: var(--palette-white);
-}
-
-/* При закрытии высота уже пересчитана, а содержимое ещё уезжает вниз. */
-.composer-wrap--dock .composer-picker[inert] {
-  overflow: visible;
-  pointer-events: none;
-}
-
-.composer-wrap--dock::after {
-  content: '';
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 100dvh;
-  background: var(--palette-white);
-  pointer-events: none;
-  z-index: -1;
 }
 
 .composer-wrap--dock .emoji-panel {
-  height: var(--picker-size);
+  height: 100%;
   border: none;
   border-top: var(--hairline) solid var(--divider);
   border-radius: 0;
-  background: var(--palette-white);
+  background: var(--bg-bar);
   box-shadow: none;
   animation: none;
+}
+
+.composer-wrap--dock :is(.reply-bar, .cross-bar, .composer-notice) {
+  margin: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  background: var(--bg-subtle);
+  animation: none;
+}
+
+.composer-wrap--dock .reply-bar {
+  padding-block: var(--space-1);
+}
+
+.composer-wrap--dock .reply-bar__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .composer-wrap--dock .emoji-panel__grid {
@@ -237,6 +212,16 @@
 .composer-wrap--dock .emoji-panel__item {
   min-width: 0;
   font-size: min(var(--space-7), 8vw);
+}
+
+/* В альбомной ориентации оставляем одну строку цитаты и кнопку отмены. */
+.chat[data-compact-input] .composer-wrap--dock .reply-bar {
+  margin-block: 0;
+  padding-block: 0;
+}
+
+.chat[data-compact-input] .composer-wrap--dock .reply-bar__quote {
+  display: none;
 }
 
 @media (max-height: 480px) {
@@ -249,41 +234,6 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .composer-wrap--dock {
-    --move: 220ms var(--ease-ios);
-  }
-
-  .composer-wrap--dock .composer[data-expanded] .composer__input {
-    transition: max-height var(--move);
-  }
-
-  .composer-wrap--dock > .composer {
-    transition: grid-template-rows var(--move), padding-block var(--move), margin-top var(--move), background-color var(--dur-quick) ease;
-  }
-
-  .composer-wrap--dock :is(.composer__emoji, .composer__attach) {
-    transition: translate var(--move), color var(--dur-quick) ease;
-  }
-
-  .composer-wrap--dock :is(.composer__attach, .composer__emoji) > :is(svg, .composer__keyboard),
-  .composer-wrap--dock .emoji-panel__item {
-    transition: scale var(--dur-quick) var(--ease-spring);
-  }
-
-  .composer-wrap--dock :is(.composer__attach, .composer__emoji):active > :is(svg, .composer__keyboard),
-  .composer-wrap--dock .emoji-panel__item:active {
-    scale: .86;
-  }
-
-  .composer-wrap--dock :is(.composer__mic, .composer__round--send) {
-    transition: width var(--move), height var(--move), translate var(--move), font-size var(--move);
-  }
-
-  .composer-wrap--dock :is(.composer__mic, .composer__round--send, .composer__emoji) > :is(svg, .composer__keyboard) {
-    animation: pop-in var(--dur-base) var(--ease-spring) backwards;
-  }
-}
 
 .composer__round,
 .composer__emoji {

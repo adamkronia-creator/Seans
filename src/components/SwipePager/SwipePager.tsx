@@ -37,6 +37,8 @@ interface SwipePagerProps {
   onDrag?: (position: number | null) => void;
   /** Пейджер лежит внутри страницы другого пейджера: когда листать некуда, жест отдаётся внешнему, а не упирается в резинку */
   nested?: boolean;
+  /** Заранее отрисовать непосещённые страницы в простое. */
+  preload?: boolean;
   /** Страницу потянули за край и отпустили: 1 — за последнюю, -1 — за первую (экран может перейти к соседнему разделу) */
   onEdgeSwipe?: (dir: 1 | -1) => void;
   /** Высота по содержимому, а не по окну (пейджер внутри прокручиваемого блока). */
@@ -152,7 +154,7 @@ interface ScrollMetrics {
  *    куда листать, а на его краю тот же жест листает внешний.
  * Мышью тоже можно тянуть (там, где не выделяется текст), а двухпальцевый жест по тачпаду листает страницы шагами.
  */
-export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, nested = false, onEdgeSwipe, autoHeight = false, animateHeight = false, stableHeight = false, boundedSwipe = false, header, className }: SwipePagerProps) {
+export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, nested = false, onEdgeSwipe, autoHeight = false, animateHeight = false, stableHeight = false, boundedSwipe = false, preload = true, header, className }: SwipePagerProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   /** Обрезка по высоте страницы (только autoHeight): меняется её высота, а ряд страниц остаётся своего размера */
@@ -197,7 +199,7 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
 
   // Остальные дорисовываются по одной в простое, сначала ближайшие. Пока страницы движутся или их тянут, ждём
   useEffect(() => {
-    if (stableHeight) return;
+    if (stableHeight || !preload) return;
     let next = -1;
     for (let i = 0; i < pages.length; i += 1) {
       if (!loaded.has(i) && i !== index && (next < 0 || Math.abs(i - index) < Math.abs(next - index))) next = i;
@@ -223,7 +225,7 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
       window.clearTimeout(timer);
       if (idle) window.cancelIdleCallback?.(idle);
     };
-  }, [loaded, index, pages.length, stableHeight]);
+  }, [loaded, index, pages.length, stableHeight, preload]);
 
   /** Нарисовать страницу немедленно: к ней уже тянут палец, а она ещё не готова */
   const ensureLoaded = useCallback((i: number) => {

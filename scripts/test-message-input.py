@@ -36,35 +36,43 @@ window.keyboard = (height, pan = 0, native = true) => {
 
 
 def check_motion(page, native):
-    # Фиксированный шаг времени позволяет выявить скачок даже при медленном рендеринге CI.
-    frames = page.evaluate("""native => {
-      const wrap = document.querySelector('.composer-wrap--dock');
-      const panel = wrap.querySelector('.composer');
+    # Измеряем границу на экране, включая уточнение высоты и смену
+    # направления посередине жеста. Панель не должна догонять клавиатуру.
+    frames = page.evaluate("""async native => {
+      const panel = document.querySelector('.composer');
       const header = document.querySelector('.chat__header');
-      const bottom = () => panel.getBoundingClientRect().bottom - visualViewport.offsetTop;
-      function trace(size, correction) {
-        const points = [bottom()];
-        keyboard(size, size / 2, native);
-        const animation = wrap.getAnimations()[0];
-        if (!animation) throw new Error('Нет анимации клавиатуры');
-        const duration = animation.effect.getComputedTiming().duration;
-        for (let step = 0; step <= 20; step++) {
-          animation.currentTime = duration * step / 20;
-          if (step === 2) keyboard(correction, correction, native);
-          if (Math.abs(header.getBoundingClientRect().top - visualViewport.offsetTop) > 1)
-            throw new Error('Шапка съехала');
-          points.push(Math.round(bottom()));
-        }
-        animation.finish();
-        return points;
+      const feed = document.querySelector('.chat__messages');
+      const last = [...feed.querySelectorAll('[data-mid]')].at(-1);
+      const points = [];
+      for (const height of [0, 94, 210, 342, 344, 160, 260, 3, 0, 344, 0]) {
+        keyboard(height, height / 2, native);
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const edge = panel.getBoundingClientRect();
+        points.push([
+          edge.bottom - visualViewport.offsetTop - (innerHeight - height),
+          header.getBoundingClientRect().top - visualViewport.offsetTop,
+          feed.scrollHeight - feed.clientHeight - feed.scrollTop,
+          edge.top - last.getBoundingClientRect().bottom
+        ]);
       }
-      return [trace(342, 344), trace(3, 0)];
+      return points;
     }""", native)
-    for points, end in zip(frames, [406, 750]):
-        assert points[-1] == end, points
-        changes = [b - a for a, b in zip(points, points[1:])]
-        assert max(abs(delta) for delta in changes) < 60, points
-        assert all(delta * (end - points[0]) >= 0 for delta in changes), points
+    assert all(max(abs(v) for v in point[:3]) <= 1 for point in frames), frames
+    assert min(point[3] for point in frames) > 0, frames
+    assert max(point[3] for point in frames) - min(point[3] for point in frames) <= 1, frames
+
+
+def controls(page):
+    return page.evaluate("""() => {
+      const rect = name => document.querySelector(name).getBoundingClientRect();
+      const f = rect('.composer__input'), a = rect('.composer__attach');
+      const e = rect('.composer__emoji'), s = rect('.composer__round--send, .composer__mic');
+      if (a.right > f.left || f.right > e.left || e.right > s.left || f.top < rect('.chat__header').bottom)
+        throw new Error('Элементы панели перекрываются');
+      if (![a,e,s].every(b => b.height === 44 && b.width === 44 && b.bottom === f.bottom))
+        throw new Error('Изменились размер или положение кнопок');
+      return [f.left, f.right, f.bottom, ...[a,e,s].flatMap(b => [b.x,b.y,b.width,b.height])];
+    }""")
 
 
 def check_input(page):
@@ -73,18 +81,13 @@ def check_input(page):
     assert page.evaluate('navigator.virtualKeyboard.overlaysContent')
     check_motion(page, True)
     check_motion(page, False)
-    # Отмена посередине подъёма должна продолжить движение с текущей позиции.
-    jump = page.evaluate("""() => {
-      const wrap = document.querySelector('.composer-wrap--dock');
-      const y = () => wrap.querySelector('.composer').getBoundingClientRect().bottom;
-      keyboard(344);
-      wrap.getAnimations()[0].currentTime = 110;
-      const before = y();
-      keyboard(0);
-      return Math.abs(y() - before);
-    }""")
-    assert jump < 1, jump
-    page.wait_for_timeout(350)
+    empty = controls(page)
+    field.fill('Короткий текст')
+    assert controls(page) == empty
+    field.press('Enter')
+    page.keyboard.insert_text('Ещё одна строка')
+    assert controls(page) == empty
+    assert field.evaluate('el => el.clientHeight > 44')
     field.fill('Проверка повтора')
     page.evaluate("""async () => {
       const tap = el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
@@ -95,28 +98,32 @@ def check_input(page):
     expect(field).to_be_empty()
     expect(field).to_be_focused()
     assert page.evaluate('dictations') == 0
+    expect(page.locator('.chat__messages [data-mid]').filter(has_text='Проверка повтора')).to_have_count(1)
     page.evaluate('keyboard(344)')
+    compact = controls(page)
     field.fill('Длинный текст сообщения ' * 18)
     field.press('Control+End')
-    page.wait_for_timeout(450)
-    bounds = page.evaluate("""() => {
-      const rect = name => document.querySelector(name).getBoundingClientRect();
-      const f = rect('.composer__input'), a = rect('.composer__attach');
-      const e = rect('.composer__emoji'), s = rect('.composer__round--send');
+    assert controls(page) == compact
+    page.wait_for_function("""() => {
       const feed = document.querySelector('.chat__messages');
-      return [rect('.chat__header').bottom <= f.top, f.bottom <= a.top,
-              a.right <= e.left, e.right <= s.left, s.bottom <= 406,
-              feed.scrollHeight - feed.clientHeight - feed.scrollTop <= 1];
+      return feed.scrollHeight - feed.clientHeight - feed.scrollTop <= 1;
     }""")
-    assert all(bounds), bounds
     page.get_by_role('button', name='Эмодзи', exact=True).tap()
     page.evaluate('keyboard(0)')
+    assert controls(page) == compact
     assert not page.evaluate('navigator.virtualKeyboard.overlaysContent')
     page.locator('.emoji-panel__item').first.tap()
     page.get_by_role('button', name='Отправить', exact=True).tap()
     expect(field).to_be_empty()
     expect(page.locator('.emoji-panel')).to_have_count(1)
     expect(field).not_to_be_focused()
+    page.get_by_role('button', name='Показать клавиатуру').tap()
+    expect(field).to_be_focused()
+    assert controls(page) == compact
+    page.evaluate('keyboard(344)')
+    assert controls(page) == compact
+    page.get_by_role('button', name='Эмодзи', exact=True).tap()
+    page.evaluate('keyboard(0)')
     page.get_by_role('button', name='Прикрепить', exact=True).tap()
     expect(page.locator('.attach-sheet')).to_be_visible()
     expect(page.locator('.emoji-panel')).to_have_count(0)
@@ -141,6 +148,63 @@ def check_input(page):
         assert abs(feed.evaluate('el => el.scrollTop') - position) < 2
 
 
+def check_edit(page):
+    field = page.get_by_role('textbox', name='Сообщение')
+    feed = page.locator('.chat__messages')
+    last = feed.locator('[data-mid]').last
+    field.fill('Первый вариант')
+    field.press('Control+Enter')
+    expect(field).to_be_empty()
+    expect(last).to_contain_text('Первый вариант')
+    message_id = last.get_attribute('data-mid')
+    field.fill('Черновик')
+    last.tap()
+    page.get_by_role('menuitem', name='Изменить', exact=True).tap()
+    expect(field).to_have_text('Первый вариант')
+    field.fill('После правки')
+    page.get_by_role('button', name='Сохранить правку', exact=True).tap()
+    expect(last).to_have_attribute('data-mid', message_id)
+    expect(last).to_contain_text('После правки')
+    expect(field).to_have_text('Черновик')
+    page.keyboard.insert_text('!')
+    expect(field).to_have_text('Черновик!')
+    last.tap()
+    page.get_by_role('menuitem', name='Ответить', exact=True).tap()
+    expect(page.locator('.reply-bar__quote')).to_have_text('После правки')
+    expect(field).to_be_focused()
+    field.press('Home')
+    field.press('ArrowRight')
+    page.get_by_role('button', name='Эмодзи', exact=True).tap()
+    item = page.locator('.emoji-panel__item').first
+    emoji = item.inner_text()
+    item.tap()
+    expect(field).to_have_text('Ч' + emoji + 'ерновик!')
+    page.keyboard.press('Escape')
+    expect(page.locator('.emoji-panel')).to_have_count(0)
+    page.get_by_role('button', name='Отменить ответ').tap()
+    expect(page.locator('.reply-bar')).to_have_count(0)
+    page.reload()
+    expect(page.get_by_role('textbox', name='Сообщение')).to_have_text('Ч' + emoji + 'ерновик!')
+
+
+def check_layout_resize(page):
+    # В некоторых WebView меняется высота страницы целиком. При переходе
+    # на эмодзи браузер возвращает её постепенно, без второго отступа.
+    field = page.get_by_role('textbox', name='Сообщение')
+    field.tap()
+    page.set_viewport_size({'width': 360, 'height': 410})
+    page.wait_for_function("document.querySelector('.composer-wrap').hasAttribute('data-keyboard')")
+    compact = controls(page)
+    page.get_by_role('button', name='Эмодзи', exact=True).tap()
+    for height in (510, 650, 750):
+        page.set_viewport_size({'width': 360, 'height': height})
+        page.evaluate('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))')
+        assert controls(page) == compact
+        assert page.locator('.chat__messages').evaluate('el => el.scrollHeight - el.clientHeight - el.scrollTop <= 1')
+    page.keyboard.press('Escape')
+    expect(page.locator('.emoji-panel')).to_have_count(0)
+
+
 if __name__ == '__main__':
     handler = partial(StaticFiles, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
@@ -153,6 +217,10 @@ if __name__ == '__main__':
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(f'http://127.0.0.1:{server.server_port}/#/chat/maxim')
         check_input(page)
+        page.emulate_media(reduced_motion='no-preference')
+        page.reload()
+        check_edit(page)
+        check_layout_resize(page)
         assert not errors, errors
         browser.close()
         server.shutdown()

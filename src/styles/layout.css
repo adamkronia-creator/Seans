@@ -28,9 +28,8 @@
   filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--accent-gradient-from) 24%, transparent));
 }
 
-/* Общая круглая кнопка нижнего меню и поля сообщения. */
-.tabbar__create,
-.composer-wrap--dock > .composer > :is(.composer__mic, .composer__round--send) {
+/* Круглая кнопка нижнего меню. */
+.tabbar__create {
   translate: 0 calc(-1 * var(--tabbar-rise));
   width: var(--tabbar-height);
   height: var(--tabbar-height);
