@@ -60,6 +60,55 @@ function RoundButton({ settled, className, ...props }: ButtonHTMLAttributes<HTML
   return <button type="button" className={`${className}${pop ? ' composer__round--pop' : ''}`} {...props} />;
 }
 
+// Для замера всегда оставляем ширину между кнопками. Если ориентироваться на
+// ширину самого поля, то после раскрытия текст снова уместится в одну строку.
+function useComposerLayout(enabled: boolean, text: string, input: React.RefObject<HTMLDivElement>) {
+  const measureRef = useRef<HTMLDivElement>(null);
+  const [overflow, setOverflow] = useState(false);
+  const expanded = enabled && (overflow || /[\n\u2028]/.test(text));
+  const check = useCallback(() => {
+    const measure = measureRef.current;
+    const line = measure?.firstElementChild;
+    if (measure && line) setOverflow(line.getBoundingClientRect().width > measure.getBoundingClientRect().width);
+  }, []);
+
+  useLayoutEffect(check, [check, text, enabled]);
+  useLayoutEffect(() => {
+    const measure = measureRef.current;
+    if (!measure || !measure.firstElementChild) return;
+    const observer = new ResizeObserver(check);
+    observer.observe(measure);
+    observer.observe(measure.firstElementChild);
+    return () => observer.disconnect();
+  }, [enabled, check]);
+
+  // Сетка двигает кнопки вниз. Сдвигаем текст от прежнего края и открываем
+  // новые строки только по мере освобождения места под ними.
+  const previous = useRef(expanded);
+  useLayoutEffect(() => {
+    const field = input.current;
+    const measure = measureRef.current;
+    const changed = previous.current !== expanded;
+    previous.current = expanded;
+    if (!changed || !field || !measure || reducedMotion()) return;
+    const compact = measure.getBoundingClientRect();
+    const panel = measure.parentElement!.getBoundingClientRect();
+    const inset = parseFloat(getComputedStyle(measure.parentElement!).paddingLeft);
+    const shift = compact.left - panel.left - inset;
+    const extra = panel.width - 2 * inset - compact.width;
+    const animation = field.animate(expanded ? [
+      { transform: `translateX(${shift}px)`, clipPath: `inset(0 ${extra}px calc(100% - var(--space-9)) 0)` },
+      { transform: 'translateX(0)', clipPath: 'inset(0)' },
+    ] : [
+      { transform: `translateX(${-shift}px)` },
+      { transform: 'translateX(0)' },
+    ], { duration: 220, easing: 'cubic-bezier(.25,.8,.25,1)' });
+    return () => animation.cancel();
+  }, [expanded, input]);
+
+  return { expanded, measureRef };
+}
+
 export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead, above }: MessageInputProps) {
   const [text, setText] = useState(() => draftId ? getDraft(draftId) : '');
   const [closingEmoji, setClosingEmoji] = useState(false);
@@ -86,6 +135,8 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   const syncHeight = useRef<() => void>();
   const docked = extras && isWhiteBackground();
   const hasText = text.trim().length > 0;
+
+  const { expanded, measureRef } = useComposerLayout(docked && !bar, text, inputRef);
 
   // Панель лежит поверх страницы, поэтому сообщает ей свою высоту: --page-bottom — сколько снизу оставить ленте (панель и промежуток над ней).
   // Высота меняется, когда поле растёт на несколько строк, появляется плашка ответа или открывается панель эмодзи
@@ -326,7 +377,12 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       {above?.(text)}
       {notice && <div role="status" className="composer-notice">{notice}</div>}
       {/* Не <form> и не <input>: иначе телефон предлагает пароли, карты и адреса */}
-      <div className="composer">
+      <div className="composer" data-expanded={expanded || undefined}>
+        {docked && (
+          <div className="composer__measure" aria-hidden="true" ref={measureRef}>
+            <span>{text}</span>
+          </div>
+        )}
         {lead}
         {!docked && emojiButton}
         <div className="composer__field">

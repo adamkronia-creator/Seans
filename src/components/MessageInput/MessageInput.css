@@ -50,18 +50,22 @@
   backdrop-filter: blur(var(--space-3));
 }
 
-/* Под текстом остаётся ряд действий, даже если вложения запрещены. */
+/* В одну строку панель совпадает по высоте с видимой частью нижнего меню.
+   Нулевая первая строка сетки оставляет текст на уровне кнопок. */
 .composer-wrap--dock {
+  --composer-safe: var(--safe-bottom);
   padding-bottom: 0;
 }
 
 .composer-wrap--dock > .composer {
+  --composer-pad: calc((var(--tabbar-height) - var(--space-9) - var(--hairline)) / 2);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(0, 0fr) var(--space-9);
   align-items: center;
-  gap: var(--space-1) var(--space-2);
+  gap: 0 var(--space-2);
   margin-inline: calc(-1 * var(--page-gutter));
-  padding: var(--space-2) var(--page-gutter) calc(var(--safe-bottom) + var(--space-2));
+  padding: var(--composer-pad) var(--page-gutter) calc(var(--composer-safe) + var(--composer-pad));
   border-radius: 0;
   outline: none;
   -webkit-backdrop-filter: none;
@@ -69,21 +73,65 @@
 }
 
 .composer-wrap--dock .composer__field {
+  grid-area: 1 / 2;
+  min-height: 0;
+  align-self: start;
+  padding-bottom: var(--space-1);
+}
+
+.composer-wrap--dock > .composer:not([data-expanded]) .composer__input {
+  max-height: var(--space-9);
+}
+
+.composer__measure {
+  grid-area: 2 / 2;
+  min-width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font: var(--type-body);
+}
+
+.composer__measure > span {
+  display: block;
+  width: max-content;
+  white-space: pre;
+}
+
+.composer-wrap--dock > .composer[data-expanded] {
+  --composer-pad: var(--space-2);
+  grid-template-rows: minmax(0, 1fr) var(--space-9);
+}
+
+.composer-wrap--dock .composer[data-expanded] .composer__field {
   grid-column: 1 / -1;
 }
 
 .composer-wrap--dock .composer__attach {
-  grid-column: 1;
+  grid-area: 2 / 1;
   margin-inline-start: calc((var(--space-7) - var(--size-control)) / 2);
 }
 
 .composer-wrap--dock .composer__emoji {
-  grid-column: 3;
+  grid-area: 2 / 3;
+}
+
+.composer-wrap--dock :is(.composer__mic, .composer__round--send) {
+  grid-area: 2 / 4;
+}
+
+.composer-wrap--dock.composer-wrap--panel {
+  --composer-safe: 0px;
 }
 
 .composer-wrap--dock.composer-wrap--panel > .composer {
-  padding-bottom: var(--space-2);
   margin-bottom: calc(-1 * var(--space-2));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .composer-wrap--dock > .composer {
+    transition: grid-template-rows 220ms var(--ease-ios), padding-block 220ms var(--ease-ios);
+  }
 }
 
 .composer__round,
