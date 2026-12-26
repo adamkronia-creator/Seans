@@ -136,19 +136,6 @@
     .chats-header__top--select .chats-header__action:nth-last-child(2) { animation-delay: 30ms; }
     .chats-header__top--select .chats-header__action:last-child { animation-delay: 60ms; }
 
-    /* Поиск сохраняет фокус, а старая лента гаснет под выдачей. */
-    > .chats-header > .chats-header__top {
-      transition: opacity var(--dur-quick) ease, transform var(--dur-base) var(--ease-ios), visibility var(--dur-base);
-    }
-    > .library-page__body,
-    > .chats-header > .screen-header__chips {
-      transition: opacity var(--dur-quick) ease-out, visibility var(--dur-quick);
-    }
-    &[data-searching] > .library-page__body,
-    &[data-searching] > .chats-header > .screen-header__chips {
-      opacity: 0;
-      pointer-events: none;
-    }
     .test-wallpaper { animation: fade-in var(--dur-base) ease backwards; }
     .hub-topic { animation: catalog-topic var(--dur-base) var(--ease-ios) backwards; }
     .hub-topic:nth-child(2) { animation-delay: 30ms; }

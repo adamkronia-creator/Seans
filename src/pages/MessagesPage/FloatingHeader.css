@@ -234,8 +234,18 @@
   transition: none;
 }
 
-:root[data-bg='white'] .messages > .chats-header > .floating-search {
+/* Поле и выдачу синхронно перемещает useSearchTransition. */
+:root[data-bg='white'] .messages > .chats-header > :is(.floating-search, .chats-header__top) {
   transition: none;
+}
+
+:root[data-bg='white'] .messages[data-searching] > .chats-header > .floating-search {
+  inset-block-start: var(--safe-top);
+  transform: none;
+}
+
+:root[data-bg='white'] .messages > .search-hub {
+  animation: none;
 }
 
 /* Место под ряд остаётся и на соседней странице, пока папки сменяют друг друга. */

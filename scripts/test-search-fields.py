@@ -56,6 +56,58 @@ def check_inline(field, idle, active):
     assert appearance(field) == idle
 
 
+def check_transition(page):
+    # Начинаем с частично прокрученной строки. Снимаем промежуточные кадры
+    # по шкале анимации, чтобы проверка не зависела от частоты кадров Chromium.
+    frames = page.locator('.messages[data-collections]').evaluate("""async root => {
+        const input = root.querySelector('.swipe-pager__page:not([inert]) .list-search input');
+        const list = input.closest('.library-page__page, .messages__list');
+        const body = root.querySelector(':scope > :is(.library-page__body, .swipe-pager)');
+        await Promise.allSettled(body.getAnimations().map(a => a.finished));
+        list.scrollTop = 21;
+        const sample = () => {
+            const rects = selector => [...root.querySelectorAll(selector)]
+                .filter(el => !el.closest('[inert]') && getComputedStyle(el).visibility === 'visible')
+                .map(el => el.getBoundingClientRect());
+            const fields = rects('.search-field'), tabs = rects('.screen-header__chips');
+            if (fields.length !== 1 || tabs.length !== 1) throw Error([fields.length, tabs.length]);
+            return [fields[0].y, tabs[0].top - fields[0].bottom, list.scrollTop];
+        };
+        async function measure() {
+            await new Promise(requestAnimationFrame);
+            const animations = root.getAnimations({subtree:true})
+                .filter(a => a.effect.getKeyframes().some(k => k.translate));
+            const positions = [0, .25, .6, 1].map(t => {
+                animations.forEach(a => { a.currentTime = t * a.effect.getTiming().duration });
+                return sample();
+            });
+            animations.forEach(a => a.finish());
+            return positions;
+        }
+        const start = sample();
+        input.focus({preventScroll:true});
+        const opening = await measure();
+        const field = root.querySelector('.floating-search input');
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(field, 'ыыытест');
+        field.dispatchEvent(new Event('input', {bubbles:true}));
+        await new Promise(requestAnimationFrame);
+        root.querySelector('.floating-search .search-field__back').click();
+        const closing = await measure();
+        return [start, opening, closing, sample()];
+    }""")
+    start, opening, closing, end = frames
+    assert start == end and start[2] == 21, frames
+    for _, gap, offset in opening + closing:
+        assert abs(gap - 8) < 1 and offset == 21, frames
+    up, down = ([y for y, _, _ in rows] for rows in (opening, closing))
+    assert up == sorted(up, reverse=True) and down == sorted(down), frames
+    if page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"):
+        assert len(set(up)) == len(set(down)) == 1, frames
+    else:
+        assert up[0] == down[-1] == start[0] and up[-1] == down[0], frames
+        assert len(set(up)) > 2 and len(set(down)) > 2, frames
+
+
 def check_page(page, url):
     def visit(path):
         page.goto('about:blank')
@@ -68,17 +120,37 @@ def check_page(page, url):
     search = page.locator('.floating-search input')
     expect(search).to_be_focused()
     active = appearance(search)
-    assert idle != active
+    assert idle != active and idle[-1] == active[-1]
     check_controls(search)
     expect(search).to_have_count(0)
+    check_transition(page)
 
     visit('')
     assert appearance(start) == idle
     start.tap()
     expect(search).to_be_focused()
     assert appearance(search) == active
+    # Список прокручивается под фильтрами, целиком внутри видимой части экрана.
+    search.fill('а')
+    results = page.locator('.swipe-pager__page:not([inert]) > .hub-results')
+    tabs = page.locator('.hub-tabs')
+    results.evaluate('el => el.scrollTop = 119')
+    assert results.evaluate('el => el.scrollTop') > 0
+    assert results.bounding_box()['y'] >= tabs.bounding_box()['y'] + tabs.bounding_box()['height']
+    page.evaluate("""() => {
+        Object.defineProperty(visualViewport, 'height', {value: 340, configurable: true});
+        visualViewport.dispatchEvent(new Event('resize'));
+    }""")
+    box = results.bounding_box()
+    assert abs(box['y'] + box['height'] - 340) < 1
+    assert box['y'] >= tabs.bounding_box()['y'] + tabs.bounding_box()['height']
+    page.evaluate("""() => {
+        delete visualViewport.height;
+        visualViewport.dispatchEvent(new Event('resize'));
+    }""")
     check_controls(search)
     expect(search).to_have_count(0)
+    check_transition(page)
 
     for path in ('new', 'archive', 'events'):
         visit(path)
@@ -90,7 +162,10 @@ def check_page(page, url):
     field = page.get_by_role('searchbox', name='Поиск по чату')
     expect(field).to_be_focused()
     assert appearance(field) == active
+    bounds = field.locator('..').bounding_box()
     field.fill('а')
+    assert field.locator('..').bounding_box() == bounds
+    typed = field.bounding_box()
     count = page.locator('.chat__search-count')
     initial = count.inner_text()
     field.press('Enter')
@@ -99,7 +174,8 @@ def check_page(page, url):
     expect(count).to_have_text(initial)
     field.fill('очень длинный поисковый запрос' * 3)
     expect(count).to_have_text('Нет')
-    assert field.bounding_box()['width'] > 40
+    assert abs(field.bounding_box()['width'] - typed['width']) < 1 and typed['width'] > 40
+    assert field.locator('..').bounding_box() == bounds
     assert page.locator('.chat__search').evaluate('el => el.scrollWidth <= el.clientWidth')
     field.press('Escape')
     expect(page.get_by_role('button', name='Выбрать дату')).to_be_visible()

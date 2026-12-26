@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { presenceLabel } from '../../data/contacts';
 import { latestMatchPreview, setArchivedMany, useChats } from '../../data/chatStore';
 import { countText, isMember, useAllGroups } from '../../data/groups';
+import { useSearchTransition } from '../../components/SearchField/useSearchTransition';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { isWhiteBackground } from '../../utils/appearance';
 import { useFloatingSearch } from '../../utils/floatingRow';
@@ -135,11 +136,12 @@ const ChatList = memo(function ChatList({
 
 export function MessagesPage() {
   const [query, setQuery] = useState('');
-  const [searching, setSearching] = useState(false);
+  const root = useRef<HTMLElement | null>(null);
+  const [searching, setSearching] = useSearchTransition(root);
   const searchInput = useRef<HTMLInputElement>(null);
   const chipsRef = useRef<HTMLDivElement>(null);
   const inList = isWhiteBackground();
-  const openSearch = useCallback(() => { stopFolderEdit(); setSearching(true); }, []);
+  const openSearch = useCallback(() => { stopFolderEdit(); setSearching(true); }, [setSearching]);
   useLayoutEffect(() => {
     if (inList && searching) searchInput.current?.focus({ preventScroll: true });
   }, [inList, searching]);
@@ -147,7 +149,7 @@ export function MessagesPage() {
     searchInput.current?.blur();
     setQuery('');
     setSearching(false);
-  }, []);
+  }, [setSearching]);
   const [filter, setFilter] = useState<Filter>('all');
   // Пока страницы ведёт палец, чипс подсвечивает ту, что ближе к положению; отпустили — выбранный фильтр
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -163,7 +165,6 @@ export function MessagesPage() {
   const [undoArchive, setUndoArchive] = useState<string[]>([]);
   const sel = useChatSelection(say, setUndoArchive);
   useEffect(() => { if (!toast) setUndoArchive([]); }, [toast]);
-  const root = useRef<HTMLElement | null>(null);
   // Экран нужен историям (открываются поверх него): после монтирования он попадает в состояние
   const [screen, setScreen] = useState<HTMLElement | null>(null);
   const setRoot = useCallback((el: HTMLElement | null) => {
@@ -212,18 +213,20 @@ export function MessagesPage() {
     return results;
   }, [chats, search]);
 
-  // По странице на фильтр: пролистать список вбок можно так же, как разделы в чате
-  const lists = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const matches = (chat: Chat) => !q || chat.name.toLowerCase().includes(q) || chat.lastMessage.toLowerCase().includes(q)
-      || chat.username?.toLowerCase().includes(q)
-      || messageMatches.has(chat.id);
-    return filters.map((id) => {
-      const members = id === 'all' ? null : new Set(folders.find((f) => f.id === id)?.ids);
-      // Чаты из архива видны только в поиске по всем чатам
-      return chats.filter((chat) => (!chat.archived || (!!q && id === 'all')) && (members === null || (!chat.favorites && members.has(chat.id))) && matches(chat));
-    });
-  }, [chats, folders, filters, query, messageMatches]);
+  const matchingChats = useMemo(() => search ? chats.filter(chat =>
+    chat.name.toLowerCase().includes(search) || chat.lastMessage.toLowerCase().includes(search)
+    || chat.username?.toLowerCase().includes(search) || messageMatches.has(chat.id)
+  ) : null, [chats, search, messageMatches]);
+
+  // Пока выдача открыта над папками, не заменяем их строки и не сбрасываем прокрутку.
+  const folderMatches = inList ? null : matchingChats;
+  const folderQuery = inList ? '' : query.trim();
+  const lists = useMemo(() => filters.map((id) => {
+    const members = id === 'all' ? null : new Set(folders.find((f) => f.id === id)?.ids);
+    // Архивные чаты доступны в поиске по всем чатам.
+    return (folderMatches ?? chats).filter(chat => (!chat.archived || (folderMatches && id === 'all'))
+      && (!members || (!chat.favorites && members.has(chat.id))));
+  }), [chats, folders, filters, folderMatches]);
 
   // Поиск находит и публичные группы и каналы, в которых вас нет: по названию или адресу @имя
   const publicGroups = useAllGroups();
@@ -234,6 +237,7 @@ export function MessagesPage() {
       .filter((g) => g.isPublic && !isMember(g) && (g.name.toLowerCase().includes(q) || g.username.toLowerCase().includes(q)))
       .map((g) => ({ id: g.chatId, name: g.name, avatar: g.avatar, kind: g.kind, lastMessage: `@${g.username}, ${countText(g)}`, time: '', unread: 0 }));
   }, [publicGroups, query]);
+  const folderFound = inList ? null : found;
   const openFound = useCallback((chat: Chat) => {
     const username = publicGroups.find((g) => g.chatId === chat.id)?.username;
     if (username) recordVisit('chats', chat.id, recentChats);
@@ -281,7 +285,7 @@ export function MessagesPage() {
   const { search: floatingSearch, collapsed: searchCollapsed, sync: syncSearch, follow: followSearch, chipsHost } = useFloatingSearch(root, inList);
   useLayoutEffect(() => {
     syncSearch(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > :is(.messages__list, .messages__empty)') ?? null);
-  }, [index, order, query, lists, selecting, syncSearch]);
+  }, [index, order, folderQuery, lists, selecting, syncSearch]);
   const onListScroll = (event: UIEvent<HTMLElement>) => {
     const list = event.target;
     if (list instanceof HTMLElement && list.matches(':is(.messages__list, .messages__empty):not([inert] *)')) {
@@ -315,7 +319,7 @@ export function MessagesPage() {
             <div className="sticky-tabs" data-no-page-swipe />
           </>}
           chats={lists[i]}
-          found={id === 'all' ? found : []}
+          found={id === 'all' && folderFound ? folderFound : []}
           folderId={id === 'all' ? undefined : id}
           storyAuthors={storyAuthors}
           onOpenStory={selecting ? undefined : openStory}
@@ -325,11 +329,11 @@ export function MessagesPage() {
           onSearchEverywhere={searchEverywhere}
           onClearQuery={clearQuery}
           selected={sel.ids}
-          view={query.trim()}
+          view={folderQuery}
         />
       ),
     })),
-    [inList, searching, openSearch, filters, lists, tapChat, holdChat, sel.ids, query, found, openFound, searchEverywhere, clearQuery, selecting, storyAuthors, openStory],
+    [inList, searching, openSearch, filters, lists, tapChat, holdChat, sel.ids, folderQuery, folderFound, openFound, searchEverywhere, clearQuery, selecting, storyAuthors, openStory],
   );
 
   // Свайп по самим чипсам: с «Все» вправо — в тесты, с последнего чипса влево — в профиль (по списку это делает пейджер)
@@ -391,7 +395,7 @@ export function MessagesPage() {
             {(!inList || searching) && <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"
               hints={inList && searching ? CHAT_SEARCH_HINTS : undefined}
               inputRef={searchInput} onClear={() => setQuery('')}
-              onFocus={openSearch}
+              onFocus={inList ? undefined : openSearch}
               onDismiss={searching ? closeSearch : undefined}
               onKeyDown={inList ? undefined : (event) => {
                 if (event.key === 'Escape') closeSearch();
@@ -430,7 +434,7 @@ export function MessagesPage() {
 
       {searching && (
         <SearchHub onClose={closeSearch} scope="chats" query={query} initial={recentChats}
-          entries={[...lists[filters.indexOf('all')], ...found].map((chat) => ({
+          entries={[...(matchingChats ?? lists[filters.indexOf('all')]), ...found].map((chat) => ({
             id: chat.id, name: chat.name, short: chat.name.split(' ')[0], image: chat.avatar, unread: chat.unread,
             note: messageMatches.get(chat.id) ?? searchStatus(chat, publicGroups.find((group) => group.chatId === chat.id)?.isPublic),
             kind: chat.kind ?? (chat.favorites ? 'saved' : 'person'),

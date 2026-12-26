@@ -14,6 +14,7 @@ import { IconSliders } from '../../components/LibraryFilters/FilterIcons';
 import { FilterSheet } from '../../components/LibraryFilters/FilterSheet';
 import { ResultsBar, type FilterToken } from '../../components/LibraryFilters/ResultsBar';
 import { LibraryCard } from '../../components/LibraryCard/LibraryCard';
+import { useSearchTransition } from '../../components/SearchField/useSearchTransition';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { ScreenHeader } from '../../components/ScreenHeader/ScreenHeader';
 import { Toast } from '../../components/Toast/Toast';
@@ -305,7 +306,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
   const [toast, say] = useToast();
   const [showAll, setShowAll] = useState(false);
-  const [searching, setSearching] = useState(() => {
+  const [searching, setSearching] = useSearchTransition(root, () => {
     const saved = readLibraryView(kind);
     return saved.query !== '' || countFilters(saved.filters) > 0;
   });
@@ -316,7 +317,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     setShowAll(false);
     setExpanded(null);
     setSearching(false);
-  }, [kind]);
+  }, [kind, setSearching]);
   const client = useClientData();
   const view = useLibraryView(kind);
   const scope = kind === 'test' ? 'tests' : 'tasks';
@@ -488,7 +489,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     setExpanded(null);
     setSearching(true);
     setShowAll(false);
-  }, []);
+  }, [setSearching]);
   const pages = useMemo(
     () =>
       sections.map((id, i) => ({

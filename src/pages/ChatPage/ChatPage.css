@@ -140,7 +140,8 @@
 
 /* ——— Поиск по чату: слева выход из поиска, справа переходы между совпадениями ——— */
 .chat__search {
-  gap: var(--space-2);
+  --search-actions-gap: var(--space-2);
+  gap: var(--search-actions-gap);
 }
 
 .chat__search > .search-field {
@@ -156,8 +157,24 @@
   display: none;
 }
 
+/* Календарь занимает столько же места, сколько две кнопки перехода.
+   При вводе первого символа край поля остаётся на месте. */
+.chat__search > .search-field + .chat__action:not(.chat__action--small) {
+  margin-inline: calc((2 * var(--size-control-sm) + var(--search-actions-gap) - var(--size-control)) / 2);
+}
+
 .chat__search .search-field .chat__search-count {
+  min-inline-size: 9ch;
+  text-align: center;
   white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .chat__search { --search-actions-gap: var(--space-1); }
+
+  .chat__search .search-field .chat__search-count {
+    font: var(--type-meta);
+  }
 }
 
 .chat__search-field {
@@ -1028,7 +1045,7 @@
     display: none;
   }
 
-  .chat__top,
+  .chat__top:not(.chat__search),
   .chat__select-actions {
     gap: var(--space-1);
   }

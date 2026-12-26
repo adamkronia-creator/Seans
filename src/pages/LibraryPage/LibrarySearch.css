@@ -248,9 +248,8 @@
     animation: fade-in var(--dur-quick) ease;
   }
 
-  /* При первом открытии поле, капсула и список идут на одинаковое расстояние. */
-  [data-library-search] .hub-tabs,
-  [data-library-search] .search-hub > .swipe-pager {
+  :root:not([data-bg='white']) [data-library-search] .hub-tabs,
+  :root:not([data-bg='white']) [data-library-search] .search-hub > .swipe-pager {
     animation: library-search-enter var(--dur-base) var(--ease-ios) backwards;
   }
 

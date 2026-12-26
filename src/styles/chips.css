@@ -127,7 +127,10 @@
     --floating-list-top: black;
   }
 
-  .messages[data-library-search] .search-hub .hub-results {
+  /* Строки прокручиваются ниже фильтров, не просвечивая в зазорах шапки. */
+  .messages:is([data-library-search], .messages--dialogs) .search-hub .hub-results {
+    margin-top: var(--hub-offset);
+    overflow-anchor: none;
     padding-top: var(--chip-content-gap);
     scroll-padding-top: var(--chip-content-gap);
   }
