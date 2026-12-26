@@ -39,6 +39,16 @@ def check_catalog(page, url):
     for node, y in zip(controls, initial):
         assert abs(y - node.bounding_box()['y'] - 24) < 1
 
+    # Поле находится внутри списка. Чипсы останавливаются у шапки и гаснут в покое.
+    expect(listing.locator('.list-search input')).to_be_visible()
+    listing.evaluate('el => el.scrollTop = 140')
+    expect(controls[1]).to_have_css('opacity', '0')
+    assert controls[0].bounding_box()['y'] < 0
+    pinned = controls[1].bounding_box()['y']
+    listing.evaluate('el => el.scrollTop = 160')
+    expect(controls[1]).to_have_css('opacity', '1')
+    assert controls[1].bounding_box()['y'] == pinned
+
     # Проверяем координату материала, а не только scrollTop. Расчётная высота
     # скрытых карточек могла сдвинуть конец ленты после смены вида.
     listing.evaluate('el => el.scrollTop = el.scrollHeight')
@@ -85,6 +95,7 @@ def check_catalog(page, url):
     colors = chip_style(controls[1])
     field.click()
     expect(catalog.locator('.hub-tabs .chip--active')).to_be_visible()
+    expect(field).to_be_focused()
     assert chip_style(catalog.locator('.hub-tabs')) == colors
     field.fill('тревога')
     expect(catalog.locator('.library-send')).to_be_hidden()

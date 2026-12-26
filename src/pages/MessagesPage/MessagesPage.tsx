@@ -1,11 +1,12 @@
 import { openMatch } from '../../data/chatSession';
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type UIEvent } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type UIEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { presenceLabel } from '../../data/contacts';
 import { latestMatchPreview, setArchivedMany, useChats } from '../../data/chatStore';
 import { countText, isMember, useAllGroups } from '../../data/groups';
 import { SearchField } from '../../components/SearchField/SearchField';
+import { isWhiteBackground } from '../../utils/appearance';
 import { useFloatingSearch } from '../../utils/floatingRow';
 import { ChatItem } from '../../components/ChatItem/ChatItem';
 import { useListMotion } from '../../utils/listMotion';
@@ -41,6 +42,7 @@ type StoryOverlay = { queue: StoryAuthor[]; startId: string; origin: { x: number
 
 /** Чаты одного фильтра: страница пейджера со своей прокруткой. */
 const ChatList = memo(function ChatList({
+  searchRow,
   chats,
   onOpen,
   onMenu,
@@ -54,6 +56,7 @@ const ChatList = memo(function ChatList({
   onSearchEverywhere,
   onClearQuery,
 }: {
+  searchRow?: ReactNode;
   chats: Chat[];
   /** Публичные общие чаты и каналы, в которых вас нет, под строкой поиска: нажатие открывает страницу вступления */
   found: Chat[];
@@ -85,6 +88,7 @@ const ChatList = memo(function ChatList({
 
   return chats.length > 0 || found.length > 0 ? (
     <div ref={scroller} className="messages__list">
+      {searchRow}
       <ul ref={rows} className="chat-list messages__rows">
         {favorites && <ChatItem chat={favorites} onClick={onOpen} />}
         {others.map((chat) => {
@@ -107,6 +111,7 @@ const ChatList = memo(function ChatList({
     </div>
   ) : (
     <div className="messages__empty">
+      {searchRow}
       <ChatEmpty
         scene={view ? 'search' : folderId ? 'archive' : 'message'}
         title={view ? 'Ничего не найдено' : folderId ? 'В папке пока нет чатов' : 'Пока нет чатов'}
@@ -130,6 +135,11 @@ export function MessagesPage() {
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
+  const inList = isWhiteBackground();
+  const openSearch = useCallback(() => { stopFolderEdit(); setSearching(true); }, []);
+  useLayoutEffect(() => {
+    if (inList && searching) searchInput.current?.focus({ preventScroll: true });
+  }, [inList, searching]);
   const closeSearch = useCallback(() => {
     searchInput.current?.blur();
     setQuery('');
@@ -265,7 +275,7 @@ export function MessagesPage() {
   }, []);
 
   const index = Math.max(0, filters.indexOf(filter));
-  const { search: floatingSearch, collapsed: searchCollapsed, sync: syncSearch } = useFloatingSearch(root);
+  const { search: floatingSearch, collapsed: searchCollapsed, sync: syncSearch, follow: followSearch } = useFloatingSearch(root);
   useLayoutEffect(() => {
     syncSearch(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .messages__list') ?? null);
   }, [index, order, query, selecting, syncSearch]);
@@ -293,6 +303,11 @@ export function MessagesPage() {
       key: id,
       node: (
         <ChatList
+          searchRow={inList && !searching && (
+            <div className="list-search">
+              <SearchField value="" onChange={setQuery} placeholder="Поиск по чатам" onFocus={openSearch} />
+            </div>
+          )}
           chats={lists[i]}
           found={id === 'all' ? found : []}
           folderId={id === 'all' ? undefined : id}
@@ -308,7 +323,7 @@ export function MessagesPage() {
         />
       ),
     })),
-    [filters, lists, tapChat, holdChat, sel.ids, query, found, openFound, searchEverywhere, clearQuery, selecting, storyAuthors, openStory],
+    [inList, searching, openSearch, filters, lists, tapChat, holdChat, sel.ids, query, found, openFound, searchEverywhere, clearQuery, selecting, storyAuthors, openStory],
   );
 
   // Свайп по самим чипсам: с «Все» вправо — в тесты, с последнего чипса влево — в профиль (по списку это делает пейджер)
@@ -331,11 +346,12 @@ export function MessagesPage() {
 
   // Цвет чипсов идёт за положением страниц, а не прыгает на середине
   const onPosition = useCallback((position: number, via?: PositionVia) => {
+    if (inList) followSearch(':scope > .swipe-pager .swipe-pager__track', position, via);
     const chips = root.current?.querySelectorAll<HTMLElement>('.chats-header .screen-header__chips .chip');
     if (chips) followChips(chips, position, via);
     const row = root.current?.querySelector<HTMLElement>('.screen-header__chips');
     if (row) centerChips(row, position, '.chip', via);
-  }, []);
+  }, [inList, followSearch]);
 
   // В покое подвижная заливка стоит под выбранным чипсом; пересчёт при смене выбора, счётчиков, папок, размера и после загрузки шрифтов
   const keptOrder = useRef('');
@@ -364,14 +380,14 @@ export function MessagesPage() {
       <ChatsHeader
         inlineSearch={
           <div className="floating-search" ref={floatingSearch} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
-            <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"
+            {(!inList || searching) && <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"
               inputRef={searchInput} onClear={() => setQuery('')}
-              onFocus={() => { stopFolderEdit(); setSearching(true); }}
+              onFocus={openSearch}
               onDismiss={searching ? closeSearch : undefined}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') closeSearch();
                 if (event.key === 'Enter') searchInput.current?.blur();
-              }} />
+              }} />}
           </div>
         }
         selection={sel.header(chats, screen)}

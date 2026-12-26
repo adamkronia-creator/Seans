@@ -59,6 +59,10 @@ def check_folders(page, chats):
     page.locator('.collection-add').click()
     picker = page.locator('.folder-picker')
     expect(picker.locator('.chip')).to_have_text(['Все чаты' if chats else 'Все материалы', 'Выбранные'])
+    if not chats:
+        tests = picker.locator('.send-sheet__recipients').first
+        for note in ('Комплексная оценка личности', 'Типологическая оценка личности', 'Клиническая симптоматика'):
+            expect(tests.get_by_text(note, exact=True)).to_have_count(1)
     picker.locator('input').fill('Максим' if chats else 'PHQ-9')
     result = picker.locator('.send-sheet__recipients').first.get_by_role('checkbox').first
     expect(result).to_be_visible()

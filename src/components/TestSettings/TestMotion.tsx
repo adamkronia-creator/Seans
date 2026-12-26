@@ -15,7 +15,7 @@ export function useTestMotion(ref: RefObject<HTMLDivElement>, step: number, enab
   useLayoutEffect(() => {
     const previous = prior.current;
     prior.current = step;
-    if (step < 0 || reducedMotion()) return;
+    if (step < 0 || reducedMotion() || isWhiteBackground()) return;
     const paper = ref.current?.parentElement?.querySelector<HTMLElement>(':scope > .test-wallpaper');
     if (paper && previous === -1 && cover) {
       const image = new Image();

@@ -223,7 +223,7 @@ function entriesOf(scope: FolderScope): Entry[] {
     id: item.id,
     title: item.title,
     abbr: item.abbr,
-    note: scope === 'tasks' ? taskNote(item) : item.catalogDescription ?? item.description,
+    note: scope === 'tasks' ? taskNote(item) : isWhiteBackground() ? item.description : item.catalogDescription ?? item.description,
     visual: (
       <span className="fp-icon">
         <img src={item.icon} alt="" decoding="sync" />

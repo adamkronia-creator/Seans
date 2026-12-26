@@ -92,7 +92,20 @@ export const FACETS: Record<Kind, FacetDef[]> = {
   test: [
     { id: 'domain', label: 'Что оценивает', options: TEST_DOMAINS },
     { id: 'time', label: 'Время прохождения', options: TIMES },
+    { id: 'questions', label: 'Количество вопросов', options: [
+      { id: 'short', label: 'До 10 вопросов' },
+      { id: 'medium', label: '11–30 вопросов' },
+      { id: 'long', label: 'Более 30 вопросов' },
+    ] },
+    { id: 'form', label: 'Форма бланка', options: [
+      { id: 'common', label: 'Единая' },
+      { id: 'separate', label: 'Мужская и женская' },
+    ] },
     { id: 'result', label: 'Итог тестирования', options: TEST_RESULTS },
+    { id: 'extra', label: 'Дополнительные шкалы', options: [
+      { id: 'with', label: 'С дополнительными шкалами' },
+      { id: 'without', label: 'Без дополнительных шкал' },
+    ] },
     { id: 'age', label: 'Возраст клиента', options: [], dynamic: true, labelOf: ageLabel },
   ],
   task: [
@@ -517,7 +530,12 @@ function describeTest(item: LibraryItem): Described {
   const domains = meta?.domains ?? [];
 
   return {
-    facets: { domain: domains, time: timeOf(minutes), result, age: ageFrom ? [String(ageFrom)] : [] },
+    facets: {
+      domain: domains, time: timeOf(minutes), result, age: ageFrom ? [String(ageFrom)] : [],
+      questions: s.questions ? [s.questions <= 10 ? 'short' : s.questions <= 30 ? 'medium' : 'long'] : [],
+      form: s.forms?.length ? [s.forms.length === 1 ? 'common' : 'separate'] : [],
+      extra: s.scales ? [s.scales.extra.length ? 'with' : 'without'] : [],
+    },
     line: [],
     minutes,
     aliases: meta?.aliases ?? [],

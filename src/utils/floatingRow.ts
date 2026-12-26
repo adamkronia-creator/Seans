@@ -1,10 +1,15 @@
+import { useLayer } from './layer';
 import type { PositionVia } from './followChips';
-import { useCallback, useRef, useState, type RefObject } from 'react';
+import { isWhiteBackground } from './appearance';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 
 /** Синхронизирует строку поиска и капсулу с прокруткой активного списка. */
 export function useFloatingSearch(root: RefObject<HTMLElement>) {
   const search = useRef<HTMLDivElement>(null);
   const [collapsed, setCollapsed] = useState(false);
+  const { top } = useLayer();
+  const timer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   const setOffset = useCallback((value: number) => {
     const row = search.current;
     if (!row) return;
@@ -15,9 +20,19 @@ export function useFloatingSearch(root: RefObject<HTMLElement>) {
     if (style && style.getPropertyValue('--floating-search-offset') !== offsetValue) {
       style.setProperty('--floating-search-offset', offsetValue);
     }
+    // Только в главных списках. Как и дата в чате, закреплённые чипсы
+    // видны при прокрутке и освобождают место после секунды покоя.
+    const host = root.current;
+    if (isWhiteBackground() && host?.matches('.messages--dialogs, .catalog-library')) {
+      window.clearTimeout(timer.current);
+      host.removeAttribute('data-chips-faded');
+      if (top && height && offset >= height) {
+        timer.current = window.setTimeout(() => host.setAttribute('data-chips-faded', ''), 1000);
+      }
+    }
     row.toggleAttribute('data-scrolled', offset > 0);
     setCollapsed(height > 0 && offset >= height);
-  }, [root]);
+  }, [root, top]);
   const sync = useCallback((list: HTMLElement | null) => setOffset(list?.scrollTop ?? 0), [setOffset]);
 
   // У каждой страницы своя прокрутка. Смешиваем только видимую часть строки поиска,

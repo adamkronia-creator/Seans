@@ -50,7 +50,7 @@ export function ClientIntro({ message, rules, rulesTitle, facts, task = false }:
   const parts = message.trim() ? paragraphs(message) : [];
   return (
     <>
-      <FormPanel title="Сообщение для клиента" diary>
+      <FormPanel title="Сообщение для клиента" className="client-intro" diary>
         {() => (
           <div className={task ? 'blank-rules task-prose' : 'blank-rules'}>
             {!parts.length && <p>Нет сообщения</p>}
@@ -59,7 +59,7 @@ export function ClientIntro({ message, rules, rulesTitle, facts, task = false }:
         )}
       </FormPanel>
       {rules.length > 0 && <RegulationPanel rules={rules} task={task} title={rulesTitle} />}
-      <SettingsPanel title="Параметры">
+      <SettingsPanel title="Параметры" className="client-intro">
         <ul className="ts-rows ts-info-rows task-facts">
           {facts.map(({ text, icon, value }) => (
             <li className="ts-row ts-row--info" key={text}>

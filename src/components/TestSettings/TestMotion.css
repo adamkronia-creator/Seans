@@ -117,7 +117,7 @@
   .test-document:has(> :is(.test-run[data-finished=false], .exercise-stage)) > .test-wallpaper:empty::after {
     animation: test-motifs 22s ease-in-out infinite alternate;
   }
-  .exercise-stage .blank-answers > li, .test-run .assessment-question li, .test-run .wave-scale__zone {
+  :root:not([data-bg='white']) :is(.exercise-stage .blank-answers > li, .test-run .assessment-question li, .test-run .wave-scale__zone) {
     animation: response-enter 180ms ease-out backwards;
     animation-delay: var(--answer-delay);
   }

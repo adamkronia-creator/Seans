@@ -131,6 +131,11 @@
   }
 }
 
+/* Метки и указатели внутри отчёта всегда остаются под закреплённой навигацией. */
+:root[data-bg='white'] .test-report .test-feed [data-feed-part] {
+  isolation: isolate;
+}
+
 .test-feed [data-feed-part] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

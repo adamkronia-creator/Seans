@@ -387,7 +387,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
       ) : view === 'conclusion' && conclusion ? (
         <TestConclusion data={conclusion} form={form} report={{ test, onBack: stepBack, position: reportPosition }} />
       ) : view === 'blank' && blank ? (
-        <div className="test-settings__scroll ts-material-page" key="blank">
+        <div className="test-settings__scroll ts-material-page" data-blank-actions={showActions || undefined} key="blank">
           <TestBlank data={blank} />
         </div>
       ) : (

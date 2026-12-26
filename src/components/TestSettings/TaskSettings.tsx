@@ -333,7 +333,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
         <TaskReport task={task} data={data} form={assignmentForm} options={options}
           values={exampleValues(data, assignmentForm)} onBack={stepBack} />
       ) : view === 'blank' ? (
-        <div ref={blankPage} className="test-settings__scroll task-form-page" key="blank">
+        <div ref={blankPage} className="test-settings__scroll task-form-page" data-blank-actions={showActions || undefined} key="blank">
           {variantBlank && draft ? (
             <TaskVariantBlank draft={draft} data={data} form={blankForm} options={options} settings={settingsPanels} commit={history.commit} />
           ) : <BlankView task={task} form={blankForm} options={options} />}

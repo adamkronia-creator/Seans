@@ -15,6 +15,7 @@ import Age from '../../assets/icons/solar/user-id.svg?react';
 
 const icons: Record<string, typeof Topic> = {
   domain: Topic, approach: Approach, shape: Format, result: Chart, time: Time, difficulty: Chart, stage: Stage,
+  questions: Format, form: Author, extra: Chart,
   place: Place, frequency: Frequency, goal: Goal, authorship: Author, age: Age,
 };
 

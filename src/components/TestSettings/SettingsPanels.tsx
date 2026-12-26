@@ -6,8 +6,8 @@ import { DiaryAnswer } from './DiaryAnswer';
 import './TaskForm.css';
 import './TaskSettings.css';
 
-export function SettingsPanel({ title, children }: { title: string; children: ReactNode }) {
-  return <FormPanel title={title} className="task-settings__panel" diary>{() => children}</FormPanel>;
+export function SettingsPanel({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
+  return <FormPanel title={title} className={className ? `task-settings__panel ${className}` : 'task-settings__panel'} diary>{() => children}</FormPanel>;
 }
 
 export function ClientMessagePanel({ message, enabled, locked, limit, onChange, onToggle }: {

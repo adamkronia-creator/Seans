@@ -1,3 +1,4 @@
+import { isWhiteBackground } from '../../utils/appearance';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
@@ -103,6 +104,9 @@ export function SendSheet(delivery: DeliveryProps) {
   }, [fromLibrary]);
   const myAvatar = useAvatarSrc();
   const chats = useChats();
+  // После отправки чат поднимается в общем списке. До закрытия окна сохраняем
+  // порядок строк, но продолжаем получать актуальные имена и ограничения.
+  const [recipientOrder] = useState(() => new Map(chats.map((chat, i) => [chat.id, i])));
   const origin = useChat(chatId ?? '');
   const all = useFolder('chats', 'all');
   const folders = useFolders('chats');
@@ -125,6 +129,10 @@ export function SendSheet(delivery: DeliveryProps) {
       .filter((c) => !c.favorites && !c.blocked && (!c.archived || c.id === chatId) && canWrite(getGroup(c.id)))
       .map((c) => ({ id: c.id, name: c.name, note: recipientStatus(c), avatar: c.avatar })),
   ];
+  if (isWhiteBackground()) {
+    const rank = (id: string) => id === SELF_ID ? -1 : recipientOrder.get(id) ?? Infinity;
+    rows.sort((a, b) => rank(a.id) - rank(b.id));
+  }
   if (chatId) rows.sort((a, b) => Number(b.id === chatId) - Number(a.id === chatId));
   const [query, setQuery] = useState('');
   const { search, collapsed, sync } = useFloatingSearch(sheet);

@@ -224,6 +224,15 @@ test('фильтры: «или» внутри, «и» между, «Не ука�
   assert.deepEqual(findTests('тревога', f({ time: ['fast'] })).sort(), ['gad7', 'itt']);
 });
 
+test('фильтры тестов по числу вопросов, форме бланка и дополнительным шкалам', () => {
+  assert.deepEqual(findTests('', { questions: ['short'] }).sort(), ['gad7', 'phq9', 'rses']);
+  assert.deepEqual(findTests('', { questions: ['medium'] }).sort(), ['bdi', 'bhs', 'itt', 'ocr']);
+  assert.deepEqual(findTests('', { questions: ['long'], form: ['common'] }), ['scl90']);
+  assert.deepEqual(findTests('', { questions: ['short'], form: ['separate'] }), ['phq9']);
+  assert.deepEqual(findTests('тревога', { domain: ['anxiety'], extra: ['with'] }), ['itt']);
+  assert.deepEqual(findTests('тревога', { domain: ['anxiety'], extra: ['without'] }), ['gad7']);
+});
+
 test('фильтры: пункты строятся из данных, лишние фильтры скрыты', () => {
   const t = Object.fromEntries(tests.facets.map((x) => [x.id, x.options.map((o) => o.id)]));
   assert.deepEqual(t.age, ['14', '16']);

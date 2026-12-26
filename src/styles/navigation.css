@@ -97,7 +97,7 @@
 :root[data-bg='white'] [data-pm] .nav-row .chat__peer {
   justify-self: stretch;
   justify-content: flex-start;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 :root[data-bg='white'] [data-pm] .nav-row .chat__who {

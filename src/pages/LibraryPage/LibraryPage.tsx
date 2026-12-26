@@ -1,7 +1,7 @@
 import { RemovalDock } from '../../components/FolderMenu/FolderRemoval';
 import { getFolder } from '../../data/folders';
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
-import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type UIEvent } from 'react';
+import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type UIEvent } from 'react';
 import { FilterDock, SearchFilters, SearchTopics } from '../../components/LibraryFilters/SearchFilters';
 import { Badge } from '../../components/Badge/Badge';
 import { Chip } from '../../components/Chip/Chip';
@@ -125,6 +125,7 @@ const whereText = (m: Marks) => (m.favorites ? 'Среди избранного'
 const STEP = 30;
 
 interface ListProps {
+  searchRow?: ReactNode;
   section: Section;
   scrollPositions: Map<Section, number>;
   catalog: Catalog;
@@ -272,6 +273,7 @@ function LibraryList(p: ListProps) {
 
   return (
     <div ref={scroller} className="library-page__page" data-material-feed={illustratedFeed && total > 0 ? '' : undefined} data-filter-removal={p.animateFilterRemoval ? '' : undefined}>
+      {p.searchRow}
       {(ctx.scope.length > 0 || marked) && <ResultsBar tokens={p.tokens} onResetFilters={p.onResetFilters} notes={notes} />}
       {cards}
       {empty}
@@ -333,6 +335,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const input = useRef<HTMLInputElement>(null);
   const wasSearching = useRef(searching);
   useLayoutEffect(() => {
+    if (isWhiteBackground() && searching && !wasSearching.current) input.current?.focus({ preventScroll: true });
     const leaving = wasSearching.current && !searching;
     wasSearching.current = searching;
     if (!leaving || !lightSearch || isWhiteBackground() || reducedMotion()) return;
@@ -479,12 +482,25 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     [kind],
   );
 
+  const inList = catalogDesign && isWhiteBackground();
+  const openSearch = useCallback(() => {
+    stopFolderEdit();
+    setExpanded(null);
+    setSearching(true);
+    setShowAll(false);
+  }, []);
   const pages = useMemo(
     () =>
       sections.map((id, i) => ({
         key: id,
         node: (
           <LibraryList
+            searchRow={inList && !searching && (
+              <div className={i === index ? 'list-search catalog-search' : 'list-search'}>
+                <SearchField value="" placeholder={searchPlaceholder} onFocus={openSearch}
+                  onChange={value => setQuery(kind, value)} />
+              </div>
+            )}
             section={id}
             scrollPositions={scrollPositions.current}
             catalog={catalog}
@@ -510,7 +526,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           />
         ),
       })),
-    [sections, catalog, bases, everything, listings, q, query, labels, favorites, recent, tokens, resetKey, tap, relax, kind, pinned, sel.ids, sel.toggle, sel.selecting, catalogDesign, layout, animateFilterRemoval, onSetFavorites],
+    [inList, searching, index, searchPlaceholder, openSearch, sections, catalog, bases, everything, listings, q, query, labels, favorites, recent, tokens, resetKey, tap, relax, kind, pinned, sel.ids, sel.toggle, sel.selecting, catalogDesign, layout, animateFilterRemoval, onSetFavorites],
   );
 
   const onDrag = useCallback(
@@ -671,8 +687,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           chipsRef={catalogChips}
           aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} />}
           inlineSearch={
-            <div ref={catalogSearch} className="catalog-search floating-search" {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
-              <SearchField
+            <div ref={catalogSearch} className={inList && !searching ? 'floating-search' : 'catalog-search floating-search'} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
+              {(!inList || searching) && <SearchField
                 value={view.query}
                 onChange={(value) => {
                   if (lightSearch) {
@@ -688,14 +704,11 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
                 onFocus={() => {
                   // Повторное касание поля только открывает клавиатуру.
                   if (lightSearch && searching) return;
-                  stopFolderEdit();
-                  setExpanded(null);
-                  setSearching(true);
-                  setShowAll(false);
+                  openSearch();
                 }}
                 onDismiss={searching ? closeSearch : undefined}
                 onKeyDown={onKeyDown}
-              />
+              />}
             </div>
           }
           chips={chipNodes}

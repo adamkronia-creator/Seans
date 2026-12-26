@@ -108,7 +108,7 @@
   }
 
   /* В библиотеке положение задаёт пейджер с учётом прокрутки обеих страниц. */
-  [data-pm] .messages--dialogs :is(.floating-search .search-field, .chats-header > .screen-header__chips) {
+  :root:not([data-bg='white']) [data-pm] .messages--dialogs :is(.floating-search .search-field, .chats-header > .screen-header__chips) {
     translate: none;
     animation: floating-row-scroll linear both;
     animation-timeline: --floating-list;
@@ -216,5 +216,39 @@
 
   .messages--dialogs .library-selection__title {
     gap: var(--space-1);
+  }
+}
+
+/* Поиск принадлежит странице папки и уезжает вместе с её содержимым по обеим осям. */
+:root[data-bg='white'] .messages :is(.library-page__page, .messages__list, .messages__empty) {
+  position: relative;
+}
+
+[data-pm] .messages .list-search {
+  position: absolute;
+  inset: var(--floating-gap) var(--floating-inset) auto;
+}
+
+[data-pm] .messages .list-search .search-field {
+  height: var(--size-touch);
+  transition: none;
+}
+
+:root[data-bg='white'] .messages > .chats-header > .floating-search {
+  transition: none;
+}
+
+:root[data-bg='white'] [data-pm] .messages:not([data-searching]) > .chats-header > .screen-header__chips {
+  transition: opacity var(--dur-quick) ease;
+}
+
+:root[data-bg='white'] [data-pm] .messages[data-chips-faded]:not([data-selecting]) > .chats-header > .screen-header__chips:not(:has(:focus-visible, .chip--editing, .chip--dragging)) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-bg='white'] [data-pm] .messages:not([data-searching]) > .chats-header > .screen-header__chips {
+    transition: none;
   }
 }

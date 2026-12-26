@@ -147,6 +147,7 @@
   gap: var(--document-gap);
 }
 
+:root[data-bg='white'] [data-pm] .test-document .client-intro .tf-entry-panel__title,
 [data-pm] .test-document :is(.assessment-question, .regulation-panel) .tf-entry-panel__title {
   color: var(--text-link);
   letter-spacing: normal;

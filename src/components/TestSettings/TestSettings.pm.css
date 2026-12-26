@@ -183,6 +183,9 @@
   pointer-events: auto;
 }
 
+/* При показе получателей панель действий временно размонтирована.
+   Оставляем её место, чтобы конец бланка не сдвигался под окном. */
+:root[data-bg='white'] [data-pm] .test-settings__scroll[data-blank-actions],
 [data-pm] .test-settings__scroll:has(+ .test-settings__cta:not(.test-pass__cta)) {
   padding-bottom: var(--scroll-bottom-actions);
   scroll-padding-bottom: var(--scroll-bottom-actions);

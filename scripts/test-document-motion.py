@@ -71,6 +71,20 @@ def check(page, base, task, reduced):
         expect(feed.locator('.chip--active')).to_have_text('Заключение')
         meter = feed.locator('.cc-score[role=button]').last
         expect(meter).to_be_in_viewport()
+        # Прокручиваем кружок шкалы точно под строку навигации.
+        dot = feed.locator('.cc-score[role=button] .cc-score__track i').first
+        dot.evaluate('''n => {
+            const page = n.closest('.test-feed__page');
+            const links = page.querySelector('.test-feed__links').getBoundingClientRect();
+            const r = n.getBoundingClientRect();
+            page.scrollTop += r.top + r.height / 2 - links.bottom + 20;
+        }''')
+        page.wait_for_timeout(350)
+        assert dot.evaluate('''n => {
+            const r = n.getBoundingClientRect();
+            return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.test-feed__links');
+        }''')
+        meter.evaluate("n => n.scrollIntoView({block: 'center'})")
         meter.click()
         page.wait_for_timeout(390)
         expect(feed.locator('.chip--active')).to_have_text('Шкалы')
@@ -94,14 +108,27 @@ def check(page, base, task, reduced):
     assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
     screen.locator('.settings-actions > button').first.click()
     preview = page.locator('.tp__phone').last
+    titles = preview.locator('.tf-entry-panel__title')
+    expect(titles.first).to_contain_text('Сообщение для клиента')
+    expect(titles.last).to_contain_text('Параметры')
+    assert len(set(titles.evaluate_all("els => els.map(el => getComputedStyle(el).color)"))) == 1
     preview.locator('.tp__footer button').last.click()
+    if not reduced:
+        assert preview.evaluate('''el => {
+            const old = el.querySelector('[data-pass-leaving]');
+            if (!old || !old.inert) return false;
+            const prev = old.getBoundingClientRect(), next = old.nextElementSibling.getBoundingClientRect();
+            return Math.abs(prev.right - next.left) < 1 && getComputedStyle(old).opacity === '1';
+        }''')
+    expect(preview.locator('[data-pass-leaving]')).to_have_count(0)
     if task:
         expect(preview.locator('input[type=datetime-local]')).to_be_visible()
         preview.locator('.tp__footer button').last.click()
-        expect(preview.locator('.exercise-stage')).to_contain_text('Время разбора')
+        expect(preview.locator('.exercise-stage:not([inert])')).to_contain_text('Время разбора')
     else:
         preview.locator('.blank-answer').first.click()
         expect(preview.locator('.task-pass-header__steps')).to_have_attribute('aria-label', 'Все вопросы. 2 из 5')
+        expect(preview.locator('[data-pass-leaving]')).to_have_count(0)
         preview.locator('.blank-answer input').first.press('Space')
         page.wait_for_timeout(400)
         expect(preview.locator('.task-pass-header__steps')).to_have_attribute('aria-label', 'Все вопросы. 2 из 5')
@@ -125,6 +152,31 @@ def check_return(page, base):
         assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
 
 
+def check_delivery(page, base, task):
+    # Изолированная локальная сборка с демонстрационными чатами.
+    page.goto('about:blank')
+    page.goto(base + ('tasks/evidence' if task else 'tests/itt'))
+    screen = page.locator('.screen[data-layer=top]').last
+    screen.locator('.test-feed__links .chip').last.click()
+    screen.locator('.test-materials').first.locator('button').first.click()
+    blank = screen.locator('.test-settings__scroll:has(.regulation-panel)').first
+    expect(blank).to_be_visible()
+    page.evaluate('document.fonts.ready')
+    blank.evaluate('n => n.scrollTop = n.scrollHeight')
+    page.wait_for_timeout(450)
+    offset = blank.evaluate('n => n.scrollTop')
+    assert offset > 0
+    screen.locator('.tabbar [aria-label="Отправить"]').click()
+    rows = page.locator('.send-sheet--delivery .swipe-pager__page:not([inert]) .send-row')
+    recipient = rows.nth(3)
+    expect(recipient).to_be_in_viewport()
+    names = rows.locator('.send-row__name').all_inner_texts()
+    recipient.locator('button').click()
+    expect(recipient.locator('button')).to_have_text('Открыть чат')
+    assert rows.locator('.send-row__name').all_inner_texts() == names
+    assert abs(blank.evaluate('n => n.scrollTop') - offset) < 1
+
+
 if __name__ == '__main__':
     handler = partial(StaticFiles, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
@@ -143,6 +195,8 @@ if __name__ == '__main__':
                 if task and not reduced:
                     page.goto('about:blank')
                     check_return(page, base)
+                if not reduced:
+                    check_delivery(page, base, task)
                 assert not errors, errors
                 page.close()
                 print('OK', 'task' if task else 'test', 'reduced' if reduced else 'motion')
