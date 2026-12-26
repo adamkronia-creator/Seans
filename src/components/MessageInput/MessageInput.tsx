@@ -136,7 +136,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     const field = inputRef.current;
     const chat = wrap?.closest<HTMLElement>('.chat');
     if (!docked || !top || !wrap || !field || !chat || active === false) return;
-    const stop = watchComposerViewport(field, wrap, chat);
+    const stop = watchComposerViewport(field, wrap, chat, draftId === 'vera');
     const picker = wrap.querySelector<HTMLElement>('.composer-picker');
     const observer = new ResizeObserver(() => {
       // Для закрепа, ответа, сообщения и поля нужна высота около 300 px.
@@ -152,7 +152,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       chat.removeAttribute('data-compact-input');
       stop();
     };
-  }, [docked, top, active, !!bar]);
+  }, [docked, top, active, !!bar, draftId]);
 
   // В плавающей панели закрытие по-прежнему анимируется сдвигом всей ленты.
   useLayoutEffect(() => {
