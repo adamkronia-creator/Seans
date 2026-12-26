@@ -38,7 +38,7 @@ export function RecipientPager({
     sync(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .send-sheet__recipients') ?? null);
   }, [pageKey, index, query, sync]);
 
-  const field = <SearchField value={query} onChange={onQuery} placeholder={placeholder} onClear={() => onQuery('')} />;
+  const field = <SearchField inline value={query} onChange={onQuery} placeholder={placeholder} />;
   const chips = (
     <div className="screen-header__chips send-sheet__folders" ref={row} role="group" aria-label={label} data-hscroll>
       <span className="chips-pill" aria-hidden="true" />

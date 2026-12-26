@@ -231,7 +231,7 @@ export function SendSheet(delivery: DeliveryProps) {
   return (
     <SheetOverlay onClose={dismiss}>
       <div ref={sheet} className="sheet send-sheet send-sheet--delivery" aria-owns={dockId} data-with-tabs="" role="dialog" aria-modal="true" aria-label="Отправить">
-        <RecipientPager label="Папки чатов" placeholder="Поиск чатов" query={query} onQuery={setQuery}
+        <RecipientPager label="Папки чатов" placeholder={isWhiteBackground() ? 'Поиск по чатам' : 'Поиск чатов'} query={query} onQuery={setQuery}
           pages={pages} index={index} onIndexChange={tab => setFolder(sections[tab].id)}
           footer={linkError && <p className="task-hint send-tools__error" role="status">Не удалось подготовить ссылку на вариант</p>}>
           {sections.map(({ id, name, color, ink }, tab) => (

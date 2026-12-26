@@ -177,23 +177,51 @@
 }
 
 /* Капсула с лупой. При переходе в поиск на месте лупы появляется кнопка возврата. */
-:root[data-bg='white'] [data-pm] :is(.search-field, .chat__search-field) {
+:root[data-bg='white'] [data-pm] .search-field {
+  --search-placeholder: var(--text-secondary);
   height: var(--size-touch);
+  gap: var(--search-inset);
+  padding-inline: var(--search-inset) var(--space-3);
   border: 0;
   border-radius: var(--radius-full);
   background: var(--controls-fill);
   outline: var(--controls-outline);
   outline-offset: var(--controls-outline-offset);
   box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
 }
 
-:root[data-bg='white'] [data-pm] :is(.search-field:has(.search-field__icon), .chat__search-field) {
-  padding-inline-start: var(--search-inset);
-  gap: var(--search-inset);
+:root[data-bg='white'] [data-pm] .search-field:not([data-search-active]) .search-field__clear:disabled {
+  display: none;
 }
 
-:root[data-bg='white'] [data-pm] :is(.search-field, .chat__search-field):focus-within {
-  outline-color: var(--border-focus);
+:root[data-bg='white'] [data-pm] .search-field[data-search-active] {
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
+  background: var(--bg-raised);
+  -webkit-backdrop-filter: blur(var(--space-2));
+  backdrop-filter: blur(var(--space-2));
+}
+
+:root[data-bg='white'] [data-pm] .search-field[data-search-active]:focus-within {
+  outline-color: color-mix(in srgb, var(--text-secondary) 28%, transparent);
+}
+
+:root[data-bg='white'] [data-pm] .search-field__input {
+  font: var(--type-body);
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-bg='white'] [data-pm] .search-field {
+    transition: outline-color var(--dur-quick) ease, background-color var(--dur-quick) ease;
+  }
+
+  :root[data-bg='white'] [data-pm] .search-field__back {
+    animation: fade-in var(--dur-quick) ease;
+  }
 }
 
 :root[data-bg='white'] [data-pm] .gu-search {

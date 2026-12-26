@@ -5,7 +5,7 @@ import Play from '../../assets/icons/solar/play-circle.svg?react';
 import { useEffect, useRef, useState } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { Frame } from '../../components/Frame/Frame';
-import { Card, ContactList, ContactPicker, Field, PersonRow, PhotoField, RadioDot, Row, SubPage } from '../../components/GroupUi/GroupUi';
+import { Card, CONTACT_HINTS, ContactList, ContactPicker, Field, PersonRow, PhotoField, RadioDot, Row, SubPage } from '../../components/GroupUi/GroupUi';
 import { IconDotsV, IconQr, IconShareLine, IconStation, IconUserPlus, IconUsersGroup } from '../../components/GroupUi/GroupIcons';
 import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
 import '../../components/TestSettings/TestSettings.css';
@@ -84,7 +84,7 @@ function StartScreen() {
   return (
     <SubPage title="Добавить или создать" onBack={() => goBack('/')} swipe={!adding} toast={toast}>
       <div className="gu-search">
-        <SearchField value={query} onChange={setQuery} placeholder="Поиск контактов" onClear={() => setQuery('')} />
+        <SearchField inline value={query} onChange={setQuery} placeholder="Поиск контактов" hints={CONTACT_HINTS} />
       </div>
       {!searching && (
         <Card label="Действия">

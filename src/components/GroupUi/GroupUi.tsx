@@ -311,6 +311,8 @@ export function groupContacts(contacts: Contact[]): Array<{ key: string; label: 
   return sections.filter((x) => x.items.length > 0);
 }
 
+export const CONTACT_HINTS = ['Имя или @username'];
+
 /** Показ контактов по запросу: имя или @адрес содержит запрос */
 export function matchContacts(contacts: Contact[], query: string): Contact[] {
   const q = query.trim().toLowerCase().replace(/^@/, '');
@@ -372,7 +374,7 @@ export function ContactPicker({ contacts, chosen, onToggle, none = 'Все ва�
   return (
     <>
       <div className="gu-search">
-        <SearchField value={query} onChange={setQuery} placeholder="Поиск контактов" onClear={() => setQuery('')} />
+        <SearchField inline value={query} onChange={setQuery} placeholder="Поиск контактов" hints={CONTACT_HINTS} />
       </div>
       <ChosenChips ids={chosen} onRemove={onToggle} none={empty} />
       <ContactList contacts={contacts} chosen={chosen} onPick={(c) => onToggle(c.id)} none={none} query={query} />

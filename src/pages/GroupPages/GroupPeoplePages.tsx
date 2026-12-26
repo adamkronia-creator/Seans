@@ -51,7 +51,7 @@ export function GroupMembersPage({ chatId }: { chatId: string }) {
   return (
     <SubPage title={channel ? 'Подписчики' : 'Пользователи'} subtitle={countText(info)} onBack={back} toast={toast} swipe={!people.active}>
       <div className="gu-search">
-        <SearchField value={query} onChange={setQuery} placeholder={channel ? 'Поиск подписчиков' : 'Поиск пользователей'} onClear={() => setQuery('')} />
+        <SearchField inline value={query} onChange={setQuery} placeholder={channel ? 'Поиск подписчиков' : 'Поиск пользователей'} />
       </div>
       {canInvite(info) && !query.trim() && (
         <ul className="ts-card nc-create">
@@ -172,7 +172,7 @@ export function GroupAdminPickPage({ chatId }: { chatId: string }) {
   return (
     <SubPage title="Новый администратор" subtitle="Выберите человека" onBack={back}>
       <div className="gu-search">
-        <SearchField value={query} onChange={setQuery} placeholder="Поиск" onClear={() => setQuery('')} />
+        <SearchField inline value={query} onChange={setQuery} placeholder="Поиск" />
       </div>
       {candidates.length === 0 && query.trim() ? (
         <ChatEmpty scene="search" title="Никого не нашли" />

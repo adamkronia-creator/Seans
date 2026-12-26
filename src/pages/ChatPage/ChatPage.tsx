@@ -18,6 +18,7 @@ import { IconBellLine, IconBellOffLine, IconHourglass, IconInfo, IconLeave, Icon
 import { LeaveSheet } from '../../components/GroupUi/GroupSheets';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
+import { SearchField } from '../../components/SearchField/SearchField';
 import { IconSearch } from '../../components/icons';
 import { ChatHistory } from '../../components/ChatHistory/ChatHistory';
 import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
@@ -1119,6 +1120,15 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
   const subtitle = section === 'messages' ? status : (sections.find((item) => item.id === section)?.label ?? '');
   const avatar = chat.favorites ? <Avatar icon={<IconBookmarkMk />} /> : <Avatar src={chat.avatar} alt="" />;
 
+  const changeSearch = (text: string) => {
+    setQuery(text);
+    setSearchOffset(0);
+  };
+  const moveMatch = (step: number) => {
+    if (matches.length) setSearchOffset((i) => (i + step + matches.length) % matches.length);
+  };
+  const matchCount = q ? (matches.length ? `${activeIdx + 1} из ${matches.length}` : 'Нет') : '';
+
   const openSearch = () => {
     setMenuOpen(false);
     if (section === 'messages') {
@@ -1174,26 +1184,44 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
           </div>
         ) : searchOpen && section === 'messages' ? (
           <div key="search" className="chat__top chat__search">
-            <button type="button" className="chat__action" aria-label="Закрыть поиск" onClick={closeSearch}>
-              <IconBack />
-            </button>
-            <label className="chat__search-field">
-              <IconSearch />
-              <input
-                className="chat__search-input"
-                type="search"
+            {isWhiteBackground() ? (
+              <SearchField
                 autoFocus
-                placeholder="Поиск по чату"
-                aria-label="Поиск по чату"
                 value={query}
-                onChange={(e) => { setQuery(e.target.value); setSearchOffset(0); }}
+                placeholder="Поиск по чату"
+                onChange={changeSearch}
+                onClear={() => changeSearch('')}
+                onDismiss={closeSearch}
+                trailing={q && <span className="chat__search-count" aria-live="polite">{matchCount}</span>}
                 onKeyDown={(e) => {
-                  if (e.key === 'Escape') closeSearch();
-                  if (e.key === 'Enter' && matches.length) setSearchOffset((i) => (i + (e.shiftKey ? -1 : 1) + matches.length) % matches.length);
+                  if (e.key === 'Enter' && matches.length) {
+                    e.preventDefault();
+                    moveMatch(e.shiftKey ? -1 : 1);
+                  }
                 }}
               />
-              <span className="chat__search-count">{q ? (matches.length ? `${activeIdx + 1} из ${matches.length}` : 'Нет') : ''}</span>
-            </label>
+            ) : <>
+              <button type="button" className="chat__action" aria-label="Закрыть поиск" onClick={closeSearch}>
+                <IconBack />
+              </button>
+              <label className="chat__search-field">
+                <IconSearch />
+                <input
+                  className="chat__search-input"
+                  type="search"
+                  autoFocus
+                  placeholder="Поиск по чату"
+                  aria-label="Поиск по чату"
+                  value={query}
+                  onChange={(e) => changeSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') closeSearch();
+                    if (e.key === 'Enter') moveMatch(e.shiftKey ? -1 : 1);
+                  }}
+                />
+                <span className="chat__search-count">{matchCount}</span>
+              </label>
+            </>}
             {!q && <button type="button" className="chat__action" disabled={!groups.length} aria-label="Выбрать дату" onClick={() => setDates(true)}>
               <IconCalendarMk />
             </button>}
@@ -1202,7 +1230,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
               className="chat__action chat__action--small"
               aria-label="Предыдущее совпадение"
               disabled={!matches.length}
-              onClick={() => setSearchOffset((i) => (i + 1) % matches.length)}
+              onClick={() => moveMatch(1)}
             >
               <IconChevronUp />
             </button>
@@ -1211,7 +1239,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
               className="chat__action chat__action--small"
               aria-label="Следующее совпадение"
               disabled={!matches.length}
-              onClick={() => setSearchOffset((i) => (i - 1 + matches.length) % matches.length)}
+              onClick={() => moveMatch(-1)}
             >
               <IconChevronDown />
             </button></>}

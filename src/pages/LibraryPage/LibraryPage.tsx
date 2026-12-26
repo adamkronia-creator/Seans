@@ -567,13 +567,16 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      input.current?.blur();
-    } else if (e.key === 'Escape') {
-      if (lightSearch) e.preventDefault();
-      if (expanded) setExpanded(null);
-      else if (view.query) setQuery(kind, '');
-      else closeSearch();
+    if (e.key === 'Escape' && expanded) {
+      e.preventDefault();
+      setExpanded(null);
+    } else if (!inList) {
+      if (e.key === 'Enter') input.current?.blur();
+      if (e.key === 'Escape') {
+        if (lightSearch) e.preventDefault();
+        if (view.query) setQuery(kind, '');
+        else closeSearch();
+      }
     }
   };
 

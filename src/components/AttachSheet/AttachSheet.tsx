@@ -135,7 +135,9 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
     <>
       <div className="send-sheet__filters sheet-menu-search">
         <div className="send-sheet__search">
-          <SearchField value={query} onChange={setQuery} placeholder={isTest ? 'Поиск тестов' : 'Поиск заданий'} onClear={() => setQuery('')} />
+          <SearchField inline value={query} onChange={setQuery} placeholder={isWhiteBackground()
+            ? (isTest ? 'Поиск по тестам' : 'Поиск по заданиям')
+            : (isTest ? 'Поиск тестов' : 'Поиск заданий')} />
         </div>
       </div>
       <div className="send-sheet__recipients" data-sheet-scroll>

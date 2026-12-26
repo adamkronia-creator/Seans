@@ -1,3 +1,4 @@
+import { isWhiteBackground } from '../../utils/appearance';
 import { useEffect, type ReactNode } from 'react';
 import { guardBack } from '../../router';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
@@ -34,12 +35,11 @@ export function ChatListLayout({ title, subtitle, placeholder, query, onChange, 
       />
       <div className="archive__scroll">
         <div className="archive__search sheet-menu-search">
-          <SearchField
+          <SearchField inline
             value={query}
             onChange={onChange}
             placeholder={placeholder}
-            onClear={() => onChange('')}
-            onKeyDown={(e) => e.key === 'Escape' && onChange('')}
+            onKeyDown={isWhiteBackground() ? undefined : (e) => e.key === 'Escape' && onChange('')}
           />
         </div>
         {children}

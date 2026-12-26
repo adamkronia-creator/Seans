@@ -26,7 +26,7 @@ export function ForwardSheet({ onSend, onClose }: ForwardSheetProps) {
   // Системная «назад» и Escape закрывают окно, а не уводят с экрана под ним
   useEffect(() => {
     search.current?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && onClose();
     document.addEventListener('keydown', onKey);
     const release = guardBack(onClose);
     return () => {
@@ -46,7 +46,7 @@ export function ForwardSheet({ onSend, onClose }: ForwardSheetProps) {
         <header className="chats-header">
           <h1 className="visually-hidden">Переслать</h1>
           <div className="chats-header__top">
-            <SearchField inputRef={search} value={query} onChange={setQuery} onClear={() => setQuery('')} placeholder="Кому переслать" />
+            <SearchField inline inputRef={search} value={query} onChange={setQuery} placeholder="Кому переслать" />
             <button type="button" className="chats-header__cancel" onClick={onClose}>Отмена</button>
           </div>
         </header>

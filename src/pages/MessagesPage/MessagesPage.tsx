@@ -36,6 +36,8 @@ function searchStatus(chat: Chat, isPublic?: boolean) {
   return presenceLabel(chat);
 }
 
+const CHAT_SEARCH_HINTS = ['Имя или название чата', 'Текст сообщения', 'Адрес @username'];
+
 /** 'all' или номер папки */
 type Filter = string;
 type StoryOverlay = { queue: StoryAuthor[]; startId: string; origin: { x: number; y: number } };
@@ -387,10 +389,11 @@ export function MessagesPage() {
         inlineSearch={
           <div className="floating-search" ref={floatingSearch} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
             {(!inList || searching) && <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"
+              hints={inList && searching ? CHAT_SEARCH_HINTS : undefined}
               inputRef={searchInput} onClear={() => setQuery('')}
               onFocus={openSearch}
               onDismiss={searching ? closeSearch : undefined}
-              onKeyDown={(event) => {
+              onKeyDown={inList ? undefined : (event) => {
                 if (event.key === 'Escape') closeSearch();
                 if (event.key === 'Enter') searchInput.current?.blur();
               }} />}
