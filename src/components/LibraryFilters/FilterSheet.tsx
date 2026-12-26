@@ -55,7 +55,7 @@ export function FilterSheet({ catalog, confirmWithCheck, view, scope, favorites,
           {catalog.facets.map((facet) => (
             <section key={facet.id} className="sheet__card filter-group" aria-label={facet.label}>
               <h2 className="filter-group__title">
-                {confirmWithCheck && <LibraryFilterIcon facet={facet.id} />}
+                {confirmWithCheck && <LibraryFilterIcon kind={catalog.kind} facet={facet.id} />}
                 {facet.label}:
               </h2>
               <div className="filter-group__chips">

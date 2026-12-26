@@ -1,6 +1,13 @@
 // Значки — Solar Icons (480 Design, CC BY 4.0), см. assets/icons/solar. Размер задаётся кеглем (1em), цвет — currentColor.
 export { default as IconSliders } from '../../assets/icons/solar/tuning-2.svg?react';
 
+import type { Kind } from '../../data/libraryMeta';
+import { isWhiteBackground } from '../../utils/appearance';
+import Documents from '../../assets/icons/solar/documents.svg?react';
+import Clipboard from '../../assets/icons/solar/clipboard.svg?react';
+import ClipboardText from '../../assets/icons/solar/clipboard-text.svg?react';
+import Men from '../../assets/icons/solar/men.svg?react';
+import Balloon from '../../assets/icons/solar/balloon.svg?react';
 import Topic from '../../assets/icons/solar/magnifier.svg?react';
 import Approach from '../../assets/icons/solar/signpost-2.svg?react';
 import Format from '../../assets/icons/solar/clipboard-list.svg?react';
@@ -19,7 +26,16 @@ const icons: Record<string, typeof Topic> = {
   place: Place, frequency: Frequency, goal: Goal, authorship: Author, age: Age,
 };
 
-export function LibraryFilterIcon({ facet }: { facet: string }) {
-  const Icon = icons[facet];
+const testIcons: Record<string, typeof Topic> = {
+  ...icons,
+  questions: Documents,
+  result: Clipboard,
+  extra: ClipboardText,
+  form: Men,
+  age: Balloon,
+};
+
+export function LibraryFilterIcon({ facet, kind }: { facet: string; kind: Kind }) {
+  const Icon = (kind === 'test' && isWhiteBackground() ? testIcons : icons)[facet];
   return Icon ? <Icon aria-hidden="true" /> : null;
 }
