@@ -3,15 +3,11 @@ interface VirtualKeyboard extends EventTarget {
   readonly boundingRect: DOMRectReadOnly;
 }
 
-// Для повторных открытий в пределах вкладки, пока размер экрана тот же.
-let lastKeyboard: { width: number; fullHeight: number; height: number } | undefined;
-
 // Берём положение клавиатуры у браузера. Собственная анимация отставала
 // от её движения и запускалась заново при уточнении высоты на Android.
-export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, chat: HTMLElement, instant: boolean) {
+export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, chat: HTMLElement) {
   const viewport = window.visualViewport;
-  const touch = matchMedia('(pointer: coarse)').matches;
-  const keyboard = window.top === window && touch
+  const keyboard = window.top === window && matchMedia('(pointer: coarse)').matches
     ? (navigator as Navigator & { virtualKeyboard?: VirtualKeyboard }).virtualKeyboard
     : undefined;
   const root = document.documentElement;
@@ -21,31 +17,12 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
   let restore = false;
   let waiting = 0;
   let reserved = 0;
-  let openingHeight: number | undefined;
 
   const stopWaiting = () => {
     window.clearTimeout(waiting);
     waiting = 0;
     reserved = 0;
-    if (openingHeight !== undefined) {
-      wrap.style.removeProperty('--panel-height');
-      openingHeight = undefined;
-    }
     wrap.removeAttribute('data-await-keyboard');
-  };
-
-  // При первом касании точную высоту ещё не сообщает ни один API.
-  // Фиксируем границу панели на экране, даже если WebView уменьшает страницу.
-  const reserveKeyboard = () => {
-    if (!instant || !touch || waiting || document.activeElement !== field ||
-        wrap.hasAttribute('data-keyboard') || (viewport && viewport.scale !== 1)) return;
-    const estimate = lastKeyboard?.width === width && lastKeyboard.fullHeight === fullHeight
-      ? lastKeyboard.height
-      : Math.round(fullHeight * (width > fullHeight ? 0.55 : 0.45));
-    openingHeight = 0;
-    wrap.style.setProperty('--panel-height', `max(0px, 100dvh - ${fullHeight - estimate}px)`);
-    wrap.setAttribute('data-await-keyboard', '');
-    waiting = window.setTimeout(stopWaiting, 400);
   };
 
   const fit = () => {
@@ -70,19 +47,8 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
 
     inset = visible ? Math.round(hidden) : 0;
     wrap.style.setProperty('--composer-keyboard', inset ? `${inset}px` : '');
-    const actual = inset + resized;
-    wrap.toggleAttribute('data-keyboard', actual > 0);
-    if (openingHeight !== undefined) {
-      if (actual < openingHeight) return stopWaiting();
-      if (actual === openingHeight) return;
-      openingHeight = actual;
-      // Уточняем положение один раз после серии событий клавиатуры.
-      window.clearTimeout(waiting);
-      waiting = window.setTimeout(() => {
-        if (actual > 100) lastKeyboard = { width, fullHeight, height: actual };
-        stopWaiting();
-      }, 90);
-    } else if (waiting && actual >= reserved) stopWaiting();
+    wrap.toggleAttribute('data-keyboard', inset + resized > 0);
+    if (waiting && inset + resized >= reserved) stopWaiting();
   };
 
   const focus = () => {
@@ -101,8 +67,6 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
         stopWaiting();
         fit();
       }, 400);
-    } else {
-      reserveKeyboard();
     }
     fit();
   };
@@ -126,8 +90,6 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
   }
   keyboard?.addEventListener('geometrychange', fit);
   field.addEventListener('focus', focus);
-  // После системной кнопки «Назад» фокус на Android может сохраниться.
-  if (instant && touch) field.addEventListener('click', reserveKeyboard);
   field.addEventListener('blur', blur);
   if (document.activeElement === field) focus();
 
@@ -138,7 +100,6 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     }
     keyboard?.removeEventListener('geometrychange', fit);
     field.removeEventListener('focus', focus);
-    field.removeEventListener('click', reserveKeyboard);
     field.removeEventListener('blur', blur);
     release();
     chat.style.removeProperty('top');

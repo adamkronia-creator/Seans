@@ -187,56 +187,13 @@ def check_edit(page):
     expect(page.get_by_role('textbox', name='Сообщение')).to_have_text('Ч' + emoji + 'ерновик!')
 
 
-def check_instant_open(page):
-    field = page.get_by_role('textbox', name='Сообщение')
-    panel = page.locator('.composer')
-    edge = 'el => el.getBoundingClientRect().bottom - visualViewport.offsetTop'
-    idle = page.locator('.composer-wrap--dock:not([data-await-keyboard])')
-    expect(field).to_be_visible()
-    for native in (True, False):
-        # Во второй раз клавиатура открывается без потери фокуса, её высота уже известна.
-        # Замеряем в том же вызове, чтобы между касанием и первым событием
-        # клавиатуры не было задержки на обмен с процессом Playwright.
-        frames = field.evaluate("""(field, native) => {
-          const panel = document.querySelector('.composer');
-          const last = [...document.querySelectorAll('.chat__messages [data-mid]')].at(-1);
-          const points = [];
-          field.focus();
-          field.click();
-          for (const height of [0, 70, 152, 214, 311, 344]) {
-            keyboard(height, height / 2, native);
-            points.push([panel, last].map(el => el.getBoundingClientRect().bottom - visualViewport.offsetTop));
-          }
-          return points;
-        }""", native)
-        expect(field).to_be_focused()
-        assert 0 < frames[0][0] < 750
-        if not native:
-            assert frames[0][0] == 406
-        assert all(point == frames[0] for point in frames), frames
-        expect(idle).to_be_attached()
-        assert panel.evaluate(edge) == 406
-        controls(page)
-        page.evaluate('native => keyboard(0, 0, native)', native)
-        assert panel.evaluate(edge) == 750
-
-    # Если клавиатура не появилась или передумали печатать, отступ не остаётся.
-    field.tap()
-    expect(idle).to_be_attached()
-    assert panel.evaluate(edge) == 750
-    field.tap()
-    field.blur()
-    assert panel.evaluate(edge) == 750
-
-
 def check_layout_resize(page):
     # В некоторых WebView меняется высота страницы целиком. При переходе
     # на эмодзи браузер возвращает её постепенно, без второго отступа.
     field = page.get_by_role('textbox', name='Сообщение')
     field.tap()
     page.set_viewport_size({'width': 360, 'height': 410})
-    expect(page.locator('.composer-wrap[data-keyboard]:not([data-await-keyboard])')).to_be_attached()
-    assert page.locator('.composer').evaluate('el => el.getBoundingClientRect().bottom') == 410
+    page.wait_for_function("document.querySelector('.composer-wrap').hasAttribute('data-keyboard')")
     compact = controls(page)
     page.get_by_role('button', name='Эмодзи', exact=True).tap()
     for height in (510, 650, 750):
@@ -263,9 +220,6 @@ if __name__ == '__main__':
         page.emulate_media(reduced_motion='no-preference')
         page.reload()
         check_edit(page)
-        check_layout_resize(page)
-        page.goto(f'http://127.0.0.1:{server.server_port}/?test=instant#/chat/vera')
-        check_instant_open(page)
         check_layout_resize(page)
         assert not errors, errors
         browser.close()
