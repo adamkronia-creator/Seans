@@ -55,6 +55,8 @@ def check_sticky_tabs(page, listing, first):
     listing.evaluate('el => el.scrollTop = 160')
     expect(tabs).to_have_css('opacity', '1')
     assert tabs.bounding_box()['y'] == pinned
+    # Сквозь верхние пиксели списка не должен проступать белый фон.
+    expect(listing).to_have_css('mask-image', 'none')
 
     # На обратном пути нет скачка в точке открепления.
     distance = initial[1] - pinned
@@ -123,6 +125,9 @@ def check_catalog(page, url):
     expect(catalog.locator('.hub-tabs .chip--active')).to_be_visible()
     expect(field).to_be_focused()
     assert chip_style(catalog.locator('.hub-tabs')) == colors
+    results = catalog.locator('.swipe-pager__page:not([inert]) .hub-results')
+    mask = results.evaluate('el => getComputedStyle(el).maskImage')
+    assert mask.startswith('linear-gradient(rgb(0, 0, 0),') and 'rgba(0, 0, 0, 0)' in mask, mask
     field.fill('тревога')
     expect(catalog.locator('.library-send')).to_be_hidden()
     catalog.locator('.search-hub .filter-dock button[aria-label^="Показать"]').click()

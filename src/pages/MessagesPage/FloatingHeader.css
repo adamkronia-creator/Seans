@@ -243,10 +243,6 @@
   --pinned-inset: calc(var(--floating-gap) + var(--floating-chips-height) + var(--header-content-gap));
   padding-top: 0;
   scroll-padding-top: var(--pinned-inset);
-  /* Как в панели папки, затухает только область выше закреплённой капсулы. */
-  --tabs-edge: linear-gradient(to bottom, transparent, black var(--floating-gap));
-  -webkit-mask-image: var(--tabs-edge);
-  mask-image: var(--tabs-edge);
 }
 
 .library-page__page > .sticky-tabs {

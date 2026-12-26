@@ -36,7 +36,8 @@
 [data-pm] .catalog-library[data-library-search] .search-hub .hub-results,
 .sheet-overlay[data-pm] .sheet.filter-sheet[data-library-filters] > .sheet__body {
   --scroll-bottom-floating: calc(var(--space-4) + max(0px, var(--keyboard-cover, 0px) - var(--library-actions-height)));
-  --floating-list-mask: linear-gradient(transparent, black var(--space-2),
+  --floating-list-top: transparent, black var(--space-2);
+  --floating-list-mask: linear-gradient(var(--floating-list-top),
     black calc(100% - var(--space-4)), transparent);
 }
 

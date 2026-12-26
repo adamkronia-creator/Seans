@@ -186,8 +186,7 @@
     .test-settings__scroll:has(+ .settings-actions),
     .test-settings__scroll:has(+ .test-pass__cta > .settings-actions)) {
   --floating-list-mask: linear-gradient(to bottom,
-    transparent var(--fade-start, 0px),
-    black var(--fade-end, 0px),
+    var(--floating-list-top, black),
     black calc(100% - var(--scroll-bottom-floating)),
     rgb(0 0 0 / 15%) calc(100% - var(--bottom-dock-top) - var(--space-8)),
     transparent calc(100% - var(--bottom-dock-top)));

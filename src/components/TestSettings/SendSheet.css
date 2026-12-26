@@ -246,8 +246,7 @@
 
 .send-sheet[data-with-tabs] .send-sheet__recipients {
   padding-top: calc(var(--search-row) + var(--folder-row) + var(--block-gap));
-  --fade-start: var(--controls-gap);
-  --fade-end: calc(var(--folder-row) + var(--controls-gap));
+  --floating-list-top: transparent var(--controls-gap), black calc(var(--folder-row) + var(--controls-gap));
   scroll-padding-top: calc(var(--folder-row) + var(--block-gap));
 }
 
@@ -321,9 +320,6 @@
     padding-inline: var(--space-4);
     padding-top: 0;
     scroll-padding-top: var(--pinned-inset);
-    /* Маска смягчает только край панели, сама закреплённая капсула остаётся непрозрачной. */
-    --fade-start: 0px;
-    --fade-end: var(--floating-gap);
   }
 
   .send-sheet__recipients > .send-sheet__search {

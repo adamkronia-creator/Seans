@@ -86,6 +86,9 @@ def check_sheet_controls(panel, picker=True):
     active.evaluate('el => el.scrollTop = 80')
     expect(tabs).to_have_css('opacity', '1')
     position(tabs, 16)
+    # Сверху маска непрозрачна, снизу сохранено затухание у кнопок.
+    mask = active.evaluate('el => getComputedStyle(el).maskImage')
+    assert mask.startswith('linear-gradient(rgb(0, 0, 0),') and 'rgba(0, 0, 0, 0)' in mask, mask
     active.evaluate('el => el.scrollTop = 0')
     position(tabs, 68)
     return field.locator('input')

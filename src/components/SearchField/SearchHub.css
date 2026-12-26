@@ -117,8 +117,7 @@
 }
 
 .catalog-library .hub-results {
-  --fade-start: var(--hub-offset);
-  --fade-end: calc(var(--hub-offset) + var(--space-2));
+  --floating-list-top: transparent var(--hub-offset), black calc(var(--hub-offset) + var(--space-2));
 }
 
 .hub-filters {
