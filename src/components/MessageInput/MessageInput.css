@@ -50,6 +50,42 @@
   backdrop-filter: blur(var(--space-3));
 }
 
+/* Под текстом остаётся ряд действий, даже если вложения запрещены. */
+.composer-wrap--dock {
+  padding-bottom: 0;
+}
+
+.composer-wrap--dock > .composer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding: var(--space-2) var(--page-gutter) calc(var(--safe-bottom) + var(--space-2));
+  border-radius: 0;
+  outline: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.composer-wrap--dock .composer__field {
+  grid-column: 1 / -1;
+}
+
+.composer-wrap--dock .composer__attach {
+  grid-column: 1;
+  margin-inline-start: calc((var(--space-7) - var(--size-control)) / 2);
+}
+
+.composer-wrap--dock .composer__emoji {
+  grid-column: 3;
+}
+
+.composer-wrap--dock.composer-wrap--panel > .composer {
+  padding-bottom: var(--space-2);
+  margin-bottom: calc(-1 * var(--space-2));
+}
+
 .composer__round,
 .composer__emoji {
   display: grid;

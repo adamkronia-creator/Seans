@@ -17,9 +17,6 @@
   position: absolute;
   z-index: -1;
   inset: var(--tabbar-rise) 0 0;
-  background: var(--palette-white);
-  border-top: var(--hairline) solid color-mix(in srgb, var(--palette-black) 12%, transparent);
-  box-shadow: 0 -2px 12px rgb(0 25 55 / 4%);
 }
 
 .tabbar__item,

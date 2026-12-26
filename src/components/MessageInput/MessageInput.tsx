@@ -4,6 +4,7 @@ import { getDraft, saveDraft } from '../../data/chatSession';
 import IconDone from '../../assets/icons/solar/check.svg?react';
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import IconKeyboard from '../../assets/icons/keyboard.svg?react';
+import { isWhiteBackground } from '../../utils/appearance';
 import { useDictation } from '../../utils/useDictation';
 import { reducedMotion } from '../../utils/swipe';
 import { guardBack } from '../../router';
@@ -83,6 +84,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   });
 
   const syncHeight = useRef<() => void>();
+  const docked = extras && isWhiteBackground();
   const hasText = text.trim().length > 0;
 
   // Панель лежит поверх страницы, поэтому сообщает ей свою высоту: --page-bottom — сколько снизу оставить ленте (панель и промежуток над ней).
@@ -230,8 +232,9 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   const insertText = useCallback((fragment: string) => {
     const el = inputRef.current;
     if (!el) return;
-    const range = savedRange.current && el.contains(savedRange.current.commonAncestorContainer)
-      ? savedRange.current : endOfInput(el);
+    // После отправки курсор может оказаться перед пустым абзацем. Вставляем внутрь него, чтобы панель не выросла на строку.
+    const saved = docked && !readText() ? null : savedRange.current;
+    const range = saved && el.contains(saved.commonAncestorContainer) ? saved : endOfInput(el);
     // У многострочного шаблона браузер создаёт те же блоки, что при вставке из буфера.
     if (fragment.includes('\n')) {
       el.focus({ preventScroll: true });
@@ -248,7 +251,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     range.collapse(true);
     savedRange.current = range;
     setText(readText());
-  }, [readText]);
+  }, [docked, readText]);
 
   const { listening, notice, setNotice, toggleMic } = useDictation((spoken) => {
     if (spoken && !readText().trim()) insertText(spoken);
@@ -294,8 +297,20 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     );
   }
 
+  const emojiButton = (
+    <button
+      type="button"
+      className={`composer__emoji${emojiOpen ? ' composer__emoji--active' : ''}`}
+      aria-label={emojiOpen ? 'Показать клавиатуру' : 'Эмодзи'}
+      aria-expanded={emojiOpen}
+      onClick={toggleEmoji}
+    >
+      {emojiOpen ? <IconKeyboard aria-hidden="true" /> : <IconEmoji />}
+    </button>
+  );
+
   return (
-    <div ref={wrapRef} className={`composer-wrap${emojiOpen ? ' composer-wrap--panel' : ''}`}>
+    <div ref={wrapRef} className={`composer-wrap${docked ? ' composer-wrap--dock' : ''}${emojiOpen ? ' composer-wrap--panel' : ''}`}>
       {reply && (
         <div className="reply-bar">
           {reply.edit ? <IconPenNew className="reply-bar__icon" /> : <IconReply className="reply-bar__icon" />}
@@ -313,15 +328,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       {/* Не <form> и не <input>: иначе телефон предлагает пароли, карты и адреса */}
       <div className="composer">
         {lead}
-        <button
-          type="button"
-          className={`composer__emoji${emojiOpen ? ' composer__emoji--active' : ''}`}
-          aria-label={emojiOpen ? 'Показать клавиатуру' : 'Эмодзи'}
-          aria-expanded={emojiOpen}
-          onClick={toggleEmoji}
-        >
-          {emojiOpen ? <IconKeyboard aria-hidden="true" /> : <IconEmoji />}
-        </button>
+        {!docked && emojiButton}
         <div className="composer__field">
           <ProseInput
             inputRef={inputRef}
@@ -363,7 +370,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
                 }}
               />
             ))}
-            <button type="button" className="composer__round composer__attach" hidden={hasText || listening || !!edit} aria-label="Прикрепить" onClick={() => setAttaching(true)}>
+            <button type="button" className="composer__round composer__attach" hidden={(!docked && hasText) || listening || !!edit} aria-label="Прикрепить" onClick={() => setAttaching(true)}>
               <IconAttach />
             </button>
             {tool === 'voice' && <VoiceCapture onClose={() => setTool(undefined)} review={file => setTool([file])} />}
@@ -397,6 +404,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
           </>
         )}
 
+        {docked && emojiButton}
         {hasText ? (
           <RoundButton
             key="send"
