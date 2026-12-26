@@ -415,7 +415,10 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       setPanel(true);
       return;
     }
-    setPanel(false);
+    // Фиксируем границу до focus: Chrome может сообщить новые размеры
+    // прямо в момент вызова. Панель закроет onFocus редактора.
+    if (docked) viewportRef.current?.prepareKeyboard();
+    else setPanel(false);
     resumeTyping();
   };
 

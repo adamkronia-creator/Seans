@@ -162,6 +162,80 @@ def check_wrap(page):
     assert controls(page) == initial
 
 
+def check_keyboard_return(page):
+    field = page.get_by_role('textbox', name='Сообщение')
+    toggle = page.locator('.composer__emoji')
+    emojis = page.locator('.emoji-panel')
+    field.fill('Длинный черновик ' * 35)
+    field.press('Control+End')
+    controls(page, True)
+    toggle.tap()
+    controls(page, True)
+    # При возврате с эмодзи Chrome может показать полоску подсказок,
+    # завысить высоту, обнулить её и лишь затем дать конечный размер.
+    page.evaluate("""() => {
+      const panel = document.querySelector('.composer');
+      const feed = document.querySelector('.chat__messages');
+      const last = [...feed.querySelectorAll('[data-mid]')].at(-1);
+      const points = [];
+      const sample = () => {
+        const {top, bottom} = panel.getBoundingClientRect();
+        points.push([top, bottom, top - last.getBoundingClientRect().bottom]);
+      };
+      const observer = new ResizeObserver(sample);
+      observer.observe(feed);
+      sample();
+      window.finishTracking = () => { observer.disconnect(); sample(); return points; };
+    }""")
+    page.get_by_role('button', name='Показать клавиатуру').tap()
+    expect(field).to_be_focused()
+    assert page.evaluate("""async () => {
+      for (const [delay, height] of [[0, 16], [170, 410], [175, 0], [40, 368]]) {
+        await new Promise(done => setTimeout(done, delay));
+        keyboard(height);
+        const picker = document.querySelector('.composer-picker[inert] .emoji-panel');
+        if (!picker?.offsetHeight) return false;
+      }
+      return true;
+    }""")
+    expect(emojis).to_have_count(0)
+    controls(page, True)
+    points = page.evaluate('finishTracking()')
+    # На этой высоте помещается пять строк вместо шести. Ни верхняя,
+    # ни нижняя граница не должна менять направление посреди перехода.
+    assert points[0][1] == 435 and points[-1][1] == 382, points
+    assert any(382 < point[1] < 435 for point in points), points
+    for before, after in zip(points, points[1:]):
+        assert all(after[i] <= before[i] + 1 for i in (0, 1)), points
+    assert all(abs(gap - 16) <= 1 for _, _, gap in points), points
+    expect(field).to_be_focused()
+
+    # При повторном вызове сохраняем размер даже при медленном запуске клавиатуры.
+    toggle.tap()
+    page.evaluate('keyboard(0)')
+    previous = controls(page, True)
+    toggle.tap()
+    page.evaluate('new Promise(done => setTimeout(done, 580))')
+    expect(emojis).to_be_visible()
+    # Сдвиг видимой области может прийти раньше изменения её высоты.
+    edges = page.evaluate("""async () => {
+      const panel = document.querySelector('.composer');
+      const edges = [];
+      for (const [height, pan] of [[392, 110], [0, 100], [368, 120], [368, 0]]) {
+        keyboard(height, pan, false);
+        await new Promise(requestAnimationFrame);
+        edges.push(panel.getBoundingClientRect().bottom - visualViewport.offsetTop);
+      }
+      return edges;
+    }""")
+    assert edges == [382] * 4, edges
+    expect(emojis).to_have_count(0)
+    assert controls(page, True) == previous
+    page.evaluate('keyboard(0, 0, false)')
+    field.fill('')
+    controls(page)
+
+
 def check_switch(page):
     field = page.get_by_role('textbox', name='Сообщение')
     toggle = page.locator('.composer__emoji')
@@ -358,6 +432,7 @@ if __name__ == '__main__':
         page.goto(f'http://127.0.0.1:{server.server_port}/#/chat/maxim')
         check_first_open(page)
         check_wrap(page)
+        check_keyboard_return(page)
         check_switch(page)
         check_input(page)
         page.emulate_media(reduced_motion='no-preference')

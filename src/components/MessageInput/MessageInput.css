@@ -232,15 +232,27 @@
   vector-effect: none;
 }
 
+@property --composer-limit {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 @property --panel-height {
   syntax: '<length>';
   inherits: true;
   initial-value: 0px;
 }
 
-.composer-wrap--dock:is([data-picker], [data-await-keyboard]) {
+.composer-wrap--dock[data-picker] {
   --default-picker-top: max(58dvh, 100dvh - var(--emoji-panel-h));
   --picker-height: max(0px, var(--composer-viewport, 100dvh) - var(--picker-top, var(--default-picker-top)));
+}
+
+/* Переключение на системную клавиатуру не должно менять высоту
+   ленты из-за промежуточных значений visualViewport. */
+.composer-wrap--dock[data-await-keyboard] {
+  --panel-height: var(--reserved-height);
 }
 
 .composer-wrap--dock .composer-picker {

@@ -5,6 +5,8 @@ interface VirtualKeyboard extends EventTarget {
   readonly boundingRect: DOMRectReadOnly;
 }
 
+type MotionKind = 'picker' | 'keyboard' | 'switch';
+
 // Клавиатура и эмодзи делят одну область под редактором. В момент
 // переключения прежняя панель остаётся видимой, пока её не закроет новая.
 export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, chat: HTMLElement, onHidden: () => void) {
@@ -15,6 +17,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     : undefined;
   const root = document.documentElement;
   const picker = wrap.querySelector<HTMLElement>('.composer-picker')!;
+  const composer = wrap.querySelector<HTMLElement>('.composer')!;
   let width = root.clientWidth;
   let fullHeight = root.clientHeight;
   let total = 0;
@@ -22,10 +25,13 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
   let restore = false;
   let open = false;
   let reserved = 0;
+  let lastKeyboardHeight = 0;
   let waiting = 0;
+  let keyboardSince: number | undefined;
   let lastChange = -Infinity;
   let motion: Animation | undefined;
-  let keyboardMotion = false;
+  let editorMotion: Animation | undefined;
+  let motionKind: MotionKind | undefined;
 
   const panelHeight = () => {
     const value = parseFloat(getComputedStyle(wrap).getPropertyValue('--panel-height'));
@@ -42,13 +48,24 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     onHidden();
   };
 
-  // Меняем одну высоту: редактор и лента движутся вместе, а у читателя
-  // старых сообщений положение текста сохраняется. Повторный тап начинает
-  // движение с текущей высоты, а не с конца предыдущего перехода.
-  const move = (from: number, animate: boolean, forKeyboard = false) => {
+  const cancelMotion = () => {
+    editorMotion?.cancel();
+    editorMotion = undefined;
     motion?.cancel();
     motion = undefined;
-    keyboardMotion = false;
+    motionKind = undefined;
+  };
+
+  // Округление до полных строк может убрать или добавить строку прямо
+  // в середине перехода. Высоту длинного черновика меняем вместе с панелью.
+  const editorHeight = () => {
+    const style = getComputedStyle(composer);
+    return Math.min(parseFloat(style.getPropertyValue('--composer-limit')),
+      parseFloat(style.getPropertyValue('--composer-extra')));
+  };
+
+  const move = (from: number, animate: boolean, kind: MotionKind = 'picker', oldHeight = 0) => {
+    cancelMotion();
     // Читаем целевую высоту до перерасчёта ленты: измерение offsetHeight
     // в этот момент уже сбросило бы scrollTop до новой нижней границы.
     const to = panelHeight();
@@ -58,15 +75,25 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     }
     // У VirtualKeyboard API нет длительности системной анимации.
     // Мягкий разгон нужен лишь когда не было промежуточных кадров.
-    const animation = wrap.animate(frames(from, to), forKeyboard
+    const timing = kind === 'keyboard'
       ? { duration: 250, easing: 'cubic-bezier(.2,0,0,1)' }
-      : { duration: 230, easing: 'cubic-bezier(.25,.8,.25,1)' });
-    keyboardMotion = forKeyboard;
+      : { duration: kind === 'switch' ? 160 : 230, easing: 'cubic-bezier(.25,.8,.25,1)' };
+    if (kind === 'switch' && oldHeight > 0) {
+      const height = editorHeight();
+      if (height > 0 && height !== oldHeight) {
+        editorMotion = composer.animate([
+          { '--composer-limit': `${oldHeight}px` }, { '--composer-limit': `${height}px` },
+        ], timing);
+      }
+    }
+    const animation = wrap.animate(frames(from, to), timing);
+    motionKind = kind;
     motion = animation;
     animation.onfinish = () => {
       if (motion !== animation) return;
       motion = undefined;
-      keyboardMotion = false;
+      editorMotion = undefined;
+      motionKind = undefined;
       settle();
     };
   };
@@ -74,13 +101,53 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
   const clearWait = () => {
     window.clearTimeout(waiting);
     waiting = 0;
+    keyboardSince = undefined;
     reserved = 0;
     wrap.removeAttribute('data-await-keyboard');
+    wrap.style.removeProperty('--reserved-height');
   };
 
-  const finishSwitch = (from = picker.offsetHeight) => {
+  const finishSwitch = () => {
+    if (!reserved) return;
+    const from = reserved;
+    const oldHeight = editorHeight();
     clearWait();
-    move(from, true);
+    if (total > 100) lastKeyboardHeight = total;
+    move(from, true, 'switch', oldHeight);
+  };
+
+  // При смене способа ввода Chrome иногда сообщает высоту полосы
+  // подсказок, затем ноль и только потом размер клавиатуры. Пока
+  // граница меняется, оставляем прежнее место за панелью эмодзи.
+  const waitForKeyboard = () => {
+    window.clearTimeout(waiting);
+    if (total < Math.min(reserved * .65, 180)) {
+      // Внешняя клавиатура может вообще не изменить размеры окна.
+      keyboardSince = undefined;
+      waiting = window.setTimeout(finishSwitch, 1000);
+      return;
+    }
+    // Запуск клавиатуры после касания может задержаться. Отсчитываем
+    // время её подъёма с первой высоты и даём уточниться последнему кадру.
+    const now = performance.now();
+    keyboardSince ??= now;
+    waiting = window.setTimeout(finishSwitch, Math.max(120, 250 - (now - keyboardSince)));
+  };
+
+  const prepareKeyboard = () => {
+    if (open && touch && !reserved) {
+      reserved = panelHeight();
+      if (reserved > 0) {
+        cancelMotion();
+        wrap.style.setProperty('--reserved-height', `${reserved}px`);
+        wrap.setAttribute('data-await-keyboard', '');
+        waitForKeyboard();
+      }
+    }
+    if (keyboard && !keyboard.overlaysContent) {
+      keyboard.overlaysContent = true;
+      restore = true;
+    }
   };
 
   const fit = () => {
@@ -90,6 +157,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     if (rotated) {
       width = root.clientWidth;
       fullHeight = height;
+      lastKeyboardHeight = 0;
       wrap.style.removeProperty('--picker-top');
       clearWait();
     }
@@ -99,41 +167,50 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     if (!focused && !inset && !wrap.hasAttribute('data-keyboard')) fullHeight = height;
     const resized = Math.max(0, fullHeight - height);
     const rect = focused && keyboard?.overlaysContent ? keyboard.boundingRect : undefined;
-    const covered = rect && rect.bottom >= height - 1 ? rect.height : 0;
+    // При одновременных resize и geometrychange прямоугольник ещё
+    // может быть в координатах полного окна. Учитываем только пересечение.
+    const covered = rect && rect.bottom >= height - 1 ? Math.max(0, height - rect.top) : 0;
     const hidden = Math.max(covered, height - (viewport?.height ?? height));
-    const visible = (focused || inset > 0) && (!viewport || viewport.scale === 1) && hidden > 1;
-    const top = visible ? Math.max(0, (viewport?.offsetTop ?? 0) + window.scrollY) : 0;
+    // Chrome обновляет сдвиг окна и его высоту в разных кадрах.
+    // Даже при нулевой высоте клавиатуры окно ещё может быть сдвинуто.
+    const trackViewport = (focused || inset > 0) && (!viewport || viewport.scale === 1);
+    const top = trackViewport ? Math.max(0, (viewport?.offsetTop ?? 0) + window.scrollY) : 0;
     chat.style.top = top ? `${top}px` : '';
 
-    inset = visible ? Math.round(hidden) : 0;
+    inset = trackViewport && hidden > 1 ? Math.round(hidden) : 0;
     const previous = total;
     total = inset + resized;
     const changed = total !== previous;
     const from = panelHeight();
+    const switching = changed && !rotated && motionKind === 'switch';
+    const oldHeight = switching ? editorHeight() : 0;
     chat.style.setProperty('--composer-viewport', resized ? `${fullHeight}px` : '');
     wrap.toggleAttribute('data-keyboard', total > 0);
     wrap.style.setProperty('--composer-keyboard', `${total}px`);
+
+    if (reserved) {
+      if (changed) waitForKeyboard();
+      return;
+    }
+    if (switching) {
+      // Позднее уточнение размера продолжает движение с текущей позиции.
+      if (total > 100) lastKeyboardHeight = total;
+      move(from, true, 'switch', oldHeight);
+      return;
+    }
 
     // Chrome может сначала передать высоту узкой полосы, затем всей
     // клавиатуры и ещё раз уточнить её после появления подсказок.
     // Последовательность реальных шагов жеста не сглаживаем повторно.
     const now = performance.now();
-    const jump = touch && !open && !reserved && !rotated && Math.min(previous, total) <= 48
+    const jump = touch && !open && !rotated && Math.min(previous, total) <= 48
       && Math.abs(total - previous) > 120 && now - lastChange > 120;
     if (changed && Math.max(previous, total) > 48) lastChange = now;
-    if (reserved && total > 0) {
-      if (total >= reserved) finishSwitch(from);
-      else {
-        // Более низкая клавиатура: ждём окончания движения, затем
-        // убираем оставшуюся полоску эмодзи, не оставляя пустого места.
-        window.clearTimeout(waiting);
-        waiting = window.setTimeout(finishSwitch, 80);
-      }
-    } else if (changed || rotated) {
+    if (changed || rotated) {
       // Уточнение конечной высоты не должно ни отменять подъём, ни
       // запускать его заново. Сохраняем текущую точку и время окончания.
-      if (keyboardMotion && motion?.effect instanceof KeyframeEffect && !rotated &&
-          !open && !reserved && Math.abs(total - previous) <= 64 && !reducedMotion()) {
+      if (motionKind === 'keyboard' && motion?.effect instanceof KeyframeEffect && !rotated &&
+          !open && Math.abs(total - previous) <= 64 && !reducedMotion()) {
         const progress = motion.effect.getComputedTiming().progress ?? 0;
         if (progress < 1) {
           const start = (from - progress * total) / (1 - progress);
@@ -141,25 +218,13 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
           return;
         }
       }
-      move(from, jump, true);
+      move(from, jump, 'keyboard');
     }
   };
 
   const focus = () => {
     lastChange = -Infinity;
-    if (keyboard && !keyboard.overlaysContent) {
-      keyboard.overlaysContent = true;
-      restore = true;
-    }
-    if (open && touch) {
-      reserved = picker.offsetHeight;
-      if (reserved) {
-        wrap.style.setProperty('--picker-top', `${fullHeight - reserved}px`);
-        wrap.setAttribute('data-await-keyboard', '');
-        // Внешняя клавиатура может не вызвать ни одного события.
-        waiting = window.setTimeout(finishSwitch, 500);
-      }
-    }
+    prepareKeyboard();
     fit();
   };
   const release = () => {
@@ -180,11 +245,13 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     const from = picker.offsetHeight;
     open = show;
     if (show) {
-      if (total > 100) wrap.style.setProperty('--picker-top', `${fullHeight - total}px`);
+      if (!reserved && total > 100) lastKeyboardHeight = total;
+      const height = reserved || lastKeyboardHeight;
+      if (height) wrap.style.setProperty('--picker-top', `${fullHeight - height}px`);
       clearWait();
     }
     wrap.toggleAttribute('data-picker', show);
-    move(from, !reserved && !wrap.hasAttribute('data-keyboard'));
+    if (!reserved) move(from, !wrap.hasAttribute('data-keyboard'));
   };
 
   for (const target of [window, viewport]) {
@@ -204,8 +271,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     keyboard?.removeEventListener('geometrychange', fit);
     field.removeEventListener('focus', focus);
     field.removeEventListener('blur', blur);
-    motion?.cancel();
-    motion = undefined;
+    cancelMotion();
     release();
     chat.style.removeProperty('top');
     wrap.style.removeProperty('--composer-keyboard');
@@ -214,5 +280,5 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     chat.style.removeProperty('--composer-viewport');
     wrap.removeAttribute('data-picker');
   };
-  return { setPicker, stop };
+  return { setPicker, prepareKeyboard, stop };
 }
