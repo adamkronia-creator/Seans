@@ -29,7 +29,7 @@ export function ProfilePortrait({ onPick, onView, onBackground }: PortraitProps)
       </button>
       <div className="profile-portrait__row">
         {onBackground && (
-          <button type="button" className="profile__side-btn" aria-label="Изменить обложку" onClick={() => onPick('cover')}>
+          <button type="button" className="profile__side-btn" data-tile="cover" aria-label="Изменить обложку" onClick={() => onPick('cover')}>
             <IconCamera />
           </button>
         )}
@@ -47,7 +47,7 @@ export function ProfilePortrait({ onPick, onView, onBackground }: PortraitProps)
           )}
         </div>
         {onBackground && (
-          <button type="button" className="profile__side-btn" aria-label="Изменить фон приложения" onClick={onBackground}>
+          <button type="button" className="profile__side-btn" data-tile="background" aria-label="Изменить фон приложения" onClick={onBackground}>
             <IconWallpaper />
           </button>
         )}

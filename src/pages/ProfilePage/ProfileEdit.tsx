@@ -1,3 +1,4 @@
+import { useTabAction } from '../../components/TabBar/useTabAction';
 import { DockHandle } from '../../components/TabBar/DockHandle';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
@@ -38,7 +39,8 @@ import { flip } from '../../utils/flip';
 function reveal(scroller: HTMLElement, el: HTMLElement, margin = 16) {
   const box = scroller.getBoundingClientRect();
   const rect = el.getBoundingClientRect();
-  const bottom = Math.min(box.bottom, scroller.parentElement?.querySelector('.dock-handle')?.getBoundingClientRect().top ?? box.bottom);
+  const controls = scroller.parentElement?.querySelector('.dock-handle') ?? scroller.closest('.screen')?.querySelector('.tabbar');
+  const bottom = Math.min(box.bottom, controls?.getBoundingClientRect().top ?? box.bottom);
   if (rect.top < box.top + margin || rect.height > bottom - box.top - margin * 2) scroller.scrollTop += rect.top - box.top - margin;
   else if (rect.bottom > bottom - margin) scroller.scrollTop += rect.bottom - bottom + margin;
 }
@@ -135,6 +137,11 @@ function TextInput({ field, value, onChange, onBlur, placeholder, max, type, inp
 }
 
 const titleOf = (field: ProfileField) => field.label.trim() || 'Без названия';
+
+function ProfileDone() {
+  useTabAction({ icon: 'done', label: 'Готово', disabled: false, onClick: () => goBack('/') });
+  return null;
+}
 
 /**
  * «Редактирование профиля»: фото профиля и обложка, имя со специализацией и городом, а ниже личная информация,
@@ -398,12 +405,14 @@ export function ProfileEditPage() {
         </section>
       </div>
 
-      <div className="pe__footer">
-        <DockHandle standalone="profile" />
-        <button type="button" className="pe__done" onClick={() => goBack('/')}>
-          Готово
-        </button>
-      </div>
+      {white ? <ProfileDone /> : (
+        <div className="pe__footer">
+          <DockHandle standalone="profile" />
+          <button type="button" className="pe__done" onClick={() => goBack('/')}>
+            Готово
+          </button>
+        </div>
+      )}
 
       {toast && <Toast text={toast} />}
       {picking && <PhotoPickSheet kind={picking} onClose={() => setPicking(null)} onNote={show} />}

@@ -24,7 +24,7 @@
 
 /* Общее свечение активной вкладки, клавиатуры и значков действий. */
 :root[data-bg='white'] :is(
-  .composer__emoji--active, .nc-actions .nc-icon, .material-icon, .ct__action-icon,
+  .composer__emoji--active, .nc-actions .nc-icon, .material-icon, .ct__action-icon, .profile-portrait__row .profile__side-btn,
   .profile-symbol, .profile-portrait__camera, .ct--contact .ct__item-icon, .ts-row__icon[data-icon], .task-pin,
   .avatar__icon, .empty-state__icon, span.hub-picture, .bubble--in .bubble__file-icon,
   .library-page__tile--on, .ph__fab

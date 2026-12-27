@@ -81,10 +81,11 @@
     gap: var(--space-4);
   }
   .profile__side-btn {
-    background: var(--bg-subtle);
     border: 0;
+    color: var(--palette-white);
     &:not(:focus-visible) { outline: none; }
-    &[data-pressed] { background: var(--action-secondary); }
+    &[data-tile='cover'] { --icon-from: #36dca8; --icon-to: #008d91; }
+    &[data-tile='background'] { --icon-from: #cd83ff; --icon-to: #6542e8; }
   }
   .profile-seal {
     width: 1em;
@@ -263,8 +264,8 @@
 
   .pe__scroll {
     --band-gap: var(--block-gap);
-    scroll-padding-block: var(--block-gap) var(--scroll-bottom-actions);
-    mask-image: linear-gradient(black calc(100% - var(--scroll-bottom-actions)), transparent calc(100% - var(--scroll-bottom-actions) + var(--dock-handle-space)));
+    padding-bottom: var(--scroll-bottom-tabbar);
+    scroll-padding-block: var(--block-gap) var(--scroll-bottom-tabbar);
   }
 
   .pe__group {
@@ -303,15 +304,6 @@
     gap: var(--space-1);
     color: var(--picked-ink);
     background: var(--picked-fill);
-  }
-  .pe__footer {
-    width: min(100%, var(--document-width));
-    margin-inline: auto;
-    .pe__done {
-      background: var(--accent-gradient);
-      border: 0;
-      box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--accent-gradient-to) 24%, transparent);
-    }
   }
 }
 

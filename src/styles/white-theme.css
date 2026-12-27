@@ -126,7 +126,7 @@
     text-align: start;
   }
 
-  .nc-actions .nc-icon, .material-icon, .ct__action-icon, .ct--contact .ct__item-icon {
+  .nc-actions .nc-icon, .material-icon, .ct__action-icon, .profile-portrait__row .profile__side-btn, .ct--contact .ct__item-icon {
     display: grid;
     place-items: center;
     flex: none;

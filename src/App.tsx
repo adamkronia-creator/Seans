@@ -153,7 +153,7 @@ export default function App() {
     // У мастера создания своя цепочка шагов. Вкладка чатов всегда открывает список.
     const deep = current !== '/' && !inChat && !(isWhiteBackground() && newStepOf(current));
     // Нажатие на «Сообщения» ведёт на список чатов; открытая настройка теста закрывается
-    const toRoot = current !== '/' && (id === 'messages' || current === foldersPath || current.startsWith('/folder/') || current.startsWith('/tests/') || current.startsWith('/tasks/')
+    const toRoot = current !== '/' && (id === 'messages' || current === foldersPath || current === '/profile/edit' || current.startsWith('/folder/') || current.startsWith('/tests/') || current.startsWith('/tasks/')
       || Boolean(appRef.current?.querySelector('.screen[data-layer=top][data-dock-open]')));
     if (id === active && !toRoot) {
       if (current === '/' && !kind) {
@@ -440,8 +440,8 @@ export default function App() {
         ),
       };
     }
-    // Остался «Профиль». /profile/edit: редактирование профиля на весь экран, без нижней панели (как чат)
     if (path === '/profile/edit') {
+      if (isWhiteBackground()) return page('profile/edit', <ProfileEditPage />, at, true);
       return {
         key: 'profile/edit',
         pm: true,
