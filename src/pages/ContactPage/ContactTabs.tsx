@@ -77,7 +77,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState icon={<IconStory />} title="Историй нет" text={`Здесь появятся истории ${whose}.`} />
+                    <EmptyState scene="stories" icon={<IconStory />} title="Историй нет" text={`Здесь появятся истории ${whose}.`} />
                   ))}
 
                 {name === 'Медиа' &&
@@ -90,7 +90,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState icon={<IconImage />} title="Медиа нет" text="Фото и видео из переписки появятся здесь." />
+                    <EmptyState scene="media" icon={<IconImage />} title="Медиа нет" text="Фото и видео из переписки появятся здесь." />
                   ))}
 
                 {name === 'Файлы' &&
@@ -111,7 +111,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState icon={<IconFile />} title="Файлов нет" text="Документы из переписки появятся здесь." />
+                    <EmptyState scene="files" icon={<IconFile />} title="Файлов нет" text="Документы из переписки появятся здесь." />
                   ))}
 
                 {name === 'Ссылки' &&
@@ -140,7 +140,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState icon={<IconLink />} title="Ссылок нет" text="Ссылки из переписки появятся здесь." />
+                    <EmptyState scene="links" icon={<IconLink />} title="Ссылок нет" text="Ссылки из переписки появятся здесь." />
                   ))}
             </div>
           ),

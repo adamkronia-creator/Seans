@@ -73,7 +73,7 @@ export function ProfileFeed({ kind, active }: { kind: Feed; active: boolean }) {
       {entries.map(entry => (
         <article className="profile__card profile-entry" key={entry.id}>
           <header className="profile__card-head">
-            <Avatar src={avatarSrcOf(profile)} size={40} />
+            <Avatar src={avatarSrcOf(profile)} />
             <div className="profile-entry__author">
               <strong>{profile.name.trim() || 'Ваше имя'}</strong>
               {entry.id === 'example' ? 'Пример' : 'На этом устройстве'}

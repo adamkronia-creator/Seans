@@ -239,7 +239,7 @@ function LibraryList(p: ListProps) {
 
   let empty;
   if (total === 0 && ctx.scope.length === 0 && !marked) {
-    empty = <EmptyState icon={ctx.marks.favorites ? <IconFavorites /> : <IconTabTests />} title={p.empty.title} text={p.empty.text} />;
+    empty = <EmptyState scene={ctx.marks.favorites ? 'favorites' : catalog.kind} icon={ctx.marks.favorites ? <IconFavorites /> : <IconTabTests />} title={p.empty.title} text={p.empty.text} />;
   } else if (total === 0) {
     const label = (r: Relaxation) =>
       r.type === 'option'

@@ -26,7 +26,8 @@
   text-wrap: pretty;
 }
 
-.chat-empty .chat-empty__art {
+:is(.chat-empty, .empty-state, .empty-results) .chat-empty__art {
+  flex: none;
   width: 128px;
   max-width: 100%;
   height: auto;

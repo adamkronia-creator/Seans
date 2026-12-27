@@ -51,7 +51,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
     return (
       <section className="test-settings test-settings--compact test-document result-document">
         <ActivityHeader subtitle="Диагностика" onBack={onBack} />
-        <EmptyState icon={<IconSearch />} title="Результат не найден" text="Запись недоступна в этой вкладке." />
+        <EmptyState scene="search" icon={<IconSearch />} title="Результат не найден" text="Запись недоступна в этой вкладке." />
       </section>
     );
   }
@@ -80,7 +80,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
         <TestWallpaper testId={test.id} />
         <TestHeader test={test} status="Заключение" onBack={onBack} />
         <MaterialLinks onBlank={openBlank} />
-        <EmptyState icon={<IconTabTests />} title="Заключение пока недоступно" text="Для этого теста в приложении ещё нет шкал и подсчёта баллов." />
+        <EmptyState scene="test" icon={<IconTabTests />} title="Заключение пока недоступно" text="Для этого теста в приложении ещё нет шкал и подсчёта баллов." />
       </section>
     );
   }

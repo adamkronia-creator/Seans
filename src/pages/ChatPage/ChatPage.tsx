@@ -827,7 +827,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   if (!chat) {
     return (
       <section className="chat">
-        <EmptyState icon={<IconSearch />} title="Чат не найден" text="Возможно, его удалили." />
+        <EmptyState scene="search" icon={<IconSearch />} title="Чат не найден" text="Возможно, его удалили." />
       </section>
     );
   }

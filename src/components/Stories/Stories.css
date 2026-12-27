@@ -154,6 +154,7 @@
 }
 
 .story-view__head {
+  --avatar-size: var(--space-10);
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -174,6 +175,18 @@
   font: var(--type-label);
   font-weight: 400;
   opacity: 1;
+}
+
+:root[data-bg='white'] .story-view__head:has(.avatar) {
+  --avatar-size: var(--nav-avatar-size);
+  .story-view__who { gap: var(--list-copy-gap); }
+  .story-view__who .story-view__name { font: var(--type-list-title); }
+  .story-view__ago { font: var(--type-list-preview); }
+  .story-view__who > span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 }
 
 .story-view__close {

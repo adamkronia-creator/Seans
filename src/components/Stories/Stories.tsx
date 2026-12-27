@@ -137,7 +137,7 @@ export function StoryViewer({ queue, startId, startStory, origin, onClose }: { q
           ))}
         </div>
         <div className="story-view__head">
-          <Avatar src={mine ? me : author.avatar} size={40} />
+          <Avatar src={mine ? me : author.avatar} />
           <span className="story-view__who">
             <span className="story-view__name">{author.name}</span>
             <span className="story-view__ago">{story.ago}</span>

@@ -46,14 +46,15 @@
 
     .profile-bar__name {
       display: grid;
+      gap: var(--list-copy-gap);
       min-width: 0;
       visibility: hidden;
       text-align: center;
       color: var(--text-secondary);
-      font: var(--type-bar-status);
+      font: var(--type-list-preview);
       strong {
         color: var(--text-primary);
-        font: var(--type-title);
+        font: var(--type-list-title);
       }
       strong, span {
         white-space: nowrap;
@@ -140,6 +141,7 @@
   }
   .profile-panel > .profile__empty { padding: var(--prose-inset); }
   .profile-entry {
+    --avatar-size: var(--nav-avatar-size);
     overflow-wrap: anywhere;
     .profile__card-head { gap: var(--space-3); padding-block: var(--prose-inset); }
     .profile__card-head + .profile-entry__text { padding-top: 0; }
@@ -148,12 +150,13 @@
   }
   .profile-entry__author {
     display: grid;
+    gap: var(--list-copy-gap);
     min-width: 0;
     flex: 1;
     color: var(--text-secondary);
-    font: var(--type-help);
+    font: var(--type-list-preview);
     strong {
-      font: var(--type-label);
+      font: var(--type-list-title);
       color: var(--text-primary);
       white-space: nowrap;
       overflow: hidden;

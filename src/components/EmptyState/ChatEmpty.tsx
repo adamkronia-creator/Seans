@@ -1,7 +1,8 @@
 import { useId, type ReactNode } from 'react';
 import './ChatEmpty.css';
 
-type Scene = 'variant' | 'folder' | 'message' | 'history' | 'note' | 'info' | 'test' | 'task' | 'archive' | 'event' | 'search';
+export type Scene = 'variant' | 'folder' | 'message' | 'history' | 'note' | 'info' | 'test' | 'task' | 'archive' | 'event' | 'search'
+  | 'stories' | 'media' | 'files' | 'links' | 'favorites' | 'group';
 
 export function Illustration({ scene }: { scene: Scene }) {
   const id = useId();
@@ -10,6 +11,68 @@ export function Illustration({ scene }: { scene: Scene }) {
   const coral = `url(#${id}-coral)`;
   const drawing = () => {
     switch (scene) {
+      case 'stories':
+        return <>
+          <rect x="28" y="23" width="48" height="62" rx="10" transform="rotate(-16 52 54)" fill="#84c9ff"/>
+          <g transform="rotate(8 68 48)">
+            <rect x="40" y="10" width="56" height="76" rx="12" fill={blue} stroke="white" strokeWidth="3"/>
+            <path d="M50 20H59M64 20H73M78 20H86" stroke="white" strokeWidth="3"/>
+            <path d="M60 39Q60 35 64 37L80 47Q83 49 80 51L64 61Q60 63 60 59Z" fill="white"/>
+          </g>
+          <circle cx="89" cy="73" r="16" fill={coral} stroke="white" strokeWidth="3"/>
+          <path d="M89 69C82 61 74 73 89 81C104 73 96 61 89 69" fill="white"/>
+        </>;
+      case 'media':
+        return <>
+          <rect x="34" y="18" width="69" height="62" rx="9" fill="#8bcaff" transform="rotate(11 68 49)"/>
+          <g transform="rotate(-9 58 51)">
+            <rect x="20" y="20" width="76" height="65" rx="10" fill={paper} stroke="white" strokeWidth="2"/>
+            <rect x="26" y="26" width="64" height="48" rx="6" fill={blue}/>
+            <circle cx="73" cy="39" r="7" fill="#ffcf62"/>
+            <path d="M26 61L44 42Q48 38 52 43L77 74H32Q26 74 26 68Z" fill="white"/>
+            <path d="M37 74L68 51Q72 48 76 51L90 62V68Q90 74 84 74Z" fill="#2ac8b0"/>
+          </g>
+          <circle cx="92" cy="70" r="17" fill={coral} stroke="white" strokeWidth="3"/>
+          <path d="M88 64L98 70L88 76Z" stroke="white" strokeWidth="3" fill="white"/>
+        </>;
+      case 'files':
+        return <>
+          <rect x="25" y="21" width="56" height="64" rx="9" fill="#81caff" transform="rotate(-14 53 53)"/>
+          <g transform="rotate(6 65 50)">
+            <path d="M35 21Q35 11 45 11H77L95 29V76Q95 86 85 86H45Q35 86 35 76Z" fill={blue}/>
+            <path d="M77 11V23Q77 29 83 29H95Z" fill={paper}/>
+            <path d="M48 36H66M48 48H77M48 60H60" stroke="white" strokeWidth="5"/>
+          </g>
+          <g transform="rotate(34 86 68)" fill="none">
+            <path d="M99 62V76A14 14 0 0 1 71 76V55A10 10 0 0 1 91 55V75A6 6 0 0 1 79 75V58" stroke="white" strokeWidth="8"/>
+            <path d="M99 62V76A14 14 0 0 1 71 76V55A10 10 0 0 1 91 55V75A6 6 0 0 1 79 75V58" stroke={coral} strokeWidth="5"/>
+          </g>
+        </>;
+      case 'links':
+        return <>
+          <g transform="rotate(-39 64 50)" fill="none" strokeWidth="11">
+            <rect x="17" y="33" width="53" height="34" rx="17" stroke={blue}/>
+            <rect x="58" y="33" width="53" height="34" rx="17" stroke={coral}/>
+            <path d="M53 33A17 17 0 0 1 70 50" stroke={blue}/>
+            <path d="M25 42Q29 36 36 36H46M95 64Q102 64 106 57" stroke="white" strokeWidth="3" opacity=".8"/>
+          </g>
+          <path d="M37 31L31 26M48 24L47 16M87 73L93 79M76 78L77 86" stroke="#55b5ff" strokeWidth="4"/>
+        </>;
+      case 'favorites':
+        return <g transform="rotate(9 64 50)">
+          <path d="M34 22Q34 10 46 10H82Q94 10 94 22V83Q94 90 87 86L64 71L41 86Q34 90 34 83Z" fill={blue}/>
+          <path d="M64 33C49 16 26 42 64 61C102 42 79 16 64 33Z" fill={coral} stroke="white" strokeWidth="3"/>
+          <path d="M51 40Q51 35 56 35" fill="none" stroke="white" strokeWidth="3"/>
+        </g>;
+      case 'group':
+        return <>
+          <circle cx="33" cy="43" r="12" fill="#31ceb4"/>
+          <circle cx="95" cy="43" r="12" fill={coral}/>
+          <path d="M12 72C12 50 54 50 54 72Q54 77 48 77H18Q12 77 12 72" fill="#31ceb4"/>
+          <path d="M74 72C74 50 116 50 116 72Q116 77 110 77H80Q74 77 74 72" fill={coral}/>
+          <circle cx="64" cy="33" r="20" fill={blue} stroke="white" strokeWidth="3"/>
+          <path d="M32 79C32 45 96 45 96 79Q96 87 88 87H40Q32 87 32 79" fill={blue} stroke="white" strokeWidth="3"/>
+        </>;
       case 'variant':
         return <>
           <rect x="41" y="13" width="57" height="70" rx="9" fill="#87caff" transform="rotate(12 70 48)"/>

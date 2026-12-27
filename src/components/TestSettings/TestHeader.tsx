@@ -1,3 +1,6 @@
+import { Avatar } from '../Avatar/Avatar';
+import { isWhiteBackground } from '../../utils/appearance';
+import IconDocument from '../../assets/icons/solar/document-text.svg?react';
 import { reducedMotion } from '../../utils/swipe';
 import { RollingValue } from './RollingValue';
 import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
@@ -29,6 +32,11 @@ interface TestHeaderProps {
   onBack?: () => void;
   /** В клиентском режиме нет избранного. В слепом тесте также скрыты название и иллюстрация. */
   client?: { blind?: boolean; /** Название слепого теста («Тест №131020261007») */ title?: string };
+}
+
+function shortTitle(title: string) {
+  const chars = Array.from(title);
+  return chars.length > 40 ? chars.slice(0, 40).join('').trimEnd() + '…' : title;
 }
 
 export function TestHeader({ test, kind = 'test', status, onBack, client, progress, barRef, actions }: TestHeaderProps) {
@@ -67,7 +75,15 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, progre
       <button type="button" className="test-feed__back task-pass-header__back" aria-label="Назад" disabled={!onBack} onClick={onBack}>
         <IconBack aria-hidden="true" />
       </button>
-      <h1 className="test-feed__badge" title={title}>{label}</h1>
+      {isWhiteBackground() ? (
+        <div className="material-heading">
+          {hidden ? <Avatar icon={<IconDocument aria-hidden="true" />} /> : <Avatar src={test.icon} />}
+          <div className="material-heading__copy">
+            <h1 className="test-feed__badge" title={title} aria-label={title}>{shortTitle(title)}</h1>
+            <span className="material-heading__status">{status}</span>
+          </div>
+        </div>
+      ) : <h1 className="test-feed__badge" title={title}>{label}</h1>}
       {trailing}
       {progress && (
         <div className="test-pass__bar" role="progressbar" aria-label={kind === 'task' ? 'Завершено шагов' : 'Отвечено'} aria-valuemin={0}

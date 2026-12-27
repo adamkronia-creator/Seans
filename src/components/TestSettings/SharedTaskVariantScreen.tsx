@@ -21,7 +21,7 @@ export function SharedTaskVariantScreen({ token }: { token: string }) {
   if (!failed) return <ScreenSkeleton />;
   return (
     <section className="test-settings">
-      <EmptyState icon={<IconLink />} title="Не удалось открыть вариант задания" text="Проверьте, что ссылка скопирована полностью.">
+      <EmptyState scene="links" icon={<IconLink />} title="Не удалось открыть вариант задания" text="Проверьте, что ссылка скопирована полностью.">
         <Chip active onClick={() => replace('/tasks/')}>К заданиям</Chip>
       </EmptyState>
     </section>

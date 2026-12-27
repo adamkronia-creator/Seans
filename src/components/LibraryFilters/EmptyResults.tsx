@@ -1,3 +1,4 @@
+import { EmptyArt } from '../EmptyState/EmptyState';
 import { IconSearch } from '../icons';
 import './LibraryFilters.css';
 
@@ -21,9 +22,7 @@ interface EmptyResultsProps {
 export function EmptyResults({ title, text, actions, describe }: EmptyResultsProps) {
   return (
     <div className="empty-results" role="status">
-      <span className="empty-results__icon" aria-hidden="true">
-        <IconSearch />
-      </span>
+      <EmptyArt scene="search" icon={<IconSearch />} className="empty-results__icon" />
       <h3 className="empty-results__title">{title}</h3>
       <p className="empty-results__text">{text}</p>
       {actions.length > 0 && (

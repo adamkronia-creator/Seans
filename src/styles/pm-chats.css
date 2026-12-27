@@ -70,7 +70,7 @@
 }
 
 /* Значки: линия 1,5 с округлыми концами, одинаковая на любом размере */
-[data-pm] svg :is(path, circle, rect, line, polyline, polygon, ellipse) {
+[data-pm] svg:not(:where([data-bg='white'] .chat-empty__art)) :is(path, circle, rect, line, polyline, polygon, ellipse) {
   stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;

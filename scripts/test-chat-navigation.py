@@ -146,6 +146,9 @@ def check_contact(browser, url):
     """)
     page.goto(url)
     top = page.locator('[data-layer=top]')
+    expect(top.locator('.chat__peer .avatar')).to_have_css('width', '32px')
+    expect(top.locator('.chat__name')).to_have_css('font-size', '16px')
+    expect(top.locator('.chat__status')).to_have_css('font-size', '14px')
     top.locator('.chat__peer .avatar').tap()
     photo = top.locator('.ct__avatar')
     scroll = top.locator('.ct__scroll')
@@ -211,6 +214,7 @@ def check_contact(browser, url):
     background = tiles.first.evaluate('el => getComputedStyle(el).backgroundImage')
     tiles.first.tap()
     expect(page.locator('.story-view')).to_have_css('background-image', background)
+    expect(page.locator('.story-view__head .avatar')).to_have_css('width', '32px')
     page.locator('.story-view__close').tap()
     scroll.evaluate('el => el.scrollTop = 0')
     expect(compact).to_be_hidden()
@@ -227,6 +231,13 @@ def check_contact(browser, url):
     scroll_to(56)
     assert photo.evaluate("el => getComputedStyle(el).transitionDuration.split(', ').every(d => d === '0s')")
     assert page.evaluate('window.portraitMotion') == []
+    page.goto('about:blank')
+    page.goto(url.replace('/chat/maxim', '/chat/alisa/contact'))
+    for label in ('Истории', 'Медиа', 'Файлы', 'Ссылки'):
+        top.get_by_role('tab', name=label, exact=True).tap()
+        panel = top.get_by_role('region', name=label, exact=True)
+        expect(panel.locator('.empty-state .chat-empty__art')).to_be_visible()
+        expect(panel.locator('.empty-state__icon')).to_have_count(0)
     page.close()
 
 

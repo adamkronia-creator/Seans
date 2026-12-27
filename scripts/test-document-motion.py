@@ -19,6 +19,14 @@ def check(page, base, task, reduced):
     feed = screen.locator('.test-feed__page')
     tabs = feed.locator('.test-feed__links .chip')
     expect(tabs).to_have_count(3)
+    heading = screen.locator('.material-heading')
+    expect(heading.locator('.avatar img')).to_have_css('width', '32px')
+    expect(heading.locator('.material-heading__status')).to_have_text('Настройка')
+    title = heading.locator('h1')
+    full = title.get_attribute('title')
+    expect(title).to_have_text(full[:40].rstrip() + '…' if len(full) > 40 else full)
+    expect(title).to_have_css('white-space', 'nowrap')
+    expect(title).to_have_css('text-overflow', 'ellipsis')
     page.evaluate('document.fonts.ready')
     switch = feed.locator('.settings-switch button').first
     initial = switch.get_attribute('aria-checked')
@@ -39,6 +47,7 @@ def check(page, base, task, reduced):
     links.first.click()
     blank = screen.locator('.test-settings__scroll:has(.regulation-panel)').first
     expect(blank).to_be_visible()
+    expect(heading.locator('.material-heading__status')).to_have_text('Бланк задания' if task else 'Бланк тестирования')
     page.wait_for_timeout(460)
     # При чтении следующая карточка появляется один раз. В режиме уменьшения
     # движения её содержимое доступно сразу, без анимации.
@@ -108,6 +117,12 @@ def check(page, base, task, reduced):
     assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
     screen.locator('.settings-actions > button').first.click()
     preview = page.locator('.tp__phone').last
+    if not task:
+        # В слепом режиме и подписи для скринридера, и картинка скрывают методику.
+        blind = preview.locator('.material-heading')
+        expect(blind.locator('.avatar__icon')).to_be_visible()
+        expect(blind.locator('img')).to_have_count(0)
+        assert full not in blind.evaluate('el => el.outerHTML')
     titles = preview.locator('.tf-entry-panel__title')
     expect(titles.first).to_contain_text('Сообщение для клиента')
     expect(titles.last).to_contain_text('Параметры')

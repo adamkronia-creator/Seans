@@ -111,7 +111,7 @@ export function StoryArchive({ folderId, gallery }: { folderId?: string; gallery
             })}
           </ul>
         )}
-        {folderId && !folder ? <EmptyState icon={<IconAlbum />} title="Папка не найдена" /> : (
+        {folderId && !folder ? <EmptyState scene="folder" icon={<IconAlbum />} title="Папка не найдена" /> : (
           shown.length > 0 ? (
             <ul className="ph__grid" aria-label={folder ? 'Истории в папке' : 'Все истории'}>
               {shown.map((story) => (

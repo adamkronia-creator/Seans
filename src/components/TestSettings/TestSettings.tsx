@@ -460,7 +460,7 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
         materials={
           <>
             <MaterialLinks onBlank={blank ? openBlank : undefined} onExample={conclusion ? openConclusion : undefined} />
-            {!blank && !conclusion && <EmptyState icon={<IconRowForm />} title="Материалы пока недоступны" />}
+            {!blank && !conclusion && <EmptyState scene="test" icon={<IconRowForm />} title="Материалы пока недоступны" />}
           </>
         }
       />

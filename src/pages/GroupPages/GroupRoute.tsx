@@ -74,7 +74,7 @@ export function groupAllowed(sub: string, g: GroupInfo): boolean {
 function Missing({ chatId, sub, text }: { chatId: string; sub: string; text: string }) {
   return (
     <SubPage title="Недоступно" onBack={() => goBack(groupParentOf(chatId, sub))}>
-      <EmptyState icon={<IconUsersGroup />} title="Раздел недоступен" text={text} />
+      <EmptyState scene="group" icon={<IconUsersGroup />} title="Раздел недоступен" text={text} />
     </SubPage>
   );
 }

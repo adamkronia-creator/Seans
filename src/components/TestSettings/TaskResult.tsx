@@ -38,7 +38,7 @@ export function TaskResult({ resultId, onBack }: TaskResultProps) {
     return (
       <section className="test-settings">
         <ActivityHeader subtitle="Практика" onBack={onBack} />
-        <EmptyState icon={<IconSearch />} title="Результат не найден" text="Запись недоступна на этом устройстве." />
+        <EmptyState scene="search" icon={<IconSearch />} title="Результат не найден" text="Запись недоступна на этом устройстве." />
       </section>
     );
   }
