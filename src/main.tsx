@@ -19,7 +19,8 @@ import './styles/sheet.css';
 import './styles/white-theme.css';
 import './styles/navigation.css';
 import './styles/chips.css';
-import { initAppearance } from './utils/appearance';
+import './styles/startup.css';
+import { initAppearance, isWhiteBackground } from './utils/appearance';
 import { installHoverTitles } from './utils/hoverTitles';
 import { installInertiaScroll } from './utils/inertiaScroll';
 import { installNoAutofill } from './utils/noAutofill';
@@ -34,8 +35,20 @@ installInertiaScroll();
 installHoverTitles();
 installNoAutofill();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+function mount() {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+// Предзагрузка скачивает файлы, а FontFaceSet дожидается готовности глифов.
+// Не задерживаем запуск при недоступном шрифте или медленной сети.
+if (isWhiteBackground() && document.fonts) {
+  const font = document.fonts.load('16px "Inter Variable"', 'Я0');
+  const timeout = new Promise<void>(resolve => window.setTimeout(resolve, 350));
+  void Promise.race([font, timeout]).then(mount, mount);
+} else {
+  mount();
+}

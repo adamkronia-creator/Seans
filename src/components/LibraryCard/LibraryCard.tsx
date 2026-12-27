@@ -1,3 +1,4 @@
+import { LoadingImage } from '../Skeleton/LoadingImage';
 import { materialLabel } from '../../data/materialLabel';
 import Variant from '../../assets/icons/solar/pen-new-round.svg?react';
 import { useState, useLayoutEffect, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
@@ -63,7 +64,7 @@ export function LibraryCard({ test, tile, hasVariant, cover, coverBadge, descrip
     <li className={`lib-card${selected ? ' lib-card--selected' : ''}${newPin ? ' lib-card--pin-new' : ''}`} data-item={test.id} data-unpin={leavingPin || undefined}>
       {tile ? (
         <button style={{ '--tint': test.tint } as CSSProperties} className="test-tile" aria-label={test.abbr ? `${test.abbr} — ${test.title}` : test.title} {...openProps}>
-          <img className="test-tile__image" src={test.catalogCover ?? test.icon} alt="" loading="lazy" decoding="async" />
+          <LoadingImage className="test-tile__image" src={test.catalogCover ?? test.icon} alt="" loading="lazy" decoding="async" />
           <span className="test-tile__badge" data-task={!test.abbr || undefined}>{materialLabel(test)}</span>
           {hasVariant && <span className="test-tile__variant" role="img" aria-label="Есть свой вариант"><Variant aria-hidden="true" /></span>}
           {pin}
@@ -71,7 +72,7 @@ export function LibraryCard({ test, tile, hasVariant, cover, coverBadge, descrip
       ) : (
         <button className="test-card" {...openProps}>
           <span className="test-card__avatar" style={{ '--tint': test.tint } as CSSProperties}>
-            <img className={cover ? 'lib-card__cover' : 'test-card__icon'} src={cover ?? test.icon} alt="" loading="lazy" decoding="async" />
+            <LoadingImage className={cover ? 'lib-card__cover' : 'test-card__icon'} src={cover ?? test.icon} alt="" loading="lazy" decoding="async" />
             {cover && coverBadge && <span className="lib-card__abbr">{coverBadge}</span>}
           </span>
           <span className="test-card__body">

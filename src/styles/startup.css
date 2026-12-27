@@ -1,0 +1,115 @@
+/* Первый кадр до монтирования React. Те же размеры, что у шапки и списков. */
+.startup.app {
+  overflow: clip;
+  background: var(--palette-white);
+  padding-top: var(--safe-top);
+  --placeholder: color-mix(in srgb, var(--text-secondary) 13%, var(--palette-white));
+}
+
+.startup > * { flex: none; }
+.startup :is(i, .startup__search, .startup__tabs) {
+  display: block;
+  background: var(--placeholder);
+  border-radius: var(--radius-full);
+}
+
+.startup__bar,
+.startup__dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--palette-white);
+}
+
+.startup__bar {
+  height: calc(var(--size-bar) + var(--hairline));
+  padding-inline: var(--space-6);
+  gap: var(--space-4);
+  border-bottom: var(--controls-outline);
+}
+
+.startup__bar i, .startup__dock i { width: var(--size-icon-lg); height: var(--size-icon-lg); }
+.startup__bar i:nth-child(2) { width: 35%; height: var(--space-4); margin-right: auto; }
+.startup__search, .startup__tabs { margin: var(--controls-gap) var(--page-gutter) 0; }
+.startup__search { height: var(--size-touch); }
+.startup__tabs { height: var(--chip-capsule-height); margin-bottom: var(--space-4); }
+.startup__row {
+  display: grid;
+  padding-inline: var(--page-gutter);
+  align-content: center;
+  gap: var(--space-2) var(--space-4);
+}
+.startup__row i:nth-child(2) { height: var(--space-4); width: 60%; }
+.startup__row i:last-child { height: var(--space-3); width: 88%; }
+
+[data-start-tab="messages"] .startup__row {
+  height: calc(var(--list-text-height) + 2 * var(--space-2));
+  grid-template-columns: var(--list-avatar-size) 1fr;
+  grid-template-rows: var(--line-height-sm) var(--line-height-sm);
+  align-content: start;
+  padding-top: var(--space-2);
+  row-gap: var(--list-copy-gap);
+}
+[data-start-tab="messages"] .startup__tabs + .startup__row { margin-top: calc(-1 * var(--space-2)); }
+[data-start-tab="messages"] .startup__row i:first-child { grid-row: span 2; height: var(--list-avatar-size); align-self: start; margin-top: calc(var(--space-1) - var(--hairline)); }
+[data-start-tab="messages"] .startup__row i + i { align-self: center; }
+
+/* Высота обложки меняется с шириной так же, как в ленте. */
+:is([data-start-tab="tests"], [data-start-tab="tasks"]) .startup__row {
+  --title-lines: 1;
+  --description-lines: 3;
+  --line: var(--line-height-md);
+  gap: var(--space-2);
+  padding-bottom: calc(var(--space-5) + var(--hairline));
+  grid-template-columns: minmax(0, 1fr);
+}
+:is([data-start-tab="tests"], [data-start-tab="tasks"]) .startup__row i:first-child {
+  margin-inline: calc(-1 * var(--page-gutter));
+  aspect-ratio: 960 / 317;
+  width: calc(100% + 2 * var(--page-gutter));
+  min-height: calc(2 * var(--space-16));
+  border-radius: 0;
+}
+:is([data-start-tab="tests"], [data-start-tab="tasks"]) .startup__row i + i {
+  border-radius: 0;
+  background: repeating-linear-gradient(transparent 0 var(--space-1), var(--placeholder) var(--space-1) var(--space-4), transparent var(--space-4) var(--line));
+  height: calc(var(--description-lines) * var(--line));
+}
+:is([data-start-tab="tests"], [data-start-tab="tasks"]) .startup__row i:nth-child(2) {
+  height: calc(var(--title-lines) * var(--line));
+}
+:is([data-start-tab="tests"], [data-start-tab="tasks"]) .startup__row::after {
+  content: '';
+  width: 70%;
+  height: var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--placeholder);
+}
+[data-start-tab="tests"] .startup__tabs + .startup__row { --title-lines: 2; }
+@media (max-width: 344px) {
+  [data-start-tab="tests"] .startup__tabs + .startup__row { --description-lines: 4; }
+}
+@media (min-width: 384px) {
+  [data-start-tab="tasks"] .startup__tabs + .startup__row,
+  [data-start-tab="tests"] .startup__row + .startup__row { --description-lines: 2; }
+}
+
+.startup__dock {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--tabbar-height) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  border-top: var(--controls-outline);
+}
+.startup__dock i:nth-child(3) {
+  width: var(--tabbar-height);
+  height: var(--tabbar-height);
+  translate: 0 calc(-1 * var(--tabbar-rise));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .startup { animation: fade-in var(--dur-quick) ease 100ms backwards; }
+  .startup :is(i, .startup__search, .startup__tabs), .startup__row::after {
+    animation: skeleton-pulse 950ms ease-in-out infinite alternate;
+  }
+}

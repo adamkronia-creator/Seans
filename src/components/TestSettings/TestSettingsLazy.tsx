@@ -1,3 +1,4 @@
+import { testSettings } from '../../data/testSettings';
 import { lazy, Suspense, type ComponentProps } from 'react';
 import { getPendingPass } from '../../data/selfTest';
 import { ScreenSkeleton } from '../Skeleton/Skeleton';
@@ -10,7 +11,8 @@ const Loaded = lazy(() => import('./TestSettings').then((m) => ({ default: m.Tes
 
 export function TestSettings(props: ComponentProps<typeof Loaded>) {
   return (
-    <Suspense fallback={<ScreenSkeleton settings={!props.sent && !getPendingPass(props.test.id)} />}>
+    <Suspense fallback={<ScreenSkeleton settings={!props.sent && !getPendingPass(props.test.id)}
+      material={{ kind: 'test', id: props.test.id, forms: testSettings(props.test).forms?.length ?? 0 }} />}>
       <Loaded {...props} />
     </Suspense>
   );

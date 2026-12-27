@@ -19,9 +19,53 @@
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Сеанс</title>
+    <!-- Vite подставляет те же URL с хешами, что в CSS и JS. Запрашиваем только нужный экран. -->
+    <link data-start="font" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/inter/files/inter-cyrillic-opsz-normal.woff2" />
+    <link data-start="font" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2" />
+    <link data-start="tests" as="image" href="/src/assets/tests/covers/smol.webp" />
+    <link data-start="tasks" as="image" href="/src/assets/tasks/covers/evidence.webp" />
+    <link data-start="messages" as="image" href="/src/assets/avatars/maxim.jpg" />
+    <link data-start="messages" as="image" href="/src/assets/avatars/vera.jpg" />
+    <script>
+      (() => {
+        try {
+          if (!localStorage.getItem('seans-bg-color')) return;
+        } catch { return; }
+        const path = location.hash.slice(1) || '/';
+        const tab = path === '/' ? history.state?.rootTab || 'messages' : path.match(/^\/(tests|tasks)\/?$/)?.[1];
+        document.documentElement.dataset.bg = 'white';
+        for (const link of document.querySelectorAll('link[data-start]')) {
+          if (link.dataset.start === 'font' || (tab === link.dataset.start && !navigator.connection?.saveData)) {
+            link.rel = 'preload';
+          }
+        }
+        if (['tests', 'tasks', 'messages'].includes(tab)) document.documentElement.dataset.startTab = tab;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <template id="startup">
+      <div class="startup app" data-pm role="status" aria-label="Загрузка">
+        <div class="startup__bar"><i></i><i></i><i></i></div>
+        <div class="startup__search"></div>
+        <div class="startup__tabs"></div>
+        <div class="startup__row"><i></i><i></i><i></i></div>
+        <div class="startup__dock"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </template>
+    <script>
+      (() => {
+        const tab = document.documentElement.dataset.startTab;
+        if (!tab) return;
+        const content = document.getElementById('startup').content;
+        const row = content.querySelector('.startup__row');
+        if (tab === 'messages') content.querySelector('.startup__bar').append(document.createElement('i'));
+        const count = tab === 'messages' ? 12 : 4;
+        for (let i = 1; i < count; i++) row.after(row.cloneNode(true));
+        document.getElementById('root').append(content);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -19,6 +19,7 @@ import { IconArchive } from '../../components/FolderMenu/FolderIcons';
 import { IconCopyLine, IconDotsV, IconShare, IconUser } from '../ContactPage/ContactIcons';
 import { QrSheet } from '../../components/GroupUi/LinkTools';
 import { IconQr } from '../../components/GroupUi/GroupIcons';
+import { LoadingImage } from '../../components/Skeleton/LoadingImage';
 import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
@@ -291,7 +292,7 @@ export function ProfilePage() {
                       <li key={photo.id}>
                         {thumbs[photo.id] ? (
                           <button type="button" className="profile__tile" aria-label={`Фото ${i + 1} из ${photos.length}`} onClick={() => setViewing(photo.id)}>
-                            <img src={thumbs[photo.id]} alt="" loading="lazy" decoding="async" />
+                            <LoadingImage src={thumbs[photo.id]} alt="" loading="lazy" decoding="async" />
                           </button>
                         ) : (
                           <Skeleton className="profile__wait" width="100%" height="auto" radius="0" />

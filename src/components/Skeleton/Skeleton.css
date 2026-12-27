@@ -65,3 +65,111 @@
 .skeleton-screen__actions > .skeleton {
   border-radius: var(--radius-pill);
 }
+
+/* Рисуем блик на месте загружаемой картинки, сохраняя цвет подложки обложек. */
+:root[data-bg='white'] .avatar:has(> [data-image]:not([data-image='ready'])) {
+  background: var(--bg-subtle);
+}
+
+img[data-image='error'] { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  img[data-image='pending'] {
+    background-image: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 45%) 50%, transparent 65%);
+    background-size: 250% 100%;
+    background-position: 100% 0;
+    animation: image-loading 1.4s 160ms ease-in-out infinite;
+  }
+}
+
+@keyframes image-loading {
+  to { background-position: -100% 0; }
+}
+
+/* Настройки загружаются отдельно. Подложка, шапка и кнопки сохраняют свои места. */
+.settings-skeleton {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: var(--bottom-dock-top);
+}
+
+.settings-skeleton .skeleton-screen__bar {
+  height: var(--header-h);
+  padding: var(--safe-top) var(--space-6) 0;
+  background: var(--bg-raised);
+  border-bottom: var(--controls-outline);
+}
+
+.settings-skeleton__tabs {
+  flex: none;
+  margin: var(--header-content-gap) var(--page-gutter) 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-raised);
+}
+
+.settings-skeleton .skeleton-screen__body {
+  padding: var(--block-gap) var(--card-pad) 0;
+  mask-image: linear-gradient(black calc(100% - var(--space-8)), transparent);
+}
+
+.settings-skeleton .skeleton-card {
+  flex: none;
+  gap: 0;
+  background: var(--bg-raised);
+  border: var(--controls-outline);
+  border-radius: var(--space-5);
+}
+
+.settings-skeleton .skeleton-card[data-choices] { gap: var(--space-2); }
+
+.settings-skeleton .skeleton-card > :first-child {
+  display: flex;
+  align-items: center;
+  height: var(--line-height-md);
+}
+
+.settings-skeleton .skeleton-card > :first-child + * {
+  margin-top: calc(var(--prose-gap) - var(--space-2));
+}
+
+.settings-skeleton .skeleton-card__row {
+  min-height: var(--space-7);
+  gap: var(--space-4);
+}
+
+.settings-skeleton .skeleton-card__row > .skeleton:not(:nth-child(2)) { flex: none; }
+.settings-skeleton .skeleton-card > :first-child + .skeleton-card__row {
+  margin-top: calc(var(--prose-gap) - var(--space-1) / 2);
+}
+
+.settings-skeleton .skeleton-card__row + .skeleton-card__row {
+  margin-top: calc(2 * var(--prose-gap) + var(--hairline));
+}
+
+.settings-skeleton [data-diary] .skeleton-card__row + .skeleton-card__row {
+  min-height: var(--space-8);
+}
+
+/* На узких экранах длинные подписи переключателей занимают две строки. */
+@media (max-width: 343px) {
+  .settings-skeleton[data-kind="task"] .skeleton-card:first-child:not([data-diary]) .skeleton-card__row {
+    min-height: var(--space-12);
+  }
+}
+
+@media (max-width: 335px) {
+  .settings-skeleton[data-kind="test"] .skeleton-card__row:nth-child(-n+3),
+  .settings-skeleton[data-kind="task"] .skeleton-card:not(:first-child) .skeleton-card__row:nth-child(2),
+  .settings-skeleton [data-diary] .skeleton-card__row + .skeleton-card__row {
+    min-height: var(--space-12);
+  }
+}
+
+.settings-skeleton .skeleton-screen__actions {
+  margin-inline: var(--page-gutter);
+  gap: var(--action-columns-gap, var(--tabbar-height));
+}

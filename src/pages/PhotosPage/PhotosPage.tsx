@@ -13,6 +13,7 @@ import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMen
 import { IconTrash } from '../../components/ChatParts/ChatIcons';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { filesOf, uploadPhotos } from '../../components/Profile/upload';
+import { LoadingImage } from '../../components/Skeleton/LoadingImage';
 import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
@@ -61,7 +62,7 @@ function PhotoTile({ src, label, selecting, selected, onOpen, onToggle, onMenu, 
         else onOpen();
       }}
     >
-      <img src={src} alt="" loading="lazy" decoding="async" draggable={false} />
+      <LoadingImage src={src} alt="" loading="lazy" decoding="async" draggable={false} />
       {pinned && !selecting && (
         <span className="ph__pin" aria-hidden="true">
           <IconPin />

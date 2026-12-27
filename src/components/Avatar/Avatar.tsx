@@ -1,3 +1,4 @@
+import { LoadingImage } from '../Skeleton/LoadingImage';
 import type { CSSProperties, ReactNode } from 'react';
 import './Avatar.css';
 
@@ -23,7 +24,7 @@ export function Avatar({ src, alt = '', size, online, presence, icon }: AvatarPr
       {icon ? (
         <span className="avatar__icon">{icon}</span>
       ) : src ? (
-        <img className="avatar__img" src={src} alt={alt} />
+        <LoadingImage className="avatar__img" src={src} alt={alt} />
       ) : (
         // Фото ещё читается из хранилища: нейтральный кружок, чтобы не мелькало другое
         <span className="avatar__img avatar__img--empty" />

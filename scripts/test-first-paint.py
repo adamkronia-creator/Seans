@@ -1,0 +1,126 @@
+"""После npm run build запустить python scripts/test-first-paint.py с Playwright и Chromium."""
+import asyncio
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from shutil import which
+from threading import Thread
+
+from playwright.async_api import async_playwright, expect
+
+
+class StaticFiles(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+async def hold(page, pattern):
+    gate = asyncio.Event()
+
+    async def pause(route):
+        await gate.wait()
+        await route.continue_()
+
+    await page.route(pattern, pause)
+    return gate
+
+
+async def boxes(page, selector, count):
+    items = page.locator(selector)
+    await expect(items.first).to_be_visible()
+    return await items.evaluate_all("""(items, count) => items.slice(0, count).map(item => {
+        const {x, y, width, height} = item.getBoundingClientRect();
+        return [x, y, width, height];
+    })""", count)
+
+
+def compare(before, after):
+    assert len(before) == len(after) > 0, (before, after)
+    for a, b in zip(before, after):
+        assert all(abs(x - y) <= 1 for x, y in zip(a, b)), (a, b)
+
+
+async def cold_start(browser, url, tab, width, motion):
+    page = await browser.new_page(viewport={'width': width, 'height': 740}, has_touch=True,
+                                  is_mobile=True, reduced_motion=motion)
+    page.set_default_timeout(12000)
+    await page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
+    app = await hold(page, '**/assets/index-*.js')
+    settings = await hold(page, '**/assets/*Settings-*.js')
+    chats = tab == 'messages'
+    images = await hold(page, '**/assets/*.jpg' if chats else '**/assets/*.webp')
+    if width == 390:
+        await page.add_init_script(f"history.replaceState({{rootTab: '{tab}'}}, '')")
+    await page.goto(url if chats or width == 390 else url + tab + '/', wait_until='commit')
+    first = await boxes(page, '.startup__row', 1)
+    search = await boxes(page, '.startup__search', 1)
+    preloads = page.locator('link[rel=preload]')
+    names = await preloads.evaluate_all('links => links.map(link => link.dataset.start)')
+    assert names == ['font', 'font', tab] + ([tab] if chats else []), names
+    animated = await page.locator('.startup').evaluate('el => el.getAnimations({subtree:true}).length > 0')
+    assert animated == (motion != 'reduce')
+    app.set()
+    await expect(page.locator('.startup')).to_have_count(0)
+    await expect(page.locator('img[data-image=pending]').first).to_be_visible()
+    assert await page.evaluate("""document.fonts.check('16px "Inter Variable"', 'Я0')""")
+    images.set()
+    await expect(page.locator('img[data-image=ready]').first).to_be_visible()
+    await page.wait_for_function("""() => [...document.querySelectorAll('link[rel=preload]')]
+        .every(link => performance.getEntriesByName(link.href).length)""")
+    requests = await preloads.evaluate_all('links => links.map(link => performance.getEntriesByName(link.href).length)')
+    assert all(n == 1 for n in requests), requests
+    compare(search, await boxes(page, '.screen .search-field', 1))
+    compare(first, await boxes(page, '.chat-item' if chats else '.test-card', 1))
+    if not chats:
+        await page.locator('.test-card').first.tap()
+        await expect(page.locator('.settings-skeleton')).to_be_visible()
+        await page.wait_for_timeout(450)  # завершается переход между экранами
+        panels = await boxes(page, '.settings-skeleton .skeleton-card', 3)
+        settings.set()
+        compare(panels, await boxes(page, '[data-layer=top] .tf-entry-panel', 3))
+    await page.close()
+    print(tab, width, motion, 'OK')
+
+
+async def check_fallback(browser, url):
+    page = await browser.new_page()
+    await page.add_init_script("""localStorage.setItem('seans-bg-color', 'white');
+        Object.defineProperty(navigator, 'connection', {value: {saveData: true}});""")
+    fonts = await hold(page, '**/*.woff2')
+    await page.goto(url, wait_until='domcontentloaded')
+    # Пока шрифт в пути, первый кадр остаётся видимым. Затем срабатывает запасной таймер.
+    await page.wait_for_timeout(70)
+    assert await page.locator('.startup').is_visible()
+    await expect(page.locator('.chat-item').first).to_be_visible(timeout=3000)
+    await expect(page.locator('link[rel=preload][as=image]')).to_have_count(0)
+    assert not await page.evaluate("""document.fonts.check('16px "Inter Variable"', 'Я0')""")
+    fonts.set()
+    await page.evaluate('document.fonts.ready')
+    await expect(page.locator('.app')).to_have_count(1)
+    await page.close()
+
+    page = await browser.new_page()
+    await page.goto(url)
+    await expect(page.locator('.chat-item').first).to_be_visible()
+    await expect(page.locator('link[rel=preload], .startup, img[data-image]')).to_have_count(0)
+    await page.close()
+    print('Задержка шрифта, экономия трафика и другой фон OK')
+
+
+async def main(url):
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch(executable_path=which('chromium'))
+        for width, motion in [(320, 'reduce'), (360, 'no-preference'), (390, 'reduce')]:
+            for tab in ['messages', 'tests', 'tasks']:
+                await cold_start(browser, url, tab, width, motion)
+        await check_fallback(browser, url)
+        await browser.close()
+
+
+if __name__ == '__main__':
+    dist = Path(__file__).resolve().parents[1] / 'dist'
+    handler = partial(StaticFiles, directory=str(dist))
+    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        asyncio.run(main(f'http://127.0.0.1:{server.server_port}/#/'))
+        server.shutdown()
