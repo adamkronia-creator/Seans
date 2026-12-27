@@ -195,7 +195,7 @@ export function StoryComposer({ onClose, onDone, renderPanel }: {
   };
   const editor = (
     <textarea ref={field} className="story-compose__field" value={text} maxLength={140} placeholder="Что у вас нового?"
-      style={renderPanel ? { background: STORY_BACKGROUNDS[bg] } : undefined} onChange={(e) => setText(e.target.value)} />
+      onChange={(e) => setText(e.target.value)} />
   );
   const colors = (
     <div className="story-compose__swatches" role="radiogroup" aria-label="Фон">
@@ -204,7 +204,15 @@ export function StoryComposer({ onClose, onDone, renderPanel }: {
       ))}
     </div>
   );
-  if (renderPanel) return renderPanel(editor, colors, publish, Boolean(text.trim()));
+  if (renderPanel) return renderPanel(
+    <div className="story-compose__canvas">
+      {STORY_BACKGROUNDS.map((background, i) => (
+        <span key={background} aria-hidden="true" data-on={bg === i || undefined} style={{ background }} />
+      ))}
+      {editor}
+    </div>,
+    colors, publish, Boolean(text.trim()),
+  );
   return (
     <div className="story-view story-compose" role="dialog" aria-modal="true" aria-label="Новая история" style={{ background: STORY_BACKGROUNDS[bg] }}>
       <div className="story-view__head">

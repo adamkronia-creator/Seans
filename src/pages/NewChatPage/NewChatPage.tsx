@@ -5,13 +5,17 @@ import { ChatItemCheck } from '../../components/ChatItem/ChatItem';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { useTabAction } from '../../components/TabBar/useTabAction';
 import { StepButtons } from '../../components/TestSettings/SettingsActions';
+import { Collapse } from '../../components/Collapse/Collapse';
+import { useListMotion } from '../../utils/listMotion';
+import { reducedMotion } from '../../utils/swipe';
+import { transition } from '../../utils/transition';
 import { Chip } from '../../components/Chip/Chip';
 import { chipGreen } from '../../components/Chip/collectionPaint';
 import { useChipPill } from '../../utils/useChipPill';
 import { isWhiteBackground } from '../../utils/appearance';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import '../../components/TestSettings/TestDocument.css';
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { Frame } from '../../components/Frame/Frame';
 import { Card, ChosenChips, CONTACT_HINTS, ContactList, Field, groupContacts, matchContacts, PersonRow, PhotoField, RadioDot, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
@@ -129,6 +133,28 @@ function ContactRows({ ids, label, chosen, onPick }: {
   );
 }
 
+/** При переносе чипсов на следующую строку список уступает им место.
+ * Если верх панели уже прокручен, оставляем закреплённый поиск на месте. */
+function useChosenMotion(chosen?: string[]) {
+  const ref = useRef<HTMLDivElement>(null);
+  const height = useRef<number>();
+  useListMotion(ref, { grid: true, leave: true, enter: false });
+  useLayoutEffect(() => {
+    const list = ref.current;
+    if (!list) return;
+    const before = height.current;
+    height.current = list.offsetHeight;
+    if (!before || before === height.current || reducedMotion()) return;
+    const scroller = list.closest('.fp__scroll');
+    if (!scroller || scroller.scrollTop > 0) return;
+    const delta = before - height.current + parseFloat(getComputedStyle(list).marginBottom);
+    list.getAnimations().find(a => a.id === 'chosen-resize')?.cancel();
+    list.animate([{ marginBottom: delta + 'px' }, { marginBottom: '0px' }],
+      { id: 'chosen-resize', duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }, [chosen]);
+  return ref;
+}
+
 /** Поиск всегда охватывает все папки. При очистке запроса возвращаемся к выбранной. */
 function Directory({ contacts, chosen, onPick, empty, children }: {
   contacts: Contact[];
@@ -151,32 +177,52 @@ function Directory({ contacts, chosen, onPick, empty, children }: {
     <ContactRows ids={items.map(c => c.id)} label={label} chosen={chosen} onPick={onPick} />
   );
 
+  const selected = useChosenMotion(chosen);
   const directory = useRef<HTMLDivElement>(null);
+  const previousHeight = useRef<number>();
+  const changeQuery = (text: string) => {
+    previousHeight.current = directory.current?.offsetHeight;
+    setQuery(text);
+  };
   useLayoutEffect(() => {
     // При вводе после прокрутки показываем начало выдачи, сохраняя фокус в поиске.
     const panel = directory.current;
     const scroller = panel?.closest('.fp__scroll');
     if (!panel || !scroller) return;
+    // При быстром вводе продолжаем с текущей высоты, а за пределами экрана не растягиваем переход.
+    panel.getAnimations().find(a => a.id === 'search-resize')?.cancel();
+    if (previousHeight.current && !reducedMotion()) {
+      const from = Math.min(previousHeight.current, scroller.clientHeight);
+      const to = Math.min(panel.offsetHeight, scroller.clientHeight);
+      if (from !== to) panel.animate([{ height: from + 'px' }, { height: to + 'px' }],
+        { id: 'search-resize', duration: 230, easing: 'cubic-bezier(.32,.72,0,1)' });
+    }
+    // Пункты за верхним краем уже не видны. Их сворачивание не должно увести первые результаты за поиск.
+    if (scroller.scrollTop && searching) {
+      scroller.querySelector('.nc-menu')?.getAnimations().forEach(animation => animation.finish());
+    }
     const offset = panel.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
     if (offset < 0) scroller.scrollTop += offset;
-  }, [query]);
+  }, [query, searching]);
 
   const search = (
     <div className={white ? 'nc-search' : 'gu-search'}>
-      <SearchField inline value={query} onChange={setQuery} placeholder="Поиск контактов" hints={CONTACT_HINTS} />
+      <SearchField inline value={query} onChange={changeQuery} placeholder="Поиск контактов" hints={CONTACT_HINTS} />
     </div>
   );
   const fallback = <ContactList contacts={contacts} query={query} chosen={chosen} onPick={c => onPick(c.id)} />;
   return (
     <>
       {!white && search}
-      {!searching && children}
-      {chosen && <ChosenChips ids={chosen} onRemove={onPick} none={empty} />}
+      {white && children ? (
+        <Collapse className="nc-menu" open={!searching} gap="var(--block-gap)">{children}</Collapse>
+      ) : !searching && children}
+      {chosen && <ChosenChips listRef={white ? selected : undefined} ids={chosen} onRemove={onPick} none={empty} />}
       {white ? (
         <div ref={directory} className="nc-directory" data-no-swipe-back={folders.length > 1 ? '' : undefined}>
           {search}
           {folders.length > 1 ? (
-            <SwipePager key={order} index={index} autoHeight boundedSwipe
+            <SwipePager key={order} index={index} autoHeight animateHeight boundedSwipe
               onIndexChange={i => setFolder(tabs[i].key)} onPosition={onPosition}
               header={
                 <div className="screen-header__chips nc-folders" ref={row} role="group" aria-label="Папки контактов">
@@ -203,10 +249,12 @@ function StartScreen() {
   const white = isWhiteBackground();
   const own = useStoryAuthors().find(author => author.id === 'me' && author.stories.length);
   const [story, setStory] = useState<'compose' | 'view' | null>(null);
-  const closeStory = () => setStory(null);
+  const closeStory = useCallback(() => {
+    transition(() => setStory(null), white ? 'back' : 'none');
+  }, [white]);
   useEffect(() => {
-    if (story) return guardBack(() => setStory(null));
-  }, [story]);
+    if (story) return guardBack(closeStory);
+  }, [story, closeStory]);
   const open = (id: string) => {
     const contact = contacts.find((c) => c.id === id);
     if (!contact) return;
@@ -240,7 +288,7 @@ function StartScreen() {
             {!white && <Row icon={<span className="nc-icon nc-icon--contact" />} title="Добавить контакт" chevron onClick={() => setAdding(true)} />}
             <Row icon={<span className="nc-icon nc-icon--group" />} title="Создать общий чат" chevron onClick={() => begin('group')} />
             <Row icon={<span className="nc-icon nc-icon--channel" />} title="Создать канал" chevron onClick={() => begin('channel')} />
-            <Row icon={<span className="nc-icon nc-icon--story" />} title="Создать историю" chevron onClick={() => setStory('compose')} />
+            <Row icon={<span className="nc-icon nc-icon--story" />} title="Создать историю" chevron onClick={() => transition(() => setStory('compose'), white ? 'forward' : 'none')} />
             {!white && own && <Row icon={<span className="nc-icon nc-icon--play" />} title="Мои истории" chevron onClick={() => setStory('view')} />}
           </div>
         </Card>

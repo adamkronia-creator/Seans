@@ -287,12 +287,17 @@ export function PersonRow({ id, note, pills, check, end, chevron, onClick }: Per
 }
 
 /** Выбранные люди, как в Telegram: чипсы с аватаром и именем переносятся на новые строки, нажатие убирает; пока никого нет, стоит подсказка */
-export function ChosenChips({ ids, onRemove, none = 'Выберите людей из списка ниже' }: { ids: string[]; onRemove: (id: string) => void; none?: string }) {
+export function ChosenChips({ ids, onRemove, none = 'Выберите людей из списка ниже', listRef }: {
+  ids: string[];
+  onRemove: (id: string) => void;
+  none?: string;
+  listRef?: RefObject<HTMLDivElement>;
+}) {
   return (
-    <div className="gu-chosen">
+    <div ref={listRef} className="gu-chosen">
       {ids.length === 0 && <p className="gu-chosen__none">{none}</p>}
       {ids.map((id) => (
-        <button key={id} type="button" className="gu-chosen__chip" aria-label={`Убрать: ${nameOf(id)}`} onClick={() => onRemove(id)}>
+        <button key={id} data-row={listRef ? id : undefined} type="button" className="gu-chosen__chip" aria-label={`Убрать: ${nameOf(id)}`} onClick={() => onRemove(id)}>
           <PersonAvatar id={id} size={isWhiteBackground() ? 32 : 40} />
           <span className="gu-chosen__name">{firstNameOf(id)}</span>
         </button>

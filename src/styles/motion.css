@@ -357,13 +357,19 @@ html[data-transition]:not([data-vt-chat]) .screen[data-layer='top']:not([data-ac
   html[data-transition]:not([data-vt-chat]) .screen[data-layer='top'] :is([data-action="next"], [data-action="bowl"], [data-action="done"]) .tabbar__symbol {
     view-transition-name: tab-next;
   }
+  html[data-transition]:not([data-vt-chat]) .screen[data-layer='top'] [data-action="add-contact"] .tabbar__symbol {
+    view-transition-name: tab-add-contact;
+  }
   ::view-transition-group(tabbar) { z-index: 3; }
+  ::view-transition-group(tab-add-contact),
   ::view-transition-group(tab-plus),
   ::view-transition-group(tab-send),
   ::view-transition-group(tab-next) { z-index: 4; animation: none; }
+  ::view-transition-old(tab-add-contact):only-child,
   ::view-transition-old(tab-plus):only-child,
   ::view-transition-old(tab-send):only-child,
   ::view-transition-old(tab-next):only-child { animation: symbol-out 150ms ease-in both; }
+  ::view-transition-new(tab-add-contact):only-child,
   ::view-transition-new(tab-plus):only-child,
   ::view-transition-new(tab-send):only-child,
   ::view-transition-new(tab-next):only-child { animation: symbol-in 260ms var(--ease-ios) 80ms both; }

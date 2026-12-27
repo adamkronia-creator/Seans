@@ -102,10 +102,24 @@
   --toast-bottom: var(--scroll-bottom-tabbar);
   &.new-chat--step { --toast-bottom: var(--scroll-bottom-floating); }
 
-  .story-compose__field {
+  .story-compose__canvas {
+    display: flex;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
     flex: 1 0 calc(var(--size-bar) * 4);
     min-height: calc(var(--size-bar) * 4);
     border-radius: var(--radius-lg);
+  }
+
+  .story-compose__canvas > span {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    opacity: 0;
+    pointer-events: none;
+
+    &[data-on] { z-index: -1; opacity: 1; }
   }
 
   .story-compose__swatches {
@@ -172,7 +186,14 @@
 
   .nc-folders { margin: 0; pointer-events: auto; }
 
+  .nc-menu {
+    flex: none;
+    --collapse-time: 260ms;
+    --collapse-fade-time: var(--dur-quick);
+  }
+
   .gu-chosen {
+    position: relative;
     padding-inline: var(--space-1);
     flex-shrink: 0;
   }
@@ -281,5 +302,66 @@
 @container dock-viewport (max-height: 380px) {
   [data-pm] .sheet:has(+ .nc-contact-dock) {
     padding-bottom: var(--bottom-dock-top);
+  }
+}
+
+/* Жесты остаются у SwipePager. При поиске и выборе меняется только содержимое текущего экрана. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-pm] .new-chat {
+    .nc-menu .gu-row {
+      animation: nc-arrive var(--dur-base) var(--ease-ios) backwards;
+      &:nth-child(2) { animation-delay: 35ms; }
+      &:nth-child(3) { animation-delay: 70ms; }
+    }
+
+    .nc-menu + .nc-directory {
+      animation: nc-arrive 280ms var(--ease-ios) 80ms backwards;
+    }
+
+    .nc-directory > .nc-contacts, .gu-chosen__none,
+    .gu-block:has(.gu-invite, .gu-prefix) {
+      animation: swap-in var(--dur-base) var(--ease-ios) backwards;
+    }
+
+    .nc-folders { animation: drop-in var(--dur-base) var(--ease-ios) backwards; }
+
+    .gu-chosen > .row-ghost--grid {
+      position: absolute;
+      pointer-events: none;
+      animation: nc-unselect var(--dur-quick) ease-out forwards;
+    }
+
+    .gu-row[role='radio'], .fp__card, .fp__heading {
+      transition: background-color var(--dur-quick), border-color var(--dur-quick), color var(--dur-quick);
+    }
+
+    /* Прежний цвет остаётся под новым до конца проявления. */
+    .story-compose__canvas > span {
+      transition: opacity 0s var(--dur-base);
+      &[data-on] { transition: opacity var(--dur-base) ease-out; }
+    }
+
+    .story-compose__swatch {
+      transition: scale var(--dur-base) var(--ease-ios), box-shadow var(--dur-quick);
+      &:not([data-on]) { scale: .9; }
+    }
+  }
+
+  :root[data-bg='white'] .nc-actions .gu-row {
+    .gu-row__icon { transition: scale var(--dur-base) var(--ease-spring); }
+    .gu-row__chevron { transition: translate var(--dur-base) var(--ease-ios); }
+
+    &:is(:active, [data-pressed]) {
+      .gu-row__icon { scale: .88; transition-duration: 80ms; }
+      .gu-row__chevron { translate: var(--space-1) 0; transition-duration: 80ms; }
+    }
+  }
+
+  @keyframes nc-arrive {
+    from { opacity: .5; translate: 0 var(--space-2); }
+  }
+
+  @keyframes nc-unselect {
+    to { opacity: 0; scale: .78; }
   }
 }
