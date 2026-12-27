@@ -10,7 +10,7 @@ import { OptionHelp } from '../OptionHelp/OptionHelp';
 import { HelpContext } from '../OptionHelp/HelpScenes';
 import { PreviewSheet, SendSheet } from './SendSheet';
 import { sendTest } from '../../data/sendMaterials';
-import type { LibraryTest } from '../../data/library';
+import { SMOL_GLASS_ID, type LibraryTest } from '../../data/library';
 import { DEFAULT_SENT_OPTIONS, type Message } from '../../data/messages';
 import { MESSAGE_LIMIT, testSettings } from '../../data/testSettings';
 import { testBlank } from '../../data/testBlank';
@@ -259,7 +259,7 @@ export function SettingChoice<T extends string>({ Icon, label, hint, value, opti
  */
 export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettingsProps) {
   const test = entry.prototypeOf ?? entry;
-  const glass = entry.id === 'smol-glass';
+  const glass = entry.id === SMOL_GLASS_ID;
   const data = testSettings(test);
   const sentOptions = sent ? (sent.testOptions ?? DEFAULT_SENT_OPTIONS) : undefined;
   const locked = Boolean(sent);

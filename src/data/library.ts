@@ -101,8 +101,9 @@ export const LIBRARY: LibraryTest[] = [
   { id: 'scl90', title: 'Симптоматический опросник', abbr: 'SCL-90', description: 'Клиническая симптоматика', catalogDescription: 'Комплексная диагностика и оценка психологической и соматической симптоматики', catalogCover: scl90Cover, icon: scl90Icon, tint: '#FF9BAA', categories: ['svo'] },
 ];
 
+export const SMOL_GLASS_ID = 'smol-glass';
 export const WHITE_TESTS = LIBRARY.flatMap(test => test.id === 'smol'
-  ? [test, { ...test, id: 'smol-glass', title: 'СМОЛ · Стекло', abbr: 'Стекло', prototypeOf: test }]
+  ? [test, { ...test, id: SMOL_GLASS_ID, title: 'СМОЛ · Стекло', abbr: 'Стекло', prototypeOf: test }]
   : [test]);
 
 // ——— Избранное: сердечко на карточке включает и выключает элемент ———

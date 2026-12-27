@@ -4,7 +4,7 @@ import { EmptyState } from '../EmptyState/EmptyState';
 import { IconSearch, IconTabTests } from '../icons';
 import { findClientResult } from '../../data/clientResults';
 import type { ConclusionData } from '../../data/conclusions';
-import { LIBRARY } from '../../data/library';
+import { LIBRARY, SMOL_GLASS_ID } from '../../data/library';
 import { testBlank } from '../../data/testBlank';
 import { useSelfResult } from '../../data/selfTest';
 import { useBackHandler } from '../../utils/backHandler';
@@ -17,6 +17,7 @@ import './TestSettings.css';
 import './TestSettings.pm.css';
 import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
+import './SmolGlass.css';
 
 interface TestResultProps {
   resultId: string;
@@ -56,12 +57,14 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   }
 
   const { data } = result;
+  // Прототип и оригинал используют одну методику, но у них разные ключи прохождения.
+  const glass = own?.runKey === SMOL_GLASS_ID;
 
   const blank = result.answers ? testBlank(result.testId) : undefined;
   const openBlank = blank ? () => transition(() => setInBlank(true), 'forward') : undefined;
   if (inBlank && blank && result.answers) {
     return (
-      <section className="test-settings test-settings--compact test-document result-document">
+      <section data-smol-glass={glass || undefined} className="test-settings test-settings--compact test-document result-document">
         <TestWallpaper testId={test.id} />
         <TestHeader test={test} status="Бланк тестирования" onBack={closeDetail} />
         <div className="test-settings__scroll" key="blank">
@@ -73,7 +76,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
 
   if (!data) {
     return (
-      <section className="test-settings test-settings--compact test-document result-document">
+      <section data-smol-glass={glass || undefined} className="test-settings test-settings--compact test-document result-document">
         <TestWallpaper testId={test.id} />
         <TestHeader test={test} status="Заключение" onBack={onBack} />
         <MaterialLinks onBlank={openBlank} />
@@ -83,7 +86,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   }
 
   return (
-    <section className="test-settings test-settings--compact test-document result-document">
+    <section data-smol-glass={glass || undefined} className="test-settings test-settings--compact test-document result-document">
       <TestWallpaper testId={test.id} />
       <TestConclusion previous={own?.previous} data={data} form={result.form} report={{ test, result: true, onBack, position }}
         onOpenBlank={openBlank} />
