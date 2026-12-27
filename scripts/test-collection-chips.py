@@ -380,6 +380,45 @@ def check_collection_editor(page):
     expect(page.get_by_role('dialog', name='Удалить сборник?')).to_contain_text(name)
 
 
+def check_profile_actions(page, base):
+    page.goto(base + 'profile/')
+    top = page.locator('.screen[data-layer=top]')
+    action = top.locator('.tabbar__create')
+    tabs = top.locator('.profile-sections [role=tablist]')
+    expect(action).to_have_accessible_name('Добавить информацию')
+    expect(tabs.get_by_role('tab').first).to_have_css('font-size', '16px')
+    expect(top.locator('.profile__add')).to_have_count(0)
+    action.click()
+    expect(top.locator('.pe__add')).to_be_in_viewport()
+    expect(top.locator('[data-edit-section] h2')).to_have_text(['Контактная информация', 'Общая информация'])
+    expect(top.locator('.pe__group')).to_have_count(0)
+    top.locator('[data-basic=name] textarea').focus()
+    expect(top.locator('[data-basic=name]')).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
+    expect(action).to_have_accessible_name('Готово')
+    action.click()
+
+    for tab, label in [('Посты', 'Написать пост'), ('Статьи', 'Написать статью')]:
+        tabs.get_by_role('tab', name=tab).click()
+        expect(action).to_have_accessible_name(label)
+        action.click()
+        dialog = page.get_by_role('dialog', name=label)
+        if tab == 'Статьи':
+            dialog.get_by_role('textbox', name='Заголовок').fill('Заголовок статьи')
+        dialog.get_by_role('textbox', name='Текст').fill('Новая запись — ' + tab)
+        dialog.get_by_role('button', name='Сохранить').click()
+        expect(top.get_by_text('Новая запись — ' + tab, exact=True)).to_be_visible()
+
+    tabs.get_by_role('tab', name='Галерея').click()
+    expect(action).to_have_accessible_name('Добавить фотографию')
+    with page.expect_file_chooser() as picker:
+        action.click()
+    picker.value.set_files(Path(__file__).resolve().parents[1] / 'src/assets/bg-dawn.webp')
+    expect(top.locator('.profile__tile img')).to_be_visible()
+    tabs.get_by_role('tab', name='Информация').click()
+    expect(action).to_have_accessible_name('Добавить информацию')
+    expect(top.locator('.profile__add')).to_have_count(0)
+
+
 def check_media_tabs(page, base):
     for path in ('profile/', 'profile/photos', 'chat/maxim/contact', 'chat/supervision/g'):
         page.goto('about:blank')
@@ -443,6 +482,7 @@ if __name__ == '__main__':
         page = browser.new_page(viewport={'width': 320, 'height': 720}, reduced_motion='reduce')
         page.set_default_timeout(5000)
         page.add_init_script("if(location.protocol==='http:')localStorage.setItem('seans-bg-color', 'white')")
+        check_profile_actions(page, f'http://127.0.0.1:{server.server_port}/#/')
         check_media_tabs(page, f'http://127.0.0.1:{server.server_port}/#/')
         page.close()
         browser.close()

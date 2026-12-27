@@ -1,6 +1,6 @@
-import { useTabAction } from '../../components/TabBar/useTabAction';
+import { TabBarAction } from '../../components/TabBar/useTabAction';
 import { DockHandle } from '../../components/TabBar/DockHandle';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { ProfileFieldIcon } from '../../components/Profile/FieldIcons';
 import { Avatar } from '../../components/Avatar/Avatar';
@@ -138,9 +138,22 @@ function TextInput({ field, value, onChange, onBlur, placeholder, max, type, inp
 
 const titleOf = (field: ProfileField) => field.label.trim() || 'Без названия';
 
-function ProfileDone() {
-  useTabAction({ icon: 'done', label: 'Готово', disabled: false, onClick: () => goBack('/') });
-  return null;
+function InfoGroup({ section, title, children }: {
+  section: 'contacts' | 'general';
+  title: string;
+  children: ReactNode;
+}) {
+  const white = isWhiteBackground();
+  const id = `pe-${section}`;
+  return (
+    <>
+      {!white && <div className="pe__group"><h2 id={id} className="pe__group-title">{title}</h2></div>}
+      <section className="pe__card" data-edit-section={section} aria-labelledby={id}>
+        {white && <header className="tf-entry-panel__head"><h2 id={id} className="tf-entry-panel__title">{title}</h2></header>}
+        {children}
+      </section>
+    </>
+  );
 }
 
 /**
@@ -310,30 +323,24 @@ export function ProfileEditPage() {
           </>
         )}
 
-        <div className="pe__group">
-          <h2 className="pe__group-title">Контактная информация</h2>
-        </div>
-        <section className="pe__card" data-edit-section="contacts" aria-label="Контактная информация">
+        <InfoGroup section="contacts" title="Контактная информация">
           <TextInput field="name" value={name} onChange={(v) => updateBasics({ name: v })} placeholder="Как к вам обращаться" max={80} />
           <TextInput field="username" value={username} onChange={(v) => updateBasics({ username: v.replace(/\s/g, '') })} placeholder="@nickname" max={40} />
           <TextInput field="phone" value={phone} onChange={(v) => updateBasics({ phone: formatPhone(v) })} placeholder="+7 (908) 943-38-19" max={18} type="tel" inputMode="tel" />
-        </section>
+        </InfoGroup>
 
-        <div className="pe__group">
-          <h2 className="pe__group-title">Общая информация</h2>
-        </div>
-        <section className="pe__card" data-edit-section="general" aria-label="Общая информация">
+        <InfoGroup section="general" title="Общая информация">
           <TextInput field="birthday" value={birthday} onChange={(v) => updateBasics({ birthday: v })} placeholder="29 июля 1998 (28 лет)" max={40} onBlur={(v) => updateBasics({ birthday: formatBirthday(v) })} />
           <TextInput field="headline" value={headline} onChange={(v) => updateBasics({ headline: v })} placeholder="Например, психолог-консультант" max={120} />
           {white && <TextInput field="status" value={profile.status} onChange={(v) => updateBasics({ status: v })} placeholder="Добавить статус" max={120} />}
           <TextInput field="city" value={city} onChange={(v) => updateBasics({ city: v })} placeholder="Где вы принимаете" max={80} />
           <TextInput field="family" value={family} onChange={(v) => updateBasics({ family: v })} placeholder="Например, женат" max={60} />
           <TextInput field="gender" value={gender} onChange={(v) => updateBasics({ gender: v })} placeholder="Например, женский" max={30} />
-        </section>
+        </InfoGroup>
 
-        <div className="pe__group">
+        {!white && <div className="pe__group">
           <h2 className="pe__group-title">Личная информация</h2>
-        </div>
+        </div>}
 
         {fields.length > 0 && (
           <ul className="pe__fields">
@@ -373,7 +380,7 @@ export function ProfileEditPage() {
                 </div>
                 <ProseInput
                   className="pe__field-text"
-                  rows={2}
+                  rows={white ? 1 : 2}
                   value={field.value}
                   onChange={(value) => updateField(field.id, { value })}
                   placeholder="Напишите здесь"
@@ -405,7 +412,7 @@ export function ProfileEditPage() {
         </section>
       </div>
 
-      {white ? <ProfileDone /> : (
+      {white ? <TabBarAction icon="done" label="Готово" disabled={false} onClick={() => goBack('/')} /> : (
         <div className="pe__footer">
           <DockHandle standalone="profile" />
           <button type="button" className="pe__done" onClick={() => goBack('/')}>

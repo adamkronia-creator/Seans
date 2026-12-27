@@ -1,4 +1,8 @@
 import { createPortal } from 'react-dom';
+import PenNewSquare from '../../assets/icons/solar/tabs/Linear/pen-new-square.svg?react';
+import DocumentAdd from '../../assets/icons/solar/tabs/Linear/document-add.svg?react';
+import DocumentText from '../../assets/icons/solar/document-text.svg?react';
+import GalleryAdd from '../../assets/icons/solar/gallery-add.svg?react';
 import UserPlus from '../../assets/icons/solar/tabs/Linear/user-plus.svg?react';
 import Close from '../../assets/icons/solar/close.svg?react';
 import Check from '../../assets/icons/solar/check.svg?react';
@@ -68,7 +72,10 @@ export function TabBar({ active, onChange }: TabBarProps) {
   useLayoutEffect(() => { previous.current = symbol; }, [symbol]);
   const Icon = symbol === 'next' || symbol === 'bowl' || (symbol === 'done' && action?.progress !== undefined)
     ? null
-    : { plus: IconPlus, send: Plane, play: IconPass, done: Check, filter: Filter, close: Close, 'add-contact': UserPlus }[symbol];
+    : {
+      plus: IconPlus, send: Plane, play: IconPass, done: Check, filter: Filter, close: Close, 'add-contact': UserPlus,
+      'add-info': PenNewSquare, 'write-post': DocumentAdd, 'write-article': DocumentText, 'add-photo': GalleryAdd,
+    }[symbol];
   const percent = action?.progress === undefined ? undefined : Math.round(action.progress * 100);
 
   function select(id: TabId | 'create') {

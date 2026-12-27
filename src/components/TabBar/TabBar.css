@@ -134,6 +134,9 @@
   --icon-stroke: 1.5;
 }
 .tabbar__create[data-action="done"] svg:not(.pass-symbol) { stroke-width: 2; }
+.tabbar__create:is([data-action="add-info"], [data-action="write-post"], [data-action="write-article"], [data-action="add-photo"]) {
+  --icon-stroke: inherit;
+}
 .tabbar__create[data-action="filter"] svg { width: var(--size-icon-lg); height: var(--size-icon-lg); }
 
 @media (prefers-reduced-motion: no-preference) {

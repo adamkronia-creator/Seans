@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Frame, FrameTextField } from '../../components/Frame/Frame';
-import { IconPencil, IconPlusLine } from '../../components/Profile/ProfileIcons';
+import { TabBarAction } from '../../components/TabBar/useTabAction';
+import { IconPencil } from '../../components/Profile/ProfileIcons';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { ProseText } from '../../components/Prose/ProseText';
 import { avatarSrcOf, useProfile } from '../../data/profile';
@@ -38,7 +39,7 @@ function readFeed(kind: Feed): Entry[] {
   return [examples[kind]];
 }
 
-export function ProfileFeed({ kind }: { kind: Feed }) {
+export function ProfileFeed({ kind, active }: { kind: Feed; active: boolean }) {
   const profile = useProfile();
   const article = kind === 'articles';
   const create = article ? 'Написать статью' : 'Написать пост';
@@ -66,11 +67,9 @@ export function ProfileFeed({ kind }: { kind: Feed }) {
 
   return (
     <>
-      <div className="profile__card">
-        <button type="button" className="profile__add" onClick={() => setDraft({ id: '', title: '', text: '' })}>
-          <IconPlusLine />{create}
-        </button>
-      </div>
+      {active && <TabBarAction icon={article ? 'write-article' : 'write-post'} label={create} disabled={false}
+        onClick={() => setDraft({ id: '', title: '', text: '' })} />}
+      {!entries.length && <p className="profile__card profile__empty">{article ? 'Пока нет статей' : 'Пока нет постов'}</p>}
       {entries.map(entry => (
         <article className="profile__card profile-entry" key={entry.id}>
           <header className="profile__card-head">

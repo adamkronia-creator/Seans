@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { MediaTabs, PHOTO_PATHS, useMediaChips, type PhotoView } from '../../components/Profile/PhotoTabs';
 import { IconCaption, IconImage, IconPencil, IconPlusLine, IconUser } from '../../components/Profile/ProfileIcons';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
+import { TabBarAction } from '../../components/TabBar/useTabAction';
 import { navigate } from '../../router';
 import { ProfileFeed } from './ProfileFeed';
 
@@ -57,14 +58,25 @@ function Gallery({ collections }: { collections: readonly Collection[] }) {
   );
 }
 
-export function ProfileSections({ info, gallery }: { info: ReactNode; gallery: readonly Collection[] }) {
+export function ProfileSections({ info, gallery, onAddInfo, onAddPhoto }: {
+  info: ReactNode;
+  gallery: readonly Collection[];
+  onAddInfo: () => void;
+  onAddPhoto: () => void;
+}) {
   const [section, setSection] = useState<Section>('info');
   const { chipRow, onPosition } = useMediaChips(true);
   const panels = {
-    info,
-    posts: <ProfileFeed kind="posts" />,
-    gallery: <Gallery collections={gallery} />,
-    articles: <ProfileFeed kind="articles" />,
+    info: <>
+      {section === 'info' && <TabBarAction icon="add-info" label="Добавить информацию" disabled={false} onClick={onAddInfo} />}
+      {info}
+    </>,
+    posts: <ProfileFeed kind="posts" active={section === 'posts'} />,
+    gallery: <>
+      {section === 'gallery' && <TabBarAction icon="add-photo" label="Добавить фотографию" disabled={false} onClick={onAddPhoto} />}
+      <Gallery collections={gallery} />
+    </>,
+    articles: <ProfileFeed kind="articles" active={section === 'articles'} />,
   };
   return (
     <SwipePager className="profile-sections" autoHeight boundedSwipe

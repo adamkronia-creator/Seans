@@ -15,3 +15,9 @@ export function useTabAction(action: TabAction) {
     return () => setAction?.(undefined);
   }, [setAction, icon, label, disabled, host, progress]);
 }
+
+// Только активная вкладка пейджера управляет кнопкой, соседние остаются смонтированными.
+export function TabBarAction(action: TabAction) {
+  useTabAction(action);
+  return null;
+}

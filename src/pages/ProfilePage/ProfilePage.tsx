@@ -257,9 +257,9 @@ export function ProfilePage() {
         ) : (
           <p className="profile__empty">Здесь может быть всё, что вы хотите о себе рассказать: образование, подход, опыт, личный анализ.</p>
         )}
-        <button type="button" className="profile__add" onClick={(e) => edit('add', e.currentTarget)}>
-          {white && <IconPlusLine />}Добавить информацию
-        </button>
+        {!white && <button type="button" className="profile__add" onClick={(e) => edit('add', e.currentTarget)}>
+          Добавить информацию
+        </button>}
       </section>
     </>
   );
@@ -391,7 +391,8 @@ export function ProfilePage() {
         </div>
 
         {white ? (
-          <ProfileSections info={info} gallery={[gallery.albums, gallery.photos, gallery.stories]} />
+          <ProfileSections info={info} onAddInfo={() => edit('add')} onAddPhoto={gallery.photos.add}
+            gallery={[gallery.albums, gallery.photos, gallery.stories]} />
         ) : (
           <>
             {info}
