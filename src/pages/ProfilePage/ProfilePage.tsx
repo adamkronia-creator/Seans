@@ -1,16 +1,16 @@
 import { ProseText } from '../../components/Prose/ProseText';
 import { useOwnStories } from '../../data/stories';
 import { StoryTile, useOwnStoryMedia } from '../../components/Profile/StoryMedia';
-import { useRef, useState, type ChangeEvent, type MouseEvent, type ReactNode } from 'react';
+import { useRef, useState, useLayoutEffect, type ChangeEvent, type MouseEvent } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
-import { FieldIcon } from '../../components/Profile/FieldIcons';
+import { ProfileFieldIcon } from '../../components/Profile/FieldIcons';
 import { PhotoViewer } from '../../components/Profile/PhotoViewer';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { CollectionCaption } from '../../components/Profile/CollectionCaption';
 import { AlbumCover } from '../../components/Profile/AlbumCover';
 import { AlbumNameSheet } from '../../components/Profile/AlbumSheets';
 import { PhotoTabs, useMediaChips, PHOTO_PATHS, PHOTO_VIEWS, type PhotoView } from '../../components/Profile/PhotoTabs';
-import { IconAlbum, IconCamera, IconImage, IconPencil, IconStories, IconWallpaper } from '../../components/Profile/ProfileIcons';
+import { IconAlbum, IconCamera, IconCover, IconPlusLine, IconImage, IconPencil, IconStories, IconWallpaper } from '../../components/Profile/ProfileIcons';
 import { BackgroundSheet, PhotoPickSheet } from '../../components/Profile/ProfileSheets';
 import { filesOf, uploadPhotos } from '../../components/Profile/upload';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
@@ -28,6 +28,14 @@ import { avatarSrcOf, coverSrcOf, useProfile } from '../../data/profile';
 import { wantEdit } from '../../data/profileIntent';
 import { navigate } from '../../router';
 import { useTabSwipe } from '../../utils/tabNav';
+import { isWhiteBackground } from '../../utils/appearance';
+import { copyText } from '../../utils/clipboard';
+import { anchorToggle } from '../../utils/anchorToggle';
+import { Collapse } from '../../components/Collapse/Collapse';
+import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
+import IconDown from '../../assets/icons/solar/alt-arrow-down.svg?react';
+import { basicFields, type BasicField } from './basicFields';
+import { ProfilePortrait } from './ProfilePortrait';
 import '../FolderPage/FolderPage.css';
 import './ProfilePage.css';
 
@@ -36,7 +44,14 @@ const PHOTOS_SHOWN = 6;
 const ALBUMS_SHOWN = 3;
 
 /** Карточка с основными сведениями: строки как у личной информации, нажатие открывает редактирование */
-function InfoCard({ id, title, rows, onEdit }: { id: string; title: string; rows: { label: string; value: string; icon: ReactNode }[]; onEdit: (event: MouseEvent<HTMLButtonElement>) => void }) {
+function InfoCard({ id, title, rows, onEdit }: {
+  id: string;
+  title: string;
+  rows: BasicField[];
+  onEdit: (event: MouseEvent<HTMLButtonElement>, field?: BasicField) => void;
+}) {
+  const values = useProfile();
+  const white = isWhiteBackground();
   return (
     <section className="profile__card" aria-labelledby={id}>
       <header className="profile__card-head">
@@ -48,19 +63,29 @@ function InfoCard({ id, title, rows, onEdit }: { id: string; title: string; rows
         </button>
       </header>
       <ul className="profile__fields">
-        {rows.map((row) => (
-          <li key={row.label}>
-            <button type="button" className="profile__field profile__field--icon" onClick={onEdit}>
-              <span className="profile__field-icon" aria-hidden="true">
-                {row.icon}
-              </span>
-              <span className="profile__field-text">
-                <span className="profile__field-label">{row.label}</span>
-                <span className={`profile__field-value${row.value.trim() ? '' : ' profile__field-value--empty'}`}><ProseText text={row.value.trim() || 'Не заполнено'} /></span>
-              </span>
-            </button>
-          </li>
-        ))}
+        {rows.map((field) => {
+          const { icon, label } = basicFields[field];
+          const value = values[field].trim();
+          return (
+            <li key={field}>
+              <button type="button" className="profile__field profile__field--icon"
+                aria-label={white && !value ? `Добавить поле «${label}»` : undefined}
+                onClick={(event) => onEdit(event, field)}>
+                <ProfileFieldIcon icon={icon} />
+                {white && !value ? (
+                  <span className="profile__missing">{label}<IconPlusLine aria-hidden="true" /></span>
+                ) : (
+                  <span className="profile__field-text">
+                    <span className="profile__field-label">{label}</span>
+                    <span className={`profile__field-value${value ? '' : ' profile__field-value--empty'}`}>
+                      <ProseText text={value || 'Не заполнено'} />
+                    </span>
+                  </span>
+                )}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
@@ -73,6 +98,11 @@ function InfoCard({ id, title, rows, onEdit }: { id: string; title: string; rows
  */
 export function ProfilePage() {
   const profile = useProfile();
+  const white = isWhiteBackground();
+  const [expanded, setExpanded] = useState(false);
+  const controls = useRef<HTMLElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const more = useRef<HTMLUListElement>(null);
   const chats = useChats();
   const [viewing, setViewing] = useState<string | null>(null);
   const [picking, setPicking] = useState<'avatar' | 'cover' | null>(null);
@@ -91,11 +121,24 @@ export function ProfilePage() {
   // Свайп вправо ведёт в чаты (предыдущий раздел нижней панели)
   useTabSwipe(root, 'right', 'messages', (origin) => !origin.closest('.profile__photos'));
 
-  const { photos, albums, thumbs, uploading, name, headline, city, username, phone, birthday, gender, family, fields } = profile;
+  // После прокрутки имя остаётся между QR-кодом и меню, как в карточке собеседника.
+  useLayoutEffect(() => {
+    const bar = controls.current;
+    const name = title.current;
+    if (!white || !bar || !name) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      bar.toggleAttribute('data-compact', entry.boundingClientRect.bottom <= bar.getBoundingClientRect().bottom);
+    }, { root: name.closest('.profile__scroll'), rootMargin: `-${bar.offsetHeight}px 0px 0px` });
+    observer.observe(name);
+    return () => observer.disconnect();
+  }, [white]);
+
+  const { photos, albums, thumbs, uploading, name, headline, username, fields } = profile;
   const cover = coverSrcOf(profile);
   const clients = chats.filter((chat) => chat.category === 'clients').length;
   const colleagues = chats.filter((chat) => chat.category === 'colleagues').length;
   const shown = photos.slice(0, PHOTOS_SHOWN);
+  const mediaCount = { photos: photos.length + uploading, albums: albums.length, stories: stories.length }[tab];
 
   const edit = (target?: string, trigger?: HTMLElement) => {
     wantEdit(target);
@@ -113,7 +156,7 @@ export function ProfilePage() {
   const copyLink = () => {
     const url = link();
     if (!url) return show('Укажите никнейм в профиле');
-    void navigator.clipboard?.writeText(url).then(() => show('Ссылка скопирована'), () => show('Не удалось скопировать'));
+    void copyText(url).then((ok) => show(ok ? 'Ссылка скопирована' : 'Не удалось скопировать'));
   };
   const shareProfile = () => {
     const url = link();
@@ -128,76 +171,117 @@ export function ProfilePage() {
     { key: 'p-bg', label: 'Фон приложения', Icon: IconWallpaper, run: () => setPickingBackground(true) },
     { key: 'p-link', label: 'Ссылка профиля', Icon: IconCopyLine, gap: true, run: copyLink },
     { key: 'p-share', label: 'Поделиться профилем', Icon: IconShare, run: shareProfile },
-    { key: 'p-archive', label: 'Архив историй', Icon: IconArchive, gap: true, run: () => soon('Архив историй') },
+    { key: 'p-archive', label: 'Архив историй', Icon: IconArchive, gap: true, run: () => navigate(PHOTO_PATHS.stories) },
     { key: 'p-settings', label: 'Настройки', Icon: IconGearMk, gap: true, run: () => soon('Настройки') },
     { key: 'p-help', label: 'Помощь', Icon: IconHelpMk, run: () => soon('Помощь') },
   ];
 
+  const headerButtons = (
+    <>
+      <button
+        type="button"
+        className="fp__back profile__qr-btn"
+        aria-label="QR-код профиля"
+        onClick={() => (link() ? setQr(true) : show('Укажите никнейм в профиле'))}
+      >
+        <IconQr />
+      </button>
+      {white && <div className="profile-bar__name" aria-hidden="true"><strong>{name.trim() || 'Ваше имя'}</strong>В сети</div>}
+      <button
+        type="button"
+        className="fp__back profile__menu-btn"
+        aria-label="Настройки профиля"
+        aria-haspopup="menu"
+        aria-expanded={menu !== null}
+        onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
+      >
+        <IconDotsV />
+      </button>
+    </>
+  );
+
+  const personalRow = (field: typeof fields[number]) => (
+    <li key={field.id}>
+      <button type="button" className="profile__field" onClick={(e) => edit(field.id, e.currentTarget)}>
+        <span className="profile__field-label">{field.label.trim() || 'Без названия'}</span>
+        <span className={`profile__field-value${field.value.trim() ? '' : ' profile__field-value--empty'}`}>
+          <ProseText text={field.value.trim() || 'Не заполнено'} />
+        </span>
+      </button>
+    </li>
+  );
+
   return (
-    <section ref={root} className="profile">
+    <section ref={root} className={white ? 'profile profile-light test-document' : 'profile'}>
+      {white && <TestWallpaper />}
+      {white && <header ref={controls} className="nav-row profile-bar">{headerButtons}</header>}
       <div className="profile__scroll">
         <div className="profile__top">
-          <div className="profile__cover">
-            <button
-              type="button"
-              className="profile__cover-hit"
-              aria-label={profile.coverId ? 'Открыть обложку' : 'Добавить обложку'}
-              onClick={() => (profile.coverId ? setViewing(profile.coverId) : setPicking('cover'))}
-            >
-              {cover ? (
-                <img className="profile__cover-img" src={cover} alt="" />
-              ) : (
-                <span className="profile__cover-empty">
-                  <IconImage />
-                  Добавить обложку
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              className="fp__back profile__qr-btn"
-              aria-label="QR-код профиля"
-              onClick={() => (link() ? setQr(true) : show('Укажите никнейм в профиле'))}
-            >
-              <IconQr />
-            </button>
-            <button
-              type="button"
-              className="fp__back profile__menu-btn"
-              aria-label="Настройки профиля"
-              aria-haspopup="menu"
-              aria-expanded={menu !== null}
-              onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
-            >
-              <IconDotsV />
-            </button>
-          </div>
+          {white ? <ProfilePortrait onPick={setPicking} onView={setViewing} /> : (
+            <div className="profile__cover">
+              <button
+                type="button"
+                className="profile__cover-hit"
+                aria-label={profile.coverId ? 'Открыть обложку' : 'Добавить обложку'}
+                onClick={() => (profile.coverId ? setViewing(profile.coverId) : setPicking('cover'))}
+              >
+                {cover ? (
+                  <img className="profile__cover-img" src={cover} alt="" />
+                ) : (
+                  <span className="profile__cover-empty">
+                    <IconImage />
+                    Добавить обложку
+                  </span>
+                )}
+              </button>
+              {headerButtons}
+            </div>
+          )}
 
           <div className="profile__head">
-            <div className="profile__row">
-              <button type="button" className="profile__side-btn" aria-label={profile.coverId ? 'Изменить обложку' : 'Добавить обложку'} onClick={() => setPicking('cover')}>
-                <IconCamera />
-              </button>
-              <div className="profile__avatar">
-                <button
-                  type="button"
-                  className="profile__avatar-hit"
-                  aria-label={profile.avatarId ? 'Открыть фото профиля' : 'Выбрать фото профиля'}
-                  onClick={() => (profile.avatarId ? setViewing(profile.avatarId) : setPicking('avatar'))}
-                >
-                  <Avatar src={avatarSrcOf(profile)} size={88} />
-                </button>
-                <button type="button" className="profile__badge profile__badge--avatar" aria-label="Изменить фото профиля" onClick={() => setPicking('avatar')}>
+            {!white && (
+              <div className="profile__row">
+                <button type="button" className="profile__side-btn" aria-label={profile.coverId ? 'Изменить обложку' : 'Добавить обложку'} onClick={() => setPicking('cover')}>
                   <IconCamera />
                 </button>
+                <div className="profile__avatar">
+                  <button
+                    type="button"
+                    className="profile__avatar-hit"
+                    aria-label={profile.avatarId ? 'Открыть фото профиля' : 'Выбрать фото профиля'}
+                    onClick={() => (profile.avatarId ? setViewing(profile.avatarId) : setPicking('avatar'))}
+                  >
+                    <Avatar src={avatarSrcOf(profile)} size={88} />
+                  </button>
+                  <button type="button" className="profile__badge profile__badge--avatar" aria-label="Изменить фото профиля" onClick={() => setPicking('avatar')}>
+                    <IconCamera />
+                  </button>
+                </div>
+                <button type="button" className="profile__side-btn" aria-label="Изменить фон приложения" onClick={() => setPickingBackground(true)}>
+                  <IconWallpaper />
+                </button>
               </div>
-              <button type="button" className="profile__side-btn" aria-label="Изменить фон приложения" onClick={() => setPickingBackground(true)}>
-                <IconWallpaper />
-              </button>
-            </div>
+            )}
 
-            <h1 className={`profile__name${name.trim() ? '' : ' profile__name--empty'}`}>{name.trim() || 'Ваше имя'}</h1>
-            <p className="profile__status">в сети</p>
+            <h1 ref={title} className={`profile__name${name.trim() ? '' : ' profile__name--empty'}`}>{name.trim() || 'Ваше имя'}</h1>
+            <p className="profile__status">{white ? headline.trim() || 'В сети' : 'в сети'}</p>
+
+            {white && (
+              <div className="profile-shortcuts" role="group" aria-label="Действия профиля">
+                <button type="button" className="profile-shortcut" data-action="edit" onClick={() => edit()}>
+                  <span className="profile-shortcut__icon"><IconPencil /></span>Изменить
+                </button>
+                <button type="button" className="profile-shortcut" data-action="cover" onClick={() => setPicking('cover')}>
+                  <span className="profile-shortcut__icon"><IconCover /></span>Обложка
+                </button>
+                <button type="button" className="profile-shortcut" data-action="background" onClick={() => setPickingBackground(true)}>
+                  <span className="profile-shortcut__icon"><IconWallpaper /></span>Фон
+                </button>
+                <button type="button" className="profile-shortcut" data-action="gallery" onClick={() => navigate(PHOTO_PATHS[tab])}>
+                  <span className="profile-shortcut__icon"><IconAlbum /></span>Галерея
+                </button>
+              </div>
+            )}
 
             <ul className="profile__stats" aria-label="Сводка">
               <li className="profile__stat">
@@ -219,23 +303,14 @@ export function ProfilePage() {
         <InfoCard
           id="profile-contacts"
           title="Контактная информация"
-          rows={[
-            { label: 'Никнейм', value: username, icon: FieldIcon.at },
-            { label: 'Телефон', value: phone, icon: FieldIcon.phone },
-          ]}
-          onEdit={(e) => edit('contacts', e.currentTarget)}
+          rows={['username', 'phone']}
+          onEdit={(e, field) => edit(white && field ? `basic-${field}` : 'contacts', e.currentTarget)}
         />
         <InfoCard
           id="profile-general"
           title="Общая информация"
-          rows={[
-            { label: 'Дата рождения', value: birthday, icon: FieldIcon.cake },
-            { label: 'Специализация', value: headline, icon: FieldIcon.badge },
-            { label: 'Город', value: city, icon: FieldIcon.city },
-            { label: 'Семейное положение', value: family, icon: FieldIcon.heart },
-            { label: 'Пол', value: gender, icon: FieldIcon.user },
-          ]}
-          onEdit={(e) => edit('general', e.currentTarget)}
+          rows={['birthday', 'headline', 'city', 'family', 'gender']}
+          onEdit={(e, field) => edit(white && field ? `basic-${field}` : 'general', e.currentTarget)}
         />
 
         <section className="profile__card" aria-labelledby="profile-info">
@@ -249,109 +324,114 @@ export function ProfilePage() {
           </header>
           {fields.length > 0 ? (
             <ul className="profile__fields">
-              {fields.map((field) => (
-                <li key={field.id}>
-                  <button type="button" className="profile__field" onClick={(e) => edit(field.id, e.currentTarget)}>
-                    <span className="profile__field-label">{field.label.trim() || 'Без названия'}</span>
-                    <span className={`profile__field-value${field.value.trim() ? '' : ' profile__field-value--empty'}`}>
-                      <ProseText text={field.value.trim() || 'Не заполнено'} />
-                    </span>
+              {white ? personalRow(fields[0]) : fields.map(personalRow)}
+              {white && fields.length > 1 && (
+                <li>
+                  <Collapse open={expanded}>
+                    <ul ref={more} id="profile-more" className="profile__fields">{fields.slice(1).map(personalRow)}</ul>
+                  </Collapse>
+                  <button type="button" className="profile__more" aria-controls="profile-more" aria-expanded={expanded}
+                    onClick={(event) => anchorToggle(event.currentTarget, more.current?.closest('.collapse') ?? null,
+                      () => setExpanded(!expanded), { keepVisible: true, reveal: expanded ? undefined : more.current ?? undefined })}>
+                    {expanded ? 'Скрыть' : 'Читать далее'}<IconDown />
                   </button>
                 </li>
-              ))}
+              )}
             </ul>
           ) : (
             <p className="profile__empty">Здесь может быть всё, что вы хотите о себе рассказать: образование, подход, опыт, личный анализ.</p>
           )}
           <button type="button" className="profile__add" onClick={(e) => edit('add', e.currentTarget)}>
-            Добавить информацию
+            {white && <IconPlusLine />}Добавить информацию
           </button>
         </section>
 
         <div className="profile__photos">
-        <section className="profile__card profile__card--joined" aria-label="Фото и альбомы">
-          <header className="profile__card-head profile__card-head--tabs">
-            <PhotoTabs chipRow={chipRow} value={tab} onChange={setTab} photos={photos.length} albums={albums.length} stories={stories.length} />
-          </header>
+          <section className="profile__card profile__card--joined" aria-label="Фото и альбомы">
+            <header className="profile__card-head profile__card-head--tabs">
+              <PhotoTabs compact={white} chipRow={chipRow} value={tab} onChange={setTab} photos={photos.length} albums={albums.length} stories={stories.length} />
+            </header>
 
-          <SwipePager
-            stableHeight
-            boundedSwipe
-            onPosition={onPosition}
-            index={PHOTO_VIEWS.indexOf(tab)}
-            onIndexChange={(index) => setTab(PHOTO_VIEWS[index])}
-            pages={[
-              { key: 'photos', node: photos.length + uploading > 0 ? (
-                  <ul className="profile__grid">
-                    {Array.from({ length: Math.min(uploading, PHOTOS_SHOWN) }, (_, i) => (
-                      <li key={`wait-${i}`}>
-                        <Skeleton className="profile__wait" width="100%" height="auto" radius="0" />
-                      </li>
-                    ))}
-                    {shown.slice(0, Math.max(0, PHOTOS_SHOWN - uploading)).map((photo, i) => (
-                      <li key={photo.id}>
-                        {thumbs[photo.id] ? (
-                          <button type="button" className="profile__tile" aria-label={`Фото ${i + 1} из ${photos.length}`} onClick={() => setViewing(photo.id)}>
-                            <LoadingImage src={thumbs[photo.id]} alt="" loading="lazy" decoding="async" />
-                          </button>
-                        ) : (
+            <SwipePager
+              stableHeight
+              boundedSwipe
+              onPosition={onPosition}
+              index={PHOTO_VIEWS.indexOf(tab)}
+              onIndexChange={(index) => setTab(PHOTO_VIEWS[index])}
+              pages={[
+                { key: 'photos', node: photos.length + uploading > 0 ? (
+                    <ul className="profile__grid">
+                      {Array.from({ length: Math.min(uploading, PHOTOS_SHOWN) }, (_, i) => (
+                        <li key={`wait-${i}`}>
                           <Skeleton className="profile__wait" width="100%" height="auto" radius="0" />
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <button type="button" className="profile__drop" onClick={() => input.current?.click()}>
-                    <IconImage />
-                    <span>Добавьте первое фото</span>
-                  </button>
-              ) },
-              { key: 'albums', node: albums.length > 0 ? (
-                  <ul className="profile__albums">
-                    {albums.slice(0, ALBUMS_SHOWN).map((album) => (
-                      <li key={album.id}>
-                        <button type="button" className="profile__album" onClick={() => navigate(`/profile/photos/album/${album.id}`)}>
-                          <span className="profile__album-cover">
-                            <AlbumCover album={album} />
-                          </span>
-                          <CollectionCaption name={album.name} count={album.photoIds.length} />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <button type="button" className="profile__drop" onClick={() => setNewAlbum(true)}>
-                    <IconAlbum />
-                    <span>Создайте первый альбом</span>
-                  </button>
-              ) },
-              { key: 'stories', node: recentStories.length > 0 ? (
-                  <ul className="profile__grid">
-                    {recentStories.map((story) => (
-                      <li key={story.id}>
-                        <StoryTile story={story} onClick={(event) => storyMedia.open(story.id, event)} />
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <button type="button" className="profile__drop" onClick={storyMedia.compose}>
-                    <IconStories />
-                    <span>Добавьте первую историю</span>
-                  </button>
-              ) },
-            ]}
-          />
-        </section>
+                        </li>
+                      ))}
+                      {shown.slice(0, Math.max(0, PHOTOS_SHOWN - uploading)).map((photo, i) => (
+                        <li key={photo.id}>
+                          {thumbs[photo.id] ? (
+                            <button type="button" className="profile__tile" aria-label={`Фото ${i + 1} из ${photos.length}`} onClick={() => setViewing(photo.id)}>
+                              <LoadingImage src={thumbs[photo.id]} alt="" loading="lazy" decoding="async" />
+                            </button>
+                          ) : (
+                            <Skeleton className="profile__wait" width="100%" height="auto" radius="0" />
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <button type="button" className="profile__drop" onClick={() => input.current?.click()}>
+                      <IconImage />
+                      <span>Добавьте первое фото</span>
+                    </button>
+                ) },
+                { key: 'albums', node: albums.length > 0 ? (
+                    <ul className="profile__albums">
+                      {albums.slice(0, ALBUMS_SHOWN).map((album) => (
+                        <li key={album.id}>
+                          <button type="button" className="profile__album" onClick={() => navigate(`/profile/photos/album/${album.id}`)}>
+                            <span className="profile__album-cover">
+                              <AlbumCover album={album} />
+                            </span>
+                            <CollectionCaption name={album.name} count={album.photoIds.length} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <button type="button" className="profile__drop" onClick={() => setNewAlbum(true)}>
+                      <IconAlbum />
+                      <span>Создайте первый альбом</span>
+                    </button>
+                ) },
+                { key: 'stories', node: recentStories.length > 0 ? (
+                    <ul className="profile__grid">
+                      {recentStories.map((story) => (
+                        <li key={story.id}>
+                          <StoryTile story={story} onClick={(event) => storyMedia.open(story.id, event)} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <button type="button" className="profile__drop" onClick={storyMedia.compose}>
+                      <IconStories />
+                      <span>Добавьте первую историю</span>
+                    </button>
+                ) },
+              ]}
+            />
+          </section>
           <div className="profile__foot">
-            <button
-              type="button"
-              className="profile__foot-button"
-              onClick={() => tab === 'photos' ? input.current?.click() : tab === 'albums' ? setNewAlbum(true) : storyMedia.compose()}
-            >
-              {tab === 'albums' ? 'Новый альбом' : 'Добавить'}
-            </button>
-            <button type="button" className="profile__foot-button" onClick={() => navigate(PHOTO_PATHS.photos)}>
-              Посмотреть
+            {(!white || mediaCount > 0) && (
+              <button
+                type="button"
+                className="profile__foot-button"
+                onClick={() => tab === 'photos' ? input.current?.click() : tab === 'albums' ? setNewAlbum(true) : storyMedia.compose()}
+              >
+                {tab === 'albums' ? 'Новый альбом' : 'Добавить'}
+              </button>
+            )}
+            <button type="button" className="profile__foot-button" onClick={() => navigate(PHOTO_PATHS[tab])}>
+              {white ? 'Открыть галерею' : 'Посмотреть'}
             </button>
           </div>
         </div>

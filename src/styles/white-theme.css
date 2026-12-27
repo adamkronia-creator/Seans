@@ -95,7 +95,7 @@
   box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 12%, transparent);
 }
 
-:root[data-bg='white'] [data-pm] :is(.profile__card, .profile__stats):not(.profile__card--joined, .ct__personal > .profile__card) {
+:root[data-bg='white'] [data-pm] .profile__card:not(.profile-light .profile__card, .profile__card--joined, .ct__personal > .profile__card) {
   border: 0;
   box-shadow: var(--glass-shadow-panel);
 }
@@ -126,7 +126,7 @@
     text-align: start;
   }
 
-  .nc-actions .nc-icon, .material-icon, .ct__action-icon, .ct--contact .ct__item-icon {
+  .nc-actions .nc-icon, .material-icon, .ct__action-icon, .profile-shortcut__icon, .ct--contact .ct__item-icon {
     display: grid;
     place-items: center;
     flex: none;

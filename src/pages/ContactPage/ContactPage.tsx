@@ -1,7 +1,7 @@
 import { ProseText } from '../../components/Prose/ProseText';
 import { presenceLabel } from '../../data/contacts';
 import { anchorToggle } from '../../utils/anchorToggle';
-import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { Collapse } from '../../components/Collapse/Collapse';
 import { ContactSheetsHost } from './ContactSheetsHost';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
@@ -38,7 +38,7 @@ import {
   IconUserCheck,
   IconUserPlus,
 } from './ContactIcons';
-import { FieldIcon } from '../../components/Profile/FieldIcons';
+import { ProfileFieldIcon, type FieldIcon } from '../../components/Profile/FieldIcons';
 import { ContactTabs } from './ContactTabs';
 import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
 import '../FolderPage/FolderPage.css';
@@ -49,24 +49,6 @@ import '../../components/TestSettings/TestDocument.css';
 import './ContactPage.css';
 
 export type ContactSheet = 'edit' | 'gift' | 'report' | 'delete' | 'clear' | 'block';
-
-/** Сохраняем исходные контуры Solar. Цвета линии и свечения задаёт само поле. */
-function ContactIcon({ field, children }: { field: string; children: ReactNode }) {
-  const gradient = useId();
-  return (
-    <span className="ct__icon" data-field={field} aria-hidden="true" style={{ '--field-stroke': `url(#${gradient})` } as CSSProperties}>
-      <svg width="0" height="0">
-        <defs>
-          <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22">
-            <stop stopColor="var(--icon-from)" />
-            <stop offset="1" stopColor="var(--icon-to)" />
-          </linearGradient>
-        </defs>
-      </svg>
-      {children}
-    </span>
-  );
-}
 
 /** Карточка собеседника в личном чате или по нажатию на автора сообщения в группе. */
 export function ContactPage({ chatId }: { chatId: string }) {
@@ -161,10 +143,10 @@ export function ContactPage({ chatId }: { chatId: string }) {
     { key: 'c-report', label: 'Пожаловаться', Icon: IconFlag, danger: true, run: () => setSheet('report') },
   ];
 
-  const rows: { key: string; value: string; label: string; onClick?: () => void; icon: ReactNode; action?: JSX.Element }[] = [
-    chat.phone ? { key: 'phone', value: chat.phone, label: 'Телефон', icon: FieldIcon.phone, onClick: () => copy(chat.phone!, 'Номер скопирован'), action: <CopyIcon /> } : null,
-    chat.username ? { key: 'user', value: chat.username, label: 'Никнейм', icon: FieldIcon.at, onClick: () => copy(chat.username!, 'Никнейм скопирован'), action: <CopyIcon /> } : null,
-    chat.birthday ? { key: 'birth', value: chat.birthday, label: 'День рождения', icon: FieldIcon.cake } : null,
+  const rows: { key: string; value: string; label: string; onClick?: () => void; icon: keyof typeof FieldIcon; action?: JSX.Element }[] = [
+    chat.phone ? { key: 'phone', value: chat.phone, label: 'Телефон', icon: 'phone' as const, onClick: () => copy(chat.phone!, 'Номер скопирован'), action: <CopyIcon /> } : null,
+    chat.username ? { key: 'user', value: chat.username, label: 'Никнейм', icon: 'at' as const, onClick: () => copy(chat.username!, 'Никнейм скопирован'), action: <CopyIcon /> } : null,
+    chat.birthday ? { key: 'birth', value: chat.birthday, label: 'День рождения', icon: 'cake' as const } : null,
   ].filter((r): r is NonNullable<typeof r> => r !== null);
 
   return (
@@ -240,7 +222,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
                 {rows.map((row) => {
                   const body = (
                     <>
-                      <ContactIcon field={row.key}>{row.icon}</ContactIcon>
+                      <ProfileFieldIcon icon={row.icon} />
                       <span className="ct__text">
                         <span className="ct__label">{row.label}</span>
                         <span className="ct__value">{row.value}</span>

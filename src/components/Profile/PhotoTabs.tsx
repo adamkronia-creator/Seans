@@ -18,6 +18,7 @@ export const PHOTO_PATHS: Record<PhotoView, string> = {
 export const PHOTO_VIEWS: readonly PhotoView[] = ['photos', 'albums', 'stories'];
 
 interface PhotoTabsProps {
+  compact?: boolean;
   chipRow?: RefObject<HTMLDivElement>;
   value: PhotoView;
   onChange: (view: PhotoView) => void;
@@ -122,11 +123,11 @@ export function useMediaChips(compact = false) {
 }
 
 /** Разделы собственной галереи с количеством фото, альбомов и историй. */
-export function PhotoTabs({ chipRow, value, onChange, photos, albums, stories }: PhotoTabsProps) {
+export function PhotoTabs({ compact, chipRow, value, onChange, photos, albums, stories }: PhotoTabsProps) {
   const tabs: MediaTab<PhotoView>[] = [
     { id: 'photos', label: 'Фото', count: photos, Icon: IconImage },
     { id: 'albums', label: 'Альбомы', count: albums, Icon: IconAlbum },
     { id: 'stories', label: 'Истории', count: stories, Icon: IconStories },
   ];
-  return <MediaTabs chipRow={chipRow} value={value} onChange={onChange} tabs={tabs} label="Раздел фото" />;
+  return <MediaTabs compact={compact} chipRow={chipRow} value={value} onChange={onChange} tabs={tabs} label="Раздел фото" />;
 }

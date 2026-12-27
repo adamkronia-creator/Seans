@@ -1,12 +1,12 @@
 import { DockHandle } from '../../components/TabBar/DockHandle';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
-import { FieldIcon } from '../../components/Profile/FieldIcons';
+import { ProfileFieldIcon } from '../../components/Profile/FieldIcons';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { IconChevronDown, IconChevronUp, IconTrash } from '../../components/ChatParts/ChatIcons';
 import { ProseInput } from '../../components/Prose/ProseInput';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
-import { IconImage } from '../../components/Profile/ProfileIcons';
+import { IconImage, IconPlusLine } from '../../components/Profile/ProfileIcons';
 import { PhotoPickSheet, RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
@@ -26,6 +26,10 @@ import {
 import { clearWantedEdit, wantedEdit } from '../../data/profileIntent';
 import { goBack } from '../../router';
 import { useSwipeBack } from '../../utils/tabNav';
+import { isWhiteBackground } from '../../utils/appearance';
+import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
+import { basicFields, type BasicField } from './basicFields';
+import { ProfilePortrait } from './ProfilePortrait';
 import './ProfileEdit.css';
 import { plainText } from '../../utils/plainText';
 import { flip } from '../../utils/flip';
@@ -34,8 +38,9 @@ import { flip } from '../../utils/flip';
 function reveal(scroller: HTMLElement, el: HTMLElement, margin = 16) {
   const box = scroller.getBoundingClientRect();
   const rect = el.getBoundingClientRect();
-  if (rect.top < box.top + margin || rect.height > box.height - margin * 2) scroller.scrollTop += rect.top - box.top - margin;
-  else if (rect.bottom > box.bottom - margin) scroller.scrollTop += rect.bottom - box.bottom + margin;
+  const bottom = Math.min(box.bottom, scroller.parentElement?.querySelector('.dock-handle')?.getBoundingClientRect().top ?? box.bottom);
+  if (rect.top < box.top + margin || rect.height > bottom - box.top - margin * 2) scroller.scrollTop += rect.top - box.top - margin;
+  else if (rect.bottom > bottom - margin) scroller.scrollTop += rect.bottom - bottom + margin;
 }
 
 /** Новое поле не вставляется рывком: карточка вырастает из нуля (зеркало ухода, см. pe-field-out), а область прокрутки идёт за ней, пока она не окажется на виду */
@@ -116,13 +121,14 @@ function formatBirthday(raw: string): string {
   return `${day} ${MONTHS[month]} ${year} (${age} ${unit})`;
 }
 
-function TextInput({ icon, label, value, onChange, onBlur, placeholder, max, type, inputMode }: { icon: ReactNode; label: string; value: string; onChange: (value: string) => void; onBlur?: (value: string) => void; placeholder: string; max: number; type?: 'text' | 'tel'; inputMode?: 'tel' }) {
+function TextInput({ field, value, onChange, onBlur, placeholder, max, type, inputMode }: { field: BasicField; value: string; onChange: (value: string) => void; onBlur?: (value: string) => void; placeholder: string; max: number; type?: 'text' | 'tel'; inputMode?: 'tel' }) {
+  const { label, icon } = basicFields[field];
   return (
-    <label className="pe__input">
-      <span className="pe__input-icon">{icon}</span>
+    <label className="pe__input" data-basic={field}>
+      <ProfileFieldIcon icon={icon} />
       <span className="pe__input-body">
-      <span className="pe__label">{label}</span>
-      <LineInput value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur ? (e) => onBlur(e.target.value) : undefined} placeholder={placeholder} {...plainText} type={type} inputMode={inputMode} maxLength={max} />
+        <span className="pe__label">{label}</span>
+        <LineInput value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur ? (e) => onBlur(e.target.value) : undefined} placeholder={placeholder} {...plainText} type={type} inputMode={inputMode} maxLength={max} />
       </span>
     </label>
   );
@@ -137,6 +143,7 @@ const titleOf = (field: ProfileField) => field.label.trim() || 'Без назв�
  */
 export function ProfileEditPage() {
   const profile = useProfile();
+  const white = isWhiteBackground();
   const { fields, name, headline, city, username, phone, birthday, family, gender } = profile;
   const [picking, setPicking] = useState<'avatar' | 'cover' | null>(null);
   const [asking, setAsking] = useState<ProfileField | null>(null);
@@ -168,6 +175,14 @@ export function ProfileEditPage() {
     if (!box || !target) return;
     if (target === 'add') {
       if (addCard.current) reveal(box, addCard.current);
+      return;
+    }
+    if (target.startsWith('basic-')) {
+      const row = box.querySelector<HTMLElement>(`[data-basic="${target.slice(6)}"]`);
+      if (row) {
+        reveal(box, row);
+        row.querySelector('textarea')?.focus({ preventScroll: true });
+      }
       return;
     }
     const found = target === 'contacts' || target === 'general'
@@ -248,7 +263,8 @@ export function ProfileEditPage() {
   };
 
   return (
-    <section ref={root} className="pe">
+    <section ref={root} className={white ? 'pe profile-light test-document' : 'pe'}>
+      {white && <TestWallpaper />}
       <header className="nav-row pe__header">
         <button type="button" className="pe__back" aria-label="Назад" onClick={() => goBack('/')}>
           <IconBack />
@@ -257,45 +273,54 @@ export function ProfileEditPage() {
           <h1 className="pe__title" aria-label="Редактирование профиля">
             Редактирование
           </h1>
-          <p className="pe__subtitle">Ваш профиль</p>
+          <p className="pe__subtitle">{white ? 'Автосохранение' : 'Ваш профиль'}</p>
         </div>
       </header>
 
       <div ref={scroller} className="pe__scroll">
-        <div className="pe__group">
-          <h2 className="pe__group-title">Фотографии и обложки</h2>
-        </div>
-        <section className="pe__card" aria-label="Фотографии и обложки">
-          <button type="button" className="pe__row" onClick={() => setPicking('avatar')}>
-            <Avatar src={avatarSrcOf(profile)} size={40} />
-            <span className="pe__row-label">Фото профиля</span>
-            <span className="pe__row-action">Изменить</span>
-          </button>
-          <button type="button" className="pe__row" onClick={() => setPicking('cover')}>
-            <span className="pe__cover-thumb">{cover ? <img src={cover} alt="" /> : <IconImage />}</span>
-            <span className="pe__row-label">Обложка</span>
-            <span className="pe__row-action">{cover ? 'Изменить' : 'Добавить'}</span>
-          </button>
-        </section>
+        {white ? (
+          <section className="pe__card pe__portrait" aria-label="Фото профиля и обложка">
+            <ProfilePortrait onPick={setPicking} />
+            <button type="button" className="pe__photo-action" onClick={() => setPicking('avatar')}>Изменить фото</button>
+          </section>
+        ) : (
+          <>
+            <div className="pe__group">
+              <h2 className="pe__group-title">Фотографии и обложки</h2>
+            </div>
+            <section className="pe__card" aria-label="Фотографии и обложки">
+              <button type="button" className="pe__row" onClick={() => setPicking('avatar')}>
+                <Avatar src={avatarSrcOf(profile)} size={40} />
+                <span className="pe__row-label">Фото профиля</span>
+                <span className="pe__row-action">Изменить</span>
+              </button>
+              <button type="button" className="pe__row" onClick={() => setPicking('cover')}>
+                <span className="pe__cover-thumb">{cover ? <img src={cover} alt="" /> : <IconImage />}</span>
+                <span className="pe__row-label">Обложка</span>
+                <span className="pe__row-action">{cover ? 'Изменить' : 'Добавить'}</span>
+              </button>
+            </section>
+          </>
+        )}
 
         <div className="pe__group">
           <h2 className="pe__group-title">Контактная информация</h2>
         </div>
         <section className="pe__card" data-edit-section="contacts" aria-label="Контактная информация">
-          <TextInput icon={FieldIcon.user} label="Имя пользователя" value={name} onChange={(v) => updateBasics({ name: v })} placeholder="Как к вам обращаться" max={80} />
-          <TextInput icon={FieldIcon.at} label="Никнейм" value={username} onChange={(v) => updateBasics({ username: v.replace(/\s/g, '') })} placeholder="@nickname" max={40} />
-          <TextInput icon={FieldIcon.phone} label="Телефон" value={phone} onChange={(v) => updateBasics({ phone: formatPhone(v) })} placeholder="+7 (908) 943-38-19" max={18} type="tel" inputMode="tel" />
+          <TextInput field="name" value={name} onChange={(v) => updateBasics({ name: v })} placeholder="Как к вам обращаться" max={80} />
+          <TextInput field="username" value={username} onChange={(v) => updateBasics({ username: v.replace(/\s/g, '') })} placeholder="@nickname" max={40} />
+          <TextInput field="phone" value={phone} onChange={(v) => updateBasics({ phone: formatPhone(v) })} placeholder="+7 (908) 943-38-19" max={18} type="tel" inputMode="tel" />
         </section>
 
         <div className="pe__group">
           <h2 className="pe__group-title">Общая информация</h2>
         </div>
         <section className="pe__card" data-edit-section="general" aria-label="Общая информация">
-          <TextInput icon={FieldIcon.cake} label="Дата рождения" value={birthday} onChange={(v) => updateBasics({ birthday: v })} placeholder="29 июля 1998 (28 лет)" max={40} onBlur={(v) => updateBasics({ birthday: formatBirthday(v) })} />
-          <TextInput icon={FieldIcon.badge} label="Специализация" value={headline} onChange={(v) => updateBasics({ headline: v })} placeholder="Например, психолог-консультант" max={120} />
-          <TextInput icon={FieldIcon.city} label="Город" value={city} onChange={(v) => updateBasics({ city: v })} placeholder="Где вы принимаете" max={80} />
-          <TextInput icon={FieldIcon.heart} label="Семейное положение" value={family} onChange={(v) => updateBasics({ family: v })} placeholder="Например, женат" max={60} />
-          <TextInput icon={FieldIcon.user} label="Пол" value={gender} onChange={(v) => updateBasics({ gender: v })} placeholder="Например, женский" max={30} />
+          <TextInput field="birthday" value={birthday} onChange={(v) => updateBasics({ birthday: v })} placeholder="29 июля 1998 (28 лет)" max={40} onBlur={(v) => updateBasics({ birthday: formatBirthday(v) })} />
+          <TextInput field="headline" value={headline} onChange={(v) => updateBasics({ headline: v })} placeholder="Например, психолог-консультант" max={120} />
+          <TextInput field="city" value={city} onChange={(v) => updateBasics({ city: v })} placeholder="Где вы принимаете" max={80} />
+          <TextInput field="family" value={family} onChange={(v) => updateBasics({ family: v })} placeholder="Например, женат" max={60} />
+          <TextInput field="gender" value={gender} onChange={(v) => updateBasics({ gender: v })} placeholder="Например, женский" max={30} />
         </section>
 
         <div className="pe__group">
@@ -361,7 +386,7 @@ export function ProfileEditPage() {
           </div>
           <div className="pe__chips">
             <button type="button" className="pe__chip pe__chip--own" onClick={() => add('')}>
-              Создать
+              {white && <IconPlusLine />}Создать
             </button>
             {suggestions.map((label) => (
               <button key={label} type="button" className="pe__chip" onClick={() => add(label)}>

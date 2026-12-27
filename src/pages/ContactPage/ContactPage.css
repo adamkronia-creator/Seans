@@ -181,13 +181,6 @@
   background: var(--glass-fill);
 }
 
-.ct__icon {
-  display: flex;
-  flex-shrink: 0;
-  color: var(--text-secondary);
-  font-size: var(--size-icon-lg);
-}
-
 .ct__text {
   display: flex;
   flex: 1;
@@ -657,14 +650,6 @@
     gap: var(--prose-inset);
     padding: var(--space-2) var(--prose-inset);
     &[data-pressed] { background: var(--bg-subtle); }
-  }
-
-  .ct__icon[data-field] {
-    --icon-glow: color-mix(in srgb, var(--icon-from), var(--icon-to));
-    &[data-field='phone'] { --icon-from: #36dca8; --icon-to: #008d91; }
-    &[data-field='user'] { --icon-from: #50c8ff; --icon-to: #1762ef; }
-    &[data-field='birth'] { --icon-from: #ff81bb; --icon-to: #ed3267; }
-    [stroke] { stroke: var(--field-stroke); }
   }
 
   .ct__text { gap: var(--list-copy-gap); }
