@@ -1,6 +1,21 @@
 import type { ComponentType, SVGProps } from 'react';
+import { isWhiteBackground } from '../../utils/appearance';
 import { useLongPress } from '../../utils/useLongPress';
 import IconMaterialChevron from '../../assets/icons/solar/alt-arrow-right.svg?react';
+
+export function MaterialLabel({ kind, label }: {
+  kind: 'blank' | 'example' | 'variant' | 'create';
+  label: string;
+}) {
+  if (!isWhiteBackground()) return label;
+  return (
+    <>
+      <span className="material-icon" data-kind={kind} aria-hidden="true" />
+      <span className="material-label">{label}</span>
+      <IconMaterialChevron className="material-chevron" aria-hidden="true" />
+    </>
+  );
+}
 
 export function SettingsLinkRow({ Icon, label, hint, onOpen, rowId, onMenu, moveWithRows }: {
   Icon?: ComponentType<SVGProps<SVGSVGElement>>;
@@ -31,7 +46,7 @@ export function SettingsLinkRow({ Icon, label, hint, onOpen, rowId, onMenu, move
             </span>
             {onOpen && <IconMaterialChevron className="ts-row__chevron" aria-hidden="true" />}
           </>
-        ) : label}
+        ) : <MaterialLabel kind={rowId ? 'variant' : 'create'} label={label} />}
       </button>
     </li>
   );

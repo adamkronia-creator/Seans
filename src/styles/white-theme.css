@@ -101,3 +101,70 @@
   > .tf-entry-panel__body:has(> .ts-rows > li:first-child > .settings-switch) {
   padding-block-start: calc(var(--document-copy) - var(--space-1) / 2);
 }
+
+/* Действия в материалах тестов, заданиях и на экране «Добавить или создать». */
+:root[data-bg='white'] [data-pm] {
+  .nc-actions, .test-feed__materials {
+    gap: var(--space-5);
+  }
+
+  .nc-actions .gu-row, .test-feed__materials .blank-answer {
+    gap: var(--prose-inset);
+    min-height: var(--size-touch);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    text-align: start;
+  }
+
+  .nc-actions .nc-icon, .material-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--size-touch);
+    height: var(--size-touch);
+    border-radius: var(--radius-md);
+    background: var(--icon-fill);
+    mask: none;
+
+    &::before {
+      content: '';
+      width: var(--size-icon-lg);
+      height: var(--size-icon-lg);
+      background: var(--palette-white);
+      mask: var(--row-icon) center / contain no-repeat;
+    }
+  }
+
+  .material-label {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .material-chevron {
+    flex: none;
+    font-size: var(--size-icon-sm);
+    color: var(--text-icon);
+  }
+
+  .material-icon[data-kind='blank'] {
+    --row-icon: url('../assets/icons/solar/clipboard-list.svg');
+    --icon-fill: linear-gradient(135deg, #50c8ff, #1762ef);
+  }
+
+  .material-icon[data-kind='example'] {
+    --row-icon: url('../assets/icons/solar/document-text.svg');
+    --icon-fill: linear-gradient(135deg, #36dca8, #008d91);
+  }
+
+  .material-icon[data-kind='variant'] {
+    --row-icon: url('../assets/icons/solar/documents.svg');
+    --icon-fill: linear-gradient(135deg, #50c8ff, #1762ef);
+  }
+
+  .material-icon[data-kind='create'] {
+    --row-icon: url('../assets/icons/solar/clipboard-add.svg');
+    --icon-fill: linear-gradient(135deg, #cd83ff, #6542e8);
+  }
+}

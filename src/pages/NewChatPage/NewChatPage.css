@@ -16,29 +16,15 @@
 
 :root[data-bg='white'] [data-pm] {
   .nc-icon--phone { background: linear-gradient(135deg, #50c8ff, #1762ef); }
-  .nc-icon--group, .nc-icon--qr { background: linear-gradient(135deg, #36dca8, #008d91); }
-  .nc-icon--channel { background: linear-gradient(135deg, #cd83ff, #6542e8); }
-  .nc-icon--story { background: linear-gradient(135deg, #ff9a76, #fa3561); }
+  .nc-icon--qr { background: linear-gradient(135deg, #36dca8, #008d91); }
+  .nc-icon--group { --icon-fill: linear-gradient(135deg, #36dca8, #008d91); }
+  .nc-icon--channel { --icon-fill: linear-gradient(135deg, #cd83ff, #6542e8); }
+  .nc-icon--story { --icon-fill: linear-gradient(135deg, #ff9a76, #fa3561); }
 
   .nc-actions {
-    padding: var(--space-1) 0;
+    padding: var(--prose-inset);
 
     &::before, &::after { content: none; }
-
-    .gu-row {
-      position: relative;
-      min-height: var(--row-h);
-      gap: var(--prose-inset);
-      padding: var(--prose-gap) var(--prose-inset);
-    }
-
-    .gu-row + .gu-row::before {
-      content: '';
-      position: absolute;
-      inset: 0 var(--prose-inset) auto 0;
-      height: var(--hairline);
-      background: var(--divider);
-    }
 
     .gu-row__title { font: var(--type-body); }
     .gu-row__chevron { color: var(--text-icon); }

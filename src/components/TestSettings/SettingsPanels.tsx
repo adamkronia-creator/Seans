@@ -3,6 +3,7 @@ import { Switch } from '../Switch/Switch';
 import { Collapse } from '../Collapse/Collapse';
 import { FormPanel } from './FormPanel';
 import { DiaryAnswer } from './DiaryAnswer';
+import { MaterialLabel } from './SettingsMaterials';
 import './TaskForm.css';
 import './TaskSettings.css';
 
@@ -62,8 +63,16 @@ export function MaterialLinks({ task, onBlank, onExample }: {
   return (
     <section className="tf-entry-panel test-materials" data-diary aria-label="Материалы">
       <div className="blank-answers test-feed__materials">
-        {onBlank && <button className="blank-answer" type="button" onClick={onBlank}>{task ? 'Бланк задания' : 'Бланк тестирования'}</button>}
-        {onExample && <button className="blank-answer" type="button" onClick={onExample}>{task ? 'Пример выполнения' : 'Пример заключения'}</button>}
+        {onBlank && (
+          <button className="blank-answer" type="button" onClick={onBlank}>
+            <MaterialLabel kind="blank" label={task ? 'Бланк задания' : 'Бланк тестирования'} />
+          </button>
+        )}
+        {onExample && (
+          <button className="blank-answer" type="button" onClick={onExample}>
+            <MaterialLabel kind="example" label={task ? 'Пример выполнения' : 'Пример заключения'} />
+          </button>
+        )}
       </div>
     </section>
   );
