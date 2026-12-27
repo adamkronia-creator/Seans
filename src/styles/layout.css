@@ -25,7 +25,7 @@
 /* Общее свечение активной вкладки, клавиатуры и значков действий. */
 :root[data-bg='white'] :is(.composer__emoji--active, .nc-actions .nc-icon, .material-icon),
 .tabbar__item[aria-current] .tabbar__icon:has(.tabbar__glyph) {
-  filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--accent-gradient-from) 24%, transparent));
+  filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--icon-glow, var(--accent-gradient-from)) 24%, transparent));
 }
 
 /* В чате и нижнем меню одинаковая основная кнопка. */

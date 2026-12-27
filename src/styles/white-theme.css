@@ -125,7 +125,8 @@
     width: var(--size-touch);
     height: var(--size-touch);
     border-radius: var(--radius-md);
-    background: var(--icon-fill);
+    --icon-glow: color-mix(in srgb, var(--icon-from), var(--icon-to));
+    background: linear-gradient(135deg, var(--icon-from), var(--icon-to));
     mask: none;
 
     &::before {
@@ -150,21 +151,21 @@
 
   .material-icon[data-kind='blank'] {
     --row-icon: url('../assets/icons/solar/clipboard-list.svg');
-    --icon-fill: linear-gradient(135deg, #50c8ff, #1762ef);
+    --icon-from: #50c8ff; --icon-to: #1762ef;
   }
 
   .material-icon[data-kind='example'] {
     --row-icon: url('../assets/icons/solar/document-text.svg');
-    --icon-fill: linear-gradient(135deg, #36dca8, #008d91);
+    --icon-from: #36dca8; --icon-to: #008d91;
   }
 
   .material-icon[data-kind='variant'] {
     --row-icon: url('../assets/icons/solar/documents.svg');
-    --icon-fill: linear-gradient(135deg, #50c8ff, #1762ef);
+    --icon-from: #50c8ff; --icon-to: #1762ef;
   }
 
   .material-icon[data-kind='create'] {
     --row-icon: url('../assets/icons/solar/clipboard-add.svg');
-    --icon-fill: linear-gradient(135deg, #cd83ff, #6542e8);
+    --icon-from: #cd83ff; --icon-to: #6542e8;
   }
 }
