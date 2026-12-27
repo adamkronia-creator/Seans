@@ -23,7 +23,7 @@
 }
 
 /* Общее свечение активной вкладки, клавиатуры и значков действий. */
-:root[data-bg='white'] :is(.composer__emoji--active, .nc-actions .nc-icon, .material-icon, .ct__action-icon),
+:root[data-bg='white'] :is(.composer__emoji--active, .nc-actions .nc-icon, .material-icon, .ct__action-icon, .ct__icon[data-field]),
 .tabbar__item[aria-current] .tabbar__icon:has(.tabbar__glyph) {
   filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--icon-glow, var(--accent-gradient-from)) 24%, transparent));
 }

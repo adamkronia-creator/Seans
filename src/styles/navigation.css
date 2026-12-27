@@ -119,7 +119,7 @@
   box-shadow: none;
 }
 
-:root[data-bg='white'] [data-pm] .ct .ct__scroll {
+:root[data-bg='white'] [data-pm] .ct:not(.ct--contact) .ct__scroll {
   padding-top: var(--header-h);
 }
 

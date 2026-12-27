@@ -23,7 +23,7 @@ function useAuthor(author: string): { name: string; face: React.ReactNode; color
     const g = groups.find((x) => x.chatId === chatId);
     return { name: g?.name ?? 'Сообщество', face: <Avatar src={g?.avatar} size={40} />, color: 'var(--color-accent)' };
   }
-  return { name: author === ME ? mine : nameOf(author), face: <PersonAvatar id={author} size={40} presence={false} />, color: author === ME ? 'var(--color-accent)' : `var(--author-${authorColor(author)})` };
+  return { name: author === ME ? mine : nameOf(author), face: <PersonAvatar id={author} size={40} />, color: author === ME ? 'var(--color-accent)' : `var(--author-${authorColor(author)})` };
 }
 
 function CommentRow({ comment }: { comment: Comment }) {
@@ -129,7 +129,7 @@ export function ChatCommentsPage({ chatId, postId }: { chatId: string; postId: s
             <Row
               role="radio"
               checked={as === ME}
-              lead={<PersonAvatar id={ME} size={40} presence={false} />}
+              lead={<PersonAvatar id={ME} size={40} />}
               title={<MyName />}
               note="Личный аккаунт"
               end={<RadioDot on={as === ME} />}

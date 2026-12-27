@@ -128,7 +128,7 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: calc(var(--safe-top) + var(--space-3)) var(--space-4) calc(var(--safe-bottom) + var(--space-4));
-  color: var(--palette-white);
+  color: var(--story-ink);
 }
 
 .story-view__bars {
@@ -148,7 +148,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--palette-white);
+  background: var(--story-ink);
   transform: scaleX(var(--p, 0));
   transform-origin: left;
 }
@@ -173,7 +173,7 @@
 .story-view__ago {
   font: var(--type-label);
   font-weight: 400;
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .story-view__close {
@@ -183,7 +183,7 @@
   height: var(--size-control);
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--palette-white) 20%, transparent);
-  color: var(--palette-white);
+  color: var(--story-ink);
   font-size: var(--size-icon-lg);
 }
 
@@ -220,6 +220,7 @@
   font-weight: 600;
   text-align: center;
   text-wrap: balance;
+  overflow-wrap: anywhere;
   pointer-events: none;
 }
 
@@ -227,7 +228,7 @@
   height: var(--size-control);
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--palette-white) 22%, transparent);
-  color: var(--palette-white);
+  color: var(--story-ink);
   font: var(--type-body);
   font-weight: 600;
   -webkit-backdrop-filter: blur(var(--space-4));
@@ -250,7 +251,7 @@
   padding: var(--space-6);
   border: 0;
   background: none;
-  color: var(--palette-white);
+  color: var(--story-ink);
   font: var(--type-display);
   font-weight: 600;
   text-align: center;
@@ -259,7 +260,7 @@
 }
 
 .story-compose__field::placeholder {
-  color: color-mix(in srgb, var(--palette-white) 70%, transparent);
+  color: color-mix(in srgb, var(--story-ink) 80%, transparent);
 }
 
 .story-compose__bottom {
@@ -282,7 +283,7 @@
 }
 
 .story-compose__swatch[data-on] {
-  border-color: var(--palette-white);
+  border-color: var(--story-ink);
 }
 
 /* Пока открыт просмотр, нижняя панель разделов не нужна */

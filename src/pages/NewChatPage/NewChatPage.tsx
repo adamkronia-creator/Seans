@@ -403,7 +403,7 @@ function Details({ kind }: { kind: GroupKind }) {
       {group && draft.members.length > 0 && (
         <Card heading={`Пользователи: ${draft.members.length}`} inset={!white}>
           {white ? <ContactRows ids={draft.members} label="Приглашённые" /> : draft.members.map((id) => (
-            <PersonRow key={id} id={id} presence={false} />
+            <PersonRow key={id} id={id} />
           ))}
         </Card>
       )}

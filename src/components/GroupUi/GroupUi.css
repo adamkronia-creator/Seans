@@ -271,7 +271,7 @@
   height: var(--space-6);
   border: 2px solid var(--bg-raised);
   border-radius: var(--radius-full);
-  background: var(--presence-online);
+  background: var(--color-success);
   color: var(--palette-white); /* grid:ok — белая галочка на зелёном круге */
   font-size: var(--space-3);
   /* Отметка вырастает с пружинкой, когда человека выбрали, и сжимается, когда убрали; у выбранных при показе экрана она стоит сразу */
@@ -347,7 +347,7 @@
 }
 
 .gu-status--ok {
-  color: var(--presence-online);
+  color: var(--color-success);
 }
 
 .gu-status--info {
@@ -546,7 +546,7 @@
 }
 
 .gu-ibtn--ok {
-  color: var(--presence-online);
+  color: var(--color-success);
 }
 
 .gu-ibtn--no {

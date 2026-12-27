@@ -457,7 +457,7 @@ export function GroupBannedPage({ chatId }: { chatId: string }) {
       ) : (
         <Card listRef={rows} heading={`Заблокировано: ${info.banned.length}`} hint="Нажмите на человека, чтобы разблокировать.">
           {info.banned.map((id) => (
-            <PersonRow key={id} id={id} presence={false} note="Заблокирован" onClick={() => setWho(id)} />
+            <PersonRow key={id} id={id} note="Заблокирован" onClick={() => setWho(id)} />
           ))}
         </Card>
       )}
@@ -536,7 +536,6 @@ export function GroupRequestsPage({ chatId }: { chatId: string }) {
               <PersonRow
                 key={r.id}
                 id={r.contactId}
-                presence={false}
                 note={noteOf(r)}
                 end={
                   <span className="gu-ibtns">
@@ -588,7 +587,7 @@ export function GroupLogPage({ chatId }: { chatId: string }) {
       ) : (
         <Card heading={`Записей: ${info.log.length}`}>
           {info.log.map((e) => (
-            <Row key={e.id} top lead={<PersonAvatar id={e.actor} size={36} presence={false} />} title={e.text} note={whenText(e.at)} />
+            <Row key={e.id} top lead={<PersonAvatar id={e.actor} size={36} />} title={e.text} note={whenText(e.at)} />
           ))}
         </Card>
       )}

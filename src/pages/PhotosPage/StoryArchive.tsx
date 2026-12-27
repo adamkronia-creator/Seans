@@ -101,7 +101,7 @@ export function StoryArchive({ folderId, gallery }: { folderId?: string; gallery
               return (
                 <li key={item.id}>
                   <button type="button" className="ph__album" onClick={() => navigate(folderPath(item.id))}>
-                    <span className="ph__album-cover" style={cover ? { background: STORY_BACKGROUNDS[cover.bg], color: 'var(--palette-white)' } : undefined}>
+                    <span className="ph__album-cover" style={cover ? { background: STORY_BACKGROUNDS[cover.bg], color: 'var(--story-ink)' } : undefined}>
                       <IconAlbum />
                     </span>
                     <CollectionCaption name={item.name} count={item.storyIds.length} />

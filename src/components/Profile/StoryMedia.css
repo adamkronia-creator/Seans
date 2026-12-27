@@ -5,7 +5,7 @@
   aspect-ratio: 1;
   place-items: center;
   padding: var(--space-2);
-  color: var(--palette-white);
+  color: var(--story-ink);
   font: var(--type-label);
   text-align: center;
 }

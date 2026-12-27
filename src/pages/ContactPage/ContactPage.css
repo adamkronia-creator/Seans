@@ -308,7 +308,7 @@
   padding: var(--space-2);
   overflow: hidden;
   border-radius: var(--radius-md);
-  color: var(--palette-white);
+  color: var(--story-ink);
 }
 
 .ct__story-text {
@@ -481,61 +481,152 @@
   &::before { content: none; }
   .test-wallpaper:empty::after { opacity: .07; }
 
+  .ct__controls {
+    position: absolute;
+    z-index: 3;
+    inset: 0 0 auto;
+    height: var(--header-h);
+    display: grid;
+    grid-template-columns: var(--size-touch) minmax(0, 1fr) var(--size-touch);
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--safe-top) var(--page-gutter) 0;
+    pointer-events: none;
+
+    &[data-compact] { pointer-events: auto; }
+
+    &[data-compact]::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 calc(-1 * var(--space-6));
+      background: color-mix(in srgb, var(--bg-raised) 86%, transparent);
+      -webkit-backdrop-filter: blur(var(--space-4));
+      backdrop-filter: blur(var(--space-4));
+      mask-image: linear-gradient(black var(--header-h), transparent);
+    }
+
+    .fp__back {
+      width: var(--size-touch);
+      height: var(--size-touch);
+      background: color-mix(in srgb, var(--bg-raised) 82%, transparent);
+      -webkit-backdrop-filter: blur(var(--space-3));
+      backdrop-filter: blur(var(--space-3));
+      box-shadow: var(--glass-shadow-panel);
+      pointer-events: auto;
+    }
+  }
+
+  .ct__controls:not([data-compact]) .ct__compact { visibility: hidden; }
+
+  .ct__compact {
+    position: relative;
+    display: grid;
+    text-align: center;
+    color: var(--text-secondary);
+    font: var(--type-list-preview);
+
+    strong { font: var(--type-list-title); color: var(--text-primary); }
+    > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+
   .ct__scroll {
     --page-gutter: var(--space-3);
     width: min(100%, var(--document-width));
     align-self: center;
     scroll-padding-top: var(--header-h);
     scrollbar-width: none;
+    container-type: inline-size;
   }
 
   .ct__summary {
-    --avatar-size: calc(2 * var(--size-avatar));
-    margin: calc(var(--header-content-gap) + var(--avatar-size) / 2 + var(--space-1)) var(--page-gutter) 0;
-    padding: 0 var(--prose-inset) var(--prose-inset);
-    border-radius: var(--radius-lg);
-    background: var(--bg-raised);
+    --portrait-size: calc(2 * var(--size-avatar));
+    --portrait-top: calc(var(--safe-top) + var(--size-control));
+    --rest: calc(var(--portrait-top) + var(--portrait-size) + var(--prose-gap));
+    --travel: max(var(--space-16), min(80cqw, 42svh) - var(--rest));
+    --portrait-progress: 0;
+    --inset: calc(var(--page-gutter) * var(--portrait-progress));
+    position: relative;
+    isolation: isolate;
+    padding-bottom: var(--prose-inset);
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: calc(var(--travel) + var(--portrait-top) + var(--size-avatar)) var(--inset) 0;
+      border-radius: var(--radius-lg);
+      background: var(--bg-raised);
+    }
   }
 
-  .ct__hero {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--prose-gap);
-    text-align: center;
-  }
+  .ct__hero { padding-top: var(--rest); }
+
+  /* Этот участок прокрутки равен пути от обложки до круглого фото. */
+  .ct__portrait { height: var(--travel); }
 
   .ct__avatar {
-    display: flex;
-    margin-top: calc(var(--avatar-size) / -2);
-    border-radius: var(--radius-full);
-    box-shadow: 0 0 0 var(--space-1) var(--bg-raised);
-  }
+    --press-scale: 1;
+    position: absolute;
+    inset-inline: calc((50% - var(--size-avatar)) * var(--portrait-progress));
+    top: calc((var(--travel) + var(--portrait-top)) * var(--portrait-progress));
+    height: calc(100% - (100% - var(--portrait-size)) * var(--portrait-progress));
+    border-radius: calc(50% * var(--portrait-progress));
+    overflow: hidden;
+    background: var(--bg-subtle);
+    box-shadow: 0 0 0 calc(var(--space-1) * var(--portrait-progress)) var(--bg-raised);
 
-  .avatar__online {
-    right: var(--space-1);
-    bottom: var(--space-1);
-    width: var(--size-icon);
-    height: var(--size-icon);
-    border: 3px solid var(--bg-raised);
-    background: var(--presence-online);
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 40%;
+    }
   }
 
   .ct__id {
-    position: static;
-    max-width: 100%;
-    padding: 0;
+    position: relative;
+    align-items: center;
+    padding: 0 calc(var(--prose-inset) + var(--page-gutter));
+    text-align: center;
+    pointer-events: none;
+    &[data-cover] { text-align: left; }
+    &[data-compact] { opacity: 0; }
+
+    /* Рассеянная граница стекла следует за именем, в том числе многострочным. */
+    &::before {
+      content: '';
+      position: absolute;
+      --frost: calc(2 * var(--space-16) * (1 - var(--portrait-progress)));
+      inset: calc(-1 * var(--frost)) var(--inset) 0;
+      background: linear-gradient(transparent, color-mix(in srgb, var(--bg-raised) 84%, transparent) var(--frost), var(--bg-raised));
+      -webkit-backdrop-filter: blur(var(--space-4));
+      backdrop-filter: blur(var(--space-4));
+      mask-image: linear-gradient(transparent, black calc(.75 * var(--frost)));
+      opacity: clamp(0, (1 - var(--portrait-progress)) * 6, 1);
+    }
+
+    > * {
+      max-width: 100%;
+      transform: translateX(calc((50% - 50cqw + var(--prose-inset)) * (1 - var(--portrait-progress))));
+    }
   }
 
   .ct__name {
     white-space: normal;
     overflow-wrap: anywhere;
     text-wrap: balance;
+    /* При входе между кнопками имя уменьшается с 28 до 16, статус поднимается следом. */
+    scale: calc(1 - var(--title-progress, 0) * 12 / 28);
   }
 
-  .ct__status { font: var(--type-help); }
+  .ct__status {
+    font: var(--type-help);
+    translate: 0 calc(-1 * var(--space-3) * var(--title-progress, 0));
+  }
 
   .ct__actions {
+    width: calc(100% - 2 * (var(--prose-inset) + var(--page-gutter)));
     max-width: calc(6 * var(--size-bar));
     margin: var(--block-gap) auto 0;
   }
@@ -566,7 +657,10 @@
     font-size: var(--size-icon-lg);
   }
 
-  .ct__body { padding-inline: var(--page-gutter); }
+  .ct__body {
+    min-height: calc(100% - var(--compact-height, 100%));
+    padding-inline: var(--page-gutter);
+  }
 
   :is(.ct__card, .ct__personal, .ct__list) { box-shadow: none; }
 
@@ -579,10 +673,20 @@
     &[data-pressed] { background: var(--bg-subtle); }
   }
 
+  .ct__icon[data-field] {
+    --icon-glow: color-mix(in srgb, var(--icon-from), var(--icon-to));
+    &[data-field='phone'] { --icon-from: #36dca8; --icon-to: #008d91; }
+    &[data-field='user'] { --icon-from: #50c8ff; --icon-to: #1762ef; }
+    &[data-field='birth'] { --icon-from: #ff81bb; --icon-to: #ed3267; }
+    [stroke] { stroke: var(--field-stroke); }
+  }
+
   .ct__text { gap: var(--list-copy-gap); }
   .ct__label { font: var(--type-list-preview); }
   .ct__value { font-weight: var(--font-weight-medium); }
   .ct__row-icon { color: var(--text-icon); }
+
+  .ct__personal .profile__card { padding-top: var(--prose-inset); }
 
   .ct__personal .ts-desc__toggle {
     gap: var(--space-2);
@@ -593,7 +697,46 @@
 
   .ct__tabs-block { margin-inline: calc(-1 * var(--page-gutter)); }
 
-  :is(.ct__tiles, .ct__grid, .ct__list, .empty-state) {
+  /* Как в каталоге заданий — три квадратные плитки от края до края. */
+  .ct__tiles {
+    gap: var(--space-1);
+    border-radius: 0;
+  }
+
+  .ct__story {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    place-items: center;
+    gap: var(--space-1);
+    aspect-ratio: 1;
+    border-radius: var(--radius-xs);
+    text-align: center;
+  }
+
+  .ct__story-text {
+    -webkit-line-clamp: 4;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .ct__story-ago {
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--bg-raised) 90%, transparent);
+    padding: var(--space-1) var(--space-2);
+    opacity: 1;
+  }
+
+  @container (width < 380px) {
+    .ct__story-text { -webkit-line-clamp: 3; }
+    .ct__story-ago { padding-inline: var(--space-1); }
+  }
+
+  @container (width < 360px) {
+    .ct__story-text { font: var(--type-meta); }
+    .ct__story { padding-inline: var(--space-1); }
+  }
+
+  :is(.ct__grid, .ct__list, .empty-state) {
     margin-inline: var(--page-gutter);
     border-radius: var(--radius-lg);
     background: var(--bg-raised);

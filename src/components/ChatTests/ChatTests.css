@@ -112,15 +112,16 @@
 /* ——— Строки как в библиотеке: круглая иллюстрация с меткой состояния, название, описание и сведения ——— */
 .status-row {
   position: relative;
-  /* Метка на углу значка: круг 20, вокруг него в значке прозрачный зазор (как у метки «в сети» и сердечка в меню) */
-  --presence-size: var(--space-5);
-  --presence-inset: 0px;
-  --presence-center: calc(var(--presence-inset) + var(--presence-size) / 2);
+  /* Метка на углу значка: круг 20, вокруг него в значке прозрачный зазор */
+  --badge-size: var(--space-5);
+  --badge-gap: 2px;
+  --badge-inset: 0px;
+  --badge-center: calc(var(--badge-inset) + var(--badge-size) / 2);
 }
 
 .status-row .test-card__avatar {
-  -webkit-mask-image: radial-gradient(circle at calc(100% - var(--presence-center)) var(--presence-center), transparent calc(var(--presence-size) / 2 + var(--presence-gap)), var(--palette-black) calc(var(--presence-size) / 2 + var(--presence-gap) + 0.5px));
-  mask-image: radial-gradient(circle at calc(100% - var(--presence-center)) var(--presence-center), transparent calc(var(--presence-size) / 2 + var(--presence-gap)), var(--palette-black) calc(var(--presence-size) / 2 + var(--presence-gap) + 0.5px));
+  -webkit-mask-image: radial-gradient(circle at calc(100% - var(--badge-center)) var(--badge-center), transparent calc(var(--badge-size) / 2 + var(--badge-gap)), var(--palette-black) calc(var(--badge-size) / 2 + var(--badge-gap) + 0.5px));
+  mask-image: radial-gradient(circle at calc(100% - var(--badge-center)) var(--badge-center), transparent calc(var(--badge-size) / 2 + var(--badge-gap)), var(--palette-black) calc(var(--badge-size) / 2 + var(--badge-gap) + 0.5px));
 }
 
 .status-row .test-card__avatar::before {
@@ -129,12 +130,12 @@
 
 .status-row__badge {
   position: absolute;
-  top: calc(50% - var(--size-avatar) / 2 + var(--presence-inset));
-  left: calc(var(--row-pad-x) + var(--size-avatar) - var(--presence-inset) - var(--presence-size));
+  top: calc(50% - var(--size-avatar) / 2 + var(--badge-inset));
+  left: calc(var(--row-pad-x) + var(--size-avatar) - var(--badge-inset) - var(--badge-size));
   display: grid;
   place-items: center;
-  width: var(--presence-size);
-  height: var(--presence-size);
+  width: var(--badge-size);
+  height: var(--badge-size);
   border-radius: var(--radius-full);
   color: var(--palette-white);
   pointer-events: none;

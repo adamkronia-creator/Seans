@@ -1,7 +1,7 @@
 import { ProseText } from '../../components/Prose/ProseText';
-import { contactPresence } from '../../data/contacts';
+import { presenceLabel } from '../../data/contacts';
 import { anchorToggle } from '../../utils/anchorToggle';
-import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Collapse } from '../../components/Collapse/Collapse';
 import { ContactSheetsHost } from './ContactSheetsHost';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
@@ -15,7 +15,8 @@ import { useStoryAuthors } from '../../data/stories';
 import { setArchived, setBlockedMany, setMutedMany, setPinnedMany, setSubscribed, useChat, useMessages } from '../../data/chatStore';
 import { countOf, useClientData } from '../../data/clientStore';
 import { PERSON_PROFILES } from '../../data/contactProfiles';
-import { Avatar } from '../../components/Avatar/Avatar';
+import { LoadingImage } from '../../components/Skeleton/LoadingImage';
+import { useContactPortrait } from './useContactPortrait';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import { isWhiteBackground } from '../../utils/appearance';
 import { goBack, navigate, useRoute } from '../../router';
@@ -49,6 +50,24 @@ import './ContactPage.css';
 
 export type ContactSheet = 'edit' | 'gift' | 'report' | 'delete' | 'clear' | 'block';
 
+/** Сохраняем исходные контуры Solar. Цвета линии и свечения задаёт само поле. */
+function ContactIcon({ field, children }: { field: string; children: ReactNode }) {
+  const gradient = useId();
+  return (
+    <span className="ct__icon" data-field={field} aria-hidden="true" style={{ '--field-stroke': `url(#${gradient})` } as CSSProperties}>
+      <svg width="0" height="0">
+        <defs>
+          <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22">
+            <stop stopColor="var(--icon-from)" />
+            <stop offset="1" stopColor="var(--icon-to)" />
+          </linearGradient>
+        </defs>
+      </svg>
+      {children}
+    </span>
+  );
+}
+
 /** Карточка собеседника в личном чате или по нажатию на автора сообщения в группе. */
 export function ContactPage({ chatId }: { chatId: string }) {
   const chat = useChat(chatId);
@@ -62,6 +81,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
   const moreInfoId = useId();
   // Экран профиля: на нём лежит просмотр историй
   const [screen, setScreen] = useState<HTMLElement | null>(null);
+  useContactPortrait(white ? screen : null);
   const groups = useMessages(chatId);
   const stories = useStoryAuthors().find((a) => a.id === chatId)?.stories ?? [];
   const links = useMemo(() => [...linksIn(groups), ...(SHARED_LINKS[chatId] ?? [])], [groups, chatId]);
@@ -80,7 +100,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
   );
 
   if (!chat) return <section className="fp ct" />;
-  const { online, label: status } = contactPresence(chat);
+  const status = presenceLabel(chat);
   const personal = PERSON_PROFILES[chatId]?.fields ?? [];
 
   const copy = (text: string, done: string) => {
@@ -156,11 +176,16 @@ export function ContactPage({ chatId }: { chatId: string }) {
   return (
     <section ref={setScreen} className={`fp ct ct--contact${white ? ' test-document' : ''}`}>
       {white && <TestWallpaper />}
-      <header className="nav-row fp__header ct__bar">
+      <header className={white ? 'ct__controls' : 'fp__header ct__bar'}>
         <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
           <IconBackMk />
         </button>
-        <span className="nav-caption">Контакт</span>
+        {white && (
+          <div className="ct__compact" aria-hidden="true">
+            <strong>{chat.name}</strong>
+            <span>{status}</span>
+          </div>
+        )}
         <button
           type="button"
           className="fp__back"
@@ -177,9 +202,11 @@ export function ContactPage({ chatId }: { chatId: string }) {
         <div className="ct__summary">
           <div className="ct__hero">
             {white ? (
-              <button type="button" className="ct__avatar" aria-label={`Открыть профиль: ${chat.name}`} onClick={openProfile}>
-                <Avatar src={chat.avatar || initialsAvatar(chat.name, chat.id)} online={online} />
-              </button>
+              <div className="ct__portrait">
+                <button type="button" className="ct__avatar" aria-label={`Открыть профиль: ${chat.name}`} onClick={openProfile}>
+                  <LoadingImage src={chat.avatar || initialsAvatar(chat.name, chat.id)} alt="" />
+                </button>
+              </div>
             ) : (
               <div className="ct__photo">
                 {chat.avatar ? <img src={heroAvatar(chat.avatar)} alt="" /> : <span className="ct__photo-empty" />}
@@ -213,9 +240,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
                 {rows.map((row) => {
                   const body = (
                     <>
-                      <span className="ct__icon" aria-hidden="true">
-                        {row.icon}
-                      </span>
+                      <ContactIcon field={row.key}>{row.icon}</ContactIcon>
                       <span className="ct__text">
                         <span className="ct__label">{row.label}</span>
                         <span className="ct__value">{row.value}</span>
@@ -242,13 +267,13 @@ export function ContactPage({ chatId }: { chatId: string }) {
           {personal.length > 0 && (
             <div className="ts-desc-unit ct__personal">
               <section className="profile__card" aria-labelledby="contact-info">
-                <header className="profile__card-head">
-                  <h2 id="contact-info" className="profile__card-title">{white ? personal[0].label : 'Личная информация'}</h2>
+                <header className={white ? 'visually-hidden' : 'profile__card-head'}>
+                  <h2 id="contact-info" className="profile__card-title">Личная информация</h2>
                 </header>
                 <ul className="profile__fields">
                   <li>
                     <div className="profile__field person__field">
-                      {!white && <span className="profile__field-label">{personal[0].label}</span>}
+                      <span className="profile__field-label">{personal[0].label}</span>
                       <span className="profile__field-value"><ProseText text={personal[0].value} /></span>
                     </div>
                   </li>

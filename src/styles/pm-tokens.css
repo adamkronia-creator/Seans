@@ -16,6 +16,7 @@
   --bg-subtle: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));
   --bg-scrim: color-mix(in srgb, var(--palette-black) 40%, transparent);
   --text-primary: var(--palette-black);
+  --story-ink: #10233b;
   --icon-action: var(--palette-black); /* значки кнопок шапок (поиск, назад, меню): чёрные, не --text-primary */
   --text-secondary: color-mix(in srgb, var(--palette-black) 71%, var(--palette-white));
   --text-secondary-on-dark: color-mix(in srgb, var(--palette-white) 82%, transparent);
@@ -33,9 +34,6 @@
   --picked-badge: linear-gradient(155deg, #22d577, #00ae70 90%);
   --error-text: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
   --chat-unread-text: var(--palette-white);
-  --presence-online: var(--palette-green);
-  --presence-session: color-mix(in srgb, var(--palette-orange) 61%, var(--palette-black));
-  --presence-offline: color-mix(in srgb, var(--palette-black) 71%, var(--palette-white));
   --shadow-lg: 0 2px 6px color-mix(in srgb, var(--palette-black) 8%, transparent), 0 12px 32px -4px color-mix(in srgb, var(--palette-black) 16%, transparent);
   --focus-ring: 0 0 0 2px color-mix(in srgb, var(--palette-black) 5%, var(--palette-white)), 0 0 0 4px var(--palette-action-blue);
 

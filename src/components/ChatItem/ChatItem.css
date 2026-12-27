@@ -3,7 +3,6 @@
  * Отступы и размеры — только токены сетки 4; поля и зазор строки общие с остальными списками (styles/layout.css).
  */
 .chat-item {
-  --ring: var(--bg-canvas); /* кольцо точки присутствия — цвет подложки строки */
   --avatar-size: var(--size-avatar);
 }
 
@@ -37,17 +36,15 @@
   user-select: none;
 }
 
-/* Нажатие и наведение мышью: заливка bg-subtle на всю ширину, кольцо присутствия берёт тот же цвет */
+/* Нажатие и наведение мышью: заливка bg-subtle на всю ширину */
 button.chat-item__button:active,
 button.chat-item__button[data-pressed] {
   --chat-item-bg: var(--bg-subtle);
-  --ring: var(--bg-subtle);
 }
 
 @media (hover: hover) {
   button.chat-item__button:hover {
     --chat-item-bg: var(--bg-subtle);
-    --ring: var(--bg-subtle);
   }
 }
 
@@ -68,8 +65,6 @@ button.chat-item__button[data-pressed] {
   --avatar-size: var(--list-avatar-size);
   --row-gap: var(--space-4);
   --row-pad-y: var(--space-2);
-  --presence-inset: calc(var(--space-1) + var(--presence-gap));
-  --presence-center: calc(var(--presence-inset) + var(--presence-size) / 2);
 }
 
 .chat-list .chat-item__body {
@@ -187,7 +182,7 @@ button.chat-item__button[data-pressed] {
   transform: none;
 }
 
-/* Галочка стоит в правом нижнем углу аватара, вокруг неё в картинке прозрачный вырез (как у точки присутствия), а не тёмное кольцо */
+/* Галочка стоит в правом нижнем углу аватара, вокруг неё в картинке прозрачный вырез, а не тёмное кольцо */
 .chat-item--selected .avatar__img,
 .chat-item--selected .avatar__icon {
   -webkit-mask-image: radial-gradient(circle at calc(100% - var(--space-5) / 2) calc(100% - var(--space-5) / 2), transparent calc(var(--space-5) / 2 + 2px), var(--palette-black) calc(var(--space-5) / 2 + 2.5px));

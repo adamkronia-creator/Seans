@@ -217,7 +217,7 @@ export function GroupAdminRightsPage({ chatId, memberId }: { chatId: string; mem
       footer={editable ? { label: isAdmin ? 'Сохранить' : 'Назначить', onClick: save } : null}
     >
       <Card>
-        <PersonRow id={memberId} presence={false} note={roleName(target, info)} />
+        <PersonRow id={memberId} note={roleName(target, info)} />
       </Card>
       <Card heading="Что может администратор" hint={editable ? undefined : 'Права меняет владелец или администратор с правом назначать других.'}>
         {RIGHT_LABELS[info.kind].map(({ key, label }) => (

@@ -34,7 +34,6 @@
   --chat-unread-text: var(--palette-white);
   --border-focus: var(--palette-blue);
   --focus-ring: 0 0 0 2px var(--palette-white), 0 0 0 4px var(--palette-blue);
-  --presence-online: var(--palette-green); /* точка «в сети» */
   /* Градиент для «Архивов», «Избранного» и выбранного чипса */
   --grad-circle: var(--accent-gradient-circle);
   --grad-chip-active: var(--accent-gradient-chip);
@@ -61,11 +60,10 @@
   --color-stroke: var(--border-subtle);
   --color-divider: var(--divider);
   --color-red-text: var(--error-text);
-  --color-success: var(--presence-online);
+  --color-success: var(--palette-green);
   --color-ink-on-pastel: var(--action-primary-text);
   --tone-chat: var(--grad-chip-active); /* выбранный чипс — градиент акцента */
   --shadow-float: var(--shadow-lg);
-  --ring: var(--bg-canvas); /* кольцо точки присутствия: цвет подложки */
   --icon-stroke: 1.5px;
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -473,39 +471,6 @@ html:has([data-pm]) body {
   height: 0;
   margin: var(--space-2) 0 0;
   background: none;
-}
-
-/* Метка «в сети»: 8 px в 4 от краёв, центр на окружности аватара (24 · (1 − cos 45°) ≈ 7 от краёв; метка стоит центром в 8, отличие меньше пикселя).
-   Кольца нет: фото вокруг метки вырезано полностью прозрачным зазором 2 px (толщина линии, не отступ), так что между меткой и фото виден только фон экрана */
-[data-pm] {
-  --presence-size: var(--space-2);
-  --presence-gap: 2px;
-  --presence-inset: var(--space-1);
-  --presence-center: calc(var(--presence-inset) + var(--presence-size) / 2);
-}
-
-[data-pm] .avatar__presence {
-  top: var(--presence-inset);
-  right: var(--presence-inset);
-  bottom: auto;
-  width: var(--presence-size);
-  height: var(--presence-size);
-  box-shadow: none;
-}
-
-[data-pm] .avatar:has(> .avatar__presence) > .avatar__img {
-  -webkit-mask-image: radial-gradient(circle at calc(100% - var(--presence-center)) var(--presence-center), transparent calc(var(--presence-size) / 2 + var(--presence-gap)), var(--palette-black) calc(var(--presence-size) / 2 + var(--presence-gap) + 0.5px));
-  mask-image: radial-gradient(circle at calc(100% - var(--presence-center)) var(--presence-center), transparent calc(var(--presence-size) / 2 + var(--presence-gap)), var(--palette-black) calc(var(--presence-size) / 2 + var(--presence-gap) + 0.5px));
-}
-
-/* Выбранный чат с точкой присутствия: вырезы под точку и под галочку работают вместе (маска присутствия иначе перекрывала бы маску галочки) */
-[data-pm] .chat-item--selected .avatar:has(> .avatar__presence) > .avatar__img {
-  -webkit-mask-image: radial-gradient(circle at calc(100% - var(--presence-center)) var(--presence-center), transparent calc(var(--presence-size) / 2 + var(--presence-gap)), var(--palette-black) calc(var(--presence-size) / 2 + var(--presence-gap) + 0.5px)),
-    radial-gradient(circle at calc(100% - var(--space-5) / 2) calc(100% - var(--space-5) / 2), transparent calc(var(--space-5) / 2 + 2px), var(--palette-black) calc(var(--space-5) / 2 + 2.5px));
-  mask-image: radial-gradient(circle at calc(100% - var(--presence-center)) var(--presence-center), transparent calc(var(--presence-size) / 2 + var(--presence-gap)), var(--palette-black) calc(var(--presence-size) / 2 + var(--presence-gap) + 0.5px)),
-    radial-gradient(circle at calc(100% - var(--space-5) / 2) calc(100% - var(--space-5) / 2), transparent calc(var(--space-5) / 2 + 2px), var(--palette-black) calc(var(--space-5) / 2 + 2.5px));
-  -webkit-mask-composite: source-in;
-  mask-composite: intersect;
 }
 
 [data-pm] button.chat-item__button:active,

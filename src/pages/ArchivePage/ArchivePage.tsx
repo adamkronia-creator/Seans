@@ -48,7 +48,7 @@ export function ArchivePage() {
         {chats.length > 0 ? (
           <ul ref={rows} className="chat-list archive__list">
             {chats.map((chat) => (
-              <ChatItem key={chat.id} chat={chat} hidePresence onClick={open} onLongPress={openMenu} />
+              <ChatItem key={chat.id} chat={chat} onClick={open} onLongPress={openMenu} />
             ))}
           </ul>
         ) : (

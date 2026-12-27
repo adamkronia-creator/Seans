@@ -4,7 +4,7 @@
  */
 
 /** Исходные семь пар цветов для градиентов аватарок, от верхнего края к нижнему. */
-const GRADIENTS: Array<[string, string]> = [
+export const AVATAR_GRADIENTS: Array<[string, string]> = [
   ['#FF885E', '#FF516A'],
   ['#FFCD6A', '#FFA85C'],
   ['#82B1FF', '#665FFF'],
@@ -18,7 +18,7 @@ const GRADIENTS: Array<[string, string]> = [
 export function colorIndex(seed: string): number {
   let hash = 0;
   for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  return hash % GRADIENTS.length;
+  return hash % AVATAR_GRADIENTS.length;
 }
 
 /** Инициалы: первые буквы первых двух слов; эмодзи, знаки и цифры в начале слов пропускаются (цифры берутся, если букв нет) */
@@ -56,7 +56,7 @@ export function initialsAvatar(name: string, seed: string = name): string {
   const key = `${name}\u0000${seed}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const [from, to] = GRADIENTS[colorIndex(seed)];
+  const [from, to] = AVATAR_GRADIENTS[colorIndex(seed)];
   const text = initialsOf(name).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const size = Array.from(text).length > 1 ? 52 : 60;
   const piece = { from, to, text, size };

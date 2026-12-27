@@ -134,6 +134,49 @@ def check_emoji(page):
     expect(panel).to_have_count(0)
 
 
+def check_contact(browser, url):
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+    page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
+    page.goto(url)
+    top = page.locator('[data-layer=top]')
+    top.locator('.chat__peer .avatar').tap()
+    photo = top.locator('.ct__avatar')
+    scroll = top.locator('.ct__scroll')
+    compact = top.locator('.ct__compact')
+    expect(photo).to_have_css('width', '390px')
+    expect(compact).to_be_hidden()
+    page.evaluate('document.fonts.ready')
+    # В середине движения портрет уже сужается. Высота ленты остаётся прежней.
+    distance = top.locator('.ct__portrait').evaluate('el => el.offsetHeight')
+    height = scroll.evaluate('el => el.scrollHeight')
+    scroll.evaluate('(el, y) => el.scrollTop = y', distance / 2)
+    page.wait_for_function("""() => {
+        const width = document.querySelector('.ct__avatar').offsetWidth;
+        return width < 390 && width > 96;
+    }""")
+    scroll.evaluate('(el, y) => el.scrollTop = y', distance)
+    expect(photo).to_have_css('width', '96px')
+    expect(photo).to_have_css('height', '96px')
+    expect(photo).to_have_css('border-radius', '50%')
+    assert scroll.evaluate('el => el.scrollHeight') == height
+    scroll.evaluate('el => el.scrollTop = el.scrollHeight')
+    expect(compact).to_be_visible()
+    expect(compact.locator('strong')).to_have_text(top.locator('.ct__name').text_content())
+    tiles = top.locator('.ct__story')
+    expect(tiles).to_have_count(3)
+    assert tiles.evaluate_all("""els => els.every(el => Math.abs(el.clientWidth - el.clientHeight) <= 1)
+        && els[0].getBoundingClientRect().left === 0
+        && Math.abs(els[2].getBoundingClientRect().right - innerWidth) <= 1""")
+    background = tiles.first.evaluate('el => getComputedStyle(el).backgroundImage')
+    tiles.first.tap()
+    expect(page.locator('.story-view')).to_have_css('background-image', background)
+    page.locator('.story-view__close').tap()
+    scroll.evaluate('el => el.scrollTop = 0')
+    expect(compact).to_be_hidden()
+    expect(photo).to_have_css('width', '390px')
+    page.close()
+
+
 if __name__ == '__main__':
     dist = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[1] / 'dist')
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(StaticFiles, directory=dist)) as server, sync_playwright() as pw:
@@ -149,7 +192,8 @@ if __name__ == '__main__':
         check_tall_history(browser, page.url)
         check_messages(page)
         check_emoji(page)
+        check_contact(browser, f'http://127.0.0.1:{server.server_port}/#/chat/maxim')
         assert not errors, errors
         browser.close()
         server.shutdown()
-        print('Подгрузка истории и навигация с клавиатуры проверены')
+        print('Подгрузка истории, навигация с клавиатуры и карточка собеседника проверены')

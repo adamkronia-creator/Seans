@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { CHATS, CURRENT_USER } from './chats';
+import { AVATAR_GRADIENTS } from '../utils/initialsAvatar';
 
 /** Одна история: текст на цветном фоне (номер фона — в STORY_BACKGROUNDS) */
 export interface Story {
@@ -24,16 +25,10 @@ export interface StoryFolder {
   storyIds: string[];
 }
 
-/** Фоны историй: мягкие градиенты в тон приложению */
-export const STORY_BACKGROUNDS = [
-  ['blue', 'slate'],
-  ['orange', 'pink'],
-  ['green', 'blue'],
-  ['slate', 'magenta'],
-  ['slate', 'blue'],
-].map(([start, end], index) => {
-  const weight = index === 4 ? 36 : 68;
-  return `linear-gradient(160deg, color-mix(in srgb, var(--palette-${start}) ${weight}%, var(--palette-black)), color-mix(in srgb, var(--palette-${end}) ${weight}%, var(--palette-black)))`;
+/** Пары цветов аватаров групп и каналов. Номера фонов сохранённых историй остаются прежними. */
+export const STORY_BACKGROUNDS = [5, 0, 4, 6, 2].map(index => {
+  const [from, to] = AVATAR_GRADIENTS[index];
+  return `linear-gradient(160deg, color-mix(in srgb, ${from} 78%, white), color-mix(in srgb, ${to} 78%, white))`;
 });
 
 const SEEN_KEY = 'seans.stories.seen';

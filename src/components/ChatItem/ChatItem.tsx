@@ -26,15 +26,14 @@ interface ChatItemProps {
   selected?: boolean;
   /** Причина, по которой сейчас нельзя переслать сообщение в эту группу. */
   disabledReason?: string;
-  hidePresence?: boolean;
   story?: { unseen: number; onOpen: (anchor: HTMLElement) => void };
 }
 
 /**
- * Строка списка чатов (ChatListItem системы мессенджера, раскладка как в Telegram): аватар с присутствием, имя и время,
+ * Строка списка чатов (ChatListItem системы мессенджера, раскладка как в Telegram): аватар, имя и время,
  * превью и справа счётчик непрочитанных или значок закрепа. Размер аватара, поля и высота строки заданы токенами сетки 4 в ChatItem.css.
  */
-export function ChatItem({ chat, onClick, onLongPress, selected = false, disabledReason, hidePresence = false, story }: ChatItemProps) {
+export function ChatItem({ chat, onClick, onLongPress, selected = false, disabledReason, story }: ChatItemProps) {
   const draft = useDraft(chat.id).trim();
   const typing = useTyping(chat.id);
   const alternate = chat.blocked ? null : draft
@@ -64,7 +63,7 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, disable
       </li>
     );
   }
-  const avatar = <Avatar src={chat.avatar} alt="" presence={!hidePresence && chat.online ? 'online' : undefined} />;
+  const avatar = <Avatar src={chat.avatar} alt="" />;
   const chatButton = (
     <button type="button" className="chat-item__button" disabled={!!disabledReason} onClick={(e) => !swallow(e) && onClick?.(chat)} {...handlers}>
       {!story && avatar}

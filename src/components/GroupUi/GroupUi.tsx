@@ -227,11 +227,10 @@ export function Pill({ children, tone = 'quiet' }: { children: ReactNode; tone?:
 // ---------------------------------------------------------------- люди
 
 /** Аватар человека: у самого пользователя актуальное фото профиля, у остальных — из справочника (или цветные инициалы) */
-export function PersonAvatar({ id, size = 48, presence }: { id: string; size?: number; presence?: boolean }) {
+export function PersonAvatar({ id, size = 48 }: { id: string; size?: number }) {
   const mine = useAvatarSrc();
   const src = id === ME ? mine || avatarOf(ME) : avatarOf(id);
-  const online = presence && (id === ME || Boolean(contactOf(id)?.online));
-  return <Avatar src={src} size={size} presence={online ? 'online' : undefined} />;
+  return <Avatar src={src} size={size} />;
 }
 
 /** Имя для списка: у самого пользователя имя из профиля */
@@ -250,11 +249,10 @@ interface PersonRowProps {
   end?: ReactNode;
   chevron?: boolean;
   onClick?: () => void;
-  presence?: boolean;
 }
 
 /** Строка человека: аватар 48, имя, статус; в режиме выбора слева круглая отметка */
-export function PersonRow({ id, note, pills, check, end, chevron, onClick, presence = true }: PersonRowProps) {
+export function PersonRow({ id, note, pills, check, end, chevron, onClick }: PersonRowProps) {
   const name = usePersonName(id);
   const status = note ?? (id === ME ? 'Вы' : presenceLabel({ id, online: contactOf(id)?.online }));
   return (
@@ -266,7 +264,7 @@ export function PersonRow({ id, note, pills, check, end, chevron, onClick, prese
       ariaLabel={check === undefined ? undefined : name}
       lead={
         <span className="gu-pick">
-          <PersonAvatar id={id} presence={presence && !check} />
+          <PersonAvatar id={id} />
           {check !== undefined && (
             <span className="gu-pick__badge" data-on={check || undefined} aria-hidden="true">
               <IconCheck />
@@ -295,7 +293,7 @@ export function ChosenChips({ ids, onRemove, none = 'Выберите людей
       {ids.length === 0 && <p className="gu-chosen__none">{none}</p>}
       {ids.map((id) => (
         <button key={id} type="button" className="gu-chosen__chip" aria-label={`Убрать: ${nameOf(id)}`} onClick={() => onRemove(id)}>
-          <PersonAvatar id={id} size={isWhiteBackground() ? 32 : 40} presence={false} />
+          <PersonAvatar id={id} size={isWhiteBackground() ? 32 : 40} />
           <span className="gu-chosen__name">{firstNameOf(id)}</span>
         </button>
       ))}
