@@ -1,10 +1,11 @@
-import { session, savedHistory, persistDialogs, forgetDialog, forgetDialogResult } from './chatSession';
+import { afterHistorySaved, session, savedHistory, persistDialogs, forgetDialog, forgetDialogResult } from './chatSession';
 import { useSyncExternalStore } from 'react';
 import { CHATS, type Chat } from './chats';
 import { ROLE_MAX } from './roles';
 import { MESSAGES, type Message, type MessageGroup } from './messages';
 import { firstNameOf, type Contact } from './contacts';
 import { journalDate, readTaskStorage, writeTaskStorage } from './taskJournal';
+import { hasVisibleText } from '../utils/messageText';
 
 // Общее состояние: список чатов и переписки. Список и открытый чат видят одни и те же данные.
 let messages: Record<string, MessageGroup[]> = { ...MESSAGES };
@@ -34,6 +35,15 @@ const JOURNAL_MESSAGES = 'seans-task-journal-messages-v1';
 const savedJournal = readTaskStorage<Record<string, Record<string, Message | null>>>(JOURNAL_MESSAGES, {});
 let nextId = session?.nextId ?? 1000;
 
+// Если запись индекса не удалась, переписка может быть новее счётчика.
+// Повтор номера отредактировал бы или удалил сразу два сообщения.
+function reserveId(id: string) {
+  if (/^\d+$/.test(id)) nextId = Math.max(nextId, Number(id) + 1);
+}
+for (const groups of Object.values(messages)) {
+  for (const group of groups) for (const message of group.messages) reserveId(message.id);
+}
+
 for (const [chatId, saved] of Object.entries(savedJournal)) {
   const groups = messages[chatId] ?? [];
   const original = new Set(groups.flatMap((group) => group.messages.map((message) => message.id)));
@@ -49,7 +59,7 @@ for (const [chatId, saved] of Object.entries(savedJournal)) {
     })).filter((group) => group.messages.length > 0),
   };
   for (const [id, message] of Object.entries(saved)) {
-    if (/^\d+$/.test(id)) nextId = Math.max(nextId, Number(id) + 1);
+    reserveId(id);
     if (message && !original.has(id)) {
       const date = message.createdAt ? journalDate(new Date(message.createdAt)) : undefined;
       const label = date && date !== journalDate(new Date()) ? date : 'Сегодня';
@@ -366,6 +376,7 @@ export function receiveMessage(chatId: string, content: Pick<Message, 'text' | '
 
 /** Что хранилище групп добавляет к отправляемому сообщению (просмотры и подпись поста) и что делает после отправки (ответы участников) */
 interface SendHooks {
+  canSend: (chatId: string) => boolean;
   decorate: (chatId: string) => Partial<Message>;
   after: (chatId: string, id: string, text: string) => void;
 }
@@ -417,9 +428,9 @@ const SIMULATE_TYPING = true;
  * С `test` уходит карточка теста: текст в ней необязателен. Возвращает номер нового сообщения (пост канала по нему уходит в другие сети).
  */
 export function sendMessage(chatId: string, rawText: string, replyTo?: string, test?: Pick<Message, 'test' | 'testKind' | 'testOptions' | 'toSelf' | 'task' | 'taskOptions' | 'buttons' | 'forwarded' | 'image' | 'file'>): string | undefined {
-  if (getChat(chatId)?.blocked) return;
+  if (getChat(chatId)?.blocked || sendHooks?.canSend(chatId) === false) return;
   const text = rawText.trim();
-  if (!text && !test) return undefined;
+  if (!hasVisibleText(text) && !test?.test && !test?.task && !test?.image && !test?.file && !test?.buttons?.length) return;
 
   const id = String(nextId++);
   const recurring = test?.taskOptions?.permanent;
@@ -434,8 +445,10 @@ export function sendMessage(chatId: string, rawText: string, replyTo?: string, t
   setPreview(chatId);
   emit();
 
-  setTimeout(() => patchMessage(chatId, id, { status: 'sent' }), 500);
-  setTimeout(() => patchMessage(chatId, id, { status: 'read' }), 1400);
+  afterHistorySaved(chatId, () => {
+    setTimeout(() => patchMessage(chatId, id, { status: 'sent' }), 500);
+    setTimeout(() => patchMessage(chatId, id, { status: 'read' }), 1400);
+  });
   sendHooks?.after(chatId, id, text);
   // Собеседник иногда отвечает реакцией на ваше сообщение (в «Избранном» собеседника нет)
   const peer = chats.find((c) => c.id === chatId);

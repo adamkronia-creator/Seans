@@ -22,14 +22,14 @@ const bundle = await build({
   } }],
 });
 
-function fixture({ writable = true } = {}) {
+function fixture({ writable = true, fail = () => false } = {}) {
   const values = new Map();
   const sessionStorage = {
     get length() { return values.size; },
     key: i => Array.from(values.keys())[i] ?? null,
     getItem: key => values.get(key) ?? null,
     setItem(key, value) {
-      if (!writable) throw new Error('Storage unavailable');
+      if (!writable || fail(key)) throw new Error('Storage unavailable');
       values.set(key, value);
     },
     removeItem: key => values.delete(key),
@@ -55,6 +55,88 @@ test('Прочтение синхронизируется с превью, те�
   assert.equal(next.getDraft('vera'), 'Новый абзац\nПродолжение');
   assert.equal(next.getChat('maxim').lastMessage, 'Проверка');
   assert.notEqual(next.sendMessage('maxim', 'Ещё одно'), id);
+});
+
+test('Отказ записи истории сохраняет последнюю копию, повтор записывает всё без повторной отправки', () => {
+  let full = false;
+  const load = fixture({ fail: key => full && key.endsWith(':history:vera') });
+  const store = load();
+  store.clearHistory(['vera']);
+  const first = store.sendMessage('vera', 'Первое');
+  full = true;
+  const second = store.sendMessage('vera', 'Второе');
+  store.updateMessage('vera', second, { text: 'Обновлённое' });
+  store.advance(1400);
+  assert.equal(store.getMessages('vera').at(-1).messages.at(-1).status, 'sending');
+  const list = s => Array.from(s.getMessages('vera').flatMap(g => g.messages), m => [m.id, m.text]);
+  assert.equal(store.hasDialogSaveError('vera'), true);
+  assert.equal(store.hasDialogSaveError('maxim'), false);
+  assert.deepEqual(list(load()), [[first, 'Первое']]);
+  store.retryDialogSave('vera');
+  assert.equal(store.hasDialogSaveError('vera'), true);
+  full = false;
+  store.retryDialogSave('vera');
+  assert.equal(store.hasDialogSaveError('vera'), false);
+  assert.deepEqual(list(load()), [[first, 'Первое'], [second, 'Обновлённое']]);
+  assert.deepEqual(list(store), list(load()));
+  store.advance(1400);
+  assert.equal(store.getMessages('vera').at(-1).messages.at(-1).status, 'read');
+});
+
+test('Ошибки черновика и индекса видны до успешного сохранения, очистка отменяет отложенную запись', () => {
+  let full = false;
+  const load = fixture({ fail: key => full && /:(index|draft:vera|history:vera)$/.test(key) });
+  const store = load();
+  store.saveDraft('vera', 'Первая версия');
+  full = true;
+  store.saveDraft('vera', 'Следующая');
+  assert.equal(load().getDraft('vera'), 'Первая версия');
+  assert.equal(store.hasDialogSaveError('vera'), true);
+  store.sendMessage('vera', 'Сообщение');
+  assert.equal(store.hasDialogSaveError('maxim'), true);
+  full = false;
+  store.retryDialogSave('vera');
+  assert.equal(store.hasDialogSaveError('maxim'), false);
+  assert.equal(load().getDraft('vera'), 'Следующая');
+  assert.equal(load().getChat('vera').lastMessage, 'Сообщение');
+  full = true;
+  store.sendMessage('vera', 'Удалить');
+  store.clearHistory(['vera']);
+  full = false;
+  store.retryDialogSave('vera');
+  assert.equal(load().getMessages('vera').length, 0);
+  assert.equal(load().getDraft('vera'), '');
+});
+
+test('При отсутствии или отставании индекса номера сообщений берутся с учётом всей истории', () => {
+  for (const withIndex of [false, true]) {
+    let full = !withIndex;
+    const load = fixture({ fail: key => full && key.endsWith(':index') });
+    const store = load();
+    if (withIndex) store.sendMessage('maxim', 'До сбоя');
+    full = true;
+    const first = store.sendMessage('vera', 'Первое');
+    const last = store.sendMessage('maxim', 'В другом чате');
+    full = false;
+    const next = load();
+    const second = next.sendMessage('vera', 'Второе');
+    assert.ok(Number(second) > Number(last));
+    next.updateMessage('vera', second, { text: 'Правка' });
+    next.deleteMessage('vera', second);
+    assert.equal(next.getMessages('vera').at(-1).messages.at(-1).id, first);
+    assert.equal(next.getChat('vera').lastMessage, 'Первое');
+  }
+});
+
+test('Невидимый текст не отправляется, составные эмодзи и вложения без подписи сохраняются', () => {
+  const store = fixture()();
+  for (const text of [' ', '\u200b', ' \u200c\u200d\u2060\uFEFF\uFE0F\n']) {
+    assert.equal(store.sendMessage('vera', text), undefined);
+  }
+  const text = '👩🏽‍💻 👨‍👩‍👧‍👦 ❤️';
+  assert.ok(store.sendMessage('vera', text));
+  assert.equal(store.getChat('vera').lastMessage, text);
+  assert.ok(store.sendMessage('vera', '', undefined, { image: 'blob:example' }));
 });
 
 test('Удаление единственного сообщения очищает текст, время и статус', () => {

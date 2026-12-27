@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { EmojiGroupId } from '../../data/emojiSet';
 import { reducedMotion } from '../../utils/swipe';
 import './EmojiPanel.css';
@@ -19,6 +19,7 @@ const GROUPS: Record<EmojiGroupId | 'recent', { tab: string; title: string }> = 
 
 const RECENT_KEY = 'seans-emoji-recent';
 const RECENT_MAX = 24;
+const COLUMNS = 8;
 
 const readRecent = (): string[] => {
   try {
@@ -39,17 +40,18 @@ const writeRecent = (list: string[]) => {
 
 interface EmojiPanelProps {
   onPick: (emoji: string) => void;
+  keyboardNavigation?: boolean;
 }
 
 // Заголовки и высоты категорий остаются в ленте для точных переходов.
 // В DOM нужны только кнопки видимых категорий и небольшого запаса рядом.
-function EmojiGrid({ emojis, active, onPick }: {
+function EmojiGrid({ emojis, active, onPick, keyboardNavigation }: EmojiPanelProps & {
   emojis: string[];
   active: boolean;
-  onPick: (emoji: string) => void;
 }) {
   const grid = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
+  const [cursor, setCursor] = useState(0);
   useEffect(() => {
     const node = grid.current;
     if (!node) return;
@@ -64,10 +66,35 @@ function EmojiGrid({ emojis, active, onPick }: {
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+  const navigate = (event: KeyboardEvent<HTMLDivElement>) => {
+    const buttons = event.currentTarget.children;
+    const index = Array.prototype.indexOf.call(buttons, event.target);
+    if (index < 0) return;
+    const last = buttons.length - 1;
+    let next: number;
+    switch (event.key) {
+      case 'ArrowLeft': next = Math.max(0, index - 1); break;
+      case 'ArrowRight': next = Math.min(last, index + 1); break;
+      case 'ArrowDown': next = Math.min(last, index + COLUMNS); break;
+      case 'ArrowUp': next = index - COLUMNS; break;
+      case 'Home': next = 0; break;
+      case 'End': next = last; break;
+      default: return;
+    }
+    event.preventDefault();
+    if (next < 0) {
+      event.currentTarget.closest('.emoji-panel')?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus();
+    } else {
+      (buttons[next] as HTMLButtonElement).focus();
+    }
+  };
   return (
-    <div ref={grid} className="emoji-panel__grid" style={{ height: `calc(${Math.ceil(emojis.length / 8)} * var(--size-touch))` }}>
-      {(near || active) && emojis.map((emoji) => (
-        <button key={emoji} type="button" className="emoji-panel__item" onClick={() => onPick(emoji)}>
+    <div ref={grid} className="emoji-panel__grid" onKeyDown={keyboardNavigation ? navigate : undefined}
+      style={{ height: `calc(${Math.ceil(emojis.length / COLUMNS)} * var(--size-touch))` }}>
+      {(near || active) && emojis.map((emoji, index) => (
+        <button key={emoji} type="button" className="emoji-panel__item" onClick={() => onPick(emoji)}
+          tabIndex={keyboardNavigation ? (active && index === cursor ? 0 : -1) : undefined}
+          onFocus={keyboardNavigation ? () => setCursor(index) : undefined}>
           {emoji}
         </button>
       ))}
@@ -80,7 +107,8 @@ function EmojiGrid({ emojis, active, onPick }: {
  * Нажатие на вкладку прокручивает к категории, прокрутка подсвечивает вкладку текущей. «Недавние» запоминаются на устройстве.
  * Набор (≈1 900 знаков) подгружается при первом открытии, чтобы не утяжелять чат.
  */
-export function EmojiPanel({ onPick }: EmojiPanelProps) {
+export function EmojiPanel({ onPick, keyboardNavigation }: EmojiPanelProps) {
+  const uid = useId();
   const [groups, setGroups] = useState<{ id: EmojiGroupId; emojis: string[] }[] | null>(null);
   // Недавние читаются при открытии панели: пока она открыта, плитки под пальцем не прыгают
   const [recent] = useState<string[]>(readRecent);
@@ -90,6 +118,14 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
   const slide = useRef<Animation>();
   const moved = useRef(false);
   const tabs = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!keyboardNavigation || !groups) return;
+    const strip = tabs.current;
+    if (strip?.closest('.composer-wrap')?.querySelector('.composer__emoji:focus-visible')) {
+      strip.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus({ preventScroll: true });
+    }
+  }, [keyboardNavigation, groups]);
 
   useLayoutEffect(() => {
     const strip = tabs.current;
@@ -134,6 +170,24 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
     }
   };
 
+  const navigateTab = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next: number;
+    switch (event.key) {
+      case 'ArrowLeft': next = (index + ids.length - 1) % ids.length; break;
+      case 'ArrowRight': next = (index + 1) % ids.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = ids.length - 1; break;
+      case 'ArrowDown':
+        event.preventDefault();
+        section(ids[index])?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus();
+        return;
+      default: return;
+    }
+    event.preventDefault();
+    go(ids[next]);
+    (tabs.current?.children[next] as HTMLButtonElement)?.focus({ preventScroll: true });
+  };
+
   // Подсветка вкладки: последняя категория, чей заголовок уже дошёл до верха прокрутки
   const onScroll = () => {
     const box = scroller.current;
@@ -160,11 +214,15 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
   return (
     <div className="emoji-panel" data-no-swipe role="group" aria-label="Эмодзи">
       <div ref={tabs} className="emoji-panel__tabs" role="tablist" aria-label="Категории эмодзи">
-        {ids.map((id) => (
+        {ids.map((id, index) => (
           <button
             key={id}
             type="button"
             role="tab"
+            id={keyboardNavigation ? `${uid}-tab-${id}` : undefined}
+            aria-controls={keyboardNavigation ? `${uid}-panel-${id}` : undefined}
+            tabIndex={keyboardNavigation ? (current === id ? 0 : -1) : undefined}
+            onKeyDown={keyboardNavigation ? e => navigateTab(e, index) : undefined}
             aria-selected={current === id}
             aria-label={GROUPS[id].title}
             className={`emoji-panel__tab${current === id ? ' emoji-panel__tab--on' : ''}`}
@@ -211,9 +269,12 @@ export function EmojiPanel({ onPick }: EmojiPanelProps) {
         }}
       >
         {sections.map(({ id, emojis }) => (
-          <section key={id} className="emoji-panel__group" data-group={id} aria-label={GROUPS[id].title}>
+          <section key={id} className="emoji-panel__group" data-group={id} aria-label={GROUPS[id].title}
+            id={keyboardNavigation ? `${uid}-panel-${id}` : undefined}
+            role={keyboardNavigation ? 'tabpanel' : undefined}
+            aria-labelledby={keyboardNavigation ? `${uid}-tab-${id}` : undefined}>
             <h3 className="emoji-panel__title">{GROUPS[id].title}</h3>
-            <EmojiGrid emojis={emojis} active={current === id} onPick={pick} />
+            <EmojiGrid emojis={emojis} active={current === id} onPick={pick} keyboardNavigation={keyboardNavigation} />
           </section>
         ))}
       </div>

@@ -73,18 +73,37 @@ export function useChatHistory(chatId: string, groups: MessageGroup[], flat: Mes
     };
   }, [chatId, range.end]);
 
+  // На высоком экране все строки могут поместиться сразу. События
+  // scroll тогда не будет. Сохраняем видимые строки и добавляем страницу
+  // при каждом новом замере, пока не появится прокрутка или не кончится история.
+  function fillWindow() {
+    const feed = list.current;
+    if (!feed || !feed.clientHeight || feed.scrollHeight > feed.clientHeight || anchor.current || target.current || goingDown.current) return;
+    if (!first && latest) return;
+    if (first) {
+      anchor.current = position(feed);
+      setRange({ chatId, first: Math.max(0, first - PAGE), end: range.end });
+    } else {
+      const stop = end + PAGE;
+      setRange({ chatId, first, end: stop < flat.length ? stop : undefined });
+    }
+  }
+
   // Сдвигаем окно на страницу. С противоположного края удаляем только далёкие строки.
   function shiftWindow() {
     const feed = list.current;
     if (!feed || anchor.current || target.current || goingDown.current) return;
     const distance = feed.scrollHeight - feed.scrollTop - feed.clientHeight;
+    // Если окно ещё не покрывает два экрана, противоположная страница
+    // тоже может быть видна. Расширяем окно до появления запаса для сдвига.
+    const limit = Math.max(LIMIT, end - first + (feed.scrollHeight < 2 * feed.clientHeight ? PAGE : 0));
     let next: WindowRange;
     if (first && feed.scrollTop <= feed.clientHeight && (distance > feed.scrollTop || latest)) {
       const start = Math.max(0, first - PAGE);
-      next = { chatId, first: start, end: end > start + LIMIT ? start + LIMIT : range.end };
+      next = { chatId, first: start, end: end > start + limit ? start + limit : range.end };
     } else if (!latest && distance <= feed.clientHeight) {
       const stop = Math.min(flat.length, end + PAGE);
-      next = { chatId, first: Math.max(first, stop - LIMIT), end: stop === flat.length ? undefined : stop };
+      next = { chatId, first: Math.max(first, stop - limit), end: stop === flat.length ? undefined : stop };
     } else if (latest && distance <= 1 && end - first > PAGE && feed.scrollHeight > feed.clientHeight * 2) {
       next = tail();
     } else return;
@@ -147,6 +166,6 @@ export function useChatHistory(chatId: string, groups: MessageGroup[], flat: Mes
     else if (saved) align(saved);
   }, [range]);
 
-  return { visible, latest, shiftWindow, scrollToBottom, scrollToMessage, visit, restore,
+  return { visible, latest, fillWindow, shiftWindow, scrollToBottom, scrollToMessage, visit, restore,
     returnTo: returnTo && flat.some(m => m.id === returnTo.id) ? goBackToReading : undefined };
 }

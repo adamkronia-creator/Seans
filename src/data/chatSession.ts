@@ -9,14 +9,17 @@ function read<T>(key: string, fallback: T): T {
   try { return JSON.parse(sessionStorage.getItem(prefix + key) ?? 'null') ?? fallback; }
   catch { return fallback; }
 }
-function write(key: string, value: unknown) {
+function write(key: string, value: unknown, keepPrevious = false) {
   try {
     if (value) sessionStorage.setItem(prefix + key, JSON.stringify(value));
     else sessionStorage.removeItem(prefix + key);
     return true;
   } catch {
-    // Не восстанавливаем старую копию после удаления или изменения.
-    try { sessionStorage.removeItem(prefix + key); } catch { /* приватный режим */ }
+    // У бланков не восстанавливаем старые ответы. Для переписки оставляем
+    // последнюю успешную запись до тех пор, пока новая не поместится.
+    if (!keepPrevious) {
+      try { sessionStorage.removeItem(prefix + key); } catch { /* приватный режим */ }
+    }
     return false;
   }
 }
@@ -42,6 +45,121 @@ export function storePassDraft(kind: DraftKind, id: string, value?: unknown) {
   return write('pass:' + kind + ':' + id, value);
 }
 
+// Индекс и история пишутся независимо. Для каждого ключа держим только
+// последнюю неудачную запись. Повтор записи не отправляет сообщение снова.
+const pending = new Map<string, unknown>();
+const saveListeners = new Set<() => void>();
+function writeDialog(key: string, value: unknown) {
+  const failed = pending.has(key);
+  if (write(key, value, true)) pending.delete(key);
+  else pending.set(key, value);
+  if (failed !== pending.has(key)) saveListeners.forEach(fn => fn());
+}
+
+// blob: действителен только в текущем документе. Храним данные один раз
+// в той же вкладке, отдельно от истории: при смене статуса фото не переписываем.
+// Если файл не поместится, подпись, номер сообщения и ответы сохранятся.
+const attachments = new Map<string, Set<string>>();
+const localFiles = new Map<string, Blob>();
+const restoredFiles = new Map<string, string | null>();
+
+export function createAttachmentUrl(file: Blob) {
+  const url = URL.createObjectURL(file);
+  localFiles.set(url, file);
+  return url;
+}
+
+export function attachmentSource(url: string) {
+  if (!url.startsWith('blob:') || localFiles.has(url)) return url;
+  if (!restoredFiles.has(url)) restoredFiles.set(url, read<string | null>('media:' + url, null));
+  return restoredFiles.get(url) ?? null;
+}
+
+function referenced(url: string) {
+  for (const urls of attachments.values()) if (urls.has(url)) return true;
+  return false;
+}
+
+// Для большого файла не создаём строку base64, превышающую типичную
+// квоту sessionStorage (5 МиБ). Вкладка продолжает показывать сам файл.
+const readFailed = Symbol('media');
+function saveAttachment(url: string, file: Blob) {
+  const key = 'media:' + url;
+  const failed = () => {
+    if (!referenced(url)) return;
+    pending.set(key, readFailed);
+    saveListeners.forEach(fn => fn());
+  };
+  if (file.size * 4 / 3 > 5 * 1024 * 1024) return failed();
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (referenced(url)) writeDialog(key, reader.result);
+  };
+  reader.onerror = failed;
+  reader.readAsDataURL(file);
+}
+
+function trackAttachments(id: string, groups: MessageGroup[]) {
+  const before = attachments.get(id);
+  const next = new Set<string>();
+  const fresh: string[] = [];
+  for (const group of groups) for (const message of group.messages) {
+    const url = message.image ?? message.file?.url;
+    if (!url?.startsWith('blob:') || next.has(url)) continue;
+    if (localFiles.has(url) && !referenced(url)) fresh.push(url);
+    next.add(url);
+  }
+  attachments.set(id, next);
+  for (const url of fresh) saveAttachment(url, localFiles.get(url)!);
+  before?.forEach(url => {
+    if (referenced(url)) return;
+    writeDialog('media:' + url, null);
+    restoredFiles.delete(url);
+  });
+}
+
+function dialogKeys(id: string) {
+  return [
+    'index', 'history:' + id, 'draft:' + id, 'draft:notes:' + id, 'draft:info:' + id,
+    'draft:case:notes:' + id, 'draft:case:notes:' + id + ':title',
+    'draft:case:info:' + id, 'draft:case:info:' + id + ':title',
+    ...Array.from(attachments.get(id) ?? [], url => 'media:' + url),
+  ];
+}
+export function hasDialogSaveError(id: string) {
+  return pending.size > 0 && dialogKeys(id).some(key => pending.has(key));
+}
+function subscribeSave(fn: () => void) {
+  saveListeners.add(fn);
+  return () => saveListeners.delete(fn);
+}
+// Для локального диалога не подтверждаем доставку раньше успешной записи.
+// Когда хранилище снова доступно, продолжаем с того же сообщения.
+export function afterHistorySaved(id: string, done: () => void) {
+  const key = 'history:' + id;
+  if (!pending.has(key)) return done();
+  const unsubscribe = subscribeSave(() => {
+    if (pending.has(key)) return;
+    unsubscribe();
+    done();
+  });
+}
+
+export function useDialogSaveError(id: string) {
+  return useSyncExternalStore(subscribeSave, () => hasDialogSaveError(id));
+}
+export function retryDialogSave(id: string) {
+  for (const key of dialogKeys(id)) {
+    if (!pending.has(key)) continue;
+    const value = pending.get(key);
+    if (value === readFailed) {
+      const url = key.slice('media:'.length);
+      const file = localFiles.get(url);
+      if (file) saveAttachment(url, file);
+    } else writeDialog(key, value);
+  }
+}
+
 const listeners = new Set<() => void>();
 const drafts = new Map<string, string>();
 export function getDraft(id: string): string {
@@ -51,7 +169,7 @@ export function getDraft(id: string): string {
 export function saveDraft(id: string, value: string) {
   if (getDraft(id) === value) return;
   drafts.set(id, value);
-  write('draft:' + id, value);
+  writeDialog('draft:' + id, value);
   listeners.forEach(fn => fn());
 }
 function subscribe(fn: () => void) {
@@ -65,7 +183,9 @@ export function useDraft(id: string) {
 type Session = { chats: Chat[]; nextId: number; date: string };
 export const session = read<Session | null>('index', null);
 export function savedHistory(id: string) {
-  return read<MessageGroup[] | null>('history:' + id, null);
+  const history = read<MessageGroup[] | null>('history:' + id, null);
+  if (history && !attachments.has(id)) trackAttachments(id, history);
+  return history;
 }
 // Восстанавливаем только результаты, на которые ещё ссылаются сообщения этой вкладки.
 // Постоянные записи хранятся отдельно, вместе с журналом.
@@ -97,7 +217,7 @@ let previousChats: Chat[] | undefined;
 let previousId = 0;
 export function persistDialogs(chats: Chat[], histories: Record<string, MessageGroup[]>, nextId: number) {
   if (previousChats !== chats || previousId !== nextId) {
-    write('index', { chats: chats.filter(c => !c.kind), nextId, date: new Date().toDateString() });
+    writeDialog('index', { chats: chats.filter(c => !c.kind), nextId, date: new Date().toDateString() });
     previousChats = chats;
     previousId = nextId;
   }
@@ -105,15 +225,22 @@ export function persistDialogs(chats: Chat[], histories: Record<string, MessageG
     const groups = histories[chat.id];
     if (chat.kind || !groups || previous.get(chat.id) === groups) continue;
     previous.set(chat.id, groups);
-    // Временные ссылки на локальные файлы не переживают перезагрузку.
-    write('history:' + chat.id, groups.map(g => ({
-      ...g, messages: g.messages.filter(m => !m.image?.startsWith('blob:') && !m.file?.url.startsWith('blob:')),
-    })).filter(g => g.messages.length));
+    writeDialog('history:' + chat.id, groups);
+    trackAttachments(chat.id, groups);
+  }
+  // Одно вложение может встречаться ещё и в пересылке в группе.
+  for (const url of localFiles.keys()) {
+    if (referenced(url) || chats.some(chat => chat.kind && histories[chat.id]?.some(group =>
+      group.messages.some(m => m.image === url || m.file?.url === url)))) continue;
+    URL.revokeObjectURL(url);
+    localFiles.delete(url);
   }
 }
 export function forgetDialog(id: string) {
   previous.delete(id);
-  write('history:' + id, null);
+  trackAttachments(id, []);
+  attachments.delete(id);
+  writeDialog('history:' + id, null);
   saveDraft(id, '');
   saveDraft('notes:' + id, '');
   saveDraft('info:' + id, '');

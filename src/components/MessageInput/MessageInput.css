@@ -374,6 +374,36 @@
   display: none;
 }
 
+/* Над высокой клавиатурой иногда остаётся всего 130 px. Весь черновик
+   прокручивается в одной строке между кнопками, над ней остаётся ответ. */
+.chat[data-short-input] :is(.composer-wrap--dock, .chat__feed--docked) {
+  --tabbar-height: var(--size-touch);
+  --tabbar-rise: 0px;
+}
+
+.chat[data-short-input] .composer-wrap--dock > .reply-bar {
+  border: none;
+}
+
+.chat[data-short-input] .composer-wrap--dock > .composer {
+  grid-template-rows: 0 var(--size-touch);
+}
+
+.chat[data-short-input] .composer-wrap--dock [data-expanded] > .composer__field {
+  grid-area: 2 / 2;
+  display: grid;
+  align-items: center;
+  animation: none;
+}
+
+.chat[data-short-input] .composer-wrap--dock [data-expanded] .composer__input {
+  max-height: var(--line-height-md);
+}
+
+.chat[data-short-input] .composer-wrap--dock .composer > :is(.composer__mic, .composer__round--send, .composer__emoji) {
+  transition: none;
+}
+
 @media (max-height: 480px) {
   .composer-wrap--dock .emoji-panel__tabs {
     padding-block: 0;

@@ -2,7 +2,8 @@ import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useChats } from '../../data/chatStore';
-import { canWrite, getGroup } from '../../data/groups';
+import { canSendBatch, canWrite, getGroup, useSlowLeft } from '../../data/groups';
+import type { Chat } from '../../data/chats';
 import { guardBack } from '../../router';
 import { Badge } from '../Badge/Badge';
 import { ChatItem } from '../ChatItem/ChatItem';
@@ -14,13 +15,22 @@ interface ForwardSheetProps {
   /** Чаты, куда переслать, выбраны: кнопка «Отправить» */
   onSend: (chatIds: string[]) => void;
   onClose: () => void;
+  messageCount?: number;
+}
+
+function GroupTarget({ chat, count, selected, onClick }: { chat: Chat; count: number; selected: boolean; onClick: () => void }) {
+  const left = useSlowLeft(chat.id);
+  const disabledReason = canSendBatch(chat.id, count) ? undefined
+    : count > 1 ? 'Медленный режим · по одному' : `Медленный режим · ещё ${left} с`;
+  return <ChatItem chat={chat} disabledReason={disabledReason} selected={selected} onClick={onClick} />;
 }
 
 /** «Переслать»: список чатов, как в «Диалогах», с уже открытым поиском и без историй; чаты отмечаются галочкой (можно несколько), внизу «Отправить» */
-export function ForwardSheet({ onSend, onClose }: ForwardSheetProps) {
+export function ForwardSheet({ onSend, onClose, messageCount = 1 }: ForwardSheetProps) {
   // В канал, где вы только подписчик, и в группу, где писать запрещено, переслать нельзя
   const all = useChats().filter((c) => !c.archived && !c.blocked && (!c.kind || canWrite(getGroup(c.id))));
   const [picked, setPicked] = useState<string[]>([]);
+  const recipients = picked.filter(id => all.some(chat => chat.id === id) && canSendBatch(id, messageCount));
   const search = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   // Системная «назад» и Escape закрывают окно, а не уводят с экрана под ним
@@ -54,17 +64,19 @@ export function ForwardSheet({ onSend, onClose }: ForwardSheetProps) {
           <ul className="messages__rows">
             {favorites && <ChatItem chat={favorites} onClick={() => toggle(favorites.id)} selected={picked.includes(favorites.id)} />}
             {favorites && others.length > 0 && <li className="messages__divider" role="separator" />}
-            {others.map((chat) => (
-              <ChatItem key={chat.id} chat={chat} onClick={() => toggle(chat.id)} selected={picked.includes(chat.id)} />
+            {others.map((chat) => chat.kind ? (
+              <GroupTarget key={chat.id} chat={chat} count={messageCount} selected={recipients.includes(chat.id)} onClick={() => toggle(chat.id)} />
+            ) : (
+              <ChatItem key={chat.id} chat={chat} onClick={() => toggle(chat.id)} selected={recipients.includes(chat.id)} />
             ))}
           </ul>
           {chats.length === 0 && <ChatEmpty scene="search" title="Ничего не найдено" />}
         </div>
-        {picked.length > 0 && (
+        {recipients.length > 0 && (
           <div className="fwd-page__bar">
-            <button type="button" className="fwd-page__send" onClick={() => onSend(picked)}>
+            <button type="button" className="fwd-page__send" onClick={() => onSend(recipients)}>
               Отправить
-              <Badge count={picked.length} variant="inverse" />
+              <Badge count={recipients.length} variant="inverse" />
             </button>
           </div>
         )}

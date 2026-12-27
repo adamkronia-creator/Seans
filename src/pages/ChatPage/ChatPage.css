@@ -573,6 +573,11 @@
   --chat-pin: 0px;
 }
 
+.chat[data-short-input] {
+  --chat-row: var(--size-touch);
+  --size-bar: var(--chat-row);
+}
+
 .chat[data-compact-input] .chat__pin-slot {
   display: none;
 }
@@ -1149,3 +1154,22 @@
 }
 
 .case-card__source { padding-block: var(--space-2); }
+
+.chat__save-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: var(--space-2);
+  padding-inline: var(--page-gutter);
+  background: var(--bg-bar);
+  color: var(--text-primary);
+  font: var(--type-caption);
+  position: relative;
+}
+
+.chat__save-error button {
+  min-height: var(--size-touch);
+  color: var(--action-primary);
+  font-weight: 600;
+}

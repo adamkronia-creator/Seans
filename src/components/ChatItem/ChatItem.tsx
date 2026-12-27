@@ -14,6 +14,8 @@ interface ChatItemProps {
   onLongPress?: (chat: Chat, row: HTMLElement) => void;
   /** Идёт выбор чатов: строка выбрана (галочка на аватаре и заливка) */
   selected?: boolean;
+  /** Причина, по которой сейчас нельзя переслать сообщение в эту группу. */
+  disabledReason?: string;
   hidePresence?: boolean;
   story?: { unseen: number; onOpen: (anchor: HTMLElement) => void };
 }
@@ -22,7 +24,7 @@ interface ChatItemProps {
  * Строка списка чатов (ChatListItem системы мессенджера, раскладка как в Telegram): аватар с присутствием, имя и время,
  * превью и справа счётчик непрочитанных или значок закрепа. Размер аватара, поля и высота строки заданы токенами сетки 4 в ChatItem.css.
  */
-export function ChatItem({ chat, onClick, onLongPress, selected = false, hidePresence = false, story }: ChatItemProps) {
+export function ChatItem({ chat, onClick, onLongPress, selected = false, disabledReason, hidePresence = false, story }: ChatItemProps) {
   const draft = useDraft(chat.id).trim();
   const typing = useTyping(chat.id);
   const alternate = chat.blocked ? null : draft
@@ -58,7 +60,7 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, hidePre
   }
   const avatar = <Avatar src={chat.avatar} alt="" presence={!hidePresence && chat.online ? 'online' : undefined} />;
   const chatButton = (
-    <button type="button" className="chat-item__button" onClick={(e) => !swallow(e) && onClick?.(chat)} {...handlers}>
+    <button type="button" className="chat-item__button" disabled={!!disabledReason} onClick={(e) => !swallow(e) && onClick?.(chat)} {...handlers}>
       {!story && avatar}
       <span className="chat-item__check" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
@@ -91,7 +93,7 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, hidePre
         </span>
         <span className="chat-item__row chat-item__row--bottom">
           <span key={draft ? 'draft' : typing ? 'typing' : chat.lastMessage} className="chat-item__preview">
-            {alternate ?? <>
+            {disabledReason ?? alternate ?? <>
             {chat.outgoing && (
               <span className={`chat-item__ticks chat-item__ticks--${chat.outgoing}`} role="img" aria-label={chat.outgoing === 'read' ? 'Прочитано' : 'Отправлено'}>
                 <IconTicksMk />

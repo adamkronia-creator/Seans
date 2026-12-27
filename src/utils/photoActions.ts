@@ -1,3 +1,4 @@
+import { createAttachmentUrl } from '../data/chatSession';
 import { ensureFull } from '../data/profile';
 
 /** Снимок целиком как файл; если целиком ещё не прочитан — маленькая копия */
@@ -69,5 +70,5 @@ export async function copyLink(): Promise<boolean> {
 /** Свой адрес картинки для сообщения: фото можно удалить из профиля, а в переписке оно должно остаться */
 export async function messageImage(id: string, fulls: Record<string, string>, thumbs: Record<string, string>): Promise<string | null> {
   const file = await fileOf(id, fulls, thumbs, 'photo');
-  return file ? URL.createObjectURL(file) : null;
+  return file ? createAttachmentUrl(file) : null;
 }

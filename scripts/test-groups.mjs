@@ -57,7 +57,7 @@ const built = await esbuild.build({
     contents: `
       export * from './src/data/groups';
       export { chatDayLabel } from './src/data/groupFormat';
-      export { getChat, getChats, getMessages, sendMessage, ensureContactChat } from './src/data/chatStore';
+      export { getChat, getChats, getMessages, sendMessage, forwardMessage, ensureContactChat } from './src/data/chatStore';
       export { CONTACTS, ME, authorColor, nameOf, lastSeenLabel, addContact } from './src/data/contacts';
       export { initialsAvatar, isGenerated, heroAvatar, initialsOf } from './src/utils/initialsAvatar';
     `,
@@ -854,6 +854,36 @@ test('медленный режим: после сообщения участн�
   L.sendMessage(channel, 'пост');
   assert.equal(L.slowLeft(channel), 0);
   assert.equal(L.slowLeft('нет такой'), 0);
+});
+
+test('медленный режим ограничивает пересылки и вложения, включая отправку без поля ввода', async () => {
+  const L = await fresh();
+  joinYoung(L);
+  const id = 'pub-young';
+  const message = { text: 'Пример' };
+  assert.equal(L.canSendBatch(id, 1), true);
+  assert.equal(L.canSendBatch(id, 2), false);
+  L.forwardMessage([id], message, 'Иван');
+  const count = messagesOf(L, id).length;
+  assert.equal(messagesOf(L, id).at(-1).forwarded, 'Иван');
+  assert.equal(L.canSendBatch(id, 1), false);
+  L.forwardMessage([id, 'favorites'], message, 'Иван');
+  assert.equal(messagesOf(L, 'favorites').at(-1).text, 'Пример');
+  assert.equal(L.sendMessage(id, '', undefined, { image: 'blob:image' }), undefined);
+  assert.equal(messagesOf(L, id).length, count);
+  const now = Date.now;
+  Date.now = () => now() + 31_000;
+  try {
+    assert.equal(L.canSendBatch(id, 1), true);
+    assert.equal(L.canSendBatch(id, 2), false);
+    assert.ok(L.sendMessage(id, '', undefined, { image: 'blob:image' }));
+  } finally { Date.now = now; }
+  L.setSetting(id, { slowMode: 0 });
+  assert.equal(L.canSendBatch(id, 2), true);
+  const own = L.createGroup(draft());
+  L.setSetting(own, { slowMode: 30 });
+  assert.equal(L.canSendBatch(own, 2), true);
+  assert.equal(L.canSendBatch('psy-myths', 1), false, 'подписчик не может пересылать в канал');
 });
 
 test('канал: пост получает просмотры, подпись автора, если она включена, и реакции подписчиков', async () => {

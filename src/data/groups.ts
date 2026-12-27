@@ -881,11 +881,23 @@ onChatsRemoved((gone) => {
 const REPLIES = ['Спасибо, учту.', 'Хорошая мысль.', 'Поддерживаю 👍', 'Давайте обсудим на встрече.', 'Интересно, расскажите подробнее.', 'Принято.', 'Отличный вопрос.', 'Спасибо, что поделились.'];
 const lastSent: Record<string, number> = {};
 
-/** Сколько секунд вам ещё ждать до следующего сообщения (медленный режим касается только обычных участников группы) */
-export function slowLeft(chatId: string): number {
+/** Медленный режим касается только обычных участников группы. */
+function slowInterval(chatId: string): number {
   const g = store[chatId];
-  if (!g || g.kind === 'channel' || !g.slowMode || myRole(g) !== 'member') return 0;
-  return Math.max(0, Math.ceil(((lastSent[chatId] ?? 0) + g.slowMode * 1000 - Date.now()) / 1000));
+  return g?.kind === 'group' && myRole(g) === 'member' ? g.slowMode : 0;
+}
+
+/** Сколько секунд вам ещё ждать до следующего сообщения */
+export function slowLeft(chatId: string): number {
+  const interval = slowInterval(chatId);
+  if (!interval) return 0;
+  return Math.max(0, Math.ceil(((lastSent[chatId] ?? 0) + interval * 1000 - Date.now()) / 1000));
+}
+
+/** Несколько пересылок или вложений дают несколько отдельных сообщений.
+ * Проверяем всю подборку до отправки первого, чтобы не потерять остальные. */
+export function canSendBatch(chatId: string, count: number): boolean {
+  return count > 0 && canWrite(store[chatId]) && (count === 1 ? slowLeft(chatId) === 0 : !slowInterval(chatId));
 }
 
 export function useSlowLeft(chatId: string): number {
@@ -902,6 +914,7 @@ export function useSlowLeft(chatId: string): number {
 }
 
 registerSendHooks({
+  canSend: (chatId) => canSendBatch(chatId, 1),
   decorate: (chatId) => {
     const g = store[chatId];
     if (g?.kind !== 'channel') return {};
@@ -910,7 +923,7 @@ registerSendHooks({
   after: (chatId, id, text) => {
     const g = store[chatId];
     if (!g) return;
-    if (g.slowMode && myRole(g) === 'member') {
+    if (slowInterval(chatId)) {
       lastSent[chatId] = Date.now();
       store = { ...store };
       emit();

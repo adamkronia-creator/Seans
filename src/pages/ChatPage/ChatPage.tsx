@@ -1,7 +1,7 @@
 import { isWhiteBackground } from '../../utils/appearance';
 import { CaseFeed } from '../../components/ChatCase/CaseFeed';
 import { prepareRemoval } from './removeMotion';
-import { takeMatch } from '../../data/chatSession';
+import { createAttachmentUrl, hasDialogSaveError, retryDialogSave, takeMatch, useDialogSaveError } from '../../data/chatSession';
 import { Frame } from '../../components/Frame/Frame';
 import IconHistory from '../../assets/icons/solar/history.svg?react';
 import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
@@ -41,7 +41,7 @@ import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { deleteMessages, ensureContactChat, forwardMessage, markRead, sendMessage, setBlockedMany, setMessagePinned, setMessageReaction, setMutedMany, setOpenChat, updateMessage, useChat, useChats, useMessages, useTyping } from '../../data/chatStore';
 import type { PsyTest } from '../../data/tests';
 import { ME, avatarOf, contactOf, firstNameOf, presenceLabel, nameOf } from '../../data/contacts';
-import { can, getGroup, canDeleteOthers, canInvite, canPin, canWrite, canSendMedia, leaveGroup, memberOf, myMember, myRole, subtitleOf, useGroup, useSlowLeft } from '../../data/groups';
+import { can, canSendBatch, getGroup, canDeleteOthers, canInvite, canPin, canWrite, canSendMedia, leaveGroup, memberOf, myMember, myRole, subtitleOf, useGroup, useSlowLeft } from '../../data/groups';
 import { NETWORK_META, planPublish, type Network } from '../../data/crosspost';
 import { editCrossposts, pickedNetworks, publishPost, removeCrossposts, resetPicks, retryCrosspost, syncedNetworks } from '../../data/integrations';
 import { ForwardSheet } from '../../components/ForwardSheet/ForwardSheet';
@@ -174,6 +174,31 @@ function MessageMenu({
 }) {
   const backdropRef = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
+  const keyboardMenu = useRef(false);
+  useLayoutEffect(() => {
+    const root = backdropRef.current;
+    const opener = document.activeElement;
+    if (!root || !(opener instanceof HTMLElement) || !opener.matches('[data-mid][tabindex]:focus-visible')) return;
+    keyboardMenu.current = true;
+    (root.querySelector<HTMLButtonElement>('[role="menuitem"]') ?? root.querySelector('button'))?.focus({ preventScroll: true });
+    return () => {
+      // «Ответить» и «Изменить» уже перевели фокус в редактор.
+      if (root.contains(document.activeElement)) opener.focus({ preventScroll: true });
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (more && keyboardMenu.current) backdropRef.current?.querySelector('button')?.focus({ preventScroll: true });
+  }, [more]);
+  const navigateMenu = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!keyboardMenu.current || !['Tab', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:enabled'));
+    if (!buttons.length) return;
+    event.preventDefault();
+    const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const step = event.key === 'ArrowUp' || (event.key === 'Tab' && event.shiftKey) ? -1 : 1;
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : (index + step + buttons.length) % buttons.length;
+    buttons[next].focus();
+  };
   // Закрываем исходное меню вместе с подложкой. Копия за пределами
   // чата теряла тему, позицию и прокрутку списка эмодзи.
   const closing = useRef(false);
@@ -249,6 +274,7 @@ function MessageMenu({
       ref={backdropRef}
       className="msg-menu__backdrop"
       data-no-swipe
+      onKeyDown={navigateMenu}
       onClickCapture={(e) => { if (closing.current) e.stopPropagation(); }}
       onPointerDown={(e) => { if (e.target === e.currentTarget) close(); }}
       onContextMenu={(e) => { e.preventDefault(); close(); }}
@@ -454,6 +480,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
   const groups = useMessages(chatId);
   const typing = useTyping(chatId);
   const docked = isWhiteBackground();
+  const saveFailed = useDialogSaveError(chatId);
   // Закреплённые по порядку переписки; плашка под шапкой показывает один и по нажатию переходит к нему, следующее нажатие — к предыдущему
   const pins = useMemo(() => groups.flatMap((g) => g.messages).filter((m) => m.pinned), [groups]);
   const [pinAt, setPinAt] = useState<number | undefined>(undefined);
@@ -500,7 +527,8 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
   const flat = useMemo(() => groups.flatMap((g) => g.messages), [groups]);
   const [unreadStart] = useState(() => chat?.unread && !chat.favorites
     ? flat.filter(m => m.from === 'them' && !m.service).slice(-chat.unread)[0]?.id : undefined);
-  const { visible, latest, shiftWindow, scrollToBottom, scrollToMessage: jumpTo, visit, returnTo, restore } = useChatHistory(chatId, groups, flat, listRef);
+  const { visible, latest, fillWindow, shiftWindow, scrollToBottom, scrollToMessage: jumpTo, visit, returnTo, restore } = useChatHistory(chatId, groups, flat, listRef);
+  const [focusedMessage, setFocusedMessage] = useState<string>();
   useEffect(() => {
     if (!sourceId || section !== 'messages') return;
     const frame = requestAnimationFrame(() => {
@@ -528,6 +556,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
     const feed = listRef.current;
     if (!docked || !feed) return;
     const resize = new ResizeObserver(() => {
+      fillWindow();
       if (atBottom.current && feed.scrollHeight - feed.clientHeight - feed.scrollTop > 0) {
         feed.scrollTop = feed.scrollHeight;
       }
@@ -956,11 +985,17 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
     );
   }
 
+  // Tab входит в переписку один раз. После сдвига окна истории восстанавливаем
+  // точку входа, даже если сообщение с фокусом вышло за пределы окна.
+  const rows = docked ? visible.flatMap(group => group.messages).filter(m => !m.service) : [];
+  const entry = rows.find(m => m.id === focusedMessage) ?? rows[rows.length - 1];
   // Переписка: лента и панель ввода. Меню сообщения стоит вне страниц (ему нужен весь экран, а не сдвинутая страница)
   const messagesPage = (
     <>
       <div className={docked ? 'chat__feed chat__feed--docked' : 'chat__feed'}>
-        <div className="chat__messages" ref={listRef} onScroll={onFeedScroll}>
+        <div className="chat__messages" ref={listRef} onScroll={onFeedScroll} onFocus={docked ? e => {
+          if (e.target.matches('[data-mid]:focus-visible')) setFocusedMessage(e.target.dataset.mid);
+        } : undefined}>
           {groups.length === 0 && (
             <ChatEmpty
               scene="message"
@@ -996,6 +1031,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
                   {m.id === unreadStart && <li className="chat__unread">Непрочитанные сообщения</li>}
                   <MessageBubble
                     message={m}
+                    keyboardTabIndex={docked ? (m === entry ? 0 : -1) : undefined}
                     replyTarget={m.replyTo ? byId.get(m.replyTo) : undefined}
                     peerName={chat.name.split(' ')[0]}
                     peerAvatar={chat.avatar}
@@ -1062,6 +1098,15 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
         </button>
       </div>
 
+      {docked && saveFailed && (
+        <div className="chat__save-error" role="alert">
+          <span>Не всё сохранено. Не обновляйте страницу.</span>
+          <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => {
+            retryDialogSave(chatId);
+            say(hasDialogSaveError(chatId) ? 'Не удалось сохранить. Проверьте доступ и свободное место в браузере' : 'Сохранено в этой вкладке');
+          }}>Повторить</button>
+        </div>
+      )}
       <MessageInput
         key={chatId} draftId={chatId}
         greetingRef={greetingRef}
@@ -1099,9 +1144,11 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
           if (kind === 'channel') resetPicks(chatId);
         }}
         onAttach={(files, caption) => {
+          if (chat.blocked || !canSendMedia(info) || !canSendBatch(chatId, 1)) return 'Сейчас отправка недоступна';
+          if (!canSendBatch(chatId, files.length)) return 'В медленном режиме можно отправить только одно вложение';
           let crossed = false;
           files.forEach((f, index) => {
-            const url = URL.createObjectURL(f);
+            const url = createAttachmentUrl(f);
             // Картинка уходит фото, остальное — файлом с названием и размером; фото канала идёт и в выбранные сети, файл — только в приложении
             const photo = f.type.startsWith('image/');
             const id = sendMessage(chatId, index === 0 ? caption : '', replyTo?.id, photo ? { image: url } : { file: { name: f.name, size: f.size, url, audio: f.type.startsWith('audio/') } });
@@ -1119,7 +1166,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
           editing
             ? { id: editing.id, name: syncedNetworks(chatId, [editing.id]).length ? `также в ${netNames(syncedNetworks(chatId, [editing.id]))}` : '', text: editing.text.replace(/\s*\n\s*/g, ' '), edit: true }
             : replyTo
-              ? { id: replyTo.id, name: replyFrom(replyTo), text: replyTo.test ? 'Тест' : replyTo.task ? 'Задание' : replyTo.text.replace(/\s*\n\s*/g, ' ') }
+              ? { id: replyTo.id, name: replyFrom(replyTo), text: replyTo.test ? 'Тест' : replyTo.task ? 'Задание' : replyTo.text.replace(/\s*\n\s*/g, ' ') || replyTo.file?.name || (replyTo.image ? 'Фото' : '') }
               : undefined
         }
         onCancelReply={() => (editing ? setEditing(null) : setReplyTo(null))}
@@ -1435,6 +1482,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
 
       {forwarding && (
         <ForwardSheet
+          messageCount={forwarding.length}
           onClose={() => setForwarding(null)}
           onSend={(ids) => {
             forwarding.forEach((m) => {

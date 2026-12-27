@@ -308,6 +308,7 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
       )}
       {sheet === 'forward' && (
         <ForwardSheet
+          messageCount={target.length}
           onClose={() => setSheet(null)}
           onSend={(chatIds) => {
             const ids = target;

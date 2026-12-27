@@ -1,3 +1,4 @@
+import { attachmentSource } from '../../data/chatSession';
 import { ProseText } from '../Prose/ProseText';
 import Check from '../../assets/icons/solar/check.svg?react';
 import { MaterialFacts } from '../LibraryCard/MaterialFacts';
@@ -108,10 +109,12 @@ const fileSize = (n: number) => (n < 1024 ? `${n} Б` : n < 1024 * 1024 ? `${Mat
 
 /** Файл в сообщении: значок, название, размер; нажатие на значок скачивает */
 function FileBlock({ file }: { file: NonNullable<Message['file']> }) {
-  if (file.audio) return <audio controls preload="metadata" className="bubble__voice" src={file.url} aria-label={file.name} />;
+  const url = attachmentSource(file.url);
+  if (url === null) return <span>{file.name} · Файл недоступен</span>;
+  if (file.audio) return <audio controls preload="metadata" className="bubble__voice" src={url} aria-label={file.name} />;
   const download = () => {
     const a = document.createElement('a');
-    a.href = file.url;
+    a.href = url;
     a.download = file.name;
     a.click();
   };
@@ -228,6 +231,8 @@ interface MessageBubbleProps {
   /** Снять свою реакцию, нажав на неё под сообщением */
   onReact?: (m: Message, emoji: string | null) => void;
   onMenu: (m: Message, rect: DOMRect) => void;
+  /** Одна точка входа по Tab в переписку, между сообщениями переходят стрелками. */
+  keyboardTabIndex?: 0 | -1;
   onQuoteClick: (id: string) => void;
   onOpenTest: (id: string) => void;
   onOpenTask: (id: string) => void;
@@ -272,6 +277,7 @@ export function MessageBubble({
   onReply,
   onReact,
   onMenu,
+  keyboardTabIndex,
   onQuoteClick,
   onOpenTest,
   onOpenTask,
@@ -442,6 +448,28 @@ export function MessageBubble({
   const common = {
     ref,
     'data-mid': message.id,
+    tabIndex: keyboardTabIndex,
+    'aria-haspopup': keyboardTabIndex !== undefined && !selecting ? true : undefined,
+    'aria-keyshortcuts': keyboardTabIndex !== undefined ? 'Enter Space Shift+F10 ArrowUp ArrowDown' : undefined,
+    onKeyDown: keyboardTabIndex === undefined ? undefined : (e: React.KeyboardEvent<HTMLLIElement>) => {
+      // У цитаты, кнопок карточки и аудиоплеера свои клавиши.
+      if (e.target !== e.currentTarget || e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        const rows = e.currentTarget.closest('.chat__messages')?.querySelectorAll<HTMLLIElement>('[data-mid][tabindex]');
+        if (!rows) return;
+        const index = Array.from(rows).indexOf(e.currentTarget);
+        const next = rows[index + (e.key === 'ArrowUp' ? -1 : 1)];
+        if (next) {
+          e.preventDefault();
+          next.focus();
+        }
+      } else if (e.key === 'Enter' || e.key === ' ' || e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+        e.preventDefault();
+        if (e.repeat) return;
+        if (e.key === ' ' && !selecting && onSelect) onSelect(message);
+        else onMenu(message, e.currentTarget.getBoundingClientRect());
+      }
+    },
     // Вправо жест здесь — ответ на сообщение, поэтому листание разделов его не перехватывает (влево листает)
     'data-swipe-lock': 'right',
     'data-selecting': selecting || undefined,
@@ -456,7 +484,7 @@ export function MessageBubble({
     // На телефоне click после pointerup может попасть в только что открытое
     // меню. Сначала завершаем клик по сообщению, затем показываем действия.
     onClick: (e: React.MouseEvent<HTMLLIElement>) => {
-      const tap = pendingTap.current;
+      const tap = pendingTap.current || (keyboardTabIndex !== undefined && e.detail === 0);
       pendingTap.current = false;
       if (!tap || (e.target as Element).closest('button, a, audio')) return;
       onMenu(message, e.currentTarget.getBoundingClientRect());
@@ -599,6 +627,7 @@ export function MessageBubble({
 
   // Фото: пузырь по размеру картинки с узкой каймой, подпись под ней; внизу плашка реакций слева и время справа
   if (message.image) {
+    const src = attachmentSource(message.image);
     return (
       <li
         {...common}
@@ -607,7 +636,7 @@ export function MessageBubble({
         {swipeHint}
         {authorFace}
         {message.forwarded && <span className="bubble__fwd bubble__fwd--photo">Переслано от {message.forwarded}</span>}
-        <img className="bubble__img" src={message.image} alt="Фото" draggable={false} />
+        {src ? <img className="bubble__img" src={src} alt="Фото" draggable={false} /> : <span>Фото недоступно</span>}
         {message.text && (
           <p className="bubble__caption">
             <Highlighted text={message.text} query={query} active={activeMatch} />
@@ -635,10 +664,9 @@ export function MessageBubble({
       {message.replyTo && (
         <button type="button" className="bubble__quote" onClick={() => replyTarget && onQuoteClick(replyTarget.id)}>
           <span className="bubble__quote-name">{replyTarget ? (replyTarget.from === 'me' ? 'Вы' : chatKind === 'group' && replyTarget.author ? firstNameOf(replyTarget.author) : peerName) : 'Сообщение'}</span>
-          <span className="bubble__quote-text">{replyTarget ? replyTarget.text.replace(/\s*\n\s*/g, ' ') || 'Тест' : 'Сообщение удалено'}</span>
+          <span className="bubble__quote-text">{replyTarget ? replyTarget.text.replace(/\s*\n\s*/g, ' ') || replyTarget.file?.name || (replyTarget.image ? 'Фото' : replyTarget.task ? 'Задание' : 'Тест') : 'Сообщение удалено'}</span>
         </button>
       )}
-      {message.image && <img className="bubble__img" src={message.image} alt="Фото" draggable={false} />}
       {message.forwarded && <span className="bubble__fwd">Переслано от {message.forwarded}</span>}
       {message.file && <FileBlock file={message.file} />}
       <Highlighted text={message.text} query={query} active={activeMatch} />

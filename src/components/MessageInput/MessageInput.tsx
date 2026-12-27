@@ -6,6 +6,7 @@ import IconDone from '../../assets/icons/solar/check.svg?react';
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import IconKeyboard from '../../assets/icons/keyboard.svg?react';
 import { isWhiteBackground } from '../../utils/appearance';
+import { hasVisibleText } from '../../utils/messageText';
 import { useDictation } from '../../utils/useDictation';
 import { reducedMotion } from '../../utils/swipe';
 import { guardBack } from '../../router';
@@ -40,7 +41,7 @@ interface MessageInputProps {
   /** Страница с полем сейчас на экране: на компьютере (с мышью) курсор сразу встаёт в поле, на телефоне — нет, чтобы не выезжала клавиатура */
   active?: boolean;
   /** Выбраны файлы кнопкой «Прикрепить» */
-  onAttach?: (files: File[], caption: string) => void;
+  onAttach?: (files: File[], caption: string) => string | void;
   /** Кнопки «Прикрепить» нет (в группе запрещены фото и файлы); микрофон остаётся */
   noAttach?: boolean;
   /** Тест или задание выбраны в окне «Прикрепить» (только в переписке с клиентом; без этих полей плиток нет) */
@@ -102,7 +103,9 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   const syncHeight = useRef<() => void>();
   const docked = extras && isWhiteBackground();
   const { top } = useLayer();
-  const hasText = text.trim().length > 0;
+  const hasText = docked ? hasVisibleText(text) : text.trim().length > 0;
+  const composing = useRef(false);
+  const guardUntil = useRef(0);
 
   // Колонка замера всегда имеет ширину короткого поля, даже когда
   // редактор занял всю строку. Поэтому перенос не отменяет сам себя.
@@ -178,6 +181,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       // Для закрепа, ответа, сообщения и поля нужна высота около 300 px.
       const room = chat.clientHeight - (picker?.offsetHeight ?? 0);
       chat.toggleAttribute('data-compact-input', room < 300);
+      chat.toggleAttribute('data-short-input', room < 200);
       revealCaret(field, savedRange.current);
     });
     observer.observe(field);
@@ -186,6 +190,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     return () => {
       observer.disconnect();
       chat.removeAttribute('data-compact-input');
+      chat.removeAttribute('data-short-input');
       viewportRef.current = undefined;
       viewport.stop();
     };
@@ -307,19 +312,16 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     saveRange();
   });
 
-  // Отсчитываем паузу с момента появления микрофона: на медленном
-  // телефоне сама отправка может занять больше времени, чем двойной тап.
-  const justSent = useRef(false);
-  useEffect(() => {
-    if (hasText) justSent.current = false;
-    if (!justSent.current) return;
-    const id = window.setTimeout(() => { justSent.current = false; }, 350);
-    return () => window.clearTimeout(id);
-  }, [hasText]);
+  // У кнопки одна область нажатия, но после правки на её месте уже
+  // «Отправить» с восстановленным черновиком, а после отправки — микрофон.
+  // Новое редактирование снимает защиту сразу, удержание Enter — нет.
+  const guardRepeat = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.repeat && event.key === 'Enter') event.preventDefault();
+  };
   const submit = () => {
-    if (!hasText) return;
+    if (!hasText || (docked && (composing.current || performance.now() < guardUntil.current))) return;
     if (onSend(text.trim()) === false) return;
-    justSent.current = docked;
+    if (docked) guardUntil.current = performance.now() + 400;
     setText('');
     savedRange.current = null;
     // После отправки сохраняем выбранный способ ввода. Принудительный
@@ -345,24 +347,42 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     // После отправки курсор может оказаться перед пустым абзацем. Вставляем внутрь него, чтобы панель не выросла на строку.
     const saved = docked && !readText() ? null : savedRange.current;
     const range = saved && el.contains(saved.commonAncestorContainer) ? saved : endOfInput(el);
-    // У многострочного шаблона браузер создаёт те же блоки, что при вставке из буфера.
-    if (fragment.includes('\n')) {
-      el.focus({ preventScroll: true });
+    // Нативная операция объединяет края выделенных абзацев и попадает
+    // в историю отмены. Во время выбора эмодзи не вызываем клавиатуру.
+    if (docked || fragment.includes('\n')) {
       const selection = window.getSelection();
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-      document.execCommand('insertText', false, fragment);
+      if (!selection) return;
+      const previous = document.activeElement;
+      const silent = docked && previous !== el;
+      const mode = el.inputMode;
+      if (silent) el.inputMode = 'none';
+      try {
+        el.focus({ preventScroll: true });
+        selection.removeAllRanges();
+        selection.addRange(range);
+        if (!document.execCommand('insertText', false, fragment)) {
+          setNotice('Не удалось вставить текст');
+          return;
+        }
+        const caret = selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+        savedRange.current = caret;
+        if (docked) requestAnimationFrame(() => revealCaret(el, caret));
+      } finally {
+        if (silent) {
+          el.blur();
+          el.inputMode = mode;
+          if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+        }
+      }
       return;
     }
     range.deleteContents();
     const node = document.createTextNode(fragment);
     range.insertNode(node);
-    if (docked) range.setStart(node, node.length);
-    else range.setStartAfter(node);
+    range.setStartAfter(node);
     range.collapse(true);
     savedRange.current = range;
     setText(readText());
-    if (docked) requestAnimationFrame(() => revealCaret(el, range));
   }, [docked, readText]);
 
   const { listening, notice, setNotice, toggleMic } = useDictation((spoken) => {
@@ -518,7 +538,10 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
             enterKeyHint="enter"
             autoCapitalize="sentences"
             spellCheck
+            onCompositionStart={() => { composing.current = true; }}
+            onCompositionEnd={() => { composing.current = false; }}
             onChange={(next) => {
+              guardUntil.current = 0;
               setText(next);
               saveRange();
               if (!docked) requestAnimationFrame(() => onLayoutChange?.());
@@ -533,7 +556,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
             onKeyUp={saveRange}
             onPointerUp={saveRange}
             onBlur={saveRange}
-            onFocus={() => emojiOpen && setPanel(false)}
+            onFocus={e => emojiOpen && e.currentTarget.inputMode !== 'none' && setPanel(false)}
           />
         </div>
         {docked && emojiButton}
@@ -564,7 +587,8 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
               else inputRef.current?.focus();
             }} />}
             {Array.isArray(tool) && <MediaReview files={tool} onClose={() => setTool(undefined)} onSend={(items, caption) => {
-              onAttach?.(items, caption);
+              const error = onAttach?.(items, caption);
+              if (error) return error;
               setTool(undefined);
             }} />}
             {attaching && (
@@ -594,6 +618,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
             settled={!docked && settled.current}
             className="composer__round composer__round--send"
             aria-label={edit ? 'Сохранить правку' : 'Отправить'}
+            onKeyDown={docked ? guardRepeat : undefined}
             onClick={submit}
             onMouseDown={(e) => e.preventDefault()}
           >
@@ -604,9 +629,10 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
         ) : (
           <RoundButton key={docked ? 'action' : 'mic'} settled={!docked && settled.current} className="composer__round composer__mic"
             onMouseDown={docked ? e => e.preventDefault() : undefined}
-            aria-label={listening ? 'Остановить диктовку' : 'Надиктовать текст'} aria-pressed={listening} onClick={e => {
+            onKeyDown={docked ? guardRepeat : undefined}
+            aria-label={listening ? 'Остановить диктовку' : 'Надиктовать текст'} aria-pressed={listening} onClick={() => {
               // Повторное касание «Отправить» не должно запускать диктовку.
-              if (docked && e.detail && justSent.current) return;
+              if (docked && (composing.current || performance.now() < guardUntil.current)) return;
               toggleMic();
             }}>
             <IconMicrophone />
@@ -619,7 +645,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
           className={closingEmoji && !docked ? 'composer-picker composer-picker--closing' : 'composer-picker'}
           {...(closingEmoji ? { inert: '' } : {})}
         >
-          {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText} />}
+          {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText} keyboardNavigation={docked} />}
         </div>
       )}
     </div>

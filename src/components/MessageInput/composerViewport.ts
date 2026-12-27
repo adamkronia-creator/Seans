@@ -116,15 +116,20 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     move(from, true, 'switch', oldHeight);
   };
 
-  // При смене способа ввода Chrome иногда сообщает высоту полосы
-  // подсказок, затем ноль и только потом размер клавиатуры. Пока
-  // граница меняется, оставляем прежнее место за панелью эмодзи.
+  // При подъёме сразу освобождаем место под всю клавиатуру. Если Chrome
+  // передаст промежуточный ноль, не опускаем поле обратно под клавиши.
+  // Одно плавное уточнение вниз выполняем после стабилизации высоты.
   const waitForKeyboard = () => {
     window.clearTimeout(waiting);
+    if (total > reserved) {
+      reserved = total;
+      wrap.style.setProperty('--reserved-height', `${reserved}px`);
+    }
     if (total < Math.min(reserved * .65, 180)) {
-      // Внешняя клавиатура может вообще не изменить размеры окна.
+      // Дополнительное время для медленного запуска нужно, только если
+      // клавиатура уже открывалась или пришла полоса подсказок.
       keyboardSince = undefined;
-      waiting = window.setTimeout(finishSwitch, 1000);
+      waiting = window.setTimeout(finishSwitch, lastKeyboardHeight || total ? 700 : 300);
       return;
     }
     // Запуск клавиатуры после касания может задержаться. Отсчитываем
@@ -164,7 +169,8 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     // При изменении высоты всей страницы сохраняем прежний размер
     // чата. Иначе при закрытии клавиатуры браузер за один кадр уменьшит
     // scrollTop, прежде чем начнёт двигаться панель ввода.
-    if (!focused && !inset && !wrap.hasAttribute('data-keyboard')) fullHeight = height;
+    // На компьютере уменьшение окна мышью не связано с клавиатурой.
+    if (!touch || (!focused && !inset && !wrap.hasAttribute('data-keyboard'))) fullHeight = height;
     const resized = Math.max(0, fullHeight - height);
     const rect = focused && keyboard?.overlaysContent ? keyboard.boundingRect : undefined;
     // При одновременных resize и geometrychange прямоугольник ещё
@@ -195,7 +201,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     if (switching) {
       // Позднее уточнение размера продолжает движение с текущей позиции.
       if (total > 100) lastKeyboardHeight = total;
-      move(from, true, 'switch', oldHeight);
+      move(from, total < from, 'switch', oldHeight);
       return;
     }
 
@@ -223,6 +229,9 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
   };
 
   const focus = () => {
+    // Вставка эмодзи для истории отмены временно фокусирует редактор
+    // с inputMode="none". Системная клавиатура в этом случае не нужна.
+    if (field.inputMode === 'none') return;
     lastChange = -Infinity;
     prepareKeyboard();
     fit();
@@ -233,11 +242,18 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     restore = false;
   };
   const blur = () => {
+    if (field.inputMode === 'none') return;
     const from = picker.offsetHeight;
     const pending = !!reserved;
     release();
     fit();
     if (pending) move(from, true);
+  };
+
+  const keydown = (event: KeyboardEvent) => {
+    // На планшете с внешней клавиатурой размеры окна не поменяются.
+    // Реальная клавиша позволяет сразу завершить ожидание, не трогая IME.
+    if (reserved && !total && event.code && !event.isComposing && event.key !== 'Unidentified') finishSwitch();
   };
 
   const setPicker = (show: boolean) => {
@@ -261,6 +277,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
   keyboard?.addEventListener('geometrychange', fit);
   field.addEventListener('focus', focus);
   field.addEventListener('blur', blur);
+  field.addEventListener('keydown', keydown);
   if (document.activeElement === field) focus();
 
   const stop = () => {
@@ -271,6 +288,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     keyboard?.removeEventListener('geometrychange', fit);
     field.removeEventListener('focus', focus);
     field.removeEventListener('blur', blur);
+    field.removeEventListener('keydown', keydown);
     cancelMotion();
     release();
     chat.style.removeProperty('top');

@@ -17,18 +17,20 @@ function Preview({ file }: { file: File }) {
 }
 
 export function MediaReview({ files, onSend, onClose }: Close & {
-  files: File[]; onSend: (files: File[], caption: string) => void;
+  files: File[]; onSend: (files: File[], caption: string) => string | void;
 }) {
   const [caption, setCaption] = useState('');
   const [items, setItems] = useState(files);
+  const [error, setError] = useState('');
   return <Frame title="Перед отправкой" onClose={onClose} footer={<>
     <button className="sheet__button" onClick={onClose}>Отмена</button>
-    <button className="sheet__button sheet__button--primary" onClick={() => onSend(items, caption.trim())}>Отправить</button>
+    <button className="sheet__button sheet__button--primary" onClick={() => setError(onSend(items, caption.trim()) || '')}>Отправить</button>
   </>}>
     <div className="sheet__card frame-card chat-tools">
+      {error && <span role="alert">{error}</span>}
       {items.map((file, i) => <div key={i} className="chat-tools__row">
         <Preview file={file} />
-        {items.length > 1 && <button aria-label={'Убрать ' + file.name} onClick={() => setItems(items.filter((_, n) => n !== i))}>×</button>}
+        {items.length > 1 && <button aria-label={'Убрать ' + file.name} onClick={() => { setError(''); setItems(items.filter((_, n) => n !== i)); }}>×</button>}
       </div>)}
       <ProseInput className="frame-textarea" aria-label="Подпись" placeholder={items.length > 1 ? 'Подпись к первому вложению' : 'Добавить подпись'} value={caption} onChange={setCaption} />
     </div>

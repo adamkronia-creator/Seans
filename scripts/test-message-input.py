@@ -187,26 +187,31 @@ def check_keyboard_return(page):
       sample();
       window.finishTracking = () => { observer.disconnect(); sample(); return points; };
     }""")
-    page.get_by_role('button', name='Показать клавиатуру').tap()
-    expect(field).to_be_focused()
     assert page.evaluate("""async () => {
+      // Начинаем замеры в том же событии, не включая задержку Playwright.
+      document.querySelector('.composer__emoji').click();
       for (const [delay, height] of [[0, 16], [170, 410], [175, 0], [40, 368]]) {
         await new Promise(done => setTimeout(done, delay));
         keyboard(height);
         const picker = document.querySelector('.composer-picker[inert] .emoji-panel');
-        if (!picker?.offsetHeight) return false;
+        if (picker?.offsetHeight !== (height === 16 ? 315 : 410)) return false;
       }
       return true;
     }""")
+    expect(field).to_be_focused()
     expect(emojis).to_have_count(0)
     controls(page, True)
     points = page.evaluate('finishTracking()')
-    # На этой высоте помещается пять строк вместо шести. Ни верхняя,
-    # ни нижняя граница не должна менять направление посреди перехода.
+    # При 410 px надо сразу освободить всё место под клавиши. Промежуточный
+    # ноль не сдвигает границу. После стабилизации допускаем одну плавную
+    # поправку до 368 px с одновременным возвратом пятой строки.
     assert points[0][1] == 435 and points[-1][1] == 382, points
-    assert any(382 < point[1] < 435 for point in points), points
-    for before, after in zip(points, points[1:]):
+    peak = next(i for i, point in enumerate(points) if point[1] == 340)
+    assert any(340 < point[1] < 382 for point in points), points
+    for before, after in zip(points[:peak], points[1:]):
         assert all(after[i] <= before[i] + 1 for i in (0, 1)), points
+    for before, after in zip(points[peak:], points[peak + 1:]):
+        assert all(after[i] >= before[i] - 1 for i in (0, 1)), points
     assert all(abs(gap - 16) <= 1 for _, _, gap in points), points
     expect(field).to_be_focused()
 
@@ -214,11 +219,11 @@ def check_keyboard_return(page):
     toggle.tap()
     page.evaluate('keyboard(0)')
     previous = controls(page, True)
-    toggle.tap()
-    page.evaluate('new Promise(done => setTimeout(done, 580))')
-    expect(emojis).to_be_visible()
     # Сдвиг видимой области может прийти раньше изменения её высоты.
     edges = page.evaluate("""async () => {
+      document.querySelector('.composer__emoji').click();
+      await new Promise(done => setTimeout(done, 580));
+      if (!document.querySelector('.composer-picker[inert] .emoji-panel')?.offsetHeight) return [];
       const panel = document.querySelector('.composer');
       const edges = [];
       for (const [height, pan] of [[392, 110], [0, 100], [368, 120], [368, 0]]) {
@@ -228,7 +233,7 @@ def check_keyboard_return(page):
       }
       return edges;
     }""")
-    assert edges == [382] * 4, edges
+    assert edges == [358] * 4, edges
     expect(emojis).to_have_count(0)
     assert controls(page, True) == previous
     page.evaluate('keyboard(0, 0, false)')
@@ -274,7 +279,16 @@ def check_switch(page):
     assert page.locator('.composer-picker[inert]').count() == 0
     page.keyboard.press('Escape')
     expect(emojis).to_have_count(0)
-    # Клавиатура не пришла (например, подключена физическая).
+    # У внешней клавиатуры нет геометрии. Первая клавиша завершает
+    # ожидание сразу, без потери символа и без секундной паузы.
+    toggle.tap()
+    controls(page)
+    toggle.tap()
+    page.keyboard.press('k')
+    assert page.locator('.composer-wrap[data-await-keyboard]').count() == 0
+    expect(field).to_have_text('А' + emoji + '!kБ')
+    expect(emojis).to_have_count(0)
+    # Клавиатура не пришла и нажатий нет.
     toggle.tap()
     controls(page)
     toggle.tap()
@@ -419,6 +433,221 @@ def check_layout_resize(page):
     expect(page.locator('.emoji-panel')).to_have_count(0)
 
 
+def check_high_keyboard(page):
+    page.reload()
+    field = page.get_by_role('textbox', name='Сообщение')
+    field.fill('Проверка')
+    page.locator('.composer__emoji').tap()
+    controls(page)
+    assert page.locator('.composer-picker').evaluate('el => el.offsetHeight') == 315
+    bounds = page.evaluate("""async () => {
+      document.querySelector('.composer__emoji').click();
+      await Promise.resolve();
+      keyboard(390);
+      const positions = [];
+      do {
+        await new Promise(requestAnimationFrame);
+        positions.push(['.composer__input', '.composer__round--send', '.composer']
+          .map(selector => document.querySelector(selector).getBoundingClientRect().bottom));
+      } while (document.querySelector('.emoji-panel') && positions.length < 60);
+      return positions;
+    }""")
+    assert all(max(frame) <= 360 for frame in bounds), bounds
+    expect(field).to_be_focused()
+    expect(page.locator('.emoji-panel')).to_have_count(0)
+    page.evaluate('keyboard(0)')
+    controls(page)
+
+
+def check_short_window(page):
+    page.set_viewport_size({'width': 750, 'height': 360})
+    field = page.get_by_role('textbox', name='Сообщение')
+    field.fill('Сообщение для ответа')
+    field.press('Control+Enter')
+    last = page.locator('.chat__messages [data-mid]').last
+    expect(last).to_contain_text('Сообщение для ответа')
+    for pinned in (False, True):
+        if pinned:
+            last.tap()
+            page.get_by_role('menuitem', name='Закрепить', exact=True).tap()
+            expect(page.locator('.chat__pin')).to_be_visible()
+        last.tap()
+        page.get_by_role('menuitem', name='Ответить', exact=True).tap()
+        field.fill('Длинный текст ' * 10 + 'конец')
+        field.press('Control+End')
+        for height in (200, 230):
+            page.evaluate('height => keyboard(height)', height)
+            page.wait_for_function("""() => document.querySelector('.chat[data-short-input]') &&
+              !document.querySelector('.composer-wrap').getAnimations({subtree: true}).length""")
+            assert page.evaluate("""height => {
+              const edge = innerHeight - height, top = document.querySelector('.chat__header').getBoundingClientRect().bottom;
+              const buttons = ['.composer__input', '.composer__round--send', '.composer__emoji'];
+              if (height === 200) buttons.push('.reply-bar__name', '.reply-bar__close');
+              return buttons.every(selector => {
+                const el = document.querySelector(selector), rect = el.getBoundingClientRect();
+                return rect.top >= top && rect.bottom <= edge && rect.height > 0 &&
+                  el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+              });
+            }""", height)
+            if height == 200:
+                page.get_by_role('button', name='Отменить ответ').tap()
+                expect(page.locator('.reply-bar')).to_have_count(0)
+        page.evaluate('keyboard(0)')
+        field.fill('')
+        controls(page)
+
+
+def check_desktop_resize(browser, url):
+    page = browser.new_page(viewport={'width': 390, 'height': 844})
+    page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
+    page.goto(url)
+    page.get_by_role('textbox', name='Сообщение').click()
+    page.set_viewport_size({'width': 390, 'height': 540})
+    for _ in range(2):
+        page.locator('.composer__emoji').click()
+        controls(page)
+        assert page.locator('.composer-wrap[data-keyboard]').count() == 0
+        expect(page.locator('.emoji-panel__item').first).to_be_in_viewport(ratio=1)
+        page.keyboard.press('Escape')
+        expect(page.locator('.emoji-panel')).to_have_count(0)
+    page.close()
+
+
+def check_send_safety(page):
+    field = page.get_by_role('textbox', name='Сообщение')
+    feed = page.locator('.chat__messages [data-mid]')
+    field.fill('Исходное сообщение')
+    field.press('Control+Enter')
+    expect(feed.last).to_contain_text('Исходное сообщение')
+    original = feed.last.get_attribute('data-mid')
+    field.fill('Не отправлять')
+    for index in range(3):
+        feed.last.tap()
+        page.get_by_role('menuitem', name='Изменить', exact=True).tap()
+        field.fill(f'Правка {index}')
+        save = page.get_by_role('button', name='Сохранить правку')
+        if index == 0:
+            # Две активации одной и той же области после смены назначения кнопки.
+            save.evaluate("""async el => {
+              el.click();
+              await new Promise(requestAnimationFrame);
+              document.querySelector('.composer__round--send').click();
+            }""")
+        elif index == 1:
+            save.focus()
+            page.keyboard.down('Enter')
+            page.keyboard.down('Enter')
+            page.keyboard.up('Enter')
+        else:
+            field.press('Control+Enter')
+            field.press('Control+Enter')
+        expect(feed.last).to_have_attribute('data-mid', original)
+        expect(feed.last).to_contain_text(f'Правка {index}')
+        expect(field).to_have_text('Не отправлять')
+        expect(feed.filter(has_text='Не отправлять')).to_have_count(0)
+    field.fill('Новое сообщение')
+    page.locator('.composer__round--send').focus()
+    page.keyboard.down('Enter')
+    page.wait_for_timeout(450)  # после защиты от двойного касания
+    page.keyboard.down('Enter')
+    page.keyboard.up('Enter')
+    expect(feed.filter(has_text='Новое сообщение')).to_have_count(1)
+    assert page.evaluate('dictations') == 0
+
+    # Во время выбора иероглифа не отправляем промежуточную запись.
+    field.focus()
+    cdp = page.context.new_cdp_session(page)
+    cdp.send('Input.imeSetComposition', {'text': 'にち', 'selectionStart': 2, 'selectionEnd': 2})
+    page.locator('.composer__round--send').tap()
+    expect(feed.filter(has_text='にち')).to_have_count(0)
+    cdp.send('Input.insertText', {'text': '日'})
+    expect(field).to_have_text('日')
+    page.locator('.composer__round--send').tap()
+    expect(feed.last).to_contain_text('日')
+    expect(field).to_be_empty()
+    cdp.detach()
+
+
+def check_emoji_undo(page):
+    field = page.get_by_role('textbox', name='Сообщение')
+    toggle = page.locator('.composer__emoji')
+    field.tap()
+    page.keyboard.type('abc\ndef')
+    field.press('Control+Home')
+    field.press('ArrowRight')
+    for _ in range(5):
+        field.press('Shift+ArrowRight')
+    toggle.tap()
+    item = page.locator('.emoji-panel__item').first
+    emoji = item.inner_text()
+    item.tap()
+    expect(field).not_to_be_focused()
+    expect(field).to_have_text(f'a{emoji}f')
+    expect(item).to_be_visible()
+    assert not page.evaluate('navigator.virtualKeyboard.overlaysContent')
+    toggle.tap()
+    field.press('Control+z')
+    assert field.inner_text() == 'abc\ndef'
+    field.press('Control+y')
+    expect(field).to_have_text(f'a{emoji}f')
+    field.press('Control+Enter')
+    expect(page.locator('.chat__messages [data-mid]').last).to_contain_text(f'a{emoji}f')
+
+
+def check_dialog_save(page):
+    field = page.get_by_role('textbox', name='Сообщение')
+    page.evaluate("""() => {
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function(key, value) {
+        if (key.endsWith(':history:vera')) throw new DOMException('Full', 'QuotaExceededError');
+        return write.call(this, key, value);
+      };
+      window.allowWrites = () => { Storage.prototype.setItem = write; };
+    }""")
+    field.fill('Сохранить один раз')
+    field.press('Control+Enter')
+    alert = page.locator('.chat__save-error')
+    expect(alert).to_be_visible()
+    page.evaluate('allowWrites()')
+    alert.get_by_role('button', name='Повторить').tap()
+    expect(alert).to_have_count(0)
+    page.reload()
+    feed = page.locator('.chat__messages [data-mid]')
+    expect(feed.filter(has_text='Сохранить один раз')).to_have_count(1)
+
+    # После перезагрузки файл должен скачиваться, а подпись и цитата — сохраниться.
+    data = b'test attachment'
+    page.locator('.composer input[type=file]').first.set_input_files(
+        {'name': 'example.txt', 'mimeType': 'text/plain', 'buffer': data})
+    page.get_by_role('textbox', name='Подпись').fill('Подпись файла')
+    page.get_by_role('button', name='Отправить', exact=True).tap()
+    expect(feed.last).to_contain_text('Подпись файла')
+    page.wait_for_function("Object.keys(sessionStorage).some(k => k.startsWith('seans-dialog-v1:media:'))")
+    feed.last.tap()
+    page.get_by_role('menuitem', name='Ответить', exact=True).tap()
+    field.fill('Ответ на файл')
+    field.press('Control+Enter')
+    page.reload()
+    expect(feed.last.locator('.bubble__quote-text')).to_have_text('Подпись файла')
+    with page.expect_download() as downloaded:
+        page.get_by_role('button', name='Скачать example.txt').tap()
+    assert downloaded.value.path().read_bytes() == data
+
+
+def check_send_and_storage(browser, url):
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, reduced_motion='reduce')
+    page.set_default_timeout(10000)
+    page.add_init_script(KEYBOARD)
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto(url.split('#')[0] + '#/chat/vera')
+    check_send_safety(page)
+    check_emoji_undo(page)
+    check_dialog_save(page)
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == '__main__':
     handler = partial(StaticFiles, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
@@ -439,6 +668,10 @@ if __name__ == '__main__':
         page.reload()
         check_edit(page)
         check_layout_resize(page)
+        check_high_keyboard(page)
+        check_short_window(page)
+        check_desktop_resize(browser, page.url)
+        check_send_and_storage(browser, page.url)
         assert not errors, errors
         browser.close()
         server.shutdown()
