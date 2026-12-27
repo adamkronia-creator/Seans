@@ -5,6 +5,7 @@ export const basicFields = {
   phone: { label: 'Телефон', icon: 'phone' },
   birthday: { label: 'Дата рождения', icon: 'cake' },
   headline: { label: 'Специализация', icon: 'badge' },
+  status: { label: 'Статус', icon: 'about' },
   city: { label: 'Город', icon: 'city' },
   family: { label: 'Семейное положение', icon: 'heart' },
   gender: { label: 'Пол', icon: 'user' },

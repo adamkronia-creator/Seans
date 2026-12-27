@@ -318,6 +318,7 @@ export function ProfileEditPage() {
         <section className="pe__card" data-edit-section="general" aria-label="Общая информация">
           <TextInput field="birthday" value={birthday} onChange={(v) => updateBasics({ birthday: v })} placeholder="29 июля 1998 (28 лет)" max={40} onBlur={(v) => updateBasics({ birthday: formatBirthday(v) })} />
           <TextInput field="headline" value={headline} onChange={(v) => updateBasics({ headline: v })} placeholder="Например, психолог-консультант" max={120} />
+          {white && <TextInput field="status" value={profile.status} onChange={(v) => updateBasics({ status: v })} placeholder="Добавить статус" max={120} />}
           <TextInput field="city" value={city} onChange={(v) => updateBasics({ city: v })} placeholder="Где вы принимаете" max={80} />
           <TextInput field="family" value={family} onChange={(v) => updateBasics({ family: v })} placeholder="Например, женат" max={60} />
           <TextInput field="gender" value={gender} onChange={(v) => updateBasics({ gender: v })} placeholder="Например, женский" max={30} />

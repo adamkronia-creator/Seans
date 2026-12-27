@@ -49,6 +49,7 @@ interface Stored {
   name: string;
   /** Специализация: «Психолог-консультант» */
   headline: string;
+  status: string;
   city: string;
   /** Контакты и общая информация: всё необязательное, пустое не показывается */
   username: string;
@@ -83,7 +84,8 @@ export const FIELD_SUGGESTIONS = ['Личный анализ', 'С чем раб
 /** Пример для первого запуска: всё это можно изменить и убрать */
 const SEED: Stored = {
   name: 'Алексей Воронин',
-  headline: 'Психолог-консультант',
+  headline: 'Клинический психолог',
+  status: 'Консультирую очно и онлайн',
   city: 'Екатеринбург',
   username: '',
   phone: '',
@@ -146,6 +148,7 @@ function sanitize(raw: unknown): Stored {
   return {
     name: isText(data.name) ? data.name : SEED.name,
     headline: isText(data.headline) ? data.headline : SEED.headline,
+    status: isText(data.status) ? data.status : '',
     city: isText(data.city) ? data.city : SEED.city,
     username: isText(data.username) ? data.username : '',
     phone: isText(data.phone) ? data.phone : '',
@@ -175,9 +178,9 @@ let saveTimer: number | undefined;
 function flush() {
   window.clearTimeout(saveTimer);
   saveTimer = undefined;
-  const { name, headline, city, username, phone, birthday, family, gender, fields, photos, albums, avatarId, coverId } = state;
+  const { name, headline, status, city, username, phone, birthday, family, gender, fields, photos, albums, avatarId, coverId } = state;
   try {
-    window.localStorage.setItem(KEY, JSON.stringify({ name, headline, city, username, phone, birthday, family, gender, fields, photos, albums, avatarId, coverId } satisfies Stored));
+    window.localStorage.setItem(KEY, JSON.stringify({ name, headline, status, city, username, phone, birthday, family, gender, fields, photos, albums, avatarId, coverId } satisfies Stored));
   } catch {
     // Нет места или хранилище закрыто: профиль остаётся в памяти до закрытия страницы
   }
@@ -234,7 +237,7 @@ export function coverSrcOf(profile: ProfileState): string | undefined {
 
 // ---------------------------------------------------------------- основное и поля
 
-export function updateBasics(patch: Partial<Pick<Stored, 'name' | 'headline' | 'city' | 'username' | 'phone' | 'birthday' | 'family' | 'gender'>>) {
+export function updateBasics(patch: Partial<Pick<Stored, 'name' | 'headline' | 'status' | 'city' | 'username' | 'phone' | 'birthday' | 'family' | 'gender'>>) {
   set(patch);
 }
 

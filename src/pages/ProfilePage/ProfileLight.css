@@ -54,6 +54,8 @@
       strong {
         color: var(--text-primary);
         font: var(--type-title);
+      }
+      strong, span {
         white-space: nowrap;
         text-overflow: ellipsis;
         overflow: hidden;
@@ -72,40 +74,103 @@
   .profile__name { margin-top: var(--space-2); text-wrap: balance; }
   .profile__status { overflow-wrap: anywhere; text-wrap: balance; }
 
-  .profile-shortcuts {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    max-width: calc(7 * var(--size-bar));
-    margin: var(--block-gap) auto;
+  .profile-portrait__row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--space-4);
   }
-
-  .profile-shortcut {
-    display: grid;
-    justify-items: center;
-    gap: var(--space-2);
-    font: var(--type-help);
-    font-weight: var(--font-weight-medium);
-    color: var(--text-primary);
-    &[data-action='edit'] { --icon-from: #50c8ff; --icon-to: #1762ef; }
-    &[data-action='cover'] { --icon-from: #36dca8; --icon-to: #008d91; }
-    &[data-action='background'] { --icon-from: #cd83ff; --icon-to: #6542e8; }
-    &[data-action='gallery'] { --icon-from: #ff9a76; --icon-to: #fa3561; }
-  }
-
-  .profile-shortcut__icon { color: var(--palette-white); font-size: var(--size-icon-lg); }
-  @container (width < 360px) {
-    .profile-shortcut { font: var(--type-meta); }
-  }
-
-  .profile__stats {
+  .profile__side-btn {
+    background: var(--bg-subtle);
     border: 0;
-    border-radius: 0;
-    box-shadow: inset 0 var(--hairline) var(--divider);
-    margin-top: 0;
+    &:not(:focus-visible) { outline: none; }
+    &[data-pressed] { background: var(--action-secondary); }
   }
-  .profile__stat { gap: var(--list-copy-gap); }
-  .profile__stat strong { font: var(--type-headline); }
-  .profile__stat span { font: var(--type-list-preview); }
+  .profile-seal {
+    width: 1em;
+    height: 1em;
+    margin-left: var(--space-1);
+    vertical-align: -.12em;
+    color: var(--text-link);
+  }
+  .profile__status-edit {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-touch);
+    max-width: 100%;
+    margin: auto;
+    font: var(--type-list-preview);
+    color: var(--text-link);
+    span { overflow-wrap: anywhere; text-wrap: balance; }
+    svg { flex: none; font-size: var(--size-icon-sm); }
+  }
+
+  /* Оставляем место под компактную шапку, когда пейджер выравнивает верх вкладки. */
+  .profile-sections.swipe-pager {
+    margin-top: calc(-1 * var(--header-h));
+    padding-top: var(--header-h);
+    overflow: visible;
+    pointer-events: none;
+    > .swipe-pager__head, > .swipe-pager__body { pointer-events: auto; }
+    > .swipe-pager__head {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 2;
+      padding-inline: var(--page-gutter);
+      padding-bottom: var(--chip-content-gap);
+    }
+    .ptabs--compact > .chip {
+      flex-grow: 1;
+      justify-content: center;
+      padding-inline: var(--space-2);
+      font-size: var(--font-size-sm);
+    }
+    @container (width < 380px) {
+      .ptabs--compact { --chip-gap: var(--space-1); }
+      .ptabs--compact > .chip { padding-inline: var(--space-1); }
+    }
+  }
+
+  .profile-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--block-gap);
+    min-height: calc(100dvh - var(--header-h) - var(--chip-capsule-height) - var(--chip-content-gap) - var(--scroll-bottom-tabbar));
+  }
+  .profile-entry {
+    overflow-wrap: anywhere;
+    .profile__card-head { gap: var(--space-3); padding-block: var(--space-2); }
+    > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+    h2 { font: var(--type-title); padding-inline: var(--prose-inset); }
+  }
+  .profile-entry__author {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    color: var(--text-secondary);
+    font: var(--type-help);
+    strong {
+      font: var(--type-label);
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+  .profile-entry__text {
+    padding: var(--prose-inset);
+    font: var(--type-body);
+    white-space: pre-wrap;
+  }
+  .profile-gallery-all {
+    margin-left: auto;
+    padding-inline: var(--space-2);
+    min-height: var(--size-touch);
+    color: var(--text-link);
+    font: var(--type-label);
+  }
 
   :is(.profile__card, .pe__card) {
     border: 0;
@@ -142,7 +207,7 @@
   .profile__field--icon .profile__field-value { font-weight: var(--font-weight-medium); }
   .profile__field-label { overflow-wrap: anywhere; max-width: 100%; }
 
-  .profile__more, .profile__add {
+  .profile__add {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -152,17 +217,15 @@
     color: var(--text-link);
     font: var(--type-label);
     svg { font-size: var(--size-icon-sm); }
-    &[aria-expanded='true'] svg { transform: rotate(180deg); }
   }
-
-  .profile__fields:has(.profile__more) { padding-bottom: 0; }
 
   .profile__photos {
     background: none;
     overflow: visible;
     margin: 0;
 
-    .profile__card-head { margin-inline: var(--space-4); }
+    gap: var(--block-gap);
+    .profile__card-head { padding-inline: var(--prose-inset) var(--space-2); }
 
     .profile__grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -172,7 +235,7 @@
       li { overflow: hidden; border-radius: var(--radius-xs); }
     }
 
-    .profile__drop, .profile__foot, .profile__albums {
+    .profile__drop, .profile__albums {
       background: var(--bg-raised);
       border: 0;
       border-radius: var(--radius-lg);
@@ -187,7 +250,7 @@
     }
 
     .profile__albums { padding-block: var(--card-pad); }
-    .profile__foot { margin-top: var(--space-2); overflow: hidden; }
+
   }
 
   /* В редакторе снимки меняются прямо в шапке. */
@@ -285,7 +348,7 @@
   display: flex;
   position: relative;
   width: var(--portrait);
-  margin: calc(-1 * var(--portrait) / 2) auto 0;
+  margin: calc(-1 * var(--portrait) / 2) 0 0;
   border: var(--ring) solid var(--bg-raised);
   background: var(--bg-raised);
   border-radius: var(--radius-full);
