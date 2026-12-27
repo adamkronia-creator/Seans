@@ -1,11 +1,12 @@
 import { ProseText } from '../../components/Prose/ProseText';
-import { presenceLabel } from '../../data/contacts';
+import { contactPresence } from '../../data/contacts';
 import { anchorToggle } from '../../utils/anchorToggle';
 import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Collapse } from '../../components/Collapse/Collapse';
 import { ContactSheetsHost } from './ContactSheetsHost';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { IconArchive, IconBellOff, IconBellOn, IconPinned, IconUnarchive } from '../../components/FolderMenu/FolderIcons';
+import IconDown from '../../assets/icons/solar/alt-arrow-down.svg?react';
 import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
@@ -14,9 +15,11 @@ import { useStoryAuthors } from '../../data/stories';
 import { setArchived, setBlockedMany, setMutedMany, setPinnedMany, setSubscribed, useChat, useMessages } from '../../data/chatStore';
 import { countOf, useClientData } from '../../data/clientStore';
 import { PERSON_PROFILES } from '../../data/contactProfiles';
-import { roleOf } from '../../data/roles';
-import { goBack, navigate } from '../../router';
-import { heroAvatar } from '../../utils/initialsAvatar';
+import { Avatar } from '../../components/Avatar/Avatar';
+import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
+import { isWhiteBackground } from '../../utils/appearance';
+import { goBack, navigate, useRoute } from '../../router';
+import { heroAvatar, initialsAvatar } from '../../utils/initialsAvatar';
 import { copyText } from '../../utils/clipboard';
 import { useChangePulse } from '../../utils/pulse';
 import { useSwipeBack } from '../../utils/swipeBack';
@@ -29,7 +32,6 @@ import {
   IconGift,
   IconPencilLine,
   IconShare,
-  IconTag,
   IconTrashLine,
   IconUser,
   IconUserCheck,
@@ -42,17 +44,16 @@ import '../FolderPage/FolderPage.css';
 import '../ProfilePage/ProfilePage.css';
 import '../../components/TestSettings/TestSettings.css';
 import '../../components/TestSettings/TestSettings.pm.css';
+import '../../components/TestSettings/TestDocument.css';
 import './ContactPage.css';
 
-export type ContactSheet = 'edit' | 'role' | 'gift' | 'report' | 'delete' | 'clear' | 'block';
+export type ContactSheet = 'edit' | 'gift' | 'report' | 'delete' | 'clear' | 'block';
 
-/**
- * Профиль собеседника (адрес /chat/<чат>/contact): фото во всю ширину, которое внизу растворяется в фоне (светлом или тёмном по цвету текста), имя, роль, кнопки «Чат», «Звук», «Роль», «Поделиться»,
- * данные контакта и итоги по материалам. В шапке «назад» и «⋯»: меню из четырёх групп (контакт; подписка, роль, подарок;
- * закрепить, архив, очистить; заблокировать, пожаловаться). Роль можно выбрать чипсом или написать свою.
- */
+/** Карточка собеседника в личном чате или по нажатию на автора сообщения в группе. */
 export function ContactPage({ chatId }: { chatId: string }) {
   const chat = useChat(chatId);
+  const white = isWhiteBackground();
+  const { prev } = useRoute();
   const clientData = useClientData();
   const [toast, say] = useToast();
   const [menu, setMenu] = useState<{ rect: DOMRect; opener: HTMLElement } | null>(null);
@@ -64,7 +65,10 @@ export function ContactPage({ chatId }: { chatId: string }) {
   const groups = useMessages(chatId);
   const stories = useStoryAuthors().find((a) => a.id === chatId)?.stories ?? [];
   const links = useMemo(() => [...linksIn(groups), ...(SHARED_LINKS[chatId] ?? [])], [groups, chatId]);
-  const back = () => goBack(`/chat/${chatId}`);
+  const chatPath = `/chat/${chatId}`;
+  const back = () => goBack(chatPath);
+  const openChat = () => prev && prev !== chatPath ? navigate(chatPath) : back();
+  const openProfile = () => navigate(`${chatPath}/profile`);
   useSwipeBack('.ct', menu === null && sheet === null, back);
   // Колокольчик в кнопке «Звук» звенит, когда звук включили, и сжимается, когда выключили
   const actionsRef = useRef<HTMLDivElement>(null);
@@ -76,13 +80,14 @@ export function ContactPage({ chatId }: { chatId: string }) {
   );
 
   if (!chat) return <section className="fp ct" />;
+  const { online, label: status } = contactPresence(chat);
   const personal = PERSON_PROFILES[chatId]?.fields ?? [];
 
   const copy = (text: string, done: string) => {
     void copyText(text).then((ok) => say(ok ? done : 'Не удалось скопировать'));
   };
   const share = () => {
-    const text = [chat.name, roleOf(chat), chat.phone, chat.username].filter(Boolean).join('\n');
+    const text = [chat.name, chat.phone, chat.username].filter(Boolean).join('\n');
     if (navigator.share) void navigator.share({ title: chat.name, text }).catch(() => undefined);
     else copy(text, 'Контакт скопирован');
   };
@@ -105,7 +110,6 @@ export function ContactPage({ chatId }: { chatId: string }) {
         say(chat.subscribed ? 'Вы отписались от событий контакта' : 'Вы подписаны на события контакта');
       },
     },
-    { key: 'c-role', label: 'Поменять роль', Icon: IconTag, run: () => setSheet('role') },
     { key: 'c-gift', label: 'Отправить подарок', Icon: IconGift, run: () => setSheet('gift') },
     {
       key: 'c-pin',
@@ -150,8 +154,8 @@ export function ContactPage({ chatId }: { chatId: string }) {
   ].filter((r): r is NonNullable<typeof r> => r !== null);
 
   return (
-    <section ref={setScreen} className="fp ct ct--contact">
-      {/* «Назад» и «⋯» справа, как в шапке открытого чата */}
+    <section ref={setScreen} className={`fp ct ct--contact${white ? ' test-document' : ''}`}>
+      {white && <TestWallpaper />}
       <header className="nav-row fp__header ct__bar">
         <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
           <IconBackMk />
@@ -170,78 +174,81 @@ export function ContactPage({ chatId }: { chatId: string }) {
       </header>
 
       <div className="fp__scroll ct__scroll">
-        <div className="ct__hero">
-          <div className="ct__photo">
-            {chat.avatar ? <img src={heroAvatar(chat.avatar)} alt="" /> : <span className="ct__photo-empty" />}
+        <div className="ct__summary">
+          <div className="ct__hero">
+            {white ? (
+              <button type="button" className="ct__avatar" aria-label={`Открыть профиль: ${chat.name}`} onClick={openProfile}>
+                <Avatar src={chat.avatar || initialsAvatar(chat.name, chat.id)} online={online} />
+              </button>
+            ) : (
+              <div className="ct__photo">
+                {chat.avatar ? <img src={heroAvatar(chat.avatar)} alt="" /> : <span className="ct__photo-empty" />}
+              </div>
+            )}
+            <div className="ct__id">
+              <h1 className="ct__name">{chat.name}</h1>
+              <p className="ct__status">{status}</p>
+            </div>
           </div>
-          <div className="ct__id">
-            <h1 className="ct__name">{chat.name}</h1>
-            <p className="ct__status">
-              {presenceLabel(chat)}
-            </p>
+          <div ref={actionsRef} className="ct__actions" role="group" aria-label="Действия">
+            <button type="button" className="ct__action" data-tile="chat" onClick={openChat}>
+              <span className="ct__action-icon" aria-hidden="true"><IconChatBubble /></span>
+              Чат
+            </button>
+            <button type="button" className="ct__action" data-tile="profile" onClick={openProfile}>
+              <span className="ct__action-icon" aria-hidden="true"><IconUser /></span>
+              Профиль
+            </button>
+            <button type="button" className="ct__action" data-tile="mute" aria-label="Звук" aria-pressed={!chat.muted} onClick={toggleMute}>
+              <span className="ct__action-icon" aria-hidden="true">{chat.muted ? <IconBellOff /> : <IconBellOn />}</span>
+              {chat.muted ? 'Без звука' : 'Звук'}
+            </button>
           </div>
         </div>
 
         <div className="ct__body">
-          <div ref={actionsRef} className="ct__actions" role="group" aria-label="Действия">
-            <button type="button" className="ct__action" onClick={back}>
-              <IconChatBubble />
-              Чат
-            </button>
-            <button type="button" className="ct__action" onClick={() => navigate(`/chat/${chatId}/profile`)}>
-              <IconUser />
-              Профиль
-            </button>
-            <button type="button" className="ct__action" data-tile="mute" aria-pressed={!chat.muted} onClick={toggleMute}>
-              {chat.muted ? <IconBellOff /> : <IconBellOn />}
-              {chat.muted ? 'Без звука' : 'Звук'}
-            </button>
-            <button type="button" className="ct__action" onClick={() => setSheet('role')}>
-              <IconTag />
-              Роль
-            </button>
-          </div>
-
-          <section className="fp__card ct__card" aria-label="Контакт">
-            <ul className="ct__rows">
-              {rows.map((row) => {
-                const body = (
-                  <>
-                    <span className="ct__icon" aria-hidden="true">
-                      {row.icon}
-                    </span>
-                    <span className="ct__text">
-                      <span className="ct__label">{row.label}</span>
-                      <span className="ct__value">{row.value}</span>
-                    </span>
-                    {row.action && <span className="ct__row-icon">{row.action}</span>}
-                  </>
-                );
-                return (
-                  <li key={row.key}>
-                    {row.onClick ? (
-                      <button type="button" className="ct__row ct__row--tap" onClick={row.onClick}>
-                        {body}
-                      </button>
-                    ) : (
-                      <div className="ct__row">{body}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+          {rows.length > 0 && (
+            <section className="fp__card ct__card" aria-label="Контакт">
+              <ul className="ct__rows">
+                {rows.map((row) => {
+                  const body = (
+                    <>
+                      <span className="ct__icon" aria-hidden="true">
+                        {row.icon}
+                      </span>
+                      <span className="ct__text">
+                        <span className="ct__label">{row.label}</span>
+                        <span className="ct__value">{row.value}</span>
+                      </span>
+                      {row.action && <span className="ct__row-icon">{row.action}</span>}
+                    </>
+                  );
+                  return (
+                    <li key={row.key}>
+                      {row.onClick ? (
+                        <button type="button" className="ct__row ct__row--tap" aria-label={`Скопировать: ${row.label}, ${row.value}`} onClick={row.onClick}>
+                          {body}
+                        </button>
+                      ) : (
+                        <div className="ct__row">{body}</div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
 
           {personal.length > 0 && (
             <div className="ts-desc-unit ct__personal">
               <section className="profile__card" aria-labelledby="contact-info">
                 <header className="profile__card-head">
-                  <h2 id="contact-info" className="profile__card-title">Личная информация</h2>
+                  <h2 id="contact-info" className="profile__card-title">{white ? personal[0].label : 'Личная информация'}</h2>
                 </header>
                 <ul className="profile__fields">
                   <li>
                     <div className="profile__field person__field">
-                      <span className="profile__field-label">{personal[0].label}</span>
+                      {!white && <span className="profile__field-label">{personal[0].label}</span>}
                       <span className="profile__field-value"><ProseText text={personal[0].value} /></span>
                     </div>
                   </li>
@@ -280,6 +287,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
                   }}
                 >
                   {readMore ? 'Скрыть' : 'Читать далее'}
+                  {white && <IconDown aria-hidden="true" />}
                 </button>
               )}
             </div>

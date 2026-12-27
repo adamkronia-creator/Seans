@@ -127,8 +127,13 @@ export function recipientStatus(chat: { id: string; online?: boolean; kind?: 'gr
   return presenceLabel(chat);
 }
 
-export function presenceLabel(chat: { id: string; online?: boolean }) {
+export function contactPresence(chat: { id: string; online?: boolean }) {
   const status = contactOf(chat.id)?.status;
-  if (chat.online || status === 'в сети') return 'В сети';
-  return lastSeenLabel(chat.id, status?.replace(/^был\(а\) /i, '') || 'недавно');
+  const online = chat.online || status === 'в сети';
+  const label = online ? 'В сети' : lastSeenLabel(chat.id, status?.replace(/^был\(а\) /i, '') || 'недавно');
+  return { online, label };
+}
+
+export function presenceLabel(chat: { id: string; online?: boolean }) {
+  return contactPresence(chat).label;
 }

@@ -1,7 +1,6 @@
 import { afterHistorySaved, session, savedHistory, persistDialogs, forgetDialog, forgetDialogResult } from './chatSession';
 import { useSyncExternalStore } from 'react';
 import { CHATS, type Chat } from './chats';
-import { ROLE_MAX } from './roles';
 import { MESSAGES, type Message, type MessageGroup } from './messages';
 import { firstNameOf, type Contact } from './contacts';
 import { journalDate, readTaskStorage, writeTaskStorage } from './taskJournal';
@@ -247,13 +246,6 @@ export function clearHistory(ids: string[]) {
   clearSavedDialogs(set);
   messages = { ...messages, ...Object.fromEntries([...set].map((id) => [id, [] as MessageGroup[]])) };
   chats = chats.map((c) => (set.has(c.id) ? { ...c, ...emptyPreview(c) } : c));
-  emit();
-}
-
-/** Назначить роль собеседнику: подпись под именем в открытом чате. Пустая строка возвращает роль по папке */
-export function setRole(id: string, role: string) {
-  const value = role.trim().slice(0, ROLE_MAX);
-  chats = chats.map((c) => (c.id === id ? { ...c, role: value || undefined } : c));
   emit();
 }
 

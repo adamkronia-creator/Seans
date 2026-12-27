@@ -6,7 +6,6 @@ export { default as IconShare } from '../../assets/icons/solar/share.svg?react';
 export { default as IconTrashLine } from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
 export { default as IconUserPlus } from '../../assets/icons/solar/user-plus.svg?react';
 export { default as IconUserCheck } from '../../assets/icons/solar/user-check.svg?react';
-export { default as IconTag } from '../../assets/icons/solar/tag.svg?react';
 export { default as IconGift } from '../../assets/icons/solar/gift.svg?react';
 export { default as IconEraser } from '../../assets/icons/solar/eraser.svg?react';
 export { default as IconBlock } from '../../assets/icons/solar/forbidden-circle.svg?react';

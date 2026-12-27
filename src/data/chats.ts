@@ -36,8 +36,6 @@ export interface Chat {
   muted?: boolean;
   /** Собеседник заблокирован */
   blocked?: boolean;
-  /** Роль, которую назначил психолог («Клиент», «Коллега», своя): подпись под именем в открытом чате. Нет — по папке (category) */
-  role?: string;
   /** Данные контакта (карточка собеседника) */
   phone?: string;
   username?: string;

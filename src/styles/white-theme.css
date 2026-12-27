@@ -102,7 +102,7 @@
   padding-block-start: calc(var(--document-copy) - var(--space-1) / 2);
 }
 
-/* Действия в материалах тестов, заданиях и на экране «Добавить или создать». */
+/* Действия в материалах, карточке контакта и на экране «Добавить или создать». */
 :root[data-bg='white'] [data-pm] {
   .nc-actions, .test-feed__materials {
     gap: var(--space-5);
@@ -118,7 +118,7 @@
     text-align: start;
   }
 
-  .nc-actions .nc-icon, .material-icon {
+  .nc-actions .nc-icon, .material-icon, .ct__action-icon {
     display: grid;
     place-items: center;
     flex: none;
@@ -127,6 +127,9 @@
     border-radius: var(--radius-md);
     --icon-glow: color-mix(in srgb, var(--icon-from), var(--icon-to));
     background: linear-gradient(135deg, var(--icon-from), var(--icon-to));
+  }
+
+  .nc-actions .nc-icon, .material-icon {
     mask: none;
 
     &::before {
