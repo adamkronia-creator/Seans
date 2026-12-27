@@ -22,8 +22,8 @@
   box-shadow: 0 -2px 12px rgb(0 25 55 / 4%);
 }
 
-/* Подсветка выбранного раздела и кнопки возврата к клавиатуре. */
-.composer-wrap--dock .composer__emoji--active,
+/* Общее свечение активной вкладки, клавиатуры и значков действий. */
+:root[data-bg='white'] :is(.composer__emoji--active, .nc-actions .nc-icon, .material-icon),
 .tabbar__item[aria-current] .tabbar__icon:has(.tabbar__glyph) {
   filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--accent-gradient-from) 24%, transparent));
 }
