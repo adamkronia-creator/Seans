@@ -8,6 +8,8 @@ interface VirtualKeyboard extends EventTarget {
 type MotionKind = 'picker' | 'keyboard' | 'switch';
 
 const stabilityDelay = 110;
+const keyboardThreshold = 100;
+const partialKeyboard = (height: number, expected: number) => height < Math.min(expected * .65, 180);
 
 // Клавиатура и эмодзи делят одну область под редактором. В момент
 // переключения прежняя панель остаётся видимой, пока её не закроет новая.
@@ -29,8 +31,8 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
   let reserved = 0;
   let lastKeyboardHeight = 0;
   let waiting = 0;
-  let confirmSize = 0;
-  let protectUntil = 0;
+  let afterSwitch = false;
+  let pendingSize: { height: number; timer: number } | undefined;
   let keyboardSince: number | undefined;
   let lastChange = -Infinity;
   let motion: Animation | undefined;
@@ -103,13 +105,13 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
   };
 
   const cancelCheck = () => {
-    window.clearTimeout(confirmSize);
-    confirmSize = 0;
+    if (pendingSize) window.clearTimeout(pendingSize.timer);
+    pendingSize = undefined;
   };
 
   const clearWait = () => {
     cancelCheck();
-    protectUntil = 0;
+    afterSwitch = false;
     window.clearTimeout(waiting);
     waiting = 0;
     keyboardSince = undefined;
@@ -123,9 +125,9 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     const from = reserved;
     const oldHeight = editorHeight();
     clearWait();
-    if (total > 100) {
+    if (total > keyboardThreshold) {
       lastKeyboardHeight = total;
-      protectUntil = performance.now() + 450;
+      afterSwitch = true;
     }
     move(from, true, 'switch', oldHeight);
   };
@@ -146,7 +148,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
       reserved = total;
       wrap.style.setProperty('--reserved-height', `${reserved}px`);
     }
-    if (total < Math.min(reserved * .65, 180)) {
+    if (partialKeyboard(total, reserved)) {
       // Дополнительное время для медленного запуска нужно, только если
       // клавиатура уже открывалась или пришла полоса подсказок.
       keyboardSince = undefined;
@@ -186,12 +188,6 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
       wrap.style.removeProperty('--picker-top');
       clearWait();
     }
-    // При изменении высоты всей страницы сохраняем прежний размер
-    // чата. Иначе при закрытии клавиатуры браузер за один кадр уменьшит
-    // scrollTop, прежде чем начнёт двигаться панель ввода.
-    // На компьютере уменьшение окна мышью не связано с клавиатурой.
-    if (!touch || height > fullHeight || (!focused && !inset && !wrap.hasAttribute('data-keyboard'))) fullHeight = height;
-    const resized = Math.max(0, fullHeight - height);
     const rect = focused && keyboard?.overlaysContent ? keyboard.boundingRect : undefined;
     // При одновременных resize и geometrychange прямоугольник ещё
     // может быть в координатах полного окна. Учитываем только пересечение.
@@ -204,19 +200,32 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     chat.style.top = top ? `${top}px` : '';
 
     const nextInset = trackViewport && hidden > 1 ? Math.round(hidden) : 0;
+    // В WebView сама клавиатура может уменьшить страницу. Но если она
+    // перекрывает уже новое окно, изменение его высоты (например, из-за
+    // адресной строки Chrome) нельзя повторно прибавлять к клавиатуре.
+    const overlay = rect?.height ? Math.abs(rect.bottom - height) <= 1 : nextInset > 0;
+    // После blur сохраняем старую высоту только пока окно всё ещё
+    // уменьшено на размер клавиатуры. Это важно при быстром возврате
+    // в WebView, когда страница ещё не успела развернуться под эмодзи.
+    const stillResized = total > 0 && fullHeight - height > keyboardThreshold;
+    if (!touch || height > fullHeight || overlay || (!focused && !stillResized)) fullHeight = height;
+    const resized = Math.max(0, fullHeight - height);
     const next = nextInset + resized;
-    // Уже после возврата иногда приходит ноль от прошлого закрытия
-    // или краткий пик. Перечитываем размер после нескольких кадров.
-    // Потерю фокуса и постепенное закрытие не задерживаем.
-    if (focused && total > 100 && (next <= 48 || next > total) && performance.now() < protectUntil) {
-      if (!confirmSize) confirmSize = window.setTimeout(() => {
-        protectUntil = 0;
-        fit();
-      }, stabilityDelay);
-      return;
+    // Запоздалый кадр от прошлой клавиатуры может прийти и после конца
+    // анимации. Проверяем одиночный скачок, пока высота после возврата
+    // стабильна. Два разных шага подряд означают реальное движение.
+    if (focused && afterSwitch && (partialKeyboard(next, total) || next > total)) {
+      pendingSize ??= {
+        height: next,
+        timer: window.setTimeout(() => {
+          afterSwitch = false;
+          fit();
+        }, stabilityDelay),
+      };
+      if (pendingSize.height === next) return;
     }
     cancelCheck();
-    if (next < total) protectUntil = 0;
+    if (next !== total) afterSwitch = false;
     inset = nextInset;
     const previous = total;
     total = next;
@@ -234,7 +243,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     }
     if (switching) {
       // Позднее уточнение размера продолжает движение с текущей позиции.
-      if (total > 100) lastKeyboardHeight = total;
+      if (total > keyboardThreshold) lastKeyboardHeight = total;
       move(from, total < from, 'switch', oldHeight);
       return;
     }
@@ -297,7 +306,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     const from = picker.offsetHeight;
     open = show;
     if (show) {
-      if (!reserved && total > 100) lastKeyboardHeight = total;
+      if (!reserved && total > keyboardThreshold) lastKeyboardHeight = total;
       // При быстром развороте reserved может быть промежуточным пиком.
       if (lastKeyboardHeight) wrap.style.setProperty('--picker-top', `${fullHeight - lastKeyboardHeight}px`);
       clearWait();

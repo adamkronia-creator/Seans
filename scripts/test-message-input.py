@@ -254,7 +254,9 @@ def check_repeated_switch(page, expanded=False):
       const nodes = ['.chat__header', '.composer', '.composer__input', '.composer__emoji']
         .map(s => document.querySelector(s));
       nodes.push([...feed.querySelectorAll('[data-mid]')].at(-1));
-      const positions = () => nodes.map(n => n.getBoundingClientRect().bottom - visualViewport.offsetTop);
+      const input = document.querySelector('.composer__input');
+      const positions = () => [input.getBoundingClientRect().top, ...nodes.map(n => n.getBoundingClientRect().bottom)]
+        .map(y => y - visualViewport.offsetTop);
       const start = positions(), jumps = [];
       let frame;
       function record() {
@@ -265,7 +267,7 @@ def check_repeated_switch(page, expanded=False):
       record();
       window.endCycles = () => { cancelAnimationFrame(frame); return jumps; };
     }""")
-    for mode in ('normal', 'pan', 'peak', 'late', 'field', 'normal'):
+    for mode in ('normal', 'pan', 'peak', 'late', 'field', 'dip', 'zero', 'normal'):
         toggle.tap()
         page.evaluate('keyboard(0)')
         expect(emojis).to_be_visible()
@@ -293,7 +295,20 @@ def check_repeated_switch(page, expanded=False):
             }""")
             expect(emojis).to_be_visible()
             toggle.tap()
-        page.evaluate('keyboard(344)')
+        if mode in ('dip', 'zero'):
+            # Одиночный промежуточный размер и запоздалый ноль после
+            # возврата. Проверяем каждый кадр, включая длинный черновик.
+            page.evaluate("""async ([delay, height]) => {
+              const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+              keyboard(344);
+              await wait(delay);
+              keyboard(height);
+              await wait(70);
+              keyboard(344);
+              await wait(150);
+            }""", [330, 90] if mode == 'dip' else [850, 0])
+        else:
+            page.evaluate('keyboard(344)')
         expect(field).to_be_focused()
         expect(emojis).to_have_count(0)
         if mode == 'late':
@@ -373,6 +388,36 @@ def check_growing_draft(page):
     page.keyboard.press('Escape')
     expect(page.locator('.emoji-panel')).to_have_count(0)
     assert not page.evaluate('navigator.virtualKeyboard.overlaysContent')
+    field.fill('')
+    page.set_viewport_size({'width': 360, 'height': 750})
+    page.reload()
+
+
+def check_smaller_browser_window(page, update_keyboard):
+    # Адресная строка Chrome отнимает 50 px, клавиатура остаётся прежней.
+    field = page.get_by_role('textbox', name='Сообщение')
+    field.tap()
+    page.evaluate('keyboard(344)')
+    controls(page)
+    page.set_viewport_size({'width': 360, 'height': 700})
+    # Иногда до открытия панели Chrome ещё показывает старый прямоугольник.
+    if update_keyboard:
+        page.evaluate('keyboard(344)')
+    resized = controls(page)
+    page.locator('.composer__emoji').tap()
+    page.evaluate('keyboard(0)')
+    assert controls(page) == resized
+    page.get_by_role('tab', name='Флаги').tap()
+    page.locator('.emoji-panel__scroll').evaluate('el => el.scrollTop = el.scrollHeight')
+    last = page.locator('[data-group="flags"] .emoji-panel__item').last
+    expect(last).to_be_in_viewport(ratio=1)
+    emoji = last.inner_text()
+    last.tap()
+    expect(field).to_have_text(emoji)
+    page.keyboard.press('Escape')
+    expect(page.locator('.emoji-panel')).to_have_count(0)
+    expect(page.locator('.composer-wrap[data-keyboard]')).to_have_count(0)
+    assert page.locator('.composer').evaluate('el => el.getBoundingClientRect().bottom') == 700
     field.fill('')
     page.set_viewport_size({'width': 360, 'height': 750})
     page.reload()
@@ -562,7 +607,13 @@ def check_layout_resize(page):
     page.set_viewport_size({'width': 360, 'height': 410})
     page.wait_for_function("document.querySelector('.composer-wrap').hasAttribute('data-keyboard')")
     compact = controls(page)
-    page.get_by_role('button', name='Эмодзи', exact=True).tap()
+    # Повторный переход ещё до первого resize от закрытия клавиатуры.
+    toggle = page.locator('.composer__emoji')
+    toggle.tap()
+    toggle.tap()
+    expect(field).to_be_focused()
+    toggle.tap()
+    assert controls(page) == compact
     for height in (510, 650, 750):
         page.set_viewport_size({'width': 360, 'height': height})
         page.evaluate('new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))')
@@ -802,6 +853,8 @@ if __name__ == '__main__':
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(f'http://127.0.0.1:{server.server_port}/#/chat/maxim')
         check_growing_draft(page)
+        check_smaller_browser_window(page, update_keyboard=True)
+        check_smaller_browser_window(page, update_keyboard=False)
         check_first_open(page)
         check_wrap(page)
         check_keyboard_return(page)
