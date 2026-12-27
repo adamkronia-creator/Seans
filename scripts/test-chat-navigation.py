@@ -146,21 +146,46 @@ def check_contact(browser, url):
     expect(photo).to_have_css('width', '390px')
     expect(compact).to_be_hidden()
     page.evaluate('document.fonts.ready')
-    # В середине движения портрет уже сужается. Высота ленты остаётся прежней.
-    distance = top.locator('.ct__portrait').evaluate('el => el.offsetHeight')
-    height = scroll.evaluate('el => el.scrollHeight')
-    scroll.evaluate('(el, y) => el.scrollTop = y', distance / 2)
-    page.wait_for_function("""() => {
-        const width = document.querySelector('.ct__avatar').offsetWidth;
-        return width < 390 && width > 96;
+    controls = top.locator('.ct__controls')
+    expect(controls).to_have_css('height', '56px')
+    expect(controls).to_have_css('backdrop-filter', 'none')
+    for button in controls.get_by_role('button').all():
+        expect(button).to_have_css('width', '44px')
+        expect(button).to_have_css('border-width', '0px')
+        expect(button).to_have_css('backdrop-filter', 'none')
+        expect(button.locator('svg')).to_have_css('width', '24px')
+    assert photo.evaluate("""el => {
+        const name = el.closest('.ct__hero').querySelector('.ct__name');
+        return name.getBoundingClientRect().top > el.getBoundingClientRect().bottom;
     }""")
-    scroll.evaluate('(el, y) => el.scrollTop = y', distance)
+
+    # Проверяем ширину после остановки, включая возврат к тому же месту с другой стороны порога.
+    def scroll_to(y):
+        scroll.evaluate("""async (el, y) => {
+            el.scrollTop = y;
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            await Promise.all(el.querySelector('.ct__avatar').getAnimations().map(a => a.finished));
+        }""", y)
+
+    scroll_to(40)
+    expect(photo).to_have_css('width', '390px')
+    # Переход завершается сам, даже если прокрутка остановилась сразу за порогом.
+    photo.evaluate("""el => el.addEventListener('transitionrun', event => {
+        if (event.propertyName === 'width') el.dataset.animated = 'true';
+    })""")
+    scroll_to(56)
+    expect(photo).to_have_attribute('data-animated', 'true')
     expect(photo).to_have_css('width', '96px')
     expect(photo).to_have_css('height', '96px')
     expect(photo).to_have_css('border-radius', '50%')
-    assert scroll.evaluate('el => el.scrollHeight') == height
+    scroll_to(40)
+    expect(photo).to_have_css('width', '96px')
+    scroll_to(16)
+    expect(photo).to_have_css('width', '390px')
+    scroll_to(56)
     scroll.evaluate('el => el.scrollTop = el.scrollHeight')
     expect(compact).to_be_visible()
+    expect(controls).to_have_css('backdrop-filter', 'none')
     expect(compact.locator('strong')).to_have_text(top.locator('.ct__name').text_content())
     tiles = top.locator('.ct__story')
     expect(tiles).to_have_count(3)

@@ -481,56 +481,60 @@
   &::before { content: none; }
   .test-wallpaper:empty::after { opacity: .07; }
 
+  /* Геометрия шапки и иконок общая с библиотекой тестов (.nav-row). */
   .ct__controls {
     position: absolute;
     z-index: 3;
     inset: 0 0 auto;
     height: var(--header-h);
-    display: grid;
-    grid-template-columns: var(--size-touch) minmax(0, 1fr) var(--size-touch);
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--safe-top) var(--page-gutter) 0;
+    padding-top: var(--safe-top);
     pointer-events: none;
 
-    &[data-compact] { pointer-events: auto; }
-
-    &[data-compact]::before {
-      content: '';
-      position: absolute;
-      inset: 0 0 calc(-1 * var(--space-6));
-      background: color-mix(in srgb, var(--bg-raised) 86%, transparent);
-      -webkit-backdrop-filter: blur(var(--space-4));
-      backdrop-filter: blur(var(--space-4));
-      mask-image: linear-gradient(black var(--header-h), transparent);
+    &[data-compact] {
+      pointer-events: auto;
+      background: var(--bg-bar);
+      box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border-subtle);
     }
 
     .fp__back {
-      width: var(--size-touch);
-      height: var(--size-touch);
-      background: color-mix(in srgb, var(--bg-raised) 82%, transparent);
-      -webkit-backdrop-filter: blur(var(--space-3));
-      backdrop-filter: blur(var(--space-3));
-      box-shadow: var(--glass-shadow-panel);
+      position: relative;
+      isolation: isolate;
       pointer-events: auto;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+
+      /* Круг чуть меньше области нажатия. */
+      &::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: calc((var(--size-touch) - var(--size-control)) / 2);
+        border-radius: var(--radius-full);
+        background: var(--bg-raised);
+      }
+
+      svg circle { fill: currentColor; stroke: none; }
     }
   }
 
   .ct__controls:not([data-compact]) .ct__compact { visibility: hidden; }
 
   .ct__compact {
-    position: relative;
     display: grid;
+    min-width: 0;
+    max-width: 100%;
     text-align: center;
     color: var(--text-secondary);
-    font: var(--type-list-preview);
+    font: var(--type-bar-status);
 
-    strong { font: var(--type-list-title); color: var(--text-primary); }
+    strong { font: var(--type-title); color: var(--text-primary); }
     > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
 
   .ct__scroll {
     --page-gutter: var(--space-3);
+    --portrait-size: calc(2 * var(--size-avatar));
+    --portrait-top: calc(var(--safe-top) + var(--size-control));
     width: min(100%, var(--document-width));
     align-self: center;
     scroll-padding-top: var(--header-h);
@@ -539,12 +543,7 @@
   }
 
   .ct__summary {
-    --portrait-size: calc(2 * var(--size-avatar));
-    --portrait-top: calc(var(--safe-top) + var(--size-control));
-    --rest: calc(var(--portrait-top) + var(--portrait-size) + var(--prose-gap));
-    --travel: max(var(--space-16), min(80cqw, 42svh) - var(--rest));
-    --portrait-progress: 0;
-    --inset: calc(var(--page-gutter) * var(--portrait-progress));
+    --portrait-motion: 250ms ease-in-out;
     position: relative;
     isolation: isolate;
     padding-bottom: var(--prose-inset);
@@ -553,27 +552,31 @@
       content: '';
       position: absolute;
       z-index: -1;
-      inset: calc(var(--travel) + var(--portrait-top) + var(--size-avatar)) var(--inset) 0;
+      inset: 0;
       border-radius: var(--radius-lg);
       background: var(--bg-raised);
+      transition: inset var(--portrait-motion);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      --portrait-motion: 0s;
     }
   }
 
-  .ct__hero { padding-top: var(--rest); }
-
-  /* Этот участок прокрутки равен пути от обложки до круглого фото. */
-  .ct__portrait { height: var(--travel); }
+  .ct__portrait {
+    display: flex;
+    justify-content: center;
+    transition: padding-top var(--portrait-motion);
+  }
 
   .ct__avatar {
     --press-scale: 1;
-    position: absolute;
-    inset-inline: calc((50% - var(--size-avatar)) * var(--portrait-progress));
-    top: calc((var(--travel) + var(--portrait-top)) * var(--portrait-progress));
-    height: calc(100% - (100% - var(--portrait-size)) * var(--portrait-progress));
-    border-radius: calc(50% * var(--portrait-progress));
+    width: 100%;
+    height: min(100cqw, max(46svh, var(--portrait-top) + var(--size-bar) + var(--portrait-size) + var(--space-12)));
     overflow: hidden;
     background: var(--bg-subtle);
-    box-shadow: 0 0 0 calc(var(--space-1) * var(--portrait-progress)) var(--bg-raised);
+    transition: width var(--portrait-motion), height var(--portrait-motion),
+      border-radius var(--portrait-motion), box-shadow var(--portrait-motion);
 
     img {
       display: block;
@@ -584,45 +587,43 @@
     }
   }
 
+  .ct__summary[data-folded] {
+    /* Учитываем уже прокрученную высоту шапки. */
+    --folded-top: calc(var(--size-bar) + var(--portrait-top));
+
+    &::before { inset: calc(var(--folded-top) + var(--size-avatar)) var(--page-gutter) 0; }
+
+    .ct__portrait { padding-top: var(--folded-top); }
+
+    .ct__avatar {
+      width: var(--portrait-size);
+      height: var(--portrait-size);
+      border-radius: 50%;
+      box-shadow: 0 0 0 var(--space-1) var(--bg-raised);
+    }
+  }
+
   .ct__id {
     position: relative;
     align-items: center;
+    margin-top: var(--prose-gap);
     padding: 0 calc(var(--prose-inset) + var(--page-gutter));
     text-align: center;
-    pointer-events: none;
-    &[data-cover] { text-align: left; }
+
     &[data-compact] { opacity: 0; }
-
-    /* Рассеянная граница стекла следует за именем, в том числе многострочным. */
-    &::before {
-      content: '';
-      position: absolute;
-      --frost: calc(2 * var(--space-16) * (1 - var(--portrait-progress)));
-      inset: calc(-1 * var(--frost)) var(--inset) 0;
-      background: linear-gradient(transparent, color-mix(in srgb, var(--bg-raised) 84%, transparent) var(--frost), var(--bg-raised));
-      -webkit-backdrop-filter: blur(var(--space-4));
-      backdrop-filter: blur(var(--space-4));
-      mask-image: linear-gradient(transparent, black calc(.75 * var(--frost)));
-      opacity: clamp(0, (1 - var(--portrait-progress)) * 6, 1);
-    }
-
-    > * {
-      max-width: 100%;
-      transform: translateX(calc((50% - 50cqw + var(--prose-inset)) * (1 - var(--portrait-progress))));
-    }
+    > * { max-width: 100%; }
   }
 
   .ct__name {
     white-space: normal;
     overflow-wrap: anywhere;
     text-wrap: balance;
-    /* При входе между кнопками имя уменьшается с 28 до 16, статус поднимается следом. */
-    scale: calc(1 - var(--title-progress, 0) * 12 / 28);
+    scale: calc(1 - var(--title-progress, 0) * 8 / 28);
   }
 
   .ct__status {
     font: var(--type-help);
-    translate: 0 calc(-1 * var(--space-3) * var(--title-progress, 0));
+    translate: 0 calc(-1 * var(--space-2) * var(--title-progress, 0));
   }
 
   .ct__actions {
@@ -658,7 +659,7 @@
   }
 
   .ct__body {
-    min-height: calc(100% - var(--compact-height, 100%));
+    min-height: calc(100% - var(--portrait-top) - var(--portrait-size) - var(--details-height, 0px));
     padding-inline: var(--page-gutter);
   }
 

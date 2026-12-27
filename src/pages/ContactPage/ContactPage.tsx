@@ -176,7 +176,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
   return (
     <section ref={setScreen} className={`fp ct ct--contact${white ? ' test-document' : ''}`}>
       {white && <TestWallpaper />}
-      <header className={white ? 'ct__controls' : 'fp__header ct__bar'}>
+      <header className={white ? 'nav-row ct__controls' : 'fp__header ct__bar'}>
         <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
           <IconBackMk />
         </button>
@@ -194,7 +194,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
           aria-expanded={menu !== null}
           onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
         >
-          <IconDotsV className="nav-dots" />
+          <IconDotsV />
         </button>
       </header>
 
