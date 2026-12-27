@@ -146,12 +146,16 @@
 
 .composer-wrap--dock [data-expanded] > .composer__field {
   grid-area: 1 / 1 / 2 / -1;
-  align-self: stretch;
+  /* Даже в первом кадре раскрытия оставляем видимой строку с курсором. */
+  align-self: center;
+  height: 100%;
+  min-height: var(--line-height-md);
 }
 
 .composer-wrap--dock [data-expanded] .composer__input {
   min-height: var(--line-height-md);
-  max-height: var(--composer-limit);
+  /* Сам редактор растёт вместе с сеткой, иначе контейнер обрезает его низ. */
+  max-height: 100%;
   padding-block: 0;
 }
 
@@ -245,6 +249,8 @@
 }
 
 .composer-wrap--dock[data-picker] {
+  /* Поздние размеры уходящей клавиатуры не меняют открытую панель. */
+  --panel-height: var(--picker-height);
   --default-picker-top: max(58dvh, 100dvh - var(--emoji-panel-h));
   --picker-height: max(0px, var(--composer-viewport, 100dvh) - var(--picker-top, var(--default-picker-top)));
 }

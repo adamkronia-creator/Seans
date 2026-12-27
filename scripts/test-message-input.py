@@ -233,12 +233,149 @@ def check_keyboard_return(page):
       }
       return edges;
     }""")
-    assert edges == [358] * 4, edges
+    # Краткий пик 392 не должен сдвигать уже известную границу 750 − 368.
+    assert edges == [382] * 4, edges
     expect(emojis).to_have_count(0)
     assert controls(page, True) == previous
     page.evaluate('keyboard(0, 0, false)')
     field.fill('')
     controls(page)
+
+
+def check_repeated_switch(page, expanded=False):
+    field = page.get_by_role('textbox', name='Сообщение')
+    toggle = page.locator('.composer__emoji')
+    emojis = page.locator('.emoji-panel')
+    initial = controls(page, expanded)
+    # Отслеживаем и промежуточные кадры. Если лента оторвалась от низа,
+    # поле может вернуться на место, а последнее сообщение останется за ним.
+    page.evaluate("""() => {
+      const feed = document.querySelector('.chat__messages');
+      const nodes = ['.chat__header', '.composer', '.composer__input', '.composer__emoji']
+        .map(s => document.querySelector(s));
+      nodes.push([...feed.querySelectorAll('[data-mid]')].at(-1));
+      const positions = () => nodes.map(n => n.getBoundingClientRect().bottom - visualViewport.offsetTop);
+      const start = positions(), jumps = [];
+      let frame;
+      function record() {
+        const now = positions();
+        if (now.some((y, i) => Math.abs(y - start[i]) > 1)) jumps.push(now);
+        frame = requestAnimationFrame(record);
+      }
+      record();
+      window.endCycles = () => { cancelAnimationFrame(frame); return jumps; };
+    }""")
+    for mode in ('normal', 'pan', 'peak', 'late', 'field', 'normal'):
+        toggle.tap()
+        page.evaluate('keyboard(0)')
+        expect(emojis).to_be_visible()
+        assert page.evaluate('navigator.virtualKeyboard.overlaysContent')
+        if mode == 'pan':
+            page.evaluate("""async () => {
+              for (const [h, pan] of [[344, 120], [225, 90], [0, 70], [0, 35], [0, 0]]) {
+                keyboard(h, pan, false);
+                await new Promise(requestAnimationFrame);
+              }
+            }""")
+        (field if mode == 'field' else toggle).tap()
+        if mode == 'peak':
+            # Пик приходит уже после нескольких кадров подъёма. Сразу
+            # возвращаемся на эмодзи, пока переход ещё не завершён.
+            page.evaluate("""async () => {
+              for (const h of [208, 247, 315, 344, 410]) {
+                keyboard(h);
+                await new Promise(done => setTimeout(done, 35));
+              }
+              keyboard(344);
+              document.querySelector('.composer__emoji').click();
+              await Promise.resolve();
+              keyboard(0);
+            }""")
+            expect(emojis).to_be_visible()
+            toggle.tap()
+        page.evaluate('keyboard(344)')
+        expect(field).to_be_focused()
+        expect(emojis).to_have_count(0)
+        if mode == 'late':
+            page.evaluate("""async () => {
+              for (const h of [0, 344, 410, 344]) {
+                keyboard(h);
+                await new Promise(done => setTimeout(done, 50));
+              }
+            }""")
+        assert controls(page, expanded) == initial
+    jumps = page.evaluate('endCycles()')
+    assert not jumps, jumps[:5]
+
+
+def check_growing_draft(page):
+    field = page.get_by_role('textbox', name='Сообщение')
+    toggle = page.locator('.composer__emoji')
+    field.tap()
+    page.evaluate('keyboard(344)')
+    check_repeated_switch(page)
+    # При переходе от одной строки к полю над кнопками и при дальнейшем
+    # росте контейнер не должен обрезать строку с курсором.
+    page.keyboard.insert_text('Привет')
+    controls(page)
+    for fragment in ('! Как дела сегодня?', ' Длинная строка для проверки переноса.', 'слово ' * 70):
+        page.keyboard.insert_text(fragment)
+        assert field.evaluate("""el => {
+          const box = el.parentElement.getBoundingClientRect();
+          const input = el.getBoundingClientRect();
+          return box.height >= 24 && input.top >= box.top - 1 && input.bottom <= box.bottom + 1;
+        }""")
+        controls(page, True)
+    field.press('Control+End')
+    field.press('Enter')
+    check_repeated_switch(page, True)
+    field.press('Control+End')
+    toggle.tap()
+    page.evaluate('keyboard(0)')
+    toggle.tap()
+    page.evaluate('keyboard(445)')
+    expect(page.locator('.emoji-panel')).to_have_count(0)
+    controls(page, True)
+    # После Enter на последней пустой строке ещё нет текста.
+    assert field.evaluate("""el => {
+      const line = el.lastElementChild.getBoundingClientRect();
+      return line.bottom <= el.getBoundingClientRect().bottom + 3;
+    }""")
+    page.keyboard.insert_text('Конец')
+    expect(field).to_contain_text('Конец')
+    # Прокрутили сам черновик с открытыми эмодзи. У клавиатуры та же
+    # высота, но при возврате к набору снова должен быть виден курсор.
+    toggle.tap()
+    page.evaluate('keyboard(0)')
+    field.evaluate('el => el.scrollTop = 0')
+    toggle.tap()
+    page.evaluate('keyboard(445)')
+    expect(page.locator('.emoji-panel')).to_have_count(0)
+    assert field.evaluate("""el => {
+      const caret = getSelection().getRangeAt(0).getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      return caret.height > 0 && caret.top >= box.top - 1 && caret.bottom <= box.bottom + 1;
+    }""")
+    # Настоящее закрытие сразу после возврата тоже должно сработать.
+    page.evaluate('keyboard(0)')
+    expect(page.locator('.composer-wrap[data-keyboard]')).to_have_count(0)
+    controls(page, True)
+    assert page.locator('.composer').evaluate('el => el.getBoundingClientRect().bottom') == 750
+    page.evaluate('keyboard(445)')
+    controls(page, True)
+    # Увеличение окна при скрытии панели Chrome не меняет высоту клавиатуры.
+    page.set_viewport_size({'width': 360, 'height': 798})
+    page.evaluate('keyboard(445)')
+    resized = controls(page, True)
+    toggle.tap()
+    page.evaluate('keyboard(0)')
+    assert controls(page, True) == resized
+    page.keyboard.press('Escape')
+    expect(page.locator('.emoji-panel')).to_have_count(0)
+    assert not page.evaluate('navigator.virtualKeyboard.overlaysContent')
+    field.fill('')
+    page.set_viewport_size({'width': 360, 'height': 750})
+    page.reload()
 
 
 def check_switch(page):
@@ -279,6 +416,7 @@ def check_switch(page):
     assert page.locator('.composer-picker[inert]').count() == 0
     page.keyboard.press('Escape')
     expect(emojis).to_have_count(0)
+    assert not page.evaluate('navigator.virtualKeyboard.overlaysContent')
     # У внешней клавиатуры нет геометрии. Первая клавиша завершает
     # ожидание сразу, без потери символа и без секундной паузы.
     toggle.tap()
@@ -333,7 +471,7 @@ def check_input(page):
     page.get_by_role('button', name='Эмодзи', exact=True).tap()
     page.evaluate('keyboard(0)')
     assert controls(page, True) == wide
-    assert not page.evaluate('navigator.virtualKeyboard.overlaysContent')
+    assert page.evaluate('navigator.virtualKeyboard.overlaysContent')
     page.locator('.emoji-panel__item').first.tap()
     page.get_by_role('button', name='Отправить', exact=True).tap()
     expect(field).to_be_empty()
@@ -350,6 +488,7 @@ def check_input(page):
     page.get_by_role('button', name='Прикрепить', exact=True).tap()
     expect(page.locator('.attach-sheet')).to_be_visible()
     expect(page.locator('.emoji-panel')).to_have_count(0)
+    assert not page.evaluate('navigator.virtualKeyboard.overlaysContent')
     page.go_back()
     expect(page.locator('.attach-sheet')).to_have_count(0)
     page.emulate_media(reduced_motion='reduce')
@@ -584,7 +723,7 @@ def check_emoji_undo(page):
     expect(field).not_to_be_focused()
     expect(field).to_have_text(f'a{emoji}f')
     expect(item).to_be_visible()
-    assert not page.evaluate('navigator.virtualKeyboard.overlaysContent')
+    assert page.evaluate('navigator.virtualKeyboard.overlaysContent')
     toggle.tap()
     field.press('Control+z')
     assert field.inner_text() == 'abc\ndef'
@@ -608,8 +747,11 @@ def check_dialog_save(page):
     field.press('Control+Enter')
     alert = page.locator('.chat__save-error')
     expect(alert).to_be_visible()
-    page.evaluate('allowWrites()')
-    alert.get_by_role('button', name='Повторить').tap()
+    # Разрешаем запись в момент нажатия. Иначе фоновое сохранение может
+    # убрать кнопку раньше, чем Playwright успеет до неё дотронуться.
+    retry = alert.get_by_role('button', name='Повторить')
+    retry.evaluate("el => el.addEventListener('click', allowWrites, {once: true})")
+    retry.tap()
     expect(alert).to_have_count(0)
     page.reload()
     feed = page.locator('.chat__messages [data-mid]')
@@ -659,6 +801,7 @@ if __name__ == '__main__':
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(f'http://127.0.0.1:{server.server_port}/#/chat/maxim')
+        check_growing_draft(page)
         check_first_open(page)
         check_wrap(page)
         check_keyboard_return(page)

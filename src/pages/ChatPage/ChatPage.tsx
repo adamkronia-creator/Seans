@@ -488,6 +488,7 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const greetingRef = useRef<() => void>(null);
   const atBottom = useRef(true);
+  const feedY = useRef(0);
   const prevCount = useRef(0);
   const [showDown, setShowDown] = useState(false);
   const [unseen, setUnseen] = useState(0);
@@ -557,9 +558,11 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
     if (!docked || !feed) return;
     const resize = new ResizeObserver(() => {
       fillWindow();
-      if (atBottom.current && feed.scrollHeight - feed.clientHeight - feed.scrollTop > 0) {
-        feed.scrollTop = feed.scrollHeight;
-      }
+      if (!atBottom.current) return;
+      if (feed.scrollHeight - feed.clientHeight - feed.scrollTop > 0) feed.scrollTop = feed.scrollHeight;
+      // При росте ленты браузер сам ограничивает scrollTop. До следующего
+      // scroll клавиатура может снова подняться. Это не прокрутка читателем.
+      feedY.current = feed.scrollTop;
     });
     resize.observe(feed);
     // Внутри ленты шрифт, фото или реакция могут догрузиться позднее.
@@ -710,7 +713,6 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
 
   // Отступ меняется один раз. Сохраняем положение видимого сообщения,
   // не пересчитывая весь список на каждом кадре раскрытия закрепа.
-  const feedY = useRef(0);
   const lastInset = useRef<number>();
   useLayoutEffect(() => {
     const feed = listRef.current;

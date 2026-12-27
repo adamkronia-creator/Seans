@@ -7,6 +7,8 @@ interface VirtualKeyboard extends EventTarget {
 
 type MotionKind = 'picker' | 'keyboard' | 'switch';
 
+const stabilityDelay = 110;
+
 // Клавиатура и эмодзи делят одну область под редактором. В момент
 // переключения прежняя панель остаётся видимой, пока её не закроет новая.
 export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, chat: HTMLElement, onHidden: () => void) {
@@ -27,6 +29,8 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
   let reserved = 0;
   let lastKeyboardHeight = 0;
   let waiting = 0;
+  let confirmSize = 0;
+  let protectUntil = 0;
   let keyboardSince: number | undefined;
   let lastChange = -Infinity;
   let motion: Animation | undefined;
@@ -98,7 +102,14 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     };
   };
 
+  const cancelCheck = () => {
+    window.clearTimeout(confirmSize);
+    confirmSize = 0;
+  };
+
   const clearWait = () => {
+    cancelCheck();
+    protectUntil = 0;
     window.clearTimeout(waiting);
     waiting = 0;
     keyboardSince = undefined;
@@ -112,16 +123,26 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     const from = reserved;
     const oldHeight = editorHeight();
     clearWait();
-    if (total > 100) lastKeyboardHeight = total;
+    if (total > 100) {
+      lastKeyboardHeight = total;
+      protectUntil = performance.now() + 450;
+    }
     move(from, true, 'switch', oldHeight);
   };
 
-  // При подъёме сразу освобождаем место под всю клавиатуру. Если Chrome
-  // передаст промежуточный ноль, не опускаем поле обратно под клавиши.
-  // Одно плавное уточнение вниз выполняем после стабилизации высоты.
-  const waitForKeyboard = () => {
+  // При первом открытии сразу освобождаем место под клавиатуру.
+  // При повторном Chrome может на несколько кадров завысить размер.
+  // Пока он уточняется, оставляем границу на последней известной высоте.
+  const waitForKeyboard = (confirmed = false) => {
     window.clearTimeout(waiting);
+    const now = performance.now();
     if (total > reserved) {
+      keyboardSince ??= now;
+      if (lastKeyboardHeight && !confirmed) {
+        waiting = window.setTimeout(() => waitForKeyboard(true), stabilityDelay);
+        return;
+      }
+      if (confirmed) lastKeyboardHeight = total;
       reserved = total;
       wrap.style.setProperty('--reserved-height', `${reserved}px`);
     }
@@ -134,7 +155,6 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     }
     // Запуск клавиатуры после касания может задержаться. Отсчитываем
     // время её подъёма с первой высоты и даём уточниться последнему кадру.
-    const now = performance.now();
     keyboardSince ??= now;
     waiting = window.setTimeout(finishSwitch, Math.max(120, 250 - (now - keyboardSince)));
   };
@@ -170,7 +190,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     // чата. Иначе при закрытии клавиатуры браузер за один кадр уменьшит
     // scrollTop, прежде чем начнёт двигаться панель ввода.
     // На компьютере уменьшение окна мышью не связано с клавиатурой.
-    if (!touch || (!focused && !inset && !wrap.hasAttribute('data-keyboard'))) fullHeight = height;
+    if (!touch || height > fullHeight || (!focused && !inset && !wrap.hasAttribute('data-keyboard'))) fullHeight = height;
     const resized = Math.max(0, fullHeight - height);
     const rect = focused && keyboard?.overlaysContent ? keyboard.boundingRect : undefined;
     // При одновременных resize и geometrychange прямоугольник ещё
@@ -179,13 +199,27 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     const hidden = Math.max(covered, height - (viewport?.height ?? height));
     // Chrome обновляет сдвиг окна и его высоту в разных кадрах.
     // Даже при нулевой высоте клавиатуры окно ещё может быть сдвинуто.
-    const trackViewport = (focused || inset > 0) && (!viewport || viewport.scale === 1);
+    const trackViewport = (focused || open || inset > 0 || !!chat.style.top) && (!viewport || viewport.scale === 1);
     const top = trackViewport ? Math.max(0, (viewport?.offsetTop ?? 0) + window.scrollY) : 0;
     chat.style.top = top ? `${top}px` : '';
 
-    inset = trackViewport && hidden > 1 ? Math.round(hidden) : 0;
+    const nextInset = trackViewport && hidden > 1 ? Math.round(hidden) : 0;
+    const next = nextInset + resized;
+    // Уже после возврата иногда приходит ноль от прошлого закрытия
+    // или краткий пик. Перечитываем размер после нескольких кадров.
+    // Потерю фокуса и постепенное закрытие не задерживаем.
+    if (focused && total > 100 && (next <= 48 || next > total) && performance.now() < protectUntil) {
+      if (!confirmSize) confirmSize = window.setTimeout(() => {
+        protectUntil = 0;
+        fit();
+      }, stabilityDelay);
+      return;
+    }
+    cancelCheck();
+    if (next < total) protectUntil = 0;
+    inset = nextInset;
     const previous = total;
-    total = inset + resized;
+    total = next;
     const changed = total !== previous;
     const from = panelHeight();
     const switching = changed && !rotated && motionKind === 'switch';
@@ -245,7 +279,9 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     if (field.inputMode === 'none') return;
     const from = picker.offsetHeight;
     const pending = !!reserved;
-    release();
+    // Пока открыты эмодзи, сохраняем режим VirtualKeyboard. Переключение
+    // overlaysContent на каждом blur само запускает resize и сдвиг страницы.
+    if (!open) release();
     fit();
     if (pending) move(from, true);
   };
@@ -262,9 +298,11 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     open = show;
     if (show) {
       if (!reserved && total > 100) lastKeyboardHeight = total;
-      const height = reserved || lastKeyboardHeight;
-      if (height) wrap.style.setProperty('--picker-top', `${fullHeight - height}px`);
+      // При быстром развороте reserved может быть промежуточным пиком.
+      if (lastKeyboardHeight) wrap.style.setProperty('--picker-top', `${fullHeight - lastKeyboardHeight}px`);
       clearWait();
+    } else if (document.activeElement !== field) {
+      release();
     }
     wrap.toggleAttribute('data-picker', show);
     if (!reserved) move(from, !wrap.hasAttribute('data-keyboard'));

@@ -67,7 +67,12 @@ function RoundButton({ settled, className, ...props }: ButtonHTMLAttributes<HTML
 // При уменьшении поля держим строку с курсором в кадре, не вызывая экранную клавиатуру.
 function revealCaret(field: HTMLElement, range: Range | null) {
   if (!range || !field.contains(range.commonAncestorContainer) || field.scrollHeight <= field.clientHeight) return;
-  const caret = range.getBoundingClientRect();
+  let caret = range.getBoundingClientRect();
+  if (!caret.height && range.collapsed) {
+    // В пустом абзаце после Enter у курсора нет своего прямоугольника.
+    const line = range.startContainer.childNodes[range.startOffset];
+    if (line instanceof HTMLBRElement) caret = line.getBoundingClientRect();
+  }
   if (!caret.height) return;
   const top = field.getBoundingClientRect().top + field.clientTop;
   const bottom = top + field.clientHeight;
@@ -295,6 +300,8 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     if (range && selection && field?.contains(range.commonAncestorContainer)) {
       selection.removeAllRanges();
       selection.addRange(range);
+      // Под эмодзи черновик могли прокрутить, не меняя высоту редактора.
+      if (docked) revealCaret(field, range);
     }
   };
 
