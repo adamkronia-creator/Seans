@@ -25,7 +25,7 @@ import { TaskSettings } from './components/TestSettings/TaskSettingsLazy';
 import { TestSettings } from './components/TestSettings/TestSettingsLazy';
 import { getChat } from './data/chatStore';
 import { getFolder, type FolderScope } from './data/folders';
-import { findLibraryTask, LIBRARY } from './data/library';
+import { findLibraryTask, LIBRARY, WHITE_TESTS } from './data/library';
 import { FAVORITES_CHAT } from './data/selfTest';
 import { ArchivePage } from './pages/ArchivePage/ArchivePage';
 import { MessagesPage } from './pages/MessagesPage/MessagesPage';
@@ -383,7 +383,7 @@ export default function App() {
       if (folder) return folder;
       // /tests/<тест>: настройка теста из раздела «Психологические тесты»
       const testId = path.match(/^\/tests\/([^/]+)/)?.[1];
-      const test = testId ? LIBRARY.find((t) => t.id === testId) : undefined;
+      const test = testId ? WHITE_TESTS.find((t) => t.id === testId) : undefined;
       return test ? page(`tests/${test.id}`, <TestSettings test={test} onBack={() => goBack('/tests/')} />, at, true) : page('tests', <TestsPage />, at, true);
     }
     if (at === 'tasks') {

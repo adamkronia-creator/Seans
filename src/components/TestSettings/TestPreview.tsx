@@ -37,6 +37,7 @@ interface TestPreviewProps extends Completion {
   bare?: boolean;
   /** Предпросмотр в окне: без вкладок этапов, вопросов не больше первых пяти */
   screen?: boolean;
+  glass?: boolean;
   /** «Отмена» в шапке экрана (предпросмотр в окне) */
   onClose?: () => void;
 }
@@ -50,7 +51,7 @@ interface TestPreviewProps extends Completion {
 /** Сколько первых вопросов показывает предпросмотр в окне: остальные устроены так же */
 export const PREVIEW_QUESTIONS = 5;
 
-export function TestPreview({ test, blank: fullBlank, blind, result, completionText, duration, message = '', initialStage = 'start', bare, screen, onClose }: TestPreviewProps) {
+export function TestPreview({ test, blank: fullBlank, blind, result, completionText, duration, message = '', initialStage = 'start', bare, screen, glass, onClose }: TestPreviewProps) {
   const blank = screen ? { ...fullBlank, questions: fullBlank.questions.slice(0, PREVIEW_QUESTIONS) } : fullBlank;
   // Номер слепого теста в предпросмотре: время открытия настроек; у настоящего теста он ставится при отправке
   const [title] = useState(() => blindTitle());
@@ -109,7 +110,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
           </div>
         )}
 
-        <div className="tp__phone test-document" data-hscroll>
+        <div className="tp__phone test-document" data-smol-glass={glass || undefined} data-hscroll>
           <TestWallpaper testId={blind ? undefined : test.id} />
           <TestHeader onBack={onClose} test={test} client={{ blind, title }} status={stage === 'end' ? 'Завершение' : 'Прохождение'}
             progress={stage === 'end' ? undefined : {

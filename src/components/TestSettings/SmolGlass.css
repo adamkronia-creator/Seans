@@ -1,0 +1,56 @@
+/* Светлый прототип СМОЛ. Сохраняем рисунок обоев и усиливаем переходы цвета под стеклом. */
+:root[data-bg='white'] .test-document[data-smol-glass] > .test-wallpaper:not(:empty) {
+  background:
+    radial-gradient(ellipse 75% 42% at 2% 20%, #8bd9c5, transparent),
+    radial-gradient(ellipse 70% 45% at 104% 38%, #ffc999, transparent),
+    radial-gradient(ellipse 90% 50% at 18% 83%, #a8d7b3, transparent),
+    linear-gradient(155deg, var(--wash-a), var(--wash-c) 52%, var(--wash-b));
+}
+
+:root[data-bg='white'] [data-pm] .test-document[data-smol-glass] .tf-entry-panel[data-diary] {
+  background: rgb(255 255 255 / 84%);
+  border-color: rgb(255 255 255 / 90%);
+  box-shadow:
+    0 0 0 1px rgb(52 93 76 / 8%),
+    0 4px 16px rgb(45 81 62 / 8%);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-bg='white'] [data-pm] .test-document[data-smol-glass] .tf-entry-panel[data-diary] {
+    background: linear-gradient(125deg, rgb(255 255 255 / 50%), rgb(255 255 255 / 23%)) padding-box;
+    -webkit-backdrop-filter: blur(16px) saturate(115%);
+    backdrop-filter: blur(16px) saturate(115%);
+  }
+}
+
+:root[data-bg='white'] [data-pm] .test-document[data-smol-glass] :is(.client-intro, .assessment-question, .regulation-panel) .tf-entry-panel__title {
+  color: color-mix(in srgb, var(--text-link) 70%, var(--palette-black));
+}
+
+/* Вложенные варианты ответа пропускают цвет панели без повторного размытия. */
+:root[data-bg='white'] .test-document[data-smol-glass] :is(.tf-entry-panel--state, .assessment-question) .blank-answer {
+  background: rgb(255 255 255 / 42%);
+  border-color: rgb(255 255 255 / 85%);
+}
+
+:root[data-bg='white'] .test-document[data-smol-glass] .blank-answer:has(.blank-answer__input:checked) {
+  background: color-mix(in srgb, var(--action-primary) 12%, rgb(255 255 255 / 64%));
+}
+
+/* Маска на самой ленте отсекает фон для backdrop-filter. Затухание переносим над лентой. */
+:root[data-bg='white'] [data-pm] .test-document[data-smol-glass] .test-settings__scroll {
+  --floating-list-mask: none;
+}
+
+:root[data-bg='white'] .test-document[data-smol-glass]:has(> .settings-actions, > .test-pass__cta > .settings-actions)::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  inset: auto 0 0;
+  height: var(--scroll-bottom-floating);
+  background: linear-gradient(transparent, rgb(255 255 255 / 48%) 50%);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  mask-image: linear-gradient(transparent, black var(--size-touch));
+}

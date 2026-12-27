@@ -1,5 +1,5 @@
 import { DEFAULT_TEST_MESSAGE } from './testMessage';
-import { LIBRARY, type LibraryTest } from './library';
+import { WHITE_TESTS, type LibraryTest } from './library';
 
 /*
  * Содержимое экрана «Настройка теста». Подробный макет есть только у BDI;
@@ -593,7 +593,8 @@ const SMOL: TestSettingsData = {
 };
 
 /** Данные экрана настроек для теста из библиотеки */
-export function testSettings(test: Pick<LibraryTest, 'id' | 'title' | 'description'>): TestSettingsData {
+export function testSettings(entry: Pick<LibraryTest, 'id' | 'title' | 'description' | 'prototypeOf'>): TestSettingsData {
+  const test = entry.prototypeOf ?? entry;
   if (test.id === 'bdi') return BDI;
   if (test.id === 'smol') return SMOL;
   if (test.id === 'bhs') return BHS;
@@ -611,5 +612,5 @@ export function testSettings(test: Pick<LibraryTest, 'id' | 'title' | 'descripti
 
 /** Подготовленное описание для карточки теста в библиотеке и во вкладке «Опросники» клиента. */
 export function testCardDescription(id: string): string | undefined {
-  return LIBRARY.find((test) => test.id === id)?.catalogDescription;
+  return WHITE_TESTS.find((test) => test.id === id)?.catalogDescription;
 }

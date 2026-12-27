@@ -519,9 +519,10 @@ export function parseAge(text?: string): number | undefined {
   return m ? Number(m[1]) : undefined;
 }
 
-function describeTest(item: LibraryItem): Described {
+function describeTest(entry: LibraryTest): Described {
+  const item = entry.prototypeOf ?? entry;
   const meta = TEST_META[item.id];
-  const s = testSettings(item as LibraryTest);
+  const s = testSettings(item);
   const minutes = parseMinutes(s.duration);
   const ageFrom = parseAge(s.age);
   const scales = [...(s.scales?.main ?? []), ...(s.scales?.extra ?? [])];
@@ -576,5 +577,5 @@ function describeTask(item: LibraryItem): Described {
 }
 
 export function describe(kind: Kind, item: LibraryItem): Described {
-  return kind === 'test' ? describeTest(item) : describeTask(item);
+  return kind === 'test' ? describeTest(item as LibraryTest) : describeTask(item);
 }
