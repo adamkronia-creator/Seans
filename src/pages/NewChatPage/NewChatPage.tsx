@@ -1,12 +1,17 @@
 import { StoryComposer, StoryViewer } from '../../components/Stories/Stories';
 import { useStoryAuthors } from '../../data/stories';
+import { Avatar } from '../../components/Avatar/Avatar';
+import { ChatItemCheck } from '../../components/ChatItem/ChatItem';
+import { SwipePager } from '../../components/SwipePager/SwipePager';
+import { useTabAction } from '../../components/TabBar/useTabAction';
+import { StepButtons } from '../../components/TestSettings/SettingsActions';
 import { Chip } from '../../components/Chip/Chip';
 import { chipGreen } from '../../components/Chip/collectionPaint';
 import { useChipPill } from '../../utils/useChipPill';
 import { isWhiteBackground } from '../../utils/appearance';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import '../../components/TestSettings/TestDocument.css';
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { Frame } from '../../components/Frame/Frame';
 import { Card, ChosenChips, CONTACT_HINTS, ContactList, Field, groupContacts, matchContacts, PersonRow, PhotoField, RadioDot, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
@@ -17,7 +22,7 @@ import '../../components/TestSettings/TestSettings.pm.css';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { useToast } from '../../components/Toast/useToast';
 import { ensureContactChat } from '../../data/chatStore';
-import { addContact, byName, useContacts, type Contact } from '../../data/contacts';
+import { addContact, avatarOf, byName, nameOf, presenceLabel, useContacts, type Contact } from '../../data/contacts';
 import { USERNAME_TEXT, createGroup, inviteUrl, newCode, shortUrl, usernameStatus, type GroupKind } from '../../data/groups';
 import { copyText } from '../../utils/clipboard';
 import { patchDraft, startDraft, toggleDraftMember, useDraft } from '../../data/newChat';
@@ -57,9 +62,71 @@ export function NewChatPage({ step }: { step: NewStep }) {
   }
 }
 
-function NewPage(props: ComponentProps<typeof SubPage>) {
+type NewPageProps = ComponentProps<typeof SubPage> & { final?: boolean; modal?: boolean };
+
+function NewPage({ final, modal, ...props }: NewPageProps) {
   if (!isWhiteBackground()) return <SubPage {...props} />;
-  return <SubPage {...props} className="new-chat test-document" backdrop={<TestWallpaper />} />;
+  const { footer, ...page } = props;
+  return (
+    <>
+      <SubPage {...page} className={`new-chat test-document${footer ? ' new-chat--step' : ''}`} backdrop={<TestWallpaper />} />
+      {!modal && <NewControls footer={footer} final={final} onBack={page.onBack} />}
+    </>
+  );
+}
+
+/** Нижняя панель остаётся на месте, меняются только центральное действие и кнопки шага. */
+function NewControls({ footer, final, onBack }: Pick<NewPageProps, 'footer' | 'final' | 'onBack'>) {
+  useTabAction({
+    icon: !footer ? 'close' : final ? 'done' : 'next',
+    label: footer?.label ?? 'Закрыть',
+    disabled: Boolean(footer?.disabled),
+    onClick: footer?.onClick ?? onBack,
+  });
+  return footer ? (
+    <StepButtons label={footer.label} onNext={footer.onClick} onBack={onBack} disabled={footer.disabled} last={final} />
+  ) : null;
+}
+
+/** Та же разметка и отметка выбора, что в «Диалогах». Вместо последнего сообщения — статус контакта. */
+function ContactRows({ ids, label, chosen, onPick }: {
+  ids: string[];
+  label: string;
+  chosen?: string[];
+  onPick?: (id: string) => void;
+}) {
+  return (
+    <ul className="chat-list nc-contacts" aria-label={label}>
+      {ids.map(id => {
+        const name = nameOf(id);
+        const checked = chosen?.includes(id);
+        const content = (
+          <>
+            <Avatar src={avatarOf(id)} />
+            {chosen && <ChatItemCheck />}
+            <span className="chat-item__body">
+              <span className="chat-item__row chat-item__row--top">
+                <span className="chat-item__name">{name}</span>
+              </span>
+              <span className="chat-item__row chat-item__row--bottom">
+                <span className="chat-item__preview">{presenceLabel({ id })}</span>
+              </span>
+            </span>
+          </>
+        );
+        return (
+          <li key={id} className={`chat-item${checked ? ' chat-item--selected' : ''}`}>
+            {onPick ? (
+              <button type="button" className="chat-item__button" role={chosen ? 'checkbox' : undefined}
+                aria-label={chosen ? name : undefined} aria-checked={checked} onClick={() => onPick(id)}>
+                {content}
+              </button>
+            ) : <div className="chat-item__button">{content}</div>}
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 /** Поиск всегда охватывает все папки. При очистке запроса возвращаемся к выбранной. */
@@ -75,12 +142,14 @@ function Directory({ contacts, chosen, onPick, empty, children }: {
   const searching = query.trim() !== '';
   const white = isWhiteBackground();
   const folders = white && !searching ? groupContacts(contacts) : [];
-  const active = folders.find((section) => section.key === folder);
-  const items = white ? active?.items ?? [...matchContacts(contacts, query)].sort(byName) : [];
-  const tabs = [{ key: 'all', label: 'Все', items: contacts }, ...folders];
-  const { row, onPosition } = useChipPill(tabs.map(t => t.key).join());
-  const index = active ? tabs.indexOf(active) : 0;
-  useLayoutEffect(() => onPosition(index), [index, onPosition, tabs.length]);
+  const all = white ? [...matchContacts(contacts, query)].sort(byName) : [];
+  const tabs = [{ key: 'all', label: 'Все', items: all }, ...folders];
+  const order = tabs.map(t => t.key).join('|');
+  const { row, onPosition } = useChipPill(order);
+  const index = Math.max(0, tabs.findIndex(t => t.key === folder));
+  const rows = (items: Contact[], label: string) => (
+    <ContactRows ids={items.map(c => c.id)} label={label} chosen={chosen} onPick={onPick} />
+  );
 
   return (
     <>
@@ -89,20 +158,23 @@ function Directory({ contacts, chosen, onPick, empty, children }: {
       </div>
       {!searching && children}
       {chosen && <ChosenChips ids={chosen} onRemove={onPick} none={empty} />}
-      {folders.length > 1 && (
-        <div className="screen-header__chips nc-folders" ref={row} role="group" aria-label="Папки контактов" data-hscroll="">
-          <span className="chips-pill" aria-hidden="true" />
-          {tabs.map(({ key, label, items }, i) => (
-            <Chip key={key} count={items.length} paint={chipGreen} follow active={i === index} onClick={() => setFolder(key)}>{label}</Chip>
-          ))}
+      {folders.length > 1 ? (
+        <div className="nc-directory" data-no-swipe-back="">
+          <SwipePager key={order} index={index} autoHeight boundedSwipe
+            onIndexChange={i => setFolder(tabs[i].key)} onPosition={onPosition}
+            header={
+              <div className="screen-header__chips nc-folders" ref={row} role="group" aria-label="Папки контактов">
+                <span className="chips-pill" aria-hidden="true" />
+                {tabs.map(({ key, label, items }, i) => (
+                  <Chip key={key} count={items.length} paint={chipGreen} follow active={i === index} onClick={() => setFolder(key)}>{label}</Chip>
+                ))}
+              </div>
+            }
+            pages={tabs.map(({ key, label, items }) => ({ key, node: rows(items, label) }))}
+          />
         </div>
-      )}
-      {items.length ? (
-        <section className="fp__card nc-contacts" aria-label={active?.label ?? 'Контакты'}>
-          {items.map(({ id }) => (
-            <PersonRow key={id} id={id} check={chosen?.includes(id)} onClick={() => onPick(id)} />
-          ))}
-        </section>
+      ) : all.length ? (
+        <div className="nc-directory">{rows(all, 'Контакты')}</div>
       ) : (
         <ContactList contacts={contacts} query={query} chosen={chosen} onPick={(c) => onPick(c.id)} />
       )}
@@ -135,7 +207,7 @@ function StartScreen() {
     return (
       <StoryComposer onClose={closeStory} onDone={() => { closeStory(); say('История опубликована'); }}
         renderPanel={isWhiteBackground() ? (editor, colors, publish, ready) => (
-          <NewPage title="Новая история" onBack={closeStory} footer={{ label: 'Опубликовать', onClick: publish, disabled: !ready }}>
+          <NewPage final title="Новая история" onBack={closeStory} footer={{ label: 'Опубликовать', onClick: publish, disabled: !ready }}>
             {editor}
             <Card heading="Фон истории" inset={false}>{colors}</Card>
           </NewPage>
@@ -147,7 +219,7 @@ function StartScreen() {
     return <StoryViewer queue={[own]} startId={own.id} origin={{ x: window.innerWidth / 2, y: window.innerHeight / 2 }} onClose={closeStory} />;
   }
   return (
-    <NewPage title="Добавить или создать" onBack={() => goBack('/')} swipe={!adding} toast={toast}>
+    <NewPage modal={adding} title="Добавить или создать" onBack={() => goBack('/')} swipe={!adding} toast={toast}>
       <Directory contacts={contacts} onPick={open}>
         <Card label="Действия">
           <div className="gu-rows gu-rows--inset nc-actions">
@@ -183,16 +255,19 @@ function NewContactSheet({ onClose, onCreate, onQr }: { onClose: () => void; onC
   const digits = phone.replace(/\D/g, '').slice(0, 10);
   const shown = [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean).join(' ');
   const white = isWhiteBackground();
+  const dockId = useId();
+  const create = () => onCreate(name, surname, digits);
   const ready = name.trim() !== '';
   return (
     <Frame
       title="Новый контакт"
       onClose={onClose}
-      footer={
-        <button type="button" className="sheet__button sheet__button--primary" disabled={!ready} onClick={() => onCreate(name, surname, digits)}>
+      dock={white ? { id: dockId, node: <ContactDock id={dockId} onClose={onClose} onCreate={create} ready={ready} /> } : undefined}
+      footer={!white && (
+        <button type="button" className="sheet__button sheet__button--primary" disabled={!ready} onClick={create}>
           Создать контакт
         </button>
-      }
+      )}
     >
       <div className="nc-fields">
         <fieldset className={white && name ? 'nc-field nc-field--always' : 'nc-field'}>
@@ -239,6 +314,24 @@ function NewContactSheet({ onClose, onCreate, onQr }: { onClose: () => void; onC
   );
 }
 
+function ContactDock({ id, onClose, onCreate, ready }: {
+  id: string;
+  onClose: () => void;
+  onCreate: () => void;
+  ready: boolean;
+}) {
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  useTabAction({ icon: 'done', label: 'Создать контакт', host, disabled: !ready, onClick: onCreate, onLeave: onClose });
+  return (
+    <div id={id} ref={setHost} className="action-dock nc-contact-dock" data-no-swipe="">
+      <div className="settings-actions">
+        <button type="button" onClick={onClose}>Отмена</button>
+        <button type="button" disabled={!ready} onClick={onCreate}>Создать</button>
+      </div>
+    </div>
+  );
+}
+
 /** Шаг 1 группы. Выбор участников можно пропустить */
 function GroupMembers() {
   const contacts = useContacts();
@@ -276,6 +369,7 @@ function Details({ kind }: { kind: GroupKind }) {
   };
   return (
     <NewPage
+      final={group}
       title={group ? 'Создание общего чата' : 'Новый канал'}
       subtitle={group ? (draft.members.length === 0 ? 'Пока только вы' : `Приглашено: ${draft.members.length}`) : 'Название и описание'}
       onBack={() => goBack(group ? '/new/group' : '/new')}
@@ -293,8 +387,8 @@ function Details({ kind }: { kind: GroupKind }) {
         placeholder="Необязательно"
       />
       {group && draft.members.length > 0 && (
-        <Card heading={`Пользователи: ${draft.members.length}`}>
-          {draft.members.map((id) => (
+        <Card heading={`Пользователи: ${draft.members.length}`} inset={!white}>
+          {white ? <ContactRows ids={draft.members} label="Приглашённые" /> : draft.members.map((id) => (
             <PersonRow key={id} id={id} presence={false} />
           ))}
         </Card>
@@ -390,7 +484,7 @@ function ChannelMembers() {
     navigateOver(`/chat/${id}`, DEPTH['channel-members']);
   };
   return (
-    <NewPage title="Подписчики" subtitle={n ? `Выбрано: ${n}` : 'Можно добавить позже'} onBack={() => goBack('/new/channel/type')} footer={{ label: n ? 'Создать' : 'Пропустить', onClick: create }}>
+    <NewPage final title="Подписчики" subtitle={n ? `Выбрано: ${n}` : 'Можно добавить позже'} onBack={() => goBack('/new/channel/type')} footer={{ label: n ? 'Создать' : 'Пропустить', onClick: create }}>
       <Directory contacts={contacts} chosen={draft.members} onPick={toggleDraftMember} empty="Подписчиков можно добавить и позже" />
     </NewPage>
   );

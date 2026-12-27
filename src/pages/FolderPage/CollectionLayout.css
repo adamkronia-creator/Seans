@@ -293,28 +293,9 @@
   padding-bottom: max(var(--scroll-bottom-floating), calc(var(--keyboard-cover, 0px) + var(--space-4)));
 }
 
-/* При малой высоте все три действия помещаются в один ряд. */
-.sheet-overlay:has(> .folder-picker[data-with-tabs]) {
-  container: collection-viewport / size;
-}
-
-@container collection-viewport (max-height: 380px) {
+@container dock-viewport (max-height: 380px) {
   .folder-picker[data-with-tabs] .send-sheet__recipients {
     --scroll-bottom-floating: calc(var(--bottom-dock-top) + var(--space-4));
-  }
-
-  .folder-picker + .filter-dock .tabbar__item {
-    display: none;
-  }
-
-  .folder-picker + .filter-dock .tabbar__create {
-    grid-column: 3;
-  }
-
-  .folder-picker + .filter-dock .settings-actions {
-    z-index: 4;
-    bottom: calc(var(--bottom-dock-top) - var(--size-touch) - var(--space-2));
-    gap: calc(var(--tabbar-height) + var(--space-4));
   }
 }
 

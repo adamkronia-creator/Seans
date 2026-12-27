@@ -87,16 +87,35 @@
     font: var(--type-headline);
   }
 
-  .fp__footer {
-    max-width: var(--document-width);
-    margin-inline: auto;
+  &.gu-page--bare .fp__scroll {
+    padding-bottom: var(--scroll-bottom-tabbar);
+    scroll-padding-block: var(--header-h) var(--scroll-bottom-tabbar);
   }
 
-  .gu-done { box-shadow: var(--glass-shadow-panel); }
-
-  &:not([data-emoji]):has(.fp__footer) .fp__scroll {
-    mask-image: linear-gradient(black calc(100% - var(--scroll-bottom-actions)), transparent calc(100% - var(--actions-bottom) - var(--size-touch)));
+  &.new-chat--step:not([data-emoji]) .fp__scroll {
+    padding-bottom: var(--scroll-bottom-floating);
+    scroll-padding-bottom: var(--scroll-bottom-floating);
+    mask-image: linear-gradient(black calc(100% - var(--scroll-bottom-floating)), transparent calc(100% - var(--bottom-dock-top)));
   }
+
+  &[data-emoji] {
+    --nc-picker-height: min(var(--emoji-panel-h), 48dvh);
+    .emoji-panel { height: var(--nc-picker-height); }
+    .fp__scroll {
+      padding-bottom: calc(var(--nc-picker-height) + var(--block-gap));
+      scroll-padding-bottom: calc(var(--nc-picker-height) + var(--block-gap));
+    }
+  }
+
+  & + .settings-actions {
+    position: absolute;
+    inset-inline: var(--page-gutter);
+    bottom: var(--bottom-dock-top);
+    z-index: 3;
+  }
+
+  --toast-bottom: var(--scroll-bottom-tabbar);
+  &.new-chat--step { --toast-bottom: var(--scroll-bottom-floating); }
 
   .story-compose__field {
     flex: 1 0 calc(var(--size-bar) * 4);
@@ -120,9 +139,31 @@
   }
 
   /* Папки и строки контактов, включая список приглашённых в общий чат. */
-  .nc-folders {
-    margin: 0 var(--space-1);
+  .nc-directory {
+    flex: none;
+    margin-inline: calc(-1 * var(--page-gutter));
+    border-radius: var(--radius-lg);
+    overflow: clip;
+    background: var(--bg-raised);
   }
+
+  .fp__scroll:has(.gu-search) {
+    margin-top: var(--header-h);
+    padding-top: 0;
+    scroll-padding-top: 0;
+  }
+
+  .gu-search { margin-top: var(--header-content-gap); }
+
+  .swipe-pager__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: var(--space-3) var(--chip-capsule-inset) var(--space-2);
+    background: var(--bg-raised);
+  }
+
+  .nc-folders { margin: 0; }
 
   .gu-chosen {
     padding-inline: var(--space-1);
@@ -134,25 +175,14 @@
     color: var(--text-secondary);
   }
 
-  .nc-contacts { padding-block: var(--space-2); }
-
-  .gu-row:has(.gu-pick) {
-    --ring: var(--bg-raised);
-    padding: var(--space-2) var(--prose-inset);
-
-    .avatar {
-      width: var(--list-avatar-size);
-      height: var(--list-avatar-size);
-    }
-
-    .gu-row__name { font: var(--type-list-title); }
-
-    &[aria-checked='true']:not(:focus-visible) {
-      outline: none;
-      background: var(--picked-fill);
-      .gu-pick__badge { border-color: var(--picked-fill); }
-    }
+  .nc-contacts {
+    --row-pad-x: var(--space-4);
+    padding-block: var(--space-2);
+    gap: 0;
   }
+
+  .swipe-pager .nc-contacts { padding-block-start: 0; }
+  .nc-contacts .chat-item__button[aria-checked]:not(:focus-visible) { outline: none; }
 
   /* Название, описание и адрес канала. */
   .gu-photo__button {
@@ -223,5 +253,26 @@
 
   :root[data-bg='white'] [data-pm] .new-chat .nav-row h1 {
     font: var(--type-headline);
+  }
+}
+
+/* Панель эмодзи занимает то же место, что клавиатура. */
+.screen:has(.new-chat[data-emoji]) .tabbar,
+.new-chat[data-emoji] + .settings-actions {
+  display: none;
+}
+
+/* Кнопки остаются неподвижными, даже когда лист нового контакта тянут вниз. */
+[data-pm] .sheet:has(+ .nc-contact-dock) {
+  padding-bottom: calc(var(--bottom-dock-top) + var(--size-touch));
+}
+
+.sheet-overlay.is-leaving[aria-hidden] .nc-contact-dock {
+  display: none;
+}
+
+@container dock-viewport (max-height: 380px) {
+  [data-pm] .sheet:has(+ .nc-contact-dock) {
+    padding-bottom: var(--bottom-dock-top);
   }
 }

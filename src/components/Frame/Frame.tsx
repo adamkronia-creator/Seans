@@ -11,6 +11,8 @@ interface FrameProps {
   subtitle?: string;
   /** Нижние кнопки; окна выбора из сетки обходятся без них */
   footer?: ReactNode;
+  /** Неподвижная навигация за пределами перетаскиваемого листа. */
+  dock?: { id: string; node: ReactNode };
   /** Окно без шапки и кнопок: всё место занимает содержимое (предпросмотр — экран телефона), остаётся индикатор закрытия */
   bare?: boolean;
   /** Скрывает видимую шапку, сохраняя название для скринридера и обычное оформление окна. */
@@ -20,12 +22,12 @@ interface FrameProps {
 }
 
 /** Каркас нижнего окна: заголовок слева, прокручиваемое содержимое и нижние кнопки; вид — styles/sheet.css */
-export function Frame({ title, subtitle, footer, bare, hideHeading, onClose, children }: FrameProps) {
+export function Frame({ title, subtitle, footer, dock, bare, hideHeading, onClose, children }: FrameProps) {
   useSheet(onClose);
   const body = useRef<HTMLDivElement>(null);
   return (
     <SheetOverlay onClose={onClose}>
-      <div className={`sheet${bare ? ' sheet--bare' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`sheet${bare ? ' sheet--bare' : ''}`} role="dialog" aria-modal="true" aria-label={title} aria-owns={dock?.id}>
         {!bare && !hideHeading && (
           <div className="sheet__header">
             <h2 className="sheet__heading">{title}</h2>
@@ -37,6 +39,7 @@ export function Frame({ title, subtitle, footer, bare, hideHeading, onClose, chi
         </div>
         {footer && <div className="sheet__footer">{footer}</div>}
       </div>
+      {dock?.node}
     </SheetOverlay>
   );
 }

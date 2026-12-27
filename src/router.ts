@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { TabId } from './components/TabBar/TabBar';
 import { transition, type TransitionKind } from './utils/transition';
+import { isWhiteBackground } from './utils/appearance';
 
 /*
  * Мини-роутер на hash (#/events): работает на GitHub Pages без настройки сервера
@@ -46,7 +47,10 @@ const subscribe = (callback: () => void) => {
 
 /** Экраны, где нижней панели нет (папка, архив, правка профиля, создание группы, страницы группы и канала, вступление по ссылке) или она своя на каждой странице (сам чат): в переходе панель
  * нельзя выделять отдельным слоем — слой, который есть только «до» или «после», рисуется прямоугольником */
-const isChatRoot = (path: string) => /^\/(chat\/[^/]+(?:\/g(?:\/[^/]+)*)?|folder\/[^/]+|archive|new(?:\/[^/]+)*|join\/[^/]+|profile\/edit|profile\/photos(?:\/albums|\/album\/[^/]+)?)\/?$/.test(path);
+const isChatRoot = (path: string) => {
+  if (isWhiteBackground() && /^\/new(?:\/|$)/.test(path)) return false;
+  return /^\/(chat\/[^/]+(?:\/g(?:\/[^/]+)*)?|folder\/[^/]+|archive|new(?:\/[^/]+)*|join\/[^/]+|profile\/edit|profile\/photos(?:\/albums|\/album\/[^/]+)?)\/?$/.test(path);
+};
 
 /** Чат и его вложенные экраны (настройка теста, бланк, заключение) того же чата: на обоих внизу одна и та же панель, она остаётся на месте */
 const chatSub = (path: string) => /^\/chat\/([^/]+)(?:\/(?:tests|tasks|result|journal|entry)\/[^/]+)?\/?$/.exec(path)?.[1];

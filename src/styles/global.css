@@ -184,10 +184,10 @@ mask * {
   touch-action: pan-x pan-y pinch-zoom;
 }
 
-/* Чипсы «Диалогов» и тестов: по ним можно свайпнуть в соседний раздел, поэтому горизонтальный жест принадлежит странице, а не браузеру;
-   ряд сам прокручивается за пальцем (useChipsDrag в utils/tabNav.ts) */
-.screen .messages .screen-header__chips,
-.screen .messages .screen-header__chips * {
+/* Чипсы «Диалогов», тестов и контактов: по ним можно свайпнуть в соседний раздел, поэтому горизонтальный жест принадлежит странице, а не браузеру;
+   ряд прокручивается вместе со сменой раздела */
+.screen :is(.messages, .new-chat) .screen-header__chips,
+.screen :is(.messages, .new-chat) .screen-header__chips * {
   touch-action: pan-y pinch-zoom;
 }
 

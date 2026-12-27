@@ -50,19 +50,20 @@ export function PassActions({ label, onNext, onBack, disabled = false, last, pro
     icon: ready ? 'done' : progress === undefined ? 'next' : 'bowl',
     progress, label: finish?.label ?? label, disabled, onClick: finish?.onClick ?? onNext,
   });
-  return onBack ? <StepButtons label={label} onNext={onNext} onBack={onBack} disabled={disabled} last={last} /> : null;
+  const nextText = last ? (label === 'Сохранить запись' ? 'Сохранить' : 'Завершить') : 'Вперёд';
+  return onBack ? <StepButtons label={nextText} ariaLabel={last ? label : undefined} onNext={onNext} onBack={onBack} disabled={disabled} last={last} /> : null;
 }
 
-function StepButtons({ label, onNext, onBack, disabled, last }: PassActionsProps) {
+type StepButtonsProps = Pick<PassActionsProps, 'label' | 'onNext' | 'onBack' | 'disabled' | 'last'> & { ariaLabel?: string };
+
+export function StepButtons({ label, onNext, onBack, disabled, last, ariaLabel }: StepButtonsProps) {
   const row = useRef<HTMLDivElement>(null);
   useExitAnimation(row, 'parent');
   return (
     <div className="settings-actions" ref={row}>
       <button type="button" onClick={onBack}><Left aria-hidden="true" />Назад</button>
-      <button type="button" onClick={onNext} disabled={disabled} data-step-next="" aria-label={last ? label : undefined}>
-        <span key={last ? label : 'next'} className="step-action-label">
-          {last ? (label === 'Сохранить запись' ? 'Сохранить' : 'Завершить') : 'Вперёд'}
-        </span>
+      <button type="button" onClick={onNext} disabled={disabled} data-step-next="" aria-label={ariaLabel}>
+        <span key={label} className="step-action-label">{label}</span>
         {!last && <Right aria-hidden="true" />}
       </button>
     </div>

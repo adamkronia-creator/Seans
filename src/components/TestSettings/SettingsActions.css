@@ -13,6 +13,27 @@
   bottom: 100%;
 }
 
+/* При малой высоте листа оставляем три действия в один ряд над клавиатурой. */
+.sheet-overlay:has(> .folder-picker[data-with-tabs], > .nc-contact-dock) {
+  container: dock-viewport / size;
+}
+
+@container dock-viewport (max-height: 380px) {
+  .action-dock .tabbar__item {
+    display: none;
+  }
+
+  .action-dock .tabbar__create {
+    grid-column: 3;
+  }
+
+  .action-dock .settings-actions {
+    z-index: 4;
+    bottom: calc(var(--bottom-dock-top) - var(--size-touch) - var(--space-2));
+    gap: calc(var(--tabbar-height) + var(--space-4));
+  }
+}
+
 /* Пространство между кнопками пропускает касания. */
 .settings-actions {
   display: grid;

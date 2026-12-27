@@ -241,9 +241,11 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
 
   const metricsOf = useCallback((scroller: HTMLElement): ScrollMetrics | null => {
     const bodyEl = body.current;
-    if (!bodyEl) return null;
+    const pagerEl = viewport.current;
+    if (!bodyEl || !pagerEl) return null;
     return {
-      pagesTop: bodyEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop,
+      // Закреплённая шапка должна остаться над первой строкой новой страницы.
+      pagesTop: pagerEl.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop,
       others: scroller.scrollHeight - bodyEl.offsetHeight,
       client: scroller.clientHeight,
     };

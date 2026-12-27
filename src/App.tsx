@@ -1,6 +1,7 @@
 import { ActivityReminder } from './components/TestSettings/ActivitySchedule';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TabBar, type TabId } from './components/TabBar/TabBar';
+import { isWhiteBackground } from './utils/appearance';
 import { reducedMotion } from './utils/swipe';
 import { registerTabSwitch } from './utils/tabNav';
 import { ChatPage } from './pages/ChatPage/ChatPage';
@@ -149,7 +150,8 @@ export default function App() {
   const handleTabChange = useCallback((id: TabId, kind?: TransitionKind) => {
     const { route: current, tab: active } = latest.current;
     const inChat = current.startsWith('/chat/') || current === '/events';
-    const deep = current !== '/' && !inChat;
+    // У мастера создания своя цепочка шагов. Вкладка чатов всегда открывает список.
+    const deep = current !== '/' && !inChat && !(isWhiteBackground() && newStepOf(current));
     // Нажатие на «Сообщения» ведёт на список чатов; открытая настройка теста закрывается
     const toRoot = current !== '/' && (id === 'messages' || current === foldersPath || current.startsWith('/folder/') || current.startsWith('/tests/') || current.startsWith('/tasks/')
       || Boolean(appRef.current?.querySelector('.screen[data-layer=top][data-dock-open]')));
@@ -351,6 +353,7 @@ export default function App() {
       }
       const step = newStepOf(path);
       if (step) {
+        if (isWhiteBackground()) return page(`new/${step}`, <NewChatPage step={step} />, at, true);
         return {
           key: `new/${step}`,
           pm: true,
