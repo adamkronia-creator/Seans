@@ -7,11 +7,12 @@ import { flushSync } from 'react-dom';
  *   back    — текущий экран уезжает вправо, под ним возвращается предыдущий;
  *   fade    — мягкая смена содержимого (вкладки нижней панели); разделы чата листает SwipePager, а не переход;
  *   slide-next / slide-prev — соседний раздел нижней панели по свайпу: оба экрана едут вместе влево / вправо;
+ *   contact-open / contact-close — общее фото в чате и карточке собеседника;
  *   none    — без анимации.
  * Где API нет (старые браузеры), новый экран просто въезжает или проявляется сам, без прежнего под ним.
  * При включённом у человека «уменьшении движения» экраны меняются сразу.
  */
-export type TransitionKind = 'forward' | 'back' | 'fade' | 'none' | 'slide-next' | 'slide-prev';
+export type TransitionKind = 'forward' | 'back' | 'fade' | 'none' | 'slide-next' | 'slide-prev' | 'contact-open' | 'contact-close';
 
 /** Событие на window: анимация перехода закончилась и на экране снова настоящие блоки, а не снимки */
 const TRANSITION_END = 'app:transition-end';
@@ -35,6 +36,8 @@ const ENTER: Partial<Record<TransitionKind, Keyframe[]>> = {
   'slide-next': [{ transform: 'translateX(100%)' }, { transform: 'none' }],
   'slide-prev': [{ transform: 'translateX(-100%)' }, { transform: 'none' }],
   fade: [{ opacity: 0 }, { opacity: 1 }],
+  'contact-open': [{ translate: '0 12px', opacity: 0 }, { translate: 'none', opacity: 1 }],
+  'contact-close': [{ opacity: 0 }, { opacity: 1 }],
 };
 
 /**
@@ -56,11 +59,11 @@ export function transition(update: () => void, kind: TransitionKind = 'fade', or
 
   // Направление читают стили: html[data-transition='forward'] ...; имя снимка `app` тоже появляется только на время перехода
   const id = ++serial;
-  const source = origin?.isConnected && kind === 'forward' ? origin : undefined;
+  const source = origin?.isConnected ? origin : undefined;
   root.removeAttribute('data-expand-ready');
   document.querySelector('[data-expand-source]')?.removeAttribute('data-expand-source');
   source?.setAttribute('data-expand-source', '');
-  root.dataset.transition = source ? 'expand' : kind;
+  root.dataset.transition = source && kind === 'forward' ? 'expand' : kind;
   const run = start.call(document, () => {
     inside = true;
     try {

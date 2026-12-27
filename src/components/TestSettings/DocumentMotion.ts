@@ -16,11 +16,14 @@ function reveal(node: Element, distance: number, delay = 0) {
 }
 
 /** Один наблюдатель на документ. Уже прочитанные карточки при возврате не двигаются. */
-export function usePanelMotion<T extends HTMLElement>(enabled = true) {
+export function usePanelMotion<T extends HTMLElement>(
+  enabled = true,
+  { scroller = '.test-settings__scroll', items = panels } = {},
+) {
   const ref = useRef<T>(null);
   useLayoutEffect(() => {
     const host = ref.current;
-    const page = host?.closest<HTMLElement>('.test-settings__scroll');
+    const page = host?.closest<HTMLElement>(scroller);
     if (!host || !page || !enabled || !isWhiteBackground() || reducedMotion() || !window.IntersectionObserver) return;
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -32,12 +35,12 @@ export function usePanelMotion<T extends HTMLElement>(enabled = true) {
         reveal(entry.target, 8);
       }
     }, { root: page, rootMargin: '0px 0px -80px' });
-    host.querySelectorAll(panels).forEach(panel => observer.observe(panel));
+    host.querySelectorAll(items).forEach(panel => observer.observe(panel));
     return () => {
       observer.disconnect();
       cancelPanelMove(page);
     };
-  }, [enabled]);
+  }, [enabled, scroller, items]);
   return ref;
 }
 

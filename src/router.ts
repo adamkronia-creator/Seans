@@ -64,10 +64,22 @@ export function keepTabbarOnNextShow() {
   document.documentElement.toggleAttribute('data-vt-chat', !tabbarStays);
 }
 
+// Пока под карточкой лежит исходный чат, можно вернуть фото именно к нажатой реплике.
+let contactAvatar: HTMLElement | undefined;
+
 function show(path: string, kind: TransitionKind, prev: string | undefined, rootTab?: TabId, origin?: HTMLElement) {
   const chatFlag = tabbarStays !== undefined ? !tabbarStays : (isChatRoot(target) || isChatRoot(path)) && !sameChat(target, path);
   tabbarStays = undefined;
   document.documentElement.toggleAttribute('data-vt-chat', chatFlag);
+  if (kind === 'back' && path === shown.prev && contactAvatar?.isConnected && isWhiteBackground()) {
+    // Если портрет ушёл за край, возвращаемся обычным движением экрана.
+    const photo = document.querySelector('.screen[data-layer="top"] .ct--contact .ct__avatar');
+    if (photo && photo.getBoundingClientRect().top >= 0) {
+      kind = 'contact-close';
+      origin = contactAvatar;
+    }
+  }
+  contactAvatar = kind === 'contact-open' ? origin : undefined;
   target = path;
   transition(() => {
     shown = { path, prev, rootTab };

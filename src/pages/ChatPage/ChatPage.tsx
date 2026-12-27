@@ -439,6 +439,11 @@ interface ChatPageProps {
   onAppTabChange: (id: TabId) => void;
 }
 
+function openContact(id: string, button: HTMLButtonElement) {
+  const avatar = isWhiteBackground() ? button.querySelector<HTMLElement>('.avatar') : null;
+  navigate(`/chat/${id}/contact`, avatar ? 'contact-open' : 'forward', undefined, avatar ?? undefined);
+}
+
 /** Чат с собеседником. Настройка теста и результат открываются поверх него отдельными экранами (ChatScreens.tsx) */
 export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps) {
   // Раздел, который выбрал пользователь (нажатием на вкладку или свайпом)
@@ -1049,11 +1054,11 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                     commentCount={kind === 'channel' && info?.comments && !m.service ? countIn(commentStore, chatId, m.id) : undefined}
                     commentFaces={kind === 'channel' && info?.comments && !m.service ? commentFaces(m.id) : undefined}
                     onOpenComments={() => navigate(`/chat/${chatId}/comments/${m.id}`)}
-                    onOpenAuthor={(who) => {
+                    onOpenAuthor={(who, button) => {
                       const person = contactOf(who);
                       if (!person || who === ME) return;
                       ensureContactChat(person);
-                      navigate(`/chat/${who}/contact`);
+                      openContact(who, button);
                     }}
                     query={q}
                     activeMatch={m.id === activeId}
@@ -1348,7 +1353,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                 type="button"
                 className="chat__peer"
                 aria-label={info ? `${kind === 'channel' ? 'О канале' : 'Об общем чате'}: ${chat.name}` : `Профиль: ${chat.name}`}
-                onClick={() => navigate(info ? `/chat/${chatId}/g` : `/chat/${chatId}/contact`)}
+                onClick={(e) => info ? navigate(`/chat/${chatId}/g`) : openContact(chatId, e.currentTarget)}
               >
                 {avatar}
                 <div className="chat__who">

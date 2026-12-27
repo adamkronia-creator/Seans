@@ -137,6 +137,13 @@ def check_emoji(page):
 def check_contact(browser, url):
     page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
     page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
+    page.add_init_script("""window.portraitMotion = [];
+        document.addEventListener('animationstart', event => {
+            if (event.pseudoElement === '::view-transition-image-pair(contact-photo)') {
+                window.portraitMotion.push(event.animationName);
+            }
+        });
+    """)
     page.goto(url)
     top = page.locator('[data-layer=top]')
     top.locator('.chat__peer .avatar').tap()
@@ -183,6 +190,15 @@ def check_contact(browser, url):
     scroll_to(16)
     expect(photo).to_have_css('width', '390px')
     scroll_to(56)
+    toggle = top.locator('.ts-desc__toggle')
+    toggle.tap()
+    expect(toggle).to_have_attribute('aria-expanded', 'true')
+    page.wait_for_function("() => !document.querySelector('.ct__personal .collapse').getAnimations().length")
+    assert toggle.evaluate("""el => el.getBoundingClientRect().bottom
+        <= el.closest('.screen').querySelector('.tabbar').getBoundingClientRect().top + 1""")
+    toggle.tap()
+    expect(toggle).to_have_attribute('aria-expanded', 'false')
+    page.wait_for_function("() => !document.querySelector('.ct__personal .collapse').getAnimations().length")
     scroll.evaluate('el => el.scrollTop = el.scrollHeight')
     expect(compact).to_be_visible()
     expect(controls).to_have_css('backdrop-filter', 'none')
@@ -199,6 +215,18 @@ def check_contact(browser, url):
     scroll.evaluate('el => el.scrollTop = 0')
     expect(compact).to_be_hidden()
     expect(photo).to_have_css('width', '390px')
+    controls.get_by_role('button', name='Назад').tap()
+    expect(top.locator('.chat__peer')).to_be_visible()
+    page.wait_for_function("() => !document.documentElement.dataset.transition")
+    if page.evaluate("!!document.startViewTransition"):
+        assert page.evaluate('window.portraitMotion') == ['contact-round', 'contact-return']
+    page.emulate_media(reduced_motion='reduce')
+    page.evaluate('window.portraitMotion = []')
+    top.locator('.chat__peer .avatar').tap()
+    expect(photo).to_be_visible()
+    scroll_to(56)
+    assert photo.evaluate("el => getComputedStyle(el).transitionDuration.split(', ').every(d => d === '0s')")
+    assert page.evaluate('window.portraitMotion') == []
     page.close()
 
 

@@ -250,7 +250,7 @@ interface MessageBubbleProps {
   /** Подпись автора рядом с именем: «владелец», «Куратор» */
   authorTitle?: string;
   /** Нажатие на фото автора: профиль человека */
-  onOpenAuthor?: (id: string) => void;
+  onOpenAuthor?: (id: string, button: HTMLButtonElement) => void;
   /** Пост канала с включёнными комментариями (или картинка): под постом кнопка; число — сколько комментариев уже есть */
   commentCount?: number;
   /** Фото последних комментаторов (до трёх, новые первыми): стоят на кнопке вместо значка */
@@ -367,7 +367,7 @@ export function MessageBubble({
       aria-label={`Профиль: ${nameOf(message.author!)}`}
       onClick={(e) => {
         e.stopPropagation();
-        onOpenAuthor?.(message.author!);
+        onOpenAuthor?.(message.author!, e.currentTarget);
       }}
     >
       <Avatar src={avatarOf(message.author!)} size={36} />

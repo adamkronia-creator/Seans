@@ -17,6 +17,7 @@ import { IconTabLibrary } from '../../components/icons';
 import { PERSON_PROFILES } from '../../data/contactProfiles';
 import { LoadingImage } from '../../components/Skeleton/LoadingImage';
 import { useContactPortrait } from './useContactPortrait';
+import { usePanelMotion } from '../../components/TestSettings/DocumentMotion';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import { isWhiteBackground } from '../../utils/appearance';
 import { goBack, navigate, useRoute } from '../../router';
@@ -47,6 +48,7 @@ import '../../components/TestSettings/TestSettings.css';
 import '../../components/TestSettings/TestSettings.pm.css';
 import '../../components/TestSettings/TestDocument.css';
 import './ContactPage.css';
+import './ContactMotion.css';
 
 export type ContactSheet = 'edit' | 'gift' | 'report' | 'delete' | 'clear' | 'block';
 
@@ -63,6 +65,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
   // Экран профиля: на нём лежит просмотр историй
   const [screen, setScreen] = useState<HTMLElement | null>(null);
   useContactPortrait(white ? screen : null);
+  const panels = usePanelMotion<HTMLDivElement>(white, { scroller: '.ct__scroll', items: ':scope > *' });
   const groups = useMessages(chatId);
   const stories = useStoryAuthors().find((a) => a.id === chatId)?.stories ?? [];
   const links = useMemo(() => [...linksIn(groups), ...(SHARED_LINKS[chatId] ?? [])], [groups, chatId]);
@@ -215,7 +218,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
           </div>
         </div>
 
-        <div className="ct__body">
+        <div ref={panels} className="ct__body">
           {rows.length > 0 && (
             <section className="fp__card ct__card" aria-label="Контакт">
               <ul className="ct__rows">
@@ -293,7 +296,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
                     );
                   }}
                 >
-                  {readMore ? 'Скрыть' : 'Читать далее'}
+                  <span key={String(readMore)}>{readMore ? 'Скрыть' : 'Читать далее'}</span>
                   {white && <IconDown aria-hidden="true" />}
                 </button>
               )}

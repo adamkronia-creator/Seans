@@ -35,7 +35,7 @@ export function anchorToggle(
   pending.get(scroller)?.();
   const box = scroller.getBoundingClientRect();
   const screen = scroller.closest('.screen');
-  const header = screen?.querySelector('.test-settings__header, .chat__header, .ct__bar');
+  const header = screen?.querySelector('.test-settings__header, .chat__header, .ct__bar, .ct__controls');
   const bar = screen?.querySelector('.tabbar');
   const top = Math.max(box.top, header?.getBoundingClientRect().bottom ?? box.top);
   const bottom = Math.min(box.bottom, bar?.getBoundingClientRect().top || box.bottom);
@@ -68,9 +68,13 @@ export function anchorToggle(
     const progress = reduced ? 1 : Math.min(1, (now - start) / 160);
     const position = from + (target - from) * (1 - (1 - progress) ** 3);
     const anchorTop = rect.top + (reveal ? inset : 0);
-    const delta = keepVisible
-      ? reveal ? Math.max(0, anchorTop - bottom) : Math.min(0, anchorTop - top)
-      : rect.top + (reveal ? inset : rect.height / 2) - position;
+    let delta = rect.top + (reveal ? inset : rect.height / 2) - position;
+    if (keepVisible) {
+      // Ведём кнопку вдоль нижней панели, пока верх нового текста остаётся виден.
+      delta = reveal
+        ? Math.max(0, Math.min(trigger.getBoundingClientRect().bottom - bottom, anchorTop - top))
+        : Math.min(0, anchorTop - top);
+    }
     if (Math.abs(delta) > 0.5) scroller.scrollTo({ top: scroller.scrollTop + delta, behavior: 'instant' });
     if (progress < 1 || (!reduced && animated.getAnimations().some((animation) => animation.playState === 'running'))) {
       frame = requestAnimationFrame(follow);

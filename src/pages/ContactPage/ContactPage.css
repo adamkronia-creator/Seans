@@ -501,7 +501,7 @@
   }
 
   .ct__summary {
-    --portrait-motion: 250ms ease-in-out;
+    --portrait-motion: 0s;
     position: relative;
     isolation: isolate;
     padding-bottom: var(--prose-inset);
@@ -514,10 +514,6 @@
       border-radius: var(--radius-lg);
       background: var(--bg-raised);
       transition: inset var(--portrait-motion);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      --portrait-motion: 0s;
     }
   }
 
@@ -576,11 +572,14 @@
     white-space: normal;
     overflow-wrap: anywhere;
     text-wrap: balance;
+    /* Подводим заголовок 28/36 и подпись 14/20 к размерам шапки 20/28 и 13/18. */
     scale: calc(1 - var(--title-progress, 0) * 8 / 28);
+    translate: 0 calc(var(--space-1) / 4 * var(--title-progress, 0));
   }
 
   .ct__status {
     font: var(--type-help);
+    scale: calc(1 - var(--title-progress, 0) / 14);
     translate: 0 calc(-1 * var(--space-2) * var(--title-progress, 0));
   }
 
@@ -605,7 +604,12 @@
     &[data-tile='chat'] { --icon-from: #50c8ff; --icon-to: #1762ef; }
     &[data-tile='profile'] { --icon-from: #36dca8; --icon-to: #008d91; }
     &[data-tile='history'] { --icon-from: #ff9a76; --icon-to: #fa3561; }
-    &[data-tile='mute'] { --icon-from: #cd83ff; --icon-to: #6542e8; }
+    &[data-tile='mute'] {
+      --bell-from: #cd83ff;
+      --bell-to: #6542e8;
+      --icon-from: var(--bell-from);
+      --icon-to: var(--bell-to);
+    }
     &[aria-pressed='false'] {
       --icon-from: var(--text-icon);
       --icon-to: var(--text-secondary);
