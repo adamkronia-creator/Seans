@@ -20,7 +20,7 @@ def check(page, base, task, reduced):
     tabs = feed.locator('.test-feed__links .chip')
     expect(tabs).to_have_count(3)
     heading = screen.locator('.material-heading')
-    expect(heading.locator('.avatar img')).to_have_css('width', '32px')
+    expect(heading.locator('.avatar img')).to_have_css('width', '36px')
     expect(heading.locator('.material-heading__status')).to_have_text('Настройка')
     title = heading.locator('h1')
     full = title.get_attribute('title')

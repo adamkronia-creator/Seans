@@ -178,7 +178,7 @@
 }
 
 :root[data-bg='white'] .story-view__head:has(.avatar) {
-  --avatar-size: var(--nav-avatar-size);
+  --avatar-size: var(--header-avatar-size);
   .story-view__who { gap: var(--list-copy-gap); }
   .story-view__who .story-view__name { font: var(--type-list-title); }
   .story-view__ago { font: var(--type-list-preview); }

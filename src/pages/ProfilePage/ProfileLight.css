@@ -141,7 +141,7 @@
   }
   .profile-panel > .profile__empty { padding: var(--prose-inset); }
   .profile-entry {
-    --avatar-size: var(--nav-avatar-size);
+    --avatar-size: var(--header-avatar-size);
     overflow-wrap: anywhere;
     .profile__card-head { gap: var(--space-3); padding-block: var(--prose-inset); }
     .profile__card-head + .profile-entry__text { padding-top: 0; }

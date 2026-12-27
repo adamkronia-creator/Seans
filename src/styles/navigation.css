@@ -2,6 +2,7 @@
    для более широкой стороны, даже когда второй кнопки нет. */
 :root[data-bg='white'] [data-pm] {
   --nav-avatar-size: var(--space-8);
+  --header-avatar-size: var(--space-9);
   --header-h: calc(var(--safe-top) + var(--size-bar));
   --search-inset: var(--space-4);
 }
@@ -105,7 +106,7 @@
     justify-content: flex-start;
     gap: var(--space-3);
 
-    .avatar { --avatar-size: var(--nav-avatar-size); }
+    .avatar { --avatar-size: var(--header-avatar-size); }
   }
 
   :is(.chat__who, .material-heading__copy) {
