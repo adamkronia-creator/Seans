@@ -188,6 +188,22 @@
   background: linear-gradient(135deg, var(--row-start), var(--row-end));
 }
 
+/* Маска на внутреннем слое оставляет цветную тень за контуром значка. */
+:root[data-bg='white'] .ts-row__icon[data-icon] {
+  --icon-glow: color-mix(in srgb, var(--row-start), var(--row-end));
+  mask: none;
+  background: none;
+
+  &::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 100%;
+    mask: var(--row-icon) center / contain no-repeat;
+    background: linear-gradient(135deg, var(--row-start), var(--row-end));
+  }
+}
+
 .ts-row__icon[data-icon="privacy"] {
   --row-icon: url('../../assets/icons/solar/lock-keyhole-minimalistic.svg');
   --row-start: #36dca8;

@@ -433,15 +433,16 @@ const SectionPage = memo(function SectionPage({ id, chatId, favorites, hasClient
 });
 
 interface ChatPageProps {
+  openHistory?: boolean;
   chatId: string;
   /** Нажатие на кнопку нижней панели (панель видна на вкладках кроме «Сообщения») */
   onAppTabChange: (id: TabId) => void;
 }
 
 /** Чат с собеседником. Настройка теста и результат открываются поверх него отдельными экранами (ChatScreens.tsx) */
-export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
+export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps) {
   // Раздел, который выбрал пользователь (нажатием на вкладку или свайпом)
-  const [picked, setSection] = useState<SectionId>('messages');
+  const [picked, setSection] = useState<SectionId>(openHistory ? 'library' : 'messages');
   // После первого показа новые сообщения появляются с движением, а уже лежавшие в ленте — нет (см. styles/micro.css)
   useEffect(() => {
     listRef.current?.setAttribute('data-live', '');
@@ -471,10 +472,12 @@ export function ChatPage({ chatId, onAppTabChange }: ChatPageProps) {
   );
   const tabs = useChatTabs();
   // Вкладки в порядке пользователя, без скрытых им; в «Избранном» ещё и без истории; в группе и канале вкладок собеседника нет — только переписка
+  // Прямая ссылка из карточки показывает даже скрытую историю до смены раздела.
+  const showHistory = openHistory && picked === 'library';
   const sections = useMemo(() => {
-    const all = tabs.order.filter((id) => !tabs.hidden.includes(id) && !(chat?.favorites && FAVORITES_HIDDEN.includes(id)));
+    const all = tabs.order.filter((id) => (!tabs.hidden.includes(id) || (showHistory && id === 'library')) && !(chat?.favorites && FAVORITES_HIDDEN.includes(id)));
     return (kind ? (['messages'] as SectionId[]) : all).map((id) => ({ id, label: SECTION_LABEL[id] }));
-  }, [tabs, chat?.favorites, kind]);
+  }, [tabs, chat?.favorites, kind, showHistory]);
   // Выбранного раздела может не быть в списке (чат сменился на «Избранное»): тогда открыта переписка
   const section: SectionId = sections.some(({ id }) => id === picked) ? picked : 'messages';
   const groups = useMessages(chatId);

@@ -421,7 +421,7 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
         description={
           <>
             {(data.duration || data.questions !== undefined || data.age) && (
-              <SettingsPanel title="Общая информация:">
+              <SettingsPanel title="Общая информация">
                 <ul className="ts-rows ts-info-rows">
                   <TestInfoRow icon="history" label="Время прохождения" value={data.duration} />
                   <TestInfoRow icon="clipboard-list" label="Количество вопросов" value={data.questions} />
@@ -436,15 +436,15 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
             </SettingsPanel>
             {data.scales && (
               <>
-                <ScaleList title="Основные шкалы:" scales={data.scales.main} />
-                <ScaleList title="Дополнительные шкалы:" scales={data.scales.extra} groupSize={data.extraGroup} />
+                <ScaleList title="Основные шкалы" scales={data.scales.main} />
+                <ScaleList title="Дополнительные шкалы" scales={data.scales.extra} groupSize={data.extraGroup} />
               </>
             )}
             {([
               [data.scoring, data.scoringExtra ? 'Система баллов (основные шкалы)' : 'Система баллов'],
               [data.scoringExtra, 'Система баллов (дополнительные шкалы)'],
             ] as const).map(([items, title]) => items && (
-              <SettingsPanel key={title} title={title + ':'}>
+              <SettingsPanel key={title} title={title}>
                 <ul className="task-settings__prose ts-scale__list">
                   {items.map(({ range, label, tone }) => (
                     <li key={label}>

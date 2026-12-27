@@ -473,7 +473,7 @@ export function TestConclusion({ data, form, previous, onOpenBlank, clientView, 
   const overview = (
     <>
       {!clientView && (
-        <FormPanel title="Общая информация:" id="cc-info" className="task-settings__panel" diary>
+        <FormPanel title="Общая информация" id="cc-info" className="task-settings__panel" diary>
           {() => (
             <ul className="ts-rows ts-info-rows">
               <TestInfoRow icon="calendar" label="Дата прохождения" value={info.date} />
@@ -535,9 +535,9 @@ export function TestConclusion({ data, form, previous, onOpenBlank, clientView, 
 
       {data.overview && (
         <>
-          <ScaleCharts data={data} title="Основные шкалы:" id="cc-main" scales={main} legend sortable onOpen={(c) => scrollTo(`cc-scale-${c}`)} />
+          <ScaleCharts data={data} title="Основные шкалы" id="cc-main" scales={main} legend sortable onOpen={(c) => scrollTo(`cc-scale-${c}`)} />
           {extra.length > 0 && (
-            <ScaleCharts data={extraData} title="Дополнительные шкалы:" id="cc-extra" scales={extra} validity onOpen={(c) => scrollTo(`cc-scale-${c}`)} />
+            <ScaleCharts data={extraData} title="Дополнительные шкалы" id="cc-extra" scales={extra} validity onOpen={(c) => scrollTo(`cc-scale-${c}`)} />
           )}
         </>
       )}

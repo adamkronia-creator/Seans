@@ -13,7 +13,7 @@ import { useToast } from '../../components/Toast/useToast';
 import { linksIn, SHARED_FILES, SHARED_LINKS, SHARED_MEDIA } from '../../data/contactShared';
 import { useStoryAuthors } from '../../data/stories';
 import { setArchived, setBlockedMany, setMutedMany, setPinnedMany, setSubscribed, useChat, useMessages } from '../../data/chatStore';
-import { countOf, useClientData } from '../../data/clientStore';
+import { IconTabLibrary } from '../../components/icons';
 import { PERSON_PROFILES } from '../../data/contactProfiles';
 import { LoadingImage } from '../../components/Skeleton/LoadingImage';
 import { useContactPortrait } from './useContactPortrait';
@@ -73,7 +73,6 @@ export function ContactPage({ chatId }: { chatId: string }) {
   const chat = useChat(chatId);
   const white = isWhiteBackground();
   const { prev } = useRoute();
-  const clientData = useClientData();
   const [toast, say] = useToast();
   const [menu, setMenu] = useState<{ rect: DOMRect; opener: HTMLElement } | null>(null);
   const [sheet, setSheet] = useState<ContactSheet | null>(null);
@@ -93,11 +92,6 @@ export function ContactPage({ chatId }: { chatId: string }) {
   // Колокольчик в кнопке «Звук» звенит, когда звук включили, и сжимается, когда выключили
   const actionsRef = useRef<HTMLDivElement>(null);
   useChangePulse(actionsRef, chat?.muted, chat?.muted ? 'pop' : 'ring', '[data-tile="mute"] svg');
-
-  const materials = useMemo(
-    () => (chatId === 'maxim' ? [['Сеансы', countOf(clientData, 'session')], ['Тесты', countOf(clientData, 'test')], ['Задания', countOf(clientData, 'task')]] as const : null),
-    [chatId, clientData],
-  );
 
   if (!chat) return <section className="fp ct" />;
   const status = presenceLabel(chat);
@@ -230,6 +224,12 @@ export function ContactPage({ chatId }: { chatId: string }) {
               <span className="ct__action-icon" aria-hidden="true">{chat.muted ? <IconBellOff /> : <IconBellOn />}</span>
               {chat.muted ? 'Без звука' : 'Звук'}
             </button>
+            {white && !chat.favorites && (
+              <button type="button" className="ct__action" data-tile="history" onClick={() => navigate(`${chatPath}/history`)}>
+                <span className="ct__action-icon" aria-hidden="true"><IconTabLibrary /></span>
+                История
+              </button>
+            )}
           </div>
         </div>
 
@@ -316,19 +316,6 @@ export function ContactPage({ chatId }: { chatId: string }) {
                 </button>
               )}
             </div>
-          )}
-
-          {materials && (
-            <section className="fp__card ct__card" aria-label="Материалы">
-              <ul className="ct__stats">
-                {materials.map(([label, n]) => (
-                  <li key={label} className="ct__stat">
-                    <strong>{n}</strong>
-                    <span>{label}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
           )}
 
           <ContactTabs compactTabs author={{ id: chat.id, name: chat.name, avatar: chat.avatar }} root={screen} stories={stories} media={SHARED_MEDIA[chatId] ?? []} files={SHARED_FILES[chatId] ?? []} links={links} onCopy={copy} />

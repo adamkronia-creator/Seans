@@ -43,8 +43,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
     <section className="ct__tabs-block" data-no-swipe-back>
       <MediaTabs value={tab} onChange={setTab} tabs={tabs} label="Материалы" compact={compactTabs} chipRow={chipRow} />
       <SwipePager
-        autoHeight
-        animateHeight
+        stableHeight
         boundedSwipe
         className="ct__pager"
         index={TABS.indexOf(tab)}
@@ -86,7 +85,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                     <ul className="ct__grid">
                       {media.map((m) => (
                         <li key={m.id}>
-                          <img src={m.src} alt="" loading="lazy" decoding="async" />
+                          <img src={m.src} alt={`Фото · ${m.date}`} loading="lazy" decoding="async" />
                         </li>
                       ))}
                     </ul>
@@ -119,8 +118,8 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                   (links.length ? (
                     <ul className="ct__list">
                       {links.map((l) => (
-                        <li key={l.id}>
-                          <a className="ct__item ct__item--link" href={l.url} target="_blank" rel="noreferrer noopener">
+                        <li key={l.id} className="ct__item ct__item--link">
+                          <a className="ct__item-open" href={l.url} target="_blank" rel="noreferrer noopener">
                             <span className="ct__item-icon">
                               <IconLink />
                             </span>
@@ -128,18 +127,15 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                               <span className="ct__item-title">{l.text}</span>
                               <span className="ct__item-url">{l.host}</span>
                             </span>
-                            <button
-                              type="button"
-                              className="ct__item-copy"
-                              aria-label="Скопировать ссылку"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                onCopy(l.url, 'Ссылка скопирована');
-                              }}
-                            >
-                              <CopyIcon />
-                            </button>
                           </a>
+                          <button
+                            type="button"
+                            className="ct__item-copy"
+                            aria-label={`Скопировать ссылку: ${l.host}`}
+                            onClick={() => onCopy(l.url, 'Ссылка скопирована')}
+                          >
+                            <CopyIcon />
+                          </button>
                         </li>
                       ))}
                     </ul>

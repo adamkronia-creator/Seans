@@ -15,8 +15,8 @@
 .nc-icon--qr { --row-icon: url('../../assets/icons/solar/qr-code.svg'); }
 
 :root[data-bg='white'] [data-pm] {
-  .nc-icon--phone { background: linear-gradient(135deg, #50c8ff, #1762ef); }
-  .nc-icon--qr { background: linear-gradient(135deg, #36dca8, #008d91); }
+  .nc-icon--phone { --icon-from: #50c8ff; --icon-to: #1762ef; }
+  .nc-icon--qr { --icon-from: #36dca8; --icon-to: #008d91; }
   .nc-icon--group { --icon-from: #36dca8; --icon-to: #008d91; }
   .nc-icon--channel { --icon-from: #cd83ff; --icon-to: #6542e8; }
   .nc-icon--story { --icon-from: #ff9a76; --icon-to: #fa3561; }

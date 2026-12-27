@@ -49,11 +49,11 @@ const subscribe = (callback: () => void) => {
  * нельзя выделять отдельным слоем — слой, который есть только «до» или «после», рисуется прямоугольником */
 const isChatRoot = (path: string) => {
   if (isWhiteBackground() && /^\/new(?:\/|$)/.test(path)) return false;
-  return /^\/(chat\/[^/]+(?:\/g(?:\/[^/]+)*)?|folder\/[^/]+|archive|new(?:\/[^/]+)*|join\/[^/]+|profile\/edit|profile\/photos(?:\/albums|\/album\/[^/]+)?)\/?$/.test(path);
+  return /^\/(chat\/[^/]+(?:\/history|\/g(?:\/[^/]+)*)?|folder\/[^/]+|archive|new(?:\/[^/]+)*|join\/[^/]+|profile\/edit|profile\/photos(?:\/albums|\/album\/[^/]+)?)\/?$/.test(path);
 };
 
 /** Чат и его вложенные экраны (настройка теста, бланк, заключение) того же чата: на обоих внизу одна и та же панель, она остаётся на месте */
-const chatSub = (path: string) => /^\/chat\/([^/]+)(?:\/(?:tests|tasks|result|journal|entry)\/[^/]+)?\/?$/.exec(path)?.[1];
+const chatSub = (path: string) => /^\/chat\/([^/]+)(?:\/history|\/(?:tests|tasks|result|journal|entry)\/[^/]+)?\/?$/.exec(path)?.[1];
 const sameChat = (a: string, b: string) => chatSub(a) !== undefined && chatSub(a) === chatSub(b);
 
 /** Нажатие на вкладку панели ведёт на корень с той же панелью: если и на уходящем экране она есть, остаётся на месте */

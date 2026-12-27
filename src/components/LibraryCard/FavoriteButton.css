@@ -14,6 +14,7 @@
 }
 
 .lib-card__favorite::before {
+  --icon-glow: var(--palette-pink);
   position: absolute;
   inset: 0;
   z-index: -1;

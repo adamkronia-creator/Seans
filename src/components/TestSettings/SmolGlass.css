@@ -111,21 +111,8 @@
     box-shadow: 0 4px 12px rgb(45 81 62 / 6%);
   }
 
-  /* Маска обрезает свечение. Силуэт рисуем на вложенном слое, тень — на самом значке. */
   & .ts-row__icon[data-icon] {
-    --icon-glow: color-mix(in srgb, var(--row-start), var(--row-end));
-    mask: none;
-    background: none;
     filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--icon-glow) 54%, transparent));
-
-    &::before {
-      content: '';
-      display: block;
-      width: 100%;
-      height: 100%;
-      mask: var(--row-icon) center / contain no-repeat;
-      background: linear-gradient(135deg, var(--row-start), var(--row-end));
-    }
   }
 
   & .switch::before {

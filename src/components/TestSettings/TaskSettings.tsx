@@ -356,7 +356,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
             }
             description={
               <>
-                <SettingsPanel title="Общая информация:">
+                <SettingsPanel title="Общая информация">
                   <ul className="ts-rows ts-info-rows">
                     <TestInfoRow icon="history" label="Время выполнения" value={data.duration} />
                     <TestInfoRow icon="balloon" label="Возраст" value={data.age} />

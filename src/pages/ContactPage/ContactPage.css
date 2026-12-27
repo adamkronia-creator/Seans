@@ -155,8 +155,7 @@
   color: var(--text-secondary);
 }
 
-.ct__rows,
-.ct__stats {
+.ct__rows {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -213,34 +212,6 @@
   flex-shrink: 0;
   color: var(--text-secondary);
   font-size: var(--size-icon);
-}
-
-.ct__stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.ct__stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-3) 0;
-}
-
-.ct__stat + .ct__stat {
-  box-shadow: inset var(--hairline) 0 0 var(--divider, var(--color-divider));
-}
-
-.ct__stat strong {
-  color: var(--text-primary);
-  font: var(--type-title);
-}
-
-.ct__stat span {
-  color: var(--text-secondary);
-  font: var(--type-label);
-  font-weight: 400;
 }
 
 /* ---------- Вкладки «Истории», «Медиа», «Файлы», «Ссылки» ---------- */
@@ -367,6 +338,16 @@
   text-decoration: none;
 }
 
+.ct__item-open {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
 .ct__item-icon {
   display: grid;
   flex-shrink: 0;
@@ -430,20 +411,9 @@
   }
 }
 
-/* Общее правило карточек делает любой список колонкой с просветом; здесь строки данных идут без просветов, а итоги — тремя колонками с просветом 1 px между ними */
+/* Общее правило карточек делает любой список колонкой с просветом; здесь строки данных идут без просветов между ними */
 [data-pm] .fp__card:not(.fp__delete) > ul.ct__rows {
   gap: 0;
-}
-
-[data-pm] .fp__card:not(.fp__delete) > ul.ct__stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px; /* grid:ok — просвет-разделитель 1 px */
-}
-
-[data-pm] .ct__stat {
-  background: var(--glass-card);
-  box-shadow: none;
 }
 
 /* «Личная информация» и кнопка «Читать далее» используют одну тень. */
@@ -469,11 +439,6 @@
 
 .ct--contact .ct__list {
   margin: 0 var(--space-4) var(--space-2);
-}
-
-/* Итоги (сеансы, тесты, задания): подложка у самих ячеек, а у карточки её нет — иначе стекло ложится дважды и панель темнее остальных */
-[data-pm] .fp__card.ct__card:not(.fp__delete):has(.ct__stats) {
-  background: none;
 }
 
 /* Светлая карточка собеседника. Геометрия колонки и фон как на экране создания. */
@@ -508,7 +473,7 @@
         content: '';
         position: absolute;
         z-index: -1;
-        inset: calc((var(--size-touch) - var(--size-control)) / 2);
+        inset: var(--space-1);
         border-radius: var(--radius-full);
         background: var(--bg-raised);
       }
@@ -628,8 +593,9 @@
 
   .ct__actions {
     width: calc(100% - 2 * (var(--prose-inset) + var(--page-gutter)));
-    max-width: calc(6 * var(--size-bar));
+    max-width: calc(7 * var(--size-bar));
     margin: var(--block-gap) auto 0;
+    &:has([data-tile='history']) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 
   .ct__action {
@@ -645,6 +611,7 @@
 
     &[data-tile='chat'] { --icon-from: #50c8ff; --icon-to: #1762ef; }
     &[data-tile='profile'] { --icon-from: #36dca8; --icon-to: #008d91; }
+    &[data-tile='history'] { --icon-from: #ff9a76; --icon-to: #fa3561; }
     &[data-tile='mute'] { --icon-from: #cd83ff; --icon-to: #6542e8; }
     &[aria-pressed='false'] {
       --icon-from: var(--text-icon);
@@ -664,6 +631,24 @@
   }
 
   :is(.ct__card, .ct__personal, .ct__list) { box-shadow: none; }
+
+  .ct__item {
+    gap: var(--prose-inset);
+    padding: var(--space-3) var(--prose-inset);
+    --icon-from: #50c8ff;
+    --icon-to: #1762ef;
+  }
+
+  .ct__item--link { --icon-from: #36dca8; --icon-to: #008d91; }
+  .ct__item-icon { color: var(--palette-white); }
+  .ct__item-title { overflow-wrap: anywhere; font-weight: var(--font-weight-medium); }
+  .ct__item-body { gap: var(--list-copy-gap); }
+  .ct__item-copy {
+    width: var(--size-touch);
+    height: var(--size-touch);
+    margin-right: calc((var(--size-icon-lg) - var(--size-touch)) / 2);
+    color: var(--text-icon);
+  }
 
   .ct__card > .ct__rows { padding-block: var(--space-2); }
 
@@ -698,8 +683,22 @@
 
   .ct__tabs-block { margin-inline: calc(-1 * var(--page-gutter)); }
 
+  .ptabs--compact > .chip {
+    padding-inline: var(--space-2);
+  }
+
+  @container (width < 380px) {
+    .ptabs--compact { --chip-gap: var(--space-1); }
+  }
+
+  @container (width < 360px) {
+    .ptabs--compact > .chip { padding-inline: var(--space-1); }
+    .ct__actions { width: calc(100% - 2 * var(--page-gutter)); }
+    .ct__action { font: var(--type-meta); }
+  }
+
   /* Как в каталоге заданий — три квадратные плитки от края до края. */
-  .ct__tiles {
+  :is(.ct__tiles, .ct__grid) {
     gap: var(--space-1);
     border-radius: 0;
   }
@@ -737,7 +736,16 @@
     .ct__story { padding-inline: var(--space-1); }
   }
 
-  :is(.ct__grid, .ct__list, .empty-state) {
+  .ct__grid li {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-xs);
+    background: var(--bg-raised);
+
+    img { position: absolute; inset: 0; }
+  }
+
+  :is(.ct__list, .empty-state) {
     margin-inline: var(--page-gutter);
     border-radius: var(--radius-lg);
     background: var(--bg-raised);

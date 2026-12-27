@@ -88,7 +88,7 @@ export function TaskReport({ task, data, form, values, options, info, record, on
   ];
 
   const introduction = (
-    <SettingsPanel title={example ? 'Пример выполнения' : 'Общая информация:'}>
+    <SettingsPanel title={example ? 'Пример выполнения' : 'Общая информация'}>
       <ul className="ts-rows ts-info-rows">
         {rows.map(row => (
           <TestInfoRow key={row.label} icon={'icon' in row ? row.icon : 'clipboard'} label={row.label} value={row.value} />

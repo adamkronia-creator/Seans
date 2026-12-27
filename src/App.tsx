@@ -53,10 +53,10 @@ interface Resolved {
 }
 
 /**
- * Адреса чата: /chat/<чат>, /chat/<чат>/tests/<тест> (настройка теста внутри чата), /chat/<чат>/tasks/<задание> (настройка задания)
+ * Адреса чата: /chat/<чат>, /chat/<чат>/history (история), /chat/<чат>/tests/<тест> (настройка теста внутри чата), /chat/<чат>/tasks/<задание> (настройка задания)
  * и /chat/<чат>/result/<результат> (результат теста или задания); /chat/<чат>/contact — профиль собеседника; /chat/<чат>/tabs — настройки вкладок чата
  */
-const CHAT_ROUTE = /^\/chat\/([^/]+)(?:\/(tests|tasks|result|sent|comments|journal|entry)\/([^/]+)|\/(contact|profile|tabs))?/;
+const CHAT_ROUTE = /^\/chat\/([^/]+)(?:\/(tests|tasks|result|sent|comments|journal|entry)\/([^/]+)|\/(contact|profile|tabs|history))?/;
 
 /** Мастер нового чата: /new (контакты), /new/group, /new/group/info, /new/channel, /new/channel/type, /new/channel/members */
 const NEW_STEPS: Record<string, NewStep> = {
@@ -228,11 +228,11 @@ export default function App() {
     // Открытый чат занимает весь экран, без нижней панели разделов
     const chatRoute = at === 'messages' ? path.match(CHAT_ROUTE) : null;
     if (chatRoute) {
-      const [, chatId, kind, id, contact] = chatRoute;
+      const [, chatId, kind, id, subpage] = chatRoute;
       if (getChat(chatId)) {
         const test = kind === 'tests' ? LIBRARY.find((t) => t.id === id) : undefined;
         const task = kind === 'tasks' ? findLibraryTask(id) : undefined;
-        if (contact === 'tabs') {
+        if (subpage === 'tabs') {
           return {
             key: `chat/${chatId}/tabs`,
             pm: true,
@@ -243,7 +243,7 @@ export default function App() {
             ),
           };
         }
-        if (contact === 'profile') {
+        if (subpage === 'profile') {
           return {
             key: `chat/${chatId}/profile`,
             pm: true,
@@ -254,7 +254,7 @@ export default function App() {
             ),
           };
         }
-        if (contact) {
+        if (subpage === 'contact') {
           return page(`chat/${chatId}/contact`, <ContactPage chatId={chatId} />, at, true);
         }
         if (kind === 'comments') {
@@ -325,11 +325,11 @@ export default function App() {
         }
       }
       return {
-        key: `chat/${chatId}`,
+        key: subpage === 'history' ? `chat/${chatId}/history` : `chat/${chatId}`,
         pm: true,
         build: () => (
           <main className="app__content">
-            <ChatPage chatId={chatId} onAppTabChange={handleTabChange} />
+            <ChatPage chatId={chatId} openHistory={subpage === 'history'} onAppTabChange={handleTabChange} />
           </main>
         ),
       };
