@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { addStory, isSeen, markSeen, STORY_BACKGROUNDS, type StoryAuthor } from '../../data/stories';
 import { useAvatarSrc } from '../../data/profile';
 import { navigate } from '../../router';
@@ -178,7 +178,11 @@ export function StoryViewer({ queue, startId, startStory, origin, onClose }: { q
 }
 
 /** Новая история: текст и фон из пяти градиентов */
-export function StoryComposer({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+export function StoryComposer({ onClose, onDone, renderPanel }: {
+  onClose: () => void;
+  onDone: () => void;
+  renderPanel?: (field: ReactNode, colors: ReactNode, publish: () => void, ready: boolean) => ReactNode;
+}) {
   const [text, setText] = useState('');
   const [bg, setBg] = useState(0);
   const field = useRef<HTMLTextAreaElement>(null);
@@ -189,6 +193,18 @@ export function StoryComposer({ onClose, onDone }: { onClose: () => void; onDone
     addStory(t, bg);
     onDone();
   };
+  const editor = (
+    <textarea ref={field} className="story-compose__field" value={text} maxLength={140} placeholder="Что у вас нового?"
+      style={renderPanel ? { background: STORY_BACKGROUNDS[bg] } : undefined} onChange={(e) => setText(e.target.value)} />
+  );
+  const colors = (
+    <div className="story-compose__swatches" role="radiogroup" aria-label="Фон">
+      {STORY_BACKGROUNDS.map((g, i) => (
+        <button key={g} type="button" role="radio" aria-checked={bg === i} aria-label={`Фон ${i + 1}`} className="story-compose__swatch" data-on={bg === i || undefined} style={{ background: g }} onClick={() => setBg(i)} />
+      ))}
+    </div>
+  );
+  if (renderPanel) return renderPanel(editor, colors, publish, Boolean(text.trim()));
   return (
     <div className="story-view story-compose" role="dialog" aria-modal="true" aria-label="Новая история" style={{ background: STORY_BACKGROUNDS[bg] }}>
       <div className="story-view__head">
@@ -199,13 +215,9 @@ export function StoryComposer({ onClose, onDone }: { onClose: () => void; onDone
           <IconCloseMk />
         </button>
       </div>
-      <textarea ref={field} className="story-compose__field" value={text} maxLength={140} placeholder="Что у вас нового?" onChange={(e) => setText(e.target.value)} />
+      {editor}
       <div className="story-compose__bottom">
-        <div className="story-compose__swatches" role="radiogroup" aria-label="Фон">
-          {STORY_BACKGROUNDS.map((g, i) => (
-            <button key={g} type="button" role="radio" aria-checked={bg === i} aria-label={`Фон ${i + 1}`} className="story-compose__swatch" data-on={bg === i || undefined} style={{ background: g }} onClick={() => setBg(i)} />
-          ))}
-        </div>
+        {colors}
         <button type="button" className="story-view__reply" disabled={!text.trim()} onClick={publish}>
           Опубликовать
         </button>

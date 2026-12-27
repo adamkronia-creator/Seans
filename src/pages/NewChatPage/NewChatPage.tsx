@@ -1,23 +1,28 @@
 import { StoryComposer, StoryViewer } from '../../components/Stories/Stories';
 import { useStoryAuthors } from '../../data/stories';
-import CameraAdd from '../../assets/icons/solar/camera-add.svg?react';
-import Play from '../../assets/icons/solar/play-circle.svg?react';
-import { useEffect, useRef, useState } from 'react';
+import { Chip } from '../../components/Chip/Chip';
+import { chipGreen } from '../../components/Chip/collectionPaint';
+import { useChipPill } from '../../utils/useChipPill';
+import { isWhiteBackground } from '../../utils/appearance';
+import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
+import '../../components/TestSettings/TestDocument.css';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { Frame } from '../../components/Frame/Frame';
-import { Card, CONTACT_HINTS, ContactList, ContactPicker, Field, PersonRow, PhotoField, RadioDot, Row, SubPage } from '../../components/GroupUi/GroupUi';
-import { IconDotsV, IconQr, IconShareLine, IconStation, IconUserPlus, IconUsersGroup } from '../../components/GroupUi/GroupIcons';
+import { Card, ChosenChips, CONTACT_HINTS, ContactList, Field, groupContacts, matchContacts, PersonRow, PhotoField, RadioDot, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
+import { IconDotsV, IconQr, IconShareLine } from '../../components/GroupUi/GroupIcons';
 import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
 import '../../components/TestSettings/TestSettings.css';
 import '../../components/TestSettings/TestSettings.pm.css';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { useToast } from '../../components/Toast/useToast';
 import { ensureContactChat } from '../../data/chatStore';
-import { addContact, useContacts } from '../../data/contacts';
+import { addContact, byName, useContacts, type Contact } from '../../data/contacts';
 import { USERNAME_TEXT, createGroup, inviteUrl, newCode, shortUrl, usernameStatus, type GroupKind } from '../../data/groups';
 import { copyText } from '../../utils/clipboard';
 import { patchDraft, startDraft, toggleDraftMember, useDraft } from '../../data/newChat';
 import { goBack, guardBack, navigate, navigateOver } from '../../router';
+import './NewChatPage.css';
 
 /*
  * Кнопка «+» на нижней панели открывает добавление контакта, создание общего чата или канала. Группа создаётся в три шага
@@ -52,6 +57,59 @@ export function NewChatPage({ step }: { step: NewStep }) {
   }
 }
 
+function NewPage(props: ComponentProps<typeof SubPage>) {
+  if (!isWhiteBackground()) return <SubPage {...props} />;
+  return <SubPage {...props} className="new-chat test-document" backdrop={<TestWallpaper />} />;
+}
+
+/** Поиск всегда охватывает все папки. При очистке запроса возвращаемся к выбранной. */
+function Directory({ contacts, chosen, onPick, empty, children }: {
+  contacts: Contact[];
+  chosen?: string[];
+  onPick: (id: string) => void;
+  empty?: string;
+  children?: ReactNode;
+}) {
+  const [query, setQuery] = useState('');
+  const [folder, setFolder] = useState('all');
+  const searching = query.trim() !== '';
+  const white = isWhiteBackground();
+  const folders = white && !searching ? groupContacts(contacts) : [];
+  const active = folders.find((section) => section.key === folder);
+  const items = white ? active?.items ?? [...matchContacts(contacts, query)].sort(byName) : [];
+  const tabs = [{ key: 'all', label: 'Все', items: contacts }, ...folders];
+  const { row, onPosition } = useChipPill(tabs.map(t => t.key).join());
+  const index = active ? tabs.indexOf(active) : 0;
+  useLayoutEffect(() => onPosition(index), [index, onPosition, tabs.length]);
+
+  return (
+    <>
+      <div className="gu-search">
+        <SearchField inline value={query} onChange={setQuery} placeholder="Поиск контактов" hints={CONTACT_HINTS} />
+      </div>
+      {!searching && children}
+      {chosen && <ChosenChips ids={chosen} onRemove={onPick} none={empty} />}
+      {folders.length > 1 && (
+        <div className="screen-header__chips nc-folders" ref={row} role="group" aria-label="Папки контактов" data-hscroll="">
+          <span className="chips-pill" aria-hidden="true" />
+          {tabs.map(({ key, label, items }, i) => (
+            <Chip key={key} count={items.length} paint={chipGreen} follow active={i === index} onClick={() => setFolder(key)}>{label}</Chip>
+          ))}
+        </div>
+      )}
+      {items.length ? (
+        <section className="fp__card nc-contacts" aria-label={active?.label ?? 'Контакты'}>
+          {items.map(({ id }) => (
+            <PersonRow key={id} id={id} check={chosen?.includes(id)} onClick={() => onPick(id)} />
+          ))}
+        </section>
+      ) : (
+        <ContactList contacts={contacts} query={query} chosen={chosen} onPick={(c) => onPick(c.id)} />
+      )}
+    </>
+  );
+}
+
 /** Контакты и действия; нажатие на контакт открывает личный чат с ним */
 function StartScreen() {
   const contacts = useContacts();
@@ -63,8 +121,6 @@ function StartScreen() {
   useEffect(() => {
     if (story) return guardBack(() => setStory(null));
   }, [story]);
-  const [query, setQuery] = useState('');
-  const searching = query.trim() !== '';
   const open = (id: string) => {
     const contact = contacts.find((c) => c.id === id);
     if (!contact) return;
@@ -76,26 +132,33 @@ function StartScreen() {
     navigate(kind === 'group' ? '/new/group' : '/new/channel');
   };
   if (story === 'compose') {
-    return <StoryComposer onClose={closeStory} onDone={() => { closeStory(); say('История опубликована'); }} />;
+    return (
+      <StoryComposer onClose={closeStory} onDone={() => { closeStory(); say('История опубликована'); }}
+        renderPanel={isWhiteBackground() ? (editor, colors, publish, ready) => (
+          <NewPage title="Новая история" onBack={closeStory} footer={{ label: 'Опубликовать', onClick: publish, disabled: !ready }}>
+            {editor}
+            <Card heading="Фон истории" inset={false}>{colors}</Card>
+          </NewPage>
+        ) : undefined}
+      />
+    );
   }
   if (story === 'view' && own) {
     return <StoryViewer queue={[own]} startId={own.id} origin={{ x: window.innerWidth / 2, y: window.innerHeight / 2 }} onClose={closeStory} />;
   }
   return (
-    <SubPage title="Добавить или создать" onBack={() => goBack('/')} swipe={!adding} toast={toast}>
-      <div className="gu-search">
-        <SearchField inline value={query} onChange={setQuery} placeholder="Поиск контактов" hints={CONTACT_HINTS} />
-      </div>
-      {!searching && (
+    <NewPage title="Добавить или создать" onBack={() => goBack('/')} swipe={!adding} toast={toast}>
+      <Directory contacts={contacts} onPick={open}>
         <Card label="Действия">
-          <Row icon={<IconUserPlus />} title="Добавить контакт" chevron onClick={() => setAdding(true)} />
-          <Row icon={<IconUsersGroup />} title="Создать общий чат" chevron onClick={() => begin('group')} />
-          <Row icon={<IconStation />} title="Создать канал" chevron onClick={() => begin('channel')} />
-          <Row icon={<CameraAdd />} title="Создать историю" chevron onClick={() => setStory('compose')} />
-          {own && <Row icon={<Play />} title="Мои истории" chevron onClick={() => setStory('view')} />}
+          <div className="gu-rows gu-rows--inset nc-actions">
+            <Row icon={<span className="nc-icon nc-icon--contact" />} title="Добавить контакт" chevron onClick={() => setAdding(true)} />
+            <Row icon={<span className="nc-icon nc-icon--group" />} title="Создать общий чат" chevron onClick={() => begin('group')} />
+            <Row icon={<span className="nc-icon nc-icon--channel" />} title="Создать канал" chevron onClick={() => begin('channel')} />
+            <Row icon={<span className="nc-icon nc-icon--story" />} title="Создать историю" chevron onClick={() => setStory('compose')} />
+            {own && <Row icon={<span className="nc-icon nc-icon--play" />} title="Мои истории" chevron onClick={() => setStory('view')} />}
+          </div>
         </Card>
-      )}
-      <ContactList contacts={contacts} query={query} onPick={(c) => open(c.id)} />
+      </Directory>
       {adding && (
         <NewContactSheet
           onClose={() => setAdding(false)}
@@ -107,7 +170,7 @@ function StartScreen() {
           }}
         />
       )}
-    </SubPage>
+    </NewPage>
   );
 }
 
@@ -119,6 +182,7 @@ function NewContactSheet({ onClose, onCreate, onQr }: { onClose: () => void; onC
   const [sync, setSync] = useState(false);
   const digits = phone.replace(/\D/g, '').slice(0, 10);
   const shown = [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean).join(' ');
+  const white = isWhiteBackground();
   const ready = name.trim() !== '';
   return (
     <Frame
@@ -131,14 +195,14 @@ function NewContactSheet({ onClose, onCreate, onQr }: { onClose: () => void; onC
       }
     >
       <div className="nc-fields">
-        <fieldset className="nc-field">
+        <fieldset className={white && name ? 'nc-field nc-field--always' : 'nc-field'}>
           <legend>Имя (обязательно)</legend>
           <span className="nc-field__label" aria-hidden="true">
             Имя (обязательно)
           </span>
           <LineInput aria-label="Имя" placeholder="Имя (обязательно)" value={name} maxLength={64} autoFocus name="nc-x" autoComplete="nope" autoCorrect="off" spellCheck={false} data-form-type="other" data-lpignore="true" onChange={(e) => setName(e.target.value)} />
         </fieldset>
-        <fieldset className="nc-field">
+        <fieldset className={white && surname ? 'nc-field nc-field--always' : 'nc-field'}>
           <legend>Фамилия</legend>
           <span className="nc-field__label" aria-hidden="true">
             Фамилия<span className="nc-field__opt"> (необязательно)</span>
@@ -154,14 +218,23 @@ function NewContactSheet({ onClose, onCreate, onQr }: { onClose: () => void; onC
           <LineInput aria-label="Номер телефона" type="tel" inputMode="tel" placeholder="000 000 0000" value={shown} name="nc-x" autoComplete="nope" autoCorrect="off" spellCheck={false} data-form-type="other" data-lpignore="true" onChange={(e) => setPhone(e.target.value)} />
         </fieldset>
       </div>
-      <button type="button" className="nc-row" role="checkbox" aria-checked={sync} onClick={() => setSync(!sync)}>
-        <RadioDot on={sync} />
-        <span>Синхронизировать с телефоном</span>
-      </button>
-      <button type="button" className="nc-row nc-row--qr" onClick={onQr}>
-        <IconQr />
-        <span>Добавить по QR-коду</span>
-      </button>
+      {white ? (
+        <div className="sheet__card nc-actions">
+          <SwitchRow icon={<span className="nc-icon nc-icon--phone" />} title="Синхронизировать с телефоном" checked={sync} onChange={setSync} />
+          <Row icon={<span className="nc-icon nc-icon--qr" />} title="Добавить по QR-коду" chevron onClick={onQr} />
+        </div>
+      ) : (
+        <>
+          <button type="button" className="nc-row" role="checkbox" aria-checked={sync} onClick={() => setSync(!sync)}>
+            <RadioDot on={sync} />
+            <span>Синхронизировать с телефоном</span>
+          </button>
+          <button type="button" className="nc-row nc-row--qr" onClick={onQr}>
+            <IconQr />
+            <span>Добавить по QR-коду</span>
+          </button>
+        </>
+      )}
     </Frame>
   );
 }
@@ -172,14 +245,14 @@ function GroupMembers() {
   const draft = useDraft();
   const n = draft.members.length;
   return (
-    <SubPage
+    <NewPage
       title="Создание общего чата"
       subtitle={n ? `Выбрано: ${n}` : 'Приглашение пользователей'}
       onBack={() => goBack('/new')}
       footer={{ label: 'Далее', onClick: () => navigate('/new/group/info') }}
     >
-      <ContactPicker contacts={contacts} chosen={draft.members} onToggle={toggleDraftMember} empty="Выберите контакты в списке ниже" />
-    </SubPage>
+      <Directory contacts={contacts} chosen={draft.members} onPick={toggleDraftMember} empty="Выберите контакты в списке ниже" />
+    </NewPage>
   );
 }
 
@@ -189,6 +262,7 @@ function Details({ kind }: { kind: GroupKind }) {
   const [toast, say] = useToast();
   const busy = useRef(false);
   const group = kind === 'group';
+  const white = isWhiteBackground();
   const ready = draft.name.trim() !== '';
   const next = () => {
     if (!ready || busy.current) return;
@@ -201,7 +275,7 @@ function Details({ kind }: { kind: GroupKind }) {
     navigateOver(`/chat/${id}`, DEPTH['group-info']);
   };
   return (
-    <SubPage
+    <NewPage
       title={group ? 'Создание общего чата' : 'Новый канал'}
       subtitle={group ? (draft.members.length === 0 ? 'Пока только вы' : `Приглашено: ${draft.members.length}`) : 'Название и описание'}
       onBack={() => goBack(group ? '/new/group' : '/new')}
@@ -209,7 +283,7 @@ function Details({ kind }: { kind: GroupKind }) {
       footer={{ label: group ? 'Создать' : 'Далее', disabled: !ready, onClick: next }}
     >
       <PhotoField value={draft.photo} name={draft.name} seed="new" onChange={(photo) => patchDraft({ photo })} say={say} />
-      <Field label={group ? 'Название общего чата' : 'Название канала'} value={draft.name} onChange={(name) => patchDraft({ name })} max={NAME_MAX} placeholder={group ? 'Например, команда имени А.П. Чехова' : 'Например, Психология без мифов'} autoFocus emoji />
+      <Field label={group ? 'Название общего чата' : 'Название канала'} value={draft.name} onChange={(name) => patchDraft({ name })} max={NAME_MAX} placeholder={white ? 'Введите название' : group ? 'Например, команда имени А.П. Чехова' : 'Например, Психология без мифов'} autoFocus emoji />
       <Field
         label="Описание"
         value={draft.description}
@@ -225,7 +299,7 @@ function Details({ kind }: { kind: GroupKind }) {
           ))}
         </Card>
       )}
-    </SubPage>
+    </NewPage>
   );
 }
 
@@ -239,16 +313,17 @@ function ChannelType() {
     if (typeof navigator.share === 'function') navigator.share({ url: link }).catch(() => undefined);
     else copy();
   };
+  const white = isWhiteBackground();
   const status = usernameStatus(draft.username);
   const ok = !draft.isPublic || status === 'free';
   return (
-    <SubPage title="Настройки канала" subtitle="Выбор формата" onBack={() => goBack('/new/channel')} toast={toast} footer={{ label: 'Далее', disabled: !ok, onClick: () => navigate('/new/channel/members') }}>
+    <NewPage title="Настройки канала" subtitle="Выбор формата" onBack={() => goBack('/new/channel')} toast={toast} footer={{ label: 'Далее', disabled: !ok, onClick: () => navigate('/new/channel/members') }}>
       <Card heading="Тип канала">
         <Row
           top
           lead={<RadioDot on={draft.isPublic} />}
           title="Открытый канал"
-          note="Открытый канал можно найти с помощью поиска и подписаться может любой человек"
+          note={white ? 'Канал виден в поиске. Подписаться может каждый.' : 'Открытый канал можно найти с помощью поиска и подписаться может любой человек'}
           role="radio"
           checked={draft.isPublic}
           onClick={() => patchDraft({ isPublic: true })}
@@ -257,7 +332,7 @@ function ChannelType() {
           top
           lead={<RadioDot on={!draft.isPublic} />}
           title="Частный канал"
-          note="Частный канал является закрытым, подписаться можно только с помощью приглашения"
+          note={white ? 'Подписаться можно только по приглашению.' : 'Частный канал является закрытым, подписаться можно только с помощью приглашения'}
           role="radio"
           checked={!draft.isPublic}
           onClick={() => patchDraft({ isPublic: false })}
@@ -298,7 +373,7 @@ function ChannelType() {
           hint={status === 'empty' ? USERNAME_TEXT.empty : 'По этой ссылке канал можно найти и открыть.'}
         />
       )}
-    </SubPage>
+    </NewPage>
   );
 }
 
@@ -315,8 +390,8 @@ function ChannelMembers() {
     navigateOver(`/chat/${id}`, DEPTH['channel-members']);
   };
   return (
-    <SubPage title="Подписчики" subtitle={n ? `Выбрано: ${n}` : 'Можно добавить позже'} onBack={() => goBack('/new/channel/type')} footer={{ label: n ? 'Создать' : 'Пропустить', onClick: create }}>
-      <ContactPicker contacts={contacts} chosen={draft.members} onToggle={toggleDraftMember} empty="Подписчиков можно добавить и позже" />
-    </SubPage>
+    <NewPage title="Подписчики" subtitle={n ? `Выбрано: ${n}` : 'Можно добавить позже'} onBack={() => goBack('/new/channel/type')} footer={{ label: n ? 'Создать' : 'Пропустить', onClick: create }}>
+      <Directory contacts={contacts} chosen={draft.members} onPick={toggleDraftMember} empty="Подписчиков можно добавить и позже" />
+    </NewPage>
   );
 }

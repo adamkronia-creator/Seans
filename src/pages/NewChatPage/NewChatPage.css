@@ -1,0 +1,227 @@
+/* Значки Solar. В белой теме используем палитру пунктов настроек теста. */
+.nc-icon {
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  mask: var(--row-icon) center / contain no-repeat;
+}
+
+.nc-icon--contact { --row-icon: url('../../assets/icons/solar/user-plus-rounded.svg'); }
+.nc-icon--group { --row-icon: url('../../assets/icons/solar/users-group-rounded.svg'); }
+.nc-icon--channel { --row-icon: url('../../assets/icons/solar/station.svg'); }
+.nc-icon--story { --row-icon: url('../../assets/icons/solar/camera-add.svg'); }
+.nc-icon--play { --row-icon: url('../../assets/icons/solar/play-circle.svg'); }
+.nc-icon--phone { --row-icon: url('../../assets/icons/solar/smartphone.svg'); }
+.nc-icon--qr { --row-icon: url('../../assets/icons/solar/qr-code.svg'); }
+
+:root[data-bg='white'] [data-pm] {
+  .nc-icon--contact, .nc-icon--phone { background: linear-gradient(135deg, #50c8ff, #1762ef); }
+  .nc-icon--group, .nc-icon--qr { background: linear-gradient(135deg, #36dca8, #008d91); }
+  .nc-icon--channel { background: linear-gradient(135deg, #cd83ff, #6542e8); }
+  .nc-icon--story { background: linear-gradient(135deg, #ff9a76, #fa3561); }
+  .nc-icon--play { background: linear-gradient(135deg, #ffb84c, #ef5515); }
+
+  .nc-actions {
+    padding: var(--space-1) 0;
+
+    &::before, &::after { content: none; }
+
+    .gu-row {
+      position: relative;
+      min-height: var(--row-h);
+      gap: var(--prose-inset);
+      padding: var(--prose-gap) var(--prose-inset);
+    }
+
+    .gu-row + .gu-row::before {
+      content: '';
+      position: absolute;
+      inset: 0 var(--prose-inset) auto 0;
+      height: var(--hairline);
+      background: var(--divider);
+    }
+
+    .gu-row__title { font: var(--type-body); }
+    .gu-row__chevron { color: var(--text-icon); }
+  }
+
+  /* Окно добавления контакта открывается вне страницы, в портале. */
+  .nc-fields {
+    flex: none;
+    padding: var(--prose-inset);
+    border-radius: var(--radius-lg);
+    background: var(--sheet-tile);
+  }
+
+  .nc-field {
+    border-color: var(--divider);
+    &:focus-within { border-color: var(--action-primary); }
+  }
+
+  .nc-field__opt { margin-inline-start: var(--space-1); }
+  .nc-field--always .nc-field__opt,
+  .nc-field:focus-within .nc-field__opt { display: none; }
+}
+
+/* Только мастер создания в белой теме. Ширина колонки и рисунок те же, что у настроек. */
+[data-pm] .new-chat {
+  &::before { content: none; }
+  .test-wallpaper:empty::after { opacity: .07; }
+
+  .fp__scroll {
+    --page-gutter: var(--space-3);
+    width: min(100%, var(--document-width));
+    align-self: center;
+    scrollbar-width: none;
+  }
+
+  .fp__card {
+    gap: 0;
+    background: var(--bg-raised);
+  }
+
+  .fp__heading {
+    min-height: 0;
+    padding: var(--prose-inset) var(--prose-inset) var(--space-1);
+    color: var(--text-primary);
+    font: var(--type-headline);
+  }
+
+  .fp__footer {
+    max-width: var(--document-width);
+    margin-inline: auto;
+  }
+
+  .gu-done { box-shadow: var(--glass-shadow-panel); }
+
+  &:not([data-emoji]):has(.fp__footer) .fp__scroll {
+    mask-image: linear-gradient(black calc(100% - var(--scroll-bottom-actions)), transparent calc(100% - var(--actions-bottom) - var(--size-touch)));
+  }
+
+  .story-compose__field {
+    flex: 1 0 calc(var(--size-bar) * 4);
+    min-height: calc(var(--size-bar) * 4);
+    border-radius: var(--radius-lg);
+  }
+
+  .story-compose__swatches {
+    gap: var(--space-2);
+    padding: var(--prose-gap) var(--prose-inset) var(--prose-inset);
+  }
+
+  .story-compose__swatch {
+    width: var(--size-touch);
+    height: var(--size-touch);
+    border-color: var(--bg-raised);
+
+    &[data-on] {
+      box-shadow: 0 0 0 2px var(--action-primary);
+    }
+  }
+
+  /* Папки и строки контактов, включая список приглашённых в общий чат. */
+  .nc-folders {
+    margin: 0 var(--space-1);
+  }
+
+  .gu-chosen {
+    padding-inline: var(--space-1);
+    flex-shrink: 0;
+  }
+
+  .gu-chosen__none {
+    font: var(--type-list-preview);
+    color: var(--text-secondary);
+  }
+
+  .nc-contacts { padding-block: var(--space-2); }
+
+  .gu-row:has(.gu-pick) {
+    --ring: var(--bg-raised);
+    padding: var(--space-2) var(--prose-inset);
+
+    .avatar {
+      width: var(--list-avatar-size);
+      height: var(--list-avatar-size);
+    }
+
+    .gu-row__name { font: var(--type-list-title); }
+
+    &[aria-checked='true']:not(:focus-visible) {
+      outline: none;
+      background: var(--picked-fill);
+      .gu-pick__badge { border-color: var(--picked-fill); }
+    }
+  }
+
+  /* Название, описание и адрес канала. */
+  .gu-photo__button {
+    border: var(--hairline) solid var(--divider);
+    box-shadow: var(--glass-shadow-panel);
+  }
+
+  .fp__input, .gu-prefix { font: var(--type-body); }
+  .fp__input-row { padding-inline: var(--prose-inset); }
+  .fp__field:focus-within .fp__heading { color: var(--action-primary); }
+  .fp__card:has(.fp__field:focus-within) { border-color: var(--action-primary); }
+
+  .gu-status--ok { color: var(--picked-ink); }
+
+  .gu-hint {
+    align-self: flex-start;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--bg-raised);
+  }
+
+  /* Выбор формата как у вариантов ответа в тесте. */
+  .gu-rows:has(.gu-radio) {
+    gap: var(--space-2);
+    padding: var(--space-2) var(--prose-inset) var(--prose-inset);
+    &::before, &::after { content: none; }
+  }
+
+  .gu-row[role='radio'] {
+    gap: var(--space-3);
+    padding: var(--space-3);
+    border: var(--hairline) solid var(--divider);
+    border-radius: var(--radius-md);
+
+    .gu-row__title { font: var(--type-body); }
+    .gu-radio {
+      order: 1;
+      width: var(--space-5);
+      height: var(--space-5);
+      margin-top: calc((var(--line-height-md) - var(--space-5)) / 2);
+      border-width: var(--hairline);
+    }
+
+    &[aria-checked='true'] {
+      border-color: var(--action-primary);
+      background: var(--action-secondary);
+      &:not(:focus-visible) { outline: none; }
+    }
+  }
+
+  .gu-invite { padding-top: var(--space-2); }
+  .gu-invite__box { border-radius: var(--radius-md); }
+  .gu-invite__btns { flex-wrap: wrap; }
+  .gu-invite__btn {
+    flex: 1 0 auto;
+    gap: var(--space-1);
+    background: var(--action-secondary);
+    color: var(--palette-blue-pressed);
+    border: 0;
+  }
+}
+
+/* В мастере справа нет действий. Освобождаем место под длинные заголовки. */
+@media (max-width: 375px) {
+  :root[data-bg='white'] [data-pm] .new-chat .nav-row {
+    --side: var(--space-7);
+  }
+
+  :root[data-bg='white'] [data-pm] .new-chat .nav-row h1 {
+    font: var(--type-headline);
+  }
+}

@@ -35,6 +35,7 @@ import './GroupUi.css';
 // ---------------------------------------------------------------- страница
 
 interface SubPageProps {
+  backdrop?: ReactNode;
   title: string;
   subtitle?: string;
   onBack: () => void;
@@ -50,10 +51,11 @@ interface SubPageProps {
 }
 
 /** Каркас вложенного экрана: «назад» и название в стеклянной шапке, прокручиваемые карточки, кнопка внизу */
-export function SubPage({ title, subtitle, onBack, action, footer, swipe = true, toast, className, children }: SubPageProps) {
+export function SubPage({ backdrop, title, subtitle, onBack, action, footer, swipe = true, toast, className, children }: SubPageProps) {
   useSwipeBack('.fp', swipe, onBack);
   return (
     <section className={`fp gu-page${footer ? '' : ' gu-page--bare'}${className ? ` ${className}` : ''}`}>
+      {backdrop}
       <header className="nav-row fp__header">
         <button type="button" className="fp__back" aria-label="Назад" onClick={onBack}>
           <IconBackMk />
