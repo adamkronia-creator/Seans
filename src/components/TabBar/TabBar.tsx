@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import UserPlus from '../../assets/icons/solar/tabs/Linear/user-plus.svg?react';
 import Close from '../../assets/icons/solar/close.svg?react';
 import Check from '../../assets/icons/solar/check.svg?react';
 import Filter from '../../assets/icons/solar/filter-bold.svg?react';
@@ -67,7 +68,7 @@ export function TabBar({ active, onChange }: TabBarProps) {
   useLayoutEffect(() => { previous.current = symbol; }, [symbol]);
   const Icon = symbol === 'next' || symbol === 'bowl' || (symbol === 'done' && action?.progress !== undefined)
     ? null
-    : { plus: IconPlus, send: Plane, play: IconPass, done: Check, filter: Filter, close: Close }[symbol];
+    : { plus: IconPlus, send: Plane, play: IconPass, done: Check, filter: Filter, close: Close, 'add-contact': UserPlus }[symbol];
   const percent = action?.progress === undefined ? undefined : Math.round(action.progress * 100);
 
   function select(id: TabId | 'create') {
@@ -91,7 +92,7 @@ export function TabBar({ active, onChange }: TabBarProps) {
           onClick={() => select(item.id)}
           aria-label={item.id === 'create' && action ? action.label : item.label}
           data-action={item.id === 'create' ? symbol : undefined}
-          aria-haspopup={item.id === 'create' && (symbol === 'send' || symbol === 'filter') ? 'dialog' : undefined}
+          aria-haspopup={item.id === 'create' && (symbol === 'send' || symbol === 'filter' || symbol === 'add-contact') ? 'dialog' : undefined}
           aria-busy={item.id === 'create' && action && !action.onClick ? true : undefined}
           disabled={item.id === 'create' && action?.disabled}
           aria-current={item.id === active ? 'page' : undefined}

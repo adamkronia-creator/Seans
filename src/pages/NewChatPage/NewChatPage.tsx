@@ -11,7 +11,7 @@ import { useChipPill } from '../../utils/useChipPill';
 import { isWhiteBackground } from '../../utils/appearance';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import '../../components/TestSettings/TestDocument.css';
-import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { Frame } from '../../components/Frame/Frame';
 import { Card, ChosenChips, CONTACT_HINTS, ContactList, Field, groupContacts, matchContacts, PersonRow, PhotoField, RadioDot, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
@@ -62,26 +62,26 @@ export function NewChatPage({ step }: { step: NewStep }) {
   }
 }
 
-type NewPageProps = ComponentProps<typeof SubPage> & { final?: boolean; modal?: boolean };
+type NewPageProps = ComponentProps<typeof SubPage> & { final?: boolean; onAddContact?: () => void };
 
-function NewPage({ final, modal, ...props }: NewPageProps) {
+function NewPage({ final, onAddContact, ...props }: NewPageProps) {
   if (!isWhiteBackground()) return <SubPage {...props} />;
   const { footer, ...page } = props;
   return (
     <>
       <SubPage {...page} className={`new-chat test-document${footer ? ' new-chat--step' : ''}`} backdrop={<TestWallpaper />} />
-      {!modal && <NewControls footer={footer} final={final} onBack={page.onBack} />}
+      {(footer || onAddContact) && <NewControls onAddContact={onAddContact} footer={footer} final={final} onBack={page.onBack} />}
     </>
   );
 }
 
 /** Нижняя панель остаётся на месте, меняются только центральное действие и кнопки шага. */
-function NewControls({ footer, final, onBack }: Pick<NewPageProps, 'footer' | 'final' | 'onBack'>) {
+function NewControls({ footer, final, onBack, onAddContact }: Pick<NewPageProps, 'footer' | 'final' | 'onBack' | 'onAddContact'>) {
   useTabAction({
-    icon: !footer ? 'close' : final ? 'done' : 'next',
-    label: footer?.label ?? 'Закрыть',
+    icon: !footer ? 'add-contact' : final ? 'done' : 'next',
+    label: footer?.label ?? 'Добавить контакт',
     disabled: Boolean(footer?.disabled),
-    onClick: footer?.onClick ?? onBack,
+    onClick: footer?.onClick ?? onAddContact,
   });
   return footer ? (
     <StepButtons label={footer.label} onNext={footer.onClick} onBack={onBack} disabled={footer.disabled} last={final} />
@@ -151,33 +151,46 @@ function Directory({ contacts, chosen, onPick, empty, children }: {
     <ContactRows ids={items.map(c => c.id)} label={label} chosen={chosen} onPick={onPick} />
   );
 
+  const directory = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    // При вводе после прокрутки показываем начало выдачи, сохраняя фокус в поиске.
+    const panel = directory.current;
+    const scroller = panel?.closest('.fp__scroll');
+    if (!panel || !scroller) return;
+    const offset = panel.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    if (offset < 0) scroller.scrollTop += offset;
+  }, [query]);
+
+  const search = (
+    <div className={white ? 'nc-search' : 'gu-search'}>
+      <SearchField inline value={query} onChange={setQuery} placeholder="Поиск контактов" hints={CONTACT_HINTS} />
+    </div>
+  );
+  const fallback = <ContactList contacts={contacts} query={query} chosen={chosen} onPick={c => onPick(c.id)} />;
   return (
     <>
-      <div className="gu-search">
-        <SearchField inline value={query} onChange={setQuery} placeholder="Поиск контактов" hints={CONTACT_HINTS} />
-      </div>
+      {!white && search}
       {!searching && children}
       {chosen && <ChosenChips ids={chosen} onRemove={onPick} none={empty} />}
-      {folders.length > 1 ? (
-        <div className="nc-directory" data-no-swipe-back="">
-          <SwipePager key={order} index={index} autoHeight boundedSwipe
-            onIndexChange={i => setFolder(tabs[i].key)} onPosition={onPosition}
-            header={
-              <div className="screen-header__chips nc-folders" ref={row} role="group" aria-label="Папки контактов">
-                <span className="chips-pill" aria-hidden="true" />
-                {tabs.map(({ key, label, items }, i) => (
-                  <Chip key={key} count={items.length} paint={chipGreen} follow active={i === index} onClick={() => setFolder(key)}>{label}</Chip>
-                ))}
-              </div>
-            }
-            pages={tabs.map(({ key, label, items }) => ({ key, node: rows(items, label) }))}
-          />
+      {white ? (
+        <div ref={directory} className="nc-directory" data-no-swipe-back={folders.length > 1 ? '' : undefined}>
+          {search}
+          {folders.length > 1 ? (
+            <SwipePager key={order} index={index} autoHeight boundedSwipe
+              onIndexChange={i => setFolder(tabs[i].key)} onPosition={onPosition}
+              header={
+                <div className="screen-header__chips nc-folders" ref={row} role="group" aria-label="Папки контактов">
+                  <span className="chips-pill" aria-hidden="true" />
+                  {tabs.map(({ key, label, items }, i) => (
+                    <Chip key={key} count={items.length} paint={chipGreen} follow active={i === index} onClick={() => setFolder(key)}>{label}</Chip>
+                  ))}
+                </div>
+              }
+              pages={tabs.map(({ key, label, items }) => ({ key, node: rows(items, label) }))}
+            />
+          ) : all.length ? rows(all, 'Контакты') : fallback}
         </div>
-      ) : all.length ? (
-        <div className="nc-directory">{rows(all, 'Контакты')}</div>
-      ) : (
-        <ContactList contacts={contacts} query={query} chosen={chosen} onPick={(c) => onPick(c.id)} />
-      )}
+      ) : fallback}
     </>
   );
 }
@@ -187,6 +200,7 @@ function StartScreen() {
   const contacts = useContacts();
   const [toast, say] = useToast();
   const [adding, setAdding] = useState(false);
+  const white = isWhiteBackground();
   const own = useStoryAuthors().find(author => author.id === 'me' && author.stories.length);
   const [story, setStory] = useState<'compose' | 'view' | null>(null);
   const closeStory = () => setStory(null);
@@ -206,7 +220,7 @@ function StartScreen() {
   if (story === 'compose') {
     return (
       <StoryComposer onClose={closeStory} onDone={() => { closeStory(); say('История опубликована'); }}
-        renderPanel={isWhiteBackground() ? (editor, colors, publish, ready) => (
+        renderPanel={white ? (editor, colors, publish, ready) => (
           <NewPage final title="Новая история" onBack={closeStory} footer={{ label: 'Опубликовать', onClick: publish, disabled: !ready }}>
             {editor}
             <Card heading="Фон истории" inset={false}>{colors}</Card>
@@ -219,15 +233,15 @@ function StartScreen() {
     return <StoryViewer queue={[own]} startId={own.id} origin={{ x: window.innerWidth / 2, y: window.innerHeight / 2 }} onClose={closeStory} />;
   }
   return (
-    <NewPage modal={adding} title="Добавить или создать" onBack={() => goBack('/')} swipe={!adding} toast={toast}>
+    <NewPage onAddContact={adding ? undefined : () => setAdding(true)} title="Добавить или создать" onBack={() => goBack('/')} swipe={!adding} toast={toast}>
       <Directory contacts={contacts} onPick={open}>
         <Card label="Действия">
           <div className="gu-rows gu-rows--inset nc-actions">
-            <Row icon={<span className="nc-icon nc-icon--contact" />} title="Добавить контакт" chevron onClick={() => setAdding(true)} />
+            {!white && <Row icon={<span className="nc-icon nc-icon--contact" />} title="Добавить контакт" chevron onClick={() => setAdding(true)} />}
             <Row icon={<span className="nc-icon nc-icon--group" />} title="Создать общий чат" chevron onClick={() => begin('group')} />
             <Row icon={<span className="nc-icon nc-icon--channel" />} title="Создать канал" chevron onClick={() => begin('channel')} />
             <Row icon={<span className="nc-icon nc-icon--story" />} title="Создать историю" chevron onClick={() => setStory('compose')} />
-            {own && <Row icon={<span className="nc-icon nc-icon--play" />} title="Мои истории" chevron onClick={() => setStory('view')} />}
+            {!white && own && <Row icon={<span className="nc-icon nc-icon--play" />} title="Мои истории" chevron onClick={() => setStory('view')} />}
           </div>
         </Card>
       </Directory>

@@ -15,11 +15,10 @@
 .nc-icon--qr { --row-icon: url('../../assets/icons/solar/qr-code.svg'); }
 
 :root[data-bg='white'] [data-pm] {
-  .nc-icon--contact, .nc-icon--phone { background: linear-gradient(135deg, #50c8ff, #1762ef); }
+  .nc-icon--phone { background: linear-gradient(135deg, #50c8ff, #1762ef); }
   .nc-icon--group, .nc-icon--qr { background: linear-gradient(135deg, #36dca8, #008d91); }
   .nc-icon--channel { background: linear-gradient(135deg, #cd83ff, #6542e8); }
   .nc-icon--story { background: linear-gradient(135deg, #ff9a76, #fa3561); }
-  .nc-icon--play { background: linear-gradient(135deg, #ffb84c, #ef5515); }
 
   .nc-actions {
     padding: var(--space-1) 0;
@@ -139,6 +138,16 @@
   }
 
   /* Папки и строки контактов, включая список приглашённых в общий чат. */
+  .fp__scroll:has(.nc-directory) {
+    margin-top: var(--header-h);
+    padding-top: 0;
+    scroll-padding-top: 0;
+    > :first-child {
+      margin-top: var(--header-content-gap);
+      border: 0;
+    }
+  }
+
   .nc-directory {
     flex: none;
     margin-inline: calc(-1 * var(--page-gutter));
@@ -147,23 +156,35 @@
     background: var(--bg-raised);
   }
 
-  .fp__scroll:has(.gu-search) {
-    margin-top: var(--header-h);
-    padding-top: 0;
-    scroll-padding-top: 0;
+  /* Поиск остаётся в DOM при смене папок и при переходе к выдаче.
+     Обе капсулы лежат над строками, зазоры между ними прозрачны. */
+  .nc-search {
+    position: sticky;
+    top: var(--controls-gap);
+    z-index: 2;
+    margin: var(--controls-gap) var(--chip-capsule-inset) 0;
   }
 
-  .gu-search { margin-top: var(--header-content-gap); }
+  .nc-directory .nc-search .search-field {
+    -webkit-backdrop-filter: blur(var(--space-2));
+    backdrop-filter: blur(var(--space-2));
+  }
+
+  .nc-directory:has(> .swipe-pager) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    > * { grid-area: 1 / 1; align-self: start; }
+  }
 
   .swipe-pager__head {
     position: sticky;
     top: 0;
     z-index: 1;
-    padding: var(--space-3) var(--chip-capsule-inset) var(--space-2);
-    background: var(--bg-raised);
+    padding: calc(var(--size-touch) + 2 * var(--controls-gap)) var(--chip-capsule-inset) var(--space-2);
+    pointer-events: none;
   }
 
-  .nc-folders { margin: 0; }
+  .nc-folders { margin: 0; pointer-events: auto; }
 
   .gu-chosen {
     padding-inline: var(--space-1);
