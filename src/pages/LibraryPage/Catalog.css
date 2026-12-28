@@ -389,3 +389,43 @@
     gap: var(--space-1);
   }
 }
+
+.smol-entry {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: 16px;
+  min-height: 72px;
+  background: #e1f3ff;
+  position: relative;
+  color: #133559;
+  font-weight: 720;
+  font-size: 19px;
+  box-shadow: inset 0 0 0 1px #2350770d;
+}
+
+.smol-entry span {
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  color: #1056a3;
+  background: #ffffffdc;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+.smol-entry::after {
+  content: '';
+  position: absolute;
+  right: var(--space-10);
+  height: 100%;
+  aspect-ratio: 2;
+  background: url('../SmolPrototype/coast.svg') center / cover;
+  mask-image: linear-gradient(90deg, transparent, black 44%, black 84%, transparent);
+  pointer-events: none;
+}
+
+.smol-entry svg { margin-left: auto; }
+.smol-entry :is(span, svg) { z-index: 1; }
