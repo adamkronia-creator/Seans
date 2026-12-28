@@ -9,7 +9,7 @@ import Check from '../../assets/icons/solar/check.svg?react';
 import Filter from '../../assets/icons/solar/filter-bold.svg?react';
 import Plane from '../../assets/icons/solar/plane-bold.svg?react';
 import { PassSymbol } from './PassSymbol';
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import chat from '../../assets/icons/solar/tabs/Linear/chat-round-dots.svg?url';
 import fire from '../../assets/icons/solar/tabs/Linear/fire-square.svg?url';
 import documentText from '../../assets/icons/solar/tabs/Linear/document-text.svg?url';
@@ -36,14 +36,20 @@ const ITEMS = [
   { id: 'profile', label: 'Профиль' },
 ] as const;
 
-// Открытие и закрытие листа не всегда используют View Transitions.
-function enterSymbol(node: HTMLSpanElement | null) {
-  if (!node || document.documentElement.hasAttribute('data-transition') || reducedMotion()) return;
-  node.animate([
-    { opacity: 0, transform: 'rotate(-40deg) scale(.5)' },
-    { opacity: 1, transform: 'rotate(3deg) scale(1.06)', offset: .7 },
-    { transform: 'none' },
-  ], { duration: 250, easing: 'ease-out' });
+// Панель может переехать в портал при открытии листа. Храним прежний
+// рисунок в самой панели, чтобы он мог закончить выход и на новом месте.
+function useOutgoingSymbol(name: string, content: ReactNode) {
+  const last = useRef({ name, content });
+  const [outgoing, setOutgoing] = useState<ReactNode>(null);
+  useLayoutEffect(() => {
+    const previous = last.current;
+    last.current = { name, content };
+    if (previous.name === name) return;
+    // Во время перехода между экранами оба рисунка уже есть на снимках.
+    const animate = !document.documentElement.hasAttribute('data-transition') && !reducedMotion();
+    setOutgoing(animate ? previous.content : null);
+  });
+  return { outgoing, finish: () => setOutgoing(null) };
 }
 
 function TabGlyph({ src }: { src: string }) {
@@ -66,16 +72,16 @@ export function TabBar({ active, onChange }: TabBarProps) {
   const { action } = useLayer();
 
   const symbol = action?.icon ?? 'plus';
-  const previous = useRef(symbol);
-  // При завершении перестановки значок «+» возвращается так же плавно, как появилась галочка.
-  const animateSymbol = action || previous.current === 'done';
-  useLayoutEffect(() => { previous.current = symbol; }, [symbol]);
   const Icon = symbol === 'next' || symbol === 'bowl' || (symbol === 'done' && action?.progress !== undefined)
     ? null
     : {
       plus: IconPlus, send: Plane, play: IconPass, done: Check, filter: Filter, close: Close, 'add-contact': UserPlus,
       'add-info': PenNewSquare, 'write-post': DocumentAdd, 'write-article': DocumentText, 'add-photo': GalleryAdd,
     }[symbol];
+  // Стрелка, заполнение чаши и галочка прохождения уже переходят друг в друга внутри PassSymbol.
+  const glyph = Icon ? symbol : 'pass';
+  const content = Icon ? <Icon aria-hidden="true" /> : <PassSymbol progress={action?.progress} complete={symbol === 'done'} />;
+  const { outgoing, finish } = useOutgoingSymbol(glyph, content);
   const percent = action?.progress === undefined ? undefined : Math.round(action.progress * 100);
 
   function select(id: TabId | 'create') {
@@ -107,11 +113,16 @@ export function TabBar({ active, onChange }: TabBarProps) {
             : item.id === 'messages' && unread > 0 ? `Непрочитанных чатов: ${unread}` : undefined}
         >
           {item.id === 'create' ? (
-            <span key={Icon ? symbol : 'pass'} ref={animateSymbol ? enterSymbol : undefined} className="tabbar__symbol">
-              {Icon ? <Icon aria-hidden="true" /> : <PassSymbol progress={action?.progress} complete={symbol === 'done'} />}
-            </span>
+            <>
+              {outgoing && <span className="tabbar__outgoing" aria-hidden="true">{outgoing}</span>}
+              <span key={glyph} className="tabbar__symbol" aria-hidden="true"
+                style={{ '--tab-symbol': `tab-${glyph}` } as CSSProperties}
+                onAnimationEnd={event => { if (event.animationName === 'symbol-in') finish(); }}>
+                {content}
+              </span>
+            </>
           ) : (
-            <span className="tabbar__icon" aria-hidden="true">
+            <span className="tabbar__icon" aria-hidden="true" style={{ '--tab-section': `tab-${item.id}` } as CSSProperties}>
               {item.id === 'profile' ? <ProfileIcon /> : <TabGlyph src={item.icon} />}
               {item.id === 'messages' && (
                 <span className="tabbar__badge">

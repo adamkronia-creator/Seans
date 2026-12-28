@@ -142,6 +142,74 @@ def check(page, base, reduced):
     assert not errors, errors
 
 
+
+def check_tabbar(page, base, reduced):
+    page.add_init_script("""window.dockMotion = [];
+        document.addEventListener('animationstart', e => {
+            if (['symbol-in', 'symbol-out', 'tab-select', 'tab-release'].includes(e.animationName)) {
+                dockMotion.push(e.animationName);
+            }
+        }, true);""")
+    top = page.locator('.screen[data-layer=top]')
+    center = page.locator('.tabbar__create:visible').last
+
+    def visit(path):
+        page.goto('about:blank')
+        page.goto(base + path)
+        expect(center).to_be_visible()
+        page.wait_for_function('!document.querySelector(".tabbar__outgoing")')
+
+    def change(click, icon, section=False, swap=True):
+        page.evaluate('dockMotion.length = 0')
+        click()
+        expect(center).to_have_attribute('data-action', icon)
+        page.wait_for_function('!document.documentElement.dataset.transition && !document.querySelector(".tabbar__outgoing")')
+        # Смотрим и снимки страниц, и смену рисунка внутри текущего экрана.
+        events = page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(dockMotion))))')
+        expected = []
+        if not reduced:
+            if swap:
+                expected += ['symbol-out', 'symbol-in']
+            if section:
+                expected += ['tab-select', 'tab-release']
+        assert sorted(events) == sorted(expected), (icon, events, expected)
+
+    def tab(name):
+        return top.locator('.tabbar__item[aria-label="' + name + '"]').click
+
+    visit('/')
+    change(tab('Диагностика'), 'plus', section=True, swap=False)
+    change(tab('Профиль'), 'add-info', section=True)
+    for name, icon in [('Посты', 'write-post'), ('Галерея', 'add-photo'),
+                       ('Статьи', 'write-article'), ('Информация', 'add-info')]:
+        change(top.get_by_role('tab', name=name, exact=True).click, icon)
+    change(center.click, 'done')
+    change(center.click, 'add-info')
+    change(tab('Задания'), 'plus', section=True)
+    change(tab('Чаты'), 'plus', section=True, swap=False)
+    change(center.click, 'add-contact')
+    change(top.get_by_text('Создать канал', exact=True).click, 'next')
+    change(page.go_back, 'add-contact')
+
+    visit('/tests/')
+    change(top.locator('.catalog-search input').first.click, 'filter')
+    change(top.locator('.search-field__back').click, 'plus')
+    card = top.locator('.swipe-pager__page:not([inert]) [data-item="itt"] .test-card').first
+    change(lambda: card.click(button='right'), 'send')
+    change(center.click, 'close')
+    change(center.click, 'send')
+    for path, item in [('/tests/', 'itt'), ('/tasks/', 'evidence')]:
+        visit(path)
+        target = top.locator(f'.swipe-pager__page:not([inert]) [data-item="{item}"] .test-card').first
+        change(target.click, 'send')
+        change(center.click, 'play')
+        change(page.go_back, 'send')
+        change(center.click, 'play')
+        change(center.click, 'next')
+        change(center.click, 'bowl', swap=False)
+        expect(center.locator('.pass-symbol')).to_have_attribute('data-phase', 'fill')
+
+
 if __name__ == '__main__':
     files = partial(Files, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
     with ThreadingHTTPServer(('127.0.0.1', 0), files) as server, sync_playwright() as pw:
@@ -151,6 +219,7 @@ if __name__ == '__main__':
             page = browser.new_page(viewport={'width': 390, 'height': 844},
                                     reduced_motion='reduce' if reduced else 'no-preference')
             check(page, f'http://127.0.0.1:{server.server_port}/#', reduced)
+            check_tabbar(page, f'http://127.0.0.1:{server.server_port}/#', reduced)
             print('OK', 'reduced' if reduced else 'motion')
             page.close()
         browser.close()

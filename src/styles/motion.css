@@ -361,33 +361,39 @@ html[data-transition]:not([data-vt-chat]) .screen[data-layer='top']:not([data-ac
   @keyframes dock-exit { to { translate: 0 100%; } }
 }
 
-/* Сама кнопка остаётся на месте. Только при смене знака у снимка нет пары. */
+/* Имена совпадают только у одинаковых рисунков. При смене знака оба
+   снимка остаются без пары, поэтому выход и вход получают :only-child. */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-transition]:not([data-vt-chat]) .screen[data-layer='top']:not([data-action-dock]) .tabbar__symbol {
-    view-transition-name: tab-plus;
+  html[data-transition] .sheet-overlay:not(.is-leaving) > .action-dock .tabbar {
+    view-transition-name: tabbar;
   }
-  html[data-transition]:not([data-vt-chat]) .screen[data-layer='top'] [data-action="send"] .tabbar__symbol {
-    view-transition-name: tab-send;
-  }
-  html[data-transition]:not([data-vt-chat]) .screen[data-layer='top'] :is([data-action="next"], [data-action="bowl"], [data-action="done"]) .tabbar__symbol {
-    view-transition-name: tab-next;
-  }
-  html[data-transition]:not([data-vt-chat]) .screen[data-layer='top'] [data-action="add-contact"] .tabbar__symbol {
-    view-transition-name: tab-add-contact;
+
+  @supports (view-transition-class: dock-symbol) {
+    html[data-transition]:not([data-vt-chat]) .screen[data-layer='top']:not([data-action-dock]:not([data-dock-open])) .tabbar,
+    html[data-transition] .sheet-overlay:not(.is-leaving) > .action-dock .tabbar {
+      .tabbar__symbol {
+        view-transition-name: var(--tab-symbol);
+        view-transition-class: dock-symbol;
+      }
+
+      .tabbar__item[aria-current] .tabbar__icon {
+        view-transition-name: var(--tab-section);
+        view-transition-class: dock-section;
+      }
+    }
   }
   ::view-transition-group(tabbar) { z-index: 3; }
-  ::view-transition-group(tab-add-contact),
-  ::view-transition-group(tab-plus),
-  ::view-transition-group(tab-send),
-  ::view-transition-group(tab-next) { z-index: 4; animation: none; }
-  ::view-transition-old(tab-add-contact):only-child,
-  ::view-transition-old(tab-plus):only-child,
-  ::view-transition-old(tab-send):only-child,
-  ::view-transition-old(tab-next):only-child { animation: symbol-out 150ms ease-in both; }
-  ::view-transition-new(tab-add-contact):only-child,
-  ::view-transition-new(tab-plus):only-child,
-  ::view-transition-new(tab-send):only-child,
-  ::view-transition-new(tab-next):only-child { animation: symbol-in 260ms var(--ease-ios) 80ms both; }
+  ::view-transition-group(.dock-symbol),
+  ::view-transition-group(.dock-section) { z-index: 4; animation: none; }
+  ::view-transition-old(.dock-symbol):not(:only-child),
+  ::view-transition-old(.dock-section):not(:only-child) { animation: none; opacity: 0; }
+  ::view-transition-new(.dock-symbol):not(:only-child),
+  ::view-transition-new(.dock-section):not(:only-child) { animation: none; }
+  ::view-transition-old(.dock-section):only-child { animation: tab-release 160ms ease-out both; }
+  ::view-transition-new(.dock-section):only-child { animation: tab-select 260ms ease-out both; }
+
+  ::view-transition-old(.dock-symbol):only-child { animation: symbol-out 150ms ease-in both; }
+  ::view-transition-new(.dock-symbol):only-child { animation: symbol-in 260ms var(--ease-ios) 80ms both; }
 
   @keyframes symbol-out {
     to { opacity: 0; transform: rotate(45deg) scale(.5); }
@@ -397,20 +403,16 @@ html[data-transition]:not([data-vt-chat]) .screen[data-layer='top']:not([data-ac
     65% { transform: rotate(3deg) scale(1.06); }
   }
 
-  html[data-transition] .sheet-overlay:not(.is-leaving) > .send-sheet__dock .tabbar {
-    view-transition-name: tabbar;
-  }
-  html[data-transition] .sheet-overlay:not(.is-leaving) > .send-sheet__dock .tabbar__symbol {
-    view-transition-name: tab-play;
-  }
   html[data-transition] .sheet-overlay:not(.is-leaving) > .send-sheet[data-with-tabs] {
     view-transition-name: send-contacts;
   }
-  ::view-transition-group(tab-play) { z-index: 4; animation: none; }
-  ::view-transition-old(tab-play) { animation: symbol-out 150ms ease-in both; }
   ::view-transition-group(send-contacts) { z-index: 2; animation: none; }
   ::view-transition-old(send-contacts) { animation: dock-exit 260ms ease-in both; }
-  .sheet-overlay.is-leaving .send-sheet__dock .tabbar__symbol {
+  .tabbar__outgoing + .tabbar__symbol {
+    animation: symbol-in 260ms var(--ease-ios) 80ms backwards;
+  }
+  .tabbar__create .tabbar__outgoing {
+    display: grid;
     animation: symbol-out 150ms ease-in both;
   }
 }

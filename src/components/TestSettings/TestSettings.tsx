@@ -307,6 +307,12 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
   });
   const testUrl = `${window.location.href.split('#')[0]}#/tests/${entry.id}`;
 
+  // Закрываем лист вместе с появлением инструкции, чтобы между «Пройти»
+  // и «Начать» не успела мелькнуть кнопка отправки.
+  useEffect(() => {
+    if (view === 'pass') setSheet(null);
+  }, [view]);
+
   // Бланк, заключение и прохождение открываются как следующий экран: выезжают справа, «назад» возвращает к настройкам
   const openView = (view: Exclude<View, 'settings'>) => openPanel({ view });
   const openConclusion = () => (conclusion ? openView('conclusion') : notify('Пример заключения этого теста пока недоступен'));
@@ -481,8 +487,12 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
           <TestPreview glass={glass} onClose={() => setSheet(null)} test={entry} blank={blank} blind={blind} {...completionOptions(completion)} duration={data.duration} message={messageOn ? message : ''} screen />
         </PreviewSheet>
       )}
-      {sheet === 'send' && (
-        <SendSheet noun="тест" title={test.title} url={testUrl} chatId={chatId} onDeliver={deliver} onPass={() => { setSheet(null); if (testBlank(test.id)) openView('pass'); else notify('Прохождение этого теста пока недоступно'); }} onClose={() => setSheet(null)} />
+      {sheet === 'send' && view !== 'pass' && (
+        <SendSheet noun="тест" title={test.title} url={testUrl} chatId={chatId} onDeliver={deliver} onPass={() => {
+          if (testBlank(test.id)) return openView('pass');
+          setSheet(null);
+          notify('Прохождение этого теста пока недоступно');
+        }} onClose={() => setSheet(null)} />
       )}
     </section>
     </HelpContext.Provider>

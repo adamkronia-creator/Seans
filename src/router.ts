@@ -75,7 +75,7 @@ const subscribe = (callback: () => void) => {
 /** Экраны, где нижней панели нет (папка, архив, правка профиля, создание группы, страницы группы и канала, вступление по ссылке) или она своя на каждой странице (сам чат): в переходе панель
  * нельзя выделять отдельным слоем — слой, который есть только «до» или «после», рисуется прямоугольником */
 const isChatRoot = (path: string) => {
-  if (isWhiteBackground() && /^\/new(?:\/|$)/.test(path)) return false;
+  if (isWhiteBackground() && /^\/(?:new|folder|profile\/edit)(?:\/|$)/.test(path)) return false;
   return /^\/(chat\/[^/]+(?:\/history|\/g(?:\/[^/]+)*)?|folder\/[^/]+|archive|new(?:\/[^/]+)*|join\/[^/]+|profile\/edit|profile\/photos(?:\/albums|\/stories(?:\/folder\/[^/]+)?|\/album\/[^/]+)?)\/?$/.test(path);
 };
 

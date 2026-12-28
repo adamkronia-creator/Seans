@@ -150,6 +150,12 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   };
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
+  // Закрываем лист вместе с появлением инструкции, чтобы между «Пройти»
+  // и «Начать» не успела мелькнуть кнопка отправки.
+  useEffect(() => {
+    if (view === 'pass') setSheet(null);
+  }, [view]);
+
   // Бланк, пример, выполнение и предпросмотр открываются как следующий экран: выезжают справа, «назад» возвращает к настройкам
   const openView = (view: Exclude<View, 'settings'>) => openPanel({ view });
   const { prev } = useRoute();
@@ -449,10 +455,10 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
             setSheet(null);
           }} />
       )}
-      {sheet === 'send' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver}
+      {sheet === 'send' && view !== 'pass' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver}
         linkError={Boolean(variant && shared?.variant === variant && !shared.url)} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {
-        setSheet(null);
         if (!rule) return openView('pass');
+        setSheet(null);
         const id = deliver(SELF_ID);
         if (id) navigate(`${chatId ? `/chat/${SELF_ID}` : '/tasks'}/journal/${id}`);
       }} onClose={() => setSheet(null)} />}

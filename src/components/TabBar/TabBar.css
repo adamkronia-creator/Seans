@@ -104,7 +104,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tabbar__item[aria-current] .tabbar__icon { animation: tab-select 260ms ease-out; }
+  @supports not (view-transition-class: dock-section) {
+    .tabbar__item[aria-current] .tabbar__icon { animation: tab-select 260ms ease-out; }
+  }
+  @keyframes tab-release {
+    to { opacity: 0; scale: .92; }
+  }
   @keyframes tab-select {
     0% { scale: .94; }
     52% { scale: 1.07; }
@@ -117,14 +122,17 @@
   .tabbar__item[aria-current] { outline: 2px solid Highlight; }
 }
 
-.tabbar__symbol {
+.tabbar__symbol, .tabbar__outgoing {
   display: grid;
+  grid-area: 1 / 1;
   place-items: center;
   width: 1em;
   height: 1em;
 }
 
-.tabbar__symbol svg { width: 100%; height: 100%; }
+.tabbar__outgoing { display: none; pointer-events: none; }
+.tabbar__outgoing:has(> .pass-symbol) { width: var(--space-9); height: var(--space-9); }
+:is(.tabbar__symbol, .tabbar__outgoing) svg { width: 100%; height: 100%; }
 .tabbar__create:disabled:not([aria-busy], [data-action="bowl"]) { filter: grayscale(1); box-shadow: none; cursor: default; }
 
 .tabbar__create:is([data-action="next"], [data-action="bowl"], [data-action="done"]) {
