@@ -39,6 +39,8 @@ interface TestPreviewProps extends Completion {
   bare?: boolean;
   /** Предпросмотр в окне: без вкладок этапов, вопросов не больше первых пяти */
   screen?: boolean;
+  /** В прототипе паузу можно менять. null оставляет только ручной переход. */
+  advanceMs?: number | null;
   /** «Отмена» в шапке экрана (предпросмотр в окне) */
   onClose?: () => void;
 }
@@ -52,7 +54,7 @@ interface TestPreviewProps extends Completion {
 /** Сколько первых вопросов показывает предпросмотр в окне: остальные устроены так же */
 export const PREVIEW_QUESTIONS = 5;
 
-export function TestPreview({ test, blank: fullBlank, blind, result, completionText, duration, message = '', initialStage = 'start', bare, screen, onClose }: TestPreviewProps) {
+export function TestPreview({ test, blank: fullBlank, blind, result, completionText, duration, message = '', initialStage = 'start', bare, screen, advanceMs = ADVANCE_MS, onClose }: TestPreviewProps) {
   const blank = screen ? { ...fullBlank, questions: fullBlank.questions.slice(0, PREVIEW_QUESTIONS) } : fullBlank;
   // Номер слепого теста в предпросмотре: время открытия настроек; у настоящего теста он ставится при отправке
   const [title] = useState(() => blindTitle());
@@ -80,9 +82,9 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
   };
   /** Вариант нажат: чуть погодя открываем следующий вопрос, как при самостоятельном прохождении */
   const onPick = () => {
-    if (last) return;
+    if (last || advanceMs === null) return;
     window.clearTimeout(advance.current);
-    advance.current = window.setTimeout(() => goTo(index + 1), ADVANCE_MS);
+    advance.current = window.setTimeout(() => goTo(index + 1), advanceMs);
   };
   const toStage = (next: Stage) => {
     window.clearTimeout(advance.current);
