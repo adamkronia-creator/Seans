@@ -2,11 +2,12 @@ import { EditContactSheet, GiftSheet, ReportSheet } from '../../components/Conta
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { clearHistory, deleteChats, sendMessage, setBlockedMany, updateContact } from '../../data/chatStore';
 import type { Chat } from '../../data/chats';
-import { navigate } from '../../router';
+import { goBackBy, useRoute } from '../../router';
 import type { ContactSheet } from './ContactPage';
 
 /** Окна профиля собеседника: какое открыто, то и показано; действия пишут в хранилище чатов и сообщают подсказкой */
 export function ContactSheetsHost({ chat, sheet, onClose, say }: { chat: Chat; sheet: ContactSheet | null; onClose: () => void; say: (text: string) => void }) {
+  const { prev } = useRoute();
   const done = (text: string, run: () => void) => () => {
     run();
     onClose();
@@ -49,7 +50,7 @@ export function ContactSheetsHost({ chat, sheet, onClose, say }: { chat: Chat; s
           onConfirm={() => {
             onClose();
             deleteChats([chat.id]);
-            navigate('/', 'back');
+            goBackBy(prev === `/chat/${chat.id}` ? 2 : 1);
           }}
         />
       );

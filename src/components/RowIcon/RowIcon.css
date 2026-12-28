@@ -1,0 +1,36 @@
+:root[data-bg='white'] [data-symbol] {
+  --icon-from: #46c7fe;
+  --icon-to: #1957df;
+  --icon-glow: color-mix(in srgb, var(--row-start, var(--icon-from)), var(--row-end, var(--icon-to)));
+  &[data-symbol='phone'], &[data-symbol='tasks'] { --icon-from: #32db99; --icon-to: #00857d; }
+  &[data-symbol='cake'], &[data-symbol='comment'] { --icon-from: #ff81bb; --icon-to: #ed3267; }
+  &[data-symbol='badge'], &[data-symbol='tests'] { --icon-from: #cd83ff; --icon-to: #6542e8; }
+  &[data-symbol='city'], &[data-symbol='notes'] { --icon-from: #ffb84c; --icon-to: #ee5416; }
+  &[data-symbol='heart'], &[data-symbol='library'] { --icon-from: #ff9a76; --icon-to: #fa3561; }
+  &[data-symbol='user'], &[data-symbol='info'] { --icon-from: #52dbea; --icon-to: #00719a; }
+  &[data-symbol='about'] { --icon-from: #96a4ff; --icon-to: #5740d3; }
+  &[data-symbol='tag'] { --icon-from: #ed91ff; --icon-to: #b231aa; }
+  &[data-symbol='at'] { --icon-from: #52bdff; --icon-to: #3651ef; }
+  &[data-symbol='state'] { --icon-from: #ffc443; --icon-to: #f35b1b; }
+  &[data-symbol='signature'] { --icon-from: #c28bff; --icon-to: #7136d8; }
+  &[data-symbol='shield'] { --icon-from: #31e1ad; --icon-to: #078679; }
+  &[data-symbol='history'] { --icon-from: #ffc443; --icon-to: #ef5c16; }
+  [stroke='currentColor'] { stroke: var(--field-stroke); }
+  [fill='currentColor'] { fill: var(--field-stroke); }
+}
+
+/* Тень повторяет контур SVG или внутренней маски, без цветной подложки. */
+:root[data-bg='white'] [data-pm] :is([data-symbol], .ts-row__icon[data-icon], .nc-actions .nc-icon, .material-icon) {
+  --glow-strength: 48%;
+  filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--icon-glow) var(--glow-strength), transparent));
+  &[data-on='false'] { --glow-strength: 32%; }
+  &[data-on='true'] { --glow-strength: 66%; }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: filter var(--dur-base) ease-out, opacity var(--dur-quick) ease-out, scale var(--dur-quick) var(--ease-ios);
+  }
+}
+
+:root[data-bg='white'] [data-pm] .pe__input:focus-within .profile-symbol {
+  --glow-strength: 66%;
+  scale: 1.06;
+}

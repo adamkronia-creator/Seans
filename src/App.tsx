@@ -32,10 +32,10 @@ import { MessagesPage } from './pages/MessagesPage/MessagesPage';
 import { NewChatPage, type NewStep } from './pages/NewChatPage/NewChatPage';
 import { GroupScreen, groupParentOf, groupSubOf } from './pages/GroupPages/GroupRoute';
 import { JoinPage } from './pages/GroupPages/JoinPage';
-import { goBack, keepTabbarOnNextShow, navigate, rememberRootTab, useRoute } from './router';
+import { goBack, keepTabbarOnNextShow, navigate, tabForPath, useRoute, type DocumentPanel } from './router';
 import { useEdgeBack } from './utils/edgeBack';
 import { LayerContext, type TabAction } from './utils/layer';
-import { transition, type TransitionKind } from './utils/transition';
+import type { TransitionKind } from './utils/transition';
 
 /** Что показывает адрес: key один и тот же, пока на экране тот же экран, поэтому при смене слоёв он не рисуется заново */
 interface Screen {
@@ -75,12 +75,6 @@ const JOIN_ROUTE = /^\/join\/([^/]+)\/?$/;
 /** Адрес настроек папки: /folder/<папка>; раздел (чаты, тесты, задания) определяет вкладка, на которой он открыт */
 const FOLDER_ROUTE = /^\/folder\/([^/]+)/;
 
-/** Явные маршруты принадлежат своей вкладке и при прямой ссылке, и в истории браузера. */
-function tabForPath(path: string): TabId | undefined {
-  if (/^\/(chat|events|archive|new|join)(?:\/|$)/.test(path)) return 'messages';
-  return /^\/(tests|tasks|profile)\//.exec(path)?.[1] as TabId | undefined;
-}
-
 /** Куда вёл бы «назад» с этого адреса, если истории нет (открыли по прямой ссылке) */
 function parentOf(path: string): string | null {
   // Мастер нового чата: шаг ведёт на предыдущий, первый — в список
@@ -92,11 +86,16 @@ function parentOf(path: string): string | null {
   const grp = groupSubOf(path);
   if (grp) return groupParentOf(grp.chatId, grp.sub);
   if (JOIN_ROUTE.test(path)) return '/';
+  if (path.startsWith('/profile/photos/album/')) return '/profile/photos/albums';
+  if (path.startsWith('/profile/photos/stories/folder/')) return '/profile/photos/stories';
+  const variant = path.match(/^(.*)\/tasks\/([^/]+)$/);
+  const baseId = variant && findLibraryTask(variant[2])?.variantBaseId;
+  if (variant && baseId) return `${variant[1]}/tasks/${baseId}`;
   const library = path.match(/^\/(tasks|tests)\/[^/]+$/);
   if (library) return `/${library[1]}/`;
-  const libraryEntry = /^\/tasks\/entry\/([^/]+)$/.exec(path);
+  const libraryEntry = /^\/tasks\/(?:entry|sent)\/([^/]+)$/.exec(path);
   if (libraryEntry) return `/tasks/journal/${libraryEntry[1]}`;
-  if (/^\/tasks\/(journal|result|sent)\//.test(path)) return '/tasks/';
+  if (/^\/tasks\/(journal|result|shared)\//.test(path)) return '/tasks/';
   const entry = path.match(/^(\/chat\/[^/]+)\/entry\/([^/]+)/);
   if (entry) return `${entry[1]}/journal/${entry[2]}`;
   const nested = path.match(/^(\/chat\/[^/]+)\/(?:(?:tests|tasks|result|sent|comments|journal)\/|contact|profile|tabs)/);
@@ -109,11 +108,11 @@ function parentOf(path: string): string | null {
  * Один экран-слой. Верхний лежит поверх всего, нижний (тот, куда вернёмся) спрятан, но уже нарисован
  * и показывается при жесте «назад» (utils/edgeBack.ts), поэтому в нём сохраняются прокрутка и набранное.
  */
-function Layer({ top, pm, children }: { top: boolean; pm?: boolean; children: ReactNode }) {
+function Layer({ top, pm, panel, children }: { top: boolean; pm?: boolean; panel?: DocumentPanel; children: ReactNode }) {
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   // Действие принадлежит конкретному экрану, в том числе при свайпе назад.
   const [action, setAction] = useState<TabAction>();
-  const info = useMemo(() => ({ top, element, action, setAction }), [top, element, action]);
+  const info = useMemo(() => ({ top, element, action, setAction, panel }), [top, element, action, panel]);
   // Нижний экран не получает нажатий и фокуса, даже когда виден при жесте
   useLayoutEffect(() => {
     if (element) element.inert = !top;
@@ -127,36 +126,30 @@ function Layer({ top, pm, children }: { top: boolean; pm?: boolean; children: Re
 }
 
 export default function App() {
-  const [tabState, setTab] = useState<TabId>('messages');
-  const { path: route, prev, rootTab } = useRoute();
+  const { path: route, prev, rootTab, prevTab, panel, prevPanel } = useRoute();
   const appRef = useRef<HTMLDivElement>(null);
-
-  const routeTab = route === '/' ? rootTab : tabForPath(route);
-  const tab = routeTab ?? tabState;
-  useLayoutEffect(() => {
-    if (routeTab && routeTab !== tabState) setTab(routeTab);
-  }, [routeTab, tabState]);
+  const tab = tabForPath(route) ?? rootTab ?? 'messages';
 
   // Открытое в каждом разделе: уходишь в другой раздел и возвращаешься — на том же экране, а не в списке
-  const savedRoute = useRef<Partial<Record<TabId, { path: string; parent?: string }>>>({});
+  const savedRoute = useRef<Partial<Record<TabId, string>>>({});
 
   // Обработчики экранов живут дольше одного кадра (нижний слой не перерисовывается при каждой смене адреса),
   // поэтому свежие значения они берут отсюда, а не из замыкания
-  const latest = useRef({ route, tab, prev });
+  const latest = useRef({ route, tab, prev, prevTab, panel });
   useLayoutEffect(() => {
-    latest.current = { route, tab, prev };
+    latest.current = { route, tab, prev, prevTab, panel };
   });
 
   const handleTabChange = useCallback((id: TabId, kind?: TransitionKind) => {
     const { route: current, tab: active } = latest.current;
     const inChat = current.startsWith('/chat/') || current === '/events';
     // У мастера создания своя цепочка шагов. Вкладка чатов всегда открывает список.
-    const deep = current !== '/' && !inChat && !(isWhiteBackground() && newStepOf(current));
+    const deep = current !== '/' && current !== `/${active}/` && !inChat && !(isWhiteBackground() && newStepOf(current));
     // Нажатие на «Сообщения» ведёт на список чатов; открытая настройка теста закрывается
     const toRoot = current !== '/' && (id === 'messages' || current === foldersPath || current === '/profile/edit' || current.startsWith('/folder/') || current.startsWith('/tests/') || current.startsWith('/tasks/')
       || Boolean(appRef.current?.querySelector('.screen[data-layer=top][data-dock-open]')));
-    if (id === active && !toRoot) {
-      if (current === '/' && !kind) {
+    if (id === active && (!toRoot || current === `/${active}/`)) {
+      if ((current === '/' || current === `/${active}/`) && !kind) {
         const screen = appRef.current?.querySelector('.screen[data-layer=top]');
         const list = screen?.querySelector<HTMLElement>(
           '.swipe-pager__page:not([inert]) > :is(.messages__list, .library-page__page), .profile__scroll',
@@ -165,24 +158,16 @@ export default function App() {
       }
       return;
     }
-    // Уходя из раздела, запоминаем, что в нём открыто; вернувшись, открываем это же
-    if (id !== active) {
-      const library = active === 'tests' || active === 'tasks';
-      const previous = latest.current.prev;
-      const parent = library && current.startsWith(`/${active}/`) && current !== `/${active}/`
-        ? previous && (previous.startsWith(`/${active}/`) || previous.startsWith('/folder/')) ? previous : `/${active}/`
-        : undefined;
-      savedRoute.current[active] = deep ? { path: current, parent } : undefined;
+    if (id !== active) savedRoute.current[active] = deep ? current : undefined;
+    const dest = id === active ? '/' : savedRoute.current[id] ?? '/';
+    const last = latest.current;
+    // Повторное нажатие на раздел не создаёт петлю «список → карточка → список».
+    if (id === active && !last.panel && ((last.prev === '/' && last.prevTab === active) || last.prev === `/${active}/`)) {
+      goBack('/');
+      return;
     }
-    const restore = id !== active ? savedRoute.current[id] : undefined;
-    const dest = restore?.path ?? (current !== '/' ? '/' : null);
-    // Другая вкладка — мягкая смена содержимого; та же вкладка — возврат к её списку: открытый экран уезжает вправо
-    if (dest) keepTabbarOnNextShow();
-    transition(() => {
-      setTab(id);
-      if (dest && dest !== current) navigate(dest, 'none', dest === '/' ? id : undefined, undefined, restore?.parent);
-      else if (current === '/') rememberRootTab(id);
-    }, id === active ? 'back' : (kind ?? 'fade'));
+    keepTabbarOnNextShow();
+    navigate(dest, id === active ? 'back' : kind ?? 'fade', id);
   }, []);
   useLayoutEffect(() => {
     registerTabSwitch(handleTabChange);
@@ -475,7 +460,7 @@ export default function App() {
   // Под экраном лежит тот, откуда пришли (а при прямой ссылке — тот, куда вёл бы «назад»). У корня «назад» нет
   const underPath = route === '/' ? null : prev ?? parentOf(route);
   // «+» доступен из любой вкладки. При свайпе назад показываем исходный список.
-  const underTab = underPath === '/' ? rootTab : undefined;
+  const underTab = prevTab ?? (underPath === '/' ? rootTab : undefined);
   let under = underPath !== null && underPath !== route ? screenFor(underPath, underTab) : null;
   if (under?.key === top.key) under = null;
 
@@ -500,7 +485,7 @@ export default function App() {
     <div className="app" ref={appRef}>
       <ActivityReminder />
       {layers.map(({ screen, top: onTop }) => (
-        <Layer key={screen.key} top={onTop} pm={screen.pm}>
+        <Layer key={screen.key} top={onTop} pm={screen.pm} panel={onTop ? panel : prevPanel}>
           {screen.node}
         </Layer>
       ))}

@@ -4,17 +4,3 @@
   color: var(--text-secondary);
   font-size: var(--size-icon-lg);
 }
-
-:root[data-bg='white'] .profile-symbol {
-  --icon-from: #50c8ff;
-  --icon-to: #1762ef;
-  --icon-glow: color-mix(in srgb, var(--icon-from), var(--icon-to));
-
-  &[data-symbol='phone'] { --icon-from: #36dca8; --icon-to: #008d91; }
-  &[data-symbol='cake'] { --icon-from: #ff81bb; --icon-to: #ed3267; }
-  &[data-symbol='badge'] { --icon-from: #cd83ff; --icon-to: #6542e8; }
-  &[data-symbol='city'] { --icon-from: #ffb84c; --icon-to: #f36621; }
-  &[data-symbol='heart'] { --icon-from: #ff9a76; --icon-to: #fa3561; }
-  &[data-symbol='user'] { --icon-from: #5fdbea; --icon-to: #3871e7; }
-  [stroke] { stroke: var(--field-stroke); }
-}

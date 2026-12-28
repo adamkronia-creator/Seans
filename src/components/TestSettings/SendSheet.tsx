@@ -8,7 +8,6 @@ import { useFolder, useFolderSections, useFolders, type FolderPaint } from '../.
 import { canWrite, getGroup } from '../../data/groups';
 import { useAvatarSrc } from '../../data/profile';
 import { recipientStatus } from '../../data/contacts';
-import { transition } from '../../utils/transition';
 import { navigate } from '../../router';
 import Link from '../../assets/icons/solar/link-minimalistic-2.svg?react';
 import { copyText } from '../../utils/clipboard';
@@ -257,7 +256,7 @@ function SendDock({ id, delivery, copy, share, notice }: {
     onClick: () => {
       // Закрытие и открытие инструкции идут одним переходом, без промежуточного самолётика.
       host?.parentElement?.setAttribute('data-no-exit', '');
-      transition(onPass, 'forward');
+      onPass();
     },
     onLeave: onClose,
   } : { icon: 'close', label: 'Закрыть', host, disabled: false, onClick: onClose, onLeave: onClose });

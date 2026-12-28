@@ -19,6 +19,7 @@ export interface TabAction {
 }
 
 interface LayerInfo {
+  panel?: import('../router').DocumentPanel;
   action?: TabAction;
   setAction?: (action?: TabAction) => void;
   /** Слой лежит сверху (true) или под другим, выглядывая при жесте «назад» (false) */

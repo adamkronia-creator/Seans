@@ -1,3 +1,5 @@
+import { RowIcon } from '../RowIcon/RowIcon';
+import { openPanel } from '../../router';
 import { SettingsActions } from './SettingsActions';
 import { TaskDownloadSheet } from './TaskDownloadSheet';
 import { ClientMessagePanel, MaterialLinks, SettingsPanel, SettingsSwitch } from './SettingsPanels';
@@ -27,7 +29,7 @@ import { consumePass, formHint, getPendingPass, getRun } from '../../data/selfTe
 import { Toast } from '../Toast/Toast';
 import { useBackHandler } from '../../utils/backHandler';
 import { useSwipeBack } from '../../utils/swipeBack';
-import { transition } from '../../utils/transition';
+import { useLayer } from '../../utils/layer';
 import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
 import { FormChoice, ResultChoice } from './ResultChoice';
 import './TestSettings.css';
@@ -82,6 +84,7 @@ function labelWithHelp(label: string, help: OptionHelpId) {
 /** Строка карточки: подпись и значение или переключатель справа; под подписью может стоять пояснение; значок бывает только у способа показа вопросов */
 export function Row({
   Icon,
+  choice,
   label,
   hint,
   help,
@@ -89,6 +92,7 @@ export function Row({
   info,
   children,
 }: {
+  choice?: string;
   Icon?: Svg | 'limit' | 'period' | 'form';
   label: string;
   /** Пояснение мелким шрифтом под подписью: что делает настройка */
@@ -103,7 +107,7 @@ export function Row({
   const title = help ? labelWithHelp(label, help) : label;
   return (
     <li className={`ts-row${info || value !== undefined ? ' ts-row--info' : ''}`}>
-      {typeof Icon === 'string' ? <span className="ts-row__icon" data-icon={Icon} aria-hidden="true" /> :
+      {typeof Icon === 'string' ? <RowIcon name={Icon} className="ts-row__icon" value={choice} /> :
         Icon && <Icon className="ts-row__icon" aria-hidden="true" />}
       {hint ? (
         <span className="ts-row__text">
@@ -198,12 +202,12 @@ export function SettingChoice<T extends string>({ Icon, label, hint, value, opti
   }, [active]);
 
   if (options.length < 2) {
-    return <Row Icon={Icon} label={label} hint={hint}><span className="ts-row__value">{selected}</span></Row>;
+    return <Row Icon={Icon} choice={value} label={label} hint={hint}><span className="ts-row__value">{selected}</span></Row>;
   }
 
   if (typeof HTMLElement.prototype.showPopover !== 'function') {
     return (
-      <Row Icon={Icon} label={label} hint={hint}>
+      <Row Icon={Icon} choice={value} label={label} hint={hint}>
         <select className="ts-select ts-select--settings" aria-label={label} disabled={disabled} value={value} onChange={(event) => {
           const option = options.find((option) => option.value === event.currentTarget.value);
           if (option) onChange(option.value);
@@ -215,7 +219,7 @@ export function SettingChoice<T extends string>({ Icon, label, hint, value, opti
   }
 
   return (
-    <Row Icon={Icon} label={label} hint={hint}>
+    <Row Icon={Icon} choice={value} label={label} hint={hint}>
       <button
         ref={trigger}
         type="button"
@@ -282,9 +286,10 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
   const [sheet, setSheet] = useState<'preview' | 'send' | 'download' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   // Вместо настроек можно открыть бланк, пример заключения или прохождение
-  const [view, setView] = useState<View>(passRequest && testBlank(test.id) ? 'pass' : 'settings');
-  // Результат только что пройденного теста: открывается вместо настроек, «назад» возвращает к ним
-  const [resultId, setResultId] = useState<string | null>(null);
+  const { panel } = useLayer();
+  const resultId = panel?.resultId;
+  const savedView = panel?.view === 'example' ? undefined : panel?.view;
+  const view: View = passRequest && testBlank(test.id) ? 'pass' : savedView ?? 'settings';
   const feedPosition = useRef(0);
   const reportPosition = useRef(0);
   const blank = testBlank(test.id);
@@ -303,7 +308,7 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
   const testUrl = `${window.location.href.split('#')[0]}#/tests/${entry.id}`;
 
   // Бланк, заключение и прохождение открываются как следующий экран: выезжают справа, «назад» возвращает к настройкам
-  const openView = (next: View) => transition(() => setView(next), next === 'settings' ? 'back' : 'forward');
+  const openView = (view: Exclude<View, 'settings'>) => openPanel({ view });
   const openConclusion = () => (conclusion ? openView('conclusion') : notify('Пример заключения этого теста пока недоступен'));
   const openBlank = () => (blank ? openView('blank') : notify('Бланк этого теста пока недоступен'));
   // Жест «назад» из результата, бланка, заключения или прохождения ведёт к настройкам, как кнопка в шапке
@@ -325,15 +330,12 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
       }
       notify(text);
     }
-    if (passRequest && view === 'pass') onBack();
-    else openView('settings');
+    onBack();
   };
-  const closeResult = () => passRequest ? onBack() : transition(() => setResultId(null), 'back');
+  const closeResult = onBack;
   useBackHandler(Boolean(resultId) || view !== 'settings', resultId ? closeResult : stepBack);
   // Свайп вправо на настройке, бланке и примере заключения — тот же «назад», что стрелка в шапке
-  useSwipeBack('.test-settings', !resultId && sheet === null && (view === 'settings' || view === 'blank' || view === 'conclusion'), () =>
-    view === 'settings' ? onBack() : openView('settings'),
-  );
+  useSwipeBack('.test-settings', !resultId && sheet === null && view !== 'pass', stepBack);
 
   if (resultId) {
     return (
@@ -380,11 +382,8 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
           client={passRequest ? { toSelf: passRequest.toSelf, result: passRequest.result, completionText: passRequest.completionText, onExit: onBack } : undefined}
           onDone={(id) => {
             // Заключение открывается сразу; его копия лежит в «Избранное» → «Тесты», в чате — сообщение с кнопкой
-            transition(() => {
-              setView('settings');
-              setResultId(id);
-              notify('Заключение сохранено в избранном');
-            }, 'forward');
+            openPanel({ resultId: id }, true);
+            notify('Заключение сохранено в избранном');
           }}
         />
       ) : view === 'conclusion' && conclusion ? (

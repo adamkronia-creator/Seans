@@ -777,14 +777,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   useBackHandler(searchOpen && section === 'messages', closeSearch);
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
-  // Жест «назад» при открытой боковой панели закрывает её
-  useBackHandler(menuOpen, closeMenu);
-  const cardMenuOpen = Boolean(cardMenu);
-  useBackHandler(cardMenuOpen, closeCardMenu);
-  useEffect(() => (cardMenuOpen ? guardBack(closeCardMenu) : undefined), [cardMenuOpen, closeCardMenu]);
-  // Системная «назад» (кнопка телефона) при открытой панели закрывает её, а не уводит из чата
-  useEffect(() => (menuOpen ? guardBack(closeMenu) : undefined), [menuOpen, closeMenu]);
-  // Так же с открытым поиском по чату
+  // Системная кнопка закрывает поиск по чату
   const closeSearchNow = useRef(closeSearch);
   closeSearchNow.current = closeSearch;
   useEffect(() => (searchOpen && section === 'messages' ? guardBack(() => closeSearchNow.current()) : undefined), [searchOpen, section]);

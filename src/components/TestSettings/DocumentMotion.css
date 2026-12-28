@@ -12,7 +12,7 @@
   }
 
   :root[data-bg='white'] .test-document .settings-switch .ts-row__icon {
-    transition: scale 200ms var(--ease-ios), opacity 180ms ease;
+    transition: scale var(--dur-base) var(--ease-ios), opacity var(--dur-quick) ease, filter var(--dur-base) ease;
   }
 
   :root[data-bg='white'] .test-document .settings-switch:has([aria-checked='false']) .ts-row__icon {

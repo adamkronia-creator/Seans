@@ -51,8 +51,8 @@ import { useBackHandler } from '../../utils/backHandler';
 import { usePanelMotion } from './DocumentMotion';
 import { useListMotion } from '../../utils/listMotion';
 import { useSwipeBack } from '../../utils/swipeBack';
-import { transition } from '../../utils/transition';
-import { navigate, replace, useRoute } from '../../router';
+import { useLayer } from '../../utils/layer';
+import { navigate, openPanel, replace, useRoute } from '../../router';
 import './TestSettings.css';
 import './TestSettings.pm.css';
 
@@ -136,9 +136,10 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
     return () => { active = false; };
   }, [sheet, variant]);
   const [toast, setToast] = useState<string | null>(null);
-  const [view, setView] = useState<View>(incoming && data ? 'pass' : homeView);
-  // Результат только что выполненного задания: открывается вместо настроек, «назад» возвращает к ним
-  const [resultId, setResultId] = useState<string | null>(null);
+  const { panel } = useLayer();
+  const resultId = panel?.resultId;
+  const savedView = panel?.view === 'conclusion' ? undefined : panel?.view;
+  const view: View = incoming && data ? 'pass' : savedView ?? homeView;
   const toastTimer = useRef<number>();
   const position = useRef(0);
   const blankPage = usePanelMotion<HTMLDivElement>(view === 'blank' && !variantBlank);
@@ -150,20 +151,18 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   // Бланк, пример, выполнение и предпросмотр открываются как следующий экран: выезжают справа, «назад» возвращает к настройкам
-  const openView = (next: View) => transition(() => setView(next), next === homeView ? 'back' : 'forward');
+  const openView = (view: Exclude<View, 'settings'>) => openPanel({ view });
   const { prev } = useRoute();
   const stepBack = () => {
-    if (view !== homeView && !(incoming && view === 'pass')) return openView(homeView);
-    if (variantBlank && variant) {
+    if (!prev && !panel && variantBlank && variant) {
       const parent = (chatId ? '/chat/' + chatId : '') + '/tasks/' + variant.baseId;
-      if (prev !== parent) return replace(parent, 'back');
+      return replace(parent, 'back');
     }
     onBack();
   };
-  const closeResult = () => incoming ? onBack() : transition(() => setResultId(null), 'back');
+  const closeResult = onBack;
   useBackHandler(Boolean(resultId) || view !== homeView, resultId ? closeResult : stepBack);
   // Свайп вправо на настройках, бланке и примере — тот же «назад», что стрелка в шапке
-  useBackHandler(Boolean(variantMenu), () => setVariantMenu(undefined));
   useSwipeBack('.test-settings', !resultId && sheet === null && !variantMenu && view !== 'pass', stepBack);
 
   const blankForm = data?.formCount && schedule.permanent ? JOURNAL_FORM : form;
@@ -322,11 +321,8 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           client={client}
           onDone={(id) => {
             // Результат открывается сразу; его копия лежит в «Избранное» → «Задания», в чате — сообщение с кнопкой
-            transition(() => {
-              setView(homeView);
-              setResultId(id);
-              notify('Заключение сохранено в избранном');
-            }, 'forward');
+            openPanel({ resultId: id }, true);
+            notify('Заключение сохранено в избранном');
           }}
         />
       ) : view === 'example' ? (

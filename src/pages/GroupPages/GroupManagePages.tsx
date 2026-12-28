@@ -10,6 +10,7 @@ import {
   IconHistory,
   IconKey,
   IconLinkRound,
+  IconPenNew,
   IconLock,
   IconShieldUser,
   IconSmile,
@@ -18,6 +19,7 @@ import {
   IconUserCheck,
   IconUsersGroup,
 } from '../../components/GroupUi/GroupIcons';
+import IconComment from '../../assets/icons/solar/chat-round-dots.svg?react';
 import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { LeaveSheet } from '../../components/GroupUi/GroupSheets';
@@ -152,6 +154,7 @@ export function GroupManagePage({ chatId }: { chatId: string }) {
         <Card>
           {channel && adminInfo && (
             <SwitchRow
+              symbol="signature" icon={<IconPenNew />}
               title="Подписи авторов"
               note="Под постами будет имя автора"
               checked={info.signatures}
@@ -163,6 +166,7 @@ export function GroupManagePage({ chatId }: { chatId: string }) {
           )}
           {channel && adminInfo && (
             <SwitchRow
+              symbol="comment" icon={<IconComment />}
               title="Комментарии"
               note="Под постами появится кнопка «Прокомментировать»"
               checked={info.comments}
@@ -174,6 +178,7 @@ export function GroupManagePage({ chatId }: { chatId: string }) {
           )}
           {owner && (
             <SwitchRow
+              symbol="shield" icon={<IconShieldUser />}
               title="Защита содержимого"
               note="Запретить пересылать и копировать"
               checked={info.protectContent}
@@ -185,6 +190,7 @@ export function GroupManagePage({ chatId }: { chatId: string }) {
           )}
           {owner && !channel && (
             <SwitchRow
+              symbol="history" icon={<IconHistory />}
               title="Показывать историю"
               note="Показывать приглашенным пользователям прошлые сообщения чата"
               checked={info.historyVisible}
@@ -406,7 +412,7 @@ export function GroupReactionsPage({ chatId }: { chatId: string }) {
   return (
     <SubPage title="Реакции" subtitle={info.kind === 'channel' ? 'Под постами канала' : 'Под сообщениями общего чата'} onBack={() => goBack(gPath(chatId, 'edit'))} toast={toast}>
       <Card hint="Реакции можно ставить на сообщения. Пользователи выбирают только из разрешённых.">
-        <SwitchRow icon={<IconSmile />} title="Реакции" checked={on} onChange={(v) => setSetting(chatId, { reactions: v ? [...REACTION_CHOICES] : [] })} />
+        <SwitchRow symbol="state" icon={<IconSmile />} title="Реакции" checked={on} onChange={(v) => setSetting(chatId, { reactions: v ? [...REACTION_CHOICES] : [] })} />
       </Card>
       {on && (
         <Card heading="Разрешённые реакции">

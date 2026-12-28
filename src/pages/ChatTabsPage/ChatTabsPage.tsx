@@ -1,3 +1,4 @@
+import { RowIcon } from '../../components/RowIcon/RowIcon';
 import { useRef } from 'react';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { Switch } from '../../components/Switch/Switch';
@@ -94,9 +95,7 @@ export function ChatTabsPage({ chatId }: { chatId: string }) {
                   <span className="fs-row__grip" role="button" aria-label={`Переставить вкладку «${SECTION_LABEL[id]}»`} onPointerDown={(e) => grab(e, id)}>
                     <Grip />
                   </span>
-                  <span className="ctabs__icon" aria-hidden="true">
-                    <Icon />
-                  </span>
+                  <RowIcon className="ctabs__icon" name={id} value={shown}><Icon /></RowIcon>
                   <span className={`fs-row__name${shown ? '' : ' ctabs__name--off'}`}>{SECTION_LABEL[id]}</span>
                   <span className="ctabs__switch">
                     <Switch checked={shown} onChange={(next) => id !== ALWAYS_SHOWN && setChatTabShown(id, next)} label={`Показывать вкладку «${SECTION_LABEL[id]}»`} />

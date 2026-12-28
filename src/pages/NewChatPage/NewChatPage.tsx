@@ -357,7 +357,7 @@ function NewContactSheet({ onClose, onCreate, onQr }: { onClose: () => void; onC
       </div>
       {white ? (
         <div className="sheet__card nc-actions">
-          <SwitchRow icon={<span className="nc-icon nc-icon--phone" />} title="Синхронизировать с телефоном" checked={sync} onChange={setSync} />
+          <SwitchRow symbol="phone" icon={<span className="nc-icon nc-icon--phone" />} title="Синхронизировать с телефоном" checked={sync} onChange={setSync} />
           <Row icon={<span className="nc-icon nc-icon--qr" />} title="Добавить по QR-коду" chevron onClick={onQr} />
         </div>
       ) : (

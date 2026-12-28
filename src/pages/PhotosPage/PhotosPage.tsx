@@ -1,5 +1,7 @@
+import { useBackHandler } from '../../utils/backHandler';
+import { useLayer } from '../../utils/layer';
 import { createPortal } from 'react-dom';
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
@@ -23,7 +25,7 @@ import { ForwardSheet } from '../../components/ForwardSheet/ForwardSheet';
 import { removeAlbum, removeManyPhotos, setPinned, useProfile } from '../../data/profile';
 import { downloadPhotos, messageImage, sharePhotos } from '../../utils/photoActions';
 import { useLongPress } from '../../utils/useLongPress';
-import { goBack, navigate } from '../../router';
+import { goBack, guardBack, navigate } from '../../router';
 import { openChat, useSwipeBack } from '../../utils/tabNav';
 import '../FolderPage/FolderPage.css';
 import './PhotosPage.css';
@@ -105,6 +107,10 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
   const selecting = chosen !== null;
   const toggle = (id: string) => setChosen((now) => (now ? (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]) : [id]));
   const leave = () => setChosen(null);
+  const { top } = useLayer();
+  const activeSelection = selecting && top && (!gallery || Boolean(gallery.chromeHost));
+  useBackHandler(activeSelection, leave);
+  useEffect(() => activeSelection ? guardBack(leave) : undefined, [activeSelection]);
 
   const photoList = album ? photos.filter((p) => album.photoIds.includes(p.id)) : photos;
 

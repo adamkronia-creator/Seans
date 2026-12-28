@@ -1,5 +1,5 @@
 import { ActivityHeader } from './ActivityHeader';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { IconSearch, IconTabTests } from '../icons';
 import { findClientResult } from '../../data/clientResults';
@@ -8,7 +8,8 @@ import { WHITE_TESTS, SMOL_GLASS_ID } from '../../data/library';
 import { testBlank } from '../../data/testBlank';
 import { useSelfResult } from '../../data/selfTest';
 import { useBackHandler } from '../../utils/backHandler';
-import { transition } from '../../utils/transition';
+import { useLayer } from '../../utils/layer';
+import { openPanel } from '../../router';
 import { TestBlank } from './TestBlank';
 import { TestHeader } from './TestHeader';
 import { MaterialLinks } from './SettingsPanels';
@@ -41,8 +42,9 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   const position = useRef(0);
   const own = useSelfResult(resultId);
   const result: ShownResult | undefined = own ?? findClientResult(resultId);
-  const [inBlank, setInBlank] = useState(false);
-  const closeDetail = () => transition(() => setInBlank(false), 'back');
+  const { panel } = useLayer();
+  const inBlank = Boolean(panel?.detail);
+  const closeDetail = onBack;
   // Жест «назад» из бланка ведёт к заключению, как кнопка в шапке
   useBackHandler(inBlank, closeDetail);
   const glass = own?.runKey === SMOL_GLASS_ID;
@@ -60,7 +62,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   const { data } = result;
 
   const blank = result.answers ? testBlank(result.testId) : undefined;
-  const openBlank = blank ? () => transition(() => setInBlank(true), 'forward') : undefined;
+  const openBlank = blank ? () => openPanel({ ...panel, detail: true }) : undefined;
   if (inBlank && blank && result.answers) {
     return (
       <section data-smol-glass={glass || undefined} className="test-settings test-settings--compact test-document result-document">

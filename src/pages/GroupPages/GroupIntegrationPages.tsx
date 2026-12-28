@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Card, Field, Hint, Pill, RadioDot, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
-import { IconInfo, IconPlusLine, IconRestart, IconTrashLine, IconWarning } from '../../components/GroupUi/GroupIcons';
+import { IconCrosspost, IconInfo, IconPlusLine, IconRestart, IconTrashLine, IconWarning } from '../../components/GroupUi/GroupIcons';
 import { NetworkTile } from '../../components/CrossPost/CrossPost';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { useToast } from '../../components/Toast/useToast';
@@ -52,6 +52,7 @@ function NetworkCard({ chatId, network, conn, onDrop, say }: { chatId: string; n
       {conn && !broken && <Row title="Публикует" note={conn.account} />}
       {conn && !broken && (
         <SwitchRow
+          symbol="publish" icon={<IconCrosspost />}
           title="Публиковать по умолчанию"
           note="В поле ввода это можно отключить для одного поста"
           checked={conn.byDefault}

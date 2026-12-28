@@ -7,7 +7,7 @@
   flex-direction: column;
   color: var(--text-primary);
   font-family: var(--font-family);
-  animation: fwd-in 0.24s var(--ease-ios) both;
+  animation: fwd-in var(--dur-base) var(--ease-ios) both;
 }
 
 @keyframes fwd-in {
@@ -37,7 +37,7 @@
   background: var(--glass-strong);
   -webkit-backdrop-filter: var(--glass-filter-panel);
   backdrop-filter: var(--glass-filter-panel);
-  animation: fwd-in 0.2s var(--ease-ios) both;
+  animation: rise-in var(--dur-base) var(--ease-ios) backwards;
 }
 
 .fwd-page__send {
@@ -51,4 +51,8 @@
   background: var(--glass-chip-active, var(--accent-gradient));
   color: var(--palette-white);
   font-weight: var(--font-weight-medium);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fwd-page, .fwd-page__bar { animation: none; }
 }

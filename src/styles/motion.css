@@ -141,6 +141,21 @@ html[data-transition='expand']::view-transition-new(app) {
   }
 }
 
+/* Если исходная карточка всё ещё на экране, сворачиваем документ к ней. */
+html[data-transition='collapse']:not([data-expand-ready]) .screen[data-layer='top'],
+html[data-transition='collapse'][data-expand-ready] [data-expand-source] {
+  view-transition-name: expanded-card;
+}
+
+html[data-transition='collapse']::view-transition-old(app) { animation: none; opacity: 0; }
+html[data-transition='collapse']::view-transition-new(app) { animation: none; }
+html[data-transition='collapse']::view-transition-image-pair(expanded-card) {
+  animation-direction: reverse;
+}
+html[data-transition='collapse']::view-transition-new(expanded-card) {
+  animation: vt-fade-in var(--dur-quick) ease-out 90ms both;
+}
+
 /* ---------- Окна снизу ---------- */
 
 /* Затемнение проявляется (меняется только цвет фона, сама панель не просвечивает), панель выезжает снизу */

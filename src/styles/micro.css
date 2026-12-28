@@ -153,3 +153,24 @@
     display: none;
   }
 }
+
+/* Одинаковая обратная связь у строк, открывающих следующий экран. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-bg='white'] {
+    :is(.gu-row__chevron, .material-chevron, .ts-row__chevron) {
+      transition: translate var(--dur-quick) var(--ease-ios);
+    }
+    button:is([data-pressed], :focus-visible) :is(.gu-row__chevron, .material-chevron, .ts-row__chevron) {
+      translate: var(--space-1) 0;
+    }
+    :is(.gu-row__icon, .ts-row__icon, .nc-icon, .material-icon) {
+      transition: scale var(--dur-quick) var(--ease-ios), filter var(--dur-base) ease;
+    }
+    button[data-pressed] > :is(.gu-row__icon, .ts-row__icon, .material-icon) {
+      scale: .91;
+    }
+    :is(.gu-radio, .fp-pick__box, .blank-answer__radio, .ctabs__row .fs-row__name) {
+      transition: color var(--dur-quick) ease, background-color var(--dur-quick) ease, border-color var(--dur-quick) ease;
+    }
+  }
+}

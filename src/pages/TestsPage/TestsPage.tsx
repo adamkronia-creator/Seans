@@ -16,7 +16,8 @@ export function TestsPage() {
       pinned={usePinned()}
       onSetFavorites={setFavorites}
       onSetPinned={setPinned}
-      onOpen={(t) => navigate(`/tests/${t.id}`)}
+      onOpen={(t, origin) => navigate(`/tests/${t.id}`, 'forward', undefined,
+        isWhiteBackground() && origin.matches('.lib-card') ? origin : undefined)}
       labels={{ all: 'Все тесты', filters: 'Фильтр тестов', noun: ['тест', 'теста', 'тестов'], everywhere: 'Искать во всех тестах' }}
     />
   );

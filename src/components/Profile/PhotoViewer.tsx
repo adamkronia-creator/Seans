@@ -51,9 +51,6 @@ export function PhotoViewer({ startId, ids, onClose }: PhotoViewerProps) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => guardBack(() => closeRef.current()), []);
-  useEffect(() => {
-    if (menu) return guardBack(() => setMenu(null));
-  }, [menu]);
 
   // Фото могли удалить: номер не выходит за список
   const at = Math.min(index, Math.max(0, count - 1));

@@ -10,6 +10,7 @@ import { useMessages } from '../../data/chatStore';
 import { findLibraryTask, LIBRARY } from '../../data/library';
 import { goBack } from '../../router';
 import { journalStatus } from '../../data/taskJournal';
+import { ActivityHeader } from '../../components/TestSettings/ActivityHeader';
 import { TaskJournal } from '../../components/TestSettings/TaskJournal';
 import './ChatPage.css';
 
@@ -57,7 +58,10 @@ export function ChatSentTestScreen({ chatId, messageId, onAppTabChange, activeTa
       ) : message && test ? (
         <TestSettings test={test} chatId={chatId} sent={message} onBack={onBack} />
       ) : (
-        <p className="chat__empty">Сообщение удалено</p>
+        <>
+          <ActivityHeader title="Сообщение" subtitle="Недоступно" onBack={onBack} />
+          <p className="chat__empty">Сообщение удалено</p>
+        </>
       )}
       <TabBar active={activeTab} onChange={onAppTabChange} />
     </section>
@@ -77,7 +81,10 @@ export function ChatJournalScreen({ chatId, messageId, entry, onAppTabChange, ac
       {task && message?.taskOptions?.permanent ? canEnter
         ? <TaskSettings task={task} chatId={chatId} incoming={message} onBack={onBack} />
         : <TaskJournal chatId={chatId} routeBase={routeBase} task={task} message={message} groups={groups} onBack={onBack} />
-        : <p className="chat__empty">Назначение недоступно</p>}
+        : <>
+          <ActivityHeader title="Назначение" subtitle="Недоступно" onBack={onBack} />
+          <p className="chat__empty">Назначение недоступно</p>
+        </>}
       <TabBar active={activeTab} onChange={onAppTabChange} />
     </section>
   );

@@ -12,32 +12,59 @@ import { isWhiteBackground } from './utils/appearance';
  * (жест от левого края тянет экран и показывает под ним тот, куда вернёмся), и он переживает перезагрузку страницы.
  */
 
-/** Какой экран показан и откуда на него пришли; prev нет, если экран открыт по прямой ссылке */
-interface Located {
-  path: string;
-  prev: string | undefined;
-  rootTab?: TabId;
+// Бланки и примеры сохраняют адрес методики. В историю попадает только
+// положение в интерфейсе, без ответов и других данных формы.
+export interface DocumentPanel {
+  view?: 'blank' | 'conclusion' | 'example' | 'pass';
+  resultId?: string;
+  detail?: boolean;
 }
 
-const readPath = () => window.location.hash.replace(/^#/, '') || '/';
-const readState = (): { i: number | undefined; prev: string | undefined; rootTab?: TabId } => {
-  const state = window.history.state as { i?: unknown; prev?: unknown; rootTab?: unknown } | null;
+interface Located {
+  path: string;
+  prev?: string;
+  rootTab?: TabId;
+  prevTab?: TabId;
+  panel?: DocumentPanel;
+  prevPanel?: DocumentPanel;
+  tabChange?: boolean;
+}
+
+export function tabForPath(path: string): TabId | undefined {
+  if (/^\/(chat|events|archive|new|join)(?:\/|$)/.test(path)) return 'messages';
+  return /^\/(tests|tasks|profile)(?:\/|$)/.exec(path)?.[1] as TabId | undefined;
+}
+
+function readPath() {
+  const path = location.hash.slice(1).replace(/\/+$/, '') || '/';
+  return /^\/(tests|tasks|profile)$/.test(path) ? path + '/' : path;
+}
+
+type Entry = Omit<Located, 'path'> & { i?: number; temporary?: number };
+const tabId = (v: unknown) => v === 'messages' || v === 'tests' || v === 'tasks' || v === 'profile' ? v : undefined;
+function readState(): Entry {
+  const state = window.history.state as Entry | null;
   return {
     i: typeof state?.i === 'number' ? state.i : undefined,
     prev: typeof state?.prev === 'string' ? state.prev : undefined,
-    rootTab: state?.rootTab === 'messages' || state?.rootTab === 'tests' || state?.rootTab === 'tasks' || state?.rootTab === 'profile'
-      ? state.rootTab : undefined,
+    rootTab: tabId(state?.rootTab), prevTab: tabId(state?.prevTab),
+    panel: state?.panel, prevPanel: state?.prevPanel, tabChange: state?.tabChange, temporary: state?.temporary,
   };
-};
+}
 
+// Вложенные ленты восстанавливают позицию сами. Браузер не должен
+// переносить прокрутку бланка на экран, который занял его место.
+window.history.scrollRestoration = 'manual';
 const initial = readState();
-/** Какой экран показан сейчас (объект меняется целиком, поэтому годится как снимок для React) */
-let shown: Located = { path: readPath(), prev: initial.prev, rootTab: initial.rootTab };
-/** Куда идём: экран меняется на кадр позже, когда браузер снял прежний, а повторные вызовы должны это видеть сразу */
+let shown: Located = { ...initial, path: readPath() };
+// Обновляется сразу, даже пока браузер ещё готовит снимок для анимации.
+let destination = shown;
 let target = shown.path;
-/** Номер текущей записи истории: 0 — та, с которой открыли приложение */
+function samePanel(a?: DocumentPanel, b?: DocumentPanel) {
+  return a?.view === b?.view && a?.resultId === b?.resultId && a?.detail === b?.detail;
+}
 let step = initial.i ?? 0;
-if (initial.i === undefined) window.history.replaceState({ i: step }, '');
+if (initial.i === undefined) window.history.replaceState({ ...initial, i: step }, '');
 
 const listeners = new Set<() => void>();
 const subscribe = (callback: () => void) => {
@@ -49,11 +76,11 @@ const subscribe = (callback: () => void) => {
  * нельзя выделять отдельным слоем — слой, который есть только «до» или «после», рисуется прямоугольником */
 const isChatRoot = (path: string) => {
   if (isWhiteBackground() && /^\/new(?:\/|$)/.test(path)) return false;
-  return /^\/(chat\/[^/]+(?:\/history|\/g(?:\/[^/]+)*)?|folder\/[^/]+|archive|new(?:\/[^/]+)*|join\/[^/]+|profile\/edit|profile\/photos(?:\/albums|\/album\/[^/]+)?)\/?$/.test(path);
+  return /^\/(chat\/[^/]+(?:\/history|\/g(?:\/[^/]+)*)?|folder\/[^/]+|archive|new(?:\/[^/]+)*|join\/[^/]+|profile\/edit|profile\/photos(?:\/albums|\/stories(?:\/folder\/[^/]+)?|\/album\/[^/]+)?)\/?$/.test(path);
 };
 
 /** Чат и его вложенные экраны (настройка теста, бланк, заключение) того же чата: на обоих внизу одна и та же панель, она остаётся на месте */
-const chatSub = (path: string) => /^\/chat\/([^/]+)(?:\/history|\/(?:tests|tasks|result|journal|entry)\/[^/]+)?\/?$/.exec(path)?.[1];
+const chatSub = (path: string) => /^\/chat\/([^/]+)(?:\/history|\/(?:tests|tasks|result|sent|journal|entry)\/[^/]+)?\/?$/.exec(path)?.[1];
 const sameChat = (a: string, b: string) => chatSub(a) !== undefined && chatSub(a) === chatSub(b);
 
 /** Нажатие на вкладку панели ведёт на корень с той же панелью: если и на уходящем экране она есть, остаётся на месте */
@@ -66,12 +93,19 @@ export function keepTabbarOnNextShow() {
 
 // Пока под карточкой лежит исходный чат, можно вернуть фото именно к нажатой реплике.
 let contactAvatar: HTMLElement | undefined;
+let card: HTMLElement | undefined;
+function visibleCard(node?: HTMLElement) {
+  if (!node?.isConnected) return false;
+  const rect = node.getBoundingClientRect();
+  return rect.width > 0 && rect.bottom > 0 && rect.top < window.innerHeight && rect.left < window.innerWidth && rect.right > 0;
+}
+let navigationId = 0;
 
-function show(path: string, kind: TransitionKind, prev: string | undefined, rootTab?: TabId, origin?: HTMLElement) {
+function show(path: string, kind: TransitionKind, state: Entry, origin?: HTMLElement) {
   const chatFlag = tabbarStays !== undefined ? !tabbarStays : (isChatRoot(target) || isChatRoot(path)) && !sameChat(target, path);
   tabbarStays = undefined;
   document.documentElement.toggleAttribute('data-vt-chat', chatFlag);
-  if (kind === 'back' && path === shown.prev && contactAvatar?.isConnected && isWhiteBackground()) {
+  if (kind === 'back' && path !== target && path === shown.prev && contactAvatar?.isConnected && isWhiteBackground()) {
     // Если портрет ушёл за край, возвращаемся обычным движением экрана.
     const photo = document.querySelector('.screen[data-layer="top"] .ct--contact .ct__avatar');
     if (photo && photo.getBoundingClientRect().top >= 0) {
@@ -79,10 +113,28 @@ function show(path: string, kind: TransitionKind, prev: string | undefined, root
       origin = contactAvatar;
     }
   }
-  contactAvatar = kind === 'contact-open' ? origin : undefined;
+  if (kind === 'back' && path !== target && path === shown.prev && visibleCard(card) && isWhiteBackground()) {
+    kind = 'collapse';
+    origin = card;
+  }
+  // При возврате вперёд через браузер исходного события клика нет.
+  if (kind === 'forward' && !origin && path !== target && state.prev === target && isWhiteBackground()) {
+    const item = /^\/(?:tests|tasks)\/([^/]+)$/.exec(path)?.[1];
+    if (item) {
+      const cards = document.querySelectorAll<HTMLElement>('.screen[data-layer=top] .swipe-pager__page:not([inert]) .lib-card');
+      origin = Array.from(cards).find(node => node.dataset.item === item && visibleCard(node));
+    }
+  }
+  if (path !== target) {
+    contactAvatar = kind === 'contact-open' ? origin : undefined;
+    card = kind === 'forward' ? origin : undefined;
+  }
+  const id = ++navigationId;
   target = path;
+  destination = { ...state, path };
   transition(() => {
-    shown = { path, prev, rootTab };
+    if (id !== navigationId) return;
+    shown = destination;
     listeners.forEach((listener) => listener());
   }, kind, origin);
 }
@@ -96,7 +148,6 @@ let forced: { kind: TransitionKind; until: number } | undefined;
 interface Guard {
   step: number;
   onBack: () => void;
-  silent: boolean;
   dead?: boolean;
   systemOnly?: boolean;
   afterBack?: () => void;
@@ -105,7 +156,7 @@ const guards: Guard[] = [];
 
 /** Ставит запись-«заглушку»; вернёт функцию, снимающую её, когда режим закончился другим способом */
 export function guardBack(onBack: () => void, options?: { systemOnly?: boolean }): () => void {
-  if (pending) {
+  if (pending || returning) {
     // Прежняя заглушка ещё уходит (history.back не отработал): новую ставим после того, как он завершится, иначе «назад» съест не ту запись
     let released = false;
     let real: (() => void) | undefined;
@@ -118,8 +169,8 @@ export function guardBack(onBack: () => void, options?: { systemOnly?: boolean }
     };
   }
   step += 1;
-  window.history.pushState({ i: step, prev: target }, '', `#${target}`);
-  const mine: Guard = { step, onBack, silent: false, systemOnly: options?.systemOnly };
+  window.history.pushState({ ...readState(), i: step, temporary: guards.length + 1 }, '', `#${target}`);
+  const mine: Guard = { step, onBack, systemOnly: options?.systemOnly };
   guards.push(mine);
   return () => {
     const at = guards.indexOf(mine);
@@ -136,98 +187,116 @@ export function guardBack(onBack: () => void, options?: { systemOnly?: boolean }
       guards.pop();
       drop += 1;
     }
-    mine.silent = true;
-    pending = mine;
+    pending = true;
     window.history.go(-drop);
   };
 }
-let pending: { silent: boolean } | undefined;
+let pending = false;
+let returning = false;
 const queued: Array<() => void> = [];
 
 /** Браузер сам перешёл по истории (кнопка «назад»/«вперёд», свайп) или поменяли адрес руками */
 function onHistory(event: Event) {
+  // При смене hash браузер посылает оба события для одного шага.
+  if (event.type === 'hashchange' && readPath() === target && readState().i === step) return;
+  if (returning) {
+    returning = false;
+    queueMicrotask(() => queued.splice(0).forEach(run => run()));
+  }
   if (pending) {
     // Заглушку сняли сами: просто возвращаем счётчик шага
-    pending = undefined;
+    pending = false;
     step = readState().i ?? step - 1;
     queued.splice(0).forEach((run) => run());
     return;
   }
-  const top = guards[guards.length - 1];
-  if (top && event.type === 'popstate' && (readState().i ?? -1) < top.step) {
-    guards.pop();
-    step = readState().i ?? step - 1;
-    top.onBack();
-    top.afterBack?.();
-    return;
-  }
   const path = readPath();
   const state = readState();
-  let i = state.i;
-  let prev = state.prev;
+  const oldStep = step;
   let kind: TransitionKind;
-  if (i === undefined) {
-    // Запись создал сам браузер (вписали адрес): нумеруем её и показываем сразу; пришли мы с того экрана, что был
-    i = step + 1;
-    prev = target;
-    window.history.replaceState({ i, prev }, '');
+  if (state.i === undefined) {
+    state.i = step + 1;
+    state.prev = target;
+    state.prevTab = tabForPath(target) ?? shown.rootTab ?? 'messages';
+    state.prevPanel = destination.panel;
+    window.history.replaceState(state, '');
     kind = 'none';
   } else {
-    kind = i < step ? 'back' : i > step ? 'forward' : 'fade';
+    kind = state.i < step ? 'back' : state.i > step ? 'forward' : 'fade';
   }
-  step = i;
+  step = state.i;
+  // Переход на несколько шагов может закрыть несколько вложенных окон.
+  while (guards.length && guards[guards.length - 1].step > step) {
+    const guard = guards.pop()!;
+    guard.onBack();
+    guard.afterBack?.();
+  }
+  // Закрытое меню не нужно восстанавливать при прокрутке истории.
+  if (state.temporary && !guards.some(g => g.step === step && !g.dead)) {
+    window.history.back();
+    return;
+  }
+  if (path === target && (step === oldStep || (state.rootTab === destination.rootTab &&
+      samePanel(state.panel, destination.panel)))) return;
+  if ((kind === 'back' && destination.tabChange) || (kind === 'forward' && state.tabChange)) kind = 'fade';
   // Свайп «назад» в Safari уже показал свою анимацию: вторую поверх не нужно
   if ((event as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition) kind = 'none';
   if (forced && forced.until > performance.now()) kind = forced.kind;
   forced = undefined;
-  if (path !== target) {
-    show(path, kind, prev, state.rootTab);
-  }
+  show(path, kind, state);
 }
 
 window.addEventListener('popstate', onHistory);
 window.addEventListener('hashchange', onHistory);
 
+// После перезагрузки меню и окна закрыты. Сразу возвращаемся к записи экрана.
+if (initial.temporary && step > 0 && window.history.length > 1) {
+  pending = true;
+  window.history.go(-Math.min(initial.temporary, step));
+}
+
 export function useRoute(): Located {
   return useSyncExternalStore(subscribe, () => shown);
 }
 
-/** Смена вкладки на общем корневом адресе обновляет запись без нового шага истории. */
-export function rememberRootTab(rootTab: TabId) {
-  if (shown.path !== '/' || target !== '/') return;
-  window.history.replaceState({ ...window.history.state, rootTab }, '');
-  if (shown.rootTab !== rootTab) {
-    shown = { ...shown, rootTab };
-    listeners.forEach((listener) => listener());
+// Реальная запись экрана всегда следует за предыдущей, без промежуточных
+// записей закрытых окон. history.go асинхронен, поэтому запросы идут по очереди.
+function afterGuards(run: () => void) {
+  if (pending || returning) {
+    queued.push(() => afterGuards(run));
+    return;
   }
+  if (!guards.length) return run();
+  const drop = guards.length;
+  guards.length = 0;
+  pending = true;
+  queued.push(run);
+  window.history.go(-drop);
 }
 
-/** Открыть экран по адресу; по умолчанию он выезжает справа, как при переходе вглубь */
-export function navigate(path: string, kind: TransitionKind = 'forward', rootTab?: TabId, origin?: HTMLElement, restoredParent?: string) {
-  if (target === path) return;
-  const from = target;
-  const prev = restoredParent ?? from;
-  const pushRoute = () => {
-    // При восстановлении вкладки кнопка и системный жест ведут к её предыдущему экрану.
-    if (restoredParent && restoredParent !== from) {
-      window.history.pushState({ i: ++step, prev: from }, '', `#${restoredParent}`);
-    }
-    window.history.pushState({ i: ++step, prev, rootTab }, '', `#${path}`);
-  };
-  if (guards.length) {
-    // Окна и режимы ещё держат свои записи истории: сперва они уходят, и только потом новый экран ложится сверху,
-    // иначе «назад» сначала вернёт на пустые записи того же экрана
-    const drop = guards.length;
-    guards.splice(0).forEach((g) => (g.silent = true));
-    pending = { silent: true };
-    // Экран показывается сразу (ниже), а запись для него ложится в историю, когда записи окон уйдут: повторный navigate здесь
-    // увидел бы, что экран уже показан, и записи не добавил — «назад» с нового экрана перескакивала бы через тот, откуда его открыли
-    queued.push(pushRoute);
-    window.history.go(-drop);
-  } else {
-    pushRoute();
-  }
-  show(path, kind, prev, rootTab, origin);
+export function navigate(path: string, kind: TransitionKind = 'forward', rootTab?: TabId, origin?: HTMLElement) {
+  afterGuards(() => {
+    const from = readState();
+    const prevTab = tabForPath(target) ?? from.rootTab ?? 'messages';
+    const tab = tabForPath(path) ?? rootTab ?? prevTab;
+    if (path === target && tab === prevTab) return;
+    const state: Entry = { i: ++step, prev: target, rootTab: tab, prevTab, prevPanel: from.panel, tabChange: kind === 'fade' || kind.startsWith('slide-') };
+    window.history.pushState(state, '', '#' + path);
+    show(path, kind, state, origin);
+  });
+}
+
+/** Вложенный экран использует тот же адрес. Завершение заменяет прохождение,
+ * чтобы возврат из результата не запускал уже отправленный бланк. */
+export function openPanel(panel: DocumentPanel, finish = false) {
+  afterGuards(() => {
+    const state = readState();
+    if (samePanel(state.panel, panel)) return;
+    const next = { ...state, i: finish ? step : ++step, panel, tabChange: false };
+    if (finish) window.history.replaceState(next, '');
+    else window.history.pushState(next, '');
+    show(target, 'forward', next);
+  });
 }
 
 /**
@@ -235,24 +304,26 @@ export function navigate(path: string, kind: TransitionKind = 'forward', rootTab
  * и «назад» с нового экрана ведёт на тот, с которого цепочку начали (`start`), а не по шагам мастера, как в Telegram.
  */
 export function navigateOver(path: string, depth: number, kind: TransitionKind = 'forward', start?: string) {
-  if (pending) {
+  if (pending || returning) {
     // Прежняя заглушка ещё уходит: начинаем, когда history.back отработает
     queued.push(() => navigateOver(path, depth, kind, start));
     return;
   }
+  if (guards.length && step === guards.length) return afterGuards(() => navigateOver(path, depth, kind, start));
   const drop = Math.min(guards.length + depth, step);
   if (drop <= 0) {
     // Истории нет (экран открыт по прямой ссылке): запись меняется на месте
     window.history.replaceState({ i: step, prev: start ?? '/' }, '', `#${path}`);
-    show(path, kind, start ?? '/');
+    show(path, kind, readState());
     return;
   }
-  guards.splice(0).forEach((g) => (g.silent = true));
-  pending = { silent: true };
+  guards.length = 0;
+  pending = true;
   queued.push(() => {
     // Переход считается от экрана, где цепочка началась
     target = start ?? readPath();
-    navigate(path, kind, target === '/' ? readState().rootTab : undefined);
+    if (path === readPath()) show(path, kind, readState());
+    else navigate(path, kind, target === '/' ? readState().rootTab : undefined);
   });
   window.history.go(-drop);
 }
@@ -262,29 +333,28 @@ export function navigateOver(path: string, depth: number, kind: TransitionKind =
  * Записи истории позади остаются как были, браузер встаёт на нужную, и экран уезжает «назад» одной анимацией.
  */
 export function goBackBy(depth: number, fallback = '/') {
-  if (pending) {
+  if (pending || returning) {
     queued.push(() => goBackBy(depth, fallback));
     return;
   }
+  if (step === guards.length || depth < 1) return afterGuards(() => goBack(fallback));
   const drop = Math.min(guards.length + depth, step);
-  if (drop <= 0) {
-    goBack(fallback);
-    return;
-  }
-  guards.splice(0).forEach((g) => (g.silent = true));
-  pending = { silent: true };
+  guards.length = 0;
+  pending = true;
   queued.push(() => {
-    show(readPath(), 'back', readState().prev);
+    show(readPath(), 'back', readState());
   });
   window.history.go(-drop);
 }
 
 /** Сменить адрес на месте, без новой записи в истории (вкладки внутри экрана: «назад» уходит с экрана, а не по вкладкам) */
 export function replace(path: string, kind: TransitionKind = 'none') {
-  if (target === path) return;
-  const prev = readState().prev;
-  window.history.replaceState({ i: step, prev }, '', `#${path}`);
-  show(path, kind, prev);
+  afterGuards(() => {
+    if (target === path) return;
+    const state = { ...readState(), i: step, panel: undefined };
+    window.history.replaceState(state, '', '#' + path);
+    show(path, kind, state);
+  });
 }
 
 /**
@@ -292,6 +362,11 @@ export function replace(path: string, kind: TransitionKind = 'none') {
  * `kind` — как показать переход: жест «назад» уже сам увёл экран за край, и второй анимации не нужно ('none').
  */
 export function goBack(fallback = '/', kind?: TransitionKind) {
+  if (returning) return;
+  if (pending) {
+    queued.push(() => goBack(fallback, kind));
+    return;
+  }
   // Системный «назад» сворачивает навигацию. Явные «Готово» и стрелка
   // продолжают переход после снятия её записи из истории.
   const current = guards[guards.length - 1];
@@ -303,10 +378,12 @@ export function goBack(fallback = '/', kind?: TransitionKind) {
     return;
   }
   if (step > 0) {
+    returning = true;
     forced = kind ? { kind, until: performance.now() + 1500 } : undefined;
     window.history.back();
   } else if (target !== fallback) {
-    window.history.replaceState({ i: step }, '', `#${fallback}`);
-    show(fallback, kind ?? 'back', undefined);
+    const state = { i: step, rootTab: tabForPath(fallback) ?? tabForPath(target) ?? shown.rootTab };
+    window.history.replaceState(state, '', '#' + fallback);
+    show(fallback, kind ?? 'back', state);
   }
 }

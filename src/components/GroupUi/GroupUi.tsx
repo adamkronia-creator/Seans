@@ -1,3 +1,4 @@
+import { RowIcon } from '../RowIcon/RowIcon';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { DockHandle } from '../TabBar/DockHandle';
 import { Children, useEffect, useRef, useState, type ChangeEvent, type ComponentType, type ReactNode, type RefObject, type SVGProps } from 'react';
@@ -184,6 +185,7 @@ export function Row({ icon, lead, title, note, value, end, chevron, tone, onClic
 }
 
 interface SwitchRowProps {
+  symbol?: 'user' | 'state' | 'phone' | 'signature' | 'comment' | 'shield' | 'history' | 'publish';
   icon?: ReactNode;
   title: ReactNode;
   note?: ReactNode;
@@ -193,10 +195,10 @@ interface SwitchRowProps {
 }
 
 /** Строка с переключателем: нажатие на любую её часть меняет значение */
-export function SwitchRow({ icon, title, note, checked, onChange, disabled }: SwitchRowProps) {
+export function SwitchRow({ icon, symbol, title, note, checked, onChange, disabled }: SwitchRowProps) {
   return (
     <button type="button" role="switch" aria-checked={checked} disabled={disabled} className={`gu-row gu-row--tall gu-row--switch${icon ? '' : ' gu-row--switch-plain'}`} onClick={() => onChange(!checked)}>
-      {icon && <span className="gu-row__icon" aria-hidden="true">{icon}</span>}
+      {icon && <RowIcon name={symbol ?? 'user'} className="gu-row__icon" value={checked}>{icon}</RowIcon>}
       <span className="gu-row__text">
         <span className="gu-row__title">{title}</span>
         {note && <span className="gu-row__note">{note}</span>}

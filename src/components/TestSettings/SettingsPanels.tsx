@@ -1,3 +1,4 @@
+import { RowIcon } from '../RowIcon/RowIcon';
 import type { ReactNode } from 'react';
 import { Switch } from '../Switch/Switch';
 import { Collapse } from '../Collapse/Collapse';
@@ -46,7 +47,7 @@ export function SettingsSwitch({ icon, label, checked, onChange, disabled }: {
   return (
     <li>
       <label className="ts-row settings-switch">
-        <span className="ts-row__icon" data-icon={icon} aria-hidden="true" />
+        <RowIcon className="ts-row__icon" name={icon} value={checked} />
         <span className="ts-row__label">{label}</span>
         <Switch label={label} checked={checked} onChange={onChange} disabled={disabled} />
       </label>

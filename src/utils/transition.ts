@@ -12,7 +12,7 @@ import { flushSync } from 'react-dom';
  * Где API нет (старые браузеры), новый экран просто въезжает или проявляется сам, без прежнего под ним.
  * При включённом у человека «уменьшении движения» экраны меняются сразу.
  */
-export type TransitionKind = 'forward' | 'back' | 'fade' | 'none' | 'slide-next' | 'slide-prev' | 'contact-open' | 'contact-close';
+export type TransitionKind = 'forward' | 'back' | 'fade' | 'none' | 'slide-next' | 'slide-prev' | 'contact-open' | 'contact-close' | 'collapse';
 
 /** Событие на window: анимация перехода закончилась и на экране снова настоящие блоки, а не снимки */
 const TRANSITION_END = 'app:transition-end';
@@ -37,6 +37,7 @@ const ENTER: Partial<Record<TransitionKind, Keyframe[]>> = {
   'slide-prev': [{ transform: 'translateX(-100%)' }, { transform: 'none' }],
   fade: [{ opacity: 0 }, { opacity: 1 }],
   'contact-open': [{ translate: '0 12px', opacity: 0 }, { translate: 'none', opacity: 1 }],
+  collapse: [{ opacity: 0, scale: .98 }, { opacity: 1, scale: 1 }],
   'contact-close': [{ opacity: 0 }, { opacity: 1 }],
 };
 
@@ -52,8 +53,17 @@ export function transition(update: () => void, kind: TransitionKind = 'fade', or
 
   const start = (document as unknown as { startViewTransition?: StartViewTransition }).startViewTransition;
   if (!start) {
-    flushSync(update);
-    document.querySelector('.app')?.animate(ENTER[kind] ?? [], { duration: 260, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+    inside = true;
+    try {
+      flushSync(update);
+    } finally {
+      inside = false;
+    }
+    const app = document.querySelector('.screen[data-layer="top"] .app__content') ?? document.querySelector('.app');
+    const animation = app?.animate(ENTER[kind] ?? [], {
+      duration: kind === 'fade' ? 180 : 260, easing: 'cubic-bezier(.25,.8,.25,1)',
+    });
+    animation?.addEventListener('finish', () => window.dispatchEvent(new Event(TRANSITION_END)), { once: true });
     return;
   }
 

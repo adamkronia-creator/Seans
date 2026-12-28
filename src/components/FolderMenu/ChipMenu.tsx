@@ -1,4 +1,7 @@
 import { useEffect, useRef, type ComponentType, type SVGProps } from 'react';
+import { guardBack } from '../../router';
+import { useBackHandler } from '../../utils/backHandler';
+import { useLayer } from '../../utils/layer';
 import { useExitAnimation } from '../../utils/exitAnimation';
 import './FolderMenu.css';
 
@@ -41,6 +44,11 @@ interface ChipMenuProps {
  * с клавиатуры: стрелки и Home/End ходят по пунктам, Tab уводит фокус дальше и закрывает меню.
  */
 export function ChipMenu({ anchor, opener, items, label = 'Меню папки', width = MENU_W, className, onClose }: ChipMenuProps) {
+  const { top: onTop } = useLayer();
+  const close = useRef(onClose);
+  close.current = onClose;
+  useBackHandler(true, onClose);
+  useEffect(() => onTop ? guardBack(() => close.current()) : undefined, [onTop]);
   const backdrop = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLUListElement>(null);
   /**

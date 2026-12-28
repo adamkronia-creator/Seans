@@ -1,4 +1,5 @@
-import { useId, type CSSProperties, type ReactNode } from 'react';
+import { RowIcon } from '../RowIcon/RowIcon';
+import { type ReactNode } from 'react';
 import './FieldIcons.css';
 
 /** Значки полей «Контактной» и «Общей информации» в редактировании профиля: набор Solar, начертание Linear (лицензия CC BY 4.0, @iconify-json/solar), 24 на 24, цвет задаёт текст вокруг */
@@ -27,18 +28,5 @@ export const FieldIcon: Record<'user' | 'at' | 'phone' | 'cake' | 'badge' | 'hea
 
 /** Сохраняем исходные контуры Solar. Цвета линии и свечения задаёт само поле. */
 export function ProfileFieldIcon({ icon }: { icon: keyof typeof FieldIcon }) {
-  const gradient = useId();
-  return (
-    <span className="profile-symbol" data-symbol={icon} aria-hidden="true" style={{ '--field-stroke': `url(#${gradient})` } as CSSProperties}>
-      <svg width="0" height="0">
-        <defs>
-          <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22">
-            <stop stopColor="var(--icon-from)" />
-            <stop offset="1" stopColor="var(--icon-to)" />
-          </linearGradient>
-        </defs>
-      </svg>
-      {FieldIcon[icon]}
-    </span>
-  );
+  return <RowIcon className="profile-symbol" name={icon} field>{FieldIcon[icon]}</RowIcon>;
 }
