@@ -4,7 +4,6 @@ import { ConfirmSheet } from '../../components/Frame/Frame';
 import { Switch } from '../../components/Switch/Switch';
 import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import Next from '../../assets/icons/solar/alt-arrow-right.svg?react';
-import Sort from '../../assets/icons/solar/sort-vertical.svg?react';
 import Eye from '../../assets/icons/solar/eye.svg?react';
 import Message from '../../assets/icons/solar/chat-round-dots.svg?react';
 import Text from '../../assets/icons/solar/align-left.svg?react';
@@ -15,8 +14,7 @@ import More from '../../assets/icons/solar/menu-dots-vertical.svg?react';
 import Restart from '../../assets/icons/solar/restart.svg?react';
 import { ReadingSample } from './ReadingSample';
 import type { FolderScope } from '../../data/folders';
-import { defaults, maxSize, minSize, sortLabels, updateSectionSettings, useSectionSettings } from '../../data/sectionSettings';
-import type { SortId } from '../../data/libraryQuery';
+import { defaults, maxSize, minSize, updateSectionSettings, useSectionSettings } from '../../data/sectionSettings';
 import { navigate } from '../../router';
 import { useLayer } from '../../utils/layer';
 import { useSwipeBack } from '../../utils/swipeBack';
@@ -103,14 +101,6 @@ export default function SectionSettingsPage({ scope, onBack }: { scope: FolderSc
           <section className="prefs-card">
             <h2>{scope === 'tests' ? 'Вид тестов' : 'Вид заданий'}</h2>
             <CatalogLayoutSwitch layout={prefs.layout} onLayout={layout => updateSectionSettings(scope, { layout })} />
-            <label className="prefs-row" data-option="sort">
-              <RowTitle icon={<Sort />}>Сортировка</RowTitle>
-              <span className="prefs-value">{sortLabels[prefs.sort]}<Next aria-hidden="true" /></span>
-              <select aria-label="Сортировка" value={prefs.sort}
-                onChange={e => updateSectionSettings(scope, { sort: e.target.value as SortId })}>
-                {Object.entries(sortLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-              </select>
-            </label>
             {prefs.layout !== 'tiles' && toggle('descriptions', 'Показывать описания', <Text />)}
           </section>
         )}

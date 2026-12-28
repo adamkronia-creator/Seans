@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { IconTicksMk } from '../../components/ChatItem/ChatIcons';
+import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import { TaskForm } from '../../components/TestSettings/TaskForm';
 import { BlankQuestionBody, QuestionPanel } from '../../components/TestSettings/TestBlank';
 import { testBlank } from '../../data/testBlank';
@@ -31,6 +32,7 @@ export function ReadingSample({ scope }: { scope: FolderScope }) {
   const task = TASKS['self-compassion'];
   return (
     <div className={`prefs-sample test-document${scope === 'tasks' ? ' task-document' : ''}`}>
+      <TestWallpaper testId={scope === 'tests' ? 'rses' : 'self-compassion'} />
       {scope === 'tests' ? <SampleQuestion /> : (
         <TaskForm data={task} form="" only="support" options={{ comment: false, state: false, examples: false }}
           values={exampleValues(task, '')} />

@@ -279,7 +279,7 @@ function LibraryList(p: ListProps) {
   }
 
   return (
-    <div ref={scroller} className="library-page__page" data-material-feed={feed && total > 0 ? '' : undefined} data-filter-removal={p.animateFilterRemoval ? '' : undefined}>
+    <div ref={scroller} className="library-page__page" data-material-feed={illustrated && total > 0 ? p.catalogLayout : undefined} data-filter-removal={p.animateFilterRemoval ? '' : undefined}>
       {p.searchRow}
       {(ctx.scope.length > 0 || marked) && <ResultsBar tokens={p.tokens} onResetFilters={p.onResetFilters} notes={notes} />}
       {cards}
@@ -305,7 +305,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const [expanded, setExpanded] = useState<string | null>(null);
   const root = useRef<HTMLElement>(null);
   const scope = kind === 'test' ? 'tests' : 'tasks';
-  const { layout: preferredLayout, sort, descriptions } = useSectionSettings(scope);
+  const { layout: preferredLayout, descriptions } = useSectionSettings(scope);
   const layout = useCatalogLayout(root, preferredLayout);
   const [section, setSection] = useState<Section>('all');
   // Пока страницы ведёт палец, чипс подсвечивает ту, что ближе к положению; отпустили — выбранный раздел
@@ -389,7 +389,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   // Поиск идёт по всей библиотеке. Папки под ним сохраняют содержимое и прокрутку.
   const query = catalogDesign ? '' : searchQuery;
   const filters = catalogDesign ? EMPTY_FILTERS : view.filters;
-  const q = useMemo<ViewQuery>(() => ({ query, filters, sort: query ? SORT : sort }), [query, filters, sort]);
+  const q = useMemo<ViewQuery>(() => ({ query, filters, sort: SORT }), [query, filters]);
   const results = useMemo(() => {
     if (!catalogDesign || !searching) return null;
     const common = lightSearch ? forSearchTab(kind, view.filters, 'all') : view.filters;
@@ -411,7 +411,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   );
   const narrowed = normalize(query) !== '' || countFilters(filters) > 0;
   const activeCount = countFilters(view.filters);
-  const resetKey = `${sort}|${query}|${JSON.stringify(filters)}`;
+  const resetKey = `${query}|${JSON.stringify(filters)}`;
 
   const index = Math.max(0, sections.indexOf(section));
   const inList = catalogDesign && isWhiteBackground();

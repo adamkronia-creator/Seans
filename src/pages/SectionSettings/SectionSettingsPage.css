@@ -94,15 +94,9 @@
   overflow-wrap: anywhere;
 }
 
-[data-pm] .prefs-sample.test-document {
-  border-top: var(--hairline) solid var(--prefs-line);
-  background: var(--prefs-panel);
-}
-
-.prefs-sample.test-document > .tf-entry-panel {
-  background: none;
-  border: none;
-  border-radius: 0;
+.prefs-sample.test-document {
+  isolation: isolate;
+  padding: var(--space-4) var(--space-2);
 }
 
 .prefs-sample--chat {
@@ -274,28 +268,7 @@
 .prefs-card > h2 + .prefs-row { padding-top: var(--space-1); }
 .prefs-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .prefs-title small { display: block; font: var(--type-caption); color: var(--text-secondary); margin-top: var(--space-1); }
-.prefs-row > svg, .prefs-value svg { color: var(--text-icon); font-size: var(--size-icon-sm); flex: none; }
-.prefs-value {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  max-width: 48%;
-  font: var(--type-help);
-  text-align: end;
-  color: var(--text-secondary);
-}
-
-.prefs-row select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  font: var(--type-body);
-  cursor: pointer;
-}
-
-.prefs-row:has(select:focus-visible) { outline: 2px solid var(--text-link); }
+.prefs-row > svg { color: var(--text-icon); font-size: var(--size-icon-sm); flex: none; }
 .prefs-icon {
   display: grid;
   place-items: center;
@@ -309,7 +282,7 @@
   box-shadow: 0 3px 8px color-mix(in srgb, var(--to) 22%, transparent);
 }
 
-.prefs-row[data-option='sort'], .prefs-row[data-option='previews'] { --from: #50c8ff; --to: #1762ef; }
+.prefs-row[data-option='previews'] { --from: #50c8ff; --to: #1762ef; }
 .prefs-row[data-option='descriptions'], .prefs-row[data-option='unreadFirst'] { --from: #36dca8; --to: #008d91; }
 .prefs-row[data-option='folders'] { --from: #ffb84c; --to: #ee5416; }
 .prefs-row[data-option='headers'] { --from: #cd83ff; --to: #6542e8; }
@@ -318,8 +291,6 @@
   .prefs-body { padding-inline: var(--space-3); }
   .prefs-card:not(.prefs-reading) { padding-inline: var(--space-3); }
   .prefs .theme-picker, .prefs-row { gap: var(--space-2); }
-  .prefs-row[data-option='sort'] .prefs-title { flex: auto; }
-  .prefs-value { flex: 1; }
   .prefs-layout button > span { padding-inline: var(--space-2); }
   .prefs-header h1 { font-size: var(--font-size-md); }
 }

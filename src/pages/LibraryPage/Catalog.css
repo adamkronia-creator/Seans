@@ -198,7 +198,7 @@
   aspect-ratio: var(--catalog-ratio, 16 / 9);
 }
 
-.catalog-library [data-material-feed] { --catalog-ratio: 960 / 317; }
+.catalog-library [data-material-feed='feed'] { --catalog-ratio: 960 / 317; }
 
 [data-pm] .catalog-library .catalog-cards > .lib-card .test-card__title {
   -webkit-line-clamp: unset;

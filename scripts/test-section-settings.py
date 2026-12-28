@@ -39,6 +39,9 @@ def check(page, base, night):
             const box = el.getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
             return box.left === card.left && box.right === card.right && box.bottom === card.bottom;
         }''')
+        if scope != 'chats':
+            expect(prefs.get_by_role('combobox')).to_have_count(0)
+            expect(prefs.locator('.prefs-sample .test-wallpaper svg')).to_be_visible()
         menu.click()
         expect(prefs.get_by_role('menuitem')).to_have_count(1)
         expect(reset).to_be_visible()
@@ -51,6 +54,10 @@ def check(page, base, night):
         expect(top.locator('.chats-header__settings')).to_be_visible()
 
     visit('tests/')
+    # Устаревший выбор сортировки не должен менять порядок каталога.
+    page.evaluate("localStorage.setItem('seans-settings-tests', JSON.stringify({sort:'alpha'}))")
+    page.reload()
+    expect(active.locator('.lib-card[data-item]').first).to_have_attribute('data-item', 'smol')
     settings('tests')
     if night:
         prefs.get_by_role('button', name='Ночная').click()
@@ -65,15 +72,13 @@ def check(page, base, night):
     assert slider.bounding_box()['y'] == start
     expect(prefs.get_by_role('button', name='Увеличить текст')).to_be_disabled()
     prefs.get_by_role('button', name='Список', exact=True).click()
-    prefs.get_by_role('combobox').select_option('alpha')
     prefs.get_by_role('switch', name='Показывать описания').click()
     back()
     page.reload()
     listing = active.locator('.catalog-list')
     expect(listing.locator('.test-card__title').first).to_have_css('font-size', '22px')
     expect(listing.locator('.test-card__description')).to_have_count(0)
-    titles = listing.locator('.test-card__title').all_text_contents()
-    assert len(titles) > 1 and page.evaluate("a => a.every((t,i) => !i || a[i-1].localeCompare(t,'ru') <= 0)", titles)
+    expect(listing.locator('.lib-card').first).to_have_attribute('data-item', 'smol')
     visit('tests/gad7')
     expect(top.locator('[data-feed-part] p').first).to_have_css('font-size', '22px')
     expect(top.locator('.test-feed__links')).to_be_visible()
@@ -144,7 +149,7 @@ def check(page, base, night):
         prefs.get_by_role('button', name='Лентой').click()
         back()
         page.reload()
-        covers = active.locator('[data-material-feed] .lib-card__cover')
+        covers = active.locator('[data-material-feed=feed] .lib-card__cover')
         expect(covers.first).to_be_visible()
         dimensions = covers.evaluate_all('''async imgs => Promise.all(imgs.map(async img => {
             img.loading = 'eager';
@@ -157,9 +162,9 @@ def check(page, base, night):
         expect(prefs.get_by_role('button', name='Лентой')).to_have_attribute('aria-pressed', 'true')
         prefs.get_by_role('button', name='Карточки').click()
         back()
-        expect(active.locator('[data-material-feed]')).to_have_count(0)
+        expect(active.locator('[data-material-feed=cards]')).to_have_count(1)
         cover = active.locator('.catalog-cards .lib-card__cover').first
-        assert cover.evaluate('img => Math.abs(img.width * 9 / 16 - img.height) < 1')
+        assert cover.evaluate('img => img.width === innerWidth && Math.abs(img.width * 9 / 16 - img.height) < 1')
     assert not errors, errors
 
 
