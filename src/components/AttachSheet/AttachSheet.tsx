@@ -2,12 +2,11 @@ import { materialAvatar } from '../../utils/materialArt';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import IconVoice from '../../assets/icons/solar/microphone.svg?react';
 import IconReplies from '../../assets/icons/solar/chat-round-dots.svg?react';
-import { guardBack } from '../../router';
 import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion } from '../../utils/swipe';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { SheetFooter, SheetHeader } from '../Frame/Frame';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
-import { useSheet } from '../EditSheet/useSheet';
 import '../TestSettings/SendSheet.css';
 import { SearchField } from '../SearchField/SearchField';
 import IconGallery from '../../assets/icons/solar/gallery.svg?react';
@@ -53,14 +52,20 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
   const photos = profile.photos.filter((p) => profile.thumbs[p.id]).slice(0, PHOTO_TILES);
 
   const sheetRef = useRef<HTMLDivElement>(null);
+  const previous = useRef<View>('menu');
   const fromHeight = useRef(0);
   const switchView = (next: View) => {
+    previous.current = view;
     fromHeight.current = sheetRef.current?.offsetHeight ?? 0;
     setView(next);
     setQuery('');
   };
   useLayoutEffect(() => {
     const node = sheetRef.current;
+    if (node && fromHeight.current) {
+      const tile = node.querySelector<HTMLElement>(`[data-attachment="${previous.current}"]`);
+      (tile ?? node).focus({ preventScroll: true });
+    }
     const from = fromHeight.current;
     if (!node || !from || !isWhiteBackground() || reducedMotion()) return;
     const to = node.offsetHeight;
@@ -71,14 +76,11 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
   }, [view]);
 
   const back = () => switchView('menu');
-  useSheet(view === 'menu' ? onClose : back);
-  useEffect(() => view !== 'menu' ? guardBack(back) : undefined, [view]);
   const sheet = (label: string, content: ReactNode) => (
-    <SheetOverlay onClose={onClose}>
-      <div ref={sheetRef} className={`sheet send-sheet attach-sheet${view === 'menu' ? ' attach-sheet--menu' : ''}`}
-        role="dialog" aria-modal="true" aria-label={label}>
-        {content}
-      </div>
+    <SheetOverlay title={label} panelRef={sheetRef} onClose={onClose} onBack={view === 'menu' ? undefined : back}
+      className={`send-sheet attach-sheet${view === 'menu' ? ' attach-sheet--menu' : ''}`}>
+      {view === 'menu' && <SheetHeader title={label} />}
+      {content}
     </SheetOverlay>
   );
 
@@ -92,11 +94,12 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
       ...(onTask ? [{ key: 'task', label: 'Задание', Icon: IconTask, run: () => switchView('task') }] : []),
     ];
     return sheet('Прикрепить',
-      <div className="at-card" data-sheet-scroll>
+      <div className="at-card">
         <ul className={`at-photos${photos.length ? '' : ' at-photos--empty'}`}>
           <li>
             <button type="button" className="at-photo at-photo--camera" aria-label="Сделать снимок" onClick={() => { onCamera(); onClose(); }}>
               <IconCamera />
+              {!photos.length && <span>Сделать снимок</span>}
             </button>
           </li>
           {photos.map((photo, i) => (
@@ -110,7 +113,7 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
         <ul className="at-tiles">
           {tiles.map(({ key, label, Icon, run }) => (
             <li key={key}>
-              <button type="button" className="at-tile" onClick={run}>
+              <button type="button" className="at-tile" data-attachment={key} onClick={run}>
                 <span className="send-tools__disc">
                   <Icon />
                 </span>
@@ -157,11 +160,7 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
         </ul>
         {shown.length === 0 && <ChatEmpty scene="search" title="Ничего не найдено" />}
       </div>
-      <div className="sheet__footer send-sheet__batch">
-        <button type="button" className="sheet__button" onClick={back}>
-          Назад
-        </button>
-      </div>
+      <SheetFooter onClose={back} cancel="Назад" />
     </>
   );
 }

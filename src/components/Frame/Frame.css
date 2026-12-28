@@ -1,4 +1,4 @@
-/* Каркас нижнего окна (Frame) и общие для таких окон подпись, карточка и поле текста. Остальное — в EditSheet.css */
+/* Общие поля Frame. Размеры и отступы окна — в styles/sheet.css. */
 
 /* Что именно меняем: под заголовком, мелко и по центру */
 .frame-subtitle {
@@ -20,6 +20,18 @@
   margin: 0 0 var(--prose-tight);
   color: var(--text-secondary);
   font: var(--type-label);
+}
+
+.frame-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--type-body);
+}
+
+.frame-line .frame-textarea {
+  flex: 1;
+  min-width: 0;
 }
 
 /* Поле без рамки внутри карточки растёт вместе с текстом. */

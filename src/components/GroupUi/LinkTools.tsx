@@ -41,16 +41,7 @@ export function QrSheet({ title, url, onCopy, onClose }: { title: string; url: s
       title="QR-код"
       subtitle={title}
       onClose={onClose}
-      footer={
-        <>
-          <button type="button" className="sheet__button" onClick={onCopy}>
-            Скопировать
-          </button>
-          <button type="button" className="sheet__button" onClick={onClose}>
-            Закрыть
-          </button>
-        </>
-      }
+      cancel="Закрыть" action={{ label: 'Скопировать', run: onCopy }}
     >
       <div className="gu-qr">
         <div className="gu-qr__box">

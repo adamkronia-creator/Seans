@@ -14,7 +14,7 @@ import { Collapse } from '../Collapse/Collapse';
 import { ProseInput } from '../Prose/ProseInput';
 import { ProseText } from '../Prose/ProseText';
 import { DiaryAnswer } from './DiaryAnswer';
-import { ConfirmSheet } from './PassParts';
+import { ConfirmSheet } from '../Frame/Frame';
 import { IconTaskState } from './TaskIcons';
 import { taskProse } from '../../utils/typography';
 import { CollapseCard, RegulationPanel } from './TestBlank';
@@ -108,7 +108,7 @@ function RemoveButton({ label, onClick, filled }: { label: string; onClick: () =
         <IconTrash aria-hidden="true" />
       </button>
       {confirm && (
-        <ConfirmSheet title="Удалить заполненный ответ?" text="Введённые в этом блоке данные будут удалены." confirm="Удалить"
+        <ConfirmSheet title="Удалить заполненный ответ?" text="Введённые в этом блоке данные будут удалены." confirm="Удалить" danger
           onClose={() => setConfirm(false)} onConfirm={() => { setConfirm(false); remove(); }} />
       )}
     </>

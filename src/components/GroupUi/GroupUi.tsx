@@ -629,11 +629,7 @@ export function ActionSheet({ title, subtitle, actions, onClose, cancel = 'От�
       title={title}
       subtitle={subtitle}
       onClose={onClose}
-      footer={
-        <button type="button" className="sheet__button" onClick={onClose}>
-          {cancel}
-        </button>
-      }
+      cancel={cancel}
     >
       <div className="gu-list">
         {actions.map(({ key, label, note, Icon, danger, run, checked }) => (

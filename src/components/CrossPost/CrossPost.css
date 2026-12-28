@@ -132,20 +132,3 @@
   color: var(--cross-bad);
   font: var(--type-meta);
 }
-
-/* ——— Окно с причиной ——— */
-.cross-sheet__text {
-  margin: 0;
-  padding: 0 var(--space-1);
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-md);
-  text-align: center;
-}
-
-.cross-sheet__note {
-  margin: var(--space-3) 0 0;
-  padding: 0 var(--space-1);
-  color: var(--text-secondary);
-  font: var(--type-caption);
-  text-align: center;
-}

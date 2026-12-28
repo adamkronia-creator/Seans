@@ -57,13 +57,6 @@
   bottom: calc(100% + var(--space-2));
 }
 
-.test-pass__confirm {
-  margin: 0;
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-md);
-  text-align: center;
-}
-
 /* По одному: ряд кнопок 44 с промежутком 12, как у пары кнопок «Предпросмотр» и «Использовать». «Назад» уже, «Далее» и «Завершить» шире; на правилах одна кнопка «Начать» */
 .test-pass__buttons {
   display: flex;

@@ -1,7 +1,7 @@
-import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useRef, useState, type ChangeEvent, type ComponentProps } from 'react';
 import { addToNamedAlbum, ensureFull, getFullSrc, removePhoto, setAvatar, setCaption, setCover, useProfile } from '../../data/profile';
 import { clearAvatarCrop, getAvatarCrop, setAvatarCrop } from '../../data/avatarCrop';
-import { Frame, FrameTextField } from '../Frame/Frame';
+import { ConfirmSheet, Frame, FrameTextField } from '../Frame/Frame';
 import { CropSheet, type CropView } from '../CropSheet/CropSheet';
 import { BackgroundControls } from '../BackgroundControls/BackgroundControls';
 import { IconCamera, IconCheck } from './ProfileIcons';
@@ -114,18 +114,15 @@ export function PhotoPickSheet({ kind, onClose, onNote }: PickProps) {
     <Frame
       title={isAvatar ? 'Фото профиля' : 'Обложка'}
       onClose={onClose}
-      footer={
-        <button type="button" className="sheet__button" onClick={onClose}>
-          Закрыть
-        </button>
-      }
+      cancel="Закрыть"
     >
       {/* Плитка картинок, как в окне «Прикрепить»: камера первая, фото по три в ряд вплотную */}
       <div className="at-card">
-        <ul className="at-photos">
+        <ul className={profile.photos.length ? 'at-photos' : 'at-photos at-photos--empty'}>
           <li>
             <button type="button" className="at-photo at-photo--camera" aria-label="Загрузить фото" onClick={() => input.current?.click()}>
               <IconCamera />
+              {!profile.photos.length && <span>Загрузить фото</span>}
             </button>
           </li>
           {profile.photos.map((photo, i) => (
@@ -170,11 +167,7 @@ export function BackgroundSheet({ onClose }: { onClose: () => void }) {
     <Frame
       title="Тема и фон"
       onClose={onClose}
-      footer={
-        <button type="button" className="sheet__button" onClick={onClose}>
-          Закрыть
-        </button>
-      }
+      cancel="Закрыть"
     >
       <BackgroundControls />
     </Frame>
@@ -193,16 +186,7 @@ export function CaptionSheet({ photoId, onClose }: { photoId: string; onClose: (
     <Frame
       title="Редактировать описание"
       onClose={onClose}
-      footer={
-        <>
-          <button type="button" className="sheet__button" onClick={onClose}>
-            Отмена
-          </button>
-          <button type="button" className="sheet__button sheet__button--primary" onClick={save}>
-            Сохранить
-          </button>
-        </>
-      }
+      action={{ label: 'Сохранить', run: save }}
     >
       <FrameTextField label="Описание фотографии" rows={2} value={text} onChange={setText}
         placeholder="Добавьте описание" maxLength={300} />
@@ -210,32 +194,6 @@ export function CaptionSheet({ photoId, onClose }: { photoId: string; onClose: (
   );
 }
 
-interface ConfirmProps {
-  title: string;
-  text: ReactNode;
-  confirm: string;
-  onConfirm: () => void;
-  onClose: () => void;
-}
-
-/** Вопрос перед удалением: отмена и красная кнопка */
-export function RemoveSheet({ title, text, confirm, onConfirm, onClose }: ConfirmProps) {
-  return (
-    <Frame
-      title={title}
-      onClose={onClose}
-      footer={
-        <>
-          <button type="button" className="sheet__button" onClick={onClose}>
-            Отмена
-          </button>
-          <button type="button" className="sheet__button sheet__button--danger" onClick={onConfirm}>
-            {confirm}
-          </button>
-        </>
-      }
-    >
-      <p className="pf-confirm">{text}</p>
-    </Frame>
-  );
+export function RemoveSheet(props: Omit<ComponentProps<typeof ConfirmSheet>, 'danger'>) {
+  return <ConfirmSheet {...props} danger />;
 }

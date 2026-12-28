@@ -22,17 +22,10 @@ function StoryFolderContents({ folder, stories, onClose }: { folder: StoryFolder
     <Frame
       title="Истории в папке"
       onClose={onClose}
-      footer={
-        <>
-          <button type="button" className="sheet__button" onClick={onClose}>Отмена</button>
-          <button type="button" className="sheet__button sheet__button--primary" onClick={() => {
-            setFolderStories(folder.id, picked);
-            onClose();
-          }}>
-            Готово{picked.length > 0 && ` (${picked.length})`}
-          </button>
-        </>
-      }
+      action={{ label: picked.length ? `Готово (${picked.length})` : 'Готово', run: () => {
+        setFolderStories(folder.id, picked);
+        onClose();
+      } }}
     >
       {stories.length > 0 ? (
         <section className="sheet__card">

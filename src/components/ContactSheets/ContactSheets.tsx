@@ -1,46 +1,20 @@
-import { useId, useState } from 'react';
-import { LineInput } from '../LineInput/LineInput';
-import { Frame, FrameTextField } from '../Frame/Frame';
+import { useState } from 'react';
+import { Frame, FrameLineField, FrameTextField } from '../Frame/Frame';
 import type { Chat } from '../../data/chats';
 import './ContactSheets.css';
 
 /* Нижние окна профиля собеседника: изменить контакт, подарок, жалоба. Каркас и поля — общие для окон (Frame) */
 
-const footer = (onClose: () => void, ok: { label: string; run: () => void; disabled?: boolean; danger?: boolean }) => (
-  <>
-    <button type="button" className="sheet__button" onClick={onClose}>
-      Отмена
-    </button>
-    <button
-      type="button"
-      className={`sheet__button ${ok.danger ? 'sheet__button--danger' : 'sheet__button--primary'}`}
-      disabled={ok.disabled}
-      onClick={ok.run}
-    >
-      {ok.label}
-    </button>
-  </>
-);
-
 /** Изменить контакт: имя и телефон */
 export function EditContactSheet({ chat, onSave, onClose }: { chat: Chat; onSave: (v: { name: string; phone: string }) => void; onClose: () => void }) {
-  const uid = useId();
   const [name, setName] = useState(chat.name);
   const [phone, setPhone] = useState(chat.phone ?? '');
   return (
-    <Frame title="Изменить контакт" onClose={onClose} footer={footer(onClose, { label: 'Сохранить', disabled: !name.trim(), run: () => onSave({ name, phone }) })}>
-      <section className="sheet__card frame-card">
-        <label className="frame-label" htmlFor={`${uid}-name`}>
-          Имя
-        </label>
-        <LineInput id={`${uid}-name`} className="frame-textarea" value={name} maxLength={40} autoComplete="nope" name="contact-name" onChange={(e) => setName(e.target.value)} placeholder="Имя и фамилия" />
-      </section>
-      <section className="sheet__card frame-card">
-        <label className="frame-label" htmlFor={`${uid}-phone`}>
-          Телефон
-        </label>
-        <LineInput id={`${uid}-phone`} className="frame-textarea" type="tel" inputMode="tel" autoComplete="nope" name="contact-phone" value={phone} maxLength={20} onChange={(e) => setPhone(e.target.value)} placeholder="+7 (900) 000-00-00" />
-      </section>
+    <Frame title="Изменить контакт" onClose={onClose} action={{ label: 'Сохранить', disabled: !name.trim(), run: () => onSave({ name, phone }) }}>
+      <FrameLineField label="Имя" value={name} maxLength={40} autoComplete="nope" name="contact-name"
+        onChange={(e) => setName(e.target.value)} placeholder="Имя и фамилия" />
+      <FrameLineField label="Телефон" type="tel" autoComplete="nope" name="contact-phone" value={phone} maxLength={20}
+        onChange={(e) => setPhone(e.target.value)} placeholder="+7 (900) 000-00-00" />
     </Frame>
   );
 }
@@ -62,7 +36,7 @@ export function GiftSheet({ onSend, onClose }: { onSend: (text: string) => void;
     <Frame
       title="Отправить подарок"
       onClose={onClose}
-      footer={footer(onClose, { label: 'Отправить', disabled: !gift, run: () => gift && onSend(`🎁 Подарок: ${gift.emoji} ${gift.name}`) })}
+      action={{ label: 'Отправить', disabled: !gift, run: () => gift && onSend(`🎁 Подарок: ${gift.emoji} ${gift.name}`) }}
     >
       <section className="sheet__card frame-card">
         <div className="ct-gifts" role="group" aria-label="Подарки">
@@ -91,7 +65,7 @@ export function ReportSheet({ name, onSend, onClose }: { name: string; onSend: (
       title="Пожаловаться"
       subtitle={name}
       onClose={onClose}
-      footer={footer(onClose, { label: 'Отправить', danger: true, disabled: !reason, run: onSend })}
+      action={{ label: 'Отправить', danger: true, disabled: !reason, run: onSend }}
     >
       <section className="sheet__card frame-card">
         <span className="frame-label">Причина</span>

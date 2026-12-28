@@ -76,8 +76,7 @@ export function ChatsHeader({
       {inlineSearch}
       {chips && (chipsHost ? createPortal(chipsRow, chipsHost) : chipsRow)}
       {themeOpen && (
-        <Frame title="Тема приложения" onClose={() => setThemeOpen(false)}
-          footer={<button type="button" className="sheet__button" onClick={() => setThemeOpen(false)}>Готово</button>}>
+        <Frame title="Тема приложения" onClose={() => setThemeOpen(false)} cancel="Готово">
           <ThemePicker />
         </Frame>
       )}

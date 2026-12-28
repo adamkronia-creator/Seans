@@ -1,46 +1,96 @@
 import { useId, useRef, type ComponentProps, type ReactNode } from 'react';
+import { LineInput, type LineInputProps } from '../LineInput/LineInput';
 import { ProseInput } from '../Prose/ProseInput';
-import { SheetOverlay } from '../EditSheet/SheetOverlay';
-import { useSheet } from '../EditSheet/useSheet';
-import '../EditSheet/EditSheet.css';
+import { SheetOverlay, type SheetProps } from '../EditSheet/SheetOverlay';
 import './Frame.css';
 
-interface FrameProps {
-  title: string;
-  /** Пояснение под заголовком: что именно меняем */
-  subtitle?: string;
-  /** Нижние кнопки; окна выбора из сетки обходятся без них */
-  footer?: ReactNode;
-  /** Неподвижная навигация за пределами перетаскиваемого листа. */
-  dock?: { id: string; node: ReactNode };
-  /** Окно без шапки и кнопок: всё место занимает содержимое (предпросмотр — экран телефона), остаётся индикатор закрытия */
-  bare?: boolean;
-  /** Скрывает видимую шапку, сохраняя название для скринридера и обычное оформление окна. */
-  hideHeading?: boolean;
-  onClose: () => void;
-  children: ReactNode;
+interface SheetAction {
+  label: string;
+  run: () => void;
+  disabled?: boolean;
+  danger?: boolean;
 }
 
-/** Каркас нижнего окна: заголовок слева, прокручиваемое содержимое и нижние кнопки; вид — styles/sheet.css */
-export function Frame({ title, subtitle, footer, dock, bare, hideHeading, onClose, children }: FrameProps) {
-  useSheet(onClose);
-  const body = useRef<HTMLDivElement>(null);
+interface FrameProps extends SheetProps {
+  subtitle?: string;
+  action?: SheetAction;
+  /** По умолчанию рядом с действием стоит «Отмена». false оставляет только действие. */
+  cancel?: string | false;
+  /** Например, панель форматирования над кнопками редактора. */
+  toolbar?: ReactNode;
+  /** Прозрачная рамка для полноэкранного предпросмотра телефона. */
+  bare?: boolean;
+  /** Название остаётся доступным экранной читалке. */
+  hideHeading?: boolean;
+}
+
+export function SheetHeader({ title, subtitle, subtitleId }: { title: string; subtitle?: string; subtitleId?: string }) {
   return (
-    <SheetOverlay onClose={onClose}>
-      <div className={`sheet${bare ? ' sheet--bare' : ''}`} role="dialog" aria-modal="true" aria-label={title} aria-owns={dock?.id}>
-        {!bare && !hideHeading && (
-          <div className="sheet__header">
-            <h2 className="sheet__heading">{title}</h2>
-            {subtitle && <p className="frame-subtitle">{subtitle}</p>}
-          </div>
-        )}
-        <div className="sheet__body" ref={body}>
-          {children}
-        </div>
-        {footer && <div className="sheet__footer">{footer}</div>}
-      </div>
-      {dock?.node}
+    <div className="sheet__header">
+      <h2 className="sheet__heading">{title}</h2>
+      {subtitle && <p className="frame-subtitle" id={subtitleId}>{subtitle}</p>}
+    </div>
+  );
+}
+
+export function SheetFooter({ action, cancel = action && 'Отмена', onClose }: Pick<FrameProps, 'action' | 'cancel' | 'onClose'>) {
+  if (!action && !cancel) return null;
+  return (
+    <div className="sheet__footer">
+      {cancel && <button type="button" className="sheet__button" onClick={onClose}>{cancel}</button>}
+      {action && (
+        <button type="button" className={`sheet__button sheet__button--${action.danger ? 'danger' : 'primary'}`}
+          disabled={action.disabled} onClick={action.run}>{action.label}</button>
+      )}
+    </div>
+  );
+}
+
+export function Frame({ subtitle, cancel, action, toolbar, bare, hideHeading, className, children, ...sheet }: FrameProps) {
+  const subtitleId = useId();
+  return (
+    <SheetOverlay {...sheet} className={bare ? 'sheet--bare' : className}
+      descriptionId={sheet.descriptionId ?? (!bare && !hideHeading && subtitle ? subtitleId : undefined)}>
+      {!bare && !hideHeading && <SheetHeader title={sheet.title} subtitle={subtitle} subtitleId={subtitleId} />}
+      <div className="sheet__body">{children}</div>
+      {toolbar}
+      <SheetFooter action={action} cancel={cancel} onClose={sheet.onClose} />
     </SheetOverlay>
+  );
+}
+
+interface ConfirmProps {
+  title: string;
+  text: ReactNode;
+  confirm: string;
+  cancel?: string;
+  danger?: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
+}
+
+/** Короткое подтверждение без пустого места между вопросом и кнопками. */
+export function ConfirmSheet({ title, text, confirm, cancel, danger, onConfirm, onClose }: ConfirmProps) {
+  const descriptionId = useId();
+  return (
+    <Frame title={title} descriptionId={descriptionId} onClose={onClose}
+      cancel={cancel} action={{ label: confirm, run: onConfirm, danger }}>
+      <p className="sheet__message" id={descriptionId}>{text}</p>
+    </Frame>
+  );
+}
+
+/** Однострочное поле. Подпись остаётся видимой при вводе и автозаполнении. */
+export function FrameLineField({ label, prefix, ...props }: LineInputProps & { label: string; prefix?: string }) {
+  const id = useId();
+  return (
+    <section className="sheet__card frame-card">
+      <label className="frame-label" htmlFor={id}>{label}</label>
+      <div className="frame-line">
+        {prefix && <span>{prefix}</span>}
+        <LineInput {...props} className="frame-textarea" id={id} />
+      </div>
+    </section>
   );
 }
 

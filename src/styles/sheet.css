@@ -49,16 +49,16 @@
 [data-pm] .sheet .sheet__heading {
   margin: 0;
   color: var(--text-primary);
-  font: var(--type-headline);
+  font: var(--sheet-title);
   letter-spacing: 0;
   text-align: left;
   overflow-wrap: anywhere;
 }
 
 [data-pm] .sheet .frame-subtitle {
-  margin: 0;
+  margin: var(--sheet-subtitle-gap) 0 0;
   color: var(--text-secondary);
-  font: var(--type-caption);
+  font: var(--sheet-subtitle);
   text-align: left;
 }
 
@@ -66,8 +66,7 @@
   padding-block-start: var(--sheet-handle-area);
 }
 
-/* ——— Содержимое: поля и зазоры 16; прокручиваемое тает под заголовком и над кнопками на 16, а не режется ———
-   Низ листа держит --sheet-inset с безопасной зоной (у оболочки), поэтому внутри нижний отступ тоже 16 */
+/* Единственная область прокрутки между шапкой и действиями. */
 [data-pm] .sheet .sheet__body {
   display: flex;
   flex: 1;
@@ -76,6 +75,7 @@
   min-height: 0;
   padding: var(--sheet-gutter);
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--palette-black) var(--space-4), var(--palette-black) calc(100% - var(--space-4)), transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0, var(--palette-black) var(--space-4), var(--palette-black) calc(100% - var(--space-4)), transparent 100%);
   scroll-padding-block: var(--sheet-gutter);
@@ -113,38 +113,44 @@
   padding: 0 var(--space-1);
 }
 
-/* ——— Кнопки: 44, внизу листа в один ряд, зазор 12; поля 16 по бокам и снизу, сверху — 16 от последнего блока (нижний отступ содержимого) ——— */
+/* Действия остаются на месте при прокрутке. Нижний отступ складывается с безопасной зоной оболочки. */
 [data-pm] .sheet .sheet__footer {
   display: flex;
   flex-shrink: 0;
   gap: var(--actions-gap);
-  padding: 0 var(--page-gutter) var(--space-3);
+  padding: 0 var(--sheet-gutter) var(--sheet-bottom-gap);
   border: 0;
   background: none;
 }
 
 [data-pm] .sheet .sheet__button {
   flex: 1;
-  height: var(--size-touch);
+  min-width: 0;
+  height: auto;
+  min-height: var(--sheet-action-height);
+  padding: var(--space-3);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   background: var(--sheet-tile);
-  color: var(--action-secondary-text);
-  font: var(--type-label);
+  color: var(--sheet-secondary-text);
+  font: var(--type-body);
+  font-weight: var(--font-weight-semibold);
+  white-space: normal;
+  text-wrap: balance;
 }
 
 [data-pm] .sheet .sheet__button[data-pressed] {
   background: var(--sheet-tile-press);
 }
 
-/* Основная — синее стекло, как выбранный чипс: единственный насыщенный элемент листа */
+/* Одно основное действие в ряду. */
 [data-pm] .sheet .sheet__button--primary {
-  background: var(--glass-chip-active);
+  background: var(--sheet-primary);
   color: var(--action-primary-text);
 }
 
 [data-pm] .sheet .sheet__button--primary[data-pressed] {
-  background: var(--glass-chip-active);
+  background: var(--sheet-primary);
   filter: brightness(0.92);
 }
 
@@ -156,7 +162,7 @@
 
 [data-pm] .sheet .sheet__button--danger[data-pressed] {
   background: var(--sheet-danger);
-  filter: brightness(1.15);
+  filter: brightness(0.94);
 }
 
 /* Недоступная: тихая плитка, не светлая плашка */
@@ -168,8 +174,8 @@
 }
 
 /* ——— Вопрос перед действием («Отписаться от канала?», «Сбросить ответы?»): текст рядом с заголовком, вторым цветом ——— */
-[data-pm] .sheet .pf-confirm,
-[data-pm] .sheet .test-pass__confirm {
+[data-pm] .sheet .sheet__message {
+  overflow-wrap: anywhere;
   margin: 0;
   padding: 0;
   color: var(--text-secondary);
@@ -177,8 +183,9 @@
   text-align: left;
 }
 
-[data-pm] .sheet .sheet__body:has(> .pf-confirm, > .test-pass__confirm) {
+[data-pm] .sheet .sheet__body:has(> .sheet__message:only-child) {
   padding-top: var(--space-2);
+  padding-bottom: var(--space-5);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -188,12 +195,180 @@
   }
 }
 
+[data-pm] .sheet .sheet__hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--type-help);
+}
 
-[data-pm] .sheet:not(.sheet--bare) .sheet__footer .sheet__button {
-  min-height: var(--size-bar);
-  border-radius: var(--radius-full);
-  box-shadow: var(--glass-shadow-panel);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-  backdrop-filter: var(--glass-filter-panel);
+/* Обои и палитра меняются независимо. Размеры остаются одинаковыми. */
+.sheet-overlay[data-pm] {
+  --sheet-title: var(--type-title);
+  --sheet-subtitle: var(--type-help);
+  --sheet-subtitle-gap: var(--space-1);
+  --sheet-action-height: var(--row-h);
+  --sheet-bottom-gap: var(--sheet-gutter);
+  --sheet-secondary-text: var(--action-secondary-text);
+  --sheet-primary: var(--accent-gradient);
+  overscroll-behavior: contain;
+}
+
+/* Ночная палитра задаёт свои цвета в night-theme.css, в том числе для режима «Без обоев». */
+:root[data-ink='dark'] .sheet-overlay[data-pm] {
+  --sheet-scrim: color-mix(in srgb, var(--white-theme-ink, var(--palette-black)) 32%, transparent);
+  --sheet-secondary-text: var(--palette-blue-pressed);
+  --sheet-primary: linear-gradient(112deg, var(--palette-action-blue), var(--palette-blue-pressed));
+  --sheet-danger: color-mix(in srgb, var(--palette-red) 11%, var(--palette-white));
+  --sheet-danger-text: color-mix(in srgb, var(--palette-red) 68%, var(--palette-black));
+  --sheet-off: var(--bg-subtle);
+  --sheet-off-text: var(--text-icon);
+}
+
+/* Клавиатура уже закрывает системную полосу. */
+:root .sheet-overlay[data-keyboard] {
+  --safe-bottom: 0px;
+  --sheet-bottom-gap: var(--space-3);
+}
+
+:root .sheet-overlay[data-pm] > .sheet {
+  --sheet-handle-center: var(--space-3);
+  --sheet-edge: var(--space-2);
+  outline: none;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* У эмодзи собственная панель с фоном и прокруткой. Ручка остаётся на поверхности листа. */
+:root .sheet-overlay[data-pm] > .sheet:has(.tf-diary-emoji-picker) {
+  background: var(--sheet-fill);
+}
+
+/* Под ручкой есть 24 px, область нажатия расширена в сторону затемнения. */
+:root .sheet-overlay[data-pm] > .sheet:not(.sheet--bare) > .sheet__close {
+  inset-block-start: calc(var(--sheet-handle-center) * 2 - var(--size-touch));
+  block-size: var(--size-touch);
+  inline-size: calc(var(--space-10) * 2);
+  align-items: end;
+  padding-bottom: calc(var(--sheet-handle-center) - var(--space-1) / 2);
+  color: var(--text-icon);
+  z-index: 3;
+}
+
+.sheet-overlay[data-pm] .sheet:not(.sheet--bare) > .sheet__close::before {
+  inline-size: var(--space-10);
+}
+
+/* У списков с закреплённым поиском/фильтрами ручка вписана в верхнее поле. */
+:root .sheet-overlay[data-pm] > .sheet:is(.filter-sheet, [data-with-tabs], .attach-sheet:not(.attach-sheet--menu)) {
+  --sheet-handle-center: var(--space-2);
+}
+
+.sheet-overlay[data-pm] .sheet :is(.sheet__heading, .frame-subtitle) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-wrap: pretty;
+}
+
+.sheet-overlay[data-pm] .sheet > .sheet__header + .sheet__body {
+  --fade-bottom: var(--sheet-edge);
+  --sheet-mask: linear-gradient(transparent, black var(--sheet-edge), black calc(100% - var(--fade-bottom)), transparent);
+  -webkit-mask-image: var(--sheet-mask);
+  mask-image: var(--sheet-mask);
+}
+
+.sheet-overlay[data-pm] .sheet > .sheet__header + .sheet__body:has(+ .sheet__format) {
+  --fade-bottom: 0px;
+}
+
+/* Половина зазора остаётся у неподвижной части даже в середине длинного списка. */
+.sheet-overlay[data-pm] .sheet > .sheet__header + .sheet__body:not(:has(> .sheet__message:only-child)) {
+  margin-block-start: var(--sheet-edge);
+  padding-block-start: calc(var(--sheet-gutter) - var(--sheet-edge));
+}
+
+.sheet-overlay[data-pm] .sheet > .sheet__body:has(+ .sheet__footer):not(:has(> .sheet__message:only-child)) {
+  margin-block-end: var(--sheet-edge);
+  padding-block-end: calc(var(--sheet-gutter) - var(--sheet-edge));
+}
+
+/* Вложенные сетки и многострочные поля сохраняют высоту, прокручивается весь блок. */
+.sheet-overlay[data-pm] .sheet:not(.sheet--bare, .filter-sheet) > .sheet__body > * {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.sheet-overlay[data-pm] .sheet .sheet__card:has(:is(input, textarea, [contenteditable="true"]):focus) {
+  box-shadow: inset 0 0 0 var(--hairline) var(--action-primary);
+}
+
+@media (max-width: 359px) {
+  .sheet-overlay[data-pm] .sheet .sheet__footer > .sheet__button {
+    padding-inline: var(--space-2);
+    font: var(--type-label);
+  }
+}
+
+.sheet-overlay[data-pm] .sheet .sheet__footer > .sheet__button:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.sheet-overlay[data-pm] .sheet > .sheet__close:focus-visible::before {
+  background: var(--palette-blue-pressed);
+  box-shadow: 0 0 0 var(--space-1) var(--bg-subtle);
+}
+
+.sheet-overlay[data-pm] .sheet .sheet__row:not(:first-child)::before {
+  display: block;
+  inset: 0 0 auto;
+  background: var(--divider);
+}
+
+.sheet-overlay[data-pm] .sheet .sheet__row {
+  padding-block: var(--space-2);
+}
+
+.sheet-overlay[data-pm] .sheet .gu-row__title {
+  font: var(--type-body);
+}
+
+.sheet-overlay[data-pm] .sheet :is(.sent-sheet__hint, .pf-note, .gu-hint) {
+  padding-inline: var(--space-1);
+  color: var(--text-secondary);
+  font: var(--type-help);
+}
+
+/* При повороте телефона и появлении клавиатуры учитываем реальную высоту над ней. */
+:root .sheet-overlay[data-pm]:has(> .sheet > .sheet__header) {
+  container: sheet-viewport / size;
+}
+
+@container sheet-viewport (max-height: 400px) {
+  .sheet-overlay[data-pm] > .sheet {
+    --sheet-top: calc(var(--safe-top) + var(--space-3));
+    --sheet-max-h: calc(100% - var(--sheet-top));
+    --sheet-bottom-gap: var(--space-2);
+    --sheet-action-height: var(--size-touch);
+  }
+
+  .sheet-overlay[data-pm] > .sheet.sheet--edit {
+    height: var(--sheet-max-h);
+  }
+
+  .sheet-overlay[data-pm] .sheet .sheet__footer > .sheet__button,
+  .sheet-overlay[data-pm] .sheet__format .rich-toolbar {
+    padding-block: var(--space-2);
+  }
+
+  .sheet-overlay[data-pm] .sheet .sheet__format + .sheet__footer {
+    padding-top: var(--space-2);
+  }
+}
+
+/* В очень низкой форме оставляем место для ввода и инструментов. */
+@container sheet-viewport (max-height: 280px) {
+  .sheet-overlay[data-pm] > .sheet:has(textarea, [contenteditable="true"]) > .sheet__header {
+    display: none;
+  }
 }

@@ -38,8 +38,13 @@ def check(page, base):
     page.goto(base)
     gear.click()
     verify(False)
+    sheet = page.get_by_role('dialog', name='Тема приложения')
+    expect(sheet.locator('.sheet__heading')).to_have_css('font-size', '20px')
+    expect(sheet.get_by_role('button', name='Готово')).to_have_css('height', '48px')
+    height = sheet.bounding_box()['height']
     switch('Ночная')
     verify(True)
+    assert sheet.bounding_box()['height'] == height
     expect(root).to_have_attribute('data-bg', '1')
     page.reload()
     expect(gear).to_be_visible()
@@ -52,11 +57,18 @@ def check(page, base):
     page.get_by_role('button', name='Без обоев').click()
     expect(root).to_have_attribute('data-bg', 'white')
     verify(True)
+    # На однотонном фоне цвет панели следует теме, расположение действий остаётся прежним.
+    sheet = page.get_by_role('dialog', name='Тема и фон')
+    close = sheet.get_by_role('button', name='Закрыть', exact=True)
+    expect(close).to_have_css('height', '48px')
+    night_fill = close.evaluate('el => getComputedStyle(el).backgroundColor')
     switch('Как в системе')
     page.emulate_media(color_scheme='light')
     verify(False)
+    expect(close).not_to_have_css('background-color', night_fill)
     page.emulate_media(color_scheme='dark')
     verify(True)
+    expect(close).to_have_css('background-color', night_fill)
     expect(root).to_have_attribute('data-bg', 'white')
 
     # Прямая ссылка при медленной загрузке приложения. Стили и HTML уже пришли.

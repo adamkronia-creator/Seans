@@ -152,8 +152,6 @@
   outline-offset: -2px; /* grid:ok — рамка внутри плитки */
 }
 
-/* Подпись на плитке «Загрузить» не нужна: камера, как в окне «Прикрепить» */
-
 .sheet.send-sheet.attach-sheet {
   --sheet-top: calc(var(--safe-top) + var(--size-bar) + var(--space-4));
 }
@@ -215,14 +213,9 @@
   max-width: 100%;
 }
 
-[data-pm] .sheet .chat-tools > .sheet__button {
-  flex: none;
-  min-height: var(--size-touch);
-}
-
 :root[data-bg='white'] .attach-sheet .at-card {
   overscroll-behavior: contain;
-  padding-bottom: calc(var(--sheet-gutter) + var(--safe-bottom));
+  padding-bottom: var(--sheet-bottom-gap);
 }
 
 :root[data-bg='white'] .attach-sheet :is(.at-tile, .at-photo, .at-row):focus-visible {
@@ -259,4 +252,14 @@
   :root[data-bg='white'] .attach-sheet .at-photos--empty .at-photo {
     height: var(--space-16);
   }
+}
+
+.at-photos--empty .at-photo--camera {
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.at-photo--camera span {
+  font: var(--type-label);
+  color: var(--sheet-secondary-text, var(--text-link));
 }

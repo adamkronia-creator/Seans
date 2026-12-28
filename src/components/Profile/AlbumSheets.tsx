@@ -52,16 +52,7 @@ export function CollectionNameSheet({ title, initial = '', editing, onClose, onS
     <Frame
       title={title}
       onClose={onClose}
-      footer={
-        <>
-          <button type="button" className="sheet__button" onClick={onClose}>
-            Отмена
-          </button>
-          <button type="button" className="sheet__button sheet__button--primary" disabled={!ready} onClick={() => onSave(name.trim())}>
-            {editing ? 'Сохранить' : 'Создать'}
-          </button>
-        </>
-      }
+      action={{ label: editing ? 'Сохранить' : 'Создать', disabled: !ready, run: () => onSave(name.trim()) }}
     >
       <section className="sheet__card frame-card">
         <label className="frame-label" htmlFor={`${uid}-name`}>
@@ -99,16 +90,7 @@ export function AlbumPhotosSheet({ albumId, onClose }: { albumId: string; onClos
     <Frame
       title="Фото в альбоме"
       onClose={onClose}
-      footer={
-        <>
-          <button type="button" className="sheet__button" onClick={onClose}>
-            Отмена
-          </button>
-          <button type="button" className="sheet__button sheet__button--primary" onClick={save}>
-            Готово{picked.length > 0 ? ` (${picked.length})` : ''}
-          </button>
-        </>
-      }
+      action={{ label: picked.length ? `Готово (${picked.length})` : 'Готово', run: save }}
     >
       {photos.length > 0 ? (
         <section className="sheet__card">
@@ -149,11 +131,7 @@ export function AlbumMoveSheet({ ids, onClose, onDone }: { ids: string[]; onClos
     <Frame
       title="В альбом"
       onClose={onClose}
-      footer={
-        <button type="button" className="sheet__button" onClick={onClose}>
-          Отмена
-        </button>
-      }
+      cancel="Отмена"
     >
       {albums.length > 0 ? (
         <section className="sheet__card pf-albums">

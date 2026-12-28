@@ -20,16 +20,7 @@ export function CommentsSheet({ photoId, onClose }: { photoId: string; onClose: 
     <Frame
       title="Комментарии"
       onClose={onClose}
-      footer={
-        <>
-          <button type="button" className="sheet__button" onClick={onClose}>
-            Закрыть
-          </button>
-          <button type="button" className="sheet__button sheet__button--primary" disabled={!text.trim()} onClick={send}>
-            Отправить
-          </button>
-        </>
-      }
+      cancel="Закрыть" action={{ label: 'Отправить', disabled: !text.trim(), run: send }}
     >
       {comments.length > 0 ? (
         <section className="sheet__card pf-comments">

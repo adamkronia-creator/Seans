@@ -1,4 +1,8 @@
 /* Окно «Настройки теста» под карточкой отправленного теста: строки «подпись — значение» в белой карточке */
+[data-pm] .sheet .sheet__card.sent-sheet__rows {
+  padding-block: 0;
+}
+
 .sent-sheet__rows {
   margin: 0;
   padding: 0;
@@ -20,25 +24,20 @@
   gap: var(--space-2);
   /* Значение переносится по словам, но самое длинное слово («Выключено») не сжимается и не залезает под название */
   min-width: min-content;
+  overflow-wrap: normal;
   color: var(--color-text-primary);
   font-size: var(--font-size-md);
   line-height: var(--line-height-md);
   text-align: right;
 }
 
-.sent-sheet__value--on {
-  color: var(--color-accent);
+.sent-sheet__value[data-enabled='true'] {
+  color: var(--sheet-secondary-text, var(--color-accent));
   font-weight: var(--font-weight-medium);
 }
 
-.sent-sheet__value--off {
+.sent-sheet__value[data-enabled='false'] {
   color: var(--color-text-caption);
-}
-
-.sent-sheet__icon {
-  flex-shrink: 0;
-  color: var(--color-accent);
-  font-size: var(--size-icon-sm);
 }
 
 .sent-sheet__hint {

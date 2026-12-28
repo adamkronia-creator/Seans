@@ -139,16 +139,7 @@ export function CropSheet({ file, title = 'Кадрирование', initial, o
       title={title}
       subtitle="Перетащите фото и измените масштаб"
       onClose={onCancel}
-      footer={
-        <>
-          <button type="button" className="sheet__button" onClick={onCancel}>
-            Отмена
-          </button>
-          <button type="button" className="sheet__button sheet__button--primary" disabled={size.w === 0} onClick={done}>
-            Готово
-          </button>
-        </>
-      }
+      action={{ label: 'Готово', disabled: size.w === 0, run: done }}
     >
       <div
         ref={stage}

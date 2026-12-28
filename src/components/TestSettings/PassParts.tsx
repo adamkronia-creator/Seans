@@ -7,51 +7,9 @@ import { TestHeader } from './TestHeader';
 import IconBackStep from '../../assets/icons/solar/alt-arrow-left.svg?react';
 import IconNextStep from '../../assets/icons/solar/alt-arrow-right.svg?react';
 import { Frame } from '../Frame/Frame';
-import { SheetOverlay } from '../EditSheet/SheetOverlay';
-import { useSheet } from '../EditSheet/useSheet';
 import { REGULATION_TITLE } from './FormPanel';
 import type { LibraryTask } from '../../data/library';
-import '../EditSheet/EditSheet.css';
 import './TestPass.css';
-
-/** Окно с вопросом и двумя кнопками: подтвердить сброс или завершение с пустыми полями */
-export function ConfirmSheet({
-  title,
-  text,
-  confirm,
-  cancel = 'Отмена',
-  onConfirm,
-  onClose,
-}: {
-  title: string;
-  text: string;
-  confirm: string;
-  cancel?: string;
-  onConfirm: () => void;
-  onClose: () => void;
-}) {
-  useSheet(onClose);
-  return (
-    <SheetOverlay onClose={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
-        <div className="sheet__header">
-          <h2 className="sheet__heading">{title}</h2>
-        </div>
-        <div className="sheet__body">
-          <p className="test-pass__confirm">{text}</p>
-        </div>
-        <div className="sheet__footer">
-          <button type="button" className="sheet__button" onClick={onClose}>
-            {cancel}
-          </button>
-          <button type="button" className="sheet__button sheet__button--primary" onClick={onConfirm}>
-            {confirm}
-          </button>
-        </div>
-      </div>
-    </SheetOverlay>
-  );
-}
 
 /** «Заполнено: 3 из 10» (у теста «Отвечено») и полоса: сколько уже сделано; «Сбросить» стоит справа, когда есть что сбрасывать */
 export function FillMeter({ label = 'Заполнено', done, total, onReset }: { label?: string; done: number; total: number; onReset?: () => void }) {
@@ -185,7 +143,6 @@ export function TaskStepMenu({ completed, steps, sections, active, stateTitle, o
   onClose: () => void;
   onReset?: () => void;
 }) {
-  const trigger = useRef(document.activeElement);
   const current = useRef<HTMLButtonElement>(null);
   const glide = useRef<Animation>();
   function select(step: TaskStep, target: HTMLButtonElement) {
@@ -199,16 +156,12 @@ export function TaskStepMenu({ completed, steps, sections, active, stateTitle, o
   }
   useLayoutEffect(() => {
     current.current?.focus();
-    return () => {
-      glide.current?.cancel();
-      if (trigger.current instanceof HTMLElement && trigger.current.isConnected) trigger.current.focus({ preventScroll: true });
-    };
+    return () => glide.current?.cancel();
   }, []);
 
   return (
-    <Frame title="Шаги задания" onClose={onClose} footer={onReset && (
-      <button type="button" className="sheet__button sheet__button--danger" onClick={onReset}>Сбросить ответы</button>
-    )}>
+    <Frame title="Шаги задания" onClose={onClose}
+      cancel={false} action={onReset && { label: 'Сбросить ответы', danger: true, run: onReset }}>
       <ol className="sheet__card task-step-menu">
         {steps.map((step, index) => {
           const done = completed.has(step);

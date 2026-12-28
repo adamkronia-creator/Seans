@@ -8,15 +8,13 @@ import type { Completion } from '../../data/resultMode';
 import { answerQuestion, finishRun, questionOrder, rememberQuestion, resetRun, useSelfRun } from '../../data/selfTest';
 import type { TestBlankData } from '../../data/testBlank';
 import { Toast } from '../Toast/Toast';
-import { useSheet } from '../EditSheet/useSheet';
 import { ClientIntro, testFacts } from './ClientParts';
 import { REGULATION_TITLE } from './FormPanel';
 import { TestDone } from './TestDone';
 import { ADVANCE_MS, JumpSheet, PassQuestion } from './TestPassSingle';
 import { feedback } from './usePassSwipe';
 import { useTestMotion } from './TestMotion';
-import { SheetOverlay } from '../EditSheet/SheetOverlay';
-import '../EditSheet/EditSheet.css';
+import { ConfirmSheet } from '../Frame/Frame';
 import './TestPass.css';
 
 /** Экран клиента: тест, присланный специалистом (или отправленный себе). Прохождение то же, что у специалиста, с сообщением и выбранным экраном завершения */
@@ -49,26 +47,10 @@ interface TestPassProps {
 }
 
 function ResetSheet({ answered, onConfirm, onClose }: { answered: number; onConfirm: () => void; onClose: () => void }) {
-  useSheet(onClose);
   return (
-    <SheetOverlay onClose={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label="Сбросить ответы">
-        <div className="sheet__header">
-          <h2 className="sheet__heading">Сбросить ответы?</h2>
-        </div>
-        <div className="sheet__body">
-          <p className="test-pass__confirm">Отмеченные ответы ({answered}) будут удалены, и тест придётся начать сначала.</p>
-        </div>
-        <div className="sheet__footer">
-          <button type="button" className="sheet__button" onClick={onClose}>
-            Отмена
-          </button>
-          <button type="button" className="sheet__button sheet__button--primary" onClick={onConfirm}>
-            Сбросить
-          </button>
-        </div>
-      </div>
-    </SheetOverlay>
+    <ConfirmSheet title="Сбросить ответы?" confirm="Сбросить" danger
+      text={`Отмеченные ответы (${answered}) будут удалены, и тест придётся начать сначала.`}
+      onClose={onClose} onConfirm={onConfirm} />
   );
 }
 

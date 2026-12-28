@@ -4,10 +4,8 @@ import { reducedMotion } from '../../utils/swipe';
 import { useEffect, useRef } from 'react';
 import { IconTestChevron } from '../icons';
 import type { TestBlankData } from '../../data/testBlank';
-import { useSheet } from '../EditSheet/useSheet';
 import { BlankQuestionBody, QuestionPanel } from './TestBlank';
-import { SheetOverlay } from '../EditSheet/SheetOverlay';
-import '../EditSheet/EditSheet.css';
+import { Frame } from '../Frame/Frame';
 import './TestPass.css';
 
 /** Пауза после ответа, прежде чем открыть следующий вопрос: выбранный вариант успевает подсветиться */
@@ -94,7 +92,6 @@ interface JumpSheetProps {
 
 /** Окно «Все вопросы»: строка «Инструкция» и сетка номеров; с ответом — синие, открытый обведён */
 export function JumpSheet({ total, answers, current, highlightMissing, rulesLabel, onPick, onRules, onClose, onReset }: JumpSheetProps) {
-  useSheet(onClose);
   const answered = Object.keys(answers).length;
   const glide = useRef<Animation>();
   const currentRef = useRef<HTMLButtonElement>(null);
@@ -118,56 +115,45 @@ export function JumpSheet({ total, answers, current, highlightMissing, rulesLabe
   }
   let emptyIndex = 0;
   return (
-    <SheetOverlay onClose={onClose}>
-      <div className="sheet pass-jump-sheet" role="dialog" aria-modal="true" aria-label="Все вопросы">
-        <div className="sheet__header">
-          <h2 className="sheet__heading">Все вопросы</h2>
-        </div>
-        <div className="sheet__body">
-          <ul className="ts-card">
-            <li>
-              <button type="button" className="ts-row ts-row--link pass-jump__rules" onClick={onRules}>
-                <span className="ts-row__link">{rulesLabel}</span>
-                <IconTestChevron className="ts-row__chevron" aria-hidden="true" />
-              </button>
-            </li>
-          </ul>
-          <section className="sheet__card pass-jump">
-            <p className="test-pass__hint">
-              Отвечено: {answered} из {total}. Галочкой отмечены вопросы с ответом, восклицательным знаком — пропущенные.
-            </p>
-            <ul className="pass-jump__grid">
-              {Array.from({ length: total }, (_, i) => {
-                const done = answers[i] !== undefined;
-                const missing = !done && (Boolean(highlightMissing) || i < current);
-                return (
-                  <li key={i}>
-                    <button
-                      type="button"
-                      ref={i === current ? currentRef : undefined}
-                      className={`pass-jump__cell${done ? ' pass-jump__cell--done' : ''}${i === current ? ' pass-jump__cell--current' : ''}`}
-                      aria-label={`Вопрос № ${i + 1}${done ? ', есть ответ' : missing ? ', пропущен' : ''}`}
-                      aria-current={i === current ? 'true' : undefined}
-                      data-missing={missing || undefined}
-                      style={{ animationDelay: Math.min(done ? i : emptyIndex++, 10) * 40 + 'ms' }}
-                      onClick={e => pick(e.currentTarget, i)}
-                    >
-                      {i === current && <span className="jump-focus" aria-hidden="true" />}
-                      {i + 1}
-                      <StepStatus done={done} missing={missing} />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        </div>
-        {onReset && (
-          <div className="sheet__footer">
-            <button type="button" className="sheet__button sheet__button--danger" onClick={onReset}>Сбросить ответы</button>
-          </div>
-        )}
-      </div>
-    </SheetOverlay>
+    <Frame title="Все вопросы" className="pass-jump-sheet" onClose={onClose}
+      cancel={false} action={onReset && { label: 'Сбросить ответы', danger: true, run: onReset }}>
+      <ul className="ts-card">
+        <li>
+          <button type="button" className="ts-row ts-row--link pass-jump__rules" onClick={onRules}>
+            <span className="ts-row__link">{rulesLabel}</span>
+            <IconTestChevron className="ts-row__chevron" aria-hidden="true" />
+          </button>
+        </li>
+      </ul>
+      <section className="sheet__card pass-jump">
+        <p className="test-pass__hint">
+          Отвечено: {answered} из {total}. Галочкой отмечены вопросы с ответом, восклицательным знаком — пропущенные.
+        </p>
+        <ul className="pass-jump__grid">
+          {Array.from({ length: total }, (_, i) => {
+            const done = answers[i] !== undefined;
+            const missing = !done && (Boolean(highlightMissing) || i < current);
+            return (
+              <li key={i}>
+                <button
+                  type="button"
+                  ref={i === current ? currentRef : undefined}
+                  className={`pass-jump__cell${done ? ' pass-jump__cell--done' : ''}${i === current ? ' pass-jump__cell--current' : ''}`}
+                  aria-label={`Вопрос № ${i + 1}${done ? ', есть ответ' : missing ? ', пропущен' : ''}`}
+                  aria-current={i === current ? 'true' : undefined}
+                  data-missing={missing || undefined}
+                  style={{ animationDelay: Math.min(done ? i : emptyIndex++, 10) * 40 + 'ms' }}
+                  onClick={e => pick(e.currentTarget, i)}
+                >
+                  {i === current && <span className="jump-focus" aria-hidden="true" />}
+                  {i + 1}
+                  <StepStatus done={done} missing={missing} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </Frame>
   );
 }

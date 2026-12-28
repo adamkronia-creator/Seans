@@ -3,7 +3,6 @@ import { LibraryFilterIcon } from './FilterIcons';
 import { FilterDock } from './SearchFilters';
 import { Chip } from '../Chip/Chip';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
-import { useSheet } from '../EditSheet/useSheet';
 import { countFilters, facetCounts, listIds, type Catalog, type Filters, type ViewQuery } from '../../data/libraryQuery';
 import '../EditSheet/EditSheet.css';
 import './LibraryFilters.css';
@@ -28,7 +27,6 @@ interface FilterSheetProps {
  * пункт, который даст ноль, недоступен. Внизу сразу видно итог («Показать 3 теста»), применяется по кнопке.
  */
 export function FilterSheet({ catalog, confirmWithCheck, view, scope, favorites, noun, onApply, onClose, onLeave }: FilterSheetProps) {
-  useSheet(onClose);
   const dockId = useId();
   const [draft, setDraft] = useState<Filters>(view.filters);
   const counts = useMemo(() => facetCounts(catalog, { ...view, filters: draft }, scope), [catalog, view, draft, scope]);
@@ -49,34 +47,35 @@ export function FilterSheet({ catalog, confirmWithCheck, view, scope, favorites,
     });
 
   return (
-    <SheetOverlay onClose={onClose} keyboardOverlay={confirmWithCheck}>
-      <div className="sheet filter-sheet" data-library-filters={confirmWithCheck ? '' : undefined} aria-owns={dockId} role="dialog" aria-modal="true" aria-label="Фильтры">
-        <div className="sheet__body">
-          {catalog.facets.map((facet) => (
-            <section key={facet.id} className="sheet__card filter-group" aria-label={facet.label}>
-              <h2 className="filter-group__title">
-                {confirmWithCheck && <LibraryFilterIcon kind={catalog.kind} facet={facet.id} />}
-                {facet.label}:
-              </h2>
-              <div className="filter-group__chips">
-                {facet.options.map((option) => {
-                  const on = (draft[facet.id] ?? []).includes(option.id);
-                  const count = counts[facet.id]?.[option.id] ?? 0;
-                  return (
-                    <Chip key={option.id} active={on} count={count} showZero={confirmWithCheck} ariaLabel={`${option.label}: ${count}`} disabled={!on && count === 0} onClick={() => toggle(facet.id, option.id)}>
-                      {option.label}
-                    </Chip>
-                  );
-                })}
-              </div>
-            </section>
-          ))}
-        </div>
+    <SheetOverlay title="Фильтры" className="filter-sheet" onClose={onClose}
+      keyboardOverlay={confirmWithCheck} libraryFilters={confirmWithCheck}
+      dock={{ id: dockId, node: (
+        <FilterDock id={dockId} total={total} noun={noun} canReset={countFilters(draft) > 0}
+          onReset={() => setDraft({})} onFilter={onClose} onLeave={onLeave}
+          onShow={apply} onDone={confirmWithCheck ? (draft === view.filters ? onClose : apply) : undefined}
+        />
+      ) }}>
+      <div className="sheet__body">
+        {catalog.facets.map((facet) => (
+          <section key={facet.id} className="sheet__card filter-group" aria-label={facet.label}>
+            <h2 className="filter-group__title">
+              {confirmWithCheck && <LibraryFilterIcon kind={catalog.kind} facet={facet.id} />}
+              {facet.label}:
+            </h2>
+            <div className="filter-group__chips">
+              {facet.options.map((option) => {
+                const on = (draft[facet.id] ?? []).includes(option.id);
+                const count = counts[facet.id]?.[option.id] ?? 0;
+                return (
+                  <Chip key={option.id} active={on} count={count} showZero={confirmWithCheck} ariaLabel={`${option.label}: ${count}`} disabled={!on && count === 0} onClick={() => toggle(facet.id, option.id)}>
+                    {option.label}
+                  </Chip>
+                );
+              })}
+            </div>
+          </section>
+        ))}
       </div>
-      <FilterDock id={dockId} total={total} noun={noun} canReset={countFilters(draft) > 0}
-        onReset={() => setDraft({})} onFilter={onClose} onLeave={onLeave}
-        onShow={apply} onDone={confirmWithCheck ? (draft === view.filters ? onClose : apply) : undefined}
-      />
     </SheetOverlay>
   );
 }

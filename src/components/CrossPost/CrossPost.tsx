@@ -128,45 +128,15 @@ export function CrossSheet({ chatId, post, network, owner, onRetry, onSettings, 
   const fits = planPublish({ text: post.text, photo }, [network])[0].fits;
   // Пока подключение не работает, причина — в нём, а не в самой отправке
   const reason = working ? (cross.failure ?? 'unknown') : (conn?.problem ?? 'not_connected');
+  const action = working && fits
+    ? { label: 'Повторить', run: onRetry }
+    : !working && owner ? { label: 'Подключения', run: onSettings } : undefined;
   return (
-    <Frame
-      title={crosspostLabel(cross)}
-      onClose={onClose}
-      footer={
-        <>
-          <button type="button" className="sheet__button" onClick={onClose}>
-            Закрыть
-          </button>
-          {working && fits && (
-            <button
-              type="button"
-              className="sheet__button sheet__button--primary"
-              onClick={() => {
-                onClose();
-                onRetry();
-              }}
-            >
-              Повторить
-            </button>
-          )}
-          {!working && owner && (
-            <button
-              type="button"
-              className="sheet__button sheet__button--primary"
-              onClick={() => {
-                onClose();
-                onSettings();
-              }}
-            >
-              Подключения
-            </button>
-          )}
-        </>
-      }
-    >
-      <p className="cross-sheet__text">{failureText(network, reason, limitOf(network, photo))}</p>
-      {!working && !owner && <p className="cross-sheet__note">Подключение настраивает владелец канала.</p>}
-      {working && !fits && <p className="cross-sheet__note">Измените пост (меню → «Изменить») и повторите отправку.</p>}
+    <Frame title={crosspostLabel(cross)} onClose={onClose} cancel="Закрыть"
+      action={action && { label: action.label, run: () => { onClose(); action.run(); } }}>
+      <p className="sheet__message">{failureText(network, reason, limitOf(network, photo))}</p>
+      {!working && !owner && <p className="sheet__hint">Подключение настраивает владелец канала.</p>}
+      {working && !fits && <p className="sheet__hint">Измените пост (меню → «Изменить») и повторите отправку.</p>}
     </Frame>
   );
 }

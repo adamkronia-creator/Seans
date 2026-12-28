@@ -12,7 +12,7 @@ import IconRecord from '../../assets/icons/solar/clipboard-text.svg?react';
 import IconDraft from '../../assets/icons/solar/pen-new-round.svg?react';
 import IconStop from '../../assets/icons/solar/close-circle.svg?react';
 import IconSettings from '../../assets/icons/solar/settings.svg?react';
-import { ConfirmSheet } from './PassParts';
+import { ConfirmSheet } from '../Frame/Frame';
 import { SettingsLinkRow } from './SettingsMaterials';
 import { SettingsPanel } from './SettingsPanels';
 import { TestHeader } from './TestHeader';

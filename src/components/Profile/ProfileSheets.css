@@ -48,7 +48,7 @@
 }
 
 .pf-note {
-  margin: calc(var(--space-2) * -1) var(--space-1) 0; /* пояснение под плиткой: 8 от неё при зазоре листа 16 */
+  margin: calc(var(--space-2) * -1) 0 0; /* пояснение под плиткой: 8 от неё при зазоре листа 16 */
   color: var(--color-text-caption);
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
@@ -65,13 +65,6 @@
   font-weight: var(--font-weight-medium);
 }
 
-.pf-confirm {
-  margin: 0;
-  padding: 0 var(--space-1);
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-md);
-  text-align: center;
-}
 
 /* В окне новой системы сетка — как галерея на странице профиля: поля карточки 12, плитки 4 между собой, скругление 8 (20 минус 12) */
 [data-pm] .pf-grid {

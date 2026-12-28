@@ -13,7 +13,8 @@ import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, setTaskRunS
 import { valuesFilled, JOURNAL_FORM, progressOf, TASK_DEADLINES, type PermanentRule, type TaskValues, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
 import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
-import { ConfirmSheet, FillMeter, PassStrip, TaskPassHeader, TaskStepMenu, entryStep, taskSteps, unfilledText, type TaskStep } from './PassParts';
+import { ConfirmSheet } from '../Frame/Frame';
+import { FillMeter, PassStrip, TaskPassHeader, TaskStepMenu, entryStep, taskSteps, unfilledText, type TaskStep } from './PassParts';
 import { TaskForm } from './TaskForm';
 import { REGULATION_TITLE } from './FormPanel';
 import { feedback, usePassSwipe } from './usePassSwipe';
@@ -226,7 +227,7 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
         <ConfirmSheet
           title="Сбросить написанное?"
           text="Всё, что вы написали, будет удалено, и задание придётся начать сначала."
-          confirm="Сбросить"
+          confirm="Сбросить" danger
           onClose={() => setSheet(null)}
           onConfirm={() => {
             resetProgress();

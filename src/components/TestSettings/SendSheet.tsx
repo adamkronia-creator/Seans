@@ -18,7 +18,6 @@ import { IconShareLine } from '../GroupUi/GroupIcons';
 import { Frame } from '../Frame/Frame';
 import { Chip } from '../Chip/Chip';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
-import { useSheet } from '../EditSheet/useSheet';
 import { pinSheetForExit } from '../../utils/exitAnimation';
 import { normalize } from '../../utils/ruText';
 import { SELF_ID } from '../../data/chats';
@@ -76,7 +75,6 @@ export function SendSheet(delivery: DeliveryProps) {
       if (overlay.isConnected) onClose();
     });
   };
-  useSheet(dismiss);
   useLayoutEffect(() => {
     const panel = sheet.current;
     const screen = document.querySelector('.screen[data-layer="top"]');
@@ -228,18 +226,17 @@ export function SendSheet(delivery: DeliveryProps) {
   });
 
   return (
-    <SheetOverlay onClose={dismiss}>
-      <div ref={sheet} className="sheet send-sheet send-sheet--delivery" aria-owns={dockId} data-with-tabs="" role="dialog" aria-modal="true" aria-label="Отправить">
-        <RecipientPager label="Папки чатов" placeholder={isWhiteBackground() ? 'Поиск по чатам' : 'Поиск чатов'} query={query} onQuery={setQuery}
-          pages={pages} index={index} onIndexChange={tab => setFolder(sections[tab].id)}
-          footer={linkError && <p className="task-hint send-tools__error" role="status">Не удалось подготовить ссылку на вариант</p>}>
-          {sections.map(({ id, name, color, ink }, tab) => (
-            <Chip key={id} follow tone="chat" active={tab === index}
-              paint={{ color, ink }} onClick={() => setFolder(id)}>{name}</Chip>
-          ))}
-        </RecipientPager>
-      </div>
-      <SendDock id={dockId} delivery={delivery} copy={copy} share={share} notice={notice} />
+    <SheetOverlay title="Отправить" className="send-sheet send-sheet--delivery" onClose={dismiss}
+      panelRef={sheet} withTabs
+      dock={{ id: dockId, node: <SendDock id={dockId} delivery={delivery} copy={copy} share={share} notice={notice} /> }}>
+      <RecipientPager label="Папки чатов" placeholder={isWhiteBackground() ? 'Поиск по чатам' : 'Поиск чатов'} query={query} onQuery={setQuery}
+        pages={pages} index={index} onIndexChange={tab => setFolder(sections[tab].id)}
+        footer={linkError && <p className="task-hint send-tools__error" role="status">Не удалось подготовить ссылку на вариант</p>}>
+        {sections.map(({ id, name, color, ink }, tab) => (
+          <Chip key={id} follow tone="chat" active={tab === index}
+            paint={{ color, ink }} onClick={() => setFolder(id)}>{name}</Chip>
+        ))}
+      </RecipientPager>
     </SheetOverlay>
   );
 }

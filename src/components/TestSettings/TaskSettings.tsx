@@ -15,7 +15,7 @@ import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
 import { SettingsLinkRow } from './SettingsMaterials';
 import { HelpContext } from '../OptionHelp/HelpScenes';
-import { RemovalSheet } from '../FolderMenu/FolderRemoval';
+import { ConfirmSheet } from '../Frame/Frame';
 import { TestHeader } from './TestHeader';
 import { TaskForm } from './TaskForm';
 import { TaskDownloadSheet } from './TaskDownloadSheet';
@@ -446,7 +446,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           ]} />
       )}
       {sheet === 'delete-variant' && deleteTarget && (
-        <RemovalSheet scene="variant" title="Удалить вариант задания?" text={`«${deleteTarget.title}» исчезнет из материалов задания безвозвратно.`}
+        <ConfirmSheet confirm="Удалить" danger title="Удалить вариант задания?" text={`«${deleteTarget.title}» исчезнет из материалов задания безвозвратно.`}
           onClose={() => setSheet(null)} onConfirm={() => {
             try {
               removeTaskVariant(deleteTarget);

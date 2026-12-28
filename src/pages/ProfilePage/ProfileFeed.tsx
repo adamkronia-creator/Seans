@@ -91,23 +91,21 @@ export function ProfileFeed({ kind, active }: { kind: Feed; active: boolean }) {
         <RemoveSheet title={remove + '?'} text="Восстановить запись будет нельзя." confirm="Удалить"
           onClose={() => setDeleting(false)} onConfirm={() => save(entries.filter(item => item.id !== draft.id))} />
       ) : (
-        <Frame title={draft.id ? edit : create} onClose={close} footer={
-          <>
-            <button type="button" className="sheet__button" onClick={close}>Отмена</button>
-            <button type="button" className="sheet__button sheet__button--primary"
-              disabled={!draft.text.trim() || (article && !draft.title.trim())}
-              onClick={() => {
-                const entry = { ...draft, title: draft.title.trim(), text: draft.text.trim() };
-                if (!entry.id || entry.id === 'example') entry.id = String(Date.now());
-                save(draft.id ? entries.map(item => item.id === draft.id ? entry : item) : [entry, ...entries]);
-              }}>Сохранить</button>
-          </>
-        }>
+        <Frame title={draft.id ? edit : create} onClose={close}
+          action={{
+            label: 'Сохранить',
+            disabled: !draft.text.trim() || (article && !draft.title.trim()),
+            run: () => {
+              const entry = { ...draft, title: draft.title.trim(), text: draft.text.trim() };
+              if (!entry.id || entry.id === 'example') entry.id = String(Date.now());
+              save(draft.id ? entries.map(item => item.id === draft.id ? entry : item) : [entry, ...entries]);
+            },
+          }}>
           {article && <FrameTextField label="Заголовок" value={draft.title} maxLength={150}
             onChange={title => setDraft({ ...draft, title })} rows={1} placeholder="Название статьи" />}
           <FrameTextField label="Текст" value={draft.text} rows={5} maxLength={article ? 20000 : 4000}
             onChange={text => setDraft({ ...draft, text })} placeholder={article ? 'Текст статьи' : 'Что нового?'} />
-          <p className="pf-confirm">{error ? 'Не удалось сохранить изменения. Проверьте свободное место.' : 'Запись сохранится только в этом браузере.'}</p>
+          <p className="sheet__message">{error ? 'Не удалось сохранить изменения. Проверьте свободное место.' : 'Запись сохранится только в этом браузере.'}</p>
           {draft.id && <button type="button" className="sheet__card pf-remove" onClick={() => setDeleting(true)}>{remove}</button>}
         </Frame>
       ))}

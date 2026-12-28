@@ -25,11 +25,11 @@
   block-size: var(--sheet-max-h);
 }
 
-.sheet-overlay > .sheet.send-sheet:has(> .sheet__close) {
+.sheet-overlay > .sheet.send-sheet:not(.attach-sheet--menu):has(> .sheet__close) {
   padding-block-start: 0;
 }
 
-[data-pm] .sheet:is(.sheet--bare, .send-sheet) > .sheet__close {
+[data-pm] .sheet:is(.sheet--bare, .send-sheet:not(.attach-sheet--menu)) > .sheet__close {
   inset-block-start: calc((var(--space-4) + var(--sheet-handle-area)) / -2);
 }
 
@@ -264,23 +264,8 @@
   text-align: center;
 }
 
-[data-pm] .send-sheet .send-sheet__batch {
-  padding-top: var(--space-4);
-}
-
-[data-pm] .send-sheet .send-sheet__batch .sheet__button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  border-radius: var(--radius-pill);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-  box-shadow: none;
-}
-
-[data-pm] .send-sheet .send-sheet__batch .sheet__button--primary {
-  background: var(--accent-gradient);
+[data-pm] .send-sheet > .sheet__footer {
+  padding-top: var(--sheet-gutter);
 }
 
 /* Над клавиатурой нет нижней системной полосы. Оставляем место хотя бы для одной строки. */

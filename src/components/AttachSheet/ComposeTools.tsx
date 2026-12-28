@@ -22,10 +22,8 @@ export function MediaReview({ files, onSend, onClose }: Close & {
   const [caption, setCaption] = useState('');
   const [items, setItems] = useState(files);
   const [error, setError] = useState('');
-  return <Frame title="Перед отправкой" onClose={onClose} footer={<>
-    <button className="sheet__button" onClick={onClose}>Отмена</button>
-    <button className="sheet__button sheet__button--primary" onClick={() => setError(onSend(items, caption.trim()) || '')}>Отправить</button>
-  </>}>
+  return <Frame title="Перед отправкой" onClose={onClose}
+    action={{ label: 'Отправить', run: () => setError(onSend(items, caption.trim()) || '') }}>
     <div className="sheet__card frame-card chat-tools">
       {error && <span role="alert">{error}</span>}
       {items.map((file, i) => <div key={i} className="chat-tools__row">
@@ -55,17 +53,20 @@ export function Replies({ onClose, insert }: Close & { insert: (text: string) =>
     try { sessionStorage.setItem(repliesKey, JSON.stringify(next)); }
     catch { setFailed(true); }
   };
-  return <Frame title="Быстрые ответы" onClose={onClose}>
-    <div className="sheet__card frame-card chat-tools">
+  const add = () => {
+    save([text.trim(), ...items.filter(t => t !== text.trim())]);
+    setText('');
+  };
+  return <Frame title="Быстрые ответы" onClose={onClose}
+    cancel={false} action={{ label: 'Добавить шаблон', disabled: !text.trim(), run: add }}>
+    {items.length > 0 && <div className="sheet__card chat-tools">
       {items.map(item => <div key={item} className="chat-tools__row">
         <button onClick={() => insert(item)}><ProseText text={item} /></button>
         <button aria-label="Удалить шаблон" onClick={() => save(items.filter(t => t !== item))}>×</button>
       </div>)}
+    </div>}
+    <div className="sheet__card frame-card chat-tools">
       <ProseInput className="frame-textarea" aria-label="Новый шаблон" placeholder="Новый шаблон" value={text} onChange={setText} />
-      <button className="sheet__button" disabled={!text.trim()} onClick={() => {
-        save([text.trim(), ...items.filter(t => t !== text.trim())]);
-        setText('');
-      }}>Добавить шаблон</button>
       {failed && <span role="alert">Не удалось сохранить шаблоны в браузере</span>}
     </div>
   </Frame>;
@@ -119,13 +120,15 @@ export function VoiceCapture({ onClose, review }: Close & { review: (file: File)
       if (alive.current) setState('failed');
     }
   }
-  return <Frame title="Голосовое сообщение" onClose={onClose}>
-    <div className="sheet__card frame-card chat-tools">
-      {state === 'failed' && <span role="alert">Проверьте доступ к микрофону и поддержку записи в браузере.</span>}
-      <button className="sheet__button sheet__button--primary" disabled={state === 'waiting'}
-        onClick={() => state === 'recording' ? recorder.current?.stop() : void start()}>
-        {state === 'recording' ? 'Остановить · ' + seconds + ' с' : state === 'waiting' ? 'Подключение…' : 'Начать запись'}
-      </button>
-    </div>
+  return <Frame title="Голосовое сообщение" onClose={onClose} cancel={false}
+    action={{
+      label: state === 'recording' ? 'Остановить · ' + seconds + ' с' : state === 'waiting' ? 'Подключение…' : 'Начать запись',
+      disabled: state === 'waiting',
+      run: () => state === 'recording' ? recorder.current?.stop() : void start(),
+    }}>
+    <p className="sheet__message" role={state === 'failed' ? 'alert' : undefined}>
+      {state === 'failed' ? 'Проверьте доступ к микрофону и поддержку записи в браузере.'
+        : 'Перед отправкой можно будет прослушать запись.'}
+    </p>
   </Frame>;
 }

@@ -31,13 +31,12 @@
 
 /* ---------- Окно с каруселью ---------- */
 
-/* У окна нет заголовка: название — подпись слайда. Иллюстрация идёт вплотную к скруглённому верху окна, как у Telegram (крестик лежит на ней),
-   поэтому у содержимого нет ни верхнего поля, ни затухания, ни зазоров: интервалы между иллюстрацией и подписью задают сами блоки */
+/* Заголовок слайда расположен под иллюстрацией. */
 [data-pm] .sheet.option-help-sheet {
   overflow: hidden;
 }
 
-[data-pm] .sheet.option-help-sheet .option-help-sheet__body {
+[data-pm] .sheet.option-help-sheet .sheet__body {
   gap: 0;
   padding-top: 0;
   -webkit-mask-image: none;
@@ -59,7 +58,7 @@
  * чтобы окно целиком помещалось без прокрутки (350 — всё в окне, кроме скриншота).
  */
 .oh {
-  --slide-w: min(332px, calc(100cqw - 56px), calc((100dvh - 350px) * 393 / 480));
+  --slide-w: min(332px, calc(100cqw - 56px), max(calc(var(--space-16) * 3), (100dvh - 350px) * 393 / 480));
   container-type: inline-size;
   margin-inline: calc(var(--space-4) * -1);
 }

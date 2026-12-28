@@ -1,8 +1,6 @@
 import { useId, useState } from 'react';
 import { IconTestChevronDown } from '../icons';
-import { SheetOverlay } from '../EditSheet/SheetOverlay';
-import { useSheet } from '../EditSheet/useSheet';
-import '../EditSheet/EditSheet.css';
+import { Frame } from '../Frame/Frame';
 import './TestSettings.css';
 import './ResultChoice.css';
 import './TestBlank.css';
@@ -50,29 +48,17 @@ export function FormOptions({ forms, value, title, format = same, onChange, disa
 
 /** Окно выбора формы бланка: пояснение, зачем форма нужна, как вопрос и варианты («Мужская» / «Женская») как ответы */
 function FormSheet({ forms, value, hint, title, format, onPick, onClose }: FormSheetProps) {
-  useSheet(onClose);
   return (
-    <SheetOverlay onClose={onClose}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label={title}>
-        <div className="sheet__header">
-          <h2 className="sheet__heading">{title}</h2>
+    <Frame title={title} onClose={onClose}
+      cancel="Закрыть">
+      <section className="sheet__card form-menu__card">
+        {/* Как вопрос и ответы при прохождении: подпись (если есть) — вопрос, варианты — радиокнопки в рамке выбора */}
+        <div className="form-menu__question">
+          {hint && <p className="blank-question__prompt">{hint}</p>}
+          <FormOptions forms={forms} value={value} title={title} format={format} onChange={onPick} />
         </div>
-        <div className="sheet__body">
-          <section className="sheet__card form-menu__card">
-            {/* Как вопрос и ответы при прохождении: подпись (если есть) — вопрос, варианты — радиокнопки в рамке выбора */}
-            <div className="form-menu__question">
-              {hint && <p className="blank-question__prompt">{hint}</p>}
-              <FormOptions forms={forms} value={value} title={title} format={format} onChange={onPick} />
-            </div>
-          </section>
-        </div>
-        <div className="sheet__footer">
-          <button type="button" className="sheet__button" onClick={onClose}>
-            Закрыть
-          </button>
-        </div>
-      </div>
-    </SheetOverlay>
+      </section>
+    </Frame>
   );
 }
 

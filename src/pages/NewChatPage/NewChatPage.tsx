@@ -15,11 +15,10 @@ import { useChipPill } from '../../utils/useChipPill';
 import { isWhiteBackground } from '../../utils/appearance';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import '../../components/TestSettings/TestDocument.css';
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { LineInput } from '../../components/LineInput/LineInput';
-import { Frame } from '../../components/Frame/Frame';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { Frame, FrameLineField } from '../../components/Frame/Frame';
 import { Card, ChosenChips, CONTACT_HINTS, ContactList, Field, groupContacts, matchContacts, PersonRow, PhotoField, RadioDot, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
-import { IconDotsV, IconQr, IconShareLine } from '../../components/GroupUi/GroupIcons';
+import { IconDotsV, IconShareLine } from '../../components/GroupUi/GroupIcons';
 import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
 import '../../components/TestSettings/TestSettings.css';
 import '../../components/TestSettings/TestSettings.pm.css';
@@ -308,6 +307,11 @@ function StartScreen() {
   );
 }
 
+const contactInput = {
+  name: 'nc-x', autoComplete: 'nope', autoCorrect: 'off', spellCheck: false,
+  'data-form-type': 'other', 'data-lpignore': 'true',
+};
+
 /** Окно «Новый контакт»: имя (обязательно), фамилия, телефон с кодом +7, синхронизация, добавление по QR */
 function NewContactSheet({ onClose, onCreate, onQr }: { onClose: () => void; onCreate: (name: string, surname: string, phone: string) => void; onQr: () => void }) {
   const [name, setName] = useState('');
@@ -316,81 +320,21 @@ function NewContactSheet({ onClose, onCreate, onQr }: { onClose: () => void; onC
   const [sync, setSync] = useState(false);
   const digits = phone.replace(/\D/g, '').slice(0, 10);
   const shown = [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean).join(' ');
-  const white = isWhiteBackground();
-  const dockId = useId();
   const create = () => onCreate(name, surname, digits);
-  const ready = name.trim() !== '';
   return (
-    <Frame
-      title="Новый контакт"
-      onClose={onClose}
-      dock={white ? { id: dockId, node: <ContactDock id={dockId} onClose={onClose} onCreate={create} ready={ready} /> } : undefined}
-      footer={!white && (
-        <button type="button" className="sheet__button sheet__button--primary" disabled={!ready} onClick={create}>
-          Создать контакт
-        </button>
-      )}
-    >
-      <div className="nc-fields">
-        <fieldset className={white && name ? 'nc-field nc-field--always' : 'nc-field'}>
-          <legend>Имя (обязательно)</legend>
-          <span className="nc-field__label" aria-hidden="true">
-            Имя (обязательно)
-          </span>
-          <LineInput aria-label="Имя" placeholder="Имя (обязательно)" value={name} maxLength={64} autoFocus name="nc-x" autoComplete="nope" autoCorrect="off" spellCheck={false} data-form-type="other" data-lpignore="true" onChange={(e) => setName(e.target.value)} />
-        </fieldset>
-        <fieldset className={white && surname ? 'nc-field nc-field--always' : 'nc-field'}>
-          <legend>Фамилия</legend>
-          <span className="nc-field__label" aria-hidden="true">
-            Фамилия<span className="nc-field__opt"> (необязательно)</span>
-          </span>
-          <LineInput aria-label="Фамилия" placeholder="Фамилия (необязательно)" value={surname} maxLength={64} name="nc-x" autoComplete="nope" autoCorrect="off" spellCheck={false} data-form-type="other" data-lpignore="true" onChange={(e) => setSurname(e.target.value)} />
-        </fieldset>
-        <fieldset className="nc-field nc-field--always">
-          <legend>Номер телефона</legend>
-          <span className="nc-field__label" aria-hidden="true">
-            Номер телефона
-          </span>
-          <span className="nc-field__code">+7</span>
-          <LineInput aria-label="Номер телефона" type="tel" inputMode="tel" placeholder="000 000 0000" value={shown} name="nc-x" autoComplete="nope" autoCorrect="off" spellCheck={false} data-form-type="other" data-lpignore="true" onChange={(e) => setPhone(e.target.value)} />
-        </fieldset>
+    <Frame title="Новый контакт" onClose={onClose}
+      action={{ label: 'Создать', run: create, disabled: !name.trim() }}>
+      <FrameLineField {...contactInput} label="Имя" placeholder="Обязательно" value={name}
+        aria-required autoFocus maxLength={64} onChange={(e) => setName(e.target.value)} />
+      <FrameLineField {...contactInput} label="Фамилия" placeholder="Необязательно" value={surname}
+        maxLength={64} onChange={(e) => setSurname(e.target.value)} />
+      <FrameLineField {...contactInput} label="Номер телефона" prefix="+7" type="tel" placeholder="000 000 0000" value={shown}
+        onChange={(e) => setPhone(e.target.value)} />
+      <div className="sheet__card nc-actions">
+        <SwitchRow symbol="phone" icon={<span className="nc-icon nc-icon--phone" />} title="Синхронизировать с телефоном" checked={sync} onChange={setSync} />
+        <Row icon={<span className="nc-icon nc-icon--qr" />} title="Добавить по QR-коду" chevron onClick={onQr} />
       </div>
-      {white ? (
-        <div className="sheet__card nc-actions">
-          <SwitchRow symbol="phone" icon={<span className="nc-icon nc-icon--phone" />} title="Синхронизировать с телефоном" checked={sync} onChange={setSync} />
-          <Row icon={<span className="nc-icon nc-icon--qr" />} title="Добавить по QR-коду" chevron onClick={onQr} />
-        </div>
-      ) : (
-        <>
-          <button type="button" className="nc-row" role="checkbox" aria-checked={sync} onClick={() => setSync(!sync)}>
-            <RadioDot on={sync} />
-            <span>Синхронизировать с телефоном</span>
-          </button>
-          <button type="button" className="nc-row nc-row--qr" onClick={onQr}>
-            <IconQr />
-            <span>Добавить по QR-коду</span>
-          </button>
-        </>
-      )}
     </Frame>
-  );
-}
-
-function ContactDock({ id, onClose, onCreate, ready }: {
-  id: string;
-  onClose: () => void;
-  onCreate: () => void;
-  ready: boolean;
-}) {
-  const [host, setHost] = useState<HTMLDivElement | null>(null);
-  useTabAction({ icon: 'done', label: 'Создать контакт', host, disabled: !ready, onClick: onCreate, onLeave: onClose });
-  return (
-    <div id={id} ref={setHost} className="action-dock nc-contact-dock" data-no-swipe="">
-      <div className="settings-actions">
-        <button type="button" onClick={onClose}>Отмена</button>
-        <button type="button" disabled={!ready} onClick={onCreate}>Создать</button>
-      </div>
-    </div>
   );
 }
 

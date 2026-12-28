@@ -14,7 +14,7 @@
 }
 
 /* При малой высоте листа оставляем три действия в один ряд над клавиатурой. */
-.sheet-overlay:has(> .folder-picker[data-with-tabs], > .nc-contact-dock) {
+.sheet-overlay:has(> .folder-picker[data-with-tabs]) {
   container: dock-viewport / size;
 }
 

@@ -14,7 +14,7 @@
 .nc-icon--phone { --row-icon: url('../../assets/icons/solar/smartphone.svg'); }
 .nc-icon--qr { --row-icon: url('../../assets/icons/solar/qr-code.svg'); }
 
-:root[data-bg='white'] [data-pm] {
+:root[data-bg='white'] [data-pm], .sheet-overlay[data-pm] {
   .nc-icon--phone { --icon-from: #50c8ff; --icon-to: #1762ef; }
   .nc-icon--qr { --icon-from: #36dca8; --icon-to: #008d91; }
   .nc-icon--group { --icon-from: #36dca8; --icon-to: #008d91; }
@@ -29,23 +29,6 @@
     .gu-row__title { font: var(--type-body); }
     .gu-row__chevron { color: var(--text-icon); }
   }
-
-  /* Окно добавления контакта открывается вне страницы, в портале. */
-  .nc-fields {
-    flex: none;
-    padding: var(--prose-inset);
-    border-radius: var(--radius-lg);
-    background: var(--sheet-tile);
-  }
-
-  .nc-field {
-    border-color: var(--divider);
-    &:focus-within { border-color: var(--action-primary); }
-  }
-
-  .nc-field__opt { margin-inline-start: var(--space-1); }
-  .nc-field--always .nc-field__opt,
-  .nc-field:focus-within .nc-field__opt { display: none; }
 }
 
 /* Только мастер создания в белой теме. Ширина колонки и рисунок те же, что у настроек. */
@@ -288,21 +271,6 @@
 .screen:has(.new-chat[data-emoji]) .tabbar,
 .new-chat[data-emoji] + .settings-actions {
   display: none;
-}
-
-/* Кнопки остаются неподвижными, даже когда лист нового контакта тянут вниз. */
-[data-pm] .sheet:has(+ .nc-contact-dock) {
-  padding-bottom: calc(var(--bottom-dock-top) + var(--size-touch));
-}
-
-.sheet-overlay.is-leaving[aria-hidden] .nc-contact-dock {
-  display: none;
-}
-
-@container dock-viewport (max-height: 380px) {
-  [data-pm] .sheet:has(+ .nc-contact-dock) {
-    padding-bottom: var(--bottom-dock-top);
-  }
 }
 
 /* Жесты остаются у SwipePager. При поиске и выборе меняется только содержимое текущего экрана. */

@@ -37,7 +37,6 @@ import {
 import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { Chip } from '../../components/Chip/Chip';
 import { SheetOverlay } from '../../components/EditSheet/SheetOverlay';
-import { useSheet } from '../../components/EditSheet/useSheet';
 import { normalize } from '../../utils/ruText';
 import { setFavorites, setTaskFavorites, useTaskFavorites, useTaskPinned, usePinned, useFavorites, LIBRARY, TASK_LIBRARY } from '../../data/library';
 import { goBack, goBackBy, guardBack, navigate } from '../../router';
@@ -247,7 +246,6 @@ interface PickProps {
  * Снять отметку тоже можно — так же, как убрать строку на самом экране. Применяется по «Готово».
  */
 function PickSheet({ scope, folder, entries, onClose }: PickProps) {
-  useSheet(onClose);
   const dockId = useId();
   const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set(folder.ids));
   const text = TEXTS[scope];
@@ -314,18 +312,15 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
     ),
   }));
   return (
-    <SheetOverlay onClose={onClose} keyboardOverlay>
-      <div className="sheet send-sheet folder-picker" data-with-tabs
-        aria-owns={dockId} role="dialog" aria-modal="true" aria-label={text.add}>
-        <RecipientPager picker label={text.selected} placeholder={text.search} query={query} onQuery={setQuery}
-          pages={pages} index={index} onIndexChange={setIndex}>
-          {groups.map(({ name, items }, tab) => (
-            <Chip key={name} follow paint={{}} tone="chat" active={tab === index}
-              count={tab === 0 || term ? undefined : items.length} onClick={() => setIndex(tab)}>{name}</Chip>
-          ))}
-        </RecipientPager>
-      </div>
-      <CollectionDock id={dockId} count={chosen.size} cancel={onClose} save={save} />
+    <SheetOverlay title={text.add} className="send-sheet folder-picker" onClose={onClose} withTabs keyboardOverlay
+      dock={{ id: dockId, node: <CollectionDock id={dockId} count={chosen.size} cancel={onClose} save={save} /> }}>
+      <RecipientPager picker label={text.selected} placeholder={text.search} query={query} onQuery={setQuery}
+        pages={pages} index={index} onIndexChange={setIndex}>
+        {groups.map(({ name, items }, tab) => (
+          <Chip key={name} follow paint={{}} tone="chat" active={tab === index}
+            count={tab === 0 || term ? undefined : items.length} onClick={() => setIndex(tab)}>{name}</Chip>
+        ))}
+      </RecipientPager>
     </SheetOverlay>
   );
 }

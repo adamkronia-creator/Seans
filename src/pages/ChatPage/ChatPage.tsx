@@ -3,6 +3,7 @@ import { CaseFeed } from '../../components/ChatCase/CaseFeed';
 import { prepareRemoval } from './removeMotion';
 import { createAttachmentUrl, hasDialogSaveError, retryDialogSave, takeMatch, useDialogSaveError } from '../../data/chatSession';
 import { Frame } from '../../components/Frame/Frame';
+import { ActionSheet } from '../../components/GroupUi/GroupUi';
 import IconHistory from '../../assets/icons/solar/history.svg?react';
 import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { prepareReaction } from './reactionMotion';
@@ -1500,17 +1501,15 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       )}
 
       {dates && (
-        <Frame title="Перейти к дате" onClose={() => setDates(false)}>
-          <div className="sheet__card frame-card chat-tools">
-            {groups.slice().reverse().map(group => group.messages.length > 0 && (
-              <button type="button" key={group.label} className="sheet__button" onClick={() => {
-                setDates(false);
-                closeSearch();
-                visit(group.messages[0].id);
-              }}>{chatDayLabel(group.label)}</button>
-            ))}
-          </div>
-        </Frame>
+        <ActionSheet title="Перейти к дате" onClose={() => setDates(false)}
+          actions={groups.slice().reverse().filter(group => group.messages.length > 0).map(group => ({
+            key: group.label,
+            label: chatDayLabel(group.label),
+            run: () => {
+              closeSearch();
+              visit(group.messages[0].id);
+            },
+          }))} />
       )}
       {versions && (
         <Frame title="История правок" onClose={() => setVersions(undefined)}>

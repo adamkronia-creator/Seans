@@ -468,10 +468,10 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     <button type="button" className="composer__round composer__attach" hidden={(!docked && hasText) || listening || !!edit} aria-label="Прикрепить"
       aria-haspopup={docked ? 'dialog' : undefined} aria-expanded={docked ? attaching : undefined}
       onMouseDown={docked ? e => e.preventDefault() : undefined}
-      onClick={() => {
+      onClick={(event) => {
         if (docked) {
           saveRange();
-          inputRef.current?.blur();
+          event.currentTarget.focus({ preventScroll: true });
           if (emojiOpen) setPanel(false);
         }
         setAttaching(true);
