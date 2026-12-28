@@ -1,5 +1,3 @@
-import { navigate } from '../../router';
-import SettingsIcon from '../../assets/icons/solar/settings.svg?react';
 import { materialAvatar, materialCover } from '../../utils/materialArt';
 import { RemovalDock } from '../../components/FolderMenu/FolderRemoval';
 import { getFolder } from '../../data/folders';
@@ -231,12 +229,6 @@ function LibraryList(p: ListProps) {
             selecting={p.selecting}
             onClick={p.onOpen}
             facts={facts}
-            action={catalog.kind === 'test' && id === 'smol' && !p.selecting && (
-              <button type="button" className="smol-settings-link" aria-label="Прототип настроек СМОЛ"
-                onClick={() => navigate('/tests/smol-settings')}>
-                <SettingsIcon aria-hidden="true" /><span>Прототип</span>
-              </button>
-            )}
             pinned={p.pinned.has(id)}
             selected={p.selected.includes(id)}
             onLongPress={p.onHold}

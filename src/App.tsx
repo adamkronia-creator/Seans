@@ -1,5 +1,5 @@
 import { ActivityReminder } from './components/TestSettings/ActivitySchedule';
-import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TabBar, type TabId } from './components/TabBar/TabBar';
 import { isWhiteBackground } from './utils/appearance';
 import { reducedMotion } from './utils/swipe';
@@ -36,8 +36,6 @@ import { goBack, keepTabbarOnNextShow, navigate, tabForPath, useRoute, type Docu
 import { useEdgeBack } from './utils/edgeBack';
 import { LayerContext, type TabAction } from './utils/layer';
 import type { TransitionKind } from './utils/transition';
-
-const SmolSettings = lazy(() => import('./pages/SmolSettings/SmolSettings'));
 
 /** Что показывает адрес: key один и тот же, пока на экране тот же экран, поэтому при смене слоёв он не рисуется заново */
 interface Screen {
@@ -366,17 +364,6 @@ export default function App() {
       return path === '/events' ? page('events', <EventsPage />, at, true) : page('messages', <MessagesPage />, at, true);
     }
     if (at === 'tests') {
-      if (path === '/tests/smol-settings') {
-        return {
-          key: 'tests/smol-settings',
-          pm: true,
-          build: () => (
-            <Suspense fallback={<main className="app__content" aria-busy="true" />}>
-              <SmolSettings onBack={() => goBack('/tests/')} />
-            </Suspense>
-          ),
-        };
-      }
       const folder = folderScreen(path, 'tests');
       if (folder) return folder;
       // /tests/<тест>: настройка теста из раздела «Психологические тесты»

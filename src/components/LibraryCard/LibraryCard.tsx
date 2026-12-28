@@ -38,7 +38,6 @@ interface LibraryCardProps {
   onClick?: (test: LibraryItem, origin: HTMLElement) => void;
   /** Строка сведений под описанием (у задания: «Дневник · КПТ · 5–7 мин на запись») — по ней материалы различают, не открывая */
   facts?: ReactNode;
-  action?: ReactNode;
   /** Закреплён: значок рядом с названием, в списке стоит выше остальных */
   pinned?: boolean;
   /** Материал выбран долгим нажатием */
@@ -48,7 +47,7 @@ interface LibraryCardProps {
 }
 
 /** Материал в ленте или сетке. Кнопка избранного действует независимо от открытия материала. */
-export function LibraryCard({ test, tile, hasVariant, cover, coverBadge, description, favorite, onFavoriteChange, selecting, onClick, facts, action, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
+export function LibraryCard({ test, tile, hasVariant, cover, coverBadge, description, favorite, onFavoriteChange, selecting, onClick, facts, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
   const { handlers, swallow } = useLongPress(onLongPress ? () => onLongPress(test) : undefined);
   const leavingPin = useLeavingMark(pinned);
   const newPin = useJustOn(pinned);
@@ -92,7 +91,6 @@ export function LibraryCard({ test, tile, hasVariant, cover, coverBadge, descrip
           </span>
         </button>
       )}
-      {action}
       <FavoriteButton plain title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />
     </li>
   );
