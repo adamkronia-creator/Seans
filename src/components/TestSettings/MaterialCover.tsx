@@ -17,14 +17,22 @@ export function MaterialCover({ item, completed = false, compact = false }: {
     if (!white) return;
     const page = ref.current?.closest<HTMLElement>('.test-settings__scroll');
     const header = page?.parentElement?.querySelector<HTMLElement>(':scope > .test-feed__bar');
-    if (!page || !header) return;
+    const image = ref.current?.querySelector<HTMLElement>('.material-cover__image');
+    if (!page || !header || !image) return;
+    let threshold = 0;
     const sync = () => {
-      const state = page.scrollTop > header.offsetHeight ? 'solid' : 'top';
+      const state = page.scrollTop >= threshold ? 'solid' : 'top';
       if (header.dataset.cover !== state) header.dataset.cover = state;
     };
-    sync();
+    const measure = () => {
+      // Нижний край иллюстрации встречается с нижней границей шапки.
+      threshold = image.offsetHeight - header.offsetHeight;
+      sync();
+    };
+    measure();
     page.addEventListener('scroll', sync, { passive: true });
-    const observer = new ResizeObserver(sync);
+    const observer = new ResizeObserver(measure);
+    observer.observe(image);
     observer.observe(header);
     return () => {
       observer.disconnect();

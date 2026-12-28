@@ -27,7 +27,18 @@ def check_cover(screen, scroller, reduced):
             return disc.borderRadius === '50%' && parseFloat(disc.width) > 0 &&
                 disc.backgroundColor !== 'rgba(0, 0, 0, 0)';
         }""")
-    scroller.evaluate('el => el.scrollTop = 90')
+    pill = header.locator('.material-heading').bounding_box()
+    avatar = header.locator('.avatar').bounding_box()
+    left = avatar['x'] - pill['x']
+    top = avatar['y'] - pill['y']
+    assert left == top == pill['height'] - top - avatar['height'] == 4
+    edge = image.bounding_box()['height'] - header.bounding_box()['height']
+    scroller.evaluate('''(el, y) => new Promise(resolve => {
+        el.scrollTop = y;
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    })''', edge - 12)
+    expect(header).to_have_attribute('data-cover', 'top')
+    scroller.evaluate('(el, y) => el.scrollTop = y', edge + 1)
     expect(header).to_have_css('background-color', 'rgb(255, 255, 255)')
     scroller.evaluate('el => el.scrollTop = 0')
     expect(header).to_have_css('background-color', transparent)
@@ -40,7 +51,7 @@ def check(page, base, task, reduced):
     tabs = feed.locator('.test-feed__links .chip')
     expect(tabs).to_have_count(3)
     heading = screen.locator('.material-heading')
-    expect(heading.locator('.avatar img')).to_have_css('width', '36px')
+    expect(heading.locator('.avatar img')).to_have_css('width', '42px')
     expect(heading.locator('.material-heading__status')).to_have_text('Настройка')
     title = heading.locator('h1')
     full = title.get_attribute('title')
