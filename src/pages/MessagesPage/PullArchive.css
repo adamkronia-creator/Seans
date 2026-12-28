@@ -28,7 +28,7 @@
 }
 
 /* Пока палец ведёт список, чат под ним уже не нажат. */
-.pull-archive[data-dragging] + .messages__rows .chat-item__button {
+.messages__list[data-dragging] .messages__rows .chat-item__button {
   background: transparent;
 }
 

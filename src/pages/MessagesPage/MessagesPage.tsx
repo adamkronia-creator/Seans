@@ -16,6 +16,8 @@ import { useToast } from '../../components/Toast/useToast';
 import { Chip } from '../../components/Chip/Chip';
 import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { folderPath, useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
+import { StoryStrip } from './StoryStrip';
+import { useDialogPull } from './useDialogPull';
 import { PullArchive } from './PullArchive';
 import { ChatsHeader } from './ChatsHeader';
 import { useChatSelection } from './ChatSelection';
@@ -27,7 +29,7 @@ import { getFolder, unreadInFolder, useFolderSections, useFolders } from '../../
 import { guardBack, navigate } from '../../router';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { centerChips } from '../../utils/centerChips';
-import { StoryViewer } from '../../components/Stories/Stories';
+import { StoryComposer, StoryViewer } from '../../components/Stories/Stories';
 import { isSeen, useStoryAuthors, type StoryAuthor } from '../../data/stories';
 import './MessagesPage.css';
 
@@ -177,14 +179,28 @@ export function MessagesPage() {
   }, []);
 
   const [storyOverlay, setStoryOverlay] = useState<StoryOverlay | null>(null);
-  const closeStory = () => setStoryOverlay(null);
-  const storyOpen = storyOverlay !== null;
+  const [composing, setComposing] = useState(false);
+  const closeStory = () => {
+    setStoryOverlay(null);
+    setComposing(false);
+  };
+  const storyOpen = composing || storyOverlay !== null;
   useEffect(() => {
-    if (storyOpen) return guardBack(() => setStoryOverlay(null));
-  }, [storyOpen]);
+    if (!storyOpen) return;
+    const unguard = guardBack(closeStory);
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && composing) closeStory();
+    };
+    window.addEventListener('keydown', escape);
+    return () => { unguard(); window.removeEventListener('keydown', escape); };
+  }, [storyOpen, composing]);
   const authors = useStoryAuthors();
   const storyAuthors = useMemo(() => new Map(authors.filter(({ stories }) => stories.length).map((author) => [author.id, author])), [authors]);
   const ownStory = storyAuthors.get('me');
+  const contacts = useMemo(() => chats.flatMap(chat => {
+    const author = storyAuthors.get(chat.id);
+    return author && !chat.archived ? [author] : [];
+  }), [chats, storyAuthors]);
 
   /** Страницы пейджера привязаны к номерам, поэтому когда папки добавили, убрали или переставили, пейджер строится заново */
   const order = filters.join('|');
@@ -296,18 +312,20 @@ export function MessagesPage() {
       syncSearch(list);
     }
   };
-  const openStory = useCallback((startId: string, anchor: HTMLElement) => {
+  const showStories = !searching && !selecting && !folderEditing;
+  useDialogPull(root, showStories, index, order, !lists[index]?.length);
+  const openStory = useCallback((startId: string, anchor: HTMLElement, fromHeader = false) => {
     if (!screen || !storyAuthors.has(startId)) return;
-    const queue = (lists[index] ?? []).flatMap(({ id }) => {
+    const queue = fromHeader ? [...contacts] : (lists[index] ?? []).flatMap(({ id }) => {
       const author = storyAuthors.get(id);
       return author ? [author] : [];
     });
-    if (ownStory && (filter === 'all' || startId === 'me')) queue.unshift(ownStory);
+    if (ownStory && (fromHeader || filter === 'all' || startId === 'me')) queue.unshift(ownStory);
     if (!queue.some(({ id }) => id === startId)) return;
     const from = anchor.getBoundingClientRect();
     const to = screen.getBoundingClientRect();
     setStoryOverlay({ queue, startId, origin: { x: from.left + from.width / 2 - to.left, y: from.top + from.height / 2 - to.top } });
-  }, [screen, storyAuthors, lists, index, filter, ownStory]);
+  }, [screen, storyAuthors, lists, index, filter, ownStory, contacts]);
 
   const pages = useMemo(
     () => filters.map((id, i) => ({
@@ -393,6 +411,10 @@ export function MessagesPage() {
   return (
     <section ref={setRoot} data-collections className="messages messages--dialogs" onScrollCapture={onListScroll} data-selecting={selecting ? '' : undefined} data-searching={searching ? '' : undefined}>
       <ChatsHeader
+        stories={showStories && (
+          <StoryStrip contacts={contacts} own={ownStory} onAdd={() => setComposing(true)}
+            onOpen={(id, anchor) => openStory(id, anchor, true)} />
+        )}
         chipsHost={chipsHost}
         chipsRef={chipsRef}
         inlineSearch={
@@ -459,6 +481,10 @@ export function MessagesPage() {
       )}
       <SwipePager key={order} index={index} pages={pages} onIndexChange={(i) => setFilter(filters[i])} onPosition={onPosition} onDrag={onDrag} onEdgeSwipe={(d) => switchTab(d > 0 ? 'profile' : 'tests', d > 0 ? 'slide-next' : 'slide-prev')} />
 
+      {screen && composing && createPortal(
+        <StoryComposer onClose={closeStory} onDone={() => { closeStory(); say('История опубликована'); }} />,
+        screen,
+      )}
       {screen && storyOverlay && createPortal(
         <StoryViewer {...storyOverlay} onClose={closeStory} />,
         screen,

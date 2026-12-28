@@ -38,29 +38,61 @@ def check(page, base, compact=False):
     top = page.locator('.screen[data-layer=top]')
     listing = top.locator('.swipe-pager__page:not([inert]) > .messages__list')
     row = listing.locator('.pull-archive')
+    strip = top.locator('.story-strip')
+    toggle = top.get_by_role('button', name='Истории', exact=True)
+    expect(toggle).to_have_attribute('aria-expanded', 'false')
+    expect(strip).to_have_css('height', '0px')
     expect(row).to_have_css('height', '0px')
     expect(top.locator('.chats-header__archive')).to_have_count(0)
     page.evaluate('document.fonts.ready')
     height = row.locator('.chat-item').evaluate('el => el.offsetHeight')
     opened = f'{height}px'
+    stories = strip.locator('.story-rail').evaluate('el => el.offsetHeight')
+    expanded = f'{stories}px'
     first = listing.locator('.messages__rows')
     initial = first.bounding_box()['y']
 
     drag(48, release=False)
-    partial_height = row.bounding_box()['height']
-    assert 0 < partial_height < height
+    partial_height = strip.bounding_box()['height']
+    assert 0 < partial_height < stories
+    expect(row).to_have_css('height', '0px')
     assert abs(first.bounding_box()['y'] - initial - partial_height) < 1
     touch('End')
+    expect(strip).to_have_css('height', '0px')
     expect(row).to_have_css('height', '0px')
 
-    drag(128, release=False)
+    # Оба порога за один жест. При отмене возвращаемся к исходному положению.
+    drag(242, release=False)
+    expect(strip).to_have_css('height', expanded)
     expect(row).to_have_attribute('data-ready', '')
     touch('Cancel')
+    expect(strip).to_have_css('height', '0px')
     expect(row).to_have_css('height', '0px')
+
+    drag(94)
+    expect(strip).to_have_css('height', expanded)
+    expect(toggle).to_have_attribute('aria-expanded', 'true')
+    expect(row).to_have_css('height', '0px')
+    assert abs(first.bounding_box()['y'] - initial - stories) < 1
+    maxim = strip.locator('.story-link').filter(has_text='Максим')
+    maxim.tap()
+    expect(top.locator('.story-view')).to_contain_text('Сегодня впервые за месяц выспался.')
+    top.locator('.story-view__close').tap()
+    expect(top.locator('.story-view')).to_have_count(0)
+    expect(maxim).to_have_attribute('aria-label', 'Истории: Максим Мартынов, непросмотренных 2')
+    strip.get_by_role('button', name='Добавить историю', exact=True).tap()
+    top.locator('.story-compose__field').fill('Доброе утро!')
+    top.get_by_role('button', name='Опубликовать', exact=True).tap()
+    strip.get_by_text('Моя история', exact=True).tap()
+    expect(top.locator('.story-view')).to_contain_text('Доброе утро!')
+    top.locator('.story-view__close').tap()
+    expect(top.locator('.story-view')).to_have_count(0)
+
+    # Второй жест начинает раскрывать архив сразу за историями.
     drag(128)
     expect(row).to_have_css('height', opened)
     expect(row).to_contain_text('Богдан Ермолаев')
-    assert abs(first.bounding_box()['y'] - initial - height) < 1
+    assert abs(first.bounding_box()['y'] - initial - stories - height) < 1
 
     if compact:
         expect(page.locator('html')).to_have_attribute('data-ink', 'light')
@@ -69,8 +101,12 @@ def check(page, base, compact=False):
         assert listing.evaluate('el => el.scrollHeight === el.clientHeight')
         drag(-110)
         expect(row).to_have_css('height', '0px')
+        expect(strip).to_have_css('height', expanded)
+        drag(-110)
+        expect(strip).to_have_css('height', '0px')
         page.keyboard.press('Tab')
         row.focus()
+        expect(strip).to_have_css('height', expanded)
         expect(row).to_have_css('height', opened)
         page.keyboard.press('Enter')
         expect(page).to_have_url(base + 'archive')
@@ -86,10 +122,12 @@ def check(page, base, compact=False):
         expect(top.locator('.archive__list')).to_contain_text('Богдан Ермолаев')
         top.get_by_role('button', name='Назад', exact=True).tap()
         expect(row).to_have_css('height', opened)
-        drag(-205)
+        drag(-295)
         expect(row).to_have_css('height', '0px')
+        expect(strip).to_have_css('height', '0px')
         assert listing.evaluate('el => el.scrollTop > 0')
         drag(130)
+        expect(strip).to_have_css('height', '0px')
         expect(row).to_have_css('height', '0px')
         listing.evaluate('el => { el.scrollTop = 0 }')
         page.wait_for_function("document.querySelector('.pull-archive').parentElement.scrollTop === 0")
@@ -97,9 +135,16 @@ def check(page, base, compact=False):
         expect(top.locator('.swipe-pager')).to_have_attribute('data-page', '1')
         expect(row).to_have_count(0)
         drag(115)
+        expect(strip).to_have_css('height', expanded)
         expect(page).to_have_url(base)
         drag(0, 154)
         expect(top.locator('.swipe-pager')).to_have_attribute('data-page', '0')
+        expect(strip).to_have_css('height', '0px')
+        expect(row).to_have_css('height', '0px')
+        drag(242)
+        expect(row).to_have_css('height', opened)
+        toggle.tap()
+        expect(strip).to_have_css('height', '0px')
         expect(row).to_have_css('height', '0px')
 
         # Архивирование обновляет имена и считает диалоги, даже если сообщений несколько.
@@ -109,14 +154,18 @@ def check(page, base, compact=False):
         expect(row).to_have_css('height', '0px')
         page.mouse.move(160, 300)
         page.mouse.down()
-        page.mouse.move(160, 440, steps=10)
+        page.mouse.move(160, 550, steps=10)
         page.mouse.up()
         expect(row).to_have_css('height', opened)
         expect(row).to_contain_text('Вера Филиппова')
         expect(row.locator('.badge')).to_have_text('1')
         page.mouse.wheel(0, 240)
         expect(row).to_have_css('height', '0px')
+        expect(strip).to_have_css('height', '0px')
         listing.evaluate('el => { el.scrollTop = 0 }')
+        page.mouse.wheel(0, -120)
+        expect(strip).to_have_css('height', expanded)
+        expect(row).to_have_css('height', '0px')
         page.mouse.wheel(0, -120)
         expect(row).to_have_css('height', opened)
     assert not errors, errors
@@ -135,4 +184,4 @@ if __name__ == '__main__':
             page.close()
         browser.close()
         server.shutdown()
-        print('OK — архив, сенсорные жесты, мышь, клавиатура и уменьшение движения')
+        print('OK — истории, архив, сенсорные жесты, мышь, клавиатура и уменьшение движения')

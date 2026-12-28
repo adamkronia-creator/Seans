@@ -1,0 +1,155 @@
+/* Сложенная лента занимает место слева от названия. При открытии
+   название возвращается в центр, кнопка остаётся над всей группой. */
+:root [data-pm] .messages--dialogs .chats-header .nav-row[data-section-header] .chats-header__task-heading:has(.story-toggle) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-self: center;
+  gap: var(--space-3);
+}
+
+.story-toggle {
+  width: var(--stack-size);
+  height: var(--size-touch);
+  border-radius: var(--radius-full);
+}
+
+.story-toggle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.story-toggle + h1, .story-strip {
+  /* Сначала миниатюры спускаются ниже заголовка, затем расходятся по горизонтали. */
+  --spread: clamp(0, calc((var(--unfold, 0) - .3) / .7), 1);
+}
+
+.story-toggle + h1 {
+  pointer-events: none;
+  translate: calc(-.5 * (var(--stack-size) + var(--space-3)) * var(--spread)) 0;
+}
+
+.story-strip {
+  --unfold: 0;
+  --fold: calc(1 - var(--unfold));
+  --portrait: var(--space-16);
+  --story-read: color-mix(in srgb, var(--text-icon) 60%, var(--bg-bar));
+  position: relative;
+  height: 0;
+  flex: none;
+  background: var(--glass-fill-header);
+  clip-path: inset(calc(-1 * var(--space-16)) 0 0);
+  pointer-events: none;
+}
+
+.story-rail {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-evenly;
+  padding: var(--space-1) var(--space-2) var(--space-3);
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.story-strip[data-open] .story-rail {
+  overflow-x: auto;
+  pointer-events: auto;
+  touch-action: pan-x pinch-zoom;
+}
+
+.story-cell {
+  position: relative;
+  flex: 0 0 clamp(80px, 23%, 96px);
+  min-width: 0;
+}
+
+.story-cell:nth-child(2) { z-index: 3; }
+.story-cell:nth-child(3) { z-index: 2; }
+.story-cell:nth-child(4) { z-index: 1; }
+
+.story-link {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+.story-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--portrait);
+  height: var(--portrait);
+  border-radius: 50%;
+  background: var(--bg-bar);
+  box-shadow: 0 0 0 2px var(--bg-bar);
+}
+
+.story-portrait[data-stack] {
+  transform: translate3d(calc(var(--from-x) * (1 - var(--spread))), calc(var(--from-y) * var(--fold) * var(--fold)), 0)
+    scale(calc(var(--from-scale) * (1 - var(--spread)) + var(--spread)));
+}
+
+.story-portrait:not([data-stack]) {
+  opacity: clamp(0, calc(var(--unfold) * 2 - .35), 1);
+  transform: translateY(calc(-1 * var(--space-12) * var(--fold))) scale(calc(.38 + .62 * var(--unfold)));
+}
+
+.story-arc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.story-portrait img {
+  position: relative;
+  width: calc(100% - var(--space-2));
+  height: calc(100% - var(--space-2));
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bg-bar);
+}
+
+.story-caption {
+  font: var(--type-caption);
+  line-height: var(--space-4);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: clamp(0, calc(var(--unfold) * 3 - 1.9), 1);
+  translate: 0 calc(-1 * var(--space-4) * var(--fold));
+}
+
+.story-plus {
+  position: absolute;
+  width: var(--space-5);
+  height: var(--space-5);
+  top: calc(var(--portrait) - var(--space-5));
+  left: calc(50% + var(--portrait) / 2 - var(--space-5));
+  border-radius: 50%;
+  color: var(--palette-white);
+  background: var(--accent-gradient-circle);
+  box-shadow: 0 0 0 2px var(--bg-bar);
+}
+
+.story-plus::before {
+  position: absolute;
+  content: '';
+  inset: var(--space-1);
+  background: linear-gradient(currentColor 0 0) center / 2px 100% no-repeat,
+              linear-gradient(currentColor 0 0) center / 100% 2px no-repeat;
+  border-radius: 50%;
+}
+
+button.story-plus { opacity: var(--unfold); }
+button.story-plus::after { content: ''; position: absolute; inset: calc(-1 * var(--space-2)); }
+
+@media (max-width: 355px) {
+  .story-strip { --portrait: calc(var(--space-12) + var(--space-2)); }
+  .story-cell { flex-basis: 25%; }
+  .story-caption { font-size: 11px; }
+}

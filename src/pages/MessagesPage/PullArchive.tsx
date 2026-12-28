@@ -1,8 +1,6 @@
-import { useRef } from 'react';
 import { Badge } from '../../components/Badge/Badge';
 import { useChats } from '../../data/chatStore';
 import { navigate } from '../../router';
-import { useArchivePull } from './useArchivePull';
 import './PullArchive.css';
 
 /** Стрелка опускается в коробку, крышка закрывается при переходе через порог. */
@@ -22,13 +20,11 @@ function ArchiveIcon() {
 }
 
 export function PullArchive() {
-  const button = useRef<HTMLButtonElement>(null);
   const archived = useChats().filter(chat => chat.archived);
   const unread = archived.filter(chat => chat.unread > 0).length;
-  useArchivePull(button);
 
   return (
-    <button ref={button} type="button" className="pull-archive chat-list" onClick={() => navigate('/archive')}>
+    <button type="button" className="pull-archive chat-list" onClick={() => navigate('/archive')}>
       <span className="chat-item chat-item__button">
         <ArchiveIcon />
         <span className="chat-item__body">

@@ -21,12 +21,13 @@ interface ChatsHeaderProps {
   aside?: ReactNode;
   inlineSearch: ReactNode;
   selection?: ReactNode;
+  stories?: ReactNode;
 }
 
 /** Общая шапка библиотеки и диалогов. При выборе меняется только верхняя строка. */
 export function ChatsHeader({
   chips, chipsRef, chipsHost, gallery = 'chats', heading = 'Диалоги', status, chipsLabel = 'Фильтр диалогов',
-  leading, aside, inlineSearch, selection,
+  leading, aside, inlineSearch, selection, stories,
 }: ChatsHeaderProps) {
   const [themeOpen, setThemeOpen] = useState(false);
   const wasSelecting = useRef(false);
@@ -59,6 +60,7 @@ export function ChatsHeader({
             </button>
           )}
           <div className="chats-header__task-heading">
+            {stories && <button type="button" className="story-toggle" aria-label="Истории" aria-expanded="false" data-no-press />}
             <h1 className="task-pass-header__title">{heading}</h1>
             {status && <span className="chats-header__status">{status}</span>}
           </div>
@@ -73,6 +75,7 @@ export function ChatsHeader({
           </div>
         </div>
       )}
+      {stories}
       {inlineSearch}
       {chips && (chipsHost ? createPortal(chipsRow, chipsHost) : chipsRow)}
       {themeOpen && (
