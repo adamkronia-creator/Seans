@@ -1,3 +1,4 @@
+import { materialAvatar } from '../../utils/materialArt';
 import { RecipientPager } from '../../components/TestSettings/RecipientPager';
 import { isWhiteBackground } from '../../utils/appearance';
 import { taskNote } from '../../data/taskNote';
@@ -222,7 +223,7 @@ function entriesOf(scope: FolderScope): Entry[] {
     note: scope === 'tasks' ? taskNote(item) : isWhiteBackground() ? item.description : item.catalogDescription ?? item.description,
     visual: (
       <span className="fp-icon">
-        <img src={item.icon} alt="" decoding="sync" />
+        <img src={materialAvatar(item)} alt="" decoding="sync" />
       </span>
     ),
   }));

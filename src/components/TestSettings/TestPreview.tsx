@@ -1,3 +1,4 @@
+import { materialCover } from '../../utils/materialArt';
 import { feedback } from './usePassSwipe';
 import { useTestMotion } from './TestMotion';
 import { useEffect, useRef, useState } from 'react';
@@ -52,6 +53,7 @@ interface TestPreviewProps extends Completion {
 export const PREVIEW_QUESTIONS = 5;
 
 export function TestPreview({ test, blank: fullBlank, blind, result, completionText, duration, message = '', initialStage = 'start', bare, screen, glass, onClose }: TestPreviewProps) {
+  const method = test.prototypeOf ?? test;
   const blank = screen ? { ...fullBlank, questions: fullBlank.questions.slice(0, PREVIEW_QUESTIONS) } : fullBlank;
   // Номер слепого теста в предпросмотре: время открытия настроек; у настоящего теста он ставится при отправке
   const [title] = useState(() => blindTitle());
@@ -95,7 +97,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
       else if (stage === 'progress' && delta > 0 && !last && picked[index] !== undefined) goTo(index + 1);
       else if (stage === 'progress' && delta < 0) toStage('start');
       else if ((stage === 'start' && delta > 0) || (stage === 'end' && delta < 0)) toStage('progress');
-    }, blind ? undefined : test.catalogCover ?? test.icon);
+    }, blind ? undefined : materialCover(test) ?? test.icon);
 
   return (
     <>
@@ -111,7 +113,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
         )}
 
         <div className="tp__phone test-document" data-smol-glass={glass || undefined} data-hscroll>
-          <TestWallpaper testId={blind ? undefined : test.id} />
+          <TestWallpaper testId={blind ? undefined : method.id} />
           <TestHeader onBack={onClose} test={test} client={{ blind, title }} status={stage === 'end' ? 'Завершение' : 'Прохождение'}
             progress={stage === 'end' ? undefined : {
               at: stage === 'start' ? 0 : index + 1, total, answered,
@@ -133,7 +135,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
                 onPick={onPick}
               />
             )}
-            {stage === 'end' && <TestDone material={blind ? undefined : test} data={conclusionFor(test.id)} preview result={result} completionText={completionText} />}
+            {stage === 'end' && <TestDone material={blind ? undefined : test} data={conclusionFor(method.id)} preview result={result} completionText={completionText} />}
           </div>
 
           {stage !== 'end' && (

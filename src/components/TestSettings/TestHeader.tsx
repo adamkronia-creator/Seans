@@ -1,3 +1,4 @@
+import { materialAvatar } from '../../utils/materialArt';
 import { Avatar } from '../Avatar/Avatar';
 import { isWhiteBackground } from '../../utils/appearance';
 import IconDocument from '../../assets/icons/solar/document-text.svg?react';
@@ -77,7 +78,7 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, progre
       </button>
       {isWhiteBackground() ? (
         <div className="material-heading">
-          {hidden ? <Avatar icon={<IconDocument aria-hidden="true" />} /> : <Avatar src={test.icon} />}
+          {hidden ? <Avatar icon={<IconDocument aria-hidden="true" />} /> : <Avatar src={materialAvatar(test)} />}
           <div className="material-heading__copy">
             <h1 className="test-feed__badge" title={title} aria-label={title}>{shortTitle(title)}</h1>
             <span className="material-heading__status">{status}</span>

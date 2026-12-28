@@ -368,7 +368,7 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
       {view === 'pass' && blank ? (
         <TestPass
           header={header}
-          material={live && passRequest?.blind ? undefined : test}
+          material={live && passRequest?.blind ? undefined : entry}
           runKey={runKey}
           testId={test.id}
           blank={blank}
@@ -479,7 +479,7 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
       )}
       {sheet === 'preview' && blank && (
         <PreviewSheet title={test.title} onClose={() => setSheet(null)}>
-          <TestPreview glass={glass} onClose={() => setSheet(null)} test={test} blank={blank} blind={blind} {...completionOptions(completion)} duration={data.duration} message={messageOn ? message : ''} screen />
+          <TestPreview glass={glass} onClose={() => setSheet(null)} test={entry} blank={blank} blind={blind} {...completionOptions(completion)} duration={data.duration} message={messageOn ? message : ''} screen />
         </PreviewSheet>
       )}
       {sheet === 'send' && (

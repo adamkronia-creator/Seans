@@ -1,3 +1,4 @@
+import { materialCover } from '../../utils/materialArt';
 import { attachmentSource } from '../../data/chatSession';
 import { ProseText } from '../Prose/ProseText';
 import Check from '../../assets/icons/solar/check.svg?react';
@@ -526,7 +527,7 @@ export function MessageBubble({
         <div className={`bubble bubble--${out ? 'out' : 'in'} bubble--last bubble--with-buttons bubble--tcard${body ? '' : ' bubble--tcard-bare'}${activeMatch ? ' bubble--match' : ''}`}>
           {material && (
             <div className="tcard__cover">
-              <img src={material.catalogCover ?? material.icon} alt="" loading="lazy" decoding="async" draggable={false} />
+              <img src={materialCover(material) ?? material.icon} alt="" loading="lazy" decoding="async" draggable={false} />
               {badge && <span className="tcard__badge">{badge}</span>}
             </div>
           )}

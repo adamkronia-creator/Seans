@@ -92,6 +92,15 @@ const ids = (catalog, scope, q) => listIds(catalog, q, scope, noFav).ids;
 const findTests = (query, filters, sort) => ids(tests, allTests, view(query, filters, sort));
 const findTasks = (query, filters, sort) => ids(tasks, allTasks, view(query, filters, sort));
 
+test('у каждого материала светлой библиотеки есть обложка, плитка и аватар', () => {
+  for (const { id } of [...lib.WHITE_TESTS, ...TASK_LIBRARY]) {
+    for (const format of ['covers', 'squares', 'avatars']) {
+      const file = path.join(root, 'src/assets/light', format, id + '.webp');
+      assert.ok(fs.statSync(file).size > 0, file);
+    }
+  }
+});
+
 test('светлый прототип СМОЛ доступен отдельно и сохраняет параметры методики', () => {
   const original = LIBRARY.find(item => item.id === 'smol');
   const copy = lib.WHITE_TESTS.find(item => item.id === 'smol-glass');

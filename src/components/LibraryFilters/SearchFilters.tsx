@@ -1,3 +1,4 @@
+import { materialCover } from '../../utils/materialArt';
 import { useRef, useState } from 'react';
 import { useListMotion } from '../../utils/listMotion';
 import { Badge } from '../Badge/Badge';
@@ -94,7 +95,7 @@ export function SearchTopics({ catalog, taskCovers }: { catalog: Catalog; taskCo
           return (
             <button type="button" className="hub-topic" key={option.id}
               onClick={() => toggleOption(catalog.kind, 'domain', option.id)}>
-              <img src={item.catalogCover ?? item.icon} alt="" />
+              <img src={materialCover(item) ?? item.icon} alt="" />
               <span>{option.label}</span>
             </button>
           );

@@ -195,7 +195,7 @@
 
 [data-pm] .catalog-library [data-material-feed] .test-card__avatar {
   height: auto;
-  aspect-ratio: 960 / 317;
+  aspect-ratio: var(--material-cover-ratio, 960 / 317);
   min-height: calc(2 * var(--space-16));
 }
 
@@ -371,15 +371,17 @@
   display: none;
 }
 
-/* При наличии обоих значков закрепление ставим под меткой варианта. */
+/* Оставляем середину рисунка открытой, а под значком варианта — место для закрепления. */
 :root[data-bg='white'] .test-tile .test-tile__variant ~ .task-pin {
-  top: auto;
-  bottom: var(--space-2);
+  top: calc(var(--tile-badge) + var(--space-3));
+  bottom: auto;
 }
 
-/* В узкой плитке подпись не должна перехватываться кнопкой избранного. */
 :root[data-bg='white'] .catalog-library .test-tile__badge {
-  translate: 0 max(0px, calc(var(--size-touch) + var(--tile-badge) / 2 - 50cqw));
+  align-self: end;
+  margin-bottom: var(--space-2);
+  line-height: var(--space-6);
+  font-size: min(var(--font-size-sm), 12cqw);
 }
 
 @media (max-width: 352px) {

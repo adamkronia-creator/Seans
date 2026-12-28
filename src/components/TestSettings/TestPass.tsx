@@ -1,3 +1,4 @@
+import { materialCover } from '../../utils/materialArt';
 import { PassActions } from './SettingsActions';
 import type { TestProgress } from './TestHeader';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
@@ -134,7 +135,7 @@ export function TestPass({ message, duration, header, testId, runKey, material, 
     if (delta < 0 && step >= 0) goTo(step - 1);
     if (delta > 0 && step < 0) start();
     else if (delta > 0 && step < total - 1 && run.answers[step] !== undefined) goTo(step + 1);
-  }, material?.catalogCover ?? material?.icon);
+  }, materialCover(material) ?? material?.icon);
 
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 

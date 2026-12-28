@@ -1,3 +1,4 @@
+import { materialAvatar, materialCover } from '../../utils/materialArt';
 import { RemovalDock } from '../../components/FolderMenu/FolderRemoval';
 import { getFolder } from '../../data/folders';
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
@@ -218,7 +219,7 @@ function LibraryList(p: ListProps) {
           <LibraryCard
             key={id}
             test={entry.item}
-            cover={illustratedFeed ? entry.item.catalogCover : undefined}
+            cover={illustratedFeed ? materialCover(entry.item) : undefined}
             tile={!illustratedFeed}
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
             description={illustratedFeed && catalog.kind === 'test' ? testCardDescription(id) : undefined}
@@ -609,7 +610,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   };
   const searchEntry = (id: string) => {
     const item = byItem.get(id)!;
-    return { id, name: item.title, image: item.icon };
+    return { id, name: item.title, image: materialAvatar(item) };
   };
   const pager = tabs ? {
     label: kind === 'task' ? 'Психологические подходы' : 'Время прохождения',

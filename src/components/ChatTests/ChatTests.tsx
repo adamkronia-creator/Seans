@@ -1,3 +1,4 @@
+import { materialCover } from '../../utils/materialArt';
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Badge } from '../Badge/Badge';
 import { chipGreen } from '../Chip/collectionPaint';
@@ -55,7 +56,7 @@ function DoneTaskRow({ item, onOpen, catalog = isWhiteBackground() }: { item: Ps
   const date = result?.info.date ?? item.date;
   const task = findLibraryTask(result?.taskId, own?.variant);
   if (catalog) {
-    return <ChatActivityCard item={item} kind="task" cover={task?.catalogCover} date={date}
+    return <ChatActivityCard item={item} kind="task" cover={materialCover(task)} date={date}
       badge={task && taskApproachLabel(task.id)} description={task?.catalogDescription ?? task?.description}
       details={result?.record ? `Запись № ${result.record}` : undefined} onOpen={() => onOpen(resultId)} />;
   }
@@ -189,7 +190,7 @@ export function ChatTests({
             key={item.id}
             kind="test"
             item={item}
-            cover={test?.catalogCover}
+            cover={materialCover(test)}
             badge={test?.abbr}
             date={item.fullDate || result?.info.date || item.date}
             result={result}
@@ -224,7 +225,7 @@ export function SelfTests({ onOpen }: { onOpen: (resultId: string) => void }) {
         const date = result?.data?.info.date ?? item.date;
         const test = LIBRARY.find((entry) => entry.id === result?.testId);
         return isWhiteBackground()
-          ? <ChatActivityCard key={item.id} item={item} kind="test" cover={test?.catalogCover} badge={test?.abbr}
+          ? <ChatActivityCard key={item.id} item={item} kind="test" cover={materialCover(test)} badge={test?.abbr}
               description={test?.catalogDescription} date={date} dateLabel="Пройден" onOpen={() => onOpen(item.id)} />
           : <StatusRow key={item.id} item={item} facts="Пройден" time={date} badgeLabel="Пройден" onOpen={(t) => onOpen(t.id)} />;
       }}
@@ -255,7 +256,7 @@ function useTaskAssignments(chatId: string) {
 
 function AssignmentCard({ entry, chatId }: { entry: ReturnType<typeof useTaskAssignments>[number]; chatId: string }) {
   const { item, task, message, details } = entry;
-  return <ChatActivityCard item={item} kind="task" cover={task.catalogCover} badge={taskApproachLabel(task.id)} dateLabel="Назначено" details={details}
+  return <ChatActivityCard item={item} kind="task" cover={materialCover(task)} badge={taskApproachLabel(task.id)} dateLabel="Назначено" details={details}
     onOpen={() => navigate(`/chat/${chatId}/journal/${message.id}`)} />;
 }
 
@@ -300,7 +301,7 @@ export function ChatTasks({
             key={item.id}
             kind="task"
             item={item}
-            cover={task?.catalogCover}
+            cover={materialCover(task)}
             badge={taskApproachLabel(taskId)}
             date={result?.info.date ?? item.records?.since ?? item.fullDate ?? item.date}
             description={task?.catalogDescription ?? task?.description}

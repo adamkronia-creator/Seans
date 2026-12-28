@@ -1,3 +1,4 @@
+import { materialAvatar } from '../../utils/materialArt';
 import { useId, useLayoutEffect, useRef } from 'react';
 import { reducedMotion } from '../../utils/swipe';
 import { flip } from '../../utils/flip';
@@ -140,7 +141,7 @@ export function LibrarySearchRow({ item, note, search, favorite, onFavorite, onO
         onClick={(event) => {
           if (!swallow(event)) onOpen(event.currentTarget);
         }}>
-        <img className="hub-picture" src={item.icon} alt="" draggable={false} />
+        <img className="hub-picture" src={materialAvatar(item)} alt="" draggable={false} />
         <span className="hub-caption">
           <strong><Highlight text={item.title} words={search?.words} /></strong>
           <span className="library-match__note"><Highlight text={note} words={search?.words} /></span>

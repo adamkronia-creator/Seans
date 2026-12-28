@@ -391,7 +391,7 @@
 
 :root[data-bg='white'] [data-pm] .chat-tests__catalog .test-card__avatar {
   height: auto;
-  aspect-ratio: 960 / 317;
+  aspect-ratio: var(--material-cover-ratio);
   min-height: calc(2 * var(--space-16));
 }
 

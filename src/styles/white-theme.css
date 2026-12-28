@@ -2,6 +2,7 @@
   /* У названия и превью одинаковый шаг строк, между ними ещё 2 px. */
   --list-title-leading: var(--line-height-sm);
   --list-copy-gap: calc(var(--space-1) / 2);
+  --material-cover-ratio: 16 / 9;
   --material-gap: var(--prose-inset);
   /* Текст на светлом стекле. Непрозрачные цвета не зависят от оттенка обоев. */
   --glass-text-heading: #152023;
