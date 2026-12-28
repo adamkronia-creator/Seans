@@ -16,6 +16,7 @@ import { useToast } from '../../components/Toast/useToast';
 import { Chip } from '../../components/Chip/Chip';
 import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { folderPath, useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
+import { PullArchive } from './PullArchive';
 import { ChatsHeader } from './ChatsHeader';
 import { useChatSelection } from './ChatSelection';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
@@ -46,6 +47,7 @@ type StoryOverlay = { queue: StoryAuthor[]; startId: string; origin: { x: number
 /** Чаты одного фильтра: страница пейджера со своей прокруткой. */
 const ChatList = memo(function ChatList({
   searchRow,
+  withArchive,
   chats,
   onOpen,
   onMenu,
@@ -60,6 +62,7 @@ const ChatList = memo(function ChatList({
   onClearQuery,
 }: {
   searchRow?: ReactNode;
+  withArchive: boolean;
   chats: Chat[];
   /** Публичные общие чаты и каналы, в которых вас нет, под строкой поиска: нажатие открывает страницу вступления */
   found: Chat[];
@@ -92,6 +95,7 @@ const ChatList = memo(function ChatList({
   return chats.length > 0 || found.length > 0 ? (
     <div ref={scroller} className="messages__list">
       {searchRow}
+      {withArchive && <PullArchive />}
       <ul ref={rows} className="chat-list messages__rows">
         {favorites && <ChatItem chat={favorites} onClick={onOpen} />}
         {others.map((chat) => {
@@ -318,6 +322,7 @@ export function MessagesPage() {
             )}
             <div className="sticky-tabs" data-no-page-swipe />
           </>}
+          withArchive={id === 'all' && !searching && !selecting && !folderEditing}
           chats={lists[i]}
           found={id === 'all' && folderFound ? folderFound : []}
           folderId={id === 'all' ? undefined : id}
@@ -333,7 +338,7 @@ export function MessagesPage() {
         />
       ),
     })),
-    [inList, searching, openSearch, filters, lists, tapChat, holdChat, sel.ids, folderQuery, folderFound, openFound, searchEverywhere, clearQuery, selecting, storyAuthors, openStory],
+    [inList, searching, folderEditing, openSearch, filters, lists, tapChat, holdChat, sel.ids, folderQuery, folderFound, openFound, searchEverywhere, clearQuery, selecting, storyAuthors, openStory],
   );
 
   // Свайп по самим чипсам: с «Все» вправо — в тесты, с последнего чипса влево — в профиль (по списку это делает пейджер)

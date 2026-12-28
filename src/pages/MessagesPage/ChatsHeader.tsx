@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
-import { IconArchiveMk, IconBellMk } from '../../components/ChatItem/ChatIcons';
+import { IconBellMk } from '../../components/ChatItem/ChatIcons';
 import Panels from '../../assets/icons/solar/widget.svg?react';
 import Right from '../../assets/icons/solar/alt-arrow-right.svg?react';
 import Settings from '../../assets/icons/solar/settings.svg?react';
@@ -65,9 +65,6 @@ export function ChatsHeader({
           <div className="task-pass-header__trailing">
             {aside ?? (
               <div className="chats-header__tools">
-                <button type="button" className="chats-header__action chats-header__archive" aria-label="Архивы" onClick={() => navigate('/archive')}>
-                  <IconArchiveMk />
-                </button>
                 <button type="button" className="chats-header__action" aria-label="События" onClick={() => navigate('/events')}>
                   <IconBellMk />
                 </button>

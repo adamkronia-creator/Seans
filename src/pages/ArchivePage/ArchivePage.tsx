@@ -14,7 +14,7 @@ import { useListMotion } from '../../utils/listMotion';
 import { ChatListLayout } from './ChatListLayout';
 
 /**
- * «Архивы», как в Telegram: отдельный экран со списком убранных чатов. Строка открывает чат, долгое нажатие возвращает его в список.
+ * «Архив», как в Telegram: отдельный экран со списком убранных чатов. Строка открывает чат, долгое нажатие возвращает его в список.
  * Экран на новой системе (data-pm), как «События»: фон-сцена позади, стеклянная шапка и «назад», строки без плашки.
  */
 export function ArchivePage() {
@@ -38,7 +38,7 @@ export function ArchivePage() {
   return (
     <section className="archive messages messages--dialogs">
       <ChatListLayout
-        title="Архивы"
+        title="Архив"
         subtitle={archived.length > 0 ? `${archived.length} ${plural(archived.length, ['чат', 'чата', 'чатов'])}` : 'Пока пусто'}
         placeholder="Поиск в архиве"
         query={query}
