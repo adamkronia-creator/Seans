@@ -19,7 +19,7 @@ def check_cover(screen, scroller, reduced):
     transparent = 'rgba(0, 0, 0, 0)'
     expect(image).to_be_visible()
     expect(header).to_have_css('background-color', transparent)
-    expect(header).to_have_css('transition-duration', '0s' if reduced else '0.18s, 0.18s')
+    expect(image).to_have_css('border-radius', '0px')
     assert abs(image.bounding_box()['y'] - header.bounding_box()['y']) < 1
     for button in ['.test-feed__back', '.lib-card__favorite']:
         assert header.locator(button).evaluate("""el => {
@@ -32,16 +32,28 @@ def check_cover(screen, scroller, reduced):
     left = avatar['x'] - pill['x']
     top = avatar['y'] - pill['y']
     assert left == top == pill['height'] - top - avatar['height'] == 4
-    edge = image.bounding_box()['height'] - header.bounding_box()['height']
-    scroller.evaluate('''(el, y) => new Promise(resolve => {
-        el.scrollTop = y;
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-    })''', edge - 12)
-    expect(header).to_have_attribute('data-cover', 'top')
-    scroller.evaluate('(el, y) => el.scrollTop = y', edge + 1)
-    expect(header).to_have_css('background-color', 'rgb(255, 255, 255)')
-    scroller.evaluate('el => el.scrollTop = 0')
-    expect(header).to_have_css('background-color', transparent)
+    # Считываем заливку на следующем кадре без ожидания таймера анимации.
+    edge = round(image.bounding_box()['height'] - header.bounding_box()['height'])
+    alpha = scroller.evaluate("""async (el, edge) => {
+        const bar = el.parentElement.querySelector('.test-feed__bar');
+        const ctx = document.createElement('canvas').getContext('2d');
+        const samples = [];
+        for (const gap of [72, 36, 16, 0, 36, edge]) {
+            el.scrollTop = edge - gap;
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            ctx.clearRect(0, 0, 1, 1);
+            ctx.fillStyle = getComputedStyle(bar).backgroundColor;
+            ctx.fillRect(0, 0, 1, 1);
+            samples.push(ctx.getImageData(0, 0, 1, 1).data[3]);
+        }
+        return samples;
+    }""", edge)
+    assert alpha[0] == alpha[-1] == 0 and alpha[3] == 255, alpha
+    assert alpha[1] == alpha[4], alpha
+    if reduced:
+        assert alpha[1:3] == [0, 0], alpha
+    else:
+        assert 0 < alpha[1] < alpha[2] < 255, alpha
 
 
 def check(page, base, task, reduced):

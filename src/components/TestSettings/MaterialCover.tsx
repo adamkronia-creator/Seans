@@ -20,13 +20,21 @@ export function MaterialCover({ item, completed = false, compact = false }: {
     const image = ref.current?.querySelector<HTMLElement>('.material-cover__image');
     if (!page || !header || !image) return;
     let threshold = 0;
+    let fadeDistance = 0;
     const sync = () => {
-      const state = page.scrollTop >= threshold ? 'solid' : 'top';
+      const remaining = threshold - page.scrollTop;
+      const state = remaining <= 0 ? 'solid' : remaining >= fadeDistance ? 'top' : 'fade';
       if (header.dataset.cover !== state) header.dataset.cover = state;
+      if (state === 'fade') {
+        // Плавное начало и завершение без задержки при быстрой прокрутке.
+        const t = 1 - remaining / fadeDistance;
+        header.style.setProperty('--cover-opacity', 100 * t * t * (3 - 2 * t) + '%');
+      }
     };
     const measure = () => {
       // Нижний край иллюстрации встречается с нижней границей шапки.
       threshold = image.offsetHeight - header.offsetHeight;
+      fadeDistance = Math.min(header.offsetHeight, threshold / 2);
       sync();
     };
     measure();
@@ -38,6 +46,7 @@ export function MaterialCover({ item, completed = false, compact = false }: {
       observer.disconnect();
       page.removeEventListener('scroll', sync);
       delete header.dataset.cover;
+      header.style.removeProperty('--cover-opacity');
     };
   }, [white]);
 
