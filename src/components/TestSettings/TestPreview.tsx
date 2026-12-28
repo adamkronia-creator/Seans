@@ -1,3 +1,4 @@
+import { MaterialCover } from './MaterialCover';
 import { materialCover } from '../../utils/materialArt';
 import { feedback } from './usePassSwipe';
 import { useTestMotion } from './TestMotion';
@@ -122,6 +123,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
             }} />
           <div className="test-settings__scroll tp__screen test-run" data-finished={stage === 'end'}
             onKeyDownCapture={() => window.clearTimeout(advance.current)} {...swipe} key={stage === 'progress' ? index : stage} ref={screenRef}>
+            {!blind && stage !== 'end' && <MaterialCover item={test} compact={stage === 'progress'} />}
             {stage === 'start' && <ClientIntro message={message} rules={blank.rules} facts={testFacts(total, duration)} />}
             {stage === 'progress' && (
               <PassQuestion

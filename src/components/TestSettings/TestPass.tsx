@@ -1,3 +1,4 @@
+import { MaterialCover } from './MaterialCover';
 import { materialCover } from '../../utils/materialArt';
 import { PassActions } from './SettingsActions';
 import type { TestProgress } from './TestHeader';
@@ -197,6 +198,7 @@ export function TestPass({ message, duration, header, testId, runKey, material, 
       {header(finished ? undefined : { at: step + 1, total, answered, onOpen: openAll })}
       <div className="test-settings__scroll test-run" data-finished={!!finished} key={finished ? 'thanks' : step} ref={scrollRef}
         onKeyDownCapture={() => window.clearTimeout(advance.current)} {...swipe}>
+        {!finished && material && <MaterialCover item={material} compact={step >= 0} />}
         {finished && client ? (
           <TestDone material={material} data={finished.data} previous={finished.previous} result={client.result} completionText={client.completionText} />
         ) : step < 0 ? (

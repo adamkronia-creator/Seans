@@ -4,7 +4,7 @@ import { isWhiteBackground } from '../../utils/appearance';
 import { useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent, type ReactNode } from 'react';
 import { type LibraryItem } from '../../data/library';
 import { edgeTouch, reducedMotion, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
-import { CompletionCover } from './CompletionCover';
+import { MaterialCover } from './MaterialCover';
 import { TestHeader } from './TestHeader';
 import { Chip } from '../Chip/Chip';
 import { useChipPill } from '../../utils/useChipPill';
@@ -41,14 +41,14 @@ interface FeedProps extends FeedNavigation {
 
 export function TestSettingsFeed({ setup, description, materials, locked, ...navigation }: FeedProps) {
   const sentTitle = navigation.kind === 'task' ? 'Отправленное задание' : 'Отправленный тест';
-  return <TestFeed {...navigation} phase={locked ? sentTitle : 'Настройка'} hideCover sections={[
+  return <TestFeed {...navigation} phase={locked ? sentTitle : 'Настройка'} settings sections={[
     ['Настройки', setup], ['Описание', description], ['Материалы', materials],
   ]} />;
 }
 
-export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBack, sections, endAnchor }: FeedNavigation & {
+export function TestFeed({ test, kind = 'test', phase, settings, position, onBack, sections, endAnchor }: FeedNavigation & {
   phase: string;
-  hideCover?: boolean;
+  settings?: boolean;
   sections: [string, ReactNode][];
   /** Начало заключительной части может находиться в последней записи бланка. */
   endAnchor?: (previous: HTMLElement) => HTMLElement | undefined;
@@ -148,7 +148,7 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBa
       page.removeEventListener('keydown', interrupt);
       observer.disconnect();
     };
-  }, [position, hideCover, indexed, endAnchor]);
+  }, [position, settings, indexed, endAnchor]);
 
   function jump(index: number) {
     const page = scroll.current;
@@ -213,7 +213,7 @@ export function TestFeed({ test, kind = 'test', phase, hideCover, position, onBa
           }
         }}>
         <div className="test-feed__intro">
-          {!hideCover && <CompletionCover item={test} />}
+          <MaterialCover item={test} completed={!settings} />
         </div>
         {indexed && <nav className="test-feed__links" aria-label={kind === 'task' ? 'Разделы задания' : 'Разделы теста'}>
           <div ref={nav} data-hscroll={white || undefined} className="screen-header__chips ts-settings-chips">

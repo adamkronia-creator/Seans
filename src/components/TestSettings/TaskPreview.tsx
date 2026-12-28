@@ -1,3 +1,4 @@
+import { MaterialCover } from './MaterialCover';
 import { isWhiteBackground } from '../../utils/appearance';
 import { useTaskProgress } from './useTaskProgress';
 import { baseExercise, Exercise, ExerciseFinish, useExerciseMotion } from './TaskMotion';
@@ -53,7 +54,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
     <div id="preview" className="tp tp--inline">
       <div className="tp__phone test-document task-document" data-hscroll>
         <TestWallpaper testId={task.variantBaseId ?? task.id} />
-        {compact ? (
+        {compact || isWhiteBackground() ? (
           <TaskPassHeader task={task} subtitle={finished ? 'Завершение' : 'Прохождение'} onBack={onClose} progress={finished ? undefined : stepProgress} />
         ) : (
           <>
@@ -62,6 +63,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
           </>
         )}
         <div ref={scroll} className="test-settings__scroll task-form-page tp__screen exercise-stage" key={finished ? 'thanks' : step} {...swipe}>
+          {!finished && <MaterialCover item={task} compact={step !== 'rules'} />}
           {finished ? (
             <TaskDone material={task} art={<ExerciseFinish id={task.id} values={values} />} text={options.completionText} record={permanent ? 1 : undefined} limit={permanent?.limit} />
           ) : step === 'rules' ? (

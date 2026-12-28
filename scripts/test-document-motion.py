@@ -13,6 +13,26 @@ class StaticFiles(SimpleHTTPRequestHandler):
         pass
 
 
+def check_cover(screen, scroller, reduced):
+    header = screen.locator('.test-feed__bar')
+    image = scroller.locator('.material-cover__image')
+    transparent = 'rgba(0, 0, 0, 0)'
+    expect(image).to_be_visible()
+    expect(header).to_have_css('background-color', transparent)
+    expect(header).to_have_css('transition-duration', '0s' if reduced else '0.18s, 0.18s')
+    assert abs(image.bounding_box()['y'] - header.bounding_box()['y']) < 1
+    for button in ['.test-feed__back', '.lib-card__favorite']:
+        assert header.locator(button).evaluate("""el => {
+            const disc = getComputedStyle(el, '::after');
+            return disc.borderRadius === '50%' && parseFloat(disc.width) > 0 &&
+                disc.backgroundColor !== 'rgba(0, 0, 0, 0)';
+        }""")
+    scroller.evaluate('el => el.scrollTop = 90')
+    expect(header).to_have_css('background-color', 'rgb(255, 255, 255)')
+    scroller.evaluate('el => el.scrollTop = 0')
+    expect(header).to_have_css('background-color', transparent)
+
+
 def check(page, base, task, reduced):
     page.goto(base + ('tasks/worry' if task else 'tests/itt'))
     screen = page.locator('.screen[data-layer=top]').last
@@ -28,6 +48,7 @@ def check(page, base, task, reduced):
     expect(title).to_have_css('white-space', 'nowrap')
     expect(title).to_have_css('text-overflow', 'ellipsis')
     page.evaluate('document.fonts.ready')
+    check_cover(screen, feed, reduced)
     switch = feed.locator('.settings-switch button').first
     initial = switch.get_attribute('aria-checked')
     switch.click()
@@ -49,6 +70,7 @@ def check(page, base, task, reduced):
     expect(blank).to_be_visible()
     expect(heading.locator('.material-heading__status')).to_have_text('Бланк задания' if task else 'Бланк тестирования')
     page.wait_for_timeout(460)
+    check_cover(screen, blank, reduced)
     # При чтении следующая карточка появляется один раз. В режиме уменьшения
     # движения её содержимое доступно сразу, без анимации.
     card = blank.locator('.tf-entry-panel').nth(3)
@@ -69,9 +91,11 @@ def check(page, base, task, reduced):
         expect(answer.locator('input')).to_be_checked()
     screen.locator('.test-feed__back').click()
     expect(links.first).to_be_visible()
+    expect(screen.locator('.test-feed__bar')).to_have_css('background-color', 'rgb(255, 255, 255)')
     assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
     links.nth(1).click()
     expect(screen.locator('.test-report')).to_be_visible()
+    check_cover(screen, feed, reduced)
     if not task:
         tabs.nth(1).click()
         page.wait_for_timeout(390)
@@ -122,7 +146,10 @@ def check(page, base, task, reduced):
         blind = preview.locator('.material-heading')
         expect(blind.locator('.avatar__icon')).to_be_visible()
         expect(blind.locator('img')).to_have_count(0)
+        expect(preview.locator('.material-cover')).to_have_count(0)
         assert full not in blind.evaluate('el => el.outerHTML')
+    else:
+        expect(preview.locator('.material-cover__image')).to_be_visible()
     titles = preview.locator('.tf-entry-panel__title')
     expect(titles.first).to_contain_text('Сообщение для клиента')
     expect(titles.last).to_contain_text('Параметры')

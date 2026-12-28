@@ -1,3 +1,4 @@
+import { MaterialCover } from './MaterialCover';
 import { ActivityHeader } from './ActivityHeader';
 import { useRef } from 'react';
 import { EmptyState } from '../EmptyState/EmptyState';
@@ -67,6 +68,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
         <TestWallpaper testId={result.testId} />
         <TestHeader test={test} status="Бланк тестирования" onBack={closeDetail} />
         <div className="test-settings__scroll" key="blank">
+          <MaterialCover item={test} />
           <TestBlank data={blank} fill={{ answers: result.answers }} />
         </div>
       </section>
@@ -78,8 +80,11 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
       <section className="test-settings test-settings--compact test-document result-document">
         <TestWallpaper testId={result.testId} />
         <TestHeader test={test} status="Заключение" onBack={onBack} />
-        <MaterialLinks onBlank={openBlank} />
-        <EmptyState scene="test" icon={<IconTabTests />} title="Заключение пока недоступно" text="Для этого теста в приложении ещё нет шкал и подсчёта баллов." />
+        <div className="test-settings__scroll">
+          <MaterialCover item={test} />
+          <MaterialLinks onBlank={openBlank} />
+          <EmptyState scene="test" icon={<IconTabTests />} title="Заключение пока недоступно" text="Для этого теста в приложении ещё нет шкал и подсчёта баллов." />
+        </div>
       </section>
     );
   }
