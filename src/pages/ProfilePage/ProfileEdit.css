@@ -13,9 +13,9 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--space-1);
-  min-height: calc(var(--size-bar-h) + var(--safe-top));
-  padding: calc(var(--space-1) + var(--safe-top)) var(--space-4) var(--space-1);
+  gap: var(--space-2);
+  min-height: calc(var(--size-bar) + var(--safe-top));
+  padding: calc(var(--space-2) + var(--safe-top)) var(--space-2) var(--space-2);
   border-bottom: var(--hairline) solid var(--color-divider);
   background: var(--color-bg-panel);
 }
@@ -45,7 +45,7 @@
 .pe__done {
   flex-shrink: 0;
   height: 40px;
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-4);
   color: var(--color-accent);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
@@ -84,7 +84,7 @@
   gap: var(--row-gap);
   width: 100%;
   min-height: var(--row-h-2);
-  padding: var(--field-pad-y) var(--row-pad-x); /* 12 / 16, как у строк «Контактной информации» */
+  padding: var(--field-pad-y) var(--row-pad-x); /* Как у строк «Контактной информации». */
   text-align: left;
 }
 
@@ -238,7 +238,7 @@
 
 @keyframes pe-list-out {
   to {
-    margin-bottom: calc(var(--space-3) * -1);
+    margin-bottom: calc(var(--band-gap) * -1);
   }
 }
 
@@ -328,14 +328,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
 }
 
 .pe__chip {
   display: flex;
   align-items: center;
   height: var(--size-control-sm);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--color-bg-fill);
   font-size: var(--font-size-sm);
@@ -400,7 +400,7 @@
   bottom: 0;
   left: 0;
   z-index: 3;
-  padding: var(--space-3) var(--space-4) calc(var(--safe-bottom) + var(--space-4));
+  padding: var(--space-4) var(--space-4) calc(var(--safe-bottom) + var(--space-4));
   pointer-events: none;
 }
 
@@ -452,15 +452,11 @@
   background: var(--glass-card);
 }
 
-[data-pm] .pe__field:not(.pe__add) > .pe__field-head {
-  padding-top: var(--space-1);
-}
-
 [data-pm] .pe__row + .pe__row::before {
   display: none;
 }
 
-/* Поле со значком: значок 24 в колонке, до текста 12, как в строках со значком */
+/* Поле со значком 24, зазор как в строках списка */
 [data-pm] .pe__input {
   display: flex;
   align-items: center;
@@ -529,7 +525,7 @@
 
 [data-pm] .pe__group-title { font: var(--type-title); }
 
-/* Блок устроен как «Опыт работы»: заголовок 48 и под ним содержимое с полями 12 / 16 */
+/* Блок устроен как «Опыт работы»: заголовок 48 и под ним содержимое с полями 16 */
 [data-pm] .pe__add {
   padding: 0;
 }
@@ -547,7 +543,7 @@
 
 [data-pm] .pe__add .pe__chips {
   margin-top: 0;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
 }
 
 [data-pm] .pe__field-head {

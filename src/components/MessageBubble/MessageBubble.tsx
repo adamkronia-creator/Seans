@@ -371,7 +371,7 @@ export function MessageBubble({
         onOpenAuthor?.(message.author!, e.currentTarget);
       }}
     >
-      <Avatar src={avatarOf(message.author!)} size={36} />
+      <Avatar src={avatarOf(message.author!)} />
     </button>
   );
   // Постоянное задание: клиенту ушло правило (сколько записей всего), а у отправленного себе считаются сделанные записи

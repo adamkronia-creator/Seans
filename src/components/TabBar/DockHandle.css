@@ -18,7 +18,7 @@
 .dock-handle::after {
   content: '';
   width: var(--size-touch);
-  height: var(--space-1);
+  height: var(--space-1); /* grid:ok — толщина ручки панели */
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--text-secondary) 72%, transparent);
   box-shadow: 0 0 0 var(--hairline) var(--glass-fill-panel);
@@ -72,7 +72,7 @@
 }
 
 .screen[data-action-dock] :is(.fp:not([data-emoji]) > .fp__scroll, .pe__scroll) {
-  padding-bottom: calc(var(--scroll-bottom-actions) + var(--space-1));
+  padding-bottom: var(--scroll-bottom-actions);
 }
 
 @media (prefers-reduced-motion: no-preference) {

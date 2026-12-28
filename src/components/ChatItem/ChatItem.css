@@ -1,9 +1,10 @@
 /*
  * Строка списка чатов: до краёв экрана, вертикальные поля из --row-pad-y.
- * Отступы и размеры — только токены сетки 4; поля и зазор строки общие с остальными списками (styles/layout.css).
+ * Поля и зазор строки общие с остальными списками (styles/layout.css).
  */
 .chat-item {
   --avatar-size: var(--size-avatar);
+  --check-size: var(--size-badge);
 }
 
 .chat-item__button {
@@ -148,7 +149,9 @@ button.chat-item__button[data-pressed] {
   margin-inline-end: var(--space-1);
   vertical-align: top;
   color: var(--text-icon);
-  font-size: var(--size-icon); /* значок на сетке 24, при 20 галочки 13×7: по высоте строки превью 15 */
+  font-size: var(--size-icon-sm);
+  align-items: center;
+  height: var(--line-height-sm);
 }
 
 .chat-item__ticks--read {
@@ -162,12 +165,12 @@ button.chat-item__button[data-pressed] {
 
 .chat-item__check {
   position: absolute;
-  top: calc(50% + var(--avatar-size) / 2 - var(--space-5));
-  left: calc(var(--row-pad-x) + var(--avatar-size) - var(--space-5));
+  top: calc(50% + var(--avatar-size) / 2 - var(--check-size));
+  left: calc(var(--row-pad-x) + var(--avatar-size) - var(--check-size));
   display: grid;
   place-items: center;
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--check-size);
+  height: var(--check-size);
   border-radius: var(--radius-full);
   background: var(--palette-green);
   color: var(--palette-white);
@@ -185,8 +188,8 @@ button.chat-item__button[data-pressed] {
 /* Галочка стоит в правом нижнем углу аватара, вокруг неё в картинке прозрачный вырез, а не тёмное кольцо */
 .chat-item--selected .avatar__img,
 .chat-item--selected .avatar__icon {
-  -webkit-mask-image: radial-gradient(circle at calc(100% - var(--space-5) / 2) calc(100% - var(--space-5) / 2), transparent calc(var(--space-5) / 2 + 2px), var(--palette-black) calc(var(--space-5) / 2 + 2.5px));
-  mask-image: radial-gradient(circle at calc(100% - var(--space-5) / 2) calc(100% - var(--space-5) / 2), transparent calc(var(--space-5) / 2 + 2px), var(--palette-black) calc(var(--space-5) / 2 + 2.5px));
+  -webkit-mask-image: radial-gradient(circle at calc(100% - var(--check-size) / 2) calc(100% - var(--check-size) / 2), transparent calc(var(--check-size) / 2 + 2px), var(--palette-black) calc(var(--check-size) / 2 + 2.5px));
+  mask-image: radial-gradient(circle at calc(100% - var(--check-size) / 2) calc(100% - var(--check-size) / 2), transparent calc(var(--check-size) / 2 + 2px), var(--palette-black) calc(var(--check-size) / 2 + 2.5px));
 }
 
 .chat-item--selected .chat-item__button {

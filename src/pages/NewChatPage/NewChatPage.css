@@ -49,7 +49,6 @@
   .test-wallpaper:empty::after { opacity: .07; }
 
   .fp__scroll {
-    --page-gutter: var(--space-3);
     width: min(100%, var(--document-width));
     align-self: center;
     scrollbar-width: none;
@@ -189,7 +188,7 @@
 
   .gu-chosen {
     position: relative;
-    padding-inline: var(--space-1);
+    padding-inline: var(--space-2);
     flex-shrink: 0;
   }
 
@@ -222,7 +221,7 @@
 
   .gu-hint {
     align-self: flex-start;
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-4);
     border-radius: var(--radius-md);
     background: var(--bg-raised);
   }
@@ -235,17 +234,17 @@
   }
 
   .gu-row[role='radio'] {
-    gap: var(--space-3);
-    padding: var(--space-3);
+    gap: var(--row-gap);
+    padding: var(--space-2) var(--space-4);
     border: var(--hairline) solid var(--divider);
     border-radius: var(--radius-md);
 
     .gu-row__title { font: var(--type-body); }
     .gu-radio {
       order: 1;
-      width: var(--space-5);
-      height: var(--space-5);
-      margin-top: calc((var(--line-height-md) - var(--space-5)) / 2);
+      width: var(--space-6);
+      height: var(--space-6);
+      margin-top: 0;
       border-width: var(--hairline);
     }
 
@@ -271,7 +270,7 @@
 /* В мастере справа нет действий. Освобождаем место под длинные заголовки. */
 @media (max-width: 375px) {
   :root[data-bg='white'] [data-pm] .new-chat .nav-row {
-    --side: var(--space-7);
+    --side: var(--space-8);
   }
 
   :root[data-bg='white'] [data-pm] .new-chat .nav-row h1 {

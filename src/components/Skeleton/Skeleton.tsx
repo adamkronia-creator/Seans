@@ -24,7 +24,7 @@ function SettingsSkeleton({ material }: { material: Material }) {
         <Skeleton width="32%" />
         <Skeleton width={24} height={24} radius={12} />
       </div>
-      <Skeleton className="settings-skeleton__tabs" height="var(--chip-capsule-height)" />
+      <Skeleton className="settings-skeleton__tabs" height="var(--size-touch)" />
       <div className="skeleton-screen__body">
         {panels.map((count, i) => {
           if (!count) return null;
@@ -38,7 +38,7 @@ function SettingsSkeleton({ material }: { material: Material }) {
                 : <div key={j} className="skeleton-card__row">
                     <Skeleton width={24} height={24} radius={12} />
                     <Skeleton width={j === 1 ? '48%' : '56%'} height={12} />
-                    <Skeleton width={44} height={28} radius={14} />
+                    <Skeleton width="var(--size-touch)" height="var(--space-8)" radius={16} />
                   </div>)}
             </div>
           );
@@ -76,9 +76,9 @@ export function ScreenSkeleton({ settings = false, material }: { settings?: bool
             <Skeleton width={i === 0 ? '48%' : '36%'} />
             {Array.from({ length: rows }, (_, j) => (
               <div className="skeleton-card__row" key={j}>
-                <Skeleton width={20} height={20} radius={10} />
+                <Skeleton width={24} height={24} radius={12} />
                 <Skeleton width={j === 1 ? '40%' : '56%'} height={12} />
-                <Skeleton width={40} height={20} radius={10} />
+                <Skeleton width={48} height={32} radius={16} />
               </div>
             ))}
           </div>

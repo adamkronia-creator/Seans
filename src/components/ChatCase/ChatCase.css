@@ -1,15 +1,14 @@
 /*
  * Вкладки «Заметки» и «Сведения» в чате на системе мессенджера: страница прокручивается под шапкой и нижним полем ввода,
  * записи — карточки в стиле входящих сообщений (шапка с цветной плиткой раздела, текст или строки «подпись — значение»), между ними --block-gap (16).
- * Верхний и нижний отступы страницы задаёт ChatPage.css. Размеры — токены сетки 4.
+ * Верхний и нижний отступы страницы задаёт ChatPage.css. Геометрия кратна 8, отступы текста кратны 4.
  */
 .chat-case {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  padding-right: var(--space-4);
-  padding-left: var(--space-4);
+  padding-inline: var(--page-gutter);
   overflow-y: auto;
   scrollbar-width: none;
   --block-gap: var(--prose-stack);
@@ -61,7 +60,7 @@
   box-shadow: 0 1px var(--space-1) rgb(6 28 56 / 10%);
   overflow-wrap: anywhere;
   /* При переходе по оглавлению карточка встаёт с отступом от шапки */
-  scroll-margin-top: var(--space-3);
+  scroll-margin-top: var(--header-content-gap);
 }
 
 .case-card__head {
@@ -130,11 +129,11 @@
   box-shadow: var(--focus-ring);
 }
 
-/* Область нажатия 44 при видимом круге 36 */
+/* Область нажатия 48 при видимом круге 32 */
 .case-card__edit::after {
   content: '';
   position: absolute;
-  inset: calc(var(--space-1) * -1);
+  inset: calc((var(--size-control-sm) - var(--size-touch)) / 2);
 }
 
 /* Общая информация: подпись слева, значение справа; строки разделены только воздухом */

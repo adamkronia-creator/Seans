@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: 0 var(--space-4) calc(var(--safe-bottom) + var(--space-3));
+  padding: 0 var(--page-gutter) var(--bottom-dock-inset);
   /* Промежутки вокруг капсулы не перехватывают нажатия: сквозь них ленту можно прокручивать */
   pointer-events: none;
 }
@@ -29,14 +29,14 @@
   gap: var(--space-1);
   padding: var(--space-2);
   border: var(--active-ring-width) solid var(--active-ring-color);
-  border-radius: var(--space-7);
+  border-radius: var(--space-6);
   background: var(--glass-fill-panel);
   box-shadow: var(--glass-shadow-panel);
   -webkit-backdrop-filter: var(--glass-filter-panel);
   backdrop-filter: var(--glass-filter-panel);
 }
 
-/* Строка высотой 44. Поле растёт вверх, кнопки остаются на линии последней строки. */
+/* Строка высотой 48. Поле растёт вверх, кнопки остаются на линии последней строки. */
 .composer:not(.composer--bar) {
   margin-inline: calc(-1 * var(--space-2));
   padding: var(--space-1);
@@ -185,7 +185,7 @@
 .composer-wrap--dock .composer__attach {
   grid-column: 1;
   /* У скрепки первый штрих начинается в 2.25 единицы от края viewBox 24.
-     Выравниваем его по полю страницы, оставляя область касания 44 px. */
+     Выравниваем его по полю страницы, оставляя область касания 48 px. */
   margin-inline-start: calc((var(--dock-icon-size) - var(--size-touch)) / 2 - var(--dock-icon-size) * 2.25 / 24);
   margin-inline-end: var(--space-2);
 }
@@ -434,8 +434,8 @@
 }
 
 .composer > :is(.composer__round, .composer__emoji) {
-  height: var(--space-9);
-  font-size: var(--space-7);
+  height: var(--size-control);
+  font-size: var(--dock-icon-size);
 }
 
 [data-pm] .composer > :is(.composer__round, .composer__emoji)::after {
@@ -456,9 +456,9 @@
 
 .composer__input {
   min-width: 0;
-  max-height: calc(var(--line-height-md) * 6 + var(--space-3));
-  min-height: var(--space-9);
-  border-block: calc(var(--space-3) / 2) solid transparent;
+  max-height: calc(var(--line-height-md) * 6 + 2 * var(--space-2));
+  min-height: var(--size-control);
+  border-block: var(--space-2) solid transparent;
   outline: 0;
   overflow-y: auto;
   scrollbar-width: none;
@@ -488,7 +488,7 @@
 }
 
 .composer > .composer__round:is(.composer__round--send, .composer__mic) {
-  width: var(--space-9);
+  width: var(--size-control);
   font-size: var(--size-icon-lg);
   border: 0;
   background: var(--accent-gradient-circle);
@@ -521,12 +521,11 @@
 .reply-bar {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-4);
-  border: 1px solid var(--glass-border);
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--glass-fill-panel);
-  box-shadow: var(--glass-shadow-panel);
+  box-shadow: inset 0 0 0 var(--hairline) var(--glass-border), var(--glass-shadow-panel);
   -webkit-backdrop-filter: var(--glass-filter-panel);
   backdrop-filter: var(--glass-filter-panel);
   /* Выезжает снизу, когда ответ выбран (поле уже на новой высоте, двигается только плашка) */
@@ -595,7 +594,7 @@
   justify-content: center;
   gap: var(--space-2);
   min-width: 0;
-  height: var(--size-control);
+  min-height: var(--size-touch);
   border-radius: var(--radius-pill);
   color: var(--text-link);
   font: var(--type-label);

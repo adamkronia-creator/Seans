@@ -98,7 +98,7 @@ const MORE_REACTIONS = [...(EMOJI_GROUPS.find((g) => g.id === 'smileys')?.emojis
 const REACT_BAR_H = 48;
 const REACT_GRID_H = 240;
 const REACT_BAR_W = 328;
-const MENU_W = 196;
+const MENU_W = 200;
 const MENU_ITEM_H = 48;
 /** Меню с состоянием в сетях шире: «Опубликовано в ВКонтакте» должно поместиться. Строка состояния 40, отступ между группами 16 (полоса 8 и по 4 вокруг) */
 const MENU_W_STATUS = 256;

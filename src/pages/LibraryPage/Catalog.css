@@ -86,8 +86,8 @@
 .lib-task-variant {
   flex: none;
   color: var(--text-link);
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--space-6);
+  height: var(--space-6);
 }
 
 .catalog-cards .lib-task-variant {
@@ -121,8 +121,8 @@
 }
 
 .catalog-cards .lib-card__pin.task-pin {
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--space-6);
+  height: var(--space-6);
   margin-inline-start: var(--space-1);
 }
 
@@ -147,7 +147,7 @@
 .catalog-cards .lib-card__favorite.is-plain::after {
   content: '';
   position: absolute;
-  inset: var(--space-1);
+  inset: calc((var(--favorite-target-size) - var(--favorite-badge-size)) / 2);
   border-radius: 50%;
   z-index: -1;
   background: color-mix(in srgb, var(--bg-raised) 94%, transparent);
@@ -190,7 +190,7 @@
   background: none;
   border-radius: 0;
   outline: none;
-  contain-intrinsic-size: auto 300px;
+  contain-intrinsic-size: auto 304px;
 }
 
 [data-pm] .catalog-library .catalog-cards > li .test-card__avatar {
@@ -219,12 +219,12 @@
   display: grid;
   flex: none;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .catalog-test-tiles > .lib-card {
   --tile-badge: var(--space-8);
-  --tile-icon: var(--space-5);
+  --tile-icon: var(--space-6);
   aspect-ratio: 1;
   min-width: 0;
   border-radius: var(--radius-xs);
@@ -259,7 +259,7 @@
 
 .test-tile__badge {
   position: relative;
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-2);
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--palette-white) 90%, transparent);
   color: #233346;
@@ -282,22 +282,22 @@
   height: var(--tile-badge);
   border-radius: 50%;
   color: #233346;
-  top: calc(var(--space-3) - (var(--tile-badge) - var(--tile-icon)) / 2);
-  left: calc(var(--space-3) - (var(--tile-badge) - var(--tile-icon)) / 2);
+  top: var(--space-2);
+  left: var(--space-2);
 }
 .test-tile__variant svg { width: var(--tile-icon); height: var(--tile-icon); }
-.test-tile__variant ~ .task-pin { top: auto; bottom: var(--space-3); }
+.test-tile__variant ~ .task-pin { top: auto; bottom: var(--space-2); }
 
 .test-tile .task-pin {
   position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
+  top: var(--space-2);
+  left: var(--space-2);
 }
 
 .catalog-test-tiles .lib-card__favorite.is-plain {
   --favorite-badge-size: var(--tile-badge);
   --favorite-icon-size: var(--tile-icon);
-  --tile-inset: calc(var(--space-3) - (var(--favorite-target-size) - var(--favorite-icon-size)) / 2);
+  --tile-inset: calc(var(--space-2) - (var(--favorite-target-size) - var(--favorite-badge-size)) / 2);
   top: var(--tile-inset);
   right: var(--tile-inset);
 }
@@ -337,14 +337,10 @@
 }
 
 @media (max-width: 359px) {
-  .catalog-test-tiles > .lib-card {
-    --tile-badge: var(--space-7);
-  }
-
   .test-tile__badge {
     padding-inline: var(--space-2);
     font-size: var(--font-size-sm);
-    line-height: var(--space-7);
+    line-height: var(--space-6);
   }
 }
 
@@ -374,7 +370,7 @@
 
 /* Оставляем середину рисунка открытой, а под значком варианта — место для закрепления. */
 :root[data-bg='white'] .test-tile .test-tile__variant ~ .task-pin {
-  top: calc(var(--tile-badge) + var(--space-3));
+  top: calc(var(--tile-badge) + var(--space-2));
   bottom: auto;
 }
 

@@ -33,8 +33,8 @@
   position: absolute;
   top: 0.44em;
   left: 0;
-  width: var(--space-1);
-  height: var(--space-1);
+  width: var(--space-1); /* grid:ok — маркер абзаца */
+  height: var(--space-1); /* grid:ok — маркер абзаца */
   border-radius: 50%;
   background: currentColor;
 }

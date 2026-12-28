@@ -127,9 +127,15 @@
     .ptabs--compact > .chip {
       padding-inline: var(--space-2);
     }
+    /* Четыре подписи остаются видны целиком с учётом полей и рамки. */
     @container (width < 400px) {
-      .ptabs--compact { --chip-gap: var(--space-1); }
       .ptabs--compact > .chip { padding-inline: var(--space-1); }
+    }
+    @container (width < 368px) {
+      .ptabs--compact > .chip { font-size: var(--font-size-sm); }
+    }
+    @container (width < 336px) {
+      .ptabs--compact > .chip { font-size: var(--font-size-caption); }
     }
   }
 
@@ -143,7 +149,7 @@
   .profile-entry {
     --avatar-size: var(--header-avatar-size);
     overflow-wrap: anywhere;
-    .profile__card-head { gap: var(--space-3); padding-block: var(--prose-inset); }
+    .profile__card-head { gap: var(--prose-inset); padding-block: var(--prose-inset); }
     .profile__card-head + .profile-entry__text { padding-top: 0; }
     > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
     h2 { font: var(--type-title); padding-inline: var(--prose-inset); }
@@ -181,7 +187,7 @@
     box-shadow: none;
   }
 
-  /* Мишень кнопки остаётся 44, высоту строки задаёт заголовок. */
+  /* Мишень кнопки остаётся 48, высоту строки задаёт заголовок. */
   .profile__card:has(> .profile__fields, > .profile__empty) .profile__card-button {
     margin-block: calc((var(--line-height-name) - var(--size-touch)) / 2);
   }
@@ -268,7 +274,8 @@
   }
 
   .pe__input {
-    padding-block: var(--space-3);
+    padding-block: var(--space-2);
+    &:first-child { padding-top: var(--prose-inset); }
     cursor: text;
     &:last-child { padding-bottom: var(--prose-inset); }
     & + .pe__input::before {
@@ -284,9 +291,8 @@
   .pe__input textarea::placeholder { color: var(--text-icon); }
   .pe__add-title, .pe__field-label { font: var(--type-headline); letter-spacing: normal; }
   .pe__field-head {
-    padding-top: var(--space-1);
-    border-bottom: var(--hairline) solid var(--divider);
-    margin-bottom: var(--space-3);
+    box-shadow: inset 0 calc(-1 * var(--hairline)) var(--divider);
+    margin-bottom: var(--space-2);
   }
   .pe__field:focus-within { box-shadow: inset 0 0 0 var(--hairline) var(--text-link); }
   .pe__tool { font-size: var(--size-icon); width: var(--size-touch); }
@@ -311,21 +317,28 @@
   background: var(--bg-raised);
 }
 
+/* Только обложка самой страницы заходит под системную строку. В редакторе её уже учитывает шапка. */
+.profile__top .profile-portrait { --cover-inset: var(--safe-top); }
+
 .profile-portrait__cover {
   --press-scale: 1;
   position: relative;
   display: block;
   width: 100%;
-  height: clamp(var(--size-cover-h), 40cqi, calc(4 * var(--size-bar)));
+  --cover-h: clamp(var(--size-cover-h), 40cqi, calc(4 * var(--size-bar)));
+  height: calc(var(--cover-h) + var(--cover-inset, 0px));
+  @supports (height: round(40cqi, 8px)) {
+    height: calc(round(var(--cover-h), var(--space-2)) + var(--cover-inset, 0px));
+  }
   img { width: 100%; height: 100%; object-fit: cover; }
   span {
     display: flex;
     position: absolute;
-    inset: var(--space-3) var(--space-3) auto auto;
+    inset: var(--space-2) var(--space-2) auto auto;
     align-items: center;
     gap: var(--space-1);
     min-height: var(--size-control-sm);
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-2);
     border-radius: var(--radius-full);
     color: var(--text-primary);
     background: var(--bg-raised);

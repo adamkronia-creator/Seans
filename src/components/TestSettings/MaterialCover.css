@@ -78,13 +78,14 @@
 }
 
 :root[data-bg='white'] [data-pm] .nav-row.test-feed__bar[data-cover] {
-  --header-avatar-size: calc(var(--list-title-leading) + var(--list-copy-gap) + var(--line-height-sm));
   --cover-fill: color-mix(in srgb, var(--bg-bar) 94%, transparent);
   position: absolute;
   inset: 0 0 auto;
-  column-gap: var(--space-1);
+  column-gap: var(--space-2);
 
   .material-heading {
+    /* Две строки по 20 px совпадают по высоте с аватаром. */
+    --list-copy-gap: 0px;
     justify-self: start;
     gap: var(--space-2);
     max-width: 100%;
@@ -100,7 +101,7 @@
     border-radius: var(--radius-full);
   }
 
-  > .task-pass-header__steps { padding-inline: var(--space-3); }
+  > .task-pass-header__steps { padding-inline: var(--space-2); }
 
   &:not([data-cover='solid']) {
     background: transparent;

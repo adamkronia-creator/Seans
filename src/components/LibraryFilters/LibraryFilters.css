@@ -56,7 +56,7 @@
   align-items: center;
   gap: var(--space-2);
   height: var(--size-chip-h);
-  padding: 0 var(--space-2) 0 var(--space-3);
+  padding: 0 var(--space-2) 0 var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--color-accent-soft);
   color: var(--color-accent);
@@ -71,7 +71,7 @@
 }
 
 .filter-token--reset {
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   background: none;
   color: var(--color-text-secondary);
 }
@@ -87,7 +87,7 @@
 
 
 [data-pm] .sheet.filter-sheet:has(> .sheet__close) {
-  --sheet-top: calc(var(--safe-top) + var(--size-touch) + var(--space-3));
+  --sheet-top: calc(var(--safe-top) + var(--size-touch) + 2 * var(--controls-gap));
   --sheet-max-h: calc(100% - var(--sheet-top));
   block-size: var(--sheet-max-h);
   padding-block: 0;
@@ -179,7 +179,7 @@
   flex-direction: column;
   gap: var(--space-2);
   width: 100%;
-  margin: var(--space-3) 0 0;
+  margin: var(--space-4) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -188,10 +188,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
   width: 100%;
   min-height: 48px;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--color-bg-fill);
   text-align: left;

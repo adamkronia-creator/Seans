@@ -1,7 +1,7 @@
 .lib-card__favorite {
   --favorite-badge-size: var(--space-8);
   --favorite-target-size: var(--size-touch);
-  --favorite-icon-size: var(--space-5);
+  --favorite-icon-size: var(--size-icon-lg);
   --controls-outline-offset: calc((var(--favorite-badge-size) - var(--favorite-target-size)) / 2 - var(--active-ring-width));
   position: relative;
   display: grid;

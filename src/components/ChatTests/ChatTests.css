@@ -8,7 +8,7 @@
   flex-direction: column;
   gap: var(--prose-section);
   min-height: 0;
-  padding: var(--space-3) 0 var(--space-4);
+  padding: var(--header-content-gap) 0 var(--space-4);
   overflow-y: auto;
 }
 
@@ -112,8 +112,8 @@
 /* ——— Строки как в библиотеке: круглая иллюстрация с меткой состояния, название, описание и сведения ——— */
 .status-row {
   position: relative;
-  /* Метка на углу значка: круг 20, вокруг него в значке прозрачный зазор */
-  --badge-size: var(--space-5);
+  /* Метка на углу значка: круг 24, вокруг него в значке прозрачный зазор */
+  --badge-size: var(--size-badge);
   --badge-gap: 2px;
   --badge-inset: 0px;
   --badge-center: calc(var(--badge-inset) + var(--badge-size) / 2);
@@ -156,7 +156,7 @@
   box-shadow: 0 1px 3px color-mix(in srgb, var(--palette-green) 45%, transparent);
 }
 
-/* Общее правило значков задаёт им тонкий штрих; у меток он плотнее, иначе 12-пиксельный значок не читается */
+/* Общее правило значков задаёт им тонкий штрих; у меток он плотнее, иначе 16-пиксельный значок не читается */
 [data-pm] .status-row__badge svg :is(path, circle) {
   stroke-width: 2.4;
 }
@@ -205,9 +205,9 @@
   position: relative;
 }
 
-/* Справа остаётся место под кружок отметки: 24 и зазор 12 */
+/* Справа остаётся место под кружок отметки: 24 и зазор 8 */
 .chat-tests li[data-selecting]:not(.chat-activity-card) .test-card__body {
-  padding-right: calc(var(--space-6) + var(--space-3));
+  padding-right: var(--space-8);
 }
 
 .pick-mark {
@@ -292,7 +292,7 @@
 
 .chat-activity-card {
   position: relative;
-  --cover-action-inset: var(--space-1);
+  --cover-action-inset: var(--space-2);
 }
 
 :root:not([data-bg='white']) .chat-activity-card[data-kind='test'] .lib-card__cover {
@@ -360,8 +360,8 @@
 }
 
 .chat-activity-card__menu svg {
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
 }
 
 .chat-activity-card .pick-mark {

@@ -10,8 +10,8 @@
 }
 
 [data-pm] .fp__scroll.ph-gallery__scroll {
-  gap: var(--space-3);
-  padding-top: var(--space-3);
+  gap: var(--block-gap);
+  padding-top: var(--header-content-gap);
 }
 
 .ph-gallery__content {
@@ -30,12 +30,12 @@
   border: 0;
 }
 
-/* Фото одной рамкой: плитки впритык, щель 2, скругление внешнее */
+/* Фото одной рамкой: между плитками 8, скругление внешнее */
 .ph__grid {
   display: grid;
   flex-shrink: 0; /* не сжиматься в экран: иначе фото за краем обрезаются, а страница не прокручивается */
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-1);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -79,7 +79,7 @@
   display: grid;
   flex-shrink: 0;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--block-gap) var(--space-3);
+  gap: var(--block-gap) var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -167,25 +167,25 @@
 /* Закреплённое фото помечено булавкой */
 .ph__pin {
   position: absolute;
-  top: var(--space-1);
-  left: var(--space-1);
+  top: var(--space-2);
+  left: var(--space-2);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: var(--space-6);
+  height: var(--space-6);
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--palette-black) 40%, transparent);
   color: var(--color-accent-on);
-  font-size: 12px; /* grid:ok — мелкая метка */
+  font-size: var(--size-icon-sm);
 }
 
 /* «Отмена» вместо стрелки назад в режиме выбора */
 [data-pm] .ph__cancel {
   display: flex;
   align-items: center;
-  height: var(--size-control);
-  padding: 0 var(--space-4);
+  height: var(--size-touch);
+  padding: 0 var(--space-2);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-full);
   background: var(--glass-fill);

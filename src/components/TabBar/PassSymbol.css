@@ -1,6 +1,6 @@
 .tabbar__symbol:has(> .pass-symbol) {
-  width: var(--space-9);
-  height: var(--space-9);
+  width: var(--space-8);
+  height: var(--space-8);
 }
 
 .pass-symbol__cup { transform-origin: center; }

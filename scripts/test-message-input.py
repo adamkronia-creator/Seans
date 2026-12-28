@@ -79,14 +79,24 @@ def check_first_open(page):
 def check_motion(page, native):
     # Измеряем границу на экране, включая уточнение высоты и смену
     # направления посередине жеста. Панель не должна догонять клавиатуру.
+    # Шаг жеста — два кадра при 60 Гц. На загруженном компьютере между
+    # кадрами может пройти больше 120 мс, и браузер имитирует уже два жеста.
+    # Задаём время только при отправке события. Отрисовка идёт в реальном времени.
     frames = page.evaluate("""async native => {
       const panel = document.querySelector('.composer');
       const header = document.querySelector('.chat__header');
       const feed = document.querySelector('.chat__messages');
       const last = [...feed.querySelectorAll('[data-mid]')].at(-1);
       const points = [];
+      let time = performance.now();
       for (const height of [0, 94, 210, 342, 344, 160, 260, 3, 0, 344, 0]) {
-        keyboard(height, height / 2, native);
+        performance.now = () => time;
+        try {
+          keyboard(height, height / 2, native);
+        } finally {
+          delete performance.now;
+        }
+        time += 2000 / 60;
         await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
         const edge = panel.getBoundingClientRect();
         points.push([
@@ -118,13 +128,13 @@ def controls(page, expanded=False):
       const clip = document.querySelector('.composer__attach svg path');
       const ink = clip.getBoundingClientRect().left - parseFloat(getComputedStyle(clip).strokeWidth) * clip.getScreenCTM().a / 2;
       if (Math.abs(ink - p.left - 16) > .5 || p.right - s.right !== 16 || a.y !== e.y ||
-          ![a,e].every(b => b.height === 44 && b.width === 44))
+          ![a,e].every(b => b.height === 48 && b.width === 48))
         throw new Error('Изменились отступы или размер кнопок');
       if (expanded) {
         if (f.left - p.left !== 16 || f.right !== s.right || f.bottom > a.top ||
-            s.y !== a.y || s.width !== 44 || s.height !== 44)
+            s.y !== a.y || s.width !== 48 || s.height !== 48)
           throw new Error('Текст должен занять всю ширину над кнопками');
-      } else if (p.height !== 76 || a.right > f.left || f.right > e.left || a.y !== f.y ||
+      } else if (p.height !== 72 || a.right > f.left || f.right > e.left || a.y !== f.y ||
                  s.width !== 64 || s.height !== 64 || s.top !== p.top) {
         throw new Error('Размеры не совпадают с нижней панелью');
       }
@@ -403,7 +413,10 @@ def check_smaller_browser_window(page, update_keyboard):
     # Иногда до открытия панели Chrome ещё показывает старый прямоугольник.
     if update_keyboard:
         page.evaluate('keyboard(344)')
+    # set_viewport_size может завершиться до события resize.
+    page.evaluate('new Promise(done => requestAnimationFrame(done))')
     resized = controls(page)
+    assert page.locator('.composer').evaluate('el => el.getBoundingClientRect().bottom') == (356 if update_keyboard else 406)
     page.locator('.composer__emoji').tap()
     page.evaluate('keyboard(0)')
     assert controls(page) == resized
@@ -492,7 +505,7 @@ def check_input(page):
     field.press('Enter')
     page.keyboard.insert_text('Ещё одна строка')
     controls(page, True)
-    assert field.evaluate('el => el.clientHeight > 44')
+    assert field.evaluate('el => el.clientHeight > 48')
     field.fill('Проверка повтора')
     page.evaluate("""async () => {
       const tap = el => el.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
@@ -687,6 +700,43 @@ def check_short_window(page):
         controls(page)
 
 
+def check_safe_areas(browser, url):
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True,
+                            is_mobile=True, reduced_motion='reduce')
+    page.add_init_script(KEYBOARD + "localStorage.setItem('seans-theme', 'night');")
+    page.goto(url)
+    field = page.get_by_role('textbox', name='Сообщение')
+    composer = page.locator('.composer')
+    field.wait_for()
+    # При повороте камеры и индикатора жестов меняются и поля, и высота панели.
+    for width, height, top, right, bottom, left, keyboard in (
+        (390, 844, 47, 0, 34, 0, 344),
+        (568, 360, 0, 40, 21, 52, 144),
+    ):
+        page.set_viewport_size({'width': width, 'height': height})
+        page.evaluate("""insets => Object.entries(insets).forEach(([edge, value]) =>
+          document.documentElement.style.setProperty('--safe-' + edge, value + 'px'))""",
+          dict(top=top, right=right, bottom=bottom, left=left))
+        expect(page.locator('.chat__top')).to_have_css('height', '56px')
+        assert page.locator('.chat__top').bounding_box()['y'] == top
+        assert composer.bounding_box() == dict(x=left, y=height - bottom - 72,
+                                                width=width - left - right, height=72 + bottom)
+        # Клавиатура уже закрывает нижнюю системную область. При переходе
+        # к эмодзи её отступ остаётся только под последним рядом знаков.
+        field.tap()
+        page.evaluate('h => keyboard(h)', keyboard)
+        positions = controls(page)
+        assert composer.bounding_box()['y'] == height - keyboard - 72
+        page.locator('.composer__emoji').tap()
+        page.evaluate('keyboard(0)')
+        assert controls(page) == positions
+        expect(page.locator('.emoji-panel')).to_have_css('padding-bottom', f'{bottom}px')
+        page.keyboard.press('Escape')
+        expect(page.locator('.emoji-panel')).to_have_count(0)
+        expect(composer).to_have_css('padding-bottom', f'{bottom}px')
+    page.close()
+
+
 def check_desktop_resize(browser, url):
     page = browser.new_page(viewport={'width': 390, 'height': 844})
     page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
@@ -866,6 +916,7 @@ if __name__ == '__main__':
         check_layout_resize(page)
         check_high_keyboard(page)
         check_short_window(page)
+        check_safe_areas(browser, page.url)
         check_desktop_resize(browser, page.url)
         check_send_and_storage(browser, page.url)
         assert not errors, errors

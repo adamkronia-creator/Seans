@@ -49,7 +49,7 @@
 
 /* Лента: значки слева (x 16), линия по центру значков, карточки событий начинаются после рейки с аватарками */
 .hist-timeline {
-  --marker-size: var(--space-5);
+  --marker-size: var(--space-6);
   --hist-avatar-size: var(--space-6);
   --hist-indent: calc(var(--space-4) * 2 + var(--hist-avatar-size));
   display: flex;
@@ -69,13 +69,13 @@
   padding-bottom: 0;
 }
 
-/* Рейка слева от события: значок 20 на уровне названия и под ним линия до значка следующего события.
+/* Рейка слева от события: значок 24 на уровне названия и под ним линия до значка следующего события.
    Рейка тянется от значка этого события до значка следующего (вниз на отступ значка от верха карточки),
    поэтому линия не обрывается: прерывают её только значки, за 4 px до значка и через 4 px после.
-   Значок стоит по середине первой строки названия: рамка 1 + поле 12 + (строка 24 − значок 20) / 2 = 15.
+   Значок стоит по середине первой строки названия.
    У последнего события линии нет */
 .hist-rail {
-  --marker-top: calc(var(--space-3) + 1px + (var(--space-6) - var(--marker-size)) / 2);
+  --marker-top: calc(var(--prose-inset) + (var(--line-height-name) - var(--marker-size)) / 2);
   position: absolute;
   top: var(--marker-top);
   bottom: calc(var(--marker-top) * -1);
@@ -98,7 +98,7 @@
   background: var(--glass-thread, color-mix(in srgb, var(--palette-white) 60%, transparent)); /* полупрозрачная белая: на цветном фоне сцены даёт спокойную светлую нить */
 }
 
-/* Круг 20 цвета типа события: те же тона, что у чипсов разделов (сеанс — бирюзовый, тест — розовый, задание — зелёный,
+/* Круг 24 цвета типа события: те же тона, что у чипсов разделов (сеанс — бирюзовый, тест — розовый, задание — зелёный,
    заметка — тёплый, приглашение — голубой). Знак на круге чернильный: на пастели читается любой знак */
 .hist-marker {
   --marker-bg: var(--bg-subtle);
@@ -150,7 +150,7 @@
 
 .hist-marker__digit {
   display: block;
-  line-height: var(--line-height-tight);
+  line-height: var(--line-height-xs);
 }
 
 /* Цифра по центру круга: коробка текста обрезается от высоты заглавных до базовой линии (как в Badge) */
@@ -167,7 +167,7 @@
   display: flex;
   flex-direction: column;
   padding: var(--prose-inset);
-  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 0 0 var(--hairline) var(--glass-border);
   border-radius: var(--radius-lg);
   background: var(--glass-card);
 }
@@ -192,12 +192,12 @@
 .hist-card__top:has(.hist-card__edit) .hist-card__title::before {
   content: '';
   float: right;
-  width: calc(var(--space-3) + var(--space-2));
+  width: var(--space-6);
   height: var(--space-4);
 }
 
 .hist-card__top:has(.hist-card__edit) .hist-card__title--single {
-  padding-right: calc(var(--space-3) + var(--space-2));
+  padding-right: var(--space-6);
 }
 
 .hist-card__top:has(.hist-card__edit) .hist-card__title--single::before {
@@ -218,11 +218,17 @@
   width: var(--size-control-sm);
   height: var(--size-control-sm);
   position: absolute;
-  top: var(--space-1);
-  right: var(--space-1);
+  top: calc(var(--prose-inset) + (var(--line-height-name) - var(--size-control-sm)) / 2);
+  right: calc(var(--prose-inset) + (var(--size-icon-sm) - var(--size-control-sm)) / 2);
   border-radius: var(--radius-full);
   color: var(--text-icon);
   font-size: var(--size-icon-sm);
+}
+
+.hist-card__edit::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--size-control-sm) - var(--size-touch)) / 2);
 }
 
 .hist-card__edit:focus-visible {

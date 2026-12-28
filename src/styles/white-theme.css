@@ -1,9 +1,6 @@
 :root[data-bg='white'] {
-  /* У названия и превью одинаковый шаг строк, между ними ещё 2 px. */
-  --list-title-leading: var(--line-height-sm);
-  --list-copy-gap: calc(var(--space-1) / 2);
   --material-cover-ratio: 16 / 9;
-  --material-gap: var(--prose-inset);
+  --material-gap: var(--space-2);
   --body-bg: var(--palette-white);
   --action-primary: var(--palette-blue);
   --color-accent: var(--action-primary);
@@ -96,17 +93,11 @@
   box-shadow: var(--glass-shadow-panel);
 }
 
-/* Первый переключатель на 4 px выше строки текста. Совмещаем подпись с началом описания. */
-:root[data-bg='white'] [data-pm] .test-document .task-settings__panel[data-diary]
-  > .tf-entry-panel__body:has(> .ts-rows > li:first-child > .settings-switch) {
-  padding-block-start: calc(var(--document-copy) - var(--space-1) / 2);
-}
-
 /* Действия с материалами и создание чатов, каналов и историй. */
 [data-pm] .test-feed__materials,
 [data-pm] .gu-rows.nc-actions,
 :root[data-bg='white'] [data-pm] .nc-actions {
-  gap: var(--space-5);
+  gap: var(--space-4);
 
   :is(.gu-row, .blank-answer) {
     gap: var(--prose-inset);

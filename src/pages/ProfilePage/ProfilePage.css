@@ -75,7 +75,7 @@
   color: var(--color-accent-on);
 }
 
-/* Область нажатия 44 при видимом круге 28 */
+/* Область нажатия 48 при видимом круге 32 */
 .profile__badge--avatar::after {
   content: '';
   position: absolute;
@@ -86,8 +86,8 @@
   position: absolute;
   right: calc(var(--space-1) * -1); /* вровень с внешним краем кольца аватара 4 */
   bottom: calc(var(--space-1) * -1);
-  width: 28px;
-  height: 28px;
+  width: var(--space-8);
+  height: var(--space-8);
   border: 2px solid var(--color-bg-panel);
   background: var(--accent-gradient-badge);
   font-size: 16px;
@@ -123,7 +123,7 @@
 }
 
 .profile__name {
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-xl);
@@ -163,7 +163,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   margin-top: var(--space-4);
-  padding-top: var(--space-3);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--color-divider);
 }
 
@@ -311,11 +311,11 @@
 
 /* ---------- Фото ---------- */
 
-/* Галерея идёт от края до края: плитки без скруглений, между ними щель 4 */
+/* Галерея идёт от края до края: плитки без скруглений, между ними 8 */
 .profile__grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-1);
+  gap: var(--space-2);
   padding: 0;
   border-top: var(--hairline) solid var(--color-divider);
 }
@@ -428,7 +428,7 @@
 }
 
 [data-pm] .profile__stat {
-  padding: var(--space-3) 0;
+  padding: var(--space-2) 0;
 }
 
 /* Зазор до «Личной информации» тот же, что между блоками ниже: 16 */
@@ -529,9 +529,8 @@
   background: var(--glass);
 }
 
-/* Фото одной скруглённой рамкой: поля от края карточки --card-pad, щель между плитками 4, радиус рамки = радиус карточки − поле (20 − 12 = 8) */
+/* Фото одной скруглённой рамкой, с полями карточки и зазором 8 между плитками. */
 [data-pm] .profile__grid {
-  gap: var(--space-1);
   margin: var(--card-pad);
   padding: 0;
   overflow: hidden;
@@ -550,7 +549,7 @@
   border-color: var(--divider);
 }
 
-/* Значок 20, как у остальных значков действий: шрифт кнопки задаёт подпись 15, и от него значок становился 15 */
+/* У значка действия свой размер, независимый от кегля подписи. */
 [data-pm] .profile__drop svg {
   font-size: var(--size-icon);
 }
@@ -565,7 +564,7 @@
 .profile__albums {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin: var(--card-pad) 0;
   padding: 0 var(--card-pad);
   list-style: none;
@@ -688,7 +687,7 @@
 .profile__menu-btn,
 .profile__qr-btn {
   position: absolute;
-  top: calc(var(--safe-top) + var(--space-4));
+  top: calc(var(--safe-top) + var(--space-2));
   z-index: 2;
   box-shadow: none;
 }
@@ -710,7 +709,7 @@
 }
 
 
-/* По бокам от аватара: обложка слева, фон приложения справа; круги прозрачные, как панели, отступ от аватара 16, от обложки 12 */
+/* По бокам от аватара: обложка слева, фон приложения справа; круги прозрачные, как панели, отступ от аватара 16, от обложки 8 */
 [data-pm] .profile__row {
   gap: var(--space-4);
 }
@@ -722,7 +721,7 @@
   justify-content: center;
   width: var(--size-control);
   height: var(--size-control);
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-full);
   background: var(--glass-card);

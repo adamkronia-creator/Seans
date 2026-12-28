@@ -240,7 +240,7 @@
 
 .section-chips svg {
   flex: none;
-  font-size: 19px;
+  font-size: var(--size-icon);
 }
 
 .screen .section-chips > button[aria-pressed=true] {
@@ -256,6 +256,10 @@
 }
 
 /* Длинные названия сохраняют внутренние поля даже в узкой колонке. */
+@container (max-width: 384px) {
+  .section-chips svg { font-size: var(--size-icon-sm); }
+}
+
 @container (max-width: 360px) {
   .screen .section-chips > button[aria-pressed] {
     gap: var(--space-1);
@@ -267,8 +271,6 @@
     font-size: var(--font-size-caption);
     padding-inline: var(--space-1);
   }
-
-  .section-chips svg { font-size: var(--space-4); }
 }
 
 @container (max-width: 300px) {

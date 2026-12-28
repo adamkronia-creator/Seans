@@ -992,7 +992,7 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
   }
 }
 
-/** Раздел бланка: карточка с заголовком, пояснением и полями. Если в нём записи, поля лежат на плитках, и поле карточки 12 */
+/** Раздел бланка: карточка с заголовком, пояснением и полями. Если в нём записи, поля лежат на плитках, с общим полем карточки */
 function TaskSectionCard({ section, values, onChange, outlined, showExamples, decorate, action, textEditor }: {
   textEditor?: PanelTextEditor;
   action?: ReactNode;

@@ -65,6 +65,7 @@ def check(page, base, night):
     start = slider.bounding_box()['y']
     slider.press('End')
     expect(prefs.locator('.blank-question__prompt')).to_have_css('font-size', '22px')
+    expect(prefs.locator('.blank-question__prompt')).to_have_css('line-height', '32px')
     expect(prefs.get_by_role('radio')).to_have_count(4)
     prefs.locator('.blank-answer').nth(1).click()
     expect(prefs.get_by_role('radio').nth(1)).to_be_checked()
@@ -120,6 +121,7 @@ def check(page, base, night):
     visit('chat/maxim')
     expect(top.locator('.bubble').first).to_have_css('font-size', '17px')
     expect(top.locator('.composer__input').first).to_have_css('font-size', '17px')
+    expect(top.locator('.bubble').first).to_have_css('line-height', '24px')
 
     # Изменения в другой вкладке применяются сразу. Сброс не затрагивает другие разделы и общую тему.
     other = page.context.new_page()

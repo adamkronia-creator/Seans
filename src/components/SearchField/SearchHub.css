@@ -18,7 +18,7 @@
 }
 
 .messages[data-searching] > .chats-header > .floating-search {
-  transform: translateY(calc(-1 * (var(--size-touch) + var(--space-3))));
+  transform: translateY(calc(-1 * var(--size-bar)));
 }
 
 [data-pm] .messages[data-searching] > .chats-header .floating-search .search-field {
@@ -85,8 +85,8 @@
 
 /* Единое поле с возвратом в раздел и отдельной очисткой запроса. */
 [data-pm] .messages[data-searching] > .chats-header .floating-search .search-field {
-  gap: var(--space-1);
-  padding-inline: var(--space-1);
+  gap: var(--space-2);
+  padding-inline: 0 var(--space-2);
   background: var(--bg-raised);
 }
 
@@ -94,16 +94,16 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: var(--size-control);
-  height: var(--size-control);
+  width: var(--size-touch);
+  height: var(--size-touch);
   color: var(--text-link);
   font-size: var(--size-icon-lg);
   border-radius: var(--radius-full);
 }
 
 .hub-strip {
-  padding: var(--space-1) var(--page-gutter) var(--space-4);
-  gap: var(--space-3);
+  padding: var(--space-2) var(--page-gutter) var(--space-4);
+  gap: var(--space-2);
 }
 
 .catalog-library:not([data-library-search]) .search-hub[data-keyboard] {
@@ -113,7 +113,7 @@
 }
 
 .catalog-library[data-searching] > .chats-header > .floating-search {
-  transform: translateY(calc(var(--safe-top) - var(--size-touch) - var(--space-3)));
+  transform: translateY(calc(-1 * var(--size-bar)));
 }
 
 .catalog-library .hub-results {
@@ -140,8 +140,8 @@
   flex: none;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--space-9);
-  padding-inline: var(--space-3);
+  min-height: var(--size-control);
+  padding-inline: var(--space-4);
   border-radius: var(--radius-pill);
   font: var(--type-label);
   font-size: var(--font-size-sm);
@@ -275,8 +275,8 @@ span.hub-picture {
 }
 
 .hub-row .hub-picture {
-  width: var(--space-12);
-  height: var(--space-12);
+  width: var(--size-avatar);
+  height: var(--size-avatar);
 }
 
 .hub-row:active, .hub-shortcut:active { background: var(--glass); }

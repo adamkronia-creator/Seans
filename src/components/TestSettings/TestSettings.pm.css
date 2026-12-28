@@ -80,15 +80,16 @@
 /* Этапы предпросмотра: стеклянная плашка, выбранный этап светлее */
 [data-pm] .tp__tabs {
   height: var(--size-touch);
-  border: 1px solid var(--glass-border);
+  padding: var(--space-2);
+  box-shadow: inset 0 0 0 var(--hairline) var(--glass-border);
   background: var(--glass-fill);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
 }
 
-/* Скругление этапа — скругление плашки минус её поле (рамка 1 + отступ 3), чтобы дуги шли параллельно */
+/* Вкладка 32 внутри панели высотой 48. */
 [data-pm] .tp__tab {
-  border-radius: calc(var(--radius-md) - 4px);
+  border-radius: var(--radius-sm);
   color: var(--text-secondary);
   font: var(--type-label);
 }
@@ -112,7 +113,7 @@
 }
 
 /* Шапка как у открытого чата (ChatPage.css): фото (здесь значок теста) 40, имя и подпись слева, справа стеклянные «назад» и сердечко
-   на месте меню. Поля 16 с обеих сторон, зазор 12, сверху безопасная зона и 16, снизу 12; подложка стеклянная, линии под ней нет */
+   на месте меню. Общие поля и зазоры из layout.css; подложка стеклянная, линии под ней нет */
 [data-pm] .test-settings__header {
   position: relative;
   z-index: 3;
@@ -161,7 +162,7 @@
 
 /* «Все вопросы» не доходит до шапки теста: сверху от её нижней границы ещё 16; снизу лист парит в --sheet-inset от края */
 [data-pm] .pass-jump-sheet {
-  --sheet-max: calc(100dvh - var(--safe-top) - var(--space-4) - var(--size-avatar-sm) - var(--space-3) - var(--space-4) - var(--sheet-inset) - var(--safe-bottom));
+  --sheet-max: calc(100dvh - var(--header-h) - var(--space-4) - var(--sheet-inset));
 }
 
 /* «Пройти или отправить» парит над капсулой разделов без подложки: страница прокручивается под кнопкой и за ней,
@@ -213,7 +214,7 @@
   flex: 1;
   gap: var(--space-2);
   justify-content: center;
-  padding: var(--space-10) var(--space-7);
+  padding: var(--space-10) var(--space-6);
   overflow: visible;
 }
 
@@ -229,7 +230,7 @@
 
 /* Шапка в рамке телефона лежит на том же фоне, что и сам экран: без стеклянной подложки и своей заливки */
 [data-pm] .tp__phone .test-settings__header:not(.task-pass-header) {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-4);
   background: none;
 }
 
@@ -252,7 +253,7 @@
 
 /* В рамке телефона кнопка стоит у низа экрана без запаса под капсулу разделов приложения */
 [data-pm] .tp__phone .test-settings__cta {
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-4);
 }
 
 /* «Сейчас, в данный момент:» и «В последнее время:»: подзаголовок группы вопросов без цветной плашки и курсива, как подписи групп (--type-label, вторичный цвет), над разделителем */
@@ -293,7 +294,7 @@
 [data-pm] .test-pass__meta > span,
 [data-pm] .test-pass__reset {
   margin-block: 0;
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-2);
   border: 0;
   border-radius: var(--radius-full);
   background: var(--glass-fill-header);
@@ -388,7 +389,7 @@
   display: none;
 }
 
-/* Значок строки: колонка 24, до текста 12, как в «Контактной информации» */
+/* Значок строки: колонка 24, до текста 8, как в «Контактной информации» */
 [data-pm] .ts-row__icon {
   flex-shrink: 0;
   color: var(--text-secondary);
@@ -425,7 +426,7 @@
   margin-top: calc(-1 * var(--cc-detail-gap));
 }
 
-/* «Бланк тестирования» и «Пример заключения» — как «Фото профиля» и «Обложка» в редактировании профиля: строка 64, поля 12 / 16, подпись прежняя, акцентная */
+/* «Бланк тестирования» и «Пример заключения» — как «Фото профиля» и «Обложка» в редактировании профиля: общие поля строки, подпись прежняя, акцентная */
 [data-pm] ul.ts-card > .ts-row {
   min-height: var(--row-h-2);
   padding: var(--field-pad-y) var(--row-pad-x);
@@ -479,13 +480,13 @@
 /* В рамке телефона (предпросмотр) шапка без стекла, и полоса тоже */
 
 
-/* Кнопки «Назад» и «Далее» стоят в 12 от прокручиваемого: содержимое, ушедшее под край, не упирается в них */
+/* Кнопки «Назад» и «Далее» стоят в 8 от прокручиваемого: содержимое, ушедшее под край, не упирается в них */
 [data-pm] .test-settings__cta.test-pass__cta {
-  padding-top: var(--space-3);
+  padding-top: var(--space-2);
 }
 
 [data-pm] .tp__phone .test-settings__cta.test-pass__cta {
-  padding-top: var(--space-3);
+  padding-top: var(--space-2);
 }
 
 /* ——— Кнопки прохождения парят над капсулой разделов, как «Использовать» у настроек: без подложки, страница уходит под них ———
@@ -524,7 +525,8 @@
 
 /* Над предпросмотром оставляем место для индикатора */
 .sheet-overlay[data-pm]:has(.sheet--bare) {
-  padding: calc(var(--space-4) + var(--safe-top)) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
+  padding-block: calc(var(--space-4) + var(--safe-top)) calc(var(--space-4) + var(--safe-bottom));
+  padding-inline: calc(var(--space-4) + var(--safe-left)) calc(var(--space-4) + var(--safe-right));
 }
 
 .sheet-overlay[data-pm] > .sheet.sheet--bare {
@@ -591,7 +593,7 @@
 }
 
 .ts-settings-page--setup .ts-row {
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-4);
 }
 
 .ts-settings-page--setup .blank-card .ts-row__label,
@@ -628,11 +630,13 @@
   inset: auto;
   display: none;
   width: max-content;
-  max-width: calc(100vw - var(--space-4));
+  --choice-inset: max(var(--choice-right, 0px), var(--safe-right) + var(--space-2));
+  right: var(--choice-inset);
+  max-width: calc(100vw - var(--safe-left) - var(--space-2) - var(--choice-inset));
   box-sizing: border-box;
-  gap: var(--space-1);
+  gap: var(--space-2);
   margin: 0;
-  padding: var(--space-1);
+  padding: var(--space-2);
   overflow: auto;
   overscroll-behavior: contain;
   border: 0;
@@ -720,7 +724,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--space-4);
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-4);
   border: none;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -747,7 +751,7 @@
 :root[data-bg='white'] :is(.task-search-phrases li, .tf-chip--static) {
   box-sizing: border-box;
   min-height: var(--space-8);
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-full);
   background: var(--action-secondary);
   color: var(--palette-blue-pressed);

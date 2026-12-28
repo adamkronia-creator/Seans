@@ -148,20 +148,24 @@ export function SettingChoice<T extends string>({ Icon, label, hint, value, opti
     const scrollHost = button.closest('.test-settings__scroll');
 
     const position = () => {
+      const row = menu.firstElementChild;
+      if (!row) return;
       const anchor = button.getBoundingClientRect();
       const viewport = window.visualViewport;
       const viewportTop = viewport?.offsetTop ?? 0;
       const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
-      const above = anchor.top - viewportTop;
-      const below = viewportBottom - anchor.bottom;
       const styles = getComputedStyle(menu);
-      const space = parseFloat(styles.getPropertyValue('--space-1'));
-      const rowHeight = parseFloat(styles.getPropertyValue('--size-touch')) + space;
+      // Размеры CSS-переменных могут задаваться через calc(). Читаем готовую геометрию строк.
+      const space = parseFloat(styles.rowGap);
+      const rowHeight = parseFloat(getComputedStyle(row).minHeight) + space;
+      const above = anchor.top - viewportTop - parseFloat(styles.getPropertyValue('--safe-top'));
+      const below = viewportBottom - anchor.bottom - parseFloat(styles.getPropertyValue('--safe-bottom'));
       const opensAbove = below < options.length * rowHeight + 2 * space && above > below;
       menu.dataset.side = opensAbove ? 'above' : 'below';
       menu.style.top = opensAbove ? 'auto' : `${anchor.bottom + space}px`;
       menu.style.bottom = opensAbove ? `${window.innerHeight - anchor.top + space}px` : 'auto';
-      menu.style.right = `${Math.max(0, document.documentElement.clientWidth - anchor.right)}px`;
+      const right = Math.max(0, document.documentElement.clientWidth - anchor.right);
+      menu.style.setProperty('--choice-right', `${right}px`);
       menu.style.minWidth = `${anchor.width}px`;
       menu.style.maxHeight = `${Math.max(0, (opensAbove ? above : below) - 2 * space)}px`;
     };

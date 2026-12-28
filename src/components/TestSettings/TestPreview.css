@@ -3,7 +3,7 @@
 .tp {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 /* Предпросмотр внутри настроек, без карточки: вкладки этапов и рамка телефона фиксированной высоты (страница настроек прокручивается, экран внутри рамки — отдельно) */
@@ -57,7 +57,7 @@
   width: 100%;
   max-width: 360px;
   max-height: 720px;
-  margin: var(--space-1) auto 0;
+  margin: 0 auto;
   overflow: hidden;
   border: 8px solid var(--palette-black);
   border-radius: 40px;
@@ -80,7 +80,7 @@
 .tp--bare .tp__phone {
   width: 393px; /* grid:ok — ширина экрана эталонного телефона */
   max-width: none;
-  height: 620px;
+  height: 624px;
   border: 0;
   border-radius: 0;
   box-shadow: none;

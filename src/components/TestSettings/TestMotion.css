@@ -12,7 +12,7 @@
 .pass-jump__cell[data-missing] .jump-focus { background: transparent; }
 .test-resume {
   position: absolute;
-  bottom: calc(100% + var(--space-3) + var(--space-10));
+  bottom: calc(100% + var(--size-bar));
   left: 50%;
   translate: -50% 0;
   white-space: nowrap;
@@ -65,7 +65,7 @@
 .outcome-figure {
   position: relative;
   width: 96px;
-  margin: 0 auto var(--space-3);
+  margin: 0 auto var(--space-4);
 }
 .completion-check {
   display: grid;
@@ -92,8 +92,8 @@
   position: absolute;
   top: 50%;
   translate: -50% -50%;
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--space-6);
+  height: var(--space-6);
   border-radius: 50%;
   background: rgb(255 255 255 / 55%);
   border: 1px dashed var(--text-secondary);
@@ -110,7 +110,7 @@
 .cc-score__track:has(.score-history) span:nth-child(2):nth-last-child(2) { border-radius: var(--radius-xs); }
 @media (prefers-reduced-motion: no-preference) {
   .test-document:has(> :is(.test-run[data-finished=false], .exercise-stage)) > .test-wallpaper {
-    inset: calc(-1 * var(--space-5));
+    inset: calc(-1 * var(--space-6));
     animation: test-paper 18s ease-in-out infinite alternate;
   }
   .test-document:has(> :is(.test-run[data-finished=false], .exercise-stage)) > .test-wallpaper > svg,
@@ -152,7 +152,7 @@
     translate: 0 -50%;
     background: var(--action-primary);
     width: var(--space-2);
-    height: var(--space-1);
+    height: var(--space-1); /* grid:ok — толщина полосы прогресса */
     border-radius: var(--radius-pill);
   }
   .completion-check { animation: test-spring 360ms 160ms ease-out backwards; }
@@ -204,7 +204,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: var(--space-1);
+  width: var(--space-1); /* grid:ok — штрих на диаграмме */
   translate: -50% 0;
   border-radius: var(--radius-pill);
   background: rgb(255 255 255 / 75%);

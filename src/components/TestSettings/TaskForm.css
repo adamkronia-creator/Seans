@@ -16,9 +16,9 @@
   padding: var(--space-4);
 }
 
-/* С записями: плитки лежат на карточке с полем 12, а поясняющая строка стоит на общей вертикали с полями других карточек (12 + 4) */
+/* Пояснение и плитки записей выровнены по общему полю карточки. */
 .tf-body--tiles {
-  gap: var(--space-3);
+  gap: var(--space-4);
   padding: var(--card-pad);
 }
 
@@ -32,11 +32,11 @@
   border-block-start: var(--hairline) solid var(--divider);
 }
 
-/* Вопрос: вопрос, пояснение и поле через 12 */
+/* Вопрос, пояснение и поле через 8 */
 .tf-q {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
 }
 
@@ -73,7 +73,7 @@
 
 .tf-body--tiles .tf-intro {
   margin: 0;
-  padding: var(--space-1) var(--space-1) var(--space-2);
+  padding-bottom: var(--space-2);
 }
 
 /* Поле на тихой подложке с постоянной подписью и акцентом при фокусе. */
@@ -87,7 +87,7 @@
   display: flex;
   align-items: flex-start;
   min-width: 0;
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-4);
   border-radius: var(--radius-md);
   background: var(--tf-tile);
   box-shadow: inset 0 0 0 var(--hairline) var(--tf-line);
@@ -119,8 +119,8 @@
 }
 
 .tf-box--end {
-  gap: var(--space-1);
-  padding-inline-end: var(--space-1);
+  gap: var(--space-2);
+  padding-inline-end: 0;
 }
 
 /* ——— Кнопки ——— */
@@ -138,8 +138,8 @@
 }
 
 .tf-remove svg {
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--space-6);
+  height: var(--space-6);
 }
 
 .tf-remove:active {
@@ -150,10 +150,10 @@
 .blank-card__head .tf-remove,
 .tf-entry__head .tf-remove {
   margin-block: calc(var(--space-2) * -1);
-  margin-inline-end: calc((var(--space-5) - var(--size-touch)) / 2);
+  margin-inline-end: calc((var(--space-6) - var(--size-touch)) / 2);
 }
 
-/* «Добавить …»: плитка акцентного оттенка с цветом ссылки, высота 44 */
+/* «Добавить …»: плитка акцентного оттенка с цветом ссылки, высота 48 */
 .tf-add {
   display: flex;
   gap: var(--space-2);
@@ -197,10 +197,6 @@
   line-height: var(--line-height-md);
 }
 
-.tf-body--tiles > .tf-empty {
-  padding: var(--space-1);
-}
-
 /* Блок с абзацами на карточке: «Что можно отметить» у примера */
 .task-pad {
   display: flex;
@@ -218,7 +214,7 @@
 
 .tf-sentence__head {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
   align-items: center;
 }
 
@@ -226,8 +222,8 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: var(--space-7);
-  height: var(--space-7);
+  width: var(--space-8);
+  height: var(--space-8);
   border-radius: var(--radius-full);
   background: var(--tf-tile-strong);
   color: var(--text-primary);
@@ -245,7 +241,7 @@
   align-items: center;
   min-width: 0;
   min-height: var(--size-touch);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-full);
   background: var(--tf-tile);
   color: var(--text-primary);
@@ -280,15 +276,15 @@
 .tf-slider {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: var(--space-3);
+  column-gap: var(--space-2);
   align-items: center;
-  padding: var(--space-1) var(--space-4);
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--tf-tile);
 }
 
 .tf-slider__range {
-  --thumb: var(--space-7);
+  --thumb: var(--space-8);
   --track: var(--space-2);
   --pos: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--fill, 0) / 100);
 
@@ -332,7 +328,7 @@
   background: linear-gradient(to right, var(--tone, var(--action-primary)) var(--pos), var(--tf-track) var(--pos));
 }
 
-/* Бегунок 28: белый круг с тенью, достаточно крупный для пальца */
+/* Бегунок 32: белый круг с тенью, достаточно крупный для пальца */
 .tf-slider__range::-webkit-slider-thumb {
   width: var(--thumb);
   height: var(--thumb);
@@ -406,7 +402,7 @@
 .tf-slider__ends {
   display: flex;
   grid-column: 1;
-  gap: var(--space-3);
+  gap: var(--space-2);
   justify-content: space-between;
   margin-top: calc(var(--space-1) * -1);
   color: var(--text-secondary);
@@ -459,7 +455,7 @@
 /* Доля самого клиента: остаток до 100, считается сама */
 .tf-own {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
   align-items: center;
   min-height: var(--row-h);
   padding: 0 var(--space-4);
@@ -549,10 +545,10 @@
 
 .tf-legend li {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
   align-items: center;
   min-height: var(--size-control);
-  padding: var(--space-2) var(--space-1);
+  padding: var(--space-2) 0;
   font-size: var(--font-size-md);
   line-height: var(--line-height-md);
 }
@@ -580,7 +576,7 @@
 .tf-verdict__row {
   position: relative;
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
   align-items: center;
   justify-content: space-between;
   color: var(--text-primary);
@@ -628,7 +624,7 @@
   align-items: center;
   box-sizing: border-box;
   min-height: var(--size-touch);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-4);
   border: 0;
   border-radius: var(--radius-full);
   background: var(--tf-tile);
@@ -653,7 +649,7 @@
 /* В просмотре выбранное — тихая метка акцентного оттенка */
 .tf-chip--static {
   min-height: 0;
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-2);
   background: var(--tf-on);
   color: var(--text-link);
 }
@@ -677,7 +673,7 @@
 .tf-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 /* Строки-рамки через 8: с подписью на линии между линиями соседей получается 16, как в окне «Новый контакт» */
@@ -702,7 +698,7 @@
 
 .tf-bullets li {
   position: relative;
-  padding-left: var(--space-5);
+  padding-left: var(--space-6);
   color: var(--text-link);
   font-size: var(--font-size-md);
   line-height: var(--line-height-md);
@@ -726,20 +722,20 @@
 .tf-entries {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Запись — плитка: поле 16, скругление карточки минус её поле (20 − 12), поля внутри через 24 */
+/* Запись — плитка: поле 16, малое скругление, поля внутри через 24 */
 .tf-entry {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
   min-width: 0;
   padding: var(--space-4);
-  border-radius: calc(var(--radius-lg) - var(--card-pad));
+  border-radius: var(--radius-sm);
   background: var(--tf-tile);
 }
 
@@ -1040,7 +1036,7 @@
 }
 
 :is(.tf-diary-emotions, .tf-diary-rating) .tf-slider__range {
-  --thumb: var(--space-5);
+  --thumb: var(--space-6);
   --track: var(--space-1);
 
   height: var(--size-touch);
@@ -1065,7 +1061,7 @@
 .tf-group__title {
   align-self: flex-start;
   margin: 0 0 calc(var(--space-2) * -1);
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-full);
   background: var(--tf-on);
   color: var(--text-link);
@@ -1081,7 +1077,7 @@
 
 .tf-activity {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -1092,7 +1088,7 @@
   min-height: var(--size-touch);
   border: var(--hairline) solid var(--tf-line);
   border-radius: var(--radius-md);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-4);
   background: var(--bg-subtle);
   color: var(--text-primary);
   font: inherit;

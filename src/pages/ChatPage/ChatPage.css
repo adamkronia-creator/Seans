@@ -7,9 +7,8 @@
 }
 
 [data-pm] .chat {
-  --chat-row: calc(var(--size-touch) + var(--space-3));
-  --chat-top: calc(var(--safe-top) + var(--chat-row) + var(--hairline) + var(--chat-pin, 0px));
-  /* Плавающая нижняя капсула приложения: высота панели, отступ над безопасной зоной space-3 и запас space-4 под последней строкой */
+  --chat-top: calc(var(--safe-top) + var(--size-bar) + var(--chat-pin, 0px));
+  /* Общий отступ последней строки над панелью и системной зоной. */
   --chat-tabs: var(--scroll-bottom-tabbar);
   /* Подсказка стоит над капсулой */
   --toast-bottom: calc(var(--chat-tabs) + var(--space-4));
@@ -24,7 +23,7 @@
   left: 0;
   z-index: 3;
   padding-top: var(--safe-top);
-  border-block-end: var(--controls-outline);
+  box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border-subtle);
   isolation: isolate;
 }
 
@@ -42,9 +41,9 @@
 .chat__top {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  height: var(--chat-row);
-  padding: var(--space-1) var(--space-2);
+  gap: var(--header-gap);
+  height: var(--size-bar);
+  padding-inline: var(--space-2);
 }
 
 .chat__top .avatar,
@@ -56,7 +55,7 @@
   display: flex;
   flex: 1;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-width: 0;
   height: 100%;
   padding: 0;
@@ -151,6 +150,7 @@
 
 .chat__search .search-field__clear {
   order: 1;
+  width: var(--size-control-sm);
 }
 
 .chat__search .search-field__clear:disabled {
@@ -170,8 +170,6 @@
 }
 
 @media (max-width: 360px) {
-  .chat__search { --search-actions-gap: var(--space-1); }
-
   .chat__search .search-field .chat__search-count {
     font: var(--type-meta);
   }
@@ -184,7 +182,7 @@
   gap: var(--space-2);
   min-width: 0;
   height: var(--size-control);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   border-radius: var(--radius-full);
   background: var(--controls-fill);
   outline: var(--controls-outline);
@@ -313,7 +311,7 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--page-gutter);
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: none;
@@ -382,8 +380,8 @@
   top: 0;
   z-index: 2;
   align-self: center;
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--glass-border);
+  padding: var(--space-1) var(--space-4);
+  box-shadow: inset 0 0 0 var(--hairline) var(--glass-border);
   border-radius: var(--radius-full);
   /* Плотнее обычного стекла: плашка проезжает над синими пузырями, и на прозрачной подписи не прочесть */
   background: var(--glass-strong);
@@ -452,8 +450,10 @@
   position: absolute;
   top: calc(var(--space-2) * -1);
   right: calc(var(--space-1) * -1);
-  min-width: var(--space-5);
-  height: var(--space-5);
+  min-width: var(--size-badge);
+  height: var(--size-badge);
+  display: grid;
+  place-items: center;
   padding: 0 var(--space-1);
   border-radius: var(--radius-full);
   background: var(--accent-gradient-badge);
@@ -479,16 +479,15 @@
   scrollbar-width: none;
   margin: 0;
   padding: var(--space-1) 0;
-  border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   background: var(--glass-strong);
-  box-shadow: var(--glass-shadow-panel);
+  box-shadow: inset 0 0 0 var(--hairline) var(--glass-border), var(--glass-shadow-panel);
   -webkit-backdrop-filter: var(--glass-filter-panel);
   backdrop-filter: var(--glass-filter-panel);
   list-style: none;
 }
 
-/* Пункт меню — строка 48, как у меню папки: значок от текста 12, поля 16. Высоту знает и чат, он считает по ней, где поставить меню (MENU_ITEM_H) */
+/* Пункт меню — строка 48, как у меню папки: значок от текста 8, поля 16. Высоту знает и чат, он считает по ней, где поставить меню (MENU_ITEM_H) */
 .msg-menu__item {
   display: flex;
   align-items: center;
@@ -552,7 +551,7 @@
   box-shadow: inset 0 0 0 2px var(--border-focus);
 }
 
-/* Между сообщениями разных авторов 12, одного автора 4 */
+/* Между сериями разных авторов 16, между соседними сообщениями 8. */
 .bubble--in + .bubble--out,
 .bubble--out + .bubble--in,
 .bubble-group--in + .bubble--out,
@@ -561,12 +560,12 @@
 .bubble--out + .bubble-group--in,
 .bubble-group--in + .bubble-group--out,
 .bubble-group--out + .bubble-group--in {
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
 }
 
 /* ——— Плашка закреплённого сообщения под шапкой: синяя черта, подпись и текст в одну строку, справа «открепить» ——— */
 .chat[data-pinned] {
-  --chat-pin: calc(var(--space-3) + var(--space-10));
+  --chat-pin: calc(var(--size-control) + 2 * var(--space-2));
 }
 
 .chat[data-compact-input] {
@@ -574,8 +573,7 @@
 }
 
 .chat[data-short-input] {
-  --chat-row: var(--size-touch);
-  --size-bar: var(--chat-row);
+  --size-bar: var(--size-touch);
 }
 
 .chat[data-compact-input] .chat__pin-slot {
@@ -598,7 +596,7 @@
 
 .chat__pin-slot > .collapse__inner {
   background: var(--glass-fill-header);
-  border-bottom: var(--controls-outline);
+  box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border-subtle);
   -webkit-backdrop-filter: var(--glass-filter-panel);
   backdrop-filter: var(--glass-filter-panel);
   transform: translateY(-100%);
@@ -620,8 +618,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  height: var(--space-10);
-  margin: var(--space-1) var(--space-4) var(--space-2);
+  height: var(--size-control);
+  margin: var(--space-2) var(--page-gutter);
 }
 
 .chat__pin-main {
@@ -631,8 +629,8 @@
   min-width: 0;
   height: 100%;
   justify-content: center;
-  padding-left: var(--space-3);
-  border-left: 2px solid var(--action-primary, var(--color-accent));
+  padding-left: var(--space-2);
+  box-shadow: inset 2px 0 var(--action-primary, var(--color-accent));
   text-align: left;
 }
 
@@ -656,8 +654,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--space-10);
-  height: var(--space-10);
+  width: var(--size-touch);
+  height: var(--size-touch);
   color: var(--text-secondary, var(--color-text-secondary));
   font-size: var(--size-icon);
 }
@@ -693,10 +691,9 @@
 /* ——— Реакции над меню сообщения: стеклянная плашка с быстрыми эмодзи и стрелкой «ещё» ——— */
 .msg-react {
   position: fixed;
-  border: 1px solid var(--glass-border);
   border-radius: var(--radius-pill);
   background: var(--glass-strong);
-  box-shadow: var(--glass-shadow-panel);
+  box-shadow: inset 0 0 0 var(--hairline) var(--glass-border), var(--glass-shadow-panel);
   -webkit-backdrop-filter: var(--glass-filter-panel);
   backdrop-filter: var(--glass-filter-panel);
 }
@@ -773,7 +770,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  height: var(--space-7);
+  height: var(--space-8);
   padding: 0 var(--space-1) 0 var(--space-2);
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--text-link) 12%, transparent);
@@ -811,15 +808,15 @@
 
 .bubble__reaction-faces img,
 .bubble__reaction-face--empty {
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--space-6);
+  height: var(--space-6);
   border-radius: 50%;
   object-fit: cover;
   background: rgb(0 0 0 / 12%);
 }
 
 .bubble__reaction-faces > * + * {
-  margin-left: calc(-1 * var(--space-1));
+  margin-left: calc(-1 * var(--space-2));
   box-shadow: 0 0 0 1px var(--palette-white);
 }
 
@@ -887,8 +884,8 @@
 .bubble__file {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  min-width: 200px; /* grid:ok — чтобы название не сжималось в точку */
+  gap: var(--space-2);
+  min-width: min(100%, 200px);
 }
 
 .bubble__file-icon {
@@ -1000,9 +997,7 @@
   pointer-events: none;
 }
 
-/* Заливка: фон внутри строки и тень снаружи, обрезанная по высоте. Выступает на 4 над строкой и под ней, то есть на весь зазор между
-   строками (4 у серии одного автора, 8 у остальных): соседние выбранные строки сливаются, а на невыбранную заливка не заходит.
-   У пузыря есть рамка 1: заливка стоит по её внешнему краю */
+/* Выделение занимает половину зазора до соседних сообщений с каждой стороны. */
 .chat__group--selecting > li[data-selecting]::before {
   content: '';
   position: absolute;
@@ -1087,10 +1082,7 @@
     display: none;
   }
 
-  .chat__top:not(.chat__search),
-  .chat__select-actions {
-    gap: var(--space-1);
-  }
+  .chat__select-title { font: var(--type-label); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1118,7 +1110,7 @@
   text-align: center;
   font: var(--type-meta);
   color: var(--text-primary);
-  padding: var(--space-1) var(--space-3);
+  padding: var(--space-1) var(--space-4);
   border-radius: var(--radius-full);
   background: var(--glass-fill-header);
 }

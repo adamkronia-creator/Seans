@@ -1,4 +1,4 @@
-/* Кружок со счётчиком 20: одна цифра — круг, две — пилюля. Общий для непрочитанных сообщений и вкладок */
+/* Кружок со счётчиком 24: одна цифра — круг, две — пилюля. Общий для непрочитанных сообщений и вкладок */
 .badge {
   display: inline-flex;
   flex-shrink: 0;
@@ -20,7 +20,7 @@
    Тогда цифра стоит ровно по центру круга независимо от метрик шрифта в браузере. */
 .badge__text {
   display: block;
-  line-height: var(--line-height-tight);
+  line-height: var(--line-height-xs);
 }
 
 @supports (text-box: trim-both cap alphabetic) {

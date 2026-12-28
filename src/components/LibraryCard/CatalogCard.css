@@ -77,14 +77,14 @@
 }
 
 .catalog-cards .lib-card__abbr {
-  --abbr-inset: calc(var(--space-1) + (var(--size-touch) - var(--space-8)) / 2);
+  --abbr-inset: var(--reading-pad);
   position: absolute;
   inset-block-start: var(--abbr-inset);
   inset-inline-start: var(--abbr-inset);
   display: grid;
   place-items: center;
   height: var(--space-8);
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-2);
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--palette-black) 62%, transparent);
   color: var(--palette-white);
@@ -118,7 +118,7 @@
   display: grid;
   place-items: center;
   height: var(--space-8);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   background: color-mix(in srgb, var(--palette-white) 90%, transparent);
   color: #233346;
   font: var(--type-meta);
@@ -140,12 +140,11 @@
   color: var(--text-link);
 }
 
-/* Убираем только внешние полупробелы интерлиньяжа. Внутренний шаг строк остаётся прежним. */
+/* Полная высота строки сохраняет шаг 4 px при смене кегля и загрузке шрифта. */
 :root[data-bg='white'] [data-pm] :is(.catalog-cards .test-card__title, .tcard__title,
   .catalog-cards .test-card__description, .tcard__description) {
   display: block;
   overflow: visible;
   white-space: normal;
   overflow-wrap: anywhere;
-  text-box: trim-both cap alphabetic;
 }

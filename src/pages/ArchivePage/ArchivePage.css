@@ -3,15 +3,15 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
-  padding-bottom: var(--safe-bottom);
+  padding-bottom: calc(var(--safe-bottom) + var(--space-2));
 }
 
 .events .archive__scroll {
-  padding-bottom: var(--bottom-dock-top);
+  padding-bottom: var(--scroll-bottom-tabbar);
 }
 
 .archive__search {
-  margin: calc(var(--floating-gap) - 1px) var(--chip-capsule-inset) 0; /* grid:ok — учитываем нижнюю границу шапки */
+  margin: var(--floating-gap) var(--chip-capsule-inset) 0;
 }
 
 .archive .archive__list {

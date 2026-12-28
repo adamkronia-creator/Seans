@@ -34,7 +34,7 @@ function Mark({ state }: { state: Crosspost['state'] }) {
 export function CrossMenuRow({ item, onFailed }: { item: Crosspost; onFailed: (network: Network) => void }) {
   const body = (
     <>
-      <NetworkTile network={item.network} size={20} />
+      <NetworkTile network={item.network} />
       <span className="msg-menu__status-text">{item.state === 'sent' ? `В ${NETWORK_META[item.network].name}` : crosspostLabel(item)}</span>
       <Mark state={item.state} />
     </>
@@ -90,7 +90,7 @@ export function CrossBar({ chatId, text, onBroken }: CrossBarProps) {
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => (broken ? onBroken(c.network) : setPick(chatId, c.network, !on))}
             >
-              <NetworkTile network={c.network} size={20} />
+              <NetworkTile network={c.network} />
               <span className="cross-pick__name">{meta.name}</span>
               {broken ? <IconWarning className="cross-mark cross-mark--warn" aria-hidden="true" /> : on ? <IconCheckMark className="cross-mark" aria-hidden="true" /> : null}
             </button>

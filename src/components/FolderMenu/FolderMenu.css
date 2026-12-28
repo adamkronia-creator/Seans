@@ -15,7 +15,7 @@
 .chip-menu {
   position: fixed;
   margin: 0;
-  padding: var(--space-1) 0;
+  padding: var(--space-2) 0;
   border-radius: var(--radius-lg);
   background: var(--color-bg-panel);
   box-shadow: var(--glass-shadow-panel);
@@ -33,9 +33,9 @@
 .chip-menu__gap::before {
   content: '';
   display: block;
-  height: var(--hairline);
-  margin: var(--space-1) var(--space-4);
-  background: var(--divider);
+  height: var(--space-2);
+  margin-inline: var(--space-4);
+  background: linear-gradient(var(--divider), var(--divider)) center / 100% var(--hairline) no-repeat;
 }
 
 .chip-menu__backdrop.is-leaving .chip-menu {
@@ -53,7 +53,7 @@
   font-size: var(--font-size-md);
   line-height: var(--line-height-md);
   text-align: left;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .chip-menu__item[data-pressed] {

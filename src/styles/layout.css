@@ -1,14 +1,14 @@
 /*
  * Раскладка экрана: единственное место, где заданы поля, зазоры и геометрия шапки. Новый экран берёт эти токены и не выдумывает свои числа.
- * Все значения — шаги сетки 4 (space-*, size-*). Подробно — в README, раздел «Правила отступов».
+ * Все значения — шаги сетки 8/4 (space-*, size-*). Подробно — в README, раздел «Правила отступов».
  *
  *   поля страницы ............ --page-gutter (16): слева и справа у шапки, у прокручиваемого и у карточек
  *   зазор между блоками ...... --block-gap (16): между карточками и заголовками блоков на странице
- *   поля внутри карточки ..... --card-pad (12): вкладки, сетка фото, нижний ряд кнопок — всё на одной вертикали, от края карточки 12
- *   шапка .................... сверху безопасная зона + 16, снизу 12, между элементами 12, кнопки 40 (--size-control)
- *   под шапкой ............... --header-content-gap (12), между управляющими рядами --controls-gap (8)
+ *   поля внутри карточки ..... --card-pad (16): вкладки, сетка фото, нижний ряд кнопок — всё на одной вертикали, от края карточки 16
+ *   шапка .................... сверху безопасная зона + 8, снизу 8, между элементами 8, кнопки 40 (--size-control)
+ *   под шапкой ............... --header-content-gap (16), между управляющими рядами --controls-gap (8)
  *   низ прокрутки ............ --scroll-bottom (32 + безопасная зона) или --scroll-bottom-tabbar (под нижнюю панель)
- *   кнопки над панелью ...... --actions-gap (12) до неё, --scroll-bottom-actions (16 над кнопками)
+ *   кнопки над панелью ...... --actions-gap (8) до неё, --scroll-bottom-actions (16 над кнопками)
  *
  * Чтобы изменить отступ у всех экранов сразу, меняют токен здесь. Объявлять padding, gap и размер кнопки шапки в файле компонента нельзя:
  * они перебьют эти правила, и экран «поедет» относительно остальных. Новому экрану достаточно добавить класс шапки в список ниже.
@@ -50,12 +50,12 @@
     0 2px 5px color-mix(in srgb, var(--accent-gradient-from) 12%, transparent);
 }
 
-/* Действия внутри строк. Область касания выступает за заливку на 4 px. */
+/* Действия внутри строк. Область касания выступает за заливку на 8 px. */
 [data-pm] :is(.send-row__button, .fs-rec__add) {
   position: relative;
   flex-shrink: 0;
   height: var(--size-control-sm);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-4);
   border: 0;
   border-radius: var(--radius-full);
   background: var(--accent-gradient-chip);
@@ -73,40 +73,40 @@
 [data-pm] {
   --page-gutter: var(--space-4);
   --block-gap: var(--space-4);
-  --card-pad: var(--space-3);
+  --card-pad: var(--space-4);
   --reading-pad: var(--space-4);
-  --header-top: calc(var(--safe-top) + var(--space-4));
-  --header-gap: var(--space-3);
-  --header-bottom: var(--space-3);
+  --header-top: calc(var(--safe-top) + var(--space-2));
+  --header-gap: var(--space-2);
+  --header-bottom: var(--space-2);
   --header-h: calc(var(--header-top) + var(--size-control) + var(--header-bottom));
-  --header-content-gap: var(--space-3);
+  --header-content-gap: var(--space-4);
   --controls-gap: var(--space-2);
-  --chip-capsule-inset: var(--space-3);
+  --chip-capsule-inset: var(--space-4);
   --chip-capsule-pad: var(--space-1);
   --chip-height: var(--space-8);
   --chip-capsule-height: calc(var(--chip-height) + 2 * var(--chip-capsule-pad));
   --scroll-bottom: calc(var(--space-8) + var(--safe-bottom));
-  --bottom-dock-inset: calc(var(--safe-bottom) + var(--space-3));
+  --bottom-dock-inset: calc(var(--safe-bottom) + var(--space-2));
   --dock-icon-color: color-mix(in srgb, var(--palette-black) 47%, var(--palette-white));
-  --dock-icon-size: var(--space-7);
+  --dock-icon-size: var(--space-6);
   --tabbar-height: var(--space-16);
-  --tabbar-rise: var(--space-3);
+  --tabbar-rise: var(--space-2);
   --dock-height: calc(var(--tabbar-height) + var(--tabbar-rise));
   --bottom-dock-top: calc(var(--safe-bottom) + var(--dock-height));
   --scroll-bottom-tabbar: calc(var(--bottom-dock-top) + var(--block-gap));
   --scroll-bottom-floating: calc(var(--scroll-bottom-tabbar) + var(--size-touch));
-  --actions-gap: var(--space-3);
+  --actions-gap: var(--space-2);
   --actions-bottom: calc(var(--bottom-dock-top) + var(--actions-gap));
   --scroll-bottom-actions: calc(var(--actions-bottom) + var(--size-touch) + var(--block-gap));
   --emoji-panel-h: calc(var(--space-16) * 5); /* 320: высота панели эмодзи, экран ниже неё прокручивается */
 
   /* Строки списков и поля с подписью. Один набор на все списки: чаты, архив, события, тесты и задания, папки, контакт, листы */
   --row-h: var(--space-12);          /* 48: строка из одной строки текста (настройка, пункт меню, кнопка во всю ширину) */
-  --list-avatar-size: calc(var(--space-12) + var(--space-2));
+  --list-avatar-size: var(--space-14);
   --row-h-2: calc(var(--size-avatar) + var(--row-pad-y) * 2);
   --row-pad-x: var(--page-gutter);   /* 16: от края карточки или экрана до значка и текста */
-  --row-pad-y: var(--space-3);       /* 12: сверху и снизу у строки с аватаром или значком */
-  --row-gap: var(--space-3);         /* 12: от значка или аватара до текста */
+  --row-pad-y: var(--space-2);       /* 8: сверху и снизу у строки с аватаром или значком */
+  --row-gap: var(--space-2);         /* 8: от значка или аватара до текста */
   --field-pad-y: var(--space-3);     /* 12: сверху и снизу у строки с текстом, который переносится (подпись и значение, запись) */
   --field-gap: var(--space-1);       /* 4: между подписью и значением, между строками одного поля */
 
@@ -118,11 +118,11 @@
 
   /* Оболочка доходит до края экрана. Безопасная зона остаётся под кнопками. */
   --sheet-inset: 0px;
-  --sheet-radius: var(--space-7);      /* 28: два верхних угла */
+  --sheet-radius: var(--space-6);      /* 24: два верхних угла */
   --sheet-gutter: var(--page-gutter);  /* 16: поля листа, отступ от заголовка и от кнопок */
   --sheet-gap: var(--block-gap);       /* 16: между блоками листа */
   --sheet-top: calc(var(--safe-top) + var(--space-12)); /* 48: выше этой линии лист не поднимается, над ним остаётся видна страница */
-  --sheet-max-h: calc(100dvh - var(--sheet-top) - var(--sheet-inset) - var(--safe-bottom)); /* самая большая высота листа */
+  --sheet-max-h: calc(100dvh - var(--sheet-top) - var(--sheet-inset)); /* самая большая высота листа */
 }
 
 /* Шапка вложенного экрана: «назад» слева, название, действия справа. Положение (absolute или в потоке) задаёт сам экран */
@@ -162,7 +162,7 @@
 
 [data-pm] .pe__scroll {
   gap: var(--block-gap);
-  /* Как в «Диалогах»: от шапки до содержимого 12; от содержимого до кнопки «Готово» 16 */
+  /* Как в «Диалогах»: от шапки до содержимого 16; от содержимого до кнопки «Готово» 16 */
   padding: var(--header-content-gap) var(--page-gutter) calc(var(--size-touch) + var(--space-4) * 2 + var(--safe-bottom));
 }
 

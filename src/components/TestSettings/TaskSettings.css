@@ -15,7 +15,7 @@
 }
 
 [data-pm] .task-settings__panel[data-diary] > .tf-entry-panel__body {
-  padding: var(--prose-gap) var(--diary-pad) var(--diary-pad);
+  padding: var(--space-2) var(--diary-pad) var(--diary-pad);
 }
 
 [data-pm] .task-settings__panel[data-diary] > .tf-entry-panel__body:has(> .ts-rows) {
@@ -28,7 +28,7 @@
 }
 
 [data-pm] .task-settings__panel .ts-rows {
-  row-gap: calc(var(--task-option-divider-gap) * 2 + var(--hairline));
+  row-gap: calc(var(--task-option-divider-gap) * 2);
 }
 
 [data-pm] :is(.task-settings__panel .ts-rows > .ts-row, .ts-materials.task-settings__materials .ts-row--link) {
@@ -160,7 +160,7 @@
 
 .task-search-phrases li {
   max-width: 100%;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--space-4);
   background: color-mix(in srgb, var(--text-link) 10%, transparent);
   color: var(--text-primary);
@@ -180,7 +180,7 @@
 }
 
 .task-settings__panel .task-schedule-options {
-  --schedule-gap: calc(var(--task-option-divider-gap) * 2 + var(--hairline));
+  --schedule-gap: calc(var(--task-option-divider-gap) * 2);
   margin-block-start: calc(-1 * var(--schedule-gap));
 }
 

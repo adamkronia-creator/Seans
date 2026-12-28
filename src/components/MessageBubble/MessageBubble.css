@@ -1,6 +1,6 @@
 /*
  * Пузыри чата на системе мессенджера: входящие — на светлой или тёмной подложке, исходящие — синий градиент акцента с белым текстом.
- * Текст — body 16/24, время — meta 12/16; поля 8 / 12, углы radius-lg, «хвостик» со стороны автора radius-xs. Размеры — токены сетки 4.
+ * Текст — body 16/24, время — meta 12/16; поля 8 / 12, углы radius-lg, «хвостик» со стороны автора radius-xs. Геометрия кратна 8, отступы текста кратны 4.
  */
 .bubble {
   position: relative;
@@ -18,11 +18,7 @@
   transition: transform 0.18s ease;
 }
 
-/* Серия сообщений одного автора: «хвостик» только у последнего, стыки скруглены слабее, интервал 4 */
-.bubble--joined-prev {
-  margin-top: calc(var(--space-1) * -1);
-}
-
+/* Серия сообщений одного автора: «хвостик» только у последнего, стыки скруглены слабее. */
 .bubble--in.bubble--joined-prev {
   border-top-left-radius: var(--radius-xs);
 }
@@ -178,8 +174,8 @@
 /* Время в служебных иконках статуса */
 .bubble__ticks--clock,
 .bubble__ticks--single {
-  width: var(--space-3);
-  height: var(--space-3);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
 }
 
 .bubble__ticks--single {
@@ -279,12 +275,12 @@
   --icon-stroke: 2px;
 }
 
-/* Сообщение с кнопками под пузырём, как у ботов в Telegram: кнопки той же ширины, что пузырь, интервал 4 */
+/* Сообщение с кнопками под пузырём, как у ботов в Telegram: кнопки той же ширины, что пузырь, интервал 8 */
 .bubble-group {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   width: fit-content;
   max-width: 85%;
   touch-action: pan-y;
@@ -316,20 +312,20 @@
 .bubble-buttons {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Кнопка под пузырём: белое стекло с акцентной подписью, высота 40, как инлайн-кнопки ботов: отдельное действие, а не ещё один синий пузырь.
+/* Кнопка под пузырём: белое стекло с акцентной подписью, высота 48: отдельное действие, а не ещё один синий пузырь.
    Углы разные: стык с пузырём и между кнопками 4, нижние у последней кнопки как у пузыря (radius-lg, у «хвостика» 4) */
 .bubble-button {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: var(--size-control);
+  min-height: var(--size-touch);
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-xs);
@@ -429,11 +425,11 @@
   }
 }
 
-/* Значок закрепа перед временем: тот же 12-пиксельный размер, что у галочек, цвет как у времени */
+/* Значок закрепа перед временем: тот же 16-пиксельный размер, что у галочек, цвет как у времени */
 .bubble__pin {
   flex-shrink: 0;
-  width: var(--space-3);
-  height: var(--space-3);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
   transform: rotate(35deg);
 }
 
@@ -466,8 +462,9 @@
 /* Фото автора стоит слева от последнего пузыря серии, на его нижней линии; у остальных пузырей серии место под него пустое (отступ задан у ленты) */
 .bubble__avatar {
   position: absolute;
-  bottom: calc(var(--hairline) * -1);
-  left: calc((var(--size-avatar-sm) + var(--space-2) + var(--hairline)) * -1);
+  --avatar-size: var(--size-avatar-sm);
+  bottom: 0;
+  left: calc((var(--avatar-size) + var(--space-2)) * -1);
   display: flex;
 }
 
@@ -475,8 +472,8 @@
 .chat__service {
   align-self: center;
   max-width: 90%;
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--glass-border);
+  padding: var(--space-1) var(--space-4);
+  box-shadow: inset 0 0 0 var(--hairline) var(--glass-border);
   border-radius: var(--radius-lg);
   background: var(--glass-fill-panel);
   color: var(--text-secondary);

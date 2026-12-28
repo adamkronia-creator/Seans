@@ -21,11 +21,11 @@
 }
 
 .library-page.messages .library-page__list {
-  margin: var(--space-3) 0 0;
+  margin: var(--space-4) 0 0;
 }
 
 .library-page.messages .library-page__page > .results-bar {
-  margin: var(--space-3) 0 0;
+  margin: var(--space-4) 0 0;
 }
 
 /* Ряд фильтров от края до края: поля 16 у него свои (LibraryFilters.css), «Сбросить» стоит справа вне прокрутки */

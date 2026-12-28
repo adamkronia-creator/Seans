@@ -1,10 +1,10 @@
 /*
  * Цветовые роли мессенджера «Сеанс» используют общую палитру из tokens.css.
- * Цвета, размеры, скругления, размытие и тени названы так же, как в справочнике. Отступы сетки 4 — в tokens.css (--space-1 … --space-16).
+ * Цвета, размеры, скругления, размытие и тени названы так же, как в справочнике. Сетка 8/4 — в tokens.css (--space-1 … --space-16).
  * Гарнитура — Inter (справочник даёт Manrope, но разрешает замену: цветовые токены от неё не зависят).
  *
- * Цвета, тени и новые размеры действуют везде, прежние экраны их не используют. Пять названий совпали с прежними
- * (--size-icon, --size-icon-sm, --size-avatar-sm, --radius-lg, --radius-full), поэтому их новые значения заданы только
+ * Цвета, тени и новые размеры действуют везде, прежние экраны их не используют. Два названия совпали с прежними
+ * (--radius-lg, --radius-full), поэтому их новые значения заданы только
  * внутри экранов с атрибутом data-pm — их ставит приложение на экраны, уже переведённые на новую систему.
  */
 
@@ -41,13 +41,13 @@
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
-  --size-icon-lg: 24px;
-  --size-dot: 12px;
-  --size-control-sm: 36px;
-  --size-control: 40px;
-  --size-touch: 44px;
-  --size-avatar: 48px;
-  --size-bar: 56px;
+  --size-icon-lg: var(--space-6);
+  --size-dot: var(--space-2);
+  --size-control-sm: var(--space-8);
+  --size-control: var(--space-10);
+  --size-touch: var(--space-12);
+  --size-avatar: var(--space-12);
+  --size-bar: var(--space-14);
 
   /* Гарнитура и 7 стилей текста: начертание размер/интерлиньяж гарнитура. Интерлиньяж рассчитан в tokens.css */
   --font-sans: var(--font-family);
@@ -58,11 +58,11 @@
   --type-label: 600 var(--font-size-label)/var(--line-height-label) var(--font-sans);
   --type-caption: 500 var(--font-size-caption)/var(--line-height-caption) var(--font-sans);
   --type-meta: 500 var(--font-size-xs)/var(--line-height-xs) var(--font-sans);
-  --type-bar-title: 600 var(--font-size-name)/22px var(--font-sans);
+  --type-bar-title: 600 var(--font-size-name)/var(--line-height-name) var(--font-sans);
   --type-bar-status: 400 var(--font-size-caption)/var(--line-height-caption) var(--font-sans);
 
   /* Компактная строка списка. В карточках заголовок крупнее — --type-headline. */
-  --list-title-leading: var(--line-height-md);
+  --list-title-leading: var(--line-height-sm);
   --list-copy-gap: var(--prose-tight);
   --type-list-title: 600 var(--font-size-md)/var(--list-title-leading) var(--font-sans);
   --type-list-preview: var(--type-help);
@@ -71,9 +71,6 @@
 
 /* Значения, которые у прежней системы были другими: только на экранах новой системы */
 [data-pm] {
-  --radius-lg: 20px;
+  --radius-lg: var(--space-4);
   --radius-full: 999px;
-  --size-icon-sm: 16px;
-  --size-icon: 20px;
-  --size-avatar-sm: 40px;
 }

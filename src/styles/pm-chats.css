@@ -3,7 +3,7 @@
  * нижняя панель, меню папки, подсказка, пустое состояние и листы. Действуют только внутри [data-pm]: приложение ставит этот
  * атрибут на экраны, уже переведённые на новую систему, а лист в body получает его от экрана, откуда открыт.
  *
- * Правила: цвета — только семантические токены; отступы, размеры и скругления — токены сетки 4 (space-*, size-*, radius-*);
+ * Правила: цвета — только семантические токены; отступы, размеры и скругления — токены сетки 8 для элементов и 4 для текста (space-*, size-*, radius-*);
  * вне сетки только толщины линий (1,75 у значков, 2 у кольца фокуса). Гарнитура — Inter, стили текста — токены --type-*.
  * Когда на новую систему перейдёт всё приложение, эти правила станут базовыми и этот файл растворится в компонентах.
  */
@@ -168,10 +168,10 @@ html:has([data-pm]) body {
   color: color-mix(in srgb, var(--chip-on) clamp(0%, calc((var(--cover, var(--w)) - 0.6) * 1000%), 100%), var(--text-chip));
 }
 
-/* ——— Счётчик непрочитанных: акцентный синий, высота space-5 ——— */
+/* ——— Счётчик непрочитанных: акцентный синий, высота --size-badge ——— */
 [data-pm] .badge {
-  min-width: var(--space-5);
-  height: var(--space-5);
+  min-width: var(--size-badge);
+  height: var(--size-badge);
   padding: 0 var(--space-1);
   font: var(--type-caption);
   font-weight: 700;
@@ -246,7 +246,7 @@ html:has([data-pm]) body {
 /* ——— Пустое состояние ——— */
 [data-pm] .empty-state {
   gap: var(--space-2);
-  padding: var(--space-10) var(--space-7);
+  padding: var(--space-10) var(--space-6);
 }
 
 [data-pm] .empty-state__icon {
@@ -280,7 +280,7 @@ html:has([data-pm]) body {
   left: var(--space-4);
   width: fit-content;
   margin-inline: auto;
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--palette-black) 88%, transparent);
   -webkit-backdrop-filter: var(--glass-filter);
@@ -506,7 +506,7 @@ html:has([data-pm]) body {
 }
 
 /*
- * Зоны нажатия круглых кнопок 40 px доведены до 44 (аудит 21.10): невидимая рамка в 2 px вокруг кнопки, вёрстка не меняется.
+ * Увеличиваем область касания кнопок с 40 до 48 без изменения раскладки.
  * Остальные кнопки (боковое меню, «вниз» в чате) уже стоят absolute, им достаточно самой рамки.
  */
 [data-pm] :is(.composer__round, .composer__emoji, .reply-bar__close, .chat__action, .chats-header__action, .test-settings__button, .story-view__close) {
@@ -517,6 +517,11 @@ html:has([data-pm]) body {
   content: '';
   position: absolute;
   inset: calc((var(--size-control) - var(--size-touch)) / 2);
+}
+
+/* В шапке кнопки уже занимают полную область касания. */
+:root[data-bg='white'] [data-pm] .nav-row > :is(.chat__action, .chats-header__action)::after {
+  inset: 0;
 }
 
 /* Перетаскиваемый чипс несёт свою заливку: общая плашка выбранного стоит на месте и на время жеста гаснет (иначе уезжал только текст) */

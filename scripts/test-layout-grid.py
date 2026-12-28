@@ -1,0 +1,129 @@
+"""Размеры и безопасные зоны в обеих темах. Запуск после npm run build."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from shutil import which
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+
+class StaticFiles(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def check_reading_sizes(page, base):
+    # Ползунок меняет кегль с шагом в пиксель. В соседней вкладке наблюдаем
+    # реальные строки списка с короткими и длинными превью.
+    settings = page.context.new_page()
+    settings.goto(base + 'settings/chats')
+    slider = settings.get_by_role('slider')
+    rows = page.locator('.swipe-pager__page:not([inert]) .messages__rows .chat-item')
+    for size in range(14, 23):
+        slider.press('Home' if size == 14 else 'ArrowRight')
+        expect(rows.first.locator('.chat-item__name')).to_have_css('font-size', f'{size}px')
+        metrics = rows.evaluate_all("""items => items.map(item => {
+            const leading = selector => parseFloat(getComputedStyle(item.querySelector(selector)).lineHeight);
+            return [item.getBoundingClientRect().height, leading('.chat-item__name'), leading('.chat-item__preview')];
+        })""")
+        assert len(set(map(tuple, metrics))) == 1, (size, metrics)
+        height, title, preview = metrics[0]
+        assert height % 8 == title % 4 == preview % 4 == 0, (size, metrics)
+    settings.close()
+
+
+def check(page, base, theme):
+    page.add_init_script(f"""
+        localStorage.setItem('seans-bg-color', 'white');
+        localStorage.setItem('seans-theme', '{theme}');
+    """)
+    page.goto(base)
+    screen = page.locator('.screen[data-layer=top]')
+    gear = screen.get_by_role('button', name='Настройки чатов')
+    expect(gear).to_be_visible()
+    expect(page.locator('html')).to_have_attribute('data-ink', 'light' if theme == 'night' else 'dark')
+    page.evaluate('document.fonts.ready')
+
+    def check_back(header, safe_top):
+        expect(header).to_be_visible()
+        rect = header.bounding_box()
+        assert rect['y'] == 0 and rect['height'] == safe_top + 56, rect
+        back = header.get_by_role('button', name='Назад')
+        expect(back).to_have_css('width', '48px')
+        expect(back).to_have_css('height', '48px')
+        icon = back.locator('svg').bounding_box()
+        assert icon['width'] == icon['height'] == 24 and icon['y'] == safe_top + 16, icon
+
+    # Меняем размеры без перезагрузки. Вырезы специально не кратны шагу сетки.
+    for width, height, top, right, bottom, left in [
+        (320, 568, 0, 0, 0, 0), (390, 844, 47, 0, 34, 0),
+        (520, 360, 0, 13, 21, 47), (844, 390, 0, 47, 21, 47),
+    ]:
+        page.set_viewport_size(dict(width=width, height=height))
+        page.evaluate("""insets => {
+            for (const [side, value] of Object.entries(insets))
+                document.documentElement.style.setProperty('--safe-' + side, value + 'px')
+        }""", dict(top=top, right=right, bottom=bottom, left=left))
+        column = min(480, width - left - right)
+        x = left + (width - left - right - column) / 2
+        assert screen.bounding_box() == dict(x=x, y=0, width=column, height=height)
+        assert screen.locator('.chats-header__top').bounding_box()['y'] == top
+        search = screen.locator('.list-search .search-field').first.bounding_box()
+        assert search == dict(x=x + 16, y=top + 64, width=column - 32, height=48), search
+        rows = screen.locator('.messages__rows .chat-item')
+        assert rows.count() > 2
+        assert [rows.nth(i).bounding_box()['height'] for i in range(3)] == [80] * 3
+        avatar = rows.first.locator('.avatar').bounding_box()
+        assert avatar['x'] == x + 16 and avatar['height'] == avatar['width'] == 56
+        expect(rows.first.locator('.chat-item__name')).to_have_css('line-height', '20px')
+        assert screen.locator('.tabbar').bounding_box() == dict(
+            x=x, y=height - bottom - 72, width=column, height=72 + bottom)
+        action = screen.locator('.tabbar__create').bounding_box()
+        assert action['y'] == height - bottom - 72 and action['width'] == action['height'] == 64
+        gear.click()
+        prefs = screen.locator('.prefs')
+        check_back(prefs.locator('.prefs-header'), top)
+        card = prefs.locator('.prefs-card').first.bounding_box()
+        assert card['x'] == x + 16 and card['width'] == column - 32, card
+        prefs.get_by_role('button', name='Меню настроек').click()
+        reset = prefs.get_by_role('menuitem', name='Сбросить')
+        expect(reset).to_be_visible()
+        rect = reset.bounding_box()
+        assert x <= rect['x'] and rect['x'] + rect['width'] <= x + column, rect
+        reset.click()
+        sheet = page.get_by_role('dialog', name='Сбросить настройки?')
+        button = sheet.get_by_role('button', name='Отмена')
+        expect(button).to_be_visible()
+        rect = sheet.bounding_box()
+        assert rect['x'] == x and rect['width'] == column and rect['y'] >= top, rect
+        rect = button.bounding_box()
+        assert rect['height'] == 48 and rect['y'] + rect['height'] <= height - bottom - 8, rect
+        button.click()
+        expect(sheet).to_have_count(0)
+        prefs.get_by_role('button', name='Назад').click()
+        expect(gear).to_be_visible()
+        print('OK', theme, width, height)
+
+    page.set_viewport_size(dict(width=320, height=720))
+    page.reload()
+    expect(gear).to_be_visible()
+    check_reading_sizes(page, base)
+    page.goto(base + 'tests/smol')
+    page.evaluate("document.documentElement.style.setProperty('--safe-top', '47px')")
+    check_back(screen.locator('.test-feed__bar'), 47)
+
+
+if __name__ == '__main__':
+    handler = partial(StaticFiles, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
+    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever, daemon=True).start()
+        browser = pw.chromium.launch(executable_path=which('chromium'))
+        for theme in ['light', 'night']:
+            context = browser.new_context(reduced_motion='reduce', is_mobile=True, has_touch=True)
+            context.set_default_timeout(10000)
+            page = context.new_page()
+            check(page, f'http://127.0.0.1:{server.server_port}/#/', theme)
+            context.close()
+        browser.close()
+        server.shutdown()

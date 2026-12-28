@@ -1,6 +1,6 @@
 /* Диалоги и общая шапка двух библиотек. */
 .messages {
-  --pm-top: calc(var(--safe-top) + var(--space-4) + var(--size-avatar-sm) + var(--space-4) + var(--space-8) + var(--space-3));
+  --pm-top: calc(var(--header-h) + var(--controls-gap) + var(--chip-capsule-height));
   --pm-bottom: var(--scroll-bottom-tabbar);
   /* Подсказка (уведомления папки, чат в архиве) стоит над нижней панелью */
   --toast-bottom: calc(var(--pm-bottom) + var(--space-4));
@@ -20,16 +20,16 @@
   z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: calc(var(--safe-top) + var(--space-4)) 0 var(--space-3);
+  gap: var(--controls-gap);
+  padding: var(--header-top) 0 var(--header-bottom);
   background: var(--bg-bar);
 }
 
 .chats-header__top {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  height: var(--size-avatar-sm);
+  gap: var(--header-gap);
+  height: var(--size-control);
   padding: 0 var(--space-4);
 }
 
@@ -107,8 +107,8 @@
 }
 
 :is(.chats-header, .sheet-menu-search) .search-field__clear {
-  width: var(--size-control-sm);
-  height: var(--size-control-sm);
+  width: var(--size-control);
+  height: var(--size-control);
   font-size: var(--size-icon-sm);
 }
 
@@ -185,16 +185,16 @@
   scroll-padding-top: calc(var(--dialogs-list-top) - var(--floating-shift));
 }
 
-/* Тонкий разделитель между «Избранным» и чатами: поля space-4, space-3 сверху, до аватара следующего чата тоже space-3 (space-1 и поле строки space-2) */
+/* Разделитель между «Избранным» и чатами. */
 .messages__divider {
   height: var(--hairline);
-  margin: var(--space-3) var(--space-4) var(--space-1);
+  margin: var(--space-2) var(--page-gutter);
   background: var(--divider);
 }
 
 /* Заголовок найденных публичных групп и каналов под своими чатами */
 .messages__found {
-  margin: var(--space-3) 0 0;
+  margin: var(--space-2) 0 0;
   padding: var(--space-2) var(--row-pad-x);
   color: var(--text-secondary);
   font: var(--type-meta);
@@ -224,7 +224,7 @@
 }
 
 .messages:is([data-selecting], [data-searching]) {
-  --pm-top: calc(var(--safe-top) + var(--space-4) + var(--size-avatar-sm) + var(--space-4) + var(--space-8) + var(--space-3));
+  --pm-top: calc(var(--header-h) + var(--controls-gap) + var(--chip-capsule-height));
 }
 
 :is(.messages__list, .messages__empty) {
@@ -278,7 +278,7 @@
 }
 
 .messages__undo {
-  margin-inline-start: var(--space-3);
+  margin-inline-start: var(--space-2);
   color: var(--palette-white);
   font-weight: 600;
   text-decoration: underline;

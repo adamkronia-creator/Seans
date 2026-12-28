@@ -71,7 +71,7 @@ export function StatusRow({ item, facts, time, description, badgeLabel, onOpen, 
         {selecting && <span className="pick-mark" aria-hidden="true" />}
       </button>
       <span className="status-row__badge" role="img" aria-label={badgeLabel ?? badge.label}>
-        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           {badge.icon}
         </svg>
       </span>

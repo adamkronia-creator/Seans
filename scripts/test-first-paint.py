@@ -70,7 +70,7 @@ async def cold_start(browser, url, tab, width, motion):
     requests = await preloads.evaluate_all('links => links.map(link => performance.getEntriesByName(link.href).length)')
     assert all(n == 1 for n in requests), requests
     compare(search, await boxes(page, '.screen .search-field', 1))
-    compare(first, await boxes(page, '.chat-item' if chats else '.test-card', 1))
+    compare(first, await boxes(page, '.messages__rows .chat-item' if chats else '.test-card', 1))
     if not chats:
         await page.locator('.test-card').first.tap()
         await expect(page.locator('.settings-skeleton')).to_be_visible()
@@ -91,7 +91,7 @@ async def check_fallback(browser, url):
     # Пока шрифт в пути, первый кадр остаётся видимым. Затем срабатывает запасной таймер.
     await page.wait_for_timeout(70)
     assert await page.locator('.startup').is_visible()
-    await expect(page.locator('.chat-item').first).to_be_visible(timeout=3000)
+    await expect(page.locator('.messages__rows .chat-item').first).to_be_visible(timeout=3000)
     await expect(page.locator('link[rel=preload][as=image]')).to_have_count(0)
     assert not await page.evaluate("""document.fonts.check('16px "Inter Variable"', 'Я0')""")
     fonts.set()
@@ -101,7 +101,7 @@ async def check_fallback(browser, url):
 
     page = await browser.new_page()
     await page.goto(url)
-    await expect(page.locator('.chat-item').first).to_be_visible()
+    await expect(page.locator('.messages__rows .chat-item').first).to_be_visible()
     await expect(page.locator('link[rel=preload], .startup, img[data-image]')).to_have_count(0)
     await page.close()
     print('Задержка шрифта, экономия трафика и другой фон OK')

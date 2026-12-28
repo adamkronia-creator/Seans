@@ -5,7 +5,7 @@
   .ts-rows:has(> li > .ts-row__icon[data-icon], > li > .settings-switch > .ts-row__icon[data-icon])
 ) {
   --panel-line-start: calc(-1 * var(--diary-pad));
-  row-gap: calc(2 * var(--task-option-divider-gap) + var(--hairline));
+  row-gap: calc(2 * var(--task-option-divider-gap));
 
   > li {
     position: relative;

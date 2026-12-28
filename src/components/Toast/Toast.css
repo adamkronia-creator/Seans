@@ -1,9 +1,9 @@
-/* Подсказка внизу: тёмная плашка с белым текстом 14/20. Стоит над нижней панелью разделов, а там, где есть кнопка, — над кнопкой (61: 44 + поля 8 + линия 1).
+/* Подсказка внизу: тёмная плашка с белым текстом 14/20. Стоит над нижней панелью разделов, а там, где есть кнопка, — над кнопкой.
    Экран, где подсказка стоит в своём блоке, задаёт высоту от низа блока переменной --toast-bottom */
 .test-settings__toast {
   position: absolute;
   right: var(--space-4);
-  bottom: var(--toast-bottom, calc(var(--size-tab) + var(--safe-bottom) + var(--space-3)));
+  bottom: var(--toast-bottom, var(--scroll-bottom-tabbar, calc(var(--safe-bottom) + var(--space-16) + var(--space-6))));
   left: var(--space-4);
   z-index: 10;
   padding: var(--space-3) var(--space-4);
@@ -16,11 +16,14 @@
 }
 
 .test-settings__toast--cta {
-  bottom: calc(var(--size-tab) + var(--safe-bottom) + var(--size-touch) + var(--space-4) + var(--hairline) + var(--space-2));
+  bottom: var(--scroll-bottom-actions);
 }
 
 .test-settings__toast.activity-reminder {
   position: fixed;
+  inset-inline: calc(var(--safe-left) + var(--space-4)) calc(var(--safe-right) + var(--space-4));
+  max-width: 448px;
+  margin-inline: auto;
   z-index: 1000;
   pointer-events: none;
 }

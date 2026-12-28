@@ -61,7 +61,7 @@ def check_chips(feed, labels):
     expect(row.locator('button')).to_have_text(labels)
     expect(row.locator('button[aria-pressed=true]')).to_have_count(1)
     expect(row.locator('button > svg[aria-hidden=true]')).to_have_count(len(labels))
-    assert row.evaluate("""el => el.clientHeight === 44 && el.scrollWidth <= el.clientWidth &&
+    assert row.evaluate("""el => el.clientHeight === 48 && el.scrollWidth <= el.clientWidth &&
         [...el.children].every(button => button.scrollWidth <= button.clientWidth)""")
 
 
@@ -83,7 +83,7 @@ def check(page, base, task, reduced):
     tabs = feed.locator('.test-feed__links .chip')
     check_chips(feed, ['Настройки', 'Описание', 'Материалы'])
     heading = screen.locator('.material-heading')
-    expect(heading.locator('.avatar img')).to_have_css('width', '42px')
+    expect(heading.locator('.avatar img')).to_have_css('width', '40px')
     expect(heading.locator('.material-heading__status')).to_have_text('Настройка')
     title = heading.locator('h1')
     full = title.get_attribute('title')
@@ -136,6 +136,8 @@ def check(page, base, task, reduced):
     expect(links.first).to_be_visible()
     expect(screen.locator('.test-feed__bar')).to_have_css('background-color', 'rgb(255, 255, 255)')
     assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
+    # Пока поверх кнопки снимок уходящего бланка, Playwright при клике прокручивает ленту.
+    page.wait_for_function("!document.documentElement.hasAttribute('data-transition')")
     links.nth(1).click()
     expect(screen.locator('.test-report')).to_be_visible()
     check_chips(feed, ['Обзор', 'Задание', 'Окончание'] if task else ['Обзор', 'Шкалы', 'Заключение'])

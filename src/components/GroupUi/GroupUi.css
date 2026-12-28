@@ -1,6 +1,6 @@
 /*
  * Экраны групп и каналов (gu-*): надстройка над каркасом .fp («Настроить папку», профиль контакта).
- * Все размеры — токены сетки 4 из layout.css и tokens.css; своих отступов и высот тут нет, кроме линий в 1 px.
+ * Блоки, поля и строки используют общую сетку 8, подписи — шаг 4.
  * Строки лежат прямо в карточке .fp__card: просвет 1 px между ними и стеклянную подложку даёт правило из FolderPage.css.
  */
 
@@ -156,7 +156,9 @@
 /* Метка рядом с именем: «Владелец», «Админ», подпись администратора */
 .gu-pill {
   flex-shrink: 0;
-  height: var(--space-5);
+  display: inline-flex;
+  align-items: center;
+  height: var(--space-6);
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--glass);
@@ -273,7 +275,7 @@
   border-radius: var(--radius-full);
   background: var(--color-success);
   color: var(--palette-white); /* grid:ok — белая галочка на зелёном круге */
-  font-size: var(--space-3);
+  font-size: var(--size-icon-sm);
   /* Отметка вырастает с пружинкой, когда человека выбрали, и сжимается, когда убрали; у выбранных при показе экрана она стоит сразу */
   scale: 0;
   opacity: 0;
@@ -331,7 +333,7 @@
 
 .gu-status {
   margin: 0;
-  padding: var(--space-2) var(--space-4) var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-4);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
   overflow-wrap: anywhere;
@@ -363,7 +365,7 @@
 /* Описание: несколько строк, поле растёт по тексту; счётчик внизу справа */
 [data-pm] .fp__field > .fp__input-row.gu-input-row--multi {
   align-items: flex-end;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-4);
 }
 
 [data-pm] .fp__input.gu-textarea {
@@ -428,7 +430,7 @@
   border-radius: var(--radius-full);
   background: var(--accent-gradient-badge);
   color: var(--palette-white);
-  font-size: var(--space-5);
+  font-size: var(--size-icon-sm);
   pointer-events: none;
 }
 
@@ -471,13 +473,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
   padding: var(--space-2) 0 var(--space-4);
 }
 
 .gu-qr__box {
-  width: 240px; /* grid:ok — стороны QR-кода: 240 при кратных 4 */
-  padding: var(--space-3);
+  width: min(100%, 240px);
+  padding: var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--palette-white);
 }
@@ -585,7 +587,7 @@
 /* Описание внутри карточки */
 .gu-text {
   margin: 0;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-2) var(--space-4) var(--space-4);
   font: var(--type-body);
   overflow-wrap: anywhere;
 }
@@ -606,8 +608,8 @@
 /* Окно «Выберите фотографию», как в Telegram: плитки по три в ряд на всю ширину окна, первая — камера, затем «Из файлов» и свои фото */
 .gu-gallery {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-1);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
   margin: 0 calc(var(--space-4) * -1);
   padding: 0;
   list-style: none;
@@ -659,14 +661,14 @@
 /* Выбор типа канала: радио на одной линии с названием, подпись под названием */
 [data-pm] .gu-row--top:has(.gu-radio) {
   min-height: var(--row-h-2);
-  padding-block: var(--space-3);
+  padding-block: var(--row-pad-y);
 }
 
 /* Ссылка-приглашение при создании канала: поле со ссылкой и меню, под ним две кнопки */
 [data-pm] .gu-invite {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding: var(--space-4);
   background: var(--glass-card);
 }
@@ -676,7 +678,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: var(--size-touch);
-  padding: 0 var(--space-1) 0 var(--space-4);
+  padding: 0 0 0 var(--space-4);
   border-radius: var(--radius-full);
   background: var(--glass-icon-disc);
 }
@@ -695,15 +697,15 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--size-control);
-  height: var(--size-control);
+  width: var(--size-touch);
+  height: var(--size-touch);
   color: var(--text-secondary);
   font-size: var(--size-icon);
 }
 
 .gu-invite__btns {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .gu-invite__btn {
@@ -733,7 +735,7 @@
 /* Переключатель без значка, как выбор типа канала: название и подпись слева, переключатель справа по середине названия и подписи */
 [data-pm] .gu-row--switch-plain {
   align-items: center;
-  padding-block: var(--space-3);
+  padding-block: var(--row-pad-y);
 }
 
 [data-pm] .gu-row--switch-plain .gu-row__text {

@@ -1,7 +1,7 @@
 /* «Переслать»: экран-список чатов на весь телефон. Шапка, фон и строки те же, что у «Диалогов» (MessagesPage.css), поиск открыт, историй и папок нет */
 .fwd-page {
   position: fixed;
-  inset: 0;
+  inset: 0 var(--safe-right) 0 var(--safe-left);
   z-index: 95;
   display: flex;
   flex-direction: column;
@@ -17,10 +17,19 @@
   }
 }
 
-.fwd-page__in {
+.fwd-page .fwd-page__in {
   /* Шапка без историй и папок: только строка поиска */
-  --pm-top: calc(var(--safe-top) + var(--space-4) + var(--size-avatar-sm) + var(--space-3));
+  --pm-top: calc(var(--header-top) + var(--size-search-h) + var(--header-bottom));
   --pm-bottom: calc(var(--safe-bottom) + var(--space-4));
+}
+
+.fwd-page__in:has(.fwd-page__bar) {
+  --pm-bottom: calc(var(--safe-bottom) + var(--size-touch) + var(--space-8));
+}
+
+.fwd-page .chats-header__top,
+.fwd-page .chats-header__top :is(.search-field, .chats-header__cancel) {
+  height: var(--size-search-h);
 }
 
 .fwd-page .screen-header__chips {
@@ -33,7 +42,7 @@
   bottom: 0;
   left: 0;
   z-index: 3;
-  padding: var(--space-3) var(--page-gutter) calc(var(--space-3) + var(--safe-bottom));
+  padding: var(--space-2) var(--page-gutter) calc(var(--space-2) + var(--safe-bottom));
   background: var(--glass-strong);
   -webkit-backdrop-filter: var(--glass-filter-panel);
   backdrop-filter: var(--glass-filter-panel);
@@ -46,7 +55,7 @@
   justify-content: center;
   gap: var(--space-2);
   width: 100%;
-  height: var(--size-control);
+  height: var(--size-touch);
   border-radius: var(--radius-pill);
   background: var(--glass-chip-active, var(--accent-gradient));
   color: var(--palette-white);

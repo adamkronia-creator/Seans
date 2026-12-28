@@ -69,7 +69,7 @@ def check_sheet_controls(panel, picker=True):
         assert abs(box['y'] - bounds['y'] - top) < 1, (box, bounds, top)
 
     position(field, 16)
-    position(tabs, 68)
+    position(tabs, 72)
     if picker:
         first, last = tabs.locator('.chip').all()
         assert abs(first.bounding_box()['x'] - bounds['x'] - 20) < 1
@@ -78,7 +78,7 @@ def check_sheet_controls(panel, picker=True):
         assert abs(last.bounding_box()['x'] + last.bounding_box()['width'] - bounds['x'] - bounds['width'] + 20) < 1
     active.evaluate('el => el.scrollTop = 24')
     position(field, -8)
-    position(tabs, 44)
+    position(tabs, 48)
     active.evaluate('el => el.scrollTop = 112')
     position(tabs, 16)
     expect(tabs).to_have_css('opacity', '0')
@@ -90,7 +90,7 @@ def check_sheet_controls(panel, picker=True):
     mask = active.evaluate('el => getComputedStyle(el).maskImage')
     assert mask.startswith('linear-gradient(rgb(0, 0, 0),') and 'rgba(0, 0, 0, 0)' in mask, mask
     active.evaluate('el => el.scrollTop = 0')
-    position(tabs, 68)
+    position(tabs, 72)
     return field.locator('input')
 
 
@@ -386,7 +386,11 @@ def check_profile_actions(page, base):
     action = top.locator('.tabbar__create')
     tabs = top.locator('.profile-sections [role=tablist]')
     expect(action).to_have_accessible_name('Добавить информацию')
-    expect(tabs.get_by_role('tab').first).to_have_css('font-size', '16px')
+    page.evaluate('document.fonts.ready')
+    for width, font in [(390, '16px'), (360, '14px'), (320, '13px')]:
+        page.set_viewport_size(dict(width=width, height=720))
+        expect(tabs.get_by_role('tab').first).to_have_css('font-size', font)
+        assert tabs.evaluate('el => el.scrollWidth <= el.clientWidth'), width
     expect(top.locator('.profile__add')).to_have_count(0)
     action.click()
     expect(top.locator('.pe__add')).to_be_in_viewport()

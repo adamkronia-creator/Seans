@@ -1,8 +1,16 @@
 /* Панель доходит до края, безопасная зона остаётся под кнопками. */
 .sheet-overlay[data-pm] {
   box-sizing: border-box;
-  padding: 0;
+  padding: 0 var(--safe-right) 0 var(--safe-left);
   background-color: color-mix(in srgb, var(--sheet-scrim) calc(var(--sheet-dim, 1) * 100%), transparent);
+}
+
+/* Абсолютная навигация находится рядом с листом, вне его потока. */
+.sheet-overlay[data-pm] > .action-dock {
+  inset-inline: var(--safe-left) var(--safe-right);
+  width: auto;
+  max-width: 480px;
+  margin-inline: auto;
 }
 
 /* ——— Лист ——— */
@@ -95,7 +103,7 @@
   background: var(--sheet-tile);
 }
 
-/* Внутри плитки 12 со всех сторон (--card-pad); подсветка нажатой строки не вылезает за скруглённые углы.
+/* Внутри плитки 16 со всех сторон (--card-pad); подсветка нажатой строки не вылезает за скруглённые углы.
    Плитка из строк на всю ширину (форма бланка, список получателей) обнуляет поля сама: строки держат свои 16 */
 [data-pm] .sheet .sheet__card {
   padding: var(--card-pad);
@@ -128,7 +136,7 @@
   min-width: 0;
   height: auto;
   min-height: var(--sheet-action-height);
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-4);
   border: 0;
   border-radius: var(--radius-full);
   background: var(--sheet-tile);
@@ -185,7 +193,7 @@
 
 [data-pm] .sheet .sheet__body:has(> .sheet__message:only-child) {
   padding-top: var(--space-2);
-  padding-bottom: var(--space-5);
+  padding-bottom: var(--space-4);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -227,7 +235,7 @@
 /* Клавиатура уже закрывает системную полосу. */
 :root .sheet-overlay[data-keyboard] {
   --safe-bottom: 0px;
-  --sheet-bottom-gap: var(--space-3);
+  --sheet-bottom-gap: var(--space-2);
 }
 
 :root .sheet-overlay[data-pm] > .sheet {
@@ -346,7 +354,7 @@
 
 @container sheet-viewport (max-height: 400px) {
   .sheet-overlay[data-pm] > .sheet {
-    --sheet-top: calc(var(--safe-top) + var(--space-3));
+    --sheet-top: calc(var(--safe-top) + var(--space-2));
     --sheet-max-h: calc(100% - var(--sheet-top));
     --sheet-bottom-gap: var(--space-2);
     --sheet-action-height: var(--size-touch);

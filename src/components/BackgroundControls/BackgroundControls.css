@@ -2,14 +2,14 @@
 [data-pm] .sheet .bg-sheet__card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3);
+  gap: var(--block-gap);
+  padding: var(--card-pad);
 }
 
 .bg-sheet__label {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   color: var(--text-primary);
   font: var(--type-body);
 }
@@ -18,9 +18,9 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-height: var(--size-touch);
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-4);
   border-radius: var(--radius-md);
   background: var(--sheet-tile-strong);
   color: var(--text-primary);
@@ -50,6 +50,8 @@
 
 .bg-sheet__range {
   width: 100%;
+  height: var(--size-touch);
+  margin: 0;
   accent-color: var(--action-primary);
 }
 
@@ -61,5 +63,5 @@
 }
 
 .at-card .bg-sheet__note {
-  padding: var(--space-3);
+  padding: var(--space-4);
 }

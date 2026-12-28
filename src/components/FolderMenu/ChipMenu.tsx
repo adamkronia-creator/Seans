@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ComponentType, type SVGProps } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ComponentType, type SVGProps } from 'react';
 import { guardBack } from '../../router';
 import { useBackHandler } from '../../utils/backHandler';
 import { useLayer } from '../../utils/layer';
@@ -17,12 +17,9 @@ export interface ChipMenuItem {
 }
 
 const MENU_W = 240;
-const MENU_ITEM_H = 48;
 const GAP = 8;
 /** Не ближе к краю колонки, чем поле страницы (--page-gutter): плашка стоит на одной вертикали с кнопками шапки и карточками */
 const EDGE = 16;
-/** Высота полосы между группами пунктов */
-const GROUP_GAP = 8;
 
 interface ChipMenuProps {
   /** Чипс, который удерживали: меню встаёт под ним */
@@ -58,15 +55,36 @@ export function ChipMenu({ anchor, opener, items, label = 'Меню папки',
   const armed = useRef(false);
   useExitAnimation(backdrop, 'parent'); // копия остаётся внутри экрана: в body она теряла оформление data-pm (белая вспышка при закрытии меню)
 
-  const column = document.querySelector('.app')?.getBoundingClientRect();
-  const left = Math.max((column?.left ?? 0) + EDGE, Math.min(anchor.left, (column?.right ?? window.innerWidth) - width - EDGE));
-  const height = items.length * MENU_ITEM_H + items.filter((i) => i.gap).length * GROUP_GAP + GAP;
-  const below = anchor.bottom + GAP + height <= window.innerHeight - GAP;
-  const top = below ? anchor.bottom + GAP : Math.max(GAP, anchor.top - GAP - height);
-  // Длинное меню на низком экране прокручивается внутри себя, а не уходит за край
-  const maxHeight = window.innerHeight - top - GAP;
-  // Плашка вырастает из-под чипса: точка отсчёта на его середине
-  const originX = Math.round(Math.min(width - 16, Math.max(16, anchor.left + anchor.width / 2 - left)));
+  // Колонка уже учитывает боковые вырезы. После поворота экрана якорь,
+  // высота меню и безопасные границы могут измениться одновременно.
+  useLayoutEffect(() => {
+    const panel = menu.current;
+    if (!panel) return;
+    const column = document.querySelector('.app');
+    const place = () => {
+      const area = column?.getBoundingClientRect();
+      const bounds = opener?.isConnected ? opener.getBoundingClientRect() : anchor;
+      const available = (area?.width ?? window.innerWidth) - 2 * EDGE;
+      const w = Math.min(width, available);
+      const left = Math.max((area?.left ?? 0) + EDGE, Math.min(bounds.left, (area?.right ?? window.innerWidth) - w - EDGE));
+      panel.style.width = `${w}px`;
+      panel.style.left = `${left}px`;
+
+      const root = getComputedStyle(document.documentElement);
+      const start = GAP + (parseFloat(root.getPropertyValue('--safe-top')) || 0);
+      const end = window.innerHeight - GAP - (parseFloat(root.getPropertyValue('--safe-bottom')) || 0);
+      const height = panel.scrollHeight;
+      const below = bounds.bottom + GAP + height <= end;
+      const top = Math.max(start, below ? bounds.bottom + GAP : bounds.top - GAP - height);
+      panel.style.top = `${top}px`;
+      panel.style.maxHeight = `${end - top}px`;
+      const originX = Math.round(Math.min(w - EDGE, Math.max(EDGE, bounds.left + bounds.width / 2 - left)));
+      panel.style.transformOrigin = `${originX}px ${below ? 'top' : 'bottom'}`;
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [anchor, opener, width, items.length]);
 
   useEffect(() => {
     const items = () => Array.from(menu.current?.querySelectorAll<HTMLElement>('button') ?? []);
@@ -112,7 +130,6 @@ export function ChipMenu({ anchor, opener, items, label = 'Меню папки',
         className={className ? `chip-menu ${className}` : 'chip-menu'}
         role="menu"
         aria-label={label}
-        style={{ left, top, width, maxHeight, transformOrigin: `${originX}px ${below ? 'top' : 'bottom'}` }}
         onClick={(e) => e.stopPropagation()}
       >
         {items.map(({ key, label, Icon, run, danger, gap, active }) => (

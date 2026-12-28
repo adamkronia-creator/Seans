@@ -22,15 +22,31 @@
   --font-size-read: var(--font-size-md);
   --font-size-name: calc(18px + var(--reading-delta));
   --font-size-sm: calc(14px + var(--reading-delta));
+  /* Шаг ползунка 1 px, шаг высоты строки 4 px. В старых WebView сохраняем масштаб текста. */
   --line-height-md: calc(var(--font-size-md) * 1.5);
-  --line-height-read: var(--line-height-md);
   --line-height-name: calc(var(--font-size-name) * 1.35);
   --line-height-sm: calc(var(--font-size-sm) * 1.4);
+  --list-title-leading: calc(var(--font-size-md) * 1.3);
+  @supports (line-height: round(20px, 4px)) {
+    --line-height-md: round(nearest, var(--font-size-md) * 1.5, var(--space-1));
+    --line-height-name: round(nearest, var(--font-size-name) * 1.35, var(--space-1));
+    --line-height-sm: round(nearest, var(--font-size-sm) * 1.4, var(--space-1));
+    --list-title-leading: round(nearest, var(--font-size-md) * 1.3, var(--space-1));
+  }
+  --line-height-read: var(--line-height-md);
   --type-body: 400 var(--font-size-md)/var(--line-height-md) var(--font-sans);
   --type-headline: 600 var(--font-size-name)/var(--line-height-name) var(--font-sans);
   --type-help: 400 var(--font-size-sm)/var(--line-height-sm) var(--font-sans);
-  --type-list-title: 600 var(--font-size-md)/1.3 var(--font-sans);
+  --type-list-title: 600 var(--font-size-md)/var(--list-title-leading) var(--font-sans);
   --type-list-preview: var(--type-help);
+}
+
+/* Весь список сохраняет одинаковую высоту даже при коротком превью. */
+@supports (height: round(40px, 8px)) {
+  :root[data-size-chats] .messages--dialogs .chat-list .chat-item:not(.chat-item--private) .chat-item__body {
+    --list-text-height: max(var(--list-avatar-size),
+      round(up, var(--list-title-leading) + var(--list-copy-gap) + 2 * var(--line-height-sm), var(--space-2)));
+  }
 }
 
 /* По мере увеличения текста оставляем больше места для подписи на плитке. */

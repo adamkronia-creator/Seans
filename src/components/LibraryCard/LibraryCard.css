@@ -1,5 +1,4 @@
 .lib-card {
-  --row-gap: var(--space-4);
   position: relative;
   background: var(--color-bg-row);
   /* За экраном браузер использует типичную высоту строки, затем запоминает измеренную. */
@@ -36,7 +35,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-1) var(--space-4);
 }
 
 .lib-card__fact-list > span {

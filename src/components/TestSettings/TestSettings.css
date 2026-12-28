@@ -202,8 +202,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  min-height: 48px;
+  gap: var(--space-2);
+  min-height: var(--size-touch);
   padding: var(--space-2) var(--space-4);
 }
 
@@ -350,7 +350,7 @@
   align-items: center;
   gap: var(--space-1);
   height: 32px;
-  padding: 0 var(--space-2) 0 var(--space-3);
+  padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--color-accent-soft);
   color: var(--color-accent);
@@ -400,15 +400,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Область нажатия шире значка на 12 со всех сторон (40), видимый отступ остаётся прежним */
+/* Область нажатия шире значка на 16 со всех сторон (48), видимый отступ остаётся прежним */
 .ts-message__mic {
   display: flex;
-  margin: calc(var(--space-3) * -1);
-  padding: var(--space-3);
+  margin: calc(var(--space-4) * -1);
+  padding: var(--space-4);
   font-size: var(--size-icon-sm);
 }
 
-/* Панель с главной кнопкой стоит у нижнего края над нижней панелью разделов: белая, во всю ширину, линия сверху, кнопка 44 с полями 16.
+/* Панель с главной кнопкой стоит у нижнего края над нижней панелью разделов: белая, во всю ширину, линия сверху, кнопка 48 с полями 16.
    Ничего не парит и не отбрасывает тень: страница прокручивается над панелью, а не под кнопкой */
 .test-settings__cta {
   flex-shrink: 0;
@@ -419,7 +419,7 @@
 
 .test-settings__cta-button {
   width: 100%;
-  height: 44px;
+  height: var(--size-touch);
   border-radius: var(--radius-md);
   background: var(--accent-gradient);
   color: var(--color-accent-on);

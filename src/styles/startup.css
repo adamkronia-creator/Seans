@@ -22,7 +22,7 @@
 }
 
 .startup__bar {
-  height: calc(var(--size-bar) + var(--hairline));
+  height: var(--size-bar);
   padding-inline: var(--space-6);
   gap: var(--space-4);
   border-bottom: var(--controls-outline);
@@ -40,7 +40,7 @@
   gap: var(--space-2) var(--space-4);
 }
 .startup__row i:nth-child(2) { height: var(--space-4); width: 60%; }
-.startup__row i:last-child { height: var(--space-3); width: 88%; }
+.startup__row i:last-child { height: var(--space-3); /* grid:ok — имитация строки текста */ width: 88%; }
 
 [data-start-tab="messages"] .startup__row {
   height: calc(var(--list-text-height) + 2 * var(--space-2));
@@ -51,7 +51,7 @@
   row-gap: var(--list-copy-gap);
 }
 [data-start-tab="messages"] .startup__tabs + .startup__row { margin-top: calc(-1 * var(--space-2)); }
-[data-start-tab="messages"] .startup__row i:first-child { grid-row: span 2; height: var(--list-avatar-size); align-self: start; margin-top: calc(var(--space-1) - var(--hairline)); }
+[data-start-tab="messages"] .startup__row i:first-child { grid-row: span 2; height: var(--list-avatar-size); align-self: start; margin-top: var(--space-1); }
 [data-start-tab="messages"] .startup__row i + i { align-self: center; }
 
 /* Высота обложки меняется с шириной так же, как в ленте. */
@@ -60,7 +60,7 @@
   --description-lines: 3;
   --line: var(--line-height-md);
   gap: var(--space-2);
-  padding-bottom: calc(var(--space-5) + var(--hairline));
+  padding-bottom: var(--prose-inset);
   grid-template-columns: minmax(0, 1fr);
 }
 :is([data-start-tab="tests"], [data-start-tab="tasks"]) .startup__row i:first-child {
@@ -76,12 +76,13 @@
   height: calc(var(--description-lines) * var(--line));
 }
 :is([data-start-tab="tests"], [data-start-tab="tasks"]) .startup__row i:nth-child(2) {
+  margin-top: var(--space-2);
   height: calc(var(--title-lines) * var(--line));
 }
 :is([data-start-tab="tests"], [data-start-tab="tasks"]) .startup__row::after {
   content: '';
   width: 70%;
-  height: var(--space-3);
+  height: var(--line-height-xs);
   border-radius: var(--radius-full);
   background: var(--placeholder);
 }

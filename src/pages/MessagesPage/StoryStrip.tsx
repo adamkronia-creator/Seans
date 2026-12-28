@@ -38,8 +38,8 @@ export function StoryStrip({ contacts, own, onOpen, onAdd }: Props) {
     const toggle = track?.closest('header')?.querySelector<HTMLElement>('.story-toggle');
     if (!track || !toggle) return;
     const stack = track.querySelectorAll<HTMLElement>('[data-stack]');
-    const size = 30;
-    const spacing = 19;
+    const size = 32;
+    const spacing = 16;
     const heading = toggle.parentElement!;
     heading.style.setProperty('--stack-size', (size + (stack.length - 1) * spacing) + 'px');
     const measure = () => {

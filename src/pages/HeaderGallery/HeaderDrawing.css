@@ -23,38 +23,38 @@
   color: var(--ink);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding: var(--space-4) var(--pad);
   font-size: 15px;
-  line-height: 1.25;
+  line-height: var(--line-height-sm);
 }
 .hd-drawing strong {
   display: block;
   font-size: clamp(20px, 6.5cqw, 26px);
   letter-spacing: -.035em;
   font-weight: 720;
-  line-height: 1.15;
+  line-height: round(nearest, 1.15em, var(--space-1));
 }
 .hd-drawing small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
 .hd-row, .hd-search, .hd-tabs, .hd-tabs > span {
   display: flex;
   align-items: center;
 }
-.hd-row { min-height: var(--space-9); gap: var(--space-2); }
+.hd-row { min-height: var(--space-10); gap: var(--space-2); }
 .hd-row > strong, .hd-row > span { flex: 1; }
 .hd-row > span small { margin-top: var(--space-1); }
 .hd-drawing i {
   display: grid;
   place-items: center;
   font-size: 21px;
-  width: var(--space-9);
-  height: var(--space-9);
+  width: var(--space-10);
+  height: var(--space-10);
   flex: none;
   border-radius: 50%;
 }
 .hd-search {
   height: var(--space-10);
-  gap: var(--space-3);
+  gap: var(--space-2);
   background: var(--panel);
   border-radius: var(--space-3);
   padding: 0 var(--space-4);
@@ -85,7 +85,7 @@
   min-width: var(--space-4);
   font-style: normal;
   font-size: 11px;
-  line-height: 1;
+  line-height: var(--line-height-xs);
   background: var(--accent);
   color: var(--surface);
   border-radius: var(--radius-full);
@@ -94,7 +94,7 @@
 /* 01. Иллюстрация и поиск, который соединяет обложку со строкой папок. */
 [data-design="horizon"] {
   --accent: #046657;
-  .hd-drawing { gap: var(--space-3); padding-top: var(--space-5); }
+  .hd-drawing { gap: var(--space-2); padding-top: var(--space-4); }
   .hd-drawing::before {
     content: '';
     position: absolute;
@@ -129,7 +129,7 @@
 
 /* 02. Каждая папка имеет свой силуэт и пиктограмму. */
 [data-design="folders"] {
-  .hd-row { gap: var(--space-3); }
+  .hd-row { gap: var(--space-2); }
   .hd-row strong { text-align: center; font-size: 19px; }
   .hd-row i { width: var(--space-6); }
   .hd-search { border-radius: var(--space-3); }
@@ -175,7 +175,7 @@
 [data-design="line"] {
   .hd-drawing { padding-bottom: 0; gap: var(--space-2); }
   .hd-row { gap: var(--space-2); }
-  .hd-row i { width: var(--space-7); }
+  .hd-row i { width: var(--space-8); }
   .hd-tabs > span {
     position: relative;
     height: var(--size-touch);
@@ -185,7 +185,7 @@
     content: '';
     position: absolute;
     inset: auto 0 0;
-    height: var(--space-1);
+    height: var(--space-1); /* grid:ok — подчёркивание активной вкладки */
     background: var(--accent);
     border-radius: var(--space-1) var(--space-1) 0 0;
   }
@@ -235,9 +235,9 @@
   }
   .hd-drawing { gap: var(--space-4); }
   .hd-row { gap: var(--space-1); align-items: start; }
-  .hd-row strong { flex: 0; font: 500 clamp(26px, 8.5cqw, 36px)/1.1 Georgia, 'Times New Roman', serif; letter-spacing: -.04em; }
-  .hd-row sup { margin-right: auto; color: var(--accent); font: italic 16px Georgia, serif; }
-  .hd-row i { font-size: 19px; height: var(--space-6); width: var(--space-7); }
+  .hd-row strong { flex: 0; font: 500 clamp(26px, 8.5cqw, 36px)/round(nearest, 1.1em, var(--space-1)) Georgia, 'Times New Roman', serif; letter-spacing: -.04em; }
+  .hd-row sup { margin-right: auto; color: var(--accent); font: italic 16px/var(--line-height-sm) Georgia, serif; }
+  .hd-row i { font-size: 19px; height: var(--space-6); width: var(--space-8); }
   .hd-search { background: none; padding: 0; border-radius: 0; width: 62%; height: var(--space-8); border-bottom: 1px solid currentColor; }
   .hd-search svg:last-child { display: none; }
   .hd-tabs { border-top: 1px solid #87826455; padding-top: var(--space-2); }
@@ -264,14 +264,14 @@
   --muted: #e4e6ff;
   --accent: #fff;
   .hd-drawing { background: radial-gradient(ellipse at 86% 76%, #a962ef, transparent 52%), linear-gradient(120deg, #2745ad, #4355cd); }
-  .hd-row { gap: var(--space-3); }
+  .hd-row { gap: var(--space-2); }
   .hd-row > i:first-child { background: #ffffff25; }
   .hd-row strong { font-size: 22px; }
   .hd-row small { font-size: 12px; }
   .hd-orbits { --icon-stroke: .8; color: #dbe1ff; position: absolute; z-index: -1; width: 76%; top: -20%; right: -14%; }
   .hd-tabs { gap: 0; color: #fff; }
   .hd-tabs > span { padding-inline: var(--space-2); }
-  .hd-tabs > span:first-child { background: #fff; color: #3843a9; border-radius: var(--space-2); padding-inline: var(--space-3); }
+  .hd-tabs > span:first-child { background: #fff; color: #3843a9; border-radius: var(--space-2); padding-inline: var(--space-2); }
   .hd-tabs em { color: white; background: #3843a9; }
   .hd-search { background: #171d6844; box-shadow: inset 0 0 0 1px #ffffff45; color: #fff; }
 }
@@ -281,10 +281,10 @@
 
 /* 07. Персональная строка и пять последних диалогов или материалов. */
 [data-design="recent"] {
-  .hd-row { gap: var(--space-3); }
+  .hd-row { gap: var(--space-2); }
   .hd-row strong { font-size: 21px; }
   .hd-row > i { width: var(--space-6); }
-  .hd-me { position: relative; flex: none; width: var(--space-9); }
+  .hd-me { position: relative; flex: none; width: var(--space-10); }
   .hd-me img { border-radius: 50%; width: 100%; }
   .hd-me i {
     position: absolute;
@@ -326,7 +326,7 @@
   .hd-drawing { gap: var(--space-4); }
   .hd-row { gap: var(--space-1); }
   .hd-row > span { display: flex; gap: var(--space-2); align-items: center; }
-  .hd-sketch { width: 32px; height: 28px; rotate: -8deg; }
+  .hd-sketch { width: 32px; height: var(--space-8); rotate: -8deg; }
   .hd-row strong {
     width: fit-content;
     position: relative;
@@ -344,7 +344,7 @@
     clip-path: polygon(1% 10%, 99% 0, 97% 26%, 100% 90%, 0 100%, 2% 68%);
   }
   .hd-search { background: transparent; border: 1.5px solid var(--ink); box-shadow: 3px 3px var(--ink); border-radius: var(--space-2); }
-  .hd-tabs > span:first-child { position: relative; padding-inline: var(--space-3); color: #222; }
+  .hd-tabs > span:first-child { position: relative; padding-inline: var(--space-2); color: #222; }
   .hd-tabs > span:first-child::before { inset: 5% -1%; rotate: 2deg; }
   .hd-tabs em { background: #222; color: white; }
 }
@@ -407,14 +407,14 @@
 }
 .hg[data-dark] [data-design="cover"] .hd-cover { filter: brightness(.68); }
 
-.hd-examples { display: block; padding: var(--space-1) var(--pad); border-top: 1px solid var(--hg-line); }
+.hd-examples { display: block; padding-inline: var(--pad); box-shadow: inset 0 1px var(--hg-line); }
 .hd-examples > span {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding-block: var(--space-3);
+  gap: var(--space-2);
+  padding-block: var(--space-4);
 }
-.hd-examples > span + span { border-top: 1px solid var(--hg-line); }
+.hd-examples > span + span { box-shadow: inset 0 1px var(--hg-line); }
 .hd-examples img {
   flex: none;
   width: var(--space-10);
@@ -435,7 +435,7 @@
   [data-section="chats"] .hd-recents > span:last-child { display: none; }
 }
 @container (max-width: 343px) {
-  .hd-drawing { --pad: var(--space-3); }
+  .hd-drawing { --pad: var(--space-2); }
   .hd-row { gap: var(--space-1); }
   .hd-drawing i { font-size: 19px; width: var(--space-8); height: var(--space-8); }
   .hd-tabs { gap: 0; }
@@ -447,6 +447,6 @@
   [data-design="rail"] .hd-drawing { --rail: var(--space-10); }
   [data-design="recent"] .hd-row { gap: var(--space-2); }
   [data-design="recent"] .hd-recents img { width: var(--space-10); height: var(--space-10); }
-  [data-design="glass"] .hd-row i { width: var(--space-9); height: var(--space-9); }
-  [data-design="glass"] .hd-search { padding-inline: var(--space-3); gap: var(--space-2); font-size: 14px; }
+  [data-design="glass"] .hd-row i { width: var(--space-8); height: var(--space-8); }
+  [data-design="glass"] .hd-search { padding-inline: var(--space-2); gap: var(--space-2); font-size: 14px; }
 }

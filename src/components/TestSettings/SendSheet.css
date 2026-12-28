@@ -21,7 +21,6 @@
 }
 
 .sheet.send-sheet {
-  --sheet-max-h: calc(100dvh - var(--sheet-top) - var(--sheet-inset) - var(--safe-bottom));
   block-size: var(--sheet-max-h);
 }
 
@@ -111,7 +110,7 @@
 .send-row {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--row-gap);
 }
 
 .send-row__text {

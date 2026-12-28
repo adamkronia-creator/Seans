@@ -1,4 +1,4 @@
-/* Диаграмма: ось сверху, строки 24 через 12, внизу легенда */
+/* Диаграмма: ось сверху, строки 24 через 16, внизу легенда */
 .cc-chart {
   padding: var(--space-4) 0;
 }
@@ -42,7 +42,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -305,7 +305,7 @@
 
 /* Карточка шкалы: тексты 16/20 с полями 16, абзацы через 12 */
 .cc-scale {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
   line-height: var(--line-height-tight);
 }
 
@@ -342,7 +342,7 @@
 .cc-legend,
 .cc-validity {
   margin: 0;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
   border-top: 1px solid var(--color-divider);
   font-size: var(--font-size-md);
   line-height: var(--line-height-md);
@@ -351,7 +351,7 @@
 .cc-validity {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .cc-validity svg {
@@ -370,8 +370,8 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-4);
+  padding: var(--space-4);
   border-block-color: color-mix(in srgb, var(--color-red) 22%, var(--color-border));
   background: color-mix(in srgb, var(--color-red) 8%, var(--color-bg-panel));
   font-size: var(--font-size-md);
@@ -436,7 +436,7 @@
   height: 16px;
   margin: 0;
   padding: 0 var(--space-4);
-  line-height: var(--line-height-tight);
+  line-height: var(--line-height-xs);
 }
 
 .cc-axis--flat .cc-axis__scale {
@@ -489,7 +489,7 @@
 .cc-chart--flat .cc-bar__name--polar {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .cc-bar__name--polar > span {
@@ -599,8 +599,8 @@
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--space-6);
+  height: var(--space-6);
   border-radius: 50%;
   background: var(--palette-white);
   border: 1px solid currentColor;
@@ -640,8 +640,8 @@
 
 .cc-range__dot {
   flex: none;
-  width: 10px; /* grid:ok — маркер диапазона */
-  height: 10px; /* grid:ok — маркер диапазона */
+  width: var(--space-2);
+  height: var(--space-2);
   border-radius: 50%;
 }
 
@@ -653,8 +653,8 @@
 
 .cc-range__title svg {
   flex: none;
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--space-6);
+  height: var(--space-6);
   margin-inline-start: auto;
   color: var(--text-link);
 }

@@ -46,7 +46,7 @@
 .sheet__close::before {
   content: '';
   inline-size: var(--space-8);
-  block-size: var(--space-1);
+  block-size: var(--space-1); /* grid:ok — толщина ручки листа */
   border-radius: var(--radius-full);
   background: currentColor;
   opacity: 0.6;
@@ -78,7 +78,7 @@
   flex-direction: column;
   gap: var(--band-gap);
   min-height: 0;
-  padding: var(--space-3) var(--space-4) var(--space-4);
+  padding: var(--space-4);
   overflow-y: auto;
   /* Прокручиваемое плавно уходит под верхний край панели, а не обрезается резко */
   mask-image: linear-gradient(to bottom, transparent 0, var(--palette-black) var(--space-4));
@@ -101,7 +101,7 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-height: 56px;
   margin-inline: calc(var(--space-4) * -1);
   padding: 0 var(--space-4);
@@ -157,7 +157,7 @@
 .sheet__toggle-row {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   height: var(--row-h);
   padding: 0 var(--space-4);
 }
@@ -259,7 +259,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-height: var(--row-h);
   padding: 0 var(--space-4);
 }
@@ -307,8 +307,8 @@
 .sheet__footer {
   display: flex;
   flex-shrink: 0;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom));
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
   border-top: var(--hairline) solid var(--color-divider);
   background: var(--color-bg-panel);
 }
@@ -353,7 +353,7 @@
 }
 
 [data-pm] .sheet__format .rich-toolbar {
-  padding: var(--space-3);
+  padding: var(--space-2);
   border: 0;
   background: var(--sheet-tile);
 }
@@ -362,7 +362,7 @@
   min-height: calc(var(--space-12) + var(--space-2));
 }
 
-/* Строка переключателя: 32 внутри плитки с полями 12 даёт 56 */
+/* Строка переключателя: 32 внутри плитки с полями 16 даёт 64 */
 [data-pm] .sheet__toggle-row {
   height: var(--space-8);
   padding: 0;
@@ -406,7 +406,7 @@
 }
 
 .sheet__icon-picker section + section {
-  margin-top: var(--space-3);
+  margin-top: var(--space-4);
 }
 
 .sheet__icon-heading {
@@ -418,7 +418,7 @@
 [data-pm] .sheet__icon-picker .sheet__icons,
 [data-pm] .sheet__appearance .sheet__tones {
   grid-template-columns: repeat(auto-fill, minmax(var(--size-control-sm), 1fr));
-  gap: var(--space-1);
+  gap: var(--space-2);
   justify-items: center;
   border: 0;
 }
@@ -464,7 +464,7 @@
 /* Заголовок-карточка: плитка с вводом названия, значок слева без фона */
 [data-pm] .sheet .sheet__preview {
   margin-inline: 0;
-  padding: var(--space-3);
+  padding: var(--space-2) var(--card-pad);
 }
 
 /* Плитка с текстом: поля держит сам редактор */
@@ -482,9 +482,9 @@
 }
 
 /* Окно правки поднимается до нижнего края шапки чата (под фото собеседника и подписью): верх листа там, где кончается стеклянная подложка шапки;
-   снизу лист парит в --sheet-inset от края, и в высоту это вычтено. Внизу прокручиваемого панель форматирования, поэтому затухание только сверху */
+   нижняя системная зона уже входит в отступы листа. Внизу прокручиваемого панель форматирования, поэтому затухание только сверху */
 [data-pm] .sheet--edit {
-  height: calc(100dvh - var(--safe-top) - var(--space-4) - var(--size-avatar-sm) - var(--space-3) - var(--sheet-inset) - var(--safe-bottom));
+  height: calc(100dvh - var(--header-h) - var(--sheet-inset));
   max-height: none;
 }
 

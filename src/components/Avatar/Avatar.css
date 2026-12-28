@@ -2,8 +2,8 @@
   position: relative;
   display: inline-flex;
   flex-shrink: 0;
-  width: var(--avatar-size, 48px);
-  height: var(--avatar-size, 48px);
+  width: var(--avatar-size, var(--size-avatar));
+  height: var(--avatar-size, var(--size-avatar));
   border-radius: var(--radius-full);
 }
 
@@ -28,5 +28,5 @@
   justify-content: center;
   background: var(--color-accent-soft);
   color: var(--color-accent);
-  font-size: calc(var(--avatar-size, 48px) * 0.48);
+  font-size: min(var(--size-icon-lg), calc(var(--avatar-size, var(--size-avatar)) / 2));
 }

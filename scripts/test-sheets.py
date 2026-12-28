@@ -53,7 +53,7 @@ def contact(page):
     expect(submit).to_have_css('height', '48px')
     expect(panel.locator('.sheet__heading')).to_have_css('font-size', '20px')
     expect(panel.locator('.sheet__body')).to_have_css('gap', '16px')
-    expect(panel.locator('.sheet__footer')).to_have_css('gap', '12px')
+    expect(panel.locator('.sheet__footer')).to_have_css('gap', '8px')
     # Первый и последний элементы, клавиша Tab в обоих направлениях.
     name.focus()
     page.keyboard.press('Shift+Tab')
@@ -63,7 +63,7 @@ def contact(page):
     # Поле можно редактировать при маленькой видимой области. Верх и низ неподвижны.
     keyboard(page, 336)
     expect(panel).to_have_css('padding-bottom', '0px')
-    expect(submit).to_have_css('height', '44px')
+    expect(submit).to_have_css('height', '48px')
     phone.fill('9001234567')
     expect(phone).to_have_value('900 123 4567')
     page.wait_for_function("""() => {

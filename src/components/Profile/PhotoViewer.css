@@ -3,6 +3,7 @@
 .viewer {
   position: fixed;
   inset: 0;
+  padding-inline: var(--safe-left) var(--safe-right);
   z-index: 90;
   display: flex;
   flex-direction: column;
@@ -35,16 +36,16 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  min-height: var(--size-bar-h);
-  padding: var(--safe-top) var(--space-4) 0;
+  min-height: var(--header-h);
+  padding: var(--safe-top) var(--space-2) 0;
 }
 
 .viewer__button {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: var(--size-touch);
+  height: var(--size-touch);
   color: var(--color-accent-on);
   font-size: var(--size-icon);
 }
@@ -58,7 +59,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: var(--size-bar-h);
+  height: var(--size-bar);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
   font-variant-numeric: tabular-nums;
@@ -105,9 +106,9 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: var(--size-control);
-  height: var(--size-control);
-  margin-top: calc(var(--size-control) / -2);
+  width: var(--size-touch);
+  height: var(--size-touch);
+  margin-top: calc(var(--size-touch) / -2);
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--palette-white) 14%, transparent);
   color: var(--color-accent-on);
@@ -115,11 +116,11 @@
 }
 
 .viewer__nav--prev {
-  left: var(--space-4);
+  left: calc(var(--safe-left) + var(--space-4));
 }
 
 .viewer__nav--next {
-  right: var(--space-4);
+  right: calc(var(--safe-right) + var(--space-4));
 }
 
 .viewer__nav--next svg {
@@ -139,7 +140,7 @@
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: var(--space-3) var(--space-4) calc(var(--space-2) + var(--safe-bottom));
+  padding: var(--space-2) var(--space-4) calc(var(--space-2) + var(--safe-bottom));
 }
 
 .viewer__tags {
@@ -160,7 +161,7 @@
 /* Длинная подпись прокручивается внутри, а не вытесняет снимок */
 .viewer__caption {
   max-height: calc(var(--line-height-md) * 3); /* три строки */
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
   overflow-y: auto;
   font-size: var(--font-size-md);
   line-height: var(--line-height-md);
@@ -198,8 +199,10 @@
 
 /* Подсказка на тёмном фоне: светлая плашка, у верхнего края, чтобы не закрывать подпись и действия.
    На компьютере не растягивается на весь экран, а стоит по центру в ширину приложения (480 без полей) */
-.viewer__toast {
-  top: calc(var(--size-bar-h) + var(--safe-top) + var(--space-2));
+.viewer .viewer__toast {
+  top: calc(var(--header-h) + var(--space-2));
+  left: calc(var(--safe-left) + var(--space-4));
+  right: calc(var(--safe-right) + var(--space-4));
   bottom: auto;
   max-width: 448px;
   margin-inline: auto;

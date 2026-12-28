@@ -1,4 +1,4 @@
-/* Строка теста: значок 48, название до двух строк, описание в одну. Поля и зазор общие со строкой чата (--row-*, styles/layout.css): 8 и 16, значок через 12 */
+/* Строка теста: значок 48, название до двух строк, описание в одну. Поля и зазор общие со строкой чата (--row-*, styles/layout.css): 8 и 16, значок через 8 */
 .test-card {
   display: flex;
   align-items: center;
@@ -11,15 +11,15 @@
   text-align: left;
 }
 
-/* Значок 48×48, радиус 12; фон — цвет теста с прозрачностью 75%; картинка 36×36 */
+/* Значок 48×48, радиус 12; фон — цвет теста с прозрачностью 75%; картинка 32×32 */
 .test-card__avatar {
   position: relative;
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: var(--size-avatar);
+  height: var(--size-avatar);
   border-radius: var(--radius-md);
   isolation: isolate;
 }
@@ -35,8 +35,8 @@
 }
 
 .test-card__icon {
-  width: 36px;
-  height: 36px;
+  width: var(--space-8);
+  height: var(--space-8);
 }
 
 .test-card__body {

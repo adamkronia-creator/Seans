@@ -1,15 +1,15 @@
-/* Окно выбора формы бланка: вопрос и варианты с теми же полями 16 и отступом 12, что у вопросов бланка */
+/* Окно выбора формы бланка: вопрос и варианты с теми же полями и отступом 16, что у вопросов бланка */
 .form-menu__question {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   padding: var(--space-4);
 }
 
 .completion__options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-3);
+  gap: var(--space-4);
 }
 
 .completion__option {
@@ -40,7 +40,7 @@
   align-items: center;
   width: 100%;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2);
   border-radius: var(--radius-md);
   color: var(--text-secondary);
   background: color-mix(in srgb, var(--art-ink) 10%, transparent);
@@ -59,16 +59,16 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: var(--space-5);
-  height: var(--space-5);
+  width: var(--space-6);
+  height: var(--space-6);
   border: 2px solid color-mix(in srgb, currentColor 52%, transparent);
   border-radius: 50%;
 }
 
 .completion__radio::before {
   content: '';
-  width: var(--space-3);
-  height: var(--space-3);
+  width: var(--space-4);
+  height: var(--space-4);
   border-radius: inherit;
   background: currentColor;
   transform: scale(0);
@@ -86,7 +86,7 @@
 }
 
 .completion__option input:checked + .completion__picture .completion__radio::before {
-  transform: scale(.85);
+  transform: scale(1);
 }
 
 .completion__option input:focus-visible + .completion__picture {

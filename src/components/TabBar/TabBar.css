@@ -96,7 +96,7 @@
   height: var(--space-4);
   min-width: var(--space-4);
   font-size: 10px;
-  line-height: 1;
+  line-height: var(--line-height-xs);
   font-weight: 650;
   box-shadow: 0 0 0 1.5px var(--palette-white);
   background: var(--accent-gradient-badge);
@@ -131,7 +131,7 @@
 }
 
 .tabbar__outgoing { display: none; pointer-events: none; }
-.tabbar__outgoing:has(> .pass-symbol) { width: var(--space-9); height: var(--space-9); }
+.tabbar__outgoing:has(> .pass-symbol) { width: var(--space-8); height: var(--space-8); }
 :is(.tabbar__symbol, .tabbar__outgoing) svg { width: 100%; height: 100%; }
 .tabbar__create:disabled:not([aria-busy], [data-action="bowl"]) { filter: grayscale(1); box-shadow: none; cursor: default; }
 

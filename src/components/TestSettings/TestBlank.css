@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2);
   width: 100%;
   min-height: var(--row-h);
   padding: 0 var(--row-pad-x);
@@ -90,13 +90,13 @@
 }
 
 .pass-q__body .blank-heading {
-  margin-block-end: var(--space-3);
+  margin-block-end: var(--space-2);
 }
 
 .blank-question {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   font: var(--type-body);
 }
 
@@ -140,13 +140,13 @@
   list-style: none;
 }
 
-/* Вариант ответа: радиокнопка 20 слева, текст 16/20 рядом, перенос идёт под текстом; минимальная высота строки 48 — удобно попадать пальцем */
+/* Вариант ответа: радиокнопка 24 слева, текст 16/24 рядом, перенос идёт под текстом; минимальная высота строки 48 — удобно попадать пальцем */
 .blank-answer {
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3);
-  padding: calc(var(--space-3) - 1px) var(--space-3); /* grid:ok — поле 12 за вычетом рамки 1 px: высота варианта кратна 4 */
+  gap: var(--space-2);
+  padding: calc((var(--size-touch) - var(--line-height-md)) / 2 - 1px) calc(var(--space-4) - 1px); /* grid:ok — 1 px рамки входит в высоту строки и боковые поля */
   border: 1px solid transparent;
   background: var(--tf-tile);
   border-radius: var(--radius-md);
@@ -182,15 +182,14 @@
   opacity: 0;
 }
 
-/* Кружок 20 стоит по центру первой строки текста 24 */
+/* Кружок 24 стоит по центру первой строки текста 24 */
 .blank-answer__radio {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--space-5);
-  height: var(--space-5);
-  margin-top: calc((var(--line-height-md) - var(--space-5)) / 2);
+  width: var(--space-6);
+  height: var(--space-6);
   border: 1.5px solid var(--color-text-placeholder);
   border-radius: var(--radius-full);
   transition: border-color 0.15s ease;
@@ -224,10 +223,10 @@
   min-width: 0;
 }
 
-/* Пара утверждений (5PFQ): верхнее утверждение, пять значений −2 … 2 в ряд, нижнее; промежутки 12, как у остальных вопросов */
+/* Пара утверждений (5PFQ): верхнее утверждение, пять значений −2 … 2 в ряд, нижнее; промежутки 16, как у остальных вопросов */
 .blank-scale {
   display: flex;
-  gap: var(--space-1);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -238,14 +237,14 @@
   min-width: 0;
 }
 
-/* Значение шкалы: радиокнопка 20 и число под ней, как у обычного варианта ответа — обводка и заливка при выборе */
+/* Значение шкалы: радиокнопка 24 и число под ней, как у обычного варианта ответа — обводка и заливка при выборе */
 .blank-scale__item {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-1);
-  padding: calc(var(--space-3) - 1px) 0; /* grid:ok — поле 12 за вычетом рамки 1 px */
+  padding: calc(var(--space-2) - 1px) 0; /* grid:ok — поле 8 за вычетом рамки 1 px */
   border: 1px solid transparent;
   background: var(--tf-tile);
   border-radius: var(--radius-md);
@@ -289,7 +288,7 @@
 .blank-card[id],
 .blank-questions > li,
 .conclusion-panel[id] {
-  scroll-margin-top: var(--space-3);
+  scroll-margin-top: var(--space-4);
 }
 
 /* ——— 5PFQ при прохождении: между утверждениями пять дуг с «таблеткой» значения посередине ——— */

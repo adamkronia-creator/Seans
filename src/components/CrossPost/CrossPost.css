@@ -1,6 +1,6 @@
 /*
  * Публикация постов канала в Telegram и ВК: цветная плашка сети, полоса «Также в…» над полем ввода, плашки состояния в меню поста.
- * Размеры — токены сетки 4; значки в плашках 16, плашка поста 24, кнопка выбора сети 32 (с полем полосы — 40, как у плашки ответа).
+ * Размеры — токены сетки 8/4; значки в плашках 16, плашка поста 24, кнопка выбора сети 32 (с полем полосы — 48, как у плашки ответа).
  */
 
 /* Цвета состояний: тёмные на светлом стекле, светлые на тёмном (белый текст, data-ink='light') */
@@ -28,9 +28,9 @@
   background: hsl(var(--hue) 58% 36%);
   color: var(--palette-white);
   font-family: var(--font-sans);
-  font-size: calc(var(--tile) * 0.45);
+  font-size: calc(var(--tile) / 2);
   font-weight: 600;
-  line-height: 1;
+  line-height: var(--tile);
 }
 
 .cross-mark {
@@ -55,8 +55,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
-  border: 1px solid var(--glass-border);
+  padding: var(--space-2);
+  outline: var(--hairline) solid var(--glass-border);
   border-radius: var(--radius-lg);
   background: var(--glass-fill-panel);
   box-shadow: var(--glass-shadow-panel);
@@ -96,11 +96,11 @@
     color var(--dur-quick) ease;
 }
 
-/* Зона нажатия 40 при видимой кнопке 32 */
+/* Зона нажатия 48 при видимой кнопке 32 */
 .cross-pick::after {
   content: '';
   position: absolute;
-  inset: calc(var(--space-1) * -1);
+  inset: calc(var(--space-2) * -1) 0;
 }
 
 .cross-pick--on {

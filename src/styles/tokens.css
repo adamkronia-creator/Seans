@@ -1,6 +1,6 @@
 /*
  * Дизайн-система «Сеанса»: палитра на основе системных цветов Apple, серые systemGray, фоны grouped (#F2F2F7 и белый),
- * текст label (чёрный) и ступени серого. Пастельные виды содержимого, шрифт Inter, сетка отступов 4.
+ * текст label (чёрный) и ступени серого. Пастельные виды содержимого, шрифт Inter, сетка интерфейса 8, текста 4.
  * Старые имена переменных сохранены: экраны берут новые значения.
  */
 :root {
@@ -108,7 +108,7 @@
   --font-weight-semibold: 600;   /* заголовки и имена */       /* только крупный заголовок экрана */
 
   /* Текст для чтения, заголовки и компактные подписи имеют свой интерлиньяж. */
-  --line-height-tight: 1.35;
+  --line-height-tight: var(--space-5);
   --font-size-xs: 12px;   --line-height-xs: var(--space-4);   /* время, даты, счётчики */
   --font-size-sm: 14px;   --line-height-sm: var(--space-5);   /* описания, превью, чипсы */
   --font-size-md: 16px;   --line-height-md: var(--space-6);   /* основной текст */
@@ -117,7 +117,7 @@
   --font-size-2xl: 24px;  --line-height-2xl: var(--space-8);   /* заголовок экрана */
   --font-size-label: 14px; --line-height-label: var(--line-height-sm);
   --font-size-caption: 13px;
-  --line-height-caption: 18px;
+  --line-height-caption: var(--space-5);
 
   /* Роли текста, поверх шкалы Inter: от крупного к мелкому — имя на странице, заголовок раздела, имя в списке, текст для чтения.
      Число-фигура — сводки и итоги: крупные цифры с тихой подписью. Высота строки текста 24 = 16 × 1,5 */
@@ -133,7 +133,7 @@
   --letter-spacing-display: -0.02em;  /* от 20 px ещё плотнее */
   --letter-spacing-serif: -0.005em;   /* в заголовках чуть теснее, в тексте нормально */
 
-  /* Отступы: сетка 4 */
+  /* Шаг текста 4 px. Для элементов интерфейса берём чётные ступени (8 px). */
   --space-1: 4px;
   --space-2: calc(var(--space-1) * 2);
   --space-3: calc(var(--space-1) * 3);
@@ -141,11 +141,12 @@
   --space-5: calc(var(--space-1) * 5);
   --space-6: calc(var(--space-1) * 6);
   --space-7: calc(var(--space-1) * 7);
-  --nav-avatar-size: var(--space-7);
+  --nav-avatar-size: var(--space-8);
   --space-8: calc(var(--space-1) * 8);
   --space-9: calc(var(--space-1) * 9);
   --space-10: calc(var(--space-1) * 10);
   --space-12: calc(var(--space-1) * 12);
+  --space-14: calc(var(--space-1) * 14);
   --space-16: calc(var(--space-1) * 16);
   --collapse-time: 0.42s;         /* общий ритм раскрытия и сворачивания содержимого */
   --collapse-fade-time: calc(var(--collapse-time) * 0.6);
@@ -170,20 +171,22 @@
   /* Безопасные зоны: строка состояния, вырез камеры, индикатор «домой». Приложение рисуется до краёв экрана (viewport-fit=cover),
      шапки и нижние панели тянутся под системные области, а их содержимое отступает на эту величину. Без вырезов (браузер, рабочий стол) везде 0 */
   --safe-top: env(safe-area-inset-top, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
   /* Тонкая линия краёв полос и разделителей: на экранах 2× и плотнее — ровно один физический пиксель, а не два-три */
   --hairline: 1px;
 
   /* Размеры компонентов */
-  --size-avatar-sm: 36px;       /* аватар в шапке */
+  --size-avatar-sm: var(--space-10);       /* аватар в шапке */
   --size-avatar-xl: 96px;       /* аватар на странице профиля (вместе с кольцом 4) */
   --size-cover-h: 144px;        /* обложка профиля */
-  --size-badge: 20px;           /* кружок со счётчиком непрочитанных */
+  --size-badge: var(--space-6);           /* кружок со счётчиком непрочитанных */
   --size-icon: 24px;
-  --size-icon-sm: 20px;
+  --size-icon-sm: var(--space-4);
   --size-tab: 56px;             /* высота нижней панели разделов без безопасной зоны */
-  --size-search-h: 40px;
+  --size-search-h: var(--space-12);
   --size-chip-h: 32px;
   --size-bar-h: 48px;           /* строка заголовка экрана */
 }

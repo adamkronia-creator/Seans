@@ -1,13 +1,12 @@
 /* Общее оформление экранов тестов и заданий. */
 [data-pm] .test-document,
 [data-pm] .sheet--bare .tp__phone.test-document {
-  /* Одна колонка для чтения. От текста к группе и от группы к разделу — шаг 4. */
+  /* Одна колонка для чтения. Для текста шаг 4, для разделов — 8. */
   position: relative;
   --document-width: 680px;
   --document-item: var(--space-2);
   --document-copy: var(--prose-gap);
   --document-control: var(--space-4);
-  --header-content-gap: var(--space-3);
   --document-gap: var(--prose-stack);
   background: var(--bg-canvas);
 }
@@ -70,7 +69,6 @@
 
 /* Лента отвечает за расстояния между секциями сама. */
 [data-pm] .test-document .test-settings__scroll:not(.test-feed__page) {
-  --page-gutter: var(--space-3);
   padding-inline: var(--page-gutter);
   gap: var(--document-gap);
   width: min(100%, var(--document-width));
@@ -84,7 +82,7 @@
 }
 
 [data-pm] .test-document .task-settings__panel[data-diary] > .tf-entry-panel__body:has(> .ts-rows) {
-  padding: var(--document-copy) var(--diary-pad) var(--diary-pad);
+  padding: var(--document-item) var(--diary-pad) var(--diary-pad);
 }
 
 [data-pm] .test-document .test-settings__scroll .ts-card.task-settings__materials {
@@ -229,8 +227,8 @@
 }
 
 .test-document .cc-legend .cc-chip__dot {
-  width: var(--space-3);
-  height: var(--space-3);
+  width: var(--space-2);
+  height: var(--space-2);
 }
 
 .test-report {
@@ -321,7 +319,7 @@
 }
 
 [data-pm] .tp__phone.test-document > .tp__footer {
-  padding: 0 var(--page-gutter) var(--space-3);
+  padding: 0 var(--page-gutter) var(--space-4);
   background: transparent;
   box-shadow: none;
   backdrop-filter: none;
