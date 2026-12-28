@@ -91,7 +91,7 @@ def check_catalog(page, url):
     last = listing.locator('.lib-card[data-item]').last
     expect(last).to_be_in_viewport()
     bottom = last.bounding_box()['y']
-    for mode in ('Плитки', 'Список', 'Карточки'):
+    for mode in ('Плитки', 'Список', 'Лентой', 'Карточки'):
         layout(mode)
         expect(catalog.locator('.catalog-transition')).to_have_count(0)
     assert abs(last.bounding_box()['y'] - bottom) < 1

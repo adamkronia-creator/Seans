@@ -12,6 +12,7 @@
   --reading-delta: var(--size-delta-chats);
 }
 
+.prefs-sample.test-document,
 :root[data-size-tests] :is([data-catalog='tests'] .library-page__list, [data-catalog='tests'] .hub-caption,
   .test-document:not(.task-document) :is(.test-settings__scroll:not(.test-feed__page), [data-feed-part])),
 :root[data-size-tasks] :is([data-catalog='tasks'] .library-page__list, [data-catalog='tasks'] .hub-caption,

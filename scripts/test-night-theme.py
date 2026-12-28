@@ -39,7 +39,7 @@ def check(page, base):
     gear.click()
     verify(False)
     sheet = page.locator('.prefs')
-    expect(sheet.locator('h1')).to_contain_text('Чаты')
+    expect(sheet.locator('h1')).to_have_text('Настройка чатов')
     expect(panel).to_be_visible()
     height = sheet.bounding_box()['height']
     switch('Ночная')

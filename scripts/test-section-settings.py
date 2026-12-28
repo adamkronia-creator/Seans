@@ -20,7 +20,9 @@ def check(page, base, night):
     prefs = top.locator('.prefs')
     active = top.locator('.swipe-pager__page:not([inert])')
     slider = prefs.get_by_role('slider', name='Размер текста')
-    reset = prefs.get_by_role('button', name='Сбросить')
+    menu = prefs.get_by_role('button', name='Меню настроек')
+    reset = prefs.get_by_role('menuitem', name='Сбросить')
+    headings = {'tests': 'Настройка диагностики', 'tasks': 'Настройка практики', 'chats': 'Настройка чатов'}
     if night:
         page.add_init_script("if (location.protocol === 'http:') localStorage.setItem('seans-bg-color', 'white')")
 
@@ -32,6 +34,17 @@ def check(page, base, night):
         top.locator('.chats-header__settings').click()
         expect(page).to_have_url(base + 'settings/' + scope)
         expect(slider).to_be_visible()
+        expect(prefs.locator('h1')).to_have_text(headings[scope])
+        assert prefs.locator('.prefs-sample').evaluate('''el => {
+            const box = el.getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
+            return box.left === card.left && box.right === card.right && box.bottom === card.bottom;
+        }''')
+        menu.click()
+        expect(prefs.get_by_role('menuitem')).to_have_count(1)
+        expect(reset).to_be_visible()
+        page.keyboard.press('Escape')
+        expect(menu).to_be_focused()
+        expect(prefs.get_by_role('menu')).to_have_count(0)
 
     def back():
         prefs.get_by_role('button', name='Назад').click()
@@ -39,12 +52,16 @@ def check(page, base, night):
 
     visit('tests/')
     settings('tests')
-    expect(reset).to_be_disabled()
     if night:
         prefs.get_by_role('button', name='Ночная').click()
+    prefs.locator('.prefs-body').evaluate('el => el.scrollTop = 0')
     start = slider.bounding_box()['y']
     slider.press('End')
-    expect(prefs.locator('.prefs-sample')).to_have_css('font-size', '22px')
+    expect(prefs.locator('.blank-question__prompt')).to_have_css('font-size', '22px')
+    expect(prefs.get_by_role('radio')).to_have_count(4)
+    prefs.locator('.blank-answer').nth(1).click()
+    expect(prefs.get_by_role('radio').nth(1)).to_be_checked()
+    expect(prefs.locator('.prefs-layout button')).to_have_count(4)
     assert slider.bounding_box()['y'] == start
     expect(prefs.get_by_role('button', name='Увеличить текст')).to_be_disabled()
     prefs.get_by_role('button', name='Список', exact=True).click()
@@ -66,10 +83,11 @@ def check(page, base, night):
     expect(active.locator('.catalog-cards').first).to_be_visible()
     settings('tasks')
     expect(slider).to_have_value('16')
-    expect(reset).to_be_disabled()
+    expect(prefs.locator('.tf-entry-panel__title')).to_have_text('Шаг поддержки')
     prefs.get_by_role('button', name='Плитки', exact=True).click()
     expect(prefs.get_by_role('switch')).to_have_count(0)
     slider.press('End')
+    expect(prefs.locator('.tf-hint').first).to_have_css('font-size', '22px')
     prefs.locator('[data-option=folders]').click()
     expect(top.get_by_role('heading', name='Настройка сборников')).to_be_visible()
     top.get_by_role('button', name='Назад').click()
@@ -105,9 +123,9 @@ def check(page, base, night):
     expect(top.locator('.bubble').first).to_have_css('font-size', '14px')
     other.close()
     visit('settings/tests')
+    menu.click()
     reset.click()
     page.get_by_role('dialog').get_by_role('button', name='Сбросить').click()
-    expect(reset).to_be_disabled()
     expect(slider).to_have_value('16')
     expect(prefs.get_by_role('button', name='Карточки')).to_have_attribute('aria-pressed', 'true')
     expect(page.locator('html')).to_have_attribute('data-ink', 'light' if night else 'dark')
@@ -118,6 +136,30 @@ def check(page, base, night):
     visit('')
     expect(chat_list.locator('.chat-item__name').first).to_have_css('font-size', '14px')
     expect(chat_list.locator('.chat-item__preview')).to_have_count(0)
+
+    # В ленте у каждого материала своя панорама. При переключении карточки сохраняют старый формат.
+    for scope in ('tests', 'tasks'):
+        visit(scope + '/')
+        settings(scope)
+        prefs.get_by_role('button', name='Лентой').click()
+        back()
+        page.reload()
+        covers = active.locator('[data-material-feed] .lib-card__cover')
+        expect(covers.first).to_be_visible()
+        dimensions = covers.evaluate_all('''async imgs => Promise.all(imgs.map(async img => {
+            img.loading = 'eager';
+            await img.decode();
+            return [img.src, img.naturalWidth, img.naturalHeight, img.width, img.height];
+        }))''')
+        assert len({url for url, *_ in dimensions}) == 12
+        assert all(w == 960 and h == 317 and abs(width * h / w - height) < 1 for _, w, h, width, height in dimensions)
+        settings(scope)
+        expect(prefs.get_by_role('button', name='Лентой')).to_have_attribute('aria-pressed', 'true')
+        prefs.get_by_role('button', name='Карточки').click()
+        back()
+        expect(active.locator('[data-material-feed]')).to_have_count(0)
+        cover = active.locator('.catalog-cards .lib-card__cover').first
+        assert cover.evaluate('img => Math.abs(img.width * 9 / 16 - img.height) < 1')
     assert not errors, errors
 
 

@@ -193,13 +193,14 @@
   contain-intrinsic-size: auto 300px;
 }
 
-[data-pm] .catalog-library [data-material-feed] .test-card__avatar {
+[data-pm] .catalog-library .catalog-cards > li .test-card__avatar {
   height: auto;
-  aspect-ratio: var(--material-cover-ratio, 960 / 317);
-  min-height: calc(2 * var(--space-16));
+  aspect-ratio: var(--catalog-ratio, 16 / 9);
 }
 
-[data-pm] .catalog-library [data-material-feed] .catalog-cards .test-card__title {
+.catalog-library [data-material-feed] { --catalog-ratio: 960 / 317; }
+
+[data-pm] .catalog-library .catalog-cards > .lib-card .test-card__title {
   -webkit-line-clamp: unset;
   text-wrap: balance;
 }

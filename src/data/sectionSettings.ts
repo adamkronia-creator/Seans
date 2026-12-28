@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { FolderScope } from './folders';
 import type { SortId } from './libraryQuery';
 
-export type CatalogLayout = 'cards' | 'list' | 'tiles';
+export type CatalogLayout = 'cards' | 'list' | 'tiles' | 'feed';
 export const sortLabels: Record<SortId, string> = {
   auto: 'По умолчанию', alpha: 'По алфавиту', short: 'Сначала короткие', long: 'Сначала длинные', favorite: 'Сначала избранное',
 };
@@ -29,7 +29,7 @@ function read(scope: FolderScope): SectionSettings {
     if (!saved) return defaults;
     return {
       size: Number.isInteger(saved.size) && saved.size >= minSize && saved.size <= maxSize ? saved.size : defaults.size,
-      layout: ['cards', 'list', 'tiles'].includes(saved.layout) ? saved.layout : defaults.layout,
+      layout: ['cards', 'list', 'tiles', 'feed'].includes(saved.layout) ? saved.layout : defaults.layout,
       sort: typeof saved.sort === 'string' && Object.prototype.hasOwnProperty.call(sortLabels, saved.sort) ? saved.sort : defaults.sort,
       descriptions: saved.descriptions !== false,
       previews: saved.previews !== false,

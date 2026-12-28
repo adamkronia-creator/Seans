@@ -1,4 +1,4 @@
-import { materialAvatar, materialCover } from '../../utils/materialArt';
+import { materialAvatar, catalogCover } from '../../utils/materialArt';
 import { RemovalDock } from '../../components/FolderMenu/FolderRemoval';
 import { getFolder } from '../../data/folders';
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
@@ -193,12 +193,13 @@ function LibraryList(p: ListProps) {
     return () => io.disconnect();
   }, [shown, total]);
 
-  const illustratedFeed = p.catalogLayout === 'cards';
+  const feed = p.catalogLayout === 'feed';
+  const illustrated = feed || p.catalogLayout === 'cards';
   const tiles = p.catalogLayout === 'tiles';
   const grid = tiles && isWhiteBackground();
   useListMotion(rows, {
     attr: 'data-item', view: p.catalogLayout + p.resetKey, enter: p.animateFilterRemoval || grid,
-    leave: illustratedFeed || grid, animateViewChange: p.animateFilterRemoval, grid,
+    leave: illustrated || grid, animateViewChange: p.animateFilterRemoval, grid,
   });
 
   const search = listing.search;
@@ -211,11 +212,11 @@ function LibraryList(p: ListProps) {
   const setFavorites = p.onSetFavorites;
 
   const cards = (
-    <ul ref={rows} className={`library-page__list${illustratedFeed ? ' library-page__list--cards catalog-cards' : tiles ? ' catalog-test-tiles' : ' catalog-list'}`}>
+    <ul ref={rows} className={`library-page__list${illustrated ? ' library-page__list--cards catalog-cards' : tiles ? ' catalog-test-tiles' : ' catalog-list'}`}>
       {listing.ids.slice(0, shown).map((id) => {
         const entry = catalog.byId.get(id);
         if (!entry) return null;
-        const facts = illustratedFeed
+        const facts = illustrated
           ? <MaterialFacts kind={catalog.kind} item={entry.item} details={entry.d} />
           : undefined;
         const favorite = ctx.favorites.has(id);
@@ -223,10 +224,10 @@ function LibraryList(p: ListProps) {
           <LibraryCard
             key={id}
             test={entry.item}
-            cover={illustratedFeed ? materialCover(entry.item) : undefined}
+            cover={illustrated ? catalogCover(entry.item, feed) : undefined}
             tile={tiles}
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
-            description={!p.descriptions ? false : illustratedFeed && catalog.kind === 'test' ? testCardDescription(id) : undefined}
+            description={!p.descriptions ? false : illustrated && catalog.kind === 'test' ? testCardDescription(id) : undefined}
             favorite={favorite}
             hasVariant={entry.d.facets.authorship?.includes('custom')}
             onFavoriteChange={(on) => setFavorites([id], on)}
@@ -278,7 +279,7 @@ function LibraryList(p: ListProps) {
   }
 
   return (
-    <div ref={scroller} className="library-page__page" data-material-feed={illustratedFeed && total > 0 ? '' : undefined} data-filter-removal={p.animateFilterRemoval ? '' : undefined}>
+    <div ref={scroller} className="library-page__page" data-material-feed={feed && total > 0 ? '' : undefined} data-filter-removal={p.animateFilterRemoval ? '' : undefined}>
       {p.searchRow}
       {(ctx.scope.length > 0 || marked) && <ResultsBar tokens={p.tokens} onResetFilters={p.onResetFilters} notes={notes} />}
       {cards}
