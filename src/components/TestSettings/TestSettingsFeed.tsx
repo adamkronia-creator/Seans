@@ -1,5 +1,7 @@
+import Tune from '../../assets/icons/solar/tuning-2.svg?react';
+import Description from '../../assets/icons/solar/document-text.svg?react';
+import Documents from '../../assets/icons/solar/documents.svg?react';
 import { cancelPanelMove, movingTo, moveToPanel, usePanelMotion } from './DocumentMotion';
-import { chipGreen } from '../Chip/collectionPaint';
 import { isWhiteBackground } from '../../utils/appearance';
 import { useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent, type ReactNode } from 'react';
 import { type LibraryItem } from '../../data/library';
@@ -7,7 +9,6 @@ import { edgeTouch, reducedMotion, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, Ve
 import { MaterialCover } from './MaterialCover';
 import { TestHeader } from './TestHeader';
 import { Chip } from '../Chip/Chip';
-import { useChipPill } from '../../utils/useChipPill';
 import './TestSettingsFeed.css';
 
 export function TestInfoRow({ icon, label, value }: {
@@ -39,17 +40,19 @@ interface FeedProps extends FeedNavigation {
   materials: ReactNode;
 }
 
+export type FeedSection = [label: string, icon: typeof Tune, content: ReactNode];
+
 export function TestSettingsFeed({ setup, description, materials, locked, ...navigation }: FeedProps) {
   const sentTitle = navigation.kind === 'task' ? 'Отправленное задание' : 'Отправленный тест';
   return <TestFeed {...navigation} phase={locked ? sentTitle : 'Настройка'} settings sections={[
-    ['Настройки', setup], ['Описание', description], ['Материалы', materials],
+    ['Настройки', Tune, setup], ['Описание', Description, description], ['Материалы', Documents, materials],
   ]} />;
 }
 
 export function TestFeed({ test, kind = 'test', phase, settings, position, onBack, sections, endAnchor }: FeedNavigation & {
   phase: string;
   settings?: boolean;
-  sections: [string, ReactNode][];
+  sections: FeedSection[];
   /** Начало заключительной части может находиться в последней записи бланка. */
   endAnchor?: (previous: HTMLElement) => HTMLElement | undefined;
 }) {
@@ -59,12 +62,9 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
   const scroll = usePanelMotion<HTMLDivElement>();
   const bar = useRef<HTMLElement>(null);
   const white = isWhiteBackground();
-  const { row: nav, onPosition } = useChipPill();
   const [active, setActive] = useState(0);
   const swiped = useRef(false);
   const gesture = useRef<{ id: number; x: number; y: number; speed: VelocityTracker } | null>(null);
-
-  useLayoutEffect(() => onPosition(active), [active, onPosition]);
 
   // Все координаты считаем от начала ленты. У последнего раздела
   // может не хватить высоты, чтобы подняться до строки навигации.
@@ -155,7 +155,7 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
     const part = page?.querySelector<HTMLElement>(`[data-feed-part="${index}"]`);
     if (!page || !part) return;
     setActive(index);
-    if (white) return moveToPanel(page, part, 'start', index === sections.length - 1 ? anchor.current : undefined);
+    if (white || endAnchor) return moveToPanel(page, part, 'start', index === sections.length - 1 ? anchor.current : undefined);
     jumping.current = true;
     // Меняем только положение ленты, даже если ниже видимой области есть другие слои.
     const inset = parseFloat(getComputedStyle(page).scrollPaddingTop) || 0;
@@ -216,14 +216,15 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
           <MaterialCover item={test} completed={!settings} />
         </div>
         {indexed && <nav className="test-feed__links" aria-label={kind === 'task' ? 'Разделы задания' : 'Разделы теста'}>
-          <div ref={nav} data-hscroll={white || undefined} className="screen-header__chips ts-settings-chips">
-            <span className="chips-pill" aria-hidden="true" />
-            {sections.map(([name], i) => (
-              <Chip key={name} paint={white ? chipGreen : undefined} tone="chat" follow active={active === i} onClick={() => jump(i)}>{name}</Chip>
+          <div className="section-chips">
+            {sections.map(([name, Icon], i) => (
+              <Chip key={name} active={active === i} onClick={() => jump(i)}>
+                <Icon aria-hidden="true" />{name}
+              </Chip>
             ))}
           </div>
         </nav>}
-        {sections.map(([name, content], i) => (
+        {sections.map(([name, , content], i) => (
           <section key={name} data-feed-part={i} aria-label={name}>
             {content}
           </section>

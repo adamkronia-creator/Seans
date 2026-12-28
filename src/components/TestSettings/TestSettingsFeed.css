@@ -1,6 +1,6 @@
 .test-feed {
   --feed-bar: calc(var(--safe-top) + var(--size-bar));
-  --feed-index: calc(var(--controls-gap) + var(--chip-capsule-height));
+  --feed-index: calc(var(--controls-gap) + var(--size-touch));
   position: relative;
   min-height: 0;
   display: flex;
@@ -101,11 +101,6 @@
   padding-bottom: 0;
 }
 
-.screen .test-feed__links .screen-header__chips:not([data-hscroll]),
-.screen .test-feed__links .screen-header__chips:not([data-hscroll]) * {
-  touch-action: pan-y pinch-zoom;
-}
-
 .test-feed__links {
   position: sticky;
   top: var(--feed-bar);
@@ -113,26 +108,11 @@
   flex: none;
   width: min(100%, var(--document-width));
   margin-inline: auto;
-  padding-top: var(--controls-gap);
-  background: transparent;
-}
-
-[data-pm] .test-feed__links .screen-header__chips.ts-settings-chips {
-  margin-block: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .test-feed .test-feed__links .chips-pill {
-    transition: transform .2s ease, width .2s ease;
-  }
-
-  .test-feed .test-feed__links .chip {
-    transition: color .2s ease;
-  }
+  padding: var(--controls-gap) var(--chip-capsule-inset) 0;
 }
 
 /* Метки и указатели внутри отчёта всегда остаются под закреплённой навигацией. */
-:root[data-bg='white'] .test-report .test-feed [data-feed-part] {
+.test-report .test-feed [data-feed-part] {
   isolation: isolate;
 }
 

@@ -1,3 +1,6 @@
+import Start from '../../assets/icons/solar/play-circle.svg?react';
+import Notebook from '../../assets/icons/solar/notebook.svg?react';
+import Finish from '../../assets/icons/solar/flag.svg?react';
 import { isWhiteBackground } from '../../utils/appearance';
 import { useRef } from 'react';
 import { TestWallpaper } from './TestWallpaper';
@@ -121,9 +124,9 @@ export function TaskReport({ task, data, form, values, options, info, record, on
   return (
     <div className="test-report task-form-page">
       <TestFeed test={task} kind="task" phase={phase} position={position} onBack={onBack}
-        endAnchor={white ? taskEnding : undefined} sections={white ? [
-          ['Начало', introduction], ['Задание', answers], ['Окончание', notes],
-        ] : [[phase, <>{introduction}{answers}{notes}</>]]} />
+        endAnchor={taskEnding} sections={[
+          ['Начало', Start, introduction], ['Задание', Notebook, answers], ['Окончание', Finish, notes],
+        ]} />
     </div>
   );
 }

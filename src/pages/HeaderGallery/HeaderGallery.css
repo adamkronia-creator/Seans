@@ -8,13 +8,13 @@
 }
 
 .hg {
-  --hg-paper: #fff;
+  --hg-paper: var(--section-paper);
   --hg-page: #f2f5fa;
   --hg-ink: #162338;
-  --hg-muted: #52657e;
-  --hg-pale: #eef2f8;
+  --hg-muted: var(--section-muted);
+  --hg-pale: var(--section-pale);
   --hg-line: #dce3ed;
-  --hg-accent: #1866d9;
+  --hg-accent: var(--section-accent);
   --hg-tint: #e4efff;
   --hg-content: 960px;
   --hg-gutter: var(--space-4);
@@ -28,13 +28,9 @@
   font: var(--type-body);
 }
 .hg[data-dark] {
-  --hg-paper: #19273b;
   --hg-page: #0e1624;
   --hg-ink: #f2f6ff;
-  --hg-muted: #b1c2db;
-  --hg-pale: #25364d;
   --hg-line: #32435b;
-  --hg-accent: #8bc4ff;
   --hg-tint: #254369;
 }
 .hg[data-comparing] { --hg-content: 1380px; }
@@ -87,29 +83,8 @@
   max-width: 432px;
   margin: 0 auto var(--space-3);
   width: calc(100% - var(--hg-gutter) * 2);
-  display: flex;
-  padding: var(--space-1);
-  background: var(--hg-pale);
-  border-radius: var(--space-4);
 }
-.hg-sections button {
-  flex: 1;
-  gap: var(--space-2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--space-9);
-  font-size: 14px;
-  font-weight: 570;
-  color: var(--hg-muted);
-  border-radius: var(--space-3);
-}
-.hg-sections svg, .hg-trio h2 svg { font-size: 19px; }
-.hg-sections button[aria-pressed=true] {
-  color: var(--hg-accent);
-  background: var(--hg-paper);
-  box-shadow: 0 1px 5px #1425441c;
-}
+.hg-trio h2 svg { font-size: 19px; }
 .hg-scroll {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -205,7 +180,6 @@
 @media (max-width: 367px) {
   .hg { --hg-gutter: var(--space-3); }
   .hg h1 { font-size: 16px; }
-  .hg-sections button { font-size: 13px; gap: var(--space-1); }
 }
 @media (hover: hover) {
   .hg-icon:hover { background: var(--hg-tint); color: var(--hg-accent); }
@@ -213,6 +187,6 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .hg-scroll { animation: hg-appear 180ms ease-out; }
-  .hg-sections button, .hg-icon { transition: background 160ms ease, color 160ms ease; }
+  .hg-icon { transition: background 160ms ease, color 160ms ease; }
   @keyframes hg-appear { from { opacity: .2; translate: 0 var(--space-1); } }
 }

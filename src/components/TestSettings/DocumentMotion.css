@@ -6,11 +6,6 @@
 
 /* Светлая тема. Короткий отклик на выбор не задерживает следующий ввод. */
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-bg='white'] .test-feed__links .chip--follow::before,
-  :root[data-bg='white'] .test-feed__links .chip--follow::after {
-    transition: opacity 180ms ease-out;
-  }
-
   :root[data-bg='white'] .test-document .settings-switch .ts-row__icon {
     transition: scale var(--dur-base) var(--ease-ios), opacity var(--dur-quick) ease, filter var(--dur-base) ease;
   }

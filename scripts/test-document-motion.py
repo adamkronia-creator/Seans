@@ -56,12 +56,32 @@ def check_cover(screen, scroller, reduced):
         assert 0 < alpha[1] < alpha[2] < 255, alpha
 
 
+def check_chips(feed, labels):
+    row = feed.locator('.test-feed__links .section-chips')
+    expect(row.locator('button')).to_have_text(labels)
+    expect(row.locator('button[aria-pressed=true]')).to_have_count(1)
+    expect(row.locator('button > svg[aria-hidden=true]')).to_have_count(len(labels))
+    assert row.evaluate("""el => el.clientHeight === 44 && el.scrollWidth <= el.clientWidth &&
+        [...el.children].every(button => button.scrollWidth <= button.clientWidth)""")
+
+
+def check_results(page, base):
+    # Ночная тема с обоями. В заключении без шкал остаются два раздела.
+    page.add_init_script("if(location.protocol==='http:')localStorage.setItem('seans-theme', 'night')")
+    for result, labels in [('should', ['Начало', 'Задание', 'Окончание']), ('phq9', ['Обзор', 'Заключение'])]:
+        page.goto(base + 'chat/maxim/result/maxim-' + result)
+        feed = page.locator('.screen[data-layer=top] .test-feed__page')
+        check_chips(feed, labels)
+        feed.locator('.section-chips button').last.click()
+        expect(feed.locator('.section-chips [aria-pressed=true]')).to_have_text(labels[-1])
+
+
 def check(page, base, task, reduced):
     page.goto(base + ('tasks/worry' if task else 'tests/itt'))
     screen = page.locator('.screen[data-layer=top]').last
     feed = screen.locator('.test-feed__page')
     tabs = feed.locator('.test-feed__links .chip')
-    expect(tabs).to_have_count(3)
+    check_chips(feed, ['Настройки', 'Описание', 'Материалы'])
     heading = screen.locator('.material-heading')
     expect(heading.locator('.avatar img')).to_have_css('width', '42px')
     expect(heading.locator('.material-heading__status')).to_have_text('Настройка')
@@ -118,6 +138,7 @@ def check(page, base, task, reduced):
     assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
     links.nth(1).click()
     expect(screen.locator('.test-report')).to_be_visible()
+    check_chips(feed, ['Начало', 'Задание', 'Окончание'] if task else ['Обзор', 'Шкалы', 'Заключение'])
     check_cover(screen, feed, reduced)
     if not task:
         tabs.nth(1).click()
@@ -145,7 +166,6 @@ def check(page, base, task, reduced):
         page.wait_for_timeout(390)
         expect(feed.locator('.chip--active')).to_have_text('Шкалы')
     else:
-        expect(tabs).to_have_text(['Начало', 'Задание', 'Окончание'])
         scores = feed.locator('.tf-slider')
         expect(scores).to_have_count(2)
         for score in scores.all():
@@ -265,5 +285,6 @@ if __name__ == '__main__':
                 assert not errors, errors
                 page.close()
                 print('OK', 'task' if task else 'test', 'reduced' if reduced else 'motion')
+        check_results(browser.new_page(viewport={'width': 320, 'height': 640}, reduced_motion='reduce'), base)
         browser.close()
         server.shutdown()

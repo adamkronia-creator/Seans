@@ -181,13 +181,13 @@
   }
 
   /* Для коротких подписей на небольшом экране уменьшаем поля, сохраняя высоту. */
-  .ts-settings-chips, .folder-picker .send-sheet__folders {
+  .folder-picker .send-sheet__folders {
     container-type: inline-size;
   }
 }
 
 @container (max-width: 344px) {
-  :root[data-bg='white'] [data-pm] :is(.ts-settings-chips, .folder-picker .send-sheet__folders) > .chip {
+  :root[data-bg='white'] [data-pm] .folder-picker .send-sheet__folders > .chip {
     padding-inline: var(--space-2);
     font-size: var(--font-size-sm);
   }
@@ -195,4 +195,88 @@
   :root[data-bg='white'] [data-pm] .folder-picker .send-sheet__folders > .chip--counted {
     padding-inline-start: 0;
   }
+}
+
+/* Общая панель разделов. В галерее тему переключают независимо от приложения. */
+.hg, .test-feed__links {
+  --section-paper: #fff;
+  --section-pale: #eef2f8;
+  --section-muted: #52657e;
+  --section-accent: #1866d9;
+}
+
+.hg[data-dark], :root[data-ink='light'] .test-feed__links {
+  --section-paper: #19273b;
+  --section-pale: #25364d;
+  --section-muted: #b1c2db;
+  --section-accent: #8bc4ff;
+}
+
+.section-chips {
+  --controls-outline: none;
+  container-type: inline-size;
+  height: var(--size-touch);
+  display: flex;
+  padding: var(--space-1);
+  border-radius: var(--space-4);
+  background: var(--section-pale);
+}
+
+.screen .section-chips > button[aria-pressed] {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 var(--space-2);
+  gap: var(--space-2);
+  border-radius: var(--space-3);
+  background: transparent;
+  color: var(--section-muted);
+  font-size: var(--font-size-sm);
+  font-weight: 570;
+  white-space: nowrap;
+}
+
+.section-chips svg {
+  flex: none;
+  font-size: 19px;
+}
+
+.screen .section-chips > button[aria-pressed=true] {
+  color: var(--section-accent);
+  background: var(--section-paper);
+  box-shadow: 0 1px 5px #1425441c;
+}
+
+.screen .section-chips > button:focus-visible {
+  outline: 2px solid var(--section-accent);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+/* Длинные названия сохраняют внутренние поля даже в узкой колонке. */
+@container (max-width: 360px) {
+  .screen .section-chips > button[aria-pressed] {
+    gap: var(--space-1);
+  }
+}
+
+@container (max-width: 344px) {
+  .screen .section-chips > button[aria-pressed] {
+    font-size: var(--font-size-caption);
+    padding-inline: var(--space-1);
+  }
+
+  .section-chips svg { font-size: var(--space-4); }
+}
+
+@container (max-width: 300px) {
+  .screen .section-chips > button[aria-pressed] {
+    font-size: var(--font-size-xs);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .section-chips button { transition: background 160ms ease, color 160ms ease; }
 }

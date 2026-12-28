@@ -586,23 +586,6 @@
   color: var(--text-secondary);
 }
 
-[data-pm] .screen-header__chips.ts-settings-chips {
-  --glass-fill: var(--glass-fill-header);
-  z-index: 2;
-  flex: none;
-  margin: var(--controls-gap) var(--chip-capsule-inset) 0;
-  padding: 0;
-  border: var(--chip-capsule-pad) solid transparent;
-  border-radius: var(--radius-full);
-}
-
-:root:not([data-bg='white']) [data-pm] .ts-settings-chips .chip {
-  flex: 1 0 auto;
-  justify-content: center;
-  padding-inline: var(--space-2);
-  font: var(--type-label);
-}
-
 [data-pm] .test-settings__scroll:is(.ts-material-page, .task-form-page) :is(.blank-card, .ts-card, .cc-alert) {
   border: 0;
 }
@@ -716,12 +699,6 @@
 
 .ts-settings-page--setup .ts-form-options {
   grid-column: 1 / -1;
-}
-
-@media (max-width: 360px) {
-  :root:not([data-bg='white']) [data-pm] .ts-settings-chips .chip {
-    font: var(--type-caption);
-  }
 }
 
 .ts-choice-menu[data-checkmark] {

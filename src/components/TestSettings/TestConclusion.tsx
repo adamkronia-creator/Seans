@@ -1,3 +1,6 @@
+import Overview from '../../assets/icons/solar/widget.svg?react';
+import Chart from '../../assets/icons/solar/chart-2.svg?react';
+import Conclusion from '../../assets/icons/solar/clipboard-text.svg?react';
 import { moveToPanel } from './DocumentMotion';
 import { isWhiteBackground } from '../../utils/appearance';
 import { MaterialLinks } from './SettingsPanels';
@@ -10,7 +13,7 @@ import { levelOf, levelsOf, showsCode, type ConclusionLevel, type ConclusionData
 import { useRevealOnce } from '../../utils/useRevealOnce';
 import { ScaleSortButton, type ScaleOrder } from './ScaleSort';
 import { FormPanel } from './FormPanel';
-import { TestFeed, TestInfoRow, type FeedNavigation } from './TestSettingsFeed';
+import { TestFeed, TestInfoRow, type FeedNavigation, type FeedSection } from './TestSettingsFeed';
 import './TestSettings.css';
 import './TestConclusion.css';
 
@@ -569,9 +572,9 @@ export function TestConclusion({ data, form, previous, onOpenBlank, clientView, 
   );
 
   if (!report) return <>{overview}{charts}{details}</>;
-  const sections: [string, ReactNode][] = [['Обзор', overview]];
-  if (data.summary || data.blocks?.length || data.overview) sections.push(['Шкалы', charts]);
-  sections.push(['Заключение', details]);
+  const sections: FeedSection[] = [['Обзор', Overview, overview]];
+  if (data.summary || data.blocks?.length || data.overview) sections.push(['Шкалы', Chart, charts]);
+  sections.push(['Заключение', Conclusion, details]);
   return (
     <div ref={reportRoot} className="test-report">
       <TestFeed {...report} phase={report.result ? 'Заключение' : 'Пример заключения'} sections={sections} />

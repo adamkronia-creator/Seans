@@ -121,7 +121,7 @@ export default function HeaderGallery({ initial, onBack }: GalleryProps) {
             </button>}
         </div>
         {!detail &&
-          <div className="hg-sections" role="group" aria-label="Раздел для просмотра">
+          <div className="hg-sections section-chips" role="group" aria-label="Раздел для просмотра">
             {sections.map(({ id, label, Icon }) => (
               <button type="button" key={id} aria-pressed={section === id} onClick={() => setSection(id)}>
                 <Icon aria-hidden="true" />{label}
