@@ -102,13 +102,13 @@
   padding-block-start: calc(var(--document-copy) - var(--space-1) / 2);
 }
 
-/* Действия в материалах, карточке контакта и на экране «Добавить или создать». */
-:root[data-bg='white'] [data-pm] {
-  .nc-actions, .test-feed__materials {
-    gap: var(--space-5);
-  }
+/* Действия с материалами и создание чатов, каналов и историй. */
+[data-pm] .test-feed__materials,
+[data-pm] .gu-rows.nc-actions,
+:root[data-bg='white'] [data-pm] .nc-actions {
+  gap: var(--space-5);
 
-  .nc-actions .gu-row, .test-feed__materials .blank-answer {
+  :is(.gu-row, .blank-answer) {
     gap: var(--prose-inset);
     min-height: var(--size-touch);
     padding: 0;
@@ -117,41 +117,44 @@
     color: var(--text-primary);
     text-align: start;
   }
+}
 
-  .nc-actions .nc-icon, .material-icon, .ct__action-icon, .profile-portrait__row .profile__side-btn, .ct--contact .ct__item-icon {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: var(--size-touch);
-    height: var(--size-touch);
-    border-radius: var(--radius-md);
-    --icon-glow: color-mix(in srgb, var(--icon-from), var(--icon-to));
+[data-pm] .material-icon,
+:root[data-bg='white'] [data-pm] :is(.ct__action-icon, .profile-portrait__row .profile__side-btn, .ct--contact .ct__item-icon) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border-radius: var(--radius-md);
+  --icon-glow: color-mix(in srgb, var(--icon-from), var(--icon-to));
+  background: linear-gradient(135deg, var(--icon-from), var(--icon-to));
+}
+
+.material-icon::before,
+:root[data-bg='white'] [data-pm] .nc-actions .nc-icon::before {
+  content: '';
+  display: block;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  background: var(--palette-white);
+  mask: var(--row-icon) center / contain no-repeat;
+}
+
+/* В окне добавления контакта градиент остаётся на самом контуре. */
+:root[data-bg='white'] [data-pm] .nc-actions .nc-icon {
+  --icon-glow: color-mix(in srgb, var(--icon-from), var(--icon-to));
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  mask: none;
+  background: none;
+
+  &::before {
     background: linear-gradient(135deg, var(--icon-from), var(--icon-to));
   }
+}
 
-  .nc-actions .nc-icon, .material-icon {
-    mask: none;
-
-    &::before {
-      content: '';
-      width: var(--size-icon-lg);
-      height: var(--size-icon-lg);
-      background: var(--palette-white);
-      mask: var(--row-icon) center / contain no-repeat;
-    }
-  }
-
-  .nc-actions .nc-icon, .material-icon[data-kind='variant'] {
-    width: var(--size-icon-lg);
-    height: var(--size-icon-lg);
-    border-radius: 0;
-    background: none;
-
-    &::before {
-      background: linear-gradient(135deg, var(--icon-from), var(--icon-to));
-    }
-  }
-
+[data-pm] {
   .material-label {
     flex: 1;
     overflow-wrap: anywhere;
@@ -175,7 +178,9 @@
 
   .material-icon[data-kind='variant'] {
     --row-icon: url('../assets/icons/solar/documents.svg');
-    --icon-from: #50c8ff; --icon-to: #1762ef;
+    --hue: calc(32deg + var(--variant-index, 0) * 137.5deg);
+    --icon-from: hsl(calc(var(--hue) + 10deg) 90% 64%);
+    --icon-to: hsl(calc(var(--hue) - 12deg) 84% 41%);
   }
 
   .material-icon[data-kind='create'] {

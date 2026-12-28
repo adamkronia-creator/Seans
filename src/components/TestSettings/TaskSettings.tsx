@@ -176,10 +176,11 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   const draft = variant && data ? taskVariantDraft(task, data, blankForm) : undefined;
   const history = useVariantHistory(variant, draft, () => notify('Не удалось сохранить изменения'));
   if (!data) return null;
-  const taskVariants = variants.filter(({ baseId, deleted }) => baseId === task.id && !deleted);
+  // Удалённые варианты сохраняют своё место в палитре остальных значков.
+  const taskVariants = variants.filter(({ baseId }) => baseId === task.id);
   const openVariant = (id: string) => navigate(chatId ? `/chat/${chatId}/tasks/${id}` : `/tasks/${id}`);
   const availableTitle = (title: string) => {
-    const names = new Set(taskVariants.map((item) => item.title));
+    const names = new Set(taskVariants.filter(item => !item.deleted).map(item => item.title));
     let name = title;
     for (let number = 2; names.has(name); number++) name = `${title} ${number}`;
     return name;
@@ -403,8 +404,8 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
                 {!variant && (
                   <section className="tf-entry-panel test-materials" data-diary aria-label="Варианты задания">
                     <ul ref={variantRows} className="blank-answers test-feed__materials task-settings__variant-list">
-                      {taskVariants.map((item) => (
-                        <SettingsLinkRow key={item.id} rowId={item.id} label={item.title}
+                      {taskVariants.map((item, index) => !item.deleted && (
+                        <SettingsLinkRow key={item.id} rowId={item.id} variantIndex={index} label={item.title}
                           onOpen={() => openVariant(item.id)}
                           onMenu={(opener) => setVariantMenu({ item, opener, anchor: opener.getBoundingClientRect() })} />
                       ))}

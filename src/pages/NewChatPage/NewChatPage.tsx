@@ -285,9 +285,9 @@ function StartScreen() {
         <Card label="Действия">
           <div className="gu-rows gu-rows--inset nc-actions">
             {!white && <Row icon={<span className="nc-icon nc-icon--contact" />} title="Добавить контакт" chevron onClick={() => setAdding(true)} />}
-            <Row icon={<span className="nc-icon nc-icon--group" />} title="Создать общий чат" chevron onClick={() => begin('group')} />
-            <Row icon={<span className="nc-icon nc-icon--channel" />} title="Создать канал" chevron onClick={() => begin('channel')} />
-            <Row icon={<span className="nc-icon nc-icon--story" />} title="Создать историю" chevron onClick={() => transition(() => setStory('compose'), white ? 'forward' : 'none')} />
+            <Row icon={<span className="material-icon" data-kind="group" />} title="Создать общий чат" chevron onClick={() => begin('group')} />
+            <Row icon={<span className="material-icon" data-kind="channel" />} title="Создать канал" chevron onClick={() => begin('channel')} />
+            <Row icon={<span className="material-icon" data-kind="story" />} title="Создать историю" chevron onClick={() => transition(() => setStory('compose'), white ? 'forward' : 'none')} />
             {!white && own && <Row icon={<span className="nc-icon nc-icon--play" />} title="Мои истории" chevron onClick={() => setStory('view')} />}
           </div>
         </Card>

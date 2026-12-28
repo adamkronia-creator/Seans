@@ -1,5 +1,4 @@
-import type { ComponentType, SVGProps } from 'react';
-import { isWhiteBackground } from '../../utils/appearance';
+import type { ComponentType, CSSProperties, SVGProps } from 'react';
 import { useLongPress } from '../../utils/useLongPress';
 import IconMaterialChevron from '../../assets/icons/solar/alt-arrow-right.svg?react';
 
@@ -7,7 +6,6 @@ export function MaterialLabel({ kind, label }: {
   kind: 'blank' | 'example' | 'variant' | 'create';
   label: string;
 }) {
-  if (!isWhiteBackground()) return label;
   return (
     <>
       <span className="material-icon" data-kind={kind} aria-hidden="true" />
@@ -17,18 +15,20 @@ export function MaterialLabel({ kind, label }: {
   );
 }
 
-export function SettingsLinkRow({ Icon, label, hint, onOpen, rowId, onMenu, moveWithRows }: {
+export function SettingsLinkRow({ Icon, label, hint, onOpen, rowId, variantIndex, onMenu, moveWithRows }: {
   Icon?: ComponentType<SVGProps<SVGSVGElement>>;
   label: string;
   hint?: string;
   onOpen?: () => void;
   rowId?: string;
+  variantIndex?: number;
   onMenu?: (element: HTMLElement) => void;
   moveWithRows?: boolean;
 }) {
   const { handlers, swallow } = useLongPress(onMenu);
   return (
-    <li data-row={rowId} data-flip={moveWithRows ? '' : undefined}>
+    <li data-row={rowId} data-flip={moveWithRows ? '' : undefined}
+      style={variantIndex === undefined ? undefined : { '--variant-index': variantIndex } as CSSProperties}>
       <button type="button" className={Icon ? 'ts-row ts-row--link' : 'blank-answer'} disabled={!onOpen} {...handlers}
         aria-haspopup={onMenu ? 'menu' : undefined}
         onClick={(event) => { if (!swallow(event)) onOpen?.(); }}

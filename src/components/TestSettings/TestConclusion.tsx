@@ -1,4 +1,4 @@
-import Overview from '../../assets/icons/solar/widget.svg?react';
+import Eye from '../../assets/icons/solar/eye.svg?react';
 import Chart from '../../assets/icons/solar/chart-2.svg?react';
 import Conclusion from '../../assets/icons/solar/clipboard-text.svg?react';
 import { moveToPanel } from './DocumentMotion';
@@ -572,7 +572,7 @@ export function TestConclusion({ data, form, previous, onOpenBlank, clientView, 
   );
 
   if (!report) return <>{overview}{charts}{details}</>;
-  const sections: FeedSection[] = [['Обзор', Overview, overview]];
+  const sections: FeedSection[] = [['Обзор', Eye, overview]];
   if (data.summary || data.blocks?.length || data.overview) sections.push(['Шкалы', Chart, charts]);
   sections.push(['Заключение', Conclusion, details]);
   return (

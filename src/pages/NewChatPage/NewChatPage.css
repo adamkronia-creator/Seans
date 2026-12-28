@@ -7,28 +7,40 @@
 }
 
 .nc-icon--contact { --row-icon: url('../../assets/icons/solar/user-plus-rounded.svg'); }
-.nc-icon--group { --row-icon: url('../../assets/icons/solar/users-group-rounded.svg'); }
-.nc-icon--channel { --row-icon: url('../../assets/icons/solar/station.svg'); }
-.nc-icon--story { --row-icon: url('../../assets/icons/solar/camera-add.svg'); }
 .nc-icon--play { --row-icon: url('../../assets/icons/solar/play-circle.svg'); }
 .nc-icon--phone { --row-icon: url('../../assets/icons/solar/smartphone.svg'); }
 .nc-icon--qr { --row-icon: url('../../assets/icons/solar/qr-code.svg'); }
 
+.material-icon[data-kind='group'] {
+  --row-icon: url('../../assets/icons/solar/users-group-rounded.svg');
+  --icon-from: #38d9be; --icon-to: #008495;
+}
+.material-icon[data-kind='channel'] {
+  --row-icon: url('../../assets/icons/solar/station.svg');
+  --icon-from: #a592ff; --icon-to: #4941dc;
+}
+.material-icon[data-kind='story'] {
+  --row-icon: url('../../assets/icons/solar/camera-add.svg');
+  --icon-from: #ff9a76; --icon-to: #fa3561;
+}
+
 :root[data-bg='white'] [data-pm], .sheet-overlay[data-pm] {
   .nc-icon--phone { --icon-from: #50c8ff; --icon-to: #1762ef; }
   .nc-icon--qr { --icon-from: #36dca8; --icon-to: #008d91; }
-  .nc-icon--group { --icon-from: #36dca8; --icon-to: #008d91; }
-  .nc-icon--channel { --icon-from: #cd83ff; --icon-to: #6542e8; }
-  .nc-icon--story { --icon-from: #ff9a76; --icon-to: #fa3561; }
+}
 
-  .nc-actions {
-    padding: var(--prose-inset);
+[data-pm] .nc-actions {
+  padding: var(--prose-inset);
 
-    &::before, &::after { content: none; }
+  &::before, &::after { content: none; }
 
-    .gu-row__title { font: var(--type-body); }
-    .gu-row__chevron { color: var(--text-icon); }
-  }
+  .gu-row__title { font: var(--type-body); }
+  .gu-row__chevron { color: var(--text-icon); }
+}
+
+.gu-rows.nc-actions .gu-row__icon {
+  width: var(--size-touch);
+  justify-content: center;
 }
 
 /* Только мастер создания в белой теме. Ширина колонки и рисунок те же, что у настроек. */

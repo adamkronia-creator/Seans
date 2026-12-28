@@ -24,12 +24,13 @@
 
 /* Общее свечение активной вкладки, клавиатуры и значков действий. */
 :root[data-bg='white'] :is(
-  .composer__emoji--active, .nc-actions .nc-icon, .material-icon, .ct__action-icon, .profile-portrait__row .profile__side-btn,
+  .composer__emoji--active, .nc-actions .nc-icon, .ct__action-icon, .profile-portrait__row .profile__side-btn,
   .profile-symbol, .profile-portrait__camera, .ct--contact .ct__item-icon, .ts-row__icon[data-icon], .task-pin,
   .avatar__icon, .empty-state__icon, span.hub-picture, .bubble--in .bubble__file-icon,
   .library-page__tile--on, .ph__fab
 ),
 :root[data-bg='white'] .lib-card__favorite:not(.is-plain)::before,
+.material-icon,
 .tabbar__item[aria-current] .tabbar__icon:has(.tabbar__glyph) {
   filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--icon-glow, var(--accent-gradient-from)) 24%, transparent));
 }

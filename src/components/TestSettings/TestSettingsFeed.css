@@ -290,12 +290,6 @@
 }
 
 .test-document .test-feed__materials .blank-answer {
-  justify-content: center;
-  border: 1px solid var(--action-primary);
-  background: linear-gradient(135deg,
-    color-mix(in srgb, var(--text-link) 14%, transparent),
-    color-mix(in srgb, var(--text-link) 6%, transparent));
-  color: var(--text-link);
   font: var(--type-body);
 }
 

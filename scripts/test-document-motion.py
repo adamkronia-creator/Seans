@@ -68,7 +68,7 @@ def check_chips(feed, labels):
 def check_results(page, base):
     # Ночная тема с обоями. В заключении без шкал остаются два раздела.
     page.add_init_script("if(location.protocol==='http:')localStorage.setItem('seans-theme', 'night')")
-    for result, labels in [('should', ['Начало', 'Задание', 'Окончание']), ('phq9', ['Обзор', 'Заключение'])]:
+    for result, labels in [('should', ['Обзор', 'Задание', 'Окончание']), ('phq9', ['Обзор', 'Заключение'])]:
         page.goto(base + 'chat/maxim/result/maxim-' + result)
         feed = page.locator('.screen[data-layer=top] .test-feed__page')
         check_chips(feed, labels)
@@ -138,7 +138,7 @@ def check(page, base, task, reduced):
     assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
     links.nth(1).click()
     expect(screen.locator('.test-report')).to_be_visible()
-    check_chips(feed, ['Начало', 'Задание', 'Окончание'] if task else ['Обзор', 'Шкалы', 'Заключение'])
+    check_chips(feed, ['Обзор', 'Задание', 'Окончание'] if task else ['Обзор', 'Шкалы', 'Заключение'])
     check_cover(screen, feed, reduced)
     if not task:
         tabs.nth(1).click()
