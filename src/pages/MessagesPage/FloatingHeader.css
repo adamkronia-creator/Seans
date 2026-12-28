@@ -198,7 +198,9 @@
   color: var(--text-primary);
 }
 
-[data-pm] .messages--dialogs .chats-header__action {
+[data-pm] .messages--dialogs .chats-header__action,
+[data-pm] .chats-header__tools .chats-header__settings {
+  border: 0;
   background: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
