@@ -692,6 +692,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
         <ChatsHeader
           chipsHost={chipsHost}
           heading={title}
+          gallery={kind === 'test' ? 'tests' : 'tasks'}
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}
           aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} />}

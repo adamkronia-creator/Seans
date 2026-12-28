@@ -1,5 +1,5 @@
 import { ActivityReminder } from './components/TestSettings/ActivitySchedule';
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TabBar, type TabId } from './components/TabBar/TabBar';
 import { isWhiteBackground } from './utils/appearance';
 import { reducedMotion } from './utils/swipe';
@@ -36,6 +36,14 @@ import { goBack, keepTabbarOnNextShow, navigate, tabForPath, useRoute, type Docu
 import { useEdgeBack } from './utils/edgeBack';
 import { LayerContext, type TabAction } from './utils/layer';
 import type { TransitionKind } from './utils/transition';
+
+const HeaderGallery = lazy(() => import('./pages/HeaderGallery/HeaderGallery'));
+
+function headerGallerySection(path: string) {
+  if (path === '/headers' || path === '/headers/tests') return 'tests';
+  if (path === '/headers/tasks') return 'tasks';
+  if (path === '/headers/chats') return 'chats';
+}
 
 /** Что показывает адрес: key один и тот же, пока на экране тот же экран, поэтому при смене слоёв он не рисуется заново */
 interface Screen {
@@ -77,6 +85,8 @@ const FOLDER_ROUTE = /^\/folder\/([^/]+)/;
 
 /** Куда вёл бы «назад» с этого адреса, если истории нет (открыли по прямой ссылке) */
 function parentOf(path: string): string | null {
+  const gallery = headerGallerySection(path);
+  if (gallery) return gallery === 'chats' ? '/' : `/${gallery}/`;
   // Мастер нового чата: шаг ведёт на предыдущий, первый — в список
   if (newStepOf(path)) {
     const steps: Record<NewStep, string> = { start: '/', group: '/new', 'group-info': '/new/group', channel: '/new', 'channel-type': '/new/channel', 'channel-members': '/new/channel/type' };
@@ -196,6 +206,16 @@ export default function App() {
 
   /** Что показывает адрес: ключ экрана и как его построить (строится один раз, пока экран на месте) */
   const resolve = (path: string, at: TabId): Resolved => {
+    const gallery = headerGallerySection(path);
+    if (gallery) return {
+      key: path,
+      pm: true,
+      build: () => (
+        <Suspense fallback={<main className="app__content" aria-busy="true" />}>
+          <HeaderGallery initial={gallery} onBack={() => goBack(parentOf(path) ?? '/')} />
+        </Suspense>
+      ),
+    };
     // Страницы группы или канала (/chat/<чат>/g…) раньше самого чата: его адрес устроен как начало этого
     const groupRoute = at === 'messages' ? groupSubOf(path) : null;
     if (groupRoute && getChat(groupRoute.chatId)) {

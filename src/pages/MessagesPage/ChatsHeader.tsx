@@ -1,6 +1,8 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { IconArchiveMk, IconBellMk } from '../../components/ChatItem/ChatIcons';
+import Panels from '../../assets/icons/solar/widget.svg?react';
+import Right from '../../assets/icons/solar/alt-arrow-right.svg?react';
 import Settings from '../../assets/icons/solar/settings.svg?react';
 import { ThemePicker } from '../../components/BackgroundControls/ThemePicker';
 import { Frame } from '../../components/Frame/Frame';
@@ -12,6 +14,7 @@ interface ChatsHeaderProps {
   leading?: ReactNode;
   chipsHost?: HTMLElement | null;
   chipsRef?: Ref<HTMLDivElement>;
+  gallery?: 'tests' | 'tasks' | 'chats';
   heading?: string;
   status?: string;
   chipsLabel?: string;
@@ -22,7 +25,7 @@ interface ChatsHeaderProps {
 
 /** Общая шапка библиотеки и диалогов. При выборе меняется только верхняя строка. */
 export function ChatsHeader({
-  chips, chipsRef, chipsHost, heading = 'Диалоги', status, chipsLabel = 'Фильтр диалогов',
+  chips, chipsRef, chipsHost, gallery = 'chats', heading = 'Диалоги', status, chipsLabel = 'Фильтр диалогов',
   leading, aside, inlineSearch, selection,
 }: ChatsHeaderProps) {
   const [themeOpen, setThemeOpen] = useState(false);
@@ -78,6 +81,15 @@ export function ChatsHeader({
       {themeOpen && (
         <Frame title="Тема приложения" onClose={() => setThemeOpen(false)} cancel="Готово">
           <ThemePicker />
+          <button type="button" className="sheet__card header-gallery-link" onClick={() => {
+            setThemeOpen(false);
+            navigate(`/headers/${gallery}`);
+          }}>
+            <Panels aria-hidden="true" />
+            Варианты шапки
+            <span>10</span>
+            <Right aria-hidden="true" />
+          </button>
         </Frame>
       )}
     </header>
