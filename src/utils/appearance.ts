@@ -1,6 +1,7 @@
 import { colorPixels } from './color';
 import dawn from '../assets/bg-default.webp';
 
+const K_THEME = 'seans-theme';
 const K_COLOR = 'seans-bg-color';
 const K_IMAGE = 'seans-bg-image';
 const K_BLUR = 'seans-blur';
@@ -35,12 +36,16 @@ export const getBlur = () => {
   const v = get(K_BLUR);
   return v !== null && /^\d{1,2}$/.test(v) ? Math.min(60, Number(v)) : DEFAULT_BLUR;
 };
-export function selectWhiteBackground() {
+function applyPlainBackground() {
   if (get(K_IMAGE)) saveList(getBackgrounds());
   set(K_COLOR, 'white');
   set(K_IMAGE, null);
   root().style.removeProperty('--user-bg');
   root().dataset.bg = 'white';
+}
+
+export function selectWhiteBackground() {
+  applyPlainBackground();
   void syncChrome(++backgroundRevision);
 }
 
@@ -76,6 +81,10 @@ async function topColor(): Promise<string | null> {
 
 async function syncChrome(revision: number) {
   const meta = document.querySelector('meta[name="theme-color"]');
+  if (root().dataset.ink === 'light') {
+    meta?.setAttribute('content', '#101927');
+    return;
+  }
   meta?.setAttribute('content', '#FFFFFF');
   if (isWhiteBackground()) return;
   try {
@@ -87,6 +96,30 @@ async function syncChrome(revision: number) {
 }
 
 let backgroundRevision = 0;
+
+export type Theme = 'light' | 'night' | 'system';
+let theme: Theme = 'light';
+export const getTheme = () => theme;
+const listeners = new Set<() => void>();
+export function subscribeTheme(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+function applyTheme(mode: string | null) {
+  theme = mode === 'system' || mode === 'night' ? mode : 'light';
+  const night = theme === 'night' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  // data-ink обозначает цвет текста. При смене темы сохраняем обои и вариант вёрстки.
+  root().dataset.ink = night ? 'light' : 'dark';
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', night ? 'only dark' : 'only light');
+  void syncChrome(++backgroundRevision);
+  listeners.forEach(listener => listener());
+}
+
+export function selectTheme(mode: Theme) {
+  set(K_THEME, mode);
+  applyTheme(mode);
+}
 
 export function setBlur(px: number) {
   const v = Math.max(0, Math.min(60, Math.round(px)));
@@ -186,10 +219,14 @@ export function resetBackground() {
   void syncChrome(++backgroundRevision);
 }
 
-/** Запуск: применяет сохранённые настройки фона */
+/** Запуск: применяет сохранённые настройки темы и фона */
 export function initAppearance() {
-  // data-ink задаёт цвет текста. Все фоны используют светлое оформление.
-  root().dataset.ink = 'dark';
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    if (theme === 'system') applyTheme(theme);
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === K_THEME || event.key === null) applyTheme(get(K_THEME));
+  });
   // Фон по умолчанию сменился (портрет, размытие 60): один раз сбрасываем прежние локальные настройки; список своих фонов остаётся
   if (get(K_RESET) !== '1') {
     set(K_IMAGE, null);
@@ -198,12 +235,11 @@ export function initAppearance() {
   }
   root().dataset.bg = '1';
   root().style.setProperty('--bg-blur', `${getBlur()}px`);
-  // Сохранённое однотонное оформление теперь использует белую тему.
   if (get(K_COLOR)) {
-    selectWhiteBackground();
-    return;
+    applyPlainBackground();
+  } else {
+    const image = get(K_IMAGE);
+    if (image) show(image);
   }
-  const image = get(K_IMAGE);
-  if (image) show(image);
-  void syncChrome(++backgroundRevision);
+  applyTheme(get(K_THEME));
 }

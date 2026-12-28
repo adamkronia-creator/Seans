@@ -97,11 +97,21 @@ img[data-image='error'] { opacity: 0; }
   padding-bottom: var(--bottom-dock-top);
 }
 
+/* Резервируем место для обложки, пока модуль настроек загружается. */
+.settings-skeleton::before {
+  content: '';
+  flex: none;
+  width: 100%;
+  min-height: var(--size-cover-h);
+  aspect-ratio: var(--material-cover-ratio);
+  background: var(--bg-raised);
+}
+
 .settings-skeleton .skeleton-screen__bar {
+  position: absolute;
+  inset: 0 0 auto;
   height: var(--header-h);
   padding: var(--safe-top) var(--space-6) 0;
-  background: var(--bg-raised);
-  border-bottom: var(--controls-outline);
 }
 
 .settings-skeleton__tabs {

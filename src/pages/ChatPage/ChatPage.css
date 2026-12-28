@@ -304,7 +304,7 @@
   pointer-events: none;
 }
 
-:root[data-ink='light']:not([data-bg='custom']) .chat-wallpaper .composer-wrap .composer:not(.composer--bar) {
+:root[data-ink='light']:not([data-bg='custom']) .chat-wallpaper .composer-wrap:not(.composer-wrap--dock) .composer:not(.composer--bar) {
   background: rgb(30 32 36 / 90%);
 }
 

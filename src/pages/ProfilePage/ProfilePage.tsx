@@ -183,7 +183,7 @@ export function ProfilePage() {
   const items: ChipMenuItem[] = [
     { key: 'p-edit', label: 'Редактировать профиль', Icon: IconUser, run: () => edit() },
     { key: 'p-cover', label: 'Настройки обложки', Icon: IconImage, run: () => setPicking('cover') },
-    { key: 'p-bg', label: 'Фон приложения', Icon: IconWallpaper, run: () => setPickingBackground(true) },
+    { key: 'p-bg', label: 'Тема и фон', Icon: IconWallpaper, run: () => setPickingBackground(true) },
     { key: 'p-link', label: 'Ссылка профиля', Icon: IconCopyLine, gap: true, run: copyLink },
     { key: 'p-share', label: 'Поделиться профилем', Icon: IconShare, run: shareProfile },
     { key: 'p-archive', label: 'Архив историй', Icon: IconArchive, gap: true, run: () => navigate(PHOTO_PATHS.stories) },

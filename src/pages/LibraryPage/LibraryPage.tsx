@@ -295,8 +295,8 @@ function LibraryList(p: ListProps) {
  */
 export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, pinned, onSetFavorites, onSetPinned, onOpen, labels, chatLike }: LibraryPageProps) {
   const catalogDesign = Boolean(chatLike);
-  // data-ink обозначает цвет текста: тёмный текст соответствует светлой теме.
-  const lightSearch = catalogDesign && document.documentElement.dataset.ink === 'dark';
+  // В обеих темах доступны одинаковые фильтры, подсказки и вкладки.
+  const lightSearch = catalogDesign;
   const [expanded, setExpanded] = useState<string | null>(null);
   const root = useRef<HTMLElement>(null);
   const { layout, change: setLayout } = useCatalogLayout(root);

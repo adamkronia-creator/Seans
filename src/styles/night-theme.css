@@ -1,0 +1,160 @@
+/* Светлые чернила — ночная палитра. Выбор обоев и геометрия экрана от неё не зависят. */
+:root[data-ink='light'] {
+  --night-canvas: #0e1622;
+  --night-bar: #101927;
+  --night-card: #182537;
+  --night-field: #233348;
+  --night-line: rgb(191 214 245 / 16%);
+  --night-text: #edf3fd;
+  --night-secondary: #b2c2da;
+  --night-blue: #79baff;
+  --body-bg: #080e17;
+  --color-bg-desk: var(--body-bg);
+  --color-bg-app: var(--night-canvas);
+  --color-bg-panel: var(--night-bar);
+  --color-bg-row: var(--night-card);
+  --color-bg-fill: var(--night-field);
+  --color-bg-row-pressed: #2b3d56;
+  --color-text-primary: var(--night-text);
+  --color-text-secondary: var(--night-secondary);
+  --color-text-caption: var(--night-secondary);
+  --color-text-placeholder: #a4b7cf;
+  --color-border: var(--night-line);
+  --color-stroke: var(--night-line);
+  --color-divider: var(--night-line);
+  --color-green-text: #6de6b7;
+  --color-orange-text: #ffbe77;
+  --color-red-text: #ff9299;
+  --palette-blue-pressed: #91c9ff;
+  --action-secondary: #203d60;
+  --action-secondary-text: var(--night-blue);
+  --picked-fill: #144e47;
+  --picked-ink: #83f1cc;
+  --accent-gradient-from: #2073cf;
+  --accent-gradient-to: #3561d9;
+  --active-ring-color: var(--night-line);
+  --shadow-lg: 0 4px 24px #02091652;
+  --shadow-floating-action: 0 4px 20px #02091666;
+}
+
+:root[data-ink='light'],
+:root[data-ink='light'] [data-pm] {
+  --bg-canvas: var(--night-canvas);
+  --bg-bar: var(--night-bar);
+  --bg-raised: var(--night-card);
+  --bg-subtle: var(--night-field);
+  --bg-field: var(--night-field);
+  --border-subtle: var(--night-line);
+  --divider: var(--night-line);
+  --text-primary: var(--night-text);
+  --text-secondary: var(--night-secondary);
+  --text-chip: var(--text-secondary);
+  --text-icon: #a4b9d5;
+  --icon-action: var(--text-primary);
+  --dock-icon-color: var(--text-icon);
+  --action-primary: var(--night-blue);
+  --color-accent: var(--night-blue);
+  --text-link: var(--night-blue);
+  --error-text: #ff9299;
+  --border-focus: var(--night-blue);
+  --focus-ring: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--night-blue);
+}
+
+:root[data-ink='light'] [data-pm] {
+  --controls-fill: rgb(32 47 67 / 94%);
+  --color-bg-fill-strong: #485c77;
+  --color-bg-panel: var(--bg-raised);
+  --glass: rgb(159 199 255 / 13%);
+  --glass-fill: rgb(38 55 77 / 83%);
+  --glass-fill-panel: rgb(20 32 49 / 92%);
+  --glass-fill-header: var(--bg-bar);
+  --glass-solid: var(--bg-raised);
+  --glass-icon-disc: var(--bg-subtle);
+  --glass-card: rgb(24 37 55 / 90%);
+  --glass-bubble-in: var(--bg-raised);
+  --glass-strong: #24354c;
+  --glass-menu: #1d2b40;
+  --glass-thread: #465e7d;
+  --glass-border: var(--border-subtle);
+  --glass-tab: var(--action-secondary);
+  --glass-shadow-panel: 0 2px 12px #02091630;
+
+  --sheet-fill: #111d2d;
+  --sheet-sheen: rgb(180 204 255 / 4%);
+  --sheet-rim: var(--night-line);
+  --sheet-scrim: rgb(0 5 13 / 56%);
+  --sheet-tile: #1c2b40;
+  --sheet-tile-strong: #293d57;
+  --sheet-tile-press: #314863;
+  --sheet-line: var(--night-line);
+  --sheet-outline: #58708e;
+  --sheet-danger: #502738;
+  --sheet-danger-text: var(--error-text);
+  --sheet-off: #213044;
+  --sheet-off-text: #8193ae;
+}
+
+/* Фото остаётся под вуалью, даже если пользователь выбрал очень светлый фон. */
+:root[data-ink='light']:not([data-bg='white']) [data-pm] {
+  --veil: linear-gradient(rgb(10 20 36 / 83%), rgb(9 17 31 / 88%));
+}
+
+:root[data-ink='light'][data-bg='white'] [data-pm] {
+  --glass-fill: var(--bg-subtle);
+  --glass-card: var(--bg-raised);
+  --glass-fill-panel: var(--bg-bar);
+}
+
+:root[data-ink='light'] {
+  .startup.app, .startup__bar, .startup__dock {
+    background: var(--night-bar);
+    --placeholder: var(--night-field);
+  }
+
+  .tabbar::before, .composer-wrap--dock > .composer::before {
+    background: var(--bg-bar);
+    border-color: var(--border-subtle);
+  }
+
+  .tabbar__create, .composer-wrap--dock .composer > .composer__round:is(.composer__mic, .composer__round--send) {
+    border-color: #487bd6;
+  }
+
+  .bubble--out .bubble__reaction--mine { color: var(--night-bar); }
+  .tabbar__item[aria-current] .tabbar__glyph { background: var(--text-link); }
+  .tabbar__item[aria-current] .avatar { outline-color: var(--bg-bar); }
+  .composer-wrap--dock > .composer[data-dragging]::before { background: var(--action-secondary); }
+
+  [data-pm] .sheet:is(.send-sheet--delivery, .folder-picker[data-with-tabs]),
+  [data-pm] .catalog-library[data-library-search]::before {
+    background: var(--bg-canvas);
+  }
+
+  [data-pm] .catalog-library[data-library-search] .catalog-search .search-field,
+  &:not([data-bg='white']) [data-pm] .catalog-library[data-library-search] .hub-tabs,
+  [data-pm] .catalog-library[data-library-search] .hub-tabs { background: var(--bg-field); }
+
+  :is(.material-cover__image, .lib-card__cover, .test-tile__image) { filter: brightness(.82); }
+  .tf-entry-panel__letter, :not([data-missing]) > .step-status { color: var(--night-bar); }
+
+  .settings-actions > button {
+    background: var(--bg-field);
+    color: var(--text-primary);
+  }
+  .settings-actions svg { color: var(--text-link); }
+  .settings-actions > button:disabled { color: var(--sheet-off-text); }
+
+  :is(.tf-entry-panel--state, .assessment-question)[data-diary] .blank-answer {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+  }
+  :is(.tf-entry-panel--state, .assessment-question)[data-diary] .blank-answer:has(.blank-answer__input:checked) {
+    background: var(--action-secondary);
+  }
+
+  .wave-scale__zone:not(.wave-scale__zone--on) .wave-scale__label {
+    background: color-mix(in srgb, var(--wave) 23%, var(--bg-field));
+  }
+
+  .hist-scale__track { background: var(--bg-subtle); }
+}

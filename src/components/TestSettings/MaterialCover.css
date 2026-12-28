@@ -79,7 +79,7 @@
 
 :root[data-bg='white'] [data-pm] .nav-row.test-feed__bar[data-cover] {
   --header-avatar-size: calc(var(--list-title-leading) + var(--list-copy-gap) + var(--line-height-sm));
-  --cover-fill: color-mix(in srgb, var(--palette-white) 94%, transparent);
+  --cover-fill: color-mix(in srgb, var(--bg-bar) 94%, transparent);
   position: absolute;
   inset: 0 0 auto;
   column-gap: var(--space-1);

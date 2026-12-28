@@ -505,55 +505,6 @@ html:has([data-pm]) body {
   backdrop-filter: var(--glass-filter);
 }
 
-/* ——— Белый текст: на тёмном фоне (data-ink='light', его ставит utils/appearance.ts по настройке «Цвет текста» или по яркости фона) ———
-   Стекло становится тёмным, текст и значки белыми; цвета действий (синий) те же. */
-:root[data-ink='light'] [data-pm] {
-  --text-primary: var(--palette-white);
-  --text-secondary: var(--text-secondary-on-dark);
-  --text-icon: color-mix(in srgb, var(--palette-white) 82%, transparent);
-  --text-chip: color-mix(in srgb, var(--palette-white) 82%, transparent);
-  --icon-action: var(--palette-white);
-  --text-link: color-mix(in srgb, var(--palette-blue) 45%, var(--palette-white));
-  --action-secondary-text: var(--text-link);
-  --error-text: color-mix(in srgb, var(--palette-red) 42%, var(--palette-white));
-  --border-subtle: color-mix(in srgb, var(--palette-white) 16%, transparent);
-  --divider: color-mix(in srgb, var(--palette-white) 40%, transparent);
-  --bg-canvas: color-mix(in srgb, var(--palette-black) 87%, var(--palette-white));
-  --bg-bar: var(--bg-canvas);
-  --bg-raised: var(--bg-canvas);
-  --bg-field: color-mix(in srgb, var(--palette-white) 14%, transparent);
-  --bg-subtle: color-mix(in srgb, var(--palette-white) 12%, transparent);
-  --glass: color-mix(in srgb, var(--palette-white) 16%, transparent);
-  --glass-fill: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 90%, var(--palette-white)) 34%, transparent);
-  --glass-icon-disc: color-mix(in srgb, var(--palette-white) 12%, transparent);
-  --glass-fill-panel: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 90%, var(--palette-white)) 46%, transparent);
-  --glass-fill-header: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 90%, var(--palette-white)) 50%, transparent);
-  --glass-solid: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 84%, var(--palette-white)) 90%, transparent);
-  --glass-border: transparent;
-  --glass-bubble-in: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 86%, var(--palette-white)) 62%, transparent);
-  --glass-card: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 90%, var(--palette-white)) 50%, transparent);
-  --sheet-fill: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 86%, var(--palette-white)) 58%, transparent);
-  --sheet-sheen: color-mix(in srgb, var(--palette-white) 7%, transparent);
-  --sheet-rim: color-mix(in srgb, var(--palette-white) 16%, transparent);
-  --sheet-scrim: color-mix(in srgb, var(--palette-black) 26%, transparent);
-  --sheet-tile: color-mix(in srgb, var(--palette-white) 8%, transparent);
-  --sheet-tile-press: color-mix(in srgb, var(--palette-white) 14%, transparent);
-  --sheet-tile-strong: color-mix(in srgb, var(--palette-white) 14%, transparent);
-  --sheet-line: color-mix(in srgb, var(--palette-white) 12%, transparent);
-  --sheet-outline: color-mix(in srgb, var(--palette-white) 30%, transparent);
-  --sheet-danger: color-mix(in srgb, var(--palette-red) 20%, transparent);
-  --sheet-danger-text: var(--palette-mix-salmon);
-  --sheet-off: color-mix(in srgb, var(--palette-white) 6%, transparent);
-  --sheet-off-text: color-mix(in srgb, var(--palette-white) 36%, transparent);
-  --glass-strong: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 88%, var(--palette-white)) 84%, transparent);
-  --glass-menu: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 88%, var(--palette-white)) 82%, transparent);
-  --glass-tab: color-mix(in srgb, var(--palette-white) 20%, transparent);
-  --glass-thread: color-mix(in srgb, var(--palette-white) 30%, transparent);
-  --body-bg: color-mix(in srgb, var(--palette-black) 92%, var(--palette-white));
-  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--palette-black) 87%, var(--palette-white)), 0 0 0 4px color-mix(in srgb, var(--palette-blue) 45%, var(--palette-white));
-  color-scheme: dark;
-}
-
 /*
  * Зоны нажатия круглых кнопок 40 px доведены до 44 (аудит 21.10): невидимая рамка в 2 px вокруг кнопки, вёрстка не меняется.
  * Остальные кнопки (боковое меню, «вниз» в чате) уже стоят absolute, им достаточно самой рамки.

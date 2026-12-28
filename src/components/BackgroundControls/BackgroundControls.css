@@ -39,7 +39,7 @@
   height: var(--space-6);
   border: var(--hairline) solid color-mix(in srgb, var(--palette-black) 18%, transparent);
   border-radius: var(--radius-full);
-  background: var(--palette-white);
+  background: var(--bg-bar);
 }
 
 .bg-sheet__value {

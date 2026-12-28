@@ -1,7 +1,9 @@
 import { createPortal } from 'react-dom';
-import { useEffect, useRef, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { IconArchiveMk, IconBellMk } from '../../components/ChatItem/ChatIcons';
 import Settings from '../../assets/icons/solar/settings.svg?react';
+import { ThemePicker } from '../../components/BackgroundControls/ThemePicker';
+import { Frame } from '../../components/Frame/Frame';
 import { navigate } from '../../router';
 import './FloatingHeader.css';
 
@@ -23,6 +25,7 @@ export function ChatsHeader({
   chips, chipsRef, chipsHost, heading = 'Диалоги', status, chipsLabel = 'Фильтр диалогов',
   leading, aside, inlineSearch, selection,
 }: ChatsHeaderProps) {
+  const [themeOpen, setThemeOpen] = useState(false);
   const wasSelecting = useRef(false);
   const back = wasSelecting.current && !selection;
   useEffect(() => {
@@ -47,9 +50,10 @@ export function ChatsHeader({
       ) : (
         <div key="main" data-section-header={!leading || undefined} className={`nav-row chats-header__top task-pass-header__row${back ? ' chats-header__top--back' : ''}`}>
           {leading ?? (
-            <span className="chats-header__settings" role="img" aria-label="Настройки">
+            <button type="button" className="chats-header__settings" aria-label="Настройки темы"
+              aria-haspopup="dialog" aria-expanded={themeOpen} onClick={() => setThemeOpen(true)}>
               <Settings aria-hidden="true" />
-            </span>
+            </button>
           )}
           <div className="chats-header__task-heading">
             <h1 className="task-pass-header__title">{heading}</h1>
@@ -71,6 +75,12 @@ export function ChatsHeader({
       )}
       {inlineSearch}
       {chips && (chipsHost ? createPortal(chipsRow, chipsHost) : chipsRow)}
+      {themeOpen && (
+        <Frame title="Тема приложения" onClose={() => setThemeOpen(false)}
+          footer={<button type="button" className="sheet__button" onClick={() => setThemeOpen(false)}>Готово</button>}>
+          <ThemePicker />
+        </Frame>
+      )}
     </header>
   );
 }

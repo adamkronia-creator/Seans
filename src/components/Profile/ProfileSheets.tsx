@@ -164,11 +164,11 @@ export function PhotoPickSheet({ kind, onClose, onNote }: PickProps) {
   );
 }
 
-/** Фон приложения: картинка, размытие и цвет текста */
+/** Тема, фон приложения и размытие */
 export function BackgroundSheet({ onClose }: { onClose: () => void }) {
   return (
     <Frame
-      title="Фон приложения"
+      title="Тема и фон"
       onClose={onClose}
       footer={
         <button type="button" className="sheet__button" onClick={onClose}>

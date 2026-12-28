@@ -33,7 +33,15 @@
   padding: 0 var(--space-4);
 }
 
+.chats-header__settings::after {
+  content: '';
+  position: absolute;
+  width: var(--size-touch);
+  height: var(--size-touch);
+}
+
 .chats-header__settings {
+  position: relative;
   display: grid;
   place-items: center;
   font-size: var(--size-icon-lg);

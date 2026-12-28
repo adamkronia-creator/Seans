@@ -20,6 +20,7 @@ import './styles/white-theme.css';
 import './styles/navigation.css';
 import './styles/chips.css';
 import './styles/startup.css';
+import './styles/night-theme.css';
 import { initAppearance, isWhiteBackground } from './utils/appearance';
 import { installHoverTitles } from './utils/hoverTitles';
 import { installInertiaScroll } from './utils/inertiaScroll';
