@@ -1,4 +1,6 @@
+import EyeClosed from '../../assets/icons/solar/eye-closed.svg?react';
 import { Badge } from '../../components/Badge/Badge';
+import { useStoryAuthors } from '../../data/stories';
 import { useChats } from '../../data/chatStore';
 import { navigate } from '../../router';
 import './PullArchive.css';
@@ -20,11 +22,12 @@ function ArchiveIcon() {
 }
 
 export function PullArchive() {
+  const hasHiddenStories = useStoryAuthors().some(author => author.hidden);
   const archived = useChats().filter(chat => chat.archived);
   const unread = archived.filter(chat => chat.unread > 0).length;
 
   return (
-    <button type="button" className="pull-archive chat-list" onClick={() => navigate('/archive')}>
+    <button type="button" className="pull-archive chat-list" data-no-page-swipe onClick={() => navigate('/archive')}>
       <span className="chat-item chat-item__button">
         <ArchiveIcon />
         <span className="chat-item__body">
@@ -35,13 +38,14 @@ export function PullArchive() {
             <span className="chat-item__preview">
               {archived.length ? archived.slice(0, 5).map((chat, i) => (
                 <span key={chat.id}>{i > 0 && ', '}<span className={chat.unread ? 'pull-archive__unread' : undefined}>{chat.name}</span></span>
-              )) : 'В архиве пока нет чатов'}
+              )) : hasHiddenStories ? 'Скрытые истории' : 'В архиве пока нет чатов'}
               {archived.length > 5 && '…'}
             </span>
             <Badge count={unread} ariaLabel={`Чатов с непрочитанными в архиве — ${unread}`} />
           </span>
         </span>
       </span>
+      <span className="pull-archive__hide" aria-hidden="true"><EyeClosed />Скрыть</span>
     </button>
   );
 }

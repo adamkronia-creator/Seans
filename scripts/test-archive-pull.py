@@ -23,11 +23,11 @@ def check(page, base, compact=False):
         points = [{'x': x, 'y': y}] if phase in ('Start', 'Move') else []
         session.send('Input.dispatchTouchEvent', {'type': 'touch' + phase, 'touchPoints': points})
 
-    def drag(dy, dx=0, release=True):
+    def drag(dy, dx=0, release=True, y=405):
         page.wait_for_function("!document.documentElement.hasAttribute('data-transition') && !document.body.classList.contains('is-paging')")
-        touch('Start')
+        touch('Start', y=y)
         for step in range(1, 11):
-            touch('Move', 160 + dx * step / 10, 405 + dy * step / 10)
+            touch('Move', 160 + dx * step / 10, y + dy * step / 10)
         if release:
             touch('End')
 
@@ -74,6 +74,11 @@ def check(page, base, compact=False):
     expect(toggle).to_have_attribute('aria-expanded', 'true')
     expect(row).to_have_css('height', '0px')
     assert abs(first.bounding_box()['y'] - initial - stories) < 1
+    # Нет таймера сворачивания, даже если ждать дольше показа одной истории.
+    if not compact:
+        page.wait_for_timeout(5200)
+        expect(strip).to_have_css('height', expanded)
+    assert top.locator('[data-section-header] h1').bounding_box()['x'] == 16
     maxim = strip.locator('.story-link').filter(has_text='Максим')
     maxim.tap()
     expect(top.locator('.story-view')).to_contain_text('Сегодня впервые за месяц выспался.')
@@ -88,12 +93,53 @@ def check(page, base, compact=False):
     top.locator('.story-view__close').tap()
     expect(top.locator('.story-view')).to_have_count(0)
 
+    # Скрываем истории отдельно от чата. Удержание не запускает просмотр.
+    if not compact:
+        face = maxim.bounding_box()
+        touch('Start', face['x'] + face['width'] / 2, face['y'] + 30)
+        hide = top.get_by_role('menuitem', name='Скрыть истории')
+        expect(hide).to_be_visible()
+        touch('End')
+        hide.tap()
+        expect(maxim).to_have_count(0)
+        expect(top.locator('.story-view')).to_have_count(0)
+        expect(listing.locator('[data-chat=maxim]')).to_have_count(1)
+
     # Второй жест начинает раскрывать архив сразу за историями.
     drag(128)
     expect(row).to_have_css('height', opened)
     expect(row).to_contain_text('Богдан Ермолаев')
     assert abs(first.bounding_box()['y'] - initial - stories - height) < 1
 
+    # При обратной протяжке уже под пальцем сначала закрывается архив.
+    drag(-54, release=False)
+    expect(strip).to_have_css('height', expanded)
+    remaining = row.bounding_box()['height']
+    assert 0 < remaining < height
+    assert listing.evaluate('el => el.scrollTop') == 0
+    touch('End')
+    expect(row).to_have_css('height', '0px')
+    expect(strip).to_have_css('height', expanded)
+    drag(-72, release=False)
+    middle = strip.bounding_box()['height']
+    assert 0 < middle < stories
+    page.wait_for_timeout(420)
+    assert strip.bounding_box()['height'] == middle
+    touch('Cancel')
+    expect(strip).to_have_css('height', expanded)
+
+    # Свайп влево на архиве не переключает папку. Небольшой сдвиг отменяется.
+    drag(125)
+    expect(row).to_have_css('height', opened)
+    mid = row.bounding_box()['y'] + height / 2
+    drag(0, -44, y=mid)
+    expect(row).to_have_css('height', opened)
+    drag(0, -125, y=mid)
+    expect(row).to_have_css('height', '0px')
+    expect(strip).to_have_css('height', expanded)
+    expect(top.locator('.swipe-pager')).to_have_attribute('data-page', '0')
+    drag(126)
+    expect(row).to_have_css('height', opened)
     if compact:
         expect(page.locator('html')).to_have_attribute('data-ink', 'light')
         expect(page.locator('html')).to_have_attribute('data-bg', 'white')
@@ -120,8 +166,17 @@ def check(page, base, compact=False):
         row.tap()
         expect(page).to_have_url(base + 'archive')
         expect(top.locator('.archive__list')).to_contain_text('Богдан Ермолаев')
+        expect(maxim).to_be_visible()
+        maxim.tap()
+        expect(top.locator('.story-view')).to_contain_text('Прогулка помогает')
+        top.locator('.story-view__close').tap()
+        expect(top.locator('.story-view')).to_have_count(0)
+        maxim.click(button='right')
+        top.get_by_role('menuitem', name='Вернуть в ленту').click()
+        expect(strip).to_have_count(0)
         top.get_by_role('button', name='Назад', exact=True).tap()
         expect(row).to_have_css('height', opened)
+        expect(maxim).to_be_visible()
         drag(-295)
         expect(row).to_have_css('height', '0px')
         expect(strip).to_have_css('height', '0px')
@@ -139,6 +194,11 @@ def check(page, base, compact=False):
         expect(page).to_have_url(base)
         drag(0, 154)
         expect(top.locator('.swipe-pager')).to_have_attribute('data-page', '0')
+        # При горизонтальном переходе история остаётся в шапке. Потянуть
+        # обратно можно и за саму ленту, без случайного открытия просмотра.
+        expect(strip).to_have_css('height', expanded)
+        drag(-90, y=115)
+        expect(top.locator('.story-view')).to_have_count(0)
         expect(strip).to_have_css('height', '0px')
         expect(row).to_have_css('height', '0px')
         drag(242)

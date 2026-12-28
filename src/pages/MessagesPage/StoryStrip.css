@@ -1,14 +1,14 @@
-/* Сложенная лента занимает место слева от названия. При открытии
-   название возвращается в центр, кнопка остаётся над всей группой. */
-:root [data-pm] .messages--dialogs .chats-header .nav-row[data-section-header] .chats-header__task-heading:has(.story-toggle) {
+/* Миниатюры и заголовок образуют одну область нажатия у левого края. */
+.chats-header__task-heading:has(.story-toggle) {
   position: relative;
   display: flex;
   align-items: center;
-  justify-self: center;
+  justify-self: start;
   gap: var(--space-2);
 }
 
 .story-toggle {
+  flex: none;
   width: var(--stack-size);
   height: var(--size-touch);
   border-radius: var(--radius-full);
@@ -27,7 +27,7 @@
 
 .story-toggle + h1 {
   pointer-events: none;
-  translate: calc(-.5 * (var(--stack-size) + var(--space-2)) * var(--spread)) 0;
+  translate: calc(-1 * (var(--stack-size) + var(--space-2)) * var(--spread)) 0;
 }
 
 .story-strip {
@@ -52,9 +52,17 @@
   overscroll-behavior-x: contain;
 }
 
+.story-rail:not(:has(.story-cell:nth-child(4))) {
+  justify-content: flex-start;
+}
+
 .story-strip[data-open] .story-rail {
   overflow-x: auto;
   pointer-events: auto;
+}
+
+.story-strip[data-open] .story-rail,
+.story-strip[data-open] .story-rail * {
   touch-action: pan-x pinch-zoom;
 }
 
@@ -94,7 +102,7 @@
 }
 
 .story-portrait:not([data-stack]) {
-  opacity: clamp(0, calc(var(--unfold) * 2 - .35), 1);
+  opacity: clamp(0, calc(var(--spread) * 2 - .9), 1);
   transform: translateY(calc(-1 * var(--space-12) * var(--fold))) scale(calc(.38 + .62 * var(--unfold)));
 }
 
@@ -120,8 +128,8 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  opacity: clamp(0, calc(var(--unfold) * 3 - 1.9), 1);
-  translate: 0 calc(-1 * var(--space-4) * var(--fold));
+  opacity: clamp(0, calc((var(--unfold) - .85) / .15), 1);
+  translate: 0 calc(-1 * var(--space-16) * var(--fold));
 }
 
 .story-plus {
@@ -145,7 +153,7 @@
   border-radius: 50%;
 }
 
-button.story-plus { opacity: var(--unfold); }
+button.story-plus { opacity: clamp(0, calc(var(--spread) * 2 - .9), 1); }
 button.story-plus::after { content: ''; position: absolute; inset: calc(-1 * var(--space-2)); }
 
 @media (max-width: 355px) {

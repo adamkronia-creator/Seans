@@ -30,7 +30,7 @@ import { getFolder, unreadInFolder, useFolderSections, useFolders } from '../../
 import { guardBack, navigate } from '../../router';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { centerChips } from '../../utils/centerChips';
-import { StoryComposer, StoryViewer } from '../../components/Stories/Stories';
+import { StoryComposer, storyOverlayFrom, StoryViewer, type StoryOverlay } from '../../components/Stories/Stories';
 import { isSeen, useStoryAuthors, type StoryAuthor } from '../../data/stories';
 import './MessagesPage.css';
 
@@ -45,7 +45,6 @@ const CHAT_SEARCH_HINTS = ['Имя или название чата', 'Текс�
 
 /** 'all' или номер папки */
 type Filter = string;
-type StoryOverlay = { queue: StoryAuthor[]; startId: string; origin: { x: number; y: number } };
 
 /** Чаты одного фильтра: страница пейджера со своей прокруткой. */
 const ChatList = memo(function ChatList({
@@ -201,7 +200,7 @@ export function MessagesPage() {
   const ownStory = storyAuthors.get('me');
   const contacts = useMemo(() => chats.flatMap(chat => {
     const author = storyAuthors.get(chat.id);
-    return author && !chat.archived ? [author] : [];
+    return author && !author.hidden && !chat.archived ? [author] : [];
   }), [chats, storyAuthors]);
 
   /** Страницы пейджера привязаны к номерам, поэтому когда папки добавили, убрали или переставили, пейджер строится заново */
@@ -323,13 +322,11 @@ export function MessagesPage() {
     if (!screen || !storyAuthors.has(startId)) return;
     const queue = fromHeader ? [...contacts] : (lists[index] ?? []).flatMap(({ id }) => {
       const author = storyAuthors.get(id);
-      return author ? [author] : [];
+      return author && (!author.hidden || id === startId) ? [author] : [];
     });
     if (ownStory && (fromHeader || filter === 'all' || startId === 'me')) queue.unshift(ownStory);
     if (!queue.some(({ id }) => id === startId)) return;
-    const from = anchor.getBoundingClientRect();
-    const to = screen.getBoundingClientRect();
-    setStoryOverlay({ queue, startId, origin: { x: from.left + from.width / 2 - to.left, y: from.top + from.height / 2 - to.top } });
+    setStoryOverlay(storyOverlayFrom(queue, startId, anchor));
   }, [screen, storyAuthors, lists, index, filter, ownStory, contacts]);
 
   const pages = useMemo(
@@ -418,6 +415,7 @@ export function MessagesPage() {
       <ChatsHeader
         stories={showStories && (
           <StoryStrip contacts={contacts} own={ownStory} onAdd={() => setComposing(true)}
+            onMoved={message => { setUndoArchive([]); say(message); }}
             onOpen={(id, anchor) => openStory(id, anchor, true)} />
         )}
         chipsHost={chipsHost}

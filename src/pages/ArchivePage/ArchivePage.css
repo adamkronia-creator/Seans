@@ -27,3 +27,32 @@
   min-height: calc(100% - var(--floating-search-row));
   padding: var(--space-4);
 }
+
+.archive__stories {
+  margin-top: var(--space-4);
+  border-bottom: var(--hairline) solid var(--border-subtle);
+}
+
+.archive__stories h2 {
+  margin: 0 var(--space-4) var(--space-2);
+  font: var(--type-list-title);
+}
+
+.archive__stories .story-strip {
+  --unfold: 1;
+  background: none;
+  height: auto;
+}
+
+.archive__stories .story-rail {
+  justify-content: flex-start;
+}
+
+.archive__stories .story-rail,
+.archive__stories .story-rail * {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.archive__stories + .archive__empty {
+  min-height: 0;
+}

@@ -3,6 +3,7 @@
 .pull-archive {
   --press-scale: 1;
   --pull: 0;
+  --hide-x: 0px;
   display: block;
   position: relative;
   overflow: clip;
@@ -14,8 +15,41 @@
 .pull-archive > .chat-item {
   position: absolute;
   top: 50%;
-  translate: 0 -50%;
+  translate: var(--hide-x) -50%;
   left: 0;
+}
+
+/* За сдвигаемой строкой показываем действие, доступное свайпом влево. */
+.pull-archive__hide {
+  display: flex;
+  position: absolute;
+  inset: 0 auto 0 100%;
+  width: 100%;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding-inline-start: var(--space-4);
+  gap: var(--space-1);
+  translate: var(--hide-x) 0;
+  color: var(--palette-white);
+  background: var(--text-icon);
+  font: var(--type-caption);
+}
+
+.pull-archive__hide svg {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  margin-inline-start: var(--space-3);
+}
+
+.pull-archive[data-hide-ready] .pull-archive__hide {
+  background: var(--accent-gradient-circle);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .messages__list:not([data-dragging]) .pull-archive > :is(.chat-item, .pull-archive__hide) {
+    transition: translate 180ms ease-out;
+  }
 }
 
 .pull-archive .chat-item__body {

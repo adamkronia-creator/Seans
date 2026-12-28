@@ -165,34 +165,17 @@
   margin-inline-end: calc(var(--icon-inset) - var(--hairline));
 }
 
-:root[data-bg='white'] [data-pm] .nav-row > :is(.task-settings__variant-actions, .task-pass-header__trailing:has(.chats-header__tools)) {
+:root[data-bg='white'] [data-pm] .nav-row > .task-settings__variant-actions {
   margin-inline-end: calc((var(--size-icon-lg) - var(--size-control)) / 2 - var(--space-1) / 2);
 }
 
 /* Общие заголовки основных разделов. */
-:root[data-bg='white'] [data-pm] .nav-row[data-section-header] {
-  grid-template-columns: var(--size-icon-lg) minmax(0, 1fr) auto;
-  gap: var(--space-4);
-}
-
 :root[data-bg='white'] [data-pm] [data-section-header] .chats-header__task-heading {
   justify-self: start;
 }
 
 :root[data-bg='white'] [data-pm] [data-section-header] h1.task-pass-header__title {
   text-align: start;
-}
-
-:root[data-bg='white'] [data-pm] [data-section-header] .chats-header__settings {
-  margin-inline-start: calc(-1 * var(--space-1) / 2);
-}
-
-:root[data-bg='white'] [data-pm] [data-section-header] .catalog-folders {
-  width: var(--size-touch);
-  height: var(--size-touch);
-  margin-inline-end: var(--arrow-inset);
-  color: var(--text-primary);
-  background: none;
 }
 
 /* Капсула с лупой. При переходе в поиск на месте лупы появляется кнопка возврата. */

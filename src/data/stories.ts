@@ -16,6 +16,7 @@ export interface StoryAuthor {
   id: string;
   name: string;
   avatar?: string;
+  hidden?: boolean;
   stories: Story[];
 }
 
@@ -32,6 +33,7 @@ export const STORY_BACKGROUNDS = [5, 0, 4, 6, 2].map(index => {
 });
 
 const SEEN_KEY = 'seans.stories.seen';
+const HIDDEN_KEY = 'seans.stories.hidden';
 const OWN_KEY = 'seans.stories.own';
 const FOLDERS_KEY = 'seans.stories.folders';
 
@@ -65,6 +67,8 @@ const write = (key: string, value: unknown) => {
 };
 
 let seen = new Set<string>(Array.isArray(read(SEEN_KEY)) ? (read(SEEN_KEY) as string[]) : []);
+const storedHidden = read(HIDDEN_KEY);
+const hidden = new Set<string>(Array.isArray(storedHidden) ? storedHidden : []);
 let own: Story[] = Array.isArray(read(OWN_KEY)) ? (read(OWN_KEY) as Story[]) : [];
 const storedFolders = read(FOLDERS_KEY);
 let folders: StoryFolder[] = Array.isArray(storedFolders) ? storedFolders.filter((folder) =>
@@ -81,6 +85,15 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
+
+/** Скрытие историй не меняет ни чат, ни его папки. */
+export function setStoriesHidden(id: string, value: boolean) {
+  if (id === 'me' || hidden.has(id) === value) return;
+  if (value) hidden.add(id);
+  else hidden.delete(id);
+  write(HIDDEN_KEY, [...hidden]);
+  emit();
+}
 
 export const markSeen = (id: string) => {
   if (seen.has(id)) return;
@@ -135,7 +148,7 @@ export const isSeen = (id: string) => seen.has(id);
 
 const authors = (): StoryAuthor[] => [
   { id: 'me', name: CURRENT_USER.name, stories: own },
-  ...CHATS.filter((c) => SEED[c.id] && !c.archived).map((c) => ({ id: c.id, name: c.name, avatar: c.avatar, stories: SEED[c.id] })),
+  ...CHATS.filter((c) => SEED[c.id] && !c.archived).map((c) => ({ id: c.id, name: c.name, avatar: c.avatar, stories: SEED[c.id], hidden: hidden.has(c.id) })),
 ];
 
 let cache: { v: number; list: StoryAuthor[] } = { v: -1, list: [] };

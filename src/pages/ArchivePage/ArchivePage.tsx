@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChatItem } from '../../components/ChatItem/ChatItem';
 import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
@@ -8,7 +8,10 @@ import { useToast } from '../../components/Toast/useToast';
 import { setArchived, useChats } from '../../data/chatStore';
 import type { Chat } from '../../data/chats';
 import { plural } from '../../data/taskValues';
-import { goBack, navigate } from '../../router';
+import { goBack, guardBack, navigate } from '../../router';
+import { useStoryAuthors } from '../../data/stories';
+import { StoryViewer, storyOverlayFrom, type StoryOverlay } from '../../components/Stories/Stories';
+import { StoryStrip } from '../MessagesPage/StoryStrip';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { useListMotion } from '../../utils/listMotion';
 import { ChatListLayout } from './ChatListLayout';
@@ -19,6 +22,9 @@ import { ChatListLayout } from './ChatListLayout';
  */
 export function ArchivePage() {
   const archived = useChats().filter((c) => c.archived);
+  const hidden = useStoryAuthors().filter(author => author.hidden && author.stories.length);
+  const [viewer, setViewer] = useState<StoryOverlay | null>(null);
+  useEffect(() => viewer ? guardBack(() => setViewer(null)) : undefined, [viewer]);
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const chats = q ? archived.filter((c) => `${c.name} ${c.lastMessage}`.toLowerCase().includes(q)) : archived;
@@ -28,7 +34,7 @@ export function ArchivePage() {
   const [menu, setMenu] = useState<{ chat: Chat; rect: DOMRect; row: HTMLElement } | null>(null);
   const [toast, say] = useToast();
   // Свайп вправо — назад, как стрелка в шапке (жест от самого края остаётся)
-  useSwipeBack('.archive', menu === null, () => goBack('/'));
+  useSwipeBack('.archive', !menu && !viewer, () => goBack('/'));
 
   const open = useCallback((chat: Chat) => {
     navigate(`/chat/${chat.id}`);
@@ -39,12 +45,19 @@ export function ArchivePage() {
     <section className="archive messages messages--dialogs">
       <ChatListLayout
         title="Архив"
-        subtitle={archived.length > 0 ? `${archived.length} ${plural(archived.length, ['чат', 'чата', 'чатов'])}` : 'Пока пусто'}
+        subtitle={archived.length > 0 ? `${archived.length} ${plural(archived.length, ['чат', 'чата', 'чатов'])}` : hidden.length ? 'Скрытые истории' : 'Пока пусто'}
         placeholder="Поиск в архиве"
         query={query}
         onChange={setQuery}
         onBack={() => goBack('/')}
       >
+        {!q && hidden.length > 0 && (
+          <section className="archive__stories">
+            <h2>Скрытые истории</h2>
+            <StoryStrip contacts={hidden} onMoved={say}
+              onOpen={(id, anchor) => setViewer(storyOverlayFrom(hidden, id, anchor))} />
+          </section>
+        )}
         {chats.length > 0 ? (
           <ul ref={rows} className="chat-list archive__list">
             {chats.map((chat) => (
@@ -53,15 +66,16 @@ export function ArchivePage() {
           </ul>
         ) : (
           <div className="archive__empty">
-            {archived.length > 0 ? (
+            {q ? (
               <ChatEmpty scene="search" title="Ничего не найдено" text="Попробуйте другое имя или слово из сообщения." />
             ) : (
-              <ChatEmpty scene="archive" title="В архиве пусто" text="Чтобы убрать чат из списка, удерживайте его строку и выберите «В архив»." />
+              <ChatEmpty scene="archive" title={hidden.length ? 'Нет архивных чатов' : 'В архиве пусто'} text="Чтобы убрать чат из списка, удерживайте его строку и выберите «В архив»." />
             )}
           </div>
         )}
       </ChatListLayout>
 
+      {viewer && <StoryViewer {...viewer} onClose={() => setViewer(null)} />}
       {menu && (
         <ChipMenu
           anchor={menu.rect}

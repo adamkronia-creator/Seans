@@ -48,12 +48,7 @@ export function ChatsHeader({
         </>
       ) : (
         <div key="main" data-section-header={!leading || undefined} className={`nav-row chats-header__top task-pass-header__row${back ? ' chats-header__top--back' : ''}`}>
-          {leading ?? (
-            <button type="button" className="chats-header__settings" aria-label={scope === 'tests' ? 'Настройки диагностики' : scope === 'tasks' ? 'Настройки практики' : 'Настройки чатов'}
-              onClick={() => navigate(`/settings/${scope}`)}>
-              <Settings aria-hidden="true" />
-            </button>
-          )}
+          {leading}
           <div className="chats-header__task-heading">
             {stories && <button type="button" className="story-toggle" aria-label="Истории" aria-expanded="false" data-no-press />}
             <h1 className="task-pass-header__title">{heading}</h1>
@@ -62,8 +57,15 @@ export function ChatsHeader({
           <div className="task-pass-header__trailing">
             {aside ?? (
               <div className="chats-header__tools">
-                <button type="button" className="chats-header__action" aria-label="События" onClick={() => navigate('/events')}>
-                  <IconBellMk />
+                {scope === 'chats' && (
+                  <button type="button" className="chats-header__action" aria-label="События" onClick={() => navigate('/events')}>
+                    <IconBellMk />
+                  </button>
+                )}
+                <button type="button" className="chats-header__action chats-header__settings"
+                  aria-label={scope === 'tests' ? 'Настройки диагностики' : scope === 'tasks' ? 'Настройки практики' : 'Настройки чатов'}
+                  onClick={() => navigate(`/settings/${scope}`)}>
+                  <Settings aria-hidden="true" />
                 </button>
               </div>
             )}

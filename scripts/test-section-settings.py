@@ -31,7 +31,20 @@ def check(page, base, night):
         page.goto(base + path)
 
     def settings(scope):
-        top.locator('.chats-header__settings').click()
+        header = top.locator('[data-section-header]')
+        gear = header.locator('.chats-header__settings')
+        expect(gear).to_be_visible()
+        expect(header.locator('.catalog-folders')).to_have_count(0)
+        expect(header.locator('.chats-header__tools button')).to_have_count(2 if scope == 'chats' else 1)
+        rect = header.bounding_box()
+        left = header.locator('.chats-header__task-heading').bounding_box()
+        right = gear.bounding_box()
+        assert left['x'] == rect['x'] + 16
+        assert rect['x'] + rect['width'] - right['x'] - right['width'] == 4
+        if scope == 'chats':
+            bell = header.get_by_role('button', name='События').bounding_box()
+            assert left['x'] + left['width'] <= bell['x'] and bell['x'] + bell['width'] <= right['x']
+        gear.click()
         expect(page).to_have_url(base + 'settings/' + scope)
         expect(slider).to_be_visible()
         expect(prefs.locator('h1')).to_have_text(headings[scope])

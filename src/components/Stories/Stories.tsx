@@ -11,6 +11,14 @@ import './Stories.css';
 /** Сколько длится одна история */
 const STORY_MS = 5000;
 
+export type StoryOverlay = { queue: StoryAuthor[]; startId: string; origin: { x: number; y: number } };
+
+export function storyOverlayFrom(queue: StoryAuthor[], startId: string, anchor: HTMLElement): StoryOverlay {
+  const from = anchor.getBoundingClientRect();
+  const screen = anchor.closest('.screen')!.getBoundingClientRect();
+  return { queue, startId, origin: { x: from.left + from.width / 2 - screen.left, y: from.top + from.height / 2 - screen.top } };
+}
+
 const firstName = (name: string) => name.split(' ')[0];
 
 /**
@@ -19,7 +27,11 @@ const firstName = (name: string) => name.split(' ')[0];
  * Жесты (useStoryGestures): вниз — закрыть, влево и вправо — следующий и предыдущий человек. Просмотр вырастает из круга, на который
  * нажали, и сжимается при закрытии; новый человек въезжает с той стороны, куда провели.
  */
-export function StoryViewer({ queue, startId, startStory, origin, onClose }: { queue: StoryAuthor[]; startId: string; /** С какой истории начать (номер); без него — с первой непросмотренной */ startStory?: number; origin: { x: number; y: number }; onClose: () => void }) {
+export function StoryViewer({ queue, startId, startStory, origin, onClose }: StoryOverlay & {
+  /** Если номер не задан, открываем первую непросмотренную историю. */
+  startStory?: number;
+  onClose: () => void;
+}) {
   const [a, setA] = useState(Math.max(0, queue.findIndex((x) => x.id === startId)));
   const first = queue[a].stories.findIndex((s) => !isSeen(s.id));
   const [s, setS] = useState(startStory ?? Math.max(0, first));

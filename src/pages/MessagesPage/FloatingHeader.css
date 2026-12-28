@@ -182,9 +182,20 @@
   color: var(--text-primary);
 }
 
+[data-pm] .messages .chats-header--catalog > .nav-row[data-section-header] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-inline: var(--space-4) var(--space-1);
+  gap: var(--space-2);
+}
+
 .chats-header__tools {
   display: flex;
-  gap: var(--space-2);
+}
+
+.chats-header__tools .chats-header__action {
+  width: var(--size-touch);
+  height: var(--size-touch);
+  color: var(--text-primary);
 }
 
 [data-pm] .messages--dialogs .chats-header__action {

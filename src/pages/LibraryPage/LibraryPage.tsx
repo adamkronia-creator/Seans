@@ -68,8 +68,6 @@ import { normalize } from '../../utils/ruText';
 import './LibraryPage.css';
 import './LibraryPage.pm.css';
 import { useSectionSettings, type CatalogLayout } from '../../data/sectionSettings';
-import Folders from '../../assets/icons/solar/folder-move.svg?react';
-import { navigate } from '../../router';
 import '../../components/TestSettings/TaskHeader.css';
 import './Catalog.css';
 import './CatalogMotion.css';
@@ -702,8 +700,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           scope={scope}
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}
-          aside={<button type="button" className="chats-header__action catalog-folders" onClick={() => navigate('/folders')}
-            aria-label={kind === 'task' ? 'Настроить сборники' : 'Настроить папки'}><Folders aria-hidden="true" /></button>}
           inlineSearch={
             <div ref={catalogSearch} className={inList && !searching ? 'floating-search' : 'catalog-search floating-search'} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
               {(!inList || searching) && <SearchField

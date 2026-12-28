@@ -197,18 +197,19 @@ export function canScrollSideways(el: HTMLElement, fingerDx: number): boolean {
  * Дать блоку докатиться после отпускания пальца, постепенно замедляясь. `velocity` — пикселей прокрутки в миллисекунду.
  * Возвращает функцию, которая останавливает движение (новое касание «ловит» блок).
  */
-export function flingScroll(el: HTMLElement, velocity: number): () => void {
+export function flingScroll(el: HTMLElement, velocity: number, axis: 'x' | 'y' = 'x'): () => void {
+  const prop = axis === 'y' ? 'scrollTop' : 'scrollLeft';
   let v = velocity;
-  let pos = el.scrollLeft; // дробное положение: scrollLeft у браузера округляется, и мелкие шаги терялись бы
+  let pos = el[prop]; // храним дробное положение, чтобы не терять мелкие шаги
   let last = performance.now();
   let frame = 0;
 
   const tick = (now: number) => {
     const dt = Math.min(now - last, 40);
     last = now;
-    const room = el.scrollWidth - el.clientWidth;
+    const room = axis === 'y' ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth;
     pos = Math.min(room, Math.max(0, pos + v * dt));
-    el.scrollLeft = pos;
+    el[prop] = pos;
     v *= Math.exp(-dt / 325);
     if (Math.abs(v) < 0.02 || pos <= 0 || pos >= room) return;
     frame = requestAnimationFrame(tick);

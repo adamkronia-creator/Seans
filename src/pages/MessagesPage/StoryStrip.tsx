@@ -1,13 +1,19 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useAvatarSrc } from '../../data/profile';
-import { isSeen, type StoryAuthor } from '../../data/stories';
+import { isSeen, setStoriesHidden, type StoryAuthor } from '../../data/stories';
+import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
+import Eye from '../../assets/icons/solar/eye.svg?react';
+import EyeClosed from '../../assets/icons/solar/eye-closed.svg?react';
+import { useLongPress } from '../../utils/useLongPress';
 import './StoryStrip.css';
 
 interface Props {
   contacts: StoryAuthor[];
   own?: StoryAuthor;
   onOpen: (id: string, anchor: HTMLElement) => void;
-  onAdd: () => void;
+  onAdd?: () => void;
+  onMoved: (message: string) => void;
 }
 
 /** Прочитанные сегменты серые, новые сохраняют градиент. */
@@ -25,10 +31,53 @@ function ring(author: StoryAuthor): CSSProperties {
   };
 }
 
-export function StoryStrip({ contacts, own, onOpen, onAdd }: Props) {
+function StoryCell({ author, stack, onOpen, onAdd, onMoved, avatar }: Pick<Props, 'onOpen' | 'onAdd' | 'onMoved'> & {
+  author?: StoryAuthor;
+  avatar?: string;
+  stack: boolean;
+}) {
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
+  const { handlers, swallow } = useLongPress(onAdd ? undefined : setOpener);
+  const unseen = author?.stories.filter(s => !isSeen(s.id)).length ?? 0;
+  const label = author ? `Истории: ${author.name}, непросмотренных ${unseen}` : 'Добавить историю';
+  const screen = opener?.closest('.screen');
+  return (
+    <div className="story-cell">
+      <button type="button" className="story-link" aria-label={label} {...handlers}
+        onClick={e => {
+          if (swallow(e)) return;
+          if (author) onOpen(author.id, e.currentTarget.firstElementChild as HTMLElement);
+          else onAdd?.();
+        }}>
+        <span className="story-portrait" data-stack={stack || undefined} aria-hidden="true">
+          {author && <span className="story-arc" style={ring(author)} />}
+          <img src={avatar} alt="" draggable={false} />
+          {!author && <span className="story-plus" />}
+        </span>
+        <span className="story-caption">{onAdd ? 'Моя история' : author?.name.split(' ')[0]}</span>
+      </button>
+      {onAdd && author && <button type="button" className="story-plus" aria-label="Добавить историю" onClick={onAdd} />}
+      {opener && screen && author && createPortal(
+        <ChipMenu label={`Истории: ${author.name}`} opener={opener} anchor={opener.getBoundingClientRect()}
+          onClose={() => setOpener(null)} items={[{
+            key: 'visibility',
+            Icon: author.hidden ? Eye : EyeClosed,
+            label: author.hidden ? 'Вернуть в ленту' : 'Скрыть истории',
+            run: () => {
+              setStoriesHidden(author.id, !author.hidden);
+              onMoved(author.hidden ? 'Истории возвращены в ленту' : 'Истории перенесены в архив');
+            },
+          }]} />,
+        screen,
+      )}
+    </div>
+  );
+}
+
+/** В архиве показываем только скрытых авторов, без кнопки создания и сворачивания. */
+export function StoryStrip({ contacts, own, onOpen, onAdd, onMoved }: Props) {
   const mine = useAvatarSrc();
   const rail = useRef<HTMLDivElement>(null);
-  const all = [own, ...contacts];
   const order = contacts.map(a => a.id).join('|');
 
   // Кружки в шапке и в ленте — одни и те же элементы. Измеряем только
@@ -61,29 +110,15 @@ export function StoryStrip({ contacts, own, onOpen, onAdd }: Props) {
   }, [order]);
 
   return (
-    <div className="story-strip" role="group" aria-label="Истории">
+    <div className="story-strip" role="group" aria-label={onAdd ? 'Истории' : 'Скрытые истории'}
+      data-open={onAdd ? undefined : ''}>
       <div className="story-rail" ref={rail} data-hscroll>
-        {all.map((author, i) => {
-          const self = i === 0;
-          const name = self ? 'Моя история' : author!.name.split(' ')[0];
-          const unseen = author?.stories.filter(s => !isSeen(s.id)).length ?? 0;
-          const label = author ? `Истории: ${author.name}, непросмотренных ${unseen}` : 'Добавить историю';
-          const stack = contacts.length ? i > 0 && i <= 3 : self;
-          return (
-            <div className="story-cell" key={author?.id ?? 'me'}>
-              <button type="button" className="story-link" aria-label={label}
-                onClick={e => author ? onOpen(author.id, e.currentTarget.firstElementChild as HTMLElement) : onAdd()}>
-                <span className="story-portrait" data-stack={stack || undefined} aria-hidden="true">
-                  {author && <span className="story-arc" style={ring(author)} />}
-                  <img src={self ? mine : author?.avatar} alt="" draggable={false} />
-                  {!author && <span className="story-plus" />}
-                </span>
-                <span className="story-caption">{name}</span>
-              </button>
-              {self && own && <button type="button" className="story-plus" aria-label="Добавить историю" onClick={onAdd} />}
-            </div>
-          );
-        })}
+        {onAdd && <StoryCell author={own} stack={!contacts.length} avatar={mine}
+          onOpen={onOpen} onAdd={onAdd} onMoved={onMoved} />}
+        {contacts.map((author, i) => (
+          <StoryCell key={author.id} author={author} stack={Boolean(onAdd) && i < 3}
+            avatar={author.avatar} onOpen={onOpen} onMoved={onMoved} />
+        ))}
       </div>
     </div>
   );
