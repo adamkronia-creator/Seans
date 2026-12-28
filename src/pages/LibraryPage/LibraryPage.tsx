@@ -67,7 +67,9 @@ import { reducedMotion } from '../../utils/swipe';
 import { normalize } from '../../utils/ruText';
 import './LibraryPage.css';
 import './LibraryPage.pm.css';
-import { CatalogLayoutSwitch, type CatalogLayout } from './CatalogLayoutSwitch';
+import { useSectionSettings, type CatalogLayout } from '../../data/sectionSettings';
+import Folders from '../../assets/icons/solar/folder-move.svg?react';
+import { navigate } from '../../router';
 import '../../components/TestSettings/TaskHeader.css';
 import './Catalog.css';
 import './CatalogMotion.css';
@@ -103,7 +105,7 @@ type Section = string;
 const FAVORITES = 'favorites';
 const SECTION_CHIP = ':scope > .chip[aria-pressed]';
 
-/** Порядок выдачи один: по порядку раздела, а при поиске по совпадению (переключателя порядка в интерфейсе нет) */
+/** Поиск всегда учитывает релевантность, даже когда каталог отсортирован вручную. */
 const SORT: ViewQuery['sort'] = 'auto';
 
 const ONLY_FAVORITES: Marks = { favorites: true, recent: false };
@@ -150,6 +152,7 @@ interface ListProps {
   onSetFavorites: LibraryPageProps['onSetFavorites'];
   selecting: boolean;
   catalogLayout: CatalogLayout;
+  descriptions: boolean;
   animateFilterRemoval: boolean;
 }
 
@@ -191,7 +194,8 @@ function LibraryList(p: ListProps) {
   }, [shown, total]);
 
   const illustratedFeed = p.catalogLayout === 'cards';
-  const grid = !illustratedFeed && isWhiteBackground();
+  const tiles = p.catalogLayout === 'tiles';
+  const grid = tiles && isWhiteBackground();
   useListMotion(rows, {
     attr: 'data-item', view: p.catalogLayout + p.resetKey, enter: p.animateFilterRemoval || grid,
     leave: illustratedFeed || grid, animateViewChange: p.animateFilterRemoval, grid,
@@ -207,7 +211,7 @@ function LibraryList(p: ListProps) {
   const setFavorites = p.onSetFavorites;
 
   const cards = (
-    <ul ref={rows} className={`library-page__list${illustratedFeed ? ' library-page__list--cards catalog-cards' : ' catalog-test-tiles'}`}>
+    <ul ref={rows} className={`library-page__list${illustratedFeed ? ' library-page__list--cards catalog-cards' : tiles ? ' catalog-test-tiles' : ' catalog-list'}`}>
       {listing.ids.slice(0, shown).map((id) => {
         const entry = catalog.byId.get(id);
         if (!entry) return null;
@@ -220,9 +224,9 @@ function LibraryList(p: ListProps) {
             key={id}
             test={entry.item}
             cover={illustratedFeed ? materialCover(entry.item) : undefined}
-            tile={!illustratedFeed}
+            tile={tiles}
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
-            description={illustratedFeed && catalog.kind === 'test' ? testCardDescription(id) : undefined}
+            description={!p.descriptions ? false : illustratedFeed && catalog.kind === 'test' ? testCardDescription(id) : undefined}
             favorite={favorite}
             hasVariant={entry.d.facets.authorship?.includes('custom')}
             onFavoriteChange={(on) => setFavorites([id], on)}
@@ -299,7 +303,9 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const lightSearch = catalogDesign;
   const [expanded, setExpanded] = useState<string | null>(null);
   const root = useRef<HTMLElement>(null);
-  const { layout, change: setLayout } = useCatalogLayout(root);
+  const scope = kind === 'test' ? 'tests' : 'tasks';
+  const { layout: preferredLayout, sort, descriptions } = useSectionSettings(scope);
+  const layout = useCatalogLayout(root, preferredLayout);
   const [section, setSection] = useState<Section>('all');
   // Пока страницы ведёт палец, чипс подсвечивает ту, что ближе к положению; отпустили — выбранный раздел
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -321,7 +327,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   }, [kind, setSearching]);
   const client = useClientData();
   const view = useLibraryView(kind);
-  const scope = kind === 'test' ? 'tests' : 'tasks';
   const folders = useFolders(scope);
   // Пока чипсы переставляют, страницы пейджера стоят в прежнем порядке (см. useFrozenWhile); чипсы показывают живой порядок
   const liveSections = useFolderSections(scope);
@@ -383,7 +388,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   // Поиск идёт по всей библиотеке. Папки под ним сохраняют содержимое и прокрутку.
   const query = catalogDesign ? '' : searchQuery;
   const filters = catalogDesign ? EMPTY_FILTERS : view.filters;
-  const q = useMemo<ViewQuery>(() => ({ query, filters, sort: SORT }), [query, filters]);
+  const q = useMemo<ViewQuery>(() => ({ query, filters, sort: query ? SORT : sort }), [query, filters, sort]);
   const results = useMemo(() => {
     if (!catalogDesign || !searching) return null;
     const common = lightSearch ? forSearchTab(kind, view.filters, 'all') : view.filters;
@@ -405,7 +410,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   );
   const narrowed = normalize(query) !== '' || countFilters(filters) > 0;
   const activeCount = countFilters(view.filters);
-  const resetKey = `${query}|${JSON.stringify(filters)}`;
+  const resetKey = `${sort}|${query}|${JSON.stringify(filters)}`;
 
   const index = Math.max(0, sections.indexOf(section));
   const inList = catalogDesign && isWhiteBackground();
@@ -527,11 +532,12 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
             onSetFavorites={onSetFavorites}
             selecting={sel.selecting}
             catalogLayout={layout}
+            descriptions={descriptions}
             animateFilterRemoval={animateFilterRemoval}
           />
         ),
       })),
-    [inList, searching, index, searchPlaceholder, openSearch, sections, catalog, bases, everything, listings, q, query, labels, favorites, recent, tokens, resetKey, tap, relax, kind, pinned, sel.ids, sel.toggle, sel.selecting, catalogDesign, layout, animateFilterRemoval, onSetFavorites],
+    [inList, searching, index, searchPlaceholder, openSearch, sections, catalog, bases, everything, listings, q, query, labels, favorites, recent, tokens, resetKey, tap, relax, kind, pinned, sel.ids, sel.toggle, sel.selecting, catalogDesign, layout, descriptions, animateFilterRemoval, onSetFavorites],
   );
 
   const onDrag = useCallback(
@@ -686,16 +692,17 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   }, [chatLike, index, order, liveOrder, searching, tokens, folders, editing]);
 
   return (
-    <section ref={root} data-library-search={lightSearch && searching ? kind : undefined} data-collections className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
+    <section ref={root} data-catalog={scope} data-library-search={lightSearch && searching ? kind : undefined} data-collections className={chatLike ? 'library-page messages catalog-library' : 'library-page'} data-selecting={chatLike && sel.selecting ? '' : undefined} data-searching={chatLike && searching ? '' : undefined}>
       {lightSearch && searching && <TestWallpaper testId="library-search" />}
       {chatLike ? (
         <ChatsHeader
           chipsHost={chipsHost}
           heading={title}
-          gallery={kind === 'test' ? 'tests' : 'tasks'}
+          scope={scope}
           chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
           chipsRef={catalogChips}
-          aside={<CatalogLayoutSwitch layout={layout} onLayout={setLayout} />}
+          aside={<button type="button" className="chats-header__action catalog-folders" onClick={() => navigate('/folders')}
+            aria-label={kind === 'task' ? 'Настроить сборники' : 'Настроить папки'}><Folders aria-hidden="true" /></button>}
           inlineSearch={
             <div ref={catalogSearch} className={inList && !searching ? 'floating-search' : 'catalog-search floating-search'} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
               {(!inList || searching) && <SearchField

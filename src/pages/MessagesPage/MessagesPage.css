@@ -283,17 +283,3 @@
   font-weight: 600;
   text-decoration: underline;
 }
-
-[data-pm] .sheet .header-gallery-link {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex: none;
-  padding: var(--space-4);
-  font: var(--type-headline);
-  color: var(--text-primary);
-}
-
-.header-gallery-link svg { font-size: var(--size-icon); color: var(--text-link); }
-.header-gallery-link span { margin-left: auto; font: var(--type-label); color: var(--text-secondary); }
-.header-gallery-link svg:last-child { color: var(--text-icon); font-size: var(--size-icon-sm); }

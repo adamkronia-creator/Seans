@@ -18,7 +18,7 @@ def check(page, base):
     page.on('pageerror', lambda error: errors.append(str(error)))
     root = page.locator('html')
     panel = page.get_by_role('group', name='Тема приложения')
-    gear = page.locator('.screen[data-layer=top]').get_by_role('button', name='Настройки темы')
+    gear = page.locator('.screen[data-layer=top] .chats-header__settings')
 
     def switch(label):
         choice = panel.get_by_role('button', name=label)
@@ -38,15 +38,17 @@ def check(page, base):
     page.goto(base)
     gear.click()
     verify(False)
-    sheet = page.get_by_role('dialog', name='Тема приложения')
-    expect(sheet.locator('.sheet__heading')).to_have_css('font-size', '20px')
-    expect(sheet.get_by_role('button', name='Готово')).to_have_css('height', '48px')
+    sheet = page.locator('.prefs')
+    expect(sheet.locator('h1')).to_contain_text('Чаты')
+    expect(panel).to_be_visible()
     height = sheet.bounding_box()['height']
     switch('Ночная')
     verify(True)
     assert sheet.bounding_box()['height'] == height
     expect(root).to_have_attribute('data-bg', '1')
     page.reload()
+    expect(panel.get_by_role('button', name='Ночная')).to_have_attribute('aria-pressed', 'true')
+    sheet.get_by_role('button', name='Назад').click()
     expect(gear).to_be_visible()
     verify(True)
 
@@ -79,7 +81,7 @@ def check(page, base):
     expect(tab.locator('.startup')).to_have_css('background-color', 'rgb(16, 25, 39)')
     tab.unroute('**/*.js')
     tab.reload()
-    tab.get_by_role('button', name='Настройки темы').click()
+    tab.get_by_role('button', name='Настройки диагностики').click()
     tab.get_by_role('button', name='Светлая', exact=True).click()
     verify(False)
     expect(panel.get_by_role('button', name='Светлая')).to_have_attribute('aria-pressed', 'true')

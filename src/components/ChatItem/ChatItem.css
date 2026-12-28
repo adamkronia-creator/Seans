@@ -230,3 +230,6 @@ button.chat-item__button[data-pressed] {
 @keyframes dialog-copy-in {
   from { opacity: 0; translate: 0 var(--space-1); }
 }
+
+.chat-item--private .chat-item__body { justify-content: center; }
+.chat-item--private .chat-item__time { margin-inline-start: auto; }

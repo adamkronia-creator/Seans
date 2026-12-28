@@ -1,4 +1,4 @@
-import { materialTile } from '../../utils/materialArt';
+import { materialAvatar, materialTile } from '../../utils/materialArt';
 import { LoadingImage } from '../Skeleton/LoadingImage';
 import { materialLabel } from '../../data/materialLabel';
 import Variant from '../../assets/icons/solar/pen-new-round.svg?react';
@@ -31,7 +31,7 @@ interface LibraryCardProps {
   hasVariant?: boolean;
   cover?: string;
   coverBadge?: string;
-  description?: string;
+  description?: string | false;
   favorite: boolean;
   onFavoriteChange: (on: boolean) => void;
   selecting?: boolean;
@@ -73,7 +73,7 @@ export function LibraryCard({ test, tile, hasVariant, cover, coverBadge, descrip
       ) : (
         <button className="test-card" {...openProps}>
           <span className="test-card__avatar" style={{ '--tint': test.tint } as CSSProperties}>
-            <LoadingImage className={cover ? 'lib-card__cover' : 'test-card__icon'} src={cover ?? test.icon} alt="" loading="lazy" decoding="async" />
+            <LoadingImage className={cover ? 'lib-card__cover' : 'test-card__icon'} src={cover ?? materialAvatar(test)} alt="" loading="lazy" decoding="async" />
             {cover && coverBadge && <span className="lib-card__abbr">{coverBadge}</span>}
           </span>
           <span className="test-card__body">
@@ -84,9 +84,9 @@ export function LibraryCard({ test, tile, hasVariant, cover, coverBadge, descrip
               {hasVariant && <Variant className="lib-task-variant" role="img" aria-label="Есть свой вариант" />}
               {pin}
             </span>
-            <span className="test-card__description">
+            {description !== false && <span className="test-card__description">
               {description ?? test.catalogDescription ?? test.description}
-            </span>
+            </span>}
             {facts && <span className="lib-card__facts">{facts}</span>}
           </span>
         </button>

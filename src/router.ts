@@ -31,6 +31,9 @@ interface Located {
 }
 
 export function tabForPath(path: string): TabId | undefined {
+  if (path === '/settings/chats') return 'messages';
+  if (path === '/settings/tests') return 'tests';
+  if (path === '/settings/tasks') return 'tasks';
   if (/^\/(chat|events|archive|new|join)(?:\/|$)/.test(path)) return 'messages';
   return /^\/(tests|tasks|profile)(?:\/|$)/.exec(path)?.[1] as TabId | undefined;
 }

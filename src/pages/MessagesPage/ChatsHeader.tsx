@@ -1,11 +1,7 @@
 import { createPortal } from 'react-dom';
-import { useEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, type ReactNode, type Ref } from 'react';
 import { IconBellMk } from '../../components/ChatItem/ChatIcons';
-import Panels from '../../assets/icons/solar/widget.svg?react';
-import Right from '../../assets/icons/solar/alt-arrow-right.svg?react';
 import Settings from '../../assets/icons/solar/settings.svg?react';
-import { ThemePicker } from '../../components/BackgroundControls/ThemePicker';
-import { Frame } from '../../components/Frame/Frame';
 import { navigate } from '../../router';
 import './FloatingHeader.css';
 
@@ -14,7 +10,7 @@ interface ChatsHeaderProps {
   leading?: ReactNode;
   chipsHost?: HTMLElement | null;
   chipsRef?: Ref<HTMLDivElement>;
-  gallery?: 'tests' | 'tasks' | 'chats';
+  scope?: 'tests' | 'tasks' | 'chats';
   heading?: string;
   status?: string;
   chipsLabel?: string;
@@ -26,10 +22,9 @@ interface ChatsHeaderProps {
 
 /** Общая шапка библиотеки и диалогов. При выборе меняется только верхняя строка. */
 export function ChatsHeader({
-  chips, chipsRef, chipsHost, gallery = 'chats', heading = 'Диалоги', status, chipsLabel = 'Фильтр диалогов',
+  chips, chipsRef, chipsHost, scope = 'chats', heading = 'Диалоги', status, chipsLabel = 'Фильтр диалогов',
   leading, aside, inlineSearch, selection, stories,
 }: ChatsHeaderProps) {
-  const [themeOpen, setThemeOpen] = useState(false);
   const wasSelecting = useRef(false);
   const back = wasSelecting.current && !selection;
   useEffect(() => {
@@ -54,8 +49,8 @@ export function ChatsHeader({
       ) : (
         <div key="main" data-section-header={!leading || undefined} className={`nav-row chats-header__top task-pass-header__row${back ? ' chats-header__top--back' : ''}`}>
           {leading ?? (
-            <button type="button" className="chats-header__settings" aria-label="Настройки темы"
-              aria-haspopup="dialog" aria-expanded={themeOpen} onClick={() => setThemeOpen(true)}>
+            <button type="button" className="chats-header__settings" aria-label={scope === 'tests' ? 'Настройки диагностики' : scope === 'tasks' ? 'Настройки практики' : 'Настройки чатов'}
+              onClick={() => navigate(`/settings/${scope}`)}>
               <Settings aria-hidden="true" />
             </button>
           )}
@@ -78,20 +73,6 @@ export function ChatsHeader({
       {stories}
       {inlineSearch}
       {chips && (chipsHost ? createPortal(chipsRow, chipsHost) : chipsRow)}
-      {themeOpen && (
-        <Frame title="Тема приложения" onClose={() => setThemeOpen(false)} cancel="Готово">
-          <ThemePicker />
-          <button type="button" className="sheet__card header-gallery-link" onClick={() => {
-            setThemeOpen(false);
-            navigate(`/headers/${gallery}`);
-          }}>
-            <Panels aria-hidden="true" />
-            Варианты шапки
-            <span>10</span>
-            <Right aria-hidden="true" />
-          </button>
-        </Frame>
-      )}
     </header>
   );
 }

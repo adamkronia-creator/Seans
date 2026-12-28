@@ -389,3 +389,32 @@
     gap: var(--space-1);
   }
 }
+
+/* Список сохраняет отдельную область нажатия для избранного. */
+[data-pm] .catalog-library .catalog-list {
+  background: var(--glass-card);
+}
+
+.catalog-list .test-card {
+  padding-inline-end: calc(var(--page-gutter) + var(--size-touch));
+}
+
+.catalog-list .test-card__avatar {
+  overflow: clip;
+  border-radius: var(--radius-md);
+}
+
+.catalog-list .test-card__icon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.catalog-list .lib-card__favorite {
+  top: 50%;
+  right: var(--space-2);
+  translate: 0 -50%;
+}
+
+.catalog-list .lib-card--selected { background: var(--action-secondary); }
+.catalog-list .test-card__title { overflow-wrap: anywhere; }

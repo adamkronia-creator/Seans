@@ -1,0 +1,61 @@
+/* Меняем только текст для чтения. Шапки, навигация, время и счётчики
+   сохраняют размер. У результатов и бланков те же настройки, что у каталога. */
+:root[data-size-tests] :is([data-catalog='tests'], .test-document:not(.task-document)) {
+  --reading-delta: var(--size-delta-tests);
+}
+
+:root[data-size-tasks] :is([data-catalog='tasks'], .task-document) {
+  --reading-delta: var(--size-delta-tasks);
+}
+
+:root[data-size-chats] :is(.messages--dialogs, .chat__messages, .chat .composer) {
+  --reading-delta: var(--size-delta-chats);
+}
+
+:root[data-size-tests] :is([data-catalog='tests'] .library-page__list, [data-catalog='tests'] .hub-caption,
+  .test-document:not(.task-document) :is(.test-settings__scroll:not(.test-feed__page), [data-feed-part])),
+:root[data-size-tasks] :is([data-catalog='tasks'] .library-page__list, [data-catalog='tasks'] .hub-caption,
+  .task-document :is(.test-settings__scroll:not(.test-feed__page), [data-feed-part])),
+:root[data-size-chats] :is(.messages--dialogs .chat-item__body, .messages--dialogs .hub-caption, .chat__messages, .chat .composer) {
+  --font-size-md: calc(16px + var(--reading-delta));
+  --font-size-read: var(--font-size-md);
+  --font-size-name: calc(18px + var(--reading-delta));
+  --font-size-sm: calc(14px + var(--reading-delta));
+  --line-height-md: calc(var(--font-size-md) * 1.5);
+  --line-height-read: var(--line-height-md);
+  --line-height-name: calc(var(--font-size-name) * 1.35);
+  --line-height-sm: calc(var(--font-size-sm) * 1.4);
+  --type-body: 400 var(--font-size-md)/var(--line-height-md) var(--font-sans);
+  --type-headline: 600 var(--font-size-name)/var(--line-height-name) var(--font-sans);
+  --type-help: 400 var(--font-size-sm)/var(--line-height-sm) var(--font-sans);
+  --type-list-title: 600 var(--font-size-md)/1.3 var(--font-sans);
+  --type-list-preview: var(--type-help);
+}
+
+/* По мере увеличения текста оставляем больше места для подписи на плитке. */
+:root[data-size-tests] [data-catalog='tests'] .library-page__list.catalog-test-tiles:not(:empty),
+:root[data-size-tasks] [data-catalog='tasks'] .library-page__list.catalog-test-tiles:not(:empty) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(30%, var(--font-size-sm) * 7.5)), 1fr));
+}
+
+:root[data-size-tests] [data-catalog='tests'] .catalog-test-tiles .test-tile__badge,
+:root[data-size-tasks] [data-catalog='tasks'] .catalog-test-tiles .test-tile__badge {
+  max-width: 100%;
+  line-height: max(var(--space-6), var(--line-height-sm));
+  font-size: min(var(--font-size-sm), 13cqw);
+  padding-inline: var(--space-2);
+}
+
+/* При недостатке места значение переносится под название целиком. */
+:root[data-size-tasks] .task-document .ts-row:has(> .ts-select--settings) {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
+
+:root[data-size-tasks] .task-document .ts-row__label:has(+ .ts-select--settings) {
+  min-width: min-content;
+}
+
+:root[data-size-tasks] .task-document .ts-row > .ts-select--settings {
+  margin-inline-start: auto;
+}

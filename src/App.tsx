@@ -37,6 +37,11 @@ import { useEdgeBack } from './utils/edgeBack';
 import { LayerContext, type TabAction } from './utils/layer';
 import type { TransitionKind } from './utils/transition';
 
+const SectionSettingsPage = lazy(() => import('./pages/SectionSettings/SectionSettingsPage'));
+function settingsSection(path: string) {
+  return /^\/settings\/(tests|tasks|chats)$/.exec(path)?.[1] as FolderScope | undefined;
+}
+
 const HeaderGallery = lazy(() => import('./pages/HeaderGallery/HeaderGallery'));
 
 function headerGallerySection(path: string) {
@@ -85,8 +90,8 @@ const FOLDER_ROUTE = /^\/folder\/([^/]+)/;
 
 /** Куда вёл бы «назад» с этого адреса, если истории нет (открыли по прямой ссылке) */
 function parentOf(path: string): string | null {
-  const gallery = headerGallerySection(path);
-  if (gallery) return gallery === 'chats' ? '/' : `/${gallery}/`;
+  const scope = headerGallerySection(path) ?? settingsSection(path);
+  if (scope) return scope === 'chats' ? '/' : `/${scope}/`;
   // Мастер нового чата: шаг ведёт на предыдущий, первый — в список
   if (newStepOf(path)) {
     const steps: Record<NewStep, string> = { start: '/', group: '/new', 'group-info': '/new/group', channel: '/new', 'channel-type': '/new/channel', 'channel-members': '/new/channel/type' };
@@ -206,6 +211,16 @@ export default function App() {
 
   /** Что показывает адрес: ключ экрана и как его построить (строится один раз, пока экран на месте) */
   const resolve = (path: string, at: TabId): Resolved => {
+    const section = settingsSection(path);
+    if (section) return {
+      key: path,
+      pm: true,
+      build: () => (
+        <Suspense fallback={<main className="app__content" aria-busy="true" />}>
+          <SectionSettingsPage scope={section} onBack={() => goBack(parentOf(path) ?? '/')} />
+        </Suspense>
+      ),
+    };
     const gallery = headerGallerySection(path);
     if (gallery) return {
       key: path,

@@ -1,3 +1,4 @@
+import { useSectionSettings } from '../../data/sectionSettings';
 import { useDraft } from '../../data/chatSession';
 import { useTyping } from '../../data/chatStore';
 import type { Chat } from '../../data/chats';
@@ -34,13 +35,15 @@ interface ChatItemProps {
  * превью и справа счётчик непрочитанных или значок закрепа. Размер аватара, поля и высота строки заданы токенами сетки 4 в ChatItem.css.
  */
 export function ChatItem({ chat, onClick, onLongPress, selected = false, disabledReason, story }: ChatItemProps) {
+  const { previews } = useSectionSettings('chats');
+  const showPreview = previews || Boolean(disabledReason);
   const draft = useDraft(chat.id).trim();
   const typing = useTyping(chat.id);
   const alternate = chat.blocked ? null : draft
     ? <><span className="chat-item__draft">Черновик: </span>{draft}</>
     : typing ? <span className="chat-item__typing">печатает…</span> : null;
   const pinned = chat.favorites === true;
-  const cls = ['chat-item', chat.unread > 0 && 'chat-item--unread', pinned && 'chat-item--pinned', selected && 'chat-item--selected'].filter(Boolean).join(' ');
+  const cls = ['chat-item', !showPreview && 'chat-item--private', chat.unread > 0 && 'chat-item--unread', pinned && 'chat-item--pinned', selected && 'chat-item--selected'].filter(Boolean).join(' ');
   const { handlers, swallow } = useLongPress(onLongPress ? (el) => onLongPress(chat, el) : undefined);
   // «Избранное» — компактная строка без шеврона: без счётчика
   if (pinned) {
@@ -55,9 +58,9 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, disable
               <span className="chat-item__name">{chat.name}</span>
               {chat.time && <span key={chat.time} className="chat-item__time">{chat.time}</span>}
             </span>
-            <span className="chat-item__row chat-item__row--bottom">
+            {showPreview && <span className="chat-item__row chat-item__row--bottom">
               <span key={draft ? 'draft' : typing ? 'typing' : chat.lastMessage} className="chat-item__preview">{alternate ?? chat.lastMessage}</span>
-            </span>
+            </span>}
           </span>
         </button>
       </li>
@@ -91,8 +94,9 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, disable
             )}
           </span>
           <span key={chat.time} className="chat-item__time">{chat.time}</span>
+          {!showPreview && <Badge count={chat.unread} ariaLabel={`Непрочитанных: ${chat.unread}`} />}
         </span>
-        <span className="chat-item__row chat-item__row--bottom">
+        {showPreview && <span className="chat-item__row chat-item__row--bottom">
           <span key={draft ? 'draft' : typing ? 'typing' : chat.lastMessage} className="chat-item__preview">
             {disabledReason ?? alternate ?? <>
             {chat.outgoing && (
@@ -105,7 +109,7 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, disable
             </>}
           </span>
           <Badge key={chat.unread} count={chat.unread} ariaLabel={`Непрочитанных: ${chat.unread}`} />
-        </span>
+        </span>}
       </span>
     </button>
   );

@@ -70,7 +70,15 @@ def check_catalog(page, url):
     page.goto(url)
     catalog = page.locator('.catalog-library')
     listing = catalog.locator('.library-page__body .swipe-pager__page:not([inert]) > .library-page__page')
-    switch = catalog.locator('.catalog-layout')
+
+    def layout(label):
+        catalog.locator('.chats-header__settings').click()
+        page.get_by_role('group', name='Вид каталога').get_by_role('button', name=label, exact=True).click()
+        page.locator('.prefs-header').get_by_role('button', name='Назад').click()
+        expect(page).to_have_url(url)
+        expect(page.locator('.prefs')).to_have_count(0)
+        expect(catalog.locator('.chats-header__settings')).to_be_visible()
+
     tiles = listing.locator('.test-tile')
     expect(listing.locator('.test-card').first).to_be_visible()
     page.evaluate('document.fonts.ready')
@@ -83,14 +91,14 @@ def check_catalog(page, url):
     last = listing.locator('.lib-card[data-item]').last
     expect(last).to_be_in_viewport()
     bottom = last.bounding_box()['y']
-    for _ in range(2):
-        switch.click()
+    for mode in ('Плитки', 'Список', 'Карточки'):
+        layout(mode)
         expect(catalog.locator('.catalog-transition')).to_have_count(0)
     assert abs(last.bounding_box()['y'] - bottom) < 1
 
     listing.evaluate('el => el.scrollTop = 0')
     tabs.locator('.chip').get_by_text('Избранное', exact=True).click()
-    switch.click()
+    layout('Плитки')
     expect(tiles.first).to_be_in_viewport(ratio=1)
     expect(catalog.locator('.catalog-transition')).to_have_count(0)
     count = tiles.count()
@@ -102,6 +110,7 @@ def check_catalog(page, url):
     })""")
 
     # Отпускание после удержания не открывает материал, второе нажатие срабатывает сразу.
+    tiles.first.click(trial=True)
     box = tiles.first.bounding_box()
     page.mouse.move(box['x'] + 24, box['y'] + box['height'] / 2)
     page.mouse.down()

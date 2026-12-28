@@ -27,7 +27,7 @@ def check(page, base):
 
     for route, section, label in [('tests/', 'tests', 'Тесты'), ('tasks/', 'tasks', 'Задания'), ('', 'chats', 'Чаты')]:
         page.goto(base + route)
-        click('Настройки темы')
+        top.locator('.chats-header__settings').click()
         page.get_by_role('button', name='Варианты шапки').click()
         expect(page).to_have_url(base + 'headers/' + section)
         expect(gallery.locator('.hg-sections [aria-pressed=true]')).to_have_text(label)
@@ -49,8 +49,10 @@ def check(page, base):
         expect(cards.last).to_be_focused()
         assert listing.evaluate('el => el.scrollTop') == offset > 0
         click('Назад')
+        expect(page).to_have_url(base + 'settings/' + section)
+        click('Назад')
         expect(page).to_have_url(base + route)
-        expect(top.get_by_role('button', name='Настройки темы')).to_be_visible()
+        expect(top.locator('.chats-header__settings')).to_be_visible()
         expect(page.get_by_role('dialog')).to_have_count(0)
 
     page.goto(base + 'headers')

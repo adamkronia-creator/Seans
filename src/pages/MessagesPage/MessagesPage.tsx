@@ -1,3 +1,4 @@
+import { useSectionSettings } from '../../data/sectionSettings';
 import { openMatch } from '../../data/chatSession';
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type UIEvent } from 'react';
@@ -161,6 +162,7 @@ export function MessagesPage() {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const chats = useChats();
   const folders = useFolders('chats');
+  const { previews, unreadFirst } = useSectionSettings('chats');
   // Пока чипсы переставляют, страницы пейджера стоят в прежнем порядке (см. useFrozenWhile); чипсы показывают живой порядок
   const folderEditing = useFolderEditing('chats');
   const liveSections = useFolderSections('chats');
@@ -244,9 +246,12 @@ export function MessagesPage() {
   const lists = useMemo(() => filters.map((id) => {
     const members = id === 'all' ? null : new Set(folders.find((f) => f.id === id)?.ids);
     // Архивные чаты доступны в поиске по всем чатам.
-    return (folderMatches ?? chats).filter(chat => (!chat.archived || (folderMatches && id === 'all'))
+    const rows = (folderMatches ?? chats).filter(chat => (!chat.archived || (folderMatches && id === 'all'))
       && (!members || (!chat.favorites && members.has(chat.id))));
-  }), [chats, folders, filters, folderMatches]);
+    if (!unreadFirst || folderMatches) return rows;
+    const rank = (chat: Chat) => chat.pinned ? 0 : chat.unread > 0 ? 1 : 2;
+    return rows.sort((a, b) => rank(a) - rank(b));
+  }), [chats, folders, filters, folderMatches, unreadFirst]);
 
   // Поиск находит и публичные группы и каналы, в которых вас нет: по названию или адресу @имя
   const publicGroups = useAllGroups();
@@ -463,7 +468,7 @@ export function MessagesPage() {
         <SearchHub onClose={closeSearch} scope="chats" query={query} initial={recentChats}
           entries={[...(matchingChats ?? lists[filters.indexOf('all')]), ...found].map((chat) => ({
             id: chat.id, name: chat.name, short: chat.name.split(' ')[0], image: chat.avatar, unread: chat.unread,
-            note: messageMatches.get(chat.id) ?? searchStatus(chat, publicGroups.find((group) => group.chatId === chat.id)?.isPublic),
+            note: (previews ? messageMatches.get(chat.id) : undefined) ?? searchStatus(chat, publicGroups.find((group) => group.chatId === chat.id)?.isPublic),
             kind: chat.kind ?? (chat.favorites ? 'saved' : 'person'),
           }))}
           onOpen={(id) => {

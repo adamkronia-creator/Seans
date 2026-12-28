@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion } from '../../utils/swipe';
-import type { CatalogLayout } from './CatalogLayoutSwitch';
+import type { CatalogLayout } from '../../data/sectionSettings';
 
 const easing = 'cubic-bezier(.25,.8,.25,1)';
 const items = (page: HTMLElement) => Array.from(page.querySelectorAll<HTMLElement>('.lib-card[data-item]'));
@@ -85,26 +85,30 @@ function animateLayout(page: HTMLElement, photos: ReturnType<typeof snapshot>['p
   return stop;
 }
 
-export function useCatalogLayout(root: RefObject<HTMLElement>) {
-  const [layout, setLayout] = useState<CatalogLayout>('cards');
+export function useCatalogLayout(root: RefObject<HTMLElement>, preferred: CatalogLayout) {
+  const [layout, setLayout] = useState(preferred);
   const pending = useRef<ReturnType<typeof snapshot>[]>([]);
   // Своя позиция в каждом разделе. Если сетку не прокручивали, возвращаемся ровно к исходной строке.
-  const positions = useRef(new WeakMap<HTMLElement, { cards: number; tiles: number }>());
-  const change = (next: CatalogLayout) => {
-    if (root.current && isWhiteBackground()) {
-      const animate = !reducedMotion();
+  const positions = useRef(new WeakMap<HTMLElement, Partial<Record<CatalogLayout, number>>>());
+  const previous = useRef(layout);
+  useLayoutEffect(() => {
+    if (preferred === layout) return;
+    if (root.current) {
+      const animate = isWhiteBackground() && !reducedMotion() && !root.current.closest('[inert]');
       pending.current = Array.from(root.current.querySelectorAll<HTMLElement>('.library-page__page'),
         page => snapshot(page, animate));
     }
-    setLayout(next);
-  };
+    setLayout(preferred);
+  }, [root, preferred, layout]);
   useLayoutEffect(() => {
     let stop: (() => void) | undefined;
     for (const { page, first, photos, scroll } of pending.current) {
       if (!first || !page.contains(first)) continue;
       const saved = positions.current.get(page);
-      if (layout === 'cards' && saved?.tiles === scroll) {
-        page.scrollTop = saved.cards;
+      const positionsAtScroll = saved?.[previous.current] === scroll ? saved : {};
+      const restored = positionsAtScroll[layout];
+      if (restored !== undefined) {
+        page.scrollTop = restored;
       } else if (!scroll) {
         page.scrollTop = 0;
       } else {
@@ -112,11 +116,12 @@ export function useCatalogLayout(root: RefObject<HTMLElement>) {
         const offset = first.getBoundingClientRect().top - page.getBoundingClientRect().top;
         page.scrollTop += offset - inset;
       }
-      if (layout === 'tiles') positions.current.set(page, { cards: scroll, tiles: page.scrollTop });
-      if (!page.closest('[inert]') && !reducedMotion()) stop = animateLayout(page, photos);
+      positions.current.set(page, { ...positionsAtScroll, [previous.current]: scroll, [layout]: page.scrollTop });
+      if (photos.size && !page.closest('[inert]') && !reducedMotion()) stop = animateLayout(page, photos);
     }
+    previous.current = layout;
     pending.current = [];
     return stop;
   }, [layout]);
-  return { layout, change };
+  return layout;
 }

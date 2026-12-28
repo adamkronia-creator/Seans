@@ -188,7 +188,7 @@
   margin-inline-start: calc(-1 * var(--space-1) / 2);
 }
 
-:root[data-bg='white'] [data-pm] [data-section-header] .catalog-layout {
+:root[data-bg='white'] [data-pm] [data-section-header] .catalog-folders {
   width: var(--size-touch);
   height: var(--size-touch);
   margin-inline-end: var(--arrow-inset);

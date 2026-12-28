@@ -21,6 +21,8 @@ import './styles/navigation.css';
 import './styles/chips.css';
 import './styles/startup.css';
 import './styles/night-theme.css';
+import './styles/reading-size.css';
+import { initSectionSettings } from './data/sectionSettings';
 import { initAppearance, isWhiteBackground } from './utils/appearance';
 import { installHoverTitles } from './utils/hoverTitles';
 import { installInertiaScroll } from './utils/inertiaScroll';
@@ -31,6 +33,7 @@ import { installPressEffect } from './utils/pressEffect';
 // на компьютере у кнопок со значком появляются подсказки при наведении
 // Фон: вариант, размытие и цвет текста (utils/appearance.ts)
 initAppearance();
+initSectionSettings();
 installPressEffect();
 installInertiaScroll();
 installHoverTitles();
