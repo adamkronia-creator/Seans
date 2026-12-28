@@ -4,7 +4,7 @@ import { EmptyState } from '../EmptyState/EmptyState';
 import { IconSearch, IconTabTests } from '../icons';
 import { findClientResult } from '../../data/clientResults';
 import type { ConclusionData } from '../../data/conclusions';
-import { WHITE_TESTS, SMOL_GLASS_ID } from '../../data/library';
+import { LIBRARY } from '../../data/library';
 import { testBlank } from '../../data/testBlank';
 import { useSelfResult } from '../../data/selfTest';
 import { useBackHandler } from '../../utils/backHandler';
@@ -18,7 +18,6 @@ import './TestSettings.css';
 import './TestSettings.pm.css';
 import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
-import './SmolGlass.css';
 
 interface TestResultProps {
   resultId: string;
@@ -47,8 +46,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   const closeDetail = onBack;
   // Жест «назад» из бланка ведёт к заключению, как кнопка в шапке
   useBackHandler(inBlank, closeDetail);
-  const glass = own?.runKey === SMOL_GLASS_ID;
-  const test = result && WHITE_TESTS.find((t) => t.id === (glass ? SMOL_GLASS_ID : result.testId));
+  const test = result && LIBRARY.find((t) => t.id === result.testId);
 
   if (!result || !test) {
     return (
@@ -65,7 +63,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   const openBlank = blank ? () => openPanel({ ...panel, detail: true }) : undefined;
   if (inBlank && blank && result.answers) {
     return (
-      <section data-smol-glass={glass || undefined} className="test-settings test-settings--compact test-document result-document">
+      <section className="test-settings test-settings--compact test-document result-document">
         <TestWallpaper testId={result.testId} />
         <TestHeader test={test} status="Бланк тестирования" onBack={closeDetail} />
         <div className="test-settings__scroll" key="blank">
@@ -77,7 +75,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
 
   if (!data) {
     return (
-      <section data-smol-glass={glass || undefined} className="test-settings test-settings--compact test-document result-document">
+      <section className="test-settings test-settings--compact test-document result-document">
         <TestWallpaper testId={result.testId} />
         <TestHeader test={test} status="Заключение" onBack={onBack} />
         <MaterialLinks onBlank={openBlank} />
@@ -87,7 +85,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
   }
 
   return (
-    <section data-smol-glass={glass || undefined} className="test-settings test-settings--compact test-document result-document">
+    <section className="test-settings test-settings--compact test-document result-document">
       <TestWallpaper testId={result.testId} />
       <TestConclusion previous={own?.previous} data={data} form={result.form} report={{ test, result: true, onBack, position }}
         onOpenBlank={openBlank} />

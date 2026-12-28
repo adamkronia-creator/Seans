@@ -20,7 +20,7 @@
 }
 
 /* Тень повторяет контур SVG или внутренней маски, без цветной подложки. */
-:root[data-bg='white'] [data-pm] :is([data-symbol], .ts-row__icon[data-icon], .nc-actions .nc-icon, .material-icon) {
+:root[data-bg='white'] [data-pm] :is([data-symbol], .ts-row__icon[data-icon], .nc-actions .nc-icon, .material-icon[data-kind='variant']) {
   --glow-strength: 48%;
   filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--icon-glow) var(--glow-strength), transparent));
   &[data-on='false'] { --glow-strength: 32%; }

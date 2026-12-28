@@ -4,15 +4,6 @@
   --list-copy-gap: calc(var(--space-1) / 2);
   --material-cover-ratio: 16 / 9;
   --material-gap: var(--prose-inset);
-  /* Текст на светлом стекле. Непрозрачные цвета не зависят от оттенка обоев. */
-  --glass-text-heading: #152023;
-  --glass-text-body: #273336;
-  --glass-text-secondary: #3c4c51;
-  --glass-text-caption: #4b595e;
-  --glass-text-link: #09558e;
-  --glass-text-selected: #075e48;
-  --glass-text-disabled: #697575;
-
   --body-bg: var(--palette-white);
   --action-primary: var(--palette-blue);
   --color-accent: var(--action-primary);
@@ -139,18 +130,25 @@
   }
 
   .nc-actions .nc-icon, .material-icon {
-    width: var(--size-icon-lg);
-    height: var(--size-icon-lg);
-    border-radius: 0;
-    background: none;
     mask: none;
 
     &::before {
       content: '';
       width: var(--size-icon-lg);
       height: var(--size-icon-lg);
-      background: linear-gradient(135deg, var(--icon-from), var(--icon-to));
+      background: var(--palette-white);
       mask: var(--row-icon) center / contain no-repeat;
+    }
+  }
+
+  .nc-actions .nc-icon, .material-icon[data-kind='variant'] {
+    width: var(--size-icon-lg);
+    height: var(--size-icon-lg);
+    border-radius: 0;
+    background: none;
+
+    &::before {
+      background: linear-gradient(135deg, var(--icon-from), var(--icon-to));
     }
   }
 

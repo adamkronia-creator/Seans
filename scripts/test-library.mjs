@@ -25,7 +25,6 @@ const built = esbuild.buildSync({
       export * from './src/utils/searchIndex';
       export * from './src/data/library';
       export * from './src/data/libraryMeta';
-      export { testSettings, testCardDescription } from './src/data/testSettings';
       export * from './src/data/libraryQuery';
       export { TASKS } from './src/data/taskContent';
       export { completedSteps, taskFill } from './src/data/taskProgress';
@@ -93,7 +92,7 @@ const findTests = (query, filters, sort) => ids(tests, allTests, view(query, fil
 const findTasks = (query, filters, sort) => ids(tasks, allTasks, view(query, filters, sort));
 
 test('у каждого материала светлой библиотеки есть обложка, плитка и аватар', () => {
-  for (const { id } of [...lib.WHITE_TESTS, ...TASK_LIBRARY]) {
+  for (const { id } of [...LIBRARY, ...TASK_LIBRARY]) {
     for (const format of ['covers', 'squares', 'avatars']) {
       const file = path.join(root, 'src/assets/light', format, id + '.webp');
       assert.ok(fs.statSync(file).size > 0, file);
@@ -101,18 +100,8 @@ test('у каждого материала светлой библиотеки �
   }
 });
 
-test('светлый прототип СМОЛ доступен отдельно и сохраняет параметры методики', () => {
-  const original = LIBRARY.find(item => item.id === 'smol');
-  const copy = lib.WHITE_TESTS.find(item => item.id === 'smol-glass');
-  assert.equal(copy.prototypeOf, original);
-  assert.ok(!allTests.includes(copy.id));
-  assert.deepEqual(describe('test', copy), describe('test', original));
-  assert.equal(lib.testSettings(copy), lib.testSettings(original));
-  assert.equal(lib.testCardDescription(copy.id), original.catalogDescription);
-  const catalog = catalogOf('test', lib.WHITE_TESTS);
-  const scope = lib.WHITE_TESTS.map(item => item.id);
-  assert.deepEqual(ids(catalog, scope, view('стекло')), [copy.id]);
-  assert.deepEqual(ids(catalog, scope, view('смол')).sort(), [original.id, copy.id]);
+test('поиск СМОЛ возвращает одну методику', () => {
+  assert.deepEqual(findTests('смол'), ['smol']);
 });
 
 test('основа слова: формы одного слова сходятся', () => {

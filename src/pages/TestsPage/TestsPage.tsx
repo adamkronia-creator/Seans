@@ -1,5 +1,5 @@
 import { isWhiteBackground } from '../../utils/appearance';
-import { LIBRARY, WHITE_TESTS, setFavorites, setPinned, useFavorites, usePinned } from '../../data/library';
+import { LIBRARY, setFavorites, setPinned, useFavorites, usePinned } from '../../data/library';
 import { navigate } from '../../router';
 import { LibraryPage } from '../LibraryPage/LibraryPage';
 
@@ -11,7 +11,7 @@ export function TestsPage() {
       chatLike
       title="Диагностика"
       searchPlaceholder="Поиск по тестам"
-      items={isWhiteBackground() ? WHITE_TESTS : LIBRARY}
+      items={LIBRARY}
       favorites={useFavorites()}
       pinned={usePinned()}
       onSetFavorites={setFavorites}

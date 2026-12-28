@@ -80,10 +80,7 @@ export interface LibraryItem<C extends string = string> {
   categories: C[];
 }
 
-export interface LibraryTest extends LibraryItem<TestCategory> {
-  /** Визуальный прототип использует исходную методику и собственный черновик. */
-  prototypeOf?: LibraryTest;
-}
+export type LibraryTest = LibraryItem<TestCategory>;
 
 // Библиотека всех тестов приложения; порядок как в макете
 export const LIBRARY: LibraryTest[] = [
@@ -100,11 +97,6 @@ export const LIBRARY: LibraryTest[] = [
   { id: '5pfq', title: 'Пятифакторный опросник личности', abbr: '5PFQ', description: 'Оценка факторов личности', catalogDescription: 'Комплексная диагностика личности на основе пяти свойств характера с полярными проявлениями', catalogCover: pfqCover, icon: pfqIcon, tint: '#FFC1CC', categories: ['training'] },
   { id: 'scl90', title: 'Симптоматический опросник', abbr: 'SCL-90', description: 'Клиническая симптоматика', catalogDescription: 'Комплексная диагностика и оценка психологической и соматической симптоматики', catalogCover: scl90Cover, icon: scl90Icon, tint: '#FF9BAA', categories: ['svo'] },
 ];
-
-export const SMOL_GLASS_ID = 'smol-glass';
-export const WHITE_TESTS = LIBRARY.flatMap(test => test.id === 'smol'
-  ? [test, { ...test, id: SMOL_GLASS_ID, title: 'СМОЛ · Стекло', abbr: 'Стекло', prototypeOf: test }]
-  : [test]);
 
 // ——— Избранное: сердечко на карточке включает и выключает элемент ———
 

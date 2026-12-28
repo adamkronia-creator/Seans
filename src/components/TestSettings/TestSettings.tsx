@@ -12,7 +12,7 @@ import { OptionHelp } from '../OptionHelp/OptionHelp';
 import { HelpContext } from '../OptionHelp/HelpScenes';
 import { PreviewSheet, SendSheet } from './SendSheet';
 import { sendTest } from '../../data/sendMaterials';
-import { SMOL_GLASS_ID, type LibraryTest } from '../../data/library';
+import type { LibraryTest } from '../../data/library';
 import { DEFAULT_SENT_OPTIONS, type Message } from '../../data/messages';
 import { MESSAGE_LIMIT, testSettings } from '../../data/testSettings';
 import { testBlank } from '../../data/testBlank';
@@ -36,7 +36,6 @@ import './TestSettings.css';
 import './TestSettings.pm.css';
 import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
-import './SmolGlass.css';
 
 type Svg = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -261,18 +260,16 @@ export function SettingChoice<T extends string>({ Icon, label, hint, value, opti
  * Экран «Настройка теста»: шапка с названием и сердечком, описание, шкалы, параметры,
  * сообщение клиенту, переключатели и кнопка «Пройти или отправить» над нижней панелью.
  */
-export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettingsProps) {
-  const test = entry.prototypeOf ?? entry;
-  const glass = entry.id === SMOL_GLASS_ID;
+export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) {
   const data = testSettings(test);
   const sentOptions = sent ? (sent.testOptions ?? DEFAULT_SENT_OPTIONS) : undefined;
   const locked = Boolean(sent);
   // Тест, отправленный себе, открывается сразу прохождением, как у клиента; «назад» возвращает в чат
-  const [passRequest] = useState(() => getPendingPass(entry.id));
+  const [passRequest] = useState(() => getPendingPass(test.id));
   useLayoutEffect(() => {
     if (passRequest) consumePass(passRequest);
   }, [passRequest]);
-  const draft = sent || passRequest ? undefined : getRun(entry.id).settings;
+  const draft = sent || passRequest ? undefined : getRun(test.id).settings;
   const [form, setForm] = useState(sentOptions?.form ?? (passRequest?.form || draft?.form || data.forms?.[0] || ''));
   const [message, setMessage] = useState(sent ? sent.text : data.message);
   const [messageOn, setMessageOn] = useState(sent ? sent.text.trim() !== '' : true);
@@ -305,7 +302,7 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
   const deliver = (id: string) => sendTest(id, test.id, messageOn ? message : '', {
     blind, ...completionOptions(completion), saveBlank, shuffle, ...(data.forms ? { form } : {}),
   });
-  const testUrl = `${window.location.href.split('#')[0]}#/tests/${entry.id}`;
+  const testUrl = `${window.location.href.split('#')[0]}#/tests/${test.id}`;
 
   // Закрываем лист вместе с появлением инструкции, чтобы между «Пройти»
   // и «Начать» не успела мелькнуть кнопка отправки.
@@ -318,7 +315,7 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
   const openConclusion = () => (conclusion ? openView('conclusion') : notify('Пример заключения этого теста пока недоступен'));
   const openBlank = () => (blank ? openView('blank') : notify('Бланк этого теста пока недоступен'));
   // Жест «назад» из результата, бланка, заключения или прохождения ведёт к настройкам, как кнопка в шапке
-  const runKey = passRequest ? JSON.stringify([chatId, passRequest.runKey]) : entry.id;
+  const runKey = passRequest ? JSON.stringify([chatId, passRequest.runKey]) : test.id;
   const [leaving, setLeaving] = useState(false);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
   const stepBack = () => {
@@ -360,7 +357,7 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
   const header = (progress?: TestProgress) => (
     <TestHeader
       progress={progress}
-      test={entry}
+      test={test}
       client={live ? { blind: passRequest?.blind, title: passRequest?.blindTitle } : undefined}
       status={view === 'blank' ? 'Бланк тестирования' : progress ? 'Прохождение' : 'Завершение'}
       onBack={stepBack}
@@ -369,14 +366,14 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
 
   return (
     <HelpContext.Provider value={{ test, blank: blank ?? null, conclusion: conclusion ?? null, form, testForms: data.forms, formDetails: formHint(test.id), duration: data.duration }}>
-    <section data-smol-glass={glass || undefined} data-reading={view !== 'settings' || undefined} data-saving={leaving || undefined} className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
+    <section data-reading={view !== 'settings' || undefined} data-saving={leaving || undefined} className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
       <TestWallpaper testId={live && passRequest?.blind ? undefined : test.id} />
       {view !== 'settings' && view !== 'conclusion' && (view !== 'pass' || !blank) && header()}
 
       {view === 'pass' && blank ? (
         <TestPass
           header={header}
-          material={live && passRequest?.blind ? undefined : entry}
+          material={live && passRequest?.blind ? undefined : test}
           runKey={runKey}
           testId={test.id}
           blank={blank}
@@ -393,7 +390,7 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
           }}
         />
       ) : view === 'conclusion' && conclusion ? (
-        <TestConclusion data={conclusion} form={form} report={{ test: entry, onBack: stepBack, position: reportPosition }} />
+        <TestConclusion data={conclusion} form={form} report={{ test, onBack: stepBack, position: reportPosition }} />
       ) : view === 'blank' && blank ? (
         <div className="test-settings__scroll ts-material-page" data-blank-actions={showActions || undefined} key="blank">
           <TestBlank data={blank} />
@@ -401,7 +398,7 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
       ) : (
       <>
       <TestSettingsFeed
-        test={entry}
+        test={test}
         locked={locked}
         position={feedPosition}
         onBack={onBack}
@@ -484,7 +481,7 @@ export function TestSettings({ test: entry, chatId, sent, onBack }: TestSettings
       )}
       {sheet === 'preview' && blank && (
         <PreviewSheet title={test.title} onClose={() => setSheet(null)}>
-          <TestPreview glass={glass} onClose={() => setSheet(null)} test={entry} blank={blank} blind={blind} {...completionOptions(completion)} duration={data.duration} message={messageOn ? message : ''} screen />
+          <TestPreview onClose={() => setSheet(null)} test={test} blank={blank} blind={blind} {...completionOptions(completion)} duration={data.duration} message={messageOn ? message : ''} screen />
         </PreviewSheet>
       )}
       {sheet === 'send' && view !== 'pass' && (

@@ -10,10 +10,9 @@ import { ScreenSkeleton } from '../Skeleton/Skeleton';
 const Loaded = lazy(() => import('./TestSettings').then((m) => ({ default: m.TestSettings })));
 
 export function TestSettings(props: ComponentProps<typeof Loaded>) {
-  const method = props.test.prototypeOf ?? props.test;
   return (
     <Suspense fallback={<ScreenSkeleton settings={!props.sent && !getPendingPass(props.test.id)}
-      material={{ kind: 'test', id: method.id, forms: testSettings(method).forms?.length ?? 0 }} />}>
+      material={{ kind: 'test', id: props.test.id, forms: testSettings(props.test).forms?.length ?? 0 }} />}>
       <Loaded {...props} />
     </Suspense>
   );

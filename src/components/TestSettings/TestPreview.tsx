@@ -38,7 +38,6 @@ interface TestPreviewProps extends Completion {
   bare?: boolean;
   /** Предпросмотр в окне: без вкладок этапов, вопросов не больше первых пяти */
   screen?: boolean;
-  glass?: boolean;
   /** «Отмена» в шапке экрана (предпросмотр в окне) */
   onClose?: () => void;
 }
@@ -52,8 +51,7 @@ interface TestPreviewProps extends Completion {
 /** Сколько первых вопросов показывает предпросмотр в окне: остальные устроены так же */
 export const PREVIEW_QUESTIONS = 5;
 
-export function TestPreview({ test, blank: fullBlank, blind, result, completionText, duration, message = '', initialStage = 'start', bare, screen, glass, onClose }: TestPreviewProps) {
-  const method = test.prototypeOf ?? test;
+export function TestPreview({ test, blank: fullBlank, blind, result, completionText, duration, message = '', initialStage = 'start', bare, screen, onClose }: TestPreviewProps) {
   const blank = screen ? { ...fullBlank, questions: fullBlank.questions.slice(0, PREVIEW_QUESTIONS) } : fullBlank;
   // Номер слепого теста в предпросмотре: время открытия настроек; у настоящего теста он ставится при отправке
   const [title] = useState(() => blindTitle());
@@ -112,8 +110,8 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
           </div>
         )}
 
-        <div className="tp__phone test-document" data-smol-glass={glass || undefined} data-hscroll>
-          <TestWallpaper testId={blind ? undefined : method.id} />
+        <div className="tp__phone test-document" data-hscroll>
+          <TestWallpaper testId={blind ? undefined : test.id} />
           <TestHeader onBack={onClose} test={test} client={{ blind, title }} status={stage === 'end' ? 'Завершение' : 'Прохождение'}
             progress={stage === 'end' ? undefined : {
               at: stage === 'start' ? 0 : index + 1, total, answered,
@@ -135,7 +133,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
                 onPick={onPick}
               />
             )}
-            {stage === 'end' && <TestDone material={blind ? undefined : test} data={conclusionFor(method.id)} preview result={result} completionText={completionText} />}
+            {stage === 'end' && <TestDone material={blind ? undefined : test} data={conclusionFor(test.id)} preview result={result} completionText={completionText} />}
           </div>
 
           {stage !== 'end' && (

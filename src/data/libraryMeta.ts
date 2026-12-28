@@ -519,8 +519,7 @@ export function parseAge(text?: string): number | undefined {
   return m ? Number(m[1]) : undefined;
 }
 
-function describeTest(entry: LibraryTest): Described {
-  const item = entry.prototypeOf ?? entry;
+function describeTest(item: LibraryTest): Described {
   const meta = TEST_META[item.id];
   const s = testSettings(item);
   const minutes = parseMinutes(s.duration);
