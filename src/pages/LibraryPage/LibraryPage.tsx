@@ -1,4 +1,3 @@
-import { navigate } from '../../router';
 import { materialAvatar, materialCover } from '../../utils/materialArt';
 import { RemovalDock } from '../../components/FolderMenu/FolderRemoval';
 import { getFolder } from '../../data/folders';
@@ -278,15 +277,6 @@ function LibraryList(p: ListProps) {
     <div ref={scroller} className="library-page__page" data-material-feed={illustratedFeed && total > 0 ? '' : undefined} data-filter-removal={p.animateFilterRemoval ? '' : undefined}>
       {p.searchRow}
       {(ctx.scope.length > 0 || marked) && <ResultsBar tokens={p.tokens} onResetFilters={p.onResetFilters} notes={notes} />}
-      {catalog.kind === 'test' && section === 'all' && !p.selecting && !p.typed && !p.tokens.length && (
-        <button className="smol-entry" onClick={() => navigate('/tests/smol-prototype', 'forward')}>
-          СМОЛ <span>Прототип</span>
-          <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-            <circle cx="16" cy="16" r="16" fill="white" fillOpacity=".92" />
-            <path d="M13 10l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </button>
-      )}
       {cards}
       {empty}
       {shown < total && <div ref={more} className="library-page__more" aria-hidden="true" />}
