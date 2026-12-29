@@ -23,16 +23,12 @@
 }
 
 /* Мягкая тень повторяет цвет значка. */
-:root[data-bg='white'] :is(.profile-portrait__row .profile__side-btn, .profile-portrait__camera),
+:root[data-bg='white'] :is(.ct__action-icon, .profile-portrait__row .profile__side-btn, .profile-portrait__camera),
+.task-pin,
+:is(.library-page, .library-match) .task-heart.is-filled,
 .material-icon,
 .tabbar__item[aria-current] .tabbar__icon:has(.tabbar__glyph) {
   filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--icon-glow, var(--accent-gradient-from)) 24%, transparent));
-}
-
-.tabbar__create {
-  --shadow-floating-action:
-    0 6px 16px color-mix(in srgb, var(--accent-gradient-to) 26%, transparent),
-    0 2px 5px color-mix(in srgb, var(--accent-gradient-from) 12%, transparent);
 }
 
 /* В чате и нижнем меню одинаковая основная кнопка. */
@@ -45,7 +41,9 @@
   font-size: var(--size-icon);
   background: var(--accent-gradient-circle);
   border: 1px solid var(--palette-white);
-  box-shadow: var(--shadow-floating-action);
+  box-shadow:
+    0 6px 16px color-mix(in srgb, var(--accent-gradient-to) 26%, transparent),
+    0 2px 5px color-mix(in srgb, var(--accent-gradient-from) 12%, transparent);
 }
 
 /* Действия внутри строк. Область касания выступает за заливку на 8 px. */

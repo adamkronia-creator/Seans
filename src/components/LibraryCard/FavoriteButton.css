@@ -42,6 +42,7 @@
 }
 
 .task-heart {
+  --icon-glow: var(--palette-pink);
   display: block;
   width: var(--favorite-icon-size, var(--size-icon-lg));
   height: var(--favorite-icon-size, var(--size-icon-lg));

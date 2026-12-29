@@ -11,7 +11,8 @@
 
 /* В строках с иконками оставляем по 12 px с каждой стороны разделителя. */
 .task-settings__panel:has(.ts-rows),
-.task-settings__panel.test-description {
+.task-settings__panel.test-description,
+.task-document .task-settings__panel:has(.task-settings__prose) {
   --prose-gap: var(--space-3);
   --task-option-divider-gap: var(--prose-gap);
 }

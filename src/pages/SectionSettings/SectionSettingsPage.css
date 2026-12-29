@@ -279,6 +279,7 @@
   height: var(--space-8);
   border-radius: var(--space-2);
   background: linear-gradient(135deg, var(--from), var(--to));
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--to) 22%, transparent);
   color: var(--palette-white);
   font-size: var(--size-icon);
 }

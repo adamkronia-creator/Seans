@@ -103,6 +103,7 @@
 
 /* Solar Bold, тот же силуэт, что в меню выбора. */
 .task-pin {
+  --icon-glow: #9f6af3;
   display: block;
   width: var(--size-icon-lg);
   height: var(--size-icon-lg);
