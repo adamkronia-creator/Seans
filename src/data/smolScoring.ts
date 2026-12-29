@@ -65,9 +65,9 @@ const T_MAX = 110;
 
 /** Границы достоверности профиля (Т-баллы): выше них ответы считаются сомнительными */
 const VALIDITY_LIMITS: { code: 'L' | 'F' | 'K'; limit: number; reason: string }[] = [
-  { code: 'L', limit: 70, reason: 'L выше 70 — склонность давать социально желательные ответы' },
-  { code: 'F', limit: 80, reason: 'F выше 80 — ответы могли быть случайными или сильно преувеличивать трудности' },
-  { code: 'K', limit: 70, reason: 'K выше 70 — выраженная защитная установка' },
+  { code: 'L', limit: 70, reason: 'L выше 70 — в ответах почти нет упоминаний обычных слабостей' },
+  { code: 'F', limit: 80, reason: 'F выше 80 — важно уточнить самочувствие и то, как человек понял вопросы' },
+  { code: 'K', limit: 70, reason: 'K выше 70 — возможна сдержанность в описании трудностей' },
 ];
 
 interface SmolScores {
@@ -103,8 +103,8 @@ export function scoreSmol(answers: ReadonlyArray<number | undefined>, female: bo
 
   const issues = VALIDITY_LIMITS.filter(({ code, limit }) => t[code] > limit).map(({ reason }) => reason);
   const validity = issues.length
-    ? { ok: false, text: `Профиль требует осторожной интерпретации: ${issues.join('; ')}.` }
-    : { ok: true, text: 'Ответы согласованы — профиль можно интерпретировать.' };
+    ? { ok: false, text: `Выводы по основным шкалам требуют уточнения. ${issues.join('. ')}.` }
+    : { ok: true, text: 'Контрольные показатели в допустимых пределах. Результаты можно обсуждать с учётом обстоятельств заполнения.' };
 
   return { raw, corrected, t, validity };
 }

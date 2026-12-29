@@ -27,6 +27,7 @@ const built = esbuild.buildSync({
       export { findClientResult } from './src/data/clientResults';
       export * from './src/data/waiting';
       export * from './src/data/resultGlance';
+      export { conclusionFromAnswers } from './src/data/testScoring';
       export { conclusionFor, levelsOf } from './src/data/conclusions';
     `,
     resolveDir: root,
@@ -213,12 +214,29 @@ test('в заключениях есть описания шкал и текст
     for (const scale of data.scales) {
       const key = id + '/' + scale.code;
       assert.ok(scale.about.trim(), key);
-      if (!scale.leveled) continue;
+      if (!scale.leveled) {
+        assert.deepEqual(Object.keys(data.interpretation[scale.code] ?? {}), [], key);
+        continue;
+      }
       const profile = scale.group === 'extra' && data.extra ? { ...data, ...data.extra } : data;
+      const leads = new Set();
       for (const { key: band } of lib.levelsOf(profile, scale)) {
         const paragraphs = data.interpretation[scale.code]?.[band];
-        assert.ok(paragraphs?.length && paragraphs.every(text => text.trim()), key + '/' + band);
+        assert.ok(paragraphs?.length >= 2 && paragraphs.every(text => text.trim()), key + '/' + band);
+        assert.ok(!leads.has(paragraphs[0]), key + '/' + band);
+        leads.add(paragraphs[0]);
       }
+    }
+  }
+});
+
+test('предупреждение в PHQ-9 и SCL-90 зависит от отдельного ответа даже при минимальной сумме', () => {
+  for (const [id, length, item, max] of [['phq9', 9, 9, 3], ['scl90', 90, 15, 4]]) {
+    const answers = Array(length).fill(0);
+    for (let value = 0; value <= max; value++) {
+      answers[item - 1] = value;
+      const result = lib.conclusionFromAnswers(id, answers, 'Единая', lib.conclusionFor(id).info);
+      assert.equal(Boolean(result.alert), value > 0, id + '/' + value);
     }
   }
 });
