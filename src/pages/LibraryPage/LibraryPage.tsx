@@ -1,3 +1,6 @@
+import { useLayer } from '../../utils/layer';
+import { loadTestSettings } from '../../components/TestSettings/TestSettingsLazy';
+import { loadTaskSettings } from '../../components/TestSettings/TaskSettingsLazy';
 import { materialAvatar, catalogCover } from '../../utils/materialArt';
 import { RemovalDock } from '../../components/FolderMenu/FolderRemoval';
 import { getFolder } from '../../data/folders';
@@ -297,6 +300,23 @@ function LibraryList(p: ListProps) {
  * Состояние лежит в libraryView.ts, поэтому после открытия теста запрос и фильтры на месте.
  */
 export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, pinned, onSetFavorites, onSetPinned, onOpen, labels, chatLike }: LibraryPageProps) {
+  const { top } = useLayer();
+  // После отрисовки активной библиотеки готовим только её экран настроек. При экономии трафика ждём нажатия.
+  useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (!top || connection?.saveData) return;
+    const prepare = () => {
+      const load = kind === 'test' ? loadTestSettings : loadTaskSettings;
+      void load().catch(() => undefined);
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const idle = window.requestIdleCallback(prepare);
+      return () => window.cancelIdleCallback(idle);
+    }
+    const timer = window.setTimeout(prepare, 150);
+    return () => window.clearTimeout(timer);
+  }, [top, kind]);
+
   const catalogDesign = Boolean(chatLike);
   // В обеих темах доступны одинаковые фильтры, подсказки и вкладки.
   const lightSearch = catalogDesign;

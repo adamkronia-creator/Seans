@@ -242,6 +242,27 @@ def check_contact(browser, url):
     page.close()
 
 
+def check_client_activity(browser, base):
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
+                            reduced_motion='reduce')
+    page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
+    top = page.locator('.screen[data-layer=top]')
+    page.goto(base + 'chat/maxim')
+    expect(top.locator('.chat__messages')).to_be_visible()
+    for label, region in [('Задания', 'Статусы заданий'), ('История', 'Фильтр событий'),
+                          ('Опросники', 'Статусы опросников')]:
+        top.get_by_role('button', name='Меню чата', exact=True).tap()
+        top.get_by_role('menu').get_by_text(label, exact=True).tap()
+        expect(top.get_by_role('group', name=region)).to_be_visible()
+    top.get_by_role('group', name='Статусы опросников').get_by_text('Завершены', exact=True).tap()
+    card = top.locator('.chat-activity-card[data-kind=test]').filter(has_text='21.09.2026').first
+    expect(card.locator('.chat-activity-card__scales')).to_be_visible()
+    card.locator('.test-card').tap()
+    page.wait_for_url('**/#/chat/maxim/result/maxim-smol')
+    expect(top.locator('.result-document .test-feed__page').first).to_be_visible()
+    page.close()
+
+
 def check_midnight(browser, base):
     page = browser.new_page(viewport={'width': 390, 'height': 844}, timezone_id='UTC',
                             is_mobile=True, has_touch=True, reduced_motion='reduce')
@@ -276,6 +297,7 @@ if __name__ == '__main__':
         check_messages(page)
         check_emoji(page)
         check_contact(browser, f'http://127.0.0.1:{server.server_port}/#/chat/maxim')
+        check_client_activity(browser, f'http://127.0.0.1:{server.server_port}/#/')
         check_midnight(browser, f'http://127.0.0.1:{server.server_port}/#/')
         assert not errors, errors
         browser.close()

@@ -4,7 +4,7 @@ import { MESSAGE_LIMIT } from '../../data/testSettings';
 import { reducedMotion } from '../../utils/swipe';
 import { Collapse } from '../Collapse/Collapse';
 import { OptionHelp } from '../OptionHelp/OptionHelp';
-import { useHelpTest } from '../OptionHelp/HelpScenes';
+import { useHelpTest } from '../OptionHelp/HelpContext';
 import { DiaryAnswer } from './DiaryAnswer';
 import { FormPanel } from './FormPanel';
 import { formatTestForm } from './FormMenu';

@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { IconTestQuestion } from '../icons';
 import { Frame } from '../Frame/Frame';
 import { OPTION_HELP, type OptionHelp as Help, type OptionHelpId } from '../../data/optionHelp';
-import { HelpSceneView, slidesFor, useHelpTest, type HelpTest } from './HelpScenes';
+import { slidesFor, useHelpTest, type HelpTest } from './HelpContext';
 import { reducedMotion } from '../../utils/swipe';
 import './OptionHelp.css';
+import './HelpScenes.css';
+
+// Демонстрационные экраны используют бланки и заключения. Подключаем их при открытии подсказки.
+const HelpSceneView = lazy(() => import('./HelpScenes').then(m => ({ default: m.HelpSceneView })));
 
 interface OptionHelpProps {
   id: OptionHelpId;
@@ -95,7 +99,9 @@ function HelpSheet({ help, ctx, onClose }: { help: Help; ctx: HelpTest; onClose:
               onClick={() => i !== index && goTo(i)}
             >
               <figure className={`oh__shot${i === index ? ' oh__shot--on' : ''}`}>
-                <HelpSceneView slide={slide} ctx={ctx} />
+                <Suspense fallback={<div className="hs skeleton" aria-hidden="true" />}>
+                  <HelpSceneView slide={slide} ctx={ctx} />
+                </Suspense>
               </figure>
             </li>
           ))}

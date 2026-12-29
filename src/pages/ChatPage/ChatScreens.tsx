@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { TabBar, type TabId } from '../../components/TabBar/TabBar';
 import { TaskResult } from '../../components/TestSettings/TaskResultLazy';
 import { TaskSettings } from '../../components/TestSettings/TaskSettingsLazy';
-import { TestResult } from '../../components/TestSettings/TestResult';
+import { ScreenSkeleton } from '../../components/Skeleton/Skeleton';
 import { TestSettings } from '../../components/TestSettings/TestSettingsLazy';
 import type { LibraryTask, LibraryTest } from '../../data/library';
 import { isTaskResultId, useAssignmentRecords } from '../../data/selfTask';
@@ -13,6 +13,8 @@ import { journalStatus } from '../../data/taskJournal';
 import { ActivityHeader } from '../../components/TestSettings/ActivityHeader';
 import { TaskJournal } from '../../components/TestSettings/TaskJournal';
 import './ChatPage.css';
+
+const TestResult = lazy(() => import('../../components/TestSettings/TestResult').then(m => ({ default: m.TestResult })));
 
 /*
  * Экраны, которые открываются из чата поверх него (настройка теста или задания, результат). Это отдельные экраны-слои, как и сам чат:
@@ -121,7 +123,9 @@ export function ChatResultScreen({ chatId, resultId, onAppTabChange, activeTab =
       {isTaskResultId(resultId) ? (
         <TaskResult resultId={resultId} onBack={onBack} />
       ) : (
-        <TestResult resultId={resultId} onBack={onBack} />
+        <Suspense fallback={<ScreenSkeleton />}>
+          <TestResult resultId={resultId} onBack={onBack} />
+        </Suspense>
       )}
       <TabBar active={activeTab} onChange={onAppTabChange} />
     </section>

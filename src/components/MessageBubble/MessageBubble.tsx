@@ -6,7 +6,7 @@ import { MaterialFacts } from '../LibraryCard/MaterialFacts';
 import { taskApproachLabel } from '../../data/libraryMeta';
 import { findSelfResult, requestPass } from '../../data/selfTest';
 import { findTaskResult } from '../../data/selfTask';
-import { findClientResult } from '../../data/clientResults';
+import { findClientPass } from '../../data/clientRuns';
 import { findClientTaskResult } from '../../data/clientTaskResults';
 import { linkedResultId } from '../../data/resultLinks';
 import Calendar from '../../assets/icons/solar/calendar.svg?react';
@@ -38,7 +38,7 @@ export function materialContent(message: Message, item?: LibraryItem, settings =
 function ResultFacts({ task, id }: { task: boolean; id: string }) {
   const info = task
     ? (findTaskResult(id) ?? findClientTaskResult(id))?.info
-    : (findSelfResult(id) ?? findClientResult(id))?.data?.info;
+    : findSelfResult(id)?.data.info ?? findClientPass(id);
   if (!info) return null;
   return (
     <span className="lib-card__fact-list">

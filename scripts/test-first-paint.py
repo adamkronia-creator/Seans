@@ -5,6 +5,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from shutil import which
 from threading import Thread
+from urllib.parse import urlparse
 
 from playwright.async_api import async_playwright, expect
 
@@ -43,6 +44,8 @@ def compare(before, after):
 async def cold_start(browser, url, tab, width, motion):
     page = await browser.new_page(viewport={'width': width, 'height': 740}, has_touch=True,
                                   is_mobile=True, reduced_motion=motion)
+    scripts = set()
+    page.on('request', lambda req: scripts.add(Path(urlparse(req.url).path).name) if req.resource_type == 'script' else None)
     page.set_default_timeout(12000)
     await page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
     app = await hold(page, '**/assets/index-*.js')
@@ -78,6 +81,13 @@ async def cold_start(browser, url, tab, width, motion):
         panels = await boxes(page, '.settings-skeleton .skeleton-card', 3)
         settings.set()
         compare(panels, await boxes(page, '[data-layer=top] .tf-entry-panel', 3))
+    # Библиотека заданий не должна запрашивать бланки и заключения тестов через общие элементы.
+    forbidden = ['pdfmake-', 'vfs_fonts-', 'HelpScenes-']
+    if tab != 'tests':
+        forbidden.extend(['TestSettings-', 'testBlank-', 'conclusions-', 'clientResults-'])
+    if tab != 'tasks':
+        forbidden.append('TaskSettings-')
+    assert not any(name.startswith(tuple(forbidden)) for name in scripts), (tab, scripts)
     await page.close()
     print(tab, width, motion, 'OK')
 
@@ -107,6 +117,24 @@ async def check_fallback(browser, url):
     print('Задержка шрифта, экономия трафика и другой фон OK')
 
 
+async def check_save_data(browser, url):
+    page = await browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    await page.add_init_script("Object.defineProperty(navigator, 'connection', {value: {saveData: true}})")
+    for tab in ['tests', 'tasks']:
+        await page.goto(url + tab + '/')
+        card = page.locator('.screen[data-layer=top] .test-card').first
+        await expect(card).to_be_visible()
+        await page.evaluate('new Promise(resolve => requestIdleCallback(() => resolve(true)))')
+        await page.wait_for_load_state('networkidle')
+        assert not await page.evaluate(r"""performance.getEntriesByType('resource').some(
+            e => /\/(Task|Test)Settings-.*[.]js$/.test(e.name))"""), tab
+        await card.tap()
+        await expect(page.locator('.screen[data-layer=top] .tf-entry-panel').first).to_be_visible()
+        await page.goto('about:blank')
+    await page.close()
+    print('При экономии трафика настройки загружаются только после нажатия')
+
+
 async def main(url):
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(executable_path=which('chromium'))
@@ -114,6 +142,7 @@ async def main(url):
             for tab in ['messages', 'tests', 'tasks']:
                 await cold_start(browser, url, tab, width, motion)
         await check_fallback(browser, url)
+        await check_save_data(browser, url)
         await browser.close()
 
 

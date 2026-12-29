@@ -30,6 +30,7 @@ const built = esbuild.buildSync({
       export { completedSteps, taskFill } from './src/data/taskProgress';
       export { hasTaskSettings, fullValues } from './src/data/taskValues';
       export { findClientResult } from './src/data/clientResults';
+      export { findClientPass } from './src/data/clientRuns';
       export { readClientData, itemsWithStatus, historyEvents } from './src/data/clientStore';
     `,
     resolveDir: root,
@@ -643,6 +644,9 @@ test('BDI и СМОЛ у Максима: пройдены, свежие выше
   for (const id of ['bdi', 'smol']) {
     const result = findClientResult(`maxim-${id}`);
     assert.ok(result?.data, `${id}: у результата Максима нет заключения`);
+    const pass = lib.findClientPass(`maxim-${id}`);
+    assert.equal(pass.date, result.data.info.date);
+    assert.equal(pass.duration, result.data.info.duration);
     assert.equal(result.form, 'Мужская');
   }
   assert.equal(findClientResult('maxim-bdi').data.info.date, '14.09.2026');

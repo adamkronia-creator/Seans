@@ -12,7 +12,8 @@ const bundle = await build({
     export { LIBRARY } from './src/data/library';
     export * from './src/data/chatSession';
     export { linkedResultId } from './src/data/resultLinks';
-    export { answerQuestion, finishRun, findSelfResult, getRun, questionOrder, rememberQuestion, resetRun, conclusionFromAnswers } from './src/data/selfTest';
+    export { finishRun, conclusionFromAnswers } from './src/data/testScoring';
+    export { answerQuestion, findSelfResult, getRun, questionOrder, rememberQuestion, resetRun } from './src/data/selfTest';
     export { editTaskRun, finishTaskRun, findTaskResult, getTaskRun, setTaskRunStep, resetTaskRun } from './src/data/selfTask';
   `, resolveDir: process.cwd() },
   bundle: true, write: false, platform: 'node', format: 'cjs', loader: { '.css': 'empty' },

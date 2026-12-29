@@ -1,7 +1,7 @@
 import { Collapse } from '../Collapse/Collapse';
 import { SettingsSwitch } from './SettingsPanels';
 import { JOURNAL_PERIODS, journalDays, limitText, PERMANENT_LIMITS } from '../../data/taskValues';
-import { SettingChoice } from './TestSettings';
+import { SettingChoice } from './SettingChoice';
 
 export interface TaskSchedule {
   permanent: boolean;

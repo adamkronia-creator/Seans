@@ -9,7 +9,7 @@ import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { prepareReaction } from './reactionMotion';
 import { useChatHistory } from './useChatHistory';
 import { chatDayLabel } from '../../data/groupFormat';
-import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { CrossBar, CrossMenuRow, CrossSheet } from '../../components/CrossPost/CrossPost';
@@ -21,14 +21,13 @@ import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { IconSearch } from '../../components/icons';
-import { ChatHistory } from '../../components/ChatHistory/ChatHistory';
+import { ScreenSkeleton } from '../../components/Skeleton/Skeleton';
 import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
 import { useChatTabs, type SectionId } from '../../data/chatTabs';
 import { SECTION_GROUP, SECTION_ICON, SECTION_LABEL } from './chatSections';
 import { Collapse } from '../../components/Collapse/Collapse';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { ChatInfo, ChatNotes, noteText, sectionText } from '../../components/ChatCase/ChatCase';
-import { ChatTasks, ChatTests, SelfTasks, SelfTests } from '../../components/ChatTests/ChatTests';
 import { TabBar, type TabId } from '../../components/TabBar/TabBar';
 import { materialContent, MessageBubble } from '../../components/MessageBubble/MessageBubble';
 import { SentTaskSheet } from '../../components/MessageBubble/SentTaskSheet';
@@ -61,6 +60,14 @@ import { copyText } from '../../utils/clipboard';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { reducedMotion } from '../../utils/swipe';
 import './ChatPage.css';
+
+// Переписка открывается без бланков, расчётов и шкал. Их подключают только вкладки с результатами.
+const loadActivities = () => import('../../components/ChatTests/ChatTests');
+const ChatTests = lazy(() => loadActivities().then(m => ({ default: m.ChatTests })));
+const ChatTasks = lazy(() => loadActivities().then(m => ({ default: m.ChatTasks })));
+const SelfTests = lazy(() => loadActivities().then(m => ({ default: m.SelfTests })));
+const SelfTasks = lazy(() => loadActivities().then(m => ({ default: m.SelfTasks })));
+const ChatHistory = lazy(() => import('../../components/ChatHistory/ChatHistory').then(m => ({ default: m.ChatHistory })));
 
 // Разделы карточки собеседника; при открытии чата виден «Диалог». Порядок и видимость вкладок настраивает пользователь (data/chatTabs.ts)
 
@@ -1202,18 +1209,20 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       id === 'messages' ? (
         messagesPage
       ) : (
-        <SectionPage
-          id={id}
-          chatId={chatId}
-          favorites={Boolean(chat.favorites)}
-          hasClientData={hasClientData}
-          active={id === section}
-          picked={id === section ? selected : null}
-          onPick={pickCard}
-          onCardMenu={openCardMenu}
-          onSource={openSource}
-          onRemind={remind}
-        />
+        <Suspense fallback={<ScreenSkeleton />}>
+          <SectionPage
+            id={id}
+            chatId={chatId}
+            favorites={Boolean(chat.favorites)}
+            hasClientData={hasClientData}
+            active={id === section}
+            picked={id === section ? selected : null}
+            onPick={pickCard}
+            onCardMenu={openCardMenu}
+            onSource={openSource}
+            onRemind={remind}
+          />
+        </Suspense>
       ),
   }));
 
