@@ -22,32 +22,17 @@
   box-shadow: 0 -2px 12px rgb(0 25 55 / 4%);
 }
 
-/* Общее свечение активной вкладки, клавиатуры и значков действий. */
-:root[data-bg='white'] :is(
-  .composer__emoji--active, .nc-actions .nc-icon, .ct__action-icon, .profile-portrait__row .profile__side-btn,
-  .profile-symbol, .profile-portrait__camera, .ct--contact .ct__item-icon, .ts-row__icon[data-icon], .task-pin,
-  .avatar__icon, .empty-state__icon, span.hub-picture, .bubble--in .bubble__file-icon,
-  .library-page__tile--on, .ph__fab
-),
-:root[data-bg='white'] .lib-card__favorite:not(.is-plain)::before,
-.material-icon,
-.tabbar__item[aria-current] .tabbar__icon:has(.tabbar__glyph) {
-  filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--icon-glow, var(--accent-gradient-from)) 24%, transparent));
-}
-
 /* В чате и нижнем меню одинаковая основная кнопка. */
 .tabbar__create,
 .composer-wrap--dock .composer > .composer__round:is(.composer__mic, .composer__round--send) {
-  translate: 0 calc(-1 * var(--tabbar-rise));
-  width: var(--tabbar-height);
-  height: var(--tabbar-height);
+  translate: 0 var(--dock-action-y);
+  width: var(--dock-action-size);
+  height: var(--dock-action-size);
   color: var(--palette-white);
-  font-size: var(--space-8);
+  font-size: var(--size-icon);
   background: var(--accent-gradient-circle);
   border: 1px solid var(--palette-white);
-  box-shadow:
-    0 6px 16px color-mix(in srgb, var(--accent-gradient-to) 26%, transparent),
-    0 2px 5px color-mix(in srgb, var(--accent-gradient-from) 12%, transparent);
+  box-shadow: var(--shadow-floating-action);
 }
 
 /* Действия внутри строк. Область касания выступает за заливку на 8 px. */
@@ -84,20 +69,25 @@
   --chip-capsule-inset: var(--space-4);
   --chip-capsule-pad: var(--space-1);
   --chip-height: var(--space-8);
-  --chip-capsule-height: calc(var(--chip-height) + 2 * var(--chip-capsule-pad));
+  --chip-capsule-height: var(--size-touch);
+  --chip-hit-pad: calc((var(--chip-capsule-height) - var(--chip-height)) / 2);
   --scroll-bottom: calc(var(--space-8) + var(--safe-bottom));
   --bottom-dock-inset: calc(var(--safe-bottom) + var(--space-2));
   --dock-icon-color: color-mix(in srgb, var(--palette-black) 47%, var(--palette-white));
   --dock-icon-size: var(--space-6);
   --tabbar-height: var(--space-16);
   --tabbar-rise: var(--space-2);
+  --dock-action-size: var(--space-14);
+  /* Верх кнопки совпадает с верхней границей области панели. */
+  --dock-action-y: calc((var(--dock-action-size) - var(--tabbar-height)) / 2 - var(--tabbar-rise));
   --dock-height: calc(var(--tabbar-height) + var(--tabbar-rise));
   --bottom-dock-top: calc(var(--safe-bottom) + var(--dock-height));
   --scroll-bottom-tabbar: calc(var(--bottom-dock-top) + var(--block-gap));
-  --scroll-bottom-floating: calc(var(--scroll-bottom-tabbar) + var(--size-touch));
   --actions-gap: var(--space-2);
   --actions-bottom: calc(var(--bottom-dock-top) + var(--actions-gap));
-  --scroll-bottom-actions: calc(var(--actions-bottom) + var(--size-touch) + var(--block-gap));
+  --actions-reserve: calc(var(--actions-bottom) + var(--size-touch));
+  --scroll-bottom-actions: calc(var(--actions-reserve) + var(--block-gap));
+  --scroll-bottom-floating: var(--scroll-bottom-actions);
   --emoji-panel-h: calc(var(--space-16) * 5); /* 320: высота панели эмодзи, экран ниже неё прокручивается */
 
   /* Строки списков и поля с подписью. Один набор на все списки: чаты, архив, события, тесты и задания, папки, контакт, листы */
@@ -184,7 +174,17 @@
   scroll-padding-bottom: var(--scroll-bottom-floating);
 }
 
-/* В материалах оставляем место под нижнюю панель действий. */
+/* За кнопками текст не читается. Последний блок можно прокрутить выше затухания. */
+[data-pm] .test-document {
+  --list-fade-end: var(--actions-reserve);
+  --list-fade-size: var(--block-gap);
+}
+
+/* Прозрачная часть маски сама по себе пропускает нажатия к скрытым строкам. */
+[data-pm] .test-document:has(> .settings-actions) .test-feed__page {
+  clip-path: inset(0 0 var(--list-fade-end));
+}
+
 [data-pm] :is(.catalog-library .hub-results, .sheet.filter-sheet > .sheet__body,
     .send-sheet[data-with-tabs] .send-sheet__recipients, .fp--settings:has(.fp__actions) .fp__scroll,
     .test-document:has(> .settings-actions) .test-feed__page,
@@ -192,9 +192,8 @@
     .test-settings__scroll:has(+ .test-pass__cta > .settings-actions)) {
   --floating-list-mask: linear-gradient(to bottom,
     var(--floating-list-top, black),
-    black calc(100% - var(--scroll-bottom-floating)),
-    rgb(0 0 0 / 15%) calc(100% - var(--bottom-dock-top) - var(--space-8)),
-    transparent calc(100% - var(--bottom-dock-top)));
+    black calc(100% - var(--list-fade-end, var(--bottom-dock-top)) - var(--list-fade-size, var(--space-16))),
+    transparent calc(100% - var(--list-fade-end, var(--bottom-dock-top))));
   -webkit-mask-image: var(--floating-list-mask);
   mask-image: var(--floating-list-mask);
 }

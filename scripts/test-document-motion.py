@@ -28,10 +28,10 @@ def check_cover(screen, scroller, reduced):
                 disc.backgroundColor !== 'rgba(0, 0, 0, 0)';
         }""")
     pill = header.locator('.material-heading').bounding_box()
-    avatar = header.locator('.avatar').bounding_box()
-    left = avatar['x'] - pill['x']
-    top = avatar['y'] - pill['y']
-    assert left == top == pill['height'] - top - avatar['height'] == 4
+    expect(header.locator('.avatar')).to_be_hidden()
+    copy = header.locator('.material-heading__copy').bounding_box()
+    assert pill['height'] == 48 and copy['x'] - pill['x'] == 16, (copy, pill)
+    assert copy['y'] - pill['y'] == (pill['height'] - copy['height']) / 2
     # Считываем заливку на следующем кадре без ожидания таймера анимации.
     edge = round(image.bounding_box()['height'] - header.bounding_box()['height'])
     alpha = scroller.evaluate("""async (el, edge) => {
@@ -83,11 +83,16 @@ def check(page, base, task, reduced):
     tabs = feed.locator('.test-feed__links .chip')
     check_chips(feed, ['Настройки', 'Описание', 'Материалы'])
     heading = screen.locator('.material-heading')
-    expect(heading.locator('.avatar img')).to_have_css('width', '40px')
+    expect(heading.locator('.avatar')).to_be_hidden()
     expect(heading.locator('.material-heading__status')).to_have_text('Настройка')
     title = heading.locator('h1')
     full = title.get_attribute('title')
-    expect(title).to_have_text(full[:40].rstrip() + '…' if len(full) > 40 else full)
+    expect(title).to_have_attribute('aria-label', full)
+    if task:
+        expect(title).to_have_text(full[:40].rstrip() + '…' if len(full) > 40 else full)
+    else:
+        expect(title).to_have_text('ИТТ')
+        expect(feed.locator('[data-feed-part="1"]')).to_contain_text(full)
     expect(title).to_have_css('white-space', 'nowrap')
     expect(title).to_have_css('text-overflow', 'ellipsis')
     page.evaluate('document.fonts.ready')

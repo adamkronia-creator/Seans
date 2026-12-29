@@ -103,9 +103,9 @@
   border-top: var(--controls-outline);
 }
 .startup__dock i:nth-child(3) {
-  width: var(--tabbar-height);
-  height: var(--tabbar-height);
-  translate: 0 calc(-1 * var(--tabbar-rise));
+  width: var(--dock-action-size);
+  height: var(--dock-action-size);
+  translate: 0 var(--dock-action-y);
 }
 
 @media (prefers-reduced-motion: no-preference) {

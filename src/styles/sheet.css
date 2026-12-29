@@ -138,11 +138,10 @@
   min-height: var(--sheet-action-height);
   padding: var(--space-2) var(--space-4);
   border: 0;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-lg);
   background: var(--sheet-tile);
   color: var(--sheet-secondary-text);
-  font: var(--type-body);
-  font-weight: var(--font-weight-semibold);
+  font: var(--type-button);
   white-space: normal;
   text-wrap: balance;
 }

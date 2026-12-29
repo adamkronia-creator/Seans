@@ -29,6 +29,7 @@ interface TestHeaderProps {
   kind?: 'test' | 'task';
   /** Короткое название текущего экрана. */
   status: string;
+  shortName?: string;
   /** Без обработчика кнопка «Назад» неактивна: так в рамке телефона в предпросмотре */
   onBack?: () => void;
   /** В клиентском режиме нет избранного. В слепом тесте также скрыты название и иллюстрация. */
@@ -40,7 +41,7 @@ function shortTitle(title: string) {
   return chars.length > 40 ? chars.slice(0, 40).join('').trimEnd() + '…' : title;
 }
 
-export function TestHeader({ test, kind = 'test', status, onBack, client, progress, barRef, actions }: TestHeaderProps) {
+export function TestHeader({ test, kind = 'test', status, shortName, onBack, client, progress, barRef, actions }: TestHeaderProps) {
   const fill = useRef<HTMLSpanElement>(null);
   const prior = useRef(progress?.answered ?? 0);
   useLayoutEffect(() => {
@@ -80,7 +81,7 @@ export function TestHeader({ test, kind = 'test', status, onBack, client, progre
         <div className="material-heading">
           {hidden ? <Avatar icon={<IconDocument aria-hidden="true" />} /> : <Avatar src={materialAvatar(test)} />}
           <div className="material-heading__copy">
-            <h1 className="test-feed__badge" title={title} aria-label={title}>{shortTitle(title)}</h1>
+            <h1 className="test-feed__badge" title={title} aria-label={title}>{!hidden && shortName ? shortName : shortTitle(title)}</h1>
             <span className="material-heading__status">{status}</span>
           </div>
         </div>

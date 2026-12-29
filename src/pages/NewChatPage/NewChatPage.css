@@ -89,7 +89,7 @@
   & + .settings-actions {
     position: absolute;
     inset-inline: var(--page-gutter);
-    bottom: var(--bottom-dock-top);
+    bottom: var(--actions-bottom);
     z-index: 3;
   }
 

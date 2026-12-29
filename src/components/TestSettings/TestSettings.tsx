@@ -236,7 +236,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
                 </ul>
               </SettingsPanel>
             )}
-            <SettingsPanel title="Описание теста">
+            <SettingsPanel title={test.title || 'Описание теста'}>
               <div className="task-settings__prose">
                 <TestDescription intro={data.intro} lead={data.lead} />
               </div>

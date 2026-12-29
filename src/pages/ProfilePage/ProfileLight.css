@@ -131,9 +131,6 @@
     @container (width < 400px) {
       .ptabs--compact > .chip { padding-inline: var(--space-1); }
     }
-    @container (width < 368px) {
-      .ptabs--compact > .chip { font-size: var(--font-size-sm); }
-    }
     @container (width < 336px) {
       .ptabs--compact > .chip { font-size: var(--font-size-caption); }
     }
@@ -206,20 +203,15 @@
   }
 
   :is(.profile__field--icon, .pe__input) {
-    gap: var(--prose-inset);
+    gap: var(--row-gap);
     min-height: var(--size-touch);
   }
 
   :is(.profile__field-label, .pe__label) { font: var(--type-list-preview); }
   .profile__missing {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    flex: 1;
     color: var(--text-secondary);
     font: var(--type-body);
-    svg { flex: none; font-size: var(--size-icon); color: var(--text-link); }
+    overflow-wrap: anywhere;
   }
   .profile__field-text { gap: var(--list-copy-gap); }
   .profile__field--icon .profile__field-value { font-weight: var(--font-weight-medium); }

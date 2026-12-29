@@ -7,7 +7,6 @@
   max-width: 85%;
   padding: var(--prose-small-inset);
   border: 0;
-  box-shadow: 0 1px var(--space-1) rgb(6 28 56 / 10%);
   border-radius: var(--radius-lg);
   font: var(--type-body);
   white-space: pre-wrap;
@@ -227,7 +226,7 @@
   color: white;
   background: rgb(0 0 0 / 62%);
   font: var(--type-meta);
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
 }
 
 .tcard__title {
@@ -331,7 +330,7 @@
   border-radius: var(--radius-xs);
   background: var(--glass-bubble-in);
   color: var(--text-link);
-  font: var(--type-label);
+  font: var(--type-button);
   text-align: center;
   transition: filter 0.15s ease;
 }
@@ -371,7 +370,6 @@
 
 .bubble-group--card .bubble-button {
   border: 0;
-  box-shadow: 0 1px var(--space-1) rgb(6 28 56 / 10%);
 }
 
 /* «Печатает…»: три точки в белом стекле */

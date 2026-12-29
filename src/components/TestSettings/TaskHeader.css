@@ -122,9 +122,7 @@
   min-width: 0;
   overflow: hidden;
   color: var(--text-primary);
-  font: var(--type-bar-title);
-  font-size: var(--font-size-md);
-  line-height: var(--space-5);
+  font: var(--type-list-title);
   letter-spacing: 0;
 }
 

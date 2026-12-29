@@ -202,7 +202,8 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
 
   return (
     <div className="test-feed" data-single={!indexed || undefined}>
-      <TestHeader test={test} kind={kind} status={phase} barRef={bar} onBack={onBack} />
+      <TestHeader test={test} kind={kind} status={phase} barRef={bar} onBack={onBack}
+        shortName={settings && kind === 'test' ? test.abbr : undefined} />
       <div className="test-settings__scroll test-feed__page" ref={scroll} data-no-swipe-back={indexed || undefined}
         onPointerDownCapture={startSwipe} onPointerMoveCapture={trackSwipe}
         onPointerUpCapture={finishSwipe} onPointerCancelCapture={() => { gesture.current = null; }}

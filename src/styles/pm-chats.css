@@ -87,9 +87,7 @@
   padding: var(--space-1) var(--space-4);
 }
 
-[data-pm] :is(.catalog-library, .messages--dialogs) .screen-header__chips,
-[data-pm] :is(.catalog-library .catalog-search, .messages--dialogs .chats-header, .messages .list-search, .sheet .sheet-menu-search, .archive__search) .search-field,
-[data-pm] .screen-header__chips:is(.send-sheet__folders, .ptabs--compact) {
+[data-pm] :is(.catalog-library .catalog-search, .messages--dialogs .chats-header, .messages .list-search, .sheet .sheet-menu-search, .archive__search) .search-field {
   border-radius: var(--radius-full);
   background: var(--controls-fill);
   outline: var(--controls-outline);
@@ -118,8 +116,7 @@
   gap: var(--space-2);
   height: var(--space-8);
   padding: 0 var(--space-3);
-  font: var(--type-body);
-  font-weight: 500;
+  font: var(--type-label);
 }
 
 [data-pm] .chip:not(.chip--split, .chip--tab) {
@@ -144,12 +141,16 @@ html:has([data-pm]) body {
   transform: translateX(var(--pill-x, 0));
 }
 
+[data-pm] .messages .screen-header__chips > .chips-pill {
+  top: var(--chip-hit-pad);
+}
+
 [data-pm] .screen-header__chips .chip {
+  position: relative;
   z-index: 1;
 }
 
-[data-pm] .screen-header__chips .chip--follow::before,
-[data-pm] .screen-header__chips .chip--follow::after {
+[data-pm] .screen-header__chips .chip--follow::before {
   display: none;
 }
 
@@ -173,8 +174,8 @@ html:has([data-pm]) body {
   min-width: var(--size-badge);
   height: var(--size-badge);
   padding: 0 var(--space-1);
-  font: var(--type-caption);
-  font-weight: 700;
+  font: var(--type-meta);
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -555,7 +556,16 @@ html:has([data-pm]) body {
   transition: opacity 0.16s;
 }
 
-/* Единая капсула для поиска, списков и настроек. Плашка выбора движется поверх общего фона. */
+/* Вокруг отдельных фильтров нет второй рамки. Сохраняем подложку
+   для читаемости при прокрутке поверх текста и иллюстраций. */
+[data-pm] :is(.catalog-library, .messages--dialogs) .screen-header__chips,
+[data-pm] .screen-header__chips:is(.send-sheet__folders, .ptabs--compact) {
+  border-radius: var(--radius-full);
+  background: var(--controls-fill);
+  -webkit-backdrop-filter: var(--controls-blur);
+  backdrop-filter: var(--controls-blur);
+}
+
 [data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs], :where([data-bg="white"]) .hist-host) .screen-header__chips {
   --controls-blur: blur(var(--space-2));
 }

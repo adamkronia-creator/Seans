@@ -34,7 +34,7 @@
 .test-wallpaper svg,
 .test-wallpaper:empty::after {
   display: block;
-  opacity: .18;
+  opacity: .10;
 }
 
 .test-wallpaper:empty::after {
@@ -55,7 +55,7 @@
 
 :root[data-ink="light"] .test-wallpaper svg,
 :root[data-ink="light"] .test-wallpaper:empty::after {
-  opacity: .12;
+  opacity: .06;
 }
 
 /* Плотная бумага отделяет текст от контура даже в полупрозрачных темах. */
@@ -326,8 +326,12 @@
 }
 
 [data-pm] .test-document > .test-settings__cta :is(.test-settings__cta-button, .test-pass__back) {
-  height: var(--size-bar);
-  box-shadow: var(--glass-shadow-panel);
+  min-height: var(--size-touch);
+  height: auto;
+  padding-block: var(--space-2);
+  font: var(--type-button);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-floating-action);
 }
 
 .test-document .cc-rest {

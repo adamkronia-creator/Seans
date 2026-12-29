@@ -14,7 +14,6 @@
 }
 
 .lib-card__favorite::before {
-  --icon-glow: var(--palette-pink);
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -55,11 +54,6 @@
   height: 100%;
   background: var(--text-primary);
   mask: url('../../assets/icons/solar/heart.svg') center / contain no-repeat;
-}
-
-.library-match .task-heart.is-filled,
-:root[data-bg='white'] .task-heart.is-filled {
-  filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--palette-pink) 24%, transparent));
 }
 
 .task-heart.is-filled::before {

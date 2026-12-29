@@ -7,7 +7,7 @@ interface SwitchProps {
   disabled?: boolean;
 }
 
-/** Переключатель 37×20 с ползунком 16 */
+/** Переключатель 48×32 с ползунком 24 */
 export function Switch({ checked, onChange, label, disabled = false }: SwitchProps) {
   return (
     <button

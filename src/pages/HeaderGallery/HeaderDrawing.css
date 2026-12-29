@@ -32,7 +32,7 @@
   display: block;
   font-size: clamp(20px, 6.5cqw, 26px);
   letter-spacing: -.035em;
-  font-weight: 720;
+  font-weight: var(--font-weight-semibold);
   line-height: round(nearest, 1.15em, var(--space-1));
 }
 .hd-drawing small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
@@ -68,7 +68,7 @@
   column-gap: var(--space-1);
   white-space: nowrap;
   font-size: clamp(12px, 3.75cqw, 14px);
-  font-weight: 530;
+  font-weight: var(--font-weight-medium);
   color: var(--muted);
 }
 .hd-tabs > span {
@@ -77,7 +77,7 @@
   gap: var(--space-1);
   padding-inline: var(--space-1);
 }
-.hd-tabs > span:first-child { color: var(--accent); font-weight: 660; }
+.hd-tabs > span:first-child { color: var(--accent); font-weight: var(--font-weight-semibold); }
 .hd-tabs em {
   display: grid;
   place-items: center;
@@ -330,7 +330,7 @@
   .hd-row strong {
     width: fit-content;
     position: relative;
-    font-weight: 800;
+    font-weight: var(--font-weight-semibold);
     letter-spacing: -.055em;
     font-size: clamp(22px, 7cqw, 28px);
   }
@@ -424,7 +424,7 @@
 }
 .hd-examples > span > span { min-width: 0; }
 .hd-examples b, .hd-examples small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hd-examples b { font-size: 14px; font-weight: 620; }
+.hd-examples b { font-size: 14px; font-weight: var(--font-weight-semibold); }
 .hd-examples small { color: var(--hg-muted); font-size: 13px; }
 
 @media (max-width: 1059px) {

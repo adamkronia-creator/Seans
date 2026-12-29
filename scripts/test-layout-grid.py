@@ -80,7 +80,7 @@ def check(page, base, theme):
         assert screen.locator('.tabbar').bounding_box() == dict(
             x=x, y=height - bottom - 72, width=column, height=72 + bottom)
         action = screen.locator('.tabbar__create').bounding_box()
-        assert action['y'] == height - bottom - 72 and action['width'] == action['height'] == 64
+        assert action['y'] == height - bottom - 72 and action['width'] == action['height'] == 56
         gear.click()
         prefs = screen.locator('.prefs')
         check_back(prefs.locator('.prefs-header'), top)
@@ -109,9 +109,37 @@ def check(page, base, theme):
     page.reload()
     expect(gear).to_be_visible()
     check_reading_sizes(page, base)
+    for catalog in ['tests/', 'tasks/']:
+        page.goto(base + catalog)
+        listing = screen.locator('.swipe-pager__page:not([inert])')
+        title = listing.locator('.test-card__title').first
+        filters = listing.locator('.screen-header__chips')
+        expect(title).to_be_visible()
+        expect(title).to_have_css('font-size', '18px')
+        expect(title).to_have_css('line-height', '24px')
+        expect(filters).to_have_css('outline-style', 'none')
+        expect(filters.locator('button').first).to_have_css('font-size', '14px')
+        for width, bottom in [(320, '0px'), (360, '0'), (375, '0px'), (390, '34px')]:
+            page.set_viewport_size(dict(width=width, height=720))
+            page.evaluate("v => document.documentElement.style.setProperty('--safe-bottom', v)", bottom)
+            for element in (screen.locator('.search-field').first, filters, title,
+                            listing.locator('.test-card__description').first):
+                rect = element.bounding_box()
+                assert rect['x'] == 16 and rect['x'] + rect['width'] <= width - 16, (catalog, width, rect)
+            cover = listing.locator('.test-card__avatar').first.bounding_box()
+            assert cover['x'] == 0 and cover['width'] == width, (catalog, width, cover)
+
+    page.set_viewport_size(dict(width=320, height=720))
     page.goto(base + 'tests/smol')
     page.evaluate("document.documentElement.style.setProperty('--safe-top', '47px')")
     check_back(screen.locator('.test-feed__bar'), 47)
+    expect(screen.locator('.material-heading h1')).to_have_text('СМОЛ')
+    expect(screen.locator('.material-heading .avatar')).to_be_hidden()
+    action = screen.locator('.settings-actions > button').first
+    expect(action).to_have_css('border-radius', '16px')
+    expect(action).to_have_css('font-weight', '500')
+    rect = action.bounding_box()
+    assert rect['height'] == 48 and rect['y'] + rect['height'] + 8 == screen.locator('.tabbar').bounding_box()['y'], rect
 
 
 if __name__ == '__main__':

@@ -387,7 +387,7 @@ def check_profile_actions(page, base):
     tabs = top.locator('.profile-sections [role=tablist]')
     expect(action).to_have_accessible_name('Добавить информацию')
     page.evaluate('document.fonts.ready')
-    for width, font in [(390, '16px'), (360, '14px'), (320, '13px')]:
+    for width, font in [(390, '14px'), (360, '14px'), (320, '13px')]:
         page.set_viewport_size(dict(width=width, height=720))
         expect(tabs.get_by_role('tab').first).to_have_css('font-size', font)
         assert tabs.evaluate('el => el.scrollWidth <= el.clientWidth'), width

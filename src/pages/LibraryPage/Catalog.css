@@ -12,7 +12,10 @@
   --pm-top: 0px;
   --header-content-gap: var(--space-4);
   gap: var(--block-gap);
-  padding: calc(var(--floating-controls-space) + var(--header-content-gap)) var(--page-gutter) var(--pm-bottom);
+  /* Отрицательные поля обложки компенсируют только боковой отступ страницы. */
+  padding-inline: var(--page-gutter);
+  padding-top: calc(var(--floating-controls-space) + var(--header-content-gap));
+  padding-bottom: var(--pm-bottom);
   scroll-padding-top: calc(var(--floating-controls-space) + var(--header-content-gap) - var(--floating-shift));
   scroll-padding-bottom: var(--pm-bottom);
 }
@@ -103,7 +106,6 @@
   display: block;
   width: var(--size-icon-lg);
   height: var(--size-icon-lg);
-  --icon-glow: #9f6af3;
 }
 
 .task-pin::before {

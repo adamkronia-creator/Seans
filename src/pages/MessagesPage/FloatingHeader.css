@@ -79,7 +79,8 @@
   height: var(--floating-chips-height);
   margin: 0;
   padding: 0;
-  border: var(--chip-capsule-pad) solid transparent;
+  border: 0 solid transparent;
+  border-inline-width: var(--chip-capsule-pad);
   border-radius: var(--radius-full);
   transition: inset-block-start var(--floating-motion);
 }
@@ -148,12 +149,13 @@
   min-width: 0;
 }
 
-[data-pm] .chats-header__task-heading .task-pass-header__title,
-.chats-header__task-heading .chats-header__status {
+[data-pm] .chats-header__task-heading .task-pass-header__title {
+  font: var(--type-title);
   text-align: start;
 }
 
 .chats-header__task-heading .chats-header__status {
+  text-align: start;
   display: block;
 }
 

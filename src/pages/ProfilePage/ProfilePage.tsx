@@ -10,7 +10,7 @@ import { CollectionCaption } from '../../components/Profile/CollectionCaption';
 import { AlbumCover } from '../../components/Profile/AlbumCover';
 import { AlbumNameSheet } from '../../components/Profile/AlbumSheets';
 import { PhotoTabs, useMediaChips, PHOTO_PATHS, PHOTO_VIEWS, type PhotoView } from '../../components/Profile/PhotoTabs';
-import { IconAlbum, IconCamera, IconPlusLine, IconImage, IconPencil, IconStories, IconWallpaper } from '../../components/Profile/ProfileIcons';
+import { IconAlbum, IconCamera, IconImage, IconPencil, IconStories, IconWallpaper } from '../../components/Profile/ProfileIcons';
 import { BackgroundSheet, PhotoPickSheet } from '../../components/Profile/ProfileSheets';
 import { filesOf, uploadPhotos } from '../../components/Profile/upload';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
@@ -71,7 +71,7 @@ function InfoCard({ id, title, rows, onEdit }: {
                 onClick={(event) => onEdit(event, field)}>
                 <ProfileFieldIcon icon={icon} />
                 {white && !value ? (
-                  <span className="profile__missing">{label}<IconPlusLine aria-hidden="true" /></span>
+                  <span className="profile__missing">{label}</span>
                 ) : (
                   <span className="profile__field-text">
                     <span className="profile__field-label">{label}</span>

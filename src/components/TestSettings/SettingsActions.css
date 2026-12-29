@@ -10,7 +10,7 @@
 .action-dock .settings-actions {
   position: absolute;
   inset-inline: var(--page-gutter);
-  bottom: 100%;
+  bottom: calc(100% + var(--actions-gap));
 }
 
 /* При малой высоте листа оставляем три действия в один ряд над клавиатурой. */
@@ -44,7 +44,7 @@
 
 [data-pm] .test-document > .test-settings__cta.settings-actions,
 [data-pm] .test-document > .test-pass__cta:not(.tp__footer) {
-  padding: 0 var(--page-gutter) var(--bottom-dock-top);
+  padding: 0 var(--page-gutter) var(--actions-bottom);
   background: transparent;
 }
 
@@ -62,11 +62,11 @@
   min-width: 0;
   height: var(--size-touch);
   white-space: nowrap;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: var(--palette-white);
   box-shadow: var(--shadow-floating-action);
   color: color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
-  font: var(--type-label);
+  font: var(--type-button);
   --press-scale: .96;
 }
 
@@ -90,7 +90,7 @@
 }
 
 @media (max-width: 352px) {
-  .settings-actions > button { gap: var(--space-1); font-size: 13px; }
+  .settings-actions > button { gap: var(--space-1); font: var(--type-label); }
   .settings-actions { --action-columns-gap: var(--size-control); }
 }
 

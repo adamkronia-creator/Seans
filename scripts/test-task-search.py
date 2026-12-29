@@ -32,7 +32,12 @@ def check_sticky_tabs(page, listing, first):
     initial = [node.bounding_box()['y'] for node in controls]
     box, area = tabs.bounding_box(), listing.bounding_box()
     assert abs(box['x'] - area['x'] - 16) < 1 and abs(area['width'] - box['width'] - 32) < 1
-    assert box['height'] == 40
+    assert box['height'] == 48
+    # Над и под видимой заливкой касание по-прежнему попадает в кнопку.
+    assert tabs.locator('.chip').first.evaluate("""el => {
+        const {x, y, width, height} = el.getBoundingClientRect();
+        return [-7, height + 7].every(dy => el.contains(document.elementFromPoint(x + width / 2, y + dy)));
+    }""")
     expect(tabs).to_have_css('column-gap', '8px')
     expect(tabs.locator('.chip').first).to_have_css('height', '32px')
     content = first.locator('.chat-item__body').first if first.evaluate("el => el.matches('.messages__rows')") else first

@@ -272,7 +272,7 @@
 /* Узор лежит под лентой и не перерисовывается при прокрутке. Свои фотографии оставляем без узора. */
 :root:not([data-bg='custom']) .chat-wallpaper {
   isolation: isolate;
-  --chat-pattern: rgb(57 116 163 / 16%);
+  --chat-pattern: rgb(57 116 163 / 10%);
   --glass-bubble-in: #fff;
   background:
     radial-gradient(ellipse at 0% 40%, #d7f3ef, transparent 70%),
@@ -281,7 +281,7 @@
 }
 
 :root[data-ink='light']:not([data-bg='custom']) .chat-wallpaper {
-  --chat-pattern: rgb(160 209 255 / 13%);
+  --chat-pattern: rgb(160 209 255 / 7%);
   --glass-bubble-in: #2a4057;
   --glass-card: var(--glass-bubble-in);
   --glass-strong: #263b51;
@@ -459,7 +459,7 @@
   background: var(--accent-gradient-badge);
   color: var(--chat-unread-text);
   font: var(--type-caption);
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
   text-align: center;
   animation: pop-in 0.3s var(--ease-spring) backwards;
 }

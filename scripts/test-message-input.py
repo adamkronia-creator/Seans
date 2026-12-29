@@ -135,7 +135,7 @@ def controls(page, expanded=False):
             s.y !== a.y || s.width !== 48 || s.height !== 48)
           throw new Error('Текст должен занять всю ширину над кнопками');
       } else if (p.height !== 72 || a.right > f.left || f.right > e.left || a.y !== f.y ||
-                 s.width !== 64 || s.height !== 64 || s.top !== p.top) {
+                 s.width !== 56 || s.height !== 56 || s.top !== p.top) {
         throw new Error('Размеры не совпадают с нижней панелью');
       }
       return [f.left, f.right, f.bottom, ...[a,e,s].flatMap(b => [b.x,b.y,b.width,b.height])];

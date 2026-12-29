@@ -109,7 +109,7 @@
 .catalog-library:not([data-library-search]) .search-hub[data-keyboard] {
   --safe-bottom: 0px;
   --bottom-dock-top: var(--dock-height);
-  --scroll-bottom-floating: calc(var(--dock-height) + var(--size-touch) + var(--block-gap));
+  --scroll-bottom-floating: calc(var(--dock-height) + var(--actions-gap) + var(--size-touch) + var(--block-gap));
 }
 
 .catalog-library[data-searching] > .chats-header > .floating-search {
@@ -246,7 +246,7 @@ span.hub-picture {
   align-items: center;
   gap: var(--space-2);
   margin: 0;
-  font: 650 var(--font-size-lg)/var(--line-height-lg) var(--font-sans);
+  font: var(--font-weight-semibold) var(--font-size-lg)/var(--line-height-lg) var(--font-sans);
   letter-spacing: -0.02em;
 }
 

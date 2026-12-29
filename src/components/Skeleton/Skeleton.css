@@ -54,7 +54,7 @@
 .skeleton-card__row { min-height: var(--space-8); }
 .skeleton-card__row > :last-child { margin-left: auto; }
 .skeleton-screen--settings {
-  padding-bottom: var(--bottom-dock-top);
+  padding-bottom: var(--actions-bottom);
   padding-inline: var(--page-gutter);
 }
 .skeleton-screen__actions {
@@ -63,7 +63,7 @@
   gap: var(--tabbar-height);
 }
 .skeleton-screen__actions > .skeleton {
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
 }
 
 /* Рисуем блик на месте загружаемой картинки, сохраняя цвет подложки обложек. */
@@ -94,7 +94,7 @@ img[data-image='error'] { opacity: 0; }
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  padding-bottom: var(--bottom-dock-top);
+  padding-bottom: var(--actions-bottom);
 }
 
 /* Резервируем место для обложки, пока модуль настроек загружается. */
@@ -144,7 +144,7 @@ img[data-image='error'] { opacity: 0; }
 
 .settings-skeleton .skeleton-card__row {
   min-height: var(--space-8);
-  gap: var(--space-4);
+  gap: var(--row-gap);
 }
 
 .settings-skeleton .skeleton-card__row > .skeleton:not(:nth-child(2)) { flex: none; }
@@ -153,19 +153,42 @@ img[data-image='error'] { opacity: 0; }
 }
 
 .settings-skeleton .skeleton-card__row + .skeleton-card__row {
-  margin-top: var(--space-6);
+  margin-top: calc(2 * var(--prose-gap));
 }
 
 /* При переносе подписи строка занимает две строки текста вместо высоты переключателя. */
-@media (max-width: 351px) {
+@media (max-width: 350px) {
   .settings-skeleton[data-kind="task"] .skeleton-card:first-child:not([data-diary]) .skeleton-card__row {
     min-height: var(--space-12);
   }
 }
 
-@media (max-width: 343px) {
-  .settings-skeleton[data-kind="test"] .skeleton-card__row:nth-child(-n+3),
-  .settings-skeleton[data-kind="task"] .skeleton-card:not(:first-child) .skeleton-card__row:nth-child(2) {
+@media (max-width: 347px) {
+  .settings-skeleton[data-kind="task"] .skeleton-card:nth-child(2) .skeleton-card__row:nth-child(2) {
+    min-height: var(--space-12);
+  }
+}
+
+@media (max-width: 341px) {
+  .settings-skeleton[data-kind="task"] .skeleton-card:nth-child(3) .skeleton-card__row:nth-child(2) {
+    min-height: var(--space-12);
+  }
+}
+
+@media (max-width: 340px) {
+  .settings-skeleton[data-kind="test"] .skeleton-card__row:nth-child(3) {
+    min-height: var(--space-12);
+  }
+}
+
+@media (max-width: 338px) {
+  .settings-skeleton[data-kind="test"] .skeleton-card__row:nth-child(2) {
+    min-height: var(--space-12);
+  }
+}
+
+@media (max-width: 336px) {
+  .settings-skeleton .skeleton-card[data-diary] .skeleton-card__row:nth-child(3) {
     min-height: var(--space-12);
   }
 }

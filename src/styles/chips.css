@@ -1,3 +1,15 @@
+/* Высота заливки фильтра 32 px, область нажатия 48 px. Плашка выбора
+   движется за кнопками, а их второй фоновый слой расширяет мишень. */
+[data-pm] :is(.screen-header__chips, .tp__tabs) > :is(.chip, .tp__tab)::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: calc(-1 * var(--chip-hit-pad)) 0;
+  background: none;
+  pointer-events: auto;
+  z-index: -1;
+}
+
 /* Светлая тема. Капсула обрамляет одну прокручиваемую строку. У отдельных
    вариантов ответа и фильтров те же чипсы, но они переносятся без общей рамки. */
 :root[data-bg='white'] [data-pm] {
@@ -13,11 +25,10 @@
     min-width: 0;
     gap: var(--chip-gap);
     padding: 0;
-    border: var(--chip-capsule-pad) solid transparent;
+    border: 0 solid transparent;
+    border-inline-width: var(--chip-capsule-pad);
     border-radius: var(--radius-full);
     background: var(--controls-fill);
-    outline: var(--controls-outline);
-    outline-offset: var(--controls-outline-offset);
     -webkit-backdrop-filter: var(--controls-blur);
     backdrop-filter: var(--controls-blur);
     overflow-x: auto;
@@ -30,13 +41,13 @@
     height: var(--chip-height);
     justify-content: center;
     gap: var(--chip-gap);
-    font: var(--type-body);
-    font-weight: var(--font-weight-medium);
+    font: var(--type-label);
     white-space: nowrap;
     border-radius: var(--radius-full);
   }
 
   .screen-header__chips > .chips-pill {
+    top: var(--chip-hit-pad);
     height: var(--chip-height);
     outline: none;
   }
@@ -53,6 +64,7 @@
 
   .tp__tabs {
     display: flex;
+    .tp__tab { position: relative; isolation: isolate; }
   }
 
   .chat-tests__filters .chip:not(.chip--counted),
@@ -72,8 +84,7 @@
     gap: var(--chip-gap);
     padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-full);
-    font: var(--type-body);
-    font-weight: var(--font-weight-medium);
+    font: var(--type-label);
     overflow-wrap: anywhere;
   }
 
@@ -233,8 +244,7 @@
   border-radius: var(--space-3);
   background: transparent;
   color: var(--section-muted);
-  font-size: var(--font-size-sm);
-  font-weight: 570;
+  font: var(--type-label);
   white-space: nowrap;
 }
 

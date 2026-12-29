@@ -260,7 +260,7 @@
 
 .send-sheet .send-tools__note {
   flex: none;
-  margin: 0 0 calc(var(--bottom-dock-top) + var(--size-touch));
+  margin: 0 0 var(--actions-reserve);
   padding: var(--space-2) var(--sheet-gutter);
   color: var(--text-secondary);
   font-size: var(--font-size-sm);

@@ -10,9 +10,11 @@
 .switch::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--accent-gradient-chip);
+  /* Прозрачная рамка расширяет область нажатия до 48 × 48. */
+  inset: calc((var(--space-8) - var(--size-touch)) / 2) 0;
+  border-block: calc((var(--size-touch) - var(--space-8)) / 2) solid transparent;
+  border-radius: var(--space-4) / var(--space-6);
+  background: var(--accent-gradient-chip) padding-box;
   opacity: 0;
   transition: opacity var(--dur-base, 0.24s) ease;
 }

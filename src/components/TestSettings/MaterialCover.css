@@ -84,13 +84,15 @@
   column-gap: var(--space-2);
 
   .material-heading {
-    /* Две строки по 20 px совпадают по высоте с аватаром. */
-    --list-copy-gap: 0px;
+    /* Иллюстрация уже видна на обложке. При прокрутке ширина текста
+       остаётся неизменной во всех состояниях закреплённой шапки. */
+    .avatar { display: none; }
     justify-self: start;
     gap: var(--space-2);
     max-width: 100%;
-    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
-    border-radius: var(--radius-full);
+    padding-inline: var(--card-pad);
+    min-height: var(--size-touch);
+    border-radius: var(--radius-lg);
   }
 
   > button::after {

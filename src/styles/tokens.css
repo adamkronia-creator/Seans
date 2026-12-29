@@ -115,9 +115,8 @@
   --font-size-lg: 18px;   --line-height-lg: var(--space-6);   /* заголовки карточек */
   --font-size-xl: 20px;   --line-height-xl: var(--space-7);   /* крупные числа, заголовки листов */
   --font-size-2xl: 24px;  --line-height-2xl: var(--space-8);   /* заголовок экрана */
-  --font-size-label: 14px; --line-height-label: var(--line-height-sm);
-  --font-size-caption: 13px;
-  --line-height-caption: var(--space-5);
+  --font-size-label: var(--font-size-sm); --line-height-label: var(--line-height-sm);
+  --font-size-caption: 13px; /* компактные вкладки на узких экранах */
 
   /* Роли текста, поверх шкалы Inter: от крупного к мелкому — имя на странице, заголовок раздела, имя в списке, текст для чтения.
      Число-фигура — сводки и итоги: крупные цифры с тихой подписью. Высота строки текста 24 = 16 × 1,5 */
@@ -127,7 +126,7 @@
   --font-size-read: var(--font-size-md);
   --line-height-read: var(--line-height-md);
   --font-size-figure: 24px;   --line-height-figure: var(--space-7);    /* число-фигура: сводка профиля и истории, баллы */
-  --font-weight-serif: 600;                                  /* вес в именах и заголовках */
+  --font-weight-serif: var(--font-weight-semibold);                                  /* вес в именах и заголовках */
 
   --letter-spacing-title: -0.01em;   /* от 16 px кегль плотнее */
   --letter-spacing-display: -0.02em;  /* от 20 px ещё плотнее */

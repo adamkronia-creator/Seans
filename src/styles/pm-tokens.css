@@ -49,17 +49,18 @@
   --size-avatar: var(--space-12);
   --size-bar: var(--space-14);
 
-  /* Гарнитура и 7 стилей текста: начертание размер/интерлиньяж гарнитура. Интерлиньяж рассчитан в tokens.css */
+  /* Гарнитура и роли текста: начертание размер/интерлиньяж гарнитура. Интерлиньяж рассчитан в tokens.css */
   --font-sans: var(--font-family);
   --type-display: 600 var(--font-size-display)/var(--line-height-display) var(--font-sans);
   --type-title: 600 var(--font-size-heading)/var(--line-height-heading) var(--font-sans);
   --type-headline: 600 var(--font-size-name)/var(--line-height-name) var(--font-sans);
   --type-body: 400 var(--font-size-md)/var(--line-height-md) var(--font-sans);
-  --type-label: 600 var(--font-size-label)/var(--line-height-label) var(--font-sans);
-  --type-caption: 500 var(--font-size-caption)/var(--line-height-caption) var(--font-sans);
+  --type-button: 500 var(--font-size-md)/var(--line-height-md) var(--font-sans);
+  --type-label: 500 var(--font-size-label)/var(--line-height-label) var(--font-sans);
+  --type-caption: var(--type-label);
   --type-meta: 500 var(--font-size-xs)/var(--line-height-xs) var(--font-sans);
-  --type-bar-title: 600 var(--font-size-name)/var(--line-height-name) var(--font-sans);
-  --type-bar-status: 400 var(--font-size-caption)/var(--line-height-caption) var(--font-sans);
+  --type-bar-title: var(--type-title);
+  --type-bar-status: var(--type-help);
 
   /* Компактная строка списка. В карточках заголовок крупнее — --type-headline. */
   --list-title-leading: var(--line-height-sm);

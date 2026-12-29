@@ -33,7 +33,7 @@
 
 [data-pm] :is(.task-settings__panel .ts-rows > .ts-row, .ts-materials.task-settings__materials .ts-row--link) {
   min-height: 0;
-  gap: var(--task-option-inset);
+  gap: var(--row-gap);
   padding: 0 var(--task-option-inset);
   background: none;
 }
