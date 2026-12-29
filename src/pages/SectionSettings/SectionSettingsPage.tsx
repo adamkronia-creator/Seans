@@ -8,6 +8,7 @@ import Eye from '../../assets/icons/solar/eye.svg?react';
 import Message from '../../assets/icons/solar/chat-round-dots.svg?react';
 import Text from '../../assets/icons/solar/align-left.svg?react';
 import Folder from '../../assets/icons/solar/folder-move.svg?react';
+import Compare from '../../assets/icons/solar/copy.svg?react';
 import Panels from '../../assets/icons/solar/widget.svg?react';
 import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
 import More from '../../assets/icons/solar/menu-dots-vertical.svg?react';
@@ -107,6 +108,11 @@ export default function SectionSettingsPage({ scope, onBack }: { scope: FolderSc
         <section className="prefs-card prefs-theme">
           <h2>Тема приложения</h2>
           <ThemePicker />
+          <button type="button" className="prefs-row" data-option="compare"
+            onClick={() => location.assign(`./compare.html?from=${scope}`)}>
+            <RowTitle icon={<Compare />}>Сравнить интерфейс<small>До правок и сейчас</small></RowTitle>
+            <Next aria-hidden="true" />
+          </button>
         </section>
         <section className="prefs-card" aria-label="Организация раздела">
           <button type="button" className="prefs-row" data-option="folders" onClick={() => navigate('/folders')}>

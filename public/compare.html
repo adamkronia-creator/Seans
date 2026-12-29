@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Сравнение интерфейса · Сеанс</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./compare.css">
+  <script defer src="./compare.js"></script>
+</head>
+<body>
+  <header>
+    <div class="tools">
+      <button id="back" aria-label="Вернуться в Сеанс" title="Вернуться в Сеанс">
+        <svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      </button>
+      <label class="picker">
+        <select id="screen" aria-label="Экран для сравнения">
+          <option value="tests/smol">СМОЛ</option>
+          <option value="">Диалоги</option>
+          <option value="chat/maxim">Переписка</option>
+          <option value="tests/">Диагностика</option>
+          <option value="tasks/">Практика</option>
+          <option value="tasks/worry">Задание</option>
+          <option value="delivery">Отправка</option>
+          <option value="profile">Профиль</option>
+          <option value="new">Новый чат</option>
+          <option value="settings/chats">Настройки</option>
+        </select>
+        <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+      <button id="wall" aria-label="Обои" title="Обои" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="9" cy="9" r="2"/><path d="m4 18 4-4 3 3 5-6 5 5"/></svg>
+      </button>
+      <button id="theme" aria-label="Ночная тема" title="Ночная тема" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M10 3a9 9 0 1 0 11 11A8 8 0 0 1 10 3Z"/></svg>
+      </button>
+    </div>
+    <div class="switcher" role="group" aria-label="Версия интерфейса">
+      <button data-mode="before" aria-pressed="false">До</button>
+      <button data-mode="now" aria-pressed="true">Сейчас</button>
+      <button data-mode="both" aria-pressed="false">Рядом</button>
+    </div>
+  </header>
+  <main data-mode="now">
+    <section id="before"><h2>До</h2></section>
+    <section id="now"><h2>Сейчас</h2></section>
+    <p role="status">Загружаем обе версии…</p>
+  </main>
+  <footer>Демонстрация · Прокрутка синхронизирована</footer>
+</body>
+</html>
