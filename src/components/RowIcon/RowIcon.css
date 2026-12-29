@@ -1,6 +1,7 @@
 :root[data-bg='white'] [data-symbol] {
   --icon-from: #46c7fe;
   --icon-to: #1957df;
+  --icon-glow: color-mix(in srgb, var(--row-start, var(--icon-from)), var(--row-end, var(--icon-to)));
   &[data-symbol='phone'], &[data-symbol='tasks'] { --icon-from: #32db99; --icon-to: #00857d; }
   &[data-symbol='cake'], &[data-symbol='comment'] { --icon-from: #ff81bb; --icon-to: #ed3267; }
   &[data-symbol='badge'], &[data-symbol='tests'] { --icon-from: #cd83ff; --icon-to: #6542e8; }
@@ -18,12 +19,20 @@
   [fill='currentColor'] { fill: var(--field-stroke); }
 }
 
+:root[data-bg='white'] [data-pm] :is(.profile-symbol, .task-settings__panel .ts-row__icon[data-icon]) {
+  --glow-strength: 48%;
+  filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--icon-glow) var(--glow-strength), transparent));
+  &[data-on='false'] { --glow-strength: 32%; }
+  &[data-on='true'] { --glow-strength: 66%; }
+}
+
 :root[data-bg='white'] [data-pm] :is([data-symbol], .ts-row__icon[data-icon], .nc-actions .nc-icon) {
   @media (prefers-reduced-motion: no-preference) {
-    transition: opacity var(--dur-quick) ease-out, scale var(--dur-quick) var(--ease-ios);
+    transition: filter var(--dur-base) ease-out, opacity var(--dur-quick) ease-out, scale var(--dur-quick) var(--ease-ios);
   }
 }
 
 :root[data-bg='white'] [data-pm] .pe__input:focus-within .profile-symbol {
+  --glow-strength: 66%;
   scale: 1.06;
 }

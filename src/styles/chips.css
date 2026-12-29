@@ -10,6 +10,19 @@
   z-index: -1;
 }
 
+/* Маска уменьшает только заливку и размытие до 40 px. В отличие от
+   clip-path она сохраняет нажатия на всей высоте прокрутки (48 px). */
+:root[data-bg='white'] [data-pm] :is(.screen-header__chips, .tp__tabs),
+[data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) .screen-header__chips,
+[data-pm] .screen-header__chips:is(.send-sheet__folders, .ptabs--compact, .chat-tests__filters) {
+  --cap: var(--chip-capsule-fill);
+  --cap-end: radial-gradient(closest-side, black calc(100% - var(--hairline)), transparent);
+  mask:
+    var(--cap-end) left center / var(--cap) var(--cap) no-repeat,
+    var(--cap-end) right center / var(--cap) var(--cap) no-repeat,
+    linear-gradient(black 0 0) center / calc(100% - var(--cap) + var(--space-1)) var(--cap) no-repeat;
+}
+
 /* Светлая тема. Капсула обрамляет одну прокручиваемую строку. У отдельных
    вариантов ответа и фильтров те же чипсы, но они переносятся без общей рамки. */
 :root[data-bg='white'] [data-pm] {

@@ -9,6 +9,13 @@
   --task-option-divider-gap: var(--prose-gap);
 }
 
+/* В строках с иконками оставляем по 12 px с каждой стороны разделителя. */
+.task-settings__panel:has(.ts-rows),
+.task-settings__panel.test-description {
+  --prose-gap: var(--space-3);
+  --task-option-divider-gap: var(--prose-gap);
+}
+
 .task-notes {
   gap: var(--space-2);
   overflow-wrap: anywhere;
@@ -33,7 +40,7 @@
 
 [data-pm] :is(.task-settings__panel .ts-rows > .ts-row, .ts-materials.task-settings__materials .ts-row--link) {
   min-height: 0;
-  gap: var(--row-gap);
+  gap: var(--task-option-inset);
   padding: 0 var(--task-option-inset);
   background: none;
 }

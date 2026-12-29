@@ -730,6 +730,7 @@
   background: transparent;
   box-shadow: none;
   font: var(--type-label);
+  font-weight: var(--font-weight-semibold);
 }
 
 .ts-choice-menu[data-checkmark] button.blank-answer::after {

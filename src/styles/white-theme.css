@@ -110,6 +110,11 @@
   }
 }
 
+.material-icon,
+:root[data-bg='white'] .profile-portrait__row .profile__side-btn {
+  --icon-glow: color-mix(in srgb, var(--icon-from), var(--icon-to));
+}
+
 [data-pm] .material-icon,
 :root[data-bg='white'] [data-pm] :is(.ct__action-icon, .profile-portrait__row .profile__side-btn, .ct--contact .ct__item-icon) {
   display: grid;

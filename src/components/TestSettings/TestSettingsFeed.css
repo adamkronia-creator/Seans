@@ -154,7 +154,7 @@
 
 [data-pm] .test-document .task-settings__panel .ts-rows .settings-switch {
   min-height: 0;
-  gap: var(--row-gap);
+  gap: var(--document-control);
   padding: var(--space-2) 0;
   margin-block: calc(-1 * var(--space-2));
   cursor: pointer;
@@ -169,6 +169,7 @@
 
 /* Маска на внутреннем слое оставляет цветную тень за контуром значка. */
 :root[data-bg='white'] .ts-row__icon[data-icon] {
+  --icon-glow: color-mix(in srgb, var(--row-start), var(--row-end));
   mask: none;
   background: none;
 

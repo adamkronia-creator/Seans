@@ -76,7 +76,7 @@ def check(page, base, reduced):
             icon = row.locator('[data-icon]')
             if not button.is_visible() or button.is_disabled():
                 continue
-            expect(icon).to_have_css('filter', 'none')
+            assert 'drop-shadow' in icon.evaluate('el => getComputedStyle(el).filter')
             assert 'linear-gradient' in icon.evaluate("el => getComputedStyle(el,'::before').backgroundImage")
             for _ in range(2):
                 previous = button.get_attribute('aria-checked')

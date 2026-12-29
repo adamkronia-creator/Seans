@@ -203,12 +203,18 @@
   }
 
   :is(.profile__field--icon, .pe__input) {
-    gap: var(--row-gap);
+    gap: var(--prose-inset);
     min-height: var(--size-touch);
   }
 
   :is(.profile__field-label, .pe__label) { font: var(--type-list-preview); }
   .profile__missing {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    flex: 1;
+    svg { flex: none; font-size: var(--size-icon); color: var(--text-link); }
     color: var(--text-secondary);
     font: var(--type-body);
     overflow-wrap: anywhere;

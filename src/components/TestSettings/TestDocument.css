@@ -330,8 +330,8 @@
   height: auto;
   padding-block: var(--space-2);
   font: var(--type-button);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-floating-action);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--glass-shadow-panel);
 }
 
 .test-document .cc-rest {

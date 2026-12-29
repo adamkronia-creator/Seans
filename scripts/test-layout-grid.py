@@ -95,6 +95,7 @@ def check(page, base, theme):
         sheet = page.get_by_role('dialog', name='Сбросить настройки?')
         button = sheet.get_by_role('button', name='Отмена')
         expect(button).to_be_visible()
+        expect(button).to_have_css('border-radius', '999px')
         rect = sheet.bounding_box()
         assert rect['x'] == x and rect['width'] == column and rect['y'] >= top, rect
         rect = button.bounding_box()
@@ -119,6 +120,15 @@ def check(page, base, theme):
         expect(title).to_have_css('line-height', '24px')
         expect(filters).to_have_css('outline-style', 'none')
         expect(filters.locator('button').first).to_have_css('font-size', '14px')
+        # Видимый край капсулы отстоит от чипса на 4 px при высоте касания 48 px.
+        assert filters.evaluate("""row => {
+            const box = row.getBoundingClientRect();
+            const chip = row.querySelector('.chip').getBoundingClientRect();
+            const fill = parseFloat(getComputedStyle(row).maskSize);
+            const inset = (box.height - fill) / 2;
+            return box.height === 48 && chip.height === 32 && chip.left - box.left === 4 &&
+                chip.top - box.top - inset === 4 && box.bottom - chip.bottom - inset === 4;
+        }""")
         for width, bottom in [(320, '0px'), (360, '0'), (375, '0px'), (390, '34px')]:
             page.set_viewport_size(dict(width=width, height=720))
             page.evaluate("v => document.documentElement.style.setProperty('--safe-bottom', v)", bottom)
@@ -135,8 +145,11 @@ def check(page, base, theme):
     check_back(screen.locator('.test-feed__bar'), 47)
     expect(screen.locator('.material-heading h1')).to_have_text('СМОЛ')
     expect(screen.locator('.material-heading .avatar')).to_be_hidden()
+    expect(screen.get_by_role('heading', name='Описание теста')).to_have_count(1)
+    expect(screen.locator('.settings-switch').first).to_have_css('column-gap', '16px')
+    expect(screen.locator('.ts-info-rows').first).to_have_css('row-gap', '24px')
     action = screen.locator('.settings-actions > button').first
-    expect(action).to_have_css('border-radius', '16px')
+    expect(action).to_have_css('border-radius', '999px')
     expect(action).to_have_css('font-weight', '500')
     rect = action.bounding_box()
     assert rect['height'] == 48 and rect['y'] + rect['height'] + 8 == screen.locator('.tabbar').bounding_box()['y'], rect

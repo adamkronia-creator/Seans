@@ -500,7 +500,7 @@
 [data-pm] .profile__card:has(> .profile__fields, > .profile__empty) > .profile__card-head {
   min-height: 0;
   padding: var(--prose-inset) var(--space-2) 0 var(--prose-inset);
-  margin-bottom: var(--prose-gap);
+  margin-bottom: var(--space-3);
 }
 
 [data-pm] .profile__card-head > .profile__card-button {

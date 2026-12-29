@@ -22,6 +22,19 @@
   box-shadow: 0 -2px 12px rgb(0 25 55 / 4%);
 }
 
+/* Мягкая тень повторяет цвет значка. */
+:root[data-bg='white'] :is(.profile-portrait__row .profile__side-btn, .profile-portrait__camera),
+.material-icon,
+.tabbar__item[aria-current] .tabbar__icon:has(.tabbar__glyph) {
+  filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--icon-glow, var(--accent-gradient-from)) 24%, transparent));
+}
+
+.tabbar__create {
+  --shadow-floating-action:
+    0 6px 16px color-mix(in srgb, var(--accent-gradient-to) 26%, transparent),
+    0 2px 5px color-mix(in srgb, var(--accent-gradient-from) 12%, transparent);
+}
+
 /* В чате и нижнем меню одинаковая основная кнопка. */
 .tabbar__create,
 .composer-wrap--dock .composer > .composer__round:is(.composer__mic, .composer__round--send) {
@@ -69,6 +82,7 @@
   --chip-capsule-inset: var(--space-4);
   --chip-capsule-pad: var(--space-1);
   --chip-height: var(--space-8);
+  --chip-capsule-fill: calc(var(--chip-height) + 2 * var(--chip-capsule-pad));
   --chip-capsule-height: var(--size-touch);
   --chip-hit-pad: calc((var(--chip-capsule-height) - var(--chip-height)) / 2);
   --scroll-bottom: calc(var(--space-8) + var(--safe-bottom));

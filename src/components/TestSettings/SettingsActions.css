@@ -62,7 +62,7 @@
   min-width: 0;
   height: var(--size-touch);
   white-space: nowrap;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-pill);
   background: var(--palette-white);
   box-shadow: var(--shadow-floating-action);
   color: color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
