@@ -176,6 +176,11 @@
 
   /* Тонкая линия краёв полос и разделителей: на экранах 2× и плотнее — ровно один физический пиксель, а не два-три */
   --hairline: 1px;
+  /* Нейтральная кромка поверхностей. Разделители, поля и состояния имеют свои цвета. */
+  --surface-edge-light: rgb(0 0 0 / 4%);
+  --surface-edge-night: rgb(255 255 255 / 5%);
+  --surface-edge: var(--surface-edge-light);
+  --surface-inset: inset 0 0 0 var(--hairline) var(--surface-edge);
 
   /* Размеры компонентов */
   --size-avatar-sm: var(--space-10);       /* аватар в шапке */

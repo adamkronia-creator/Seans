@@ -107,7 +107,7 @@
 
 [data-pm] .filter-sheet .sheet__card.filter-group {
   padding: var(--prose-inset);
-  outline: var(--hairline) solid var(--divider);
+  outline: var(--hairline) solid var(--surface-edge);
   outline-offset: calc(-1 * var(--hairline));
 }
 

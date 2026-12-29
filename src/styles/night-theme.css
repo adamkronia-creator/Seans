@@ -1,5 +1,6 @@
 /* Светлые чернила — ночная палитра. Выбор обоев и геометрия экрана от неё не зависят. */
 :root[data-ink='light'] {
+  --surface-edge: var(--surface-edge-night);
   --night-canvas: #0e1622;
   --night-bar: #101927;
   --night-card: #182537;
@@ -75,13 +76,11 @@
   --glass-strong: #24354c;
   --glass-menu: #1d2b40;
   --glass-thread: #465e7d;
-  --glass-border: var(--border-subtle);
   --glass-tab: var(--action-secondary);
   --glass-shadow-panel: 0 2px 12px #02091630;
 
   --sheet-fill: #111d2d;
   --sheet-sheen: rgb(180 204 255 / 4%);
-  --sheet-rim: var(--night-line);
   --sheet-scrim: rgb(0 5 13 / 56%);
   --sheet-tile: #1c2b40;
   --sheet-tile-strong: #293d57;
@@ -113,7 +112,6 @@
 
   .tabbar::before, .composer-wrap--dock > .composer::before {
     background: var(--bg-bar);
-    border-color: var(--border-subtle);
   }
 
   .tabbar__create, .composer-wrap--dock .composer > .composer__round:is(.composer__mic, .composer__round--send) {

@@ -65,7 +65,7 @@
 
     &[data-compact] {
       background: var(--bg-bar);
-      box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border-subtle);
+      box-shadow: inset 0 calc(-1 * var(--hairline)) var(--surface-edge);
       pointer-events: auto;
       .profile-bar__name { visibility: visible; }
     }
@@ -179,9 +179,9 @@
     font: var(--type-label);
   }
 
-  :is(.profile__card, .pe__card) {
+  :is(.profile__card, .pe__card):where(:not(.ct__personal > .profile__card, .profile__card--joined)) {
     border: 0;
-    box-shadow: none;
+    box-shadow: var(--surface-inset);
   }
 
   /* Мишень кнопки остаётся 48, высоту строки задаёт заголовок. */

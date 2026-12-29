@@ -537,7 +537,7 @@
 
 [data-pm] .test-settings--compact .cc-wrap .test-settings__scroll .cc-alert {
   padding: var(--space-4);
-  border: var(--hairline) solid var(--divider);
+  border: var(--hairline) solid var(--surface-edge);
   background: var(--glass-card);
   box-shadow: none;
 }

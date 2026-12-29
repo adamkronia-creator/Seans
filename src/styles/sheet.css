@@ -93,7 +93,7 @@
   padding-bottom: var(--sheet-gutter);
 }
 
-/* ——— Плитка: светлее листа, без рамки и тени; скругление как у карточек страниц ——— */
+/* ——— Внутренняя кромка плитки не сдвигает содержимое листа ——— */
 [data-pm] .sheet .sheet__card,
 [data-pm] .sheet .sheet__preview {
   flex-shrink: 0;
@@ -101,6 +101,7 @@
   border: 0;
   border-radius: var(--radius-lg);
   background: var(--sheet-tile);
+  box-shadow: var(--surface-inset);
 }
 
 /* Внутри плитки 16 со всех сторон (--card-pad); подсветка нажатой строки не вылезает за скруглённые углы.
@@ -110,8 +111,8 @@
   overflow: clip;
 }
 
-/* Карточки страниц (Card из GroupUi, .fp__card), положенные в лист: тоже без рамки, иначе внутри всё сдвинуто на 1 px от сетки */
 [data-pm] .sheet .fp__card {
+  box-shadow: var(--surface-inset);
   border: 0;
   border-radius: var(--radius-lg);
 }

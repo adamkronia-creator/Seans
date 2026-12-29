@@ -18,7 +18,7 @@
 .tabbar::before,
 .composer-wrap--dock > .composer::before {
   background: var(--palette-white);
-  border-top: var(--hairline) solid color-mix(in srgb, var(--palette-black) 12%, transparent);
+  border-top: var(--hairline) solid var(--surface-edge);
   box-shadow: 0 -2px 12px rgb(0 25 55 / 4%);
 }
 

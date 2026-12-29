@@ -130,7 +130,7 @@
 
 [data-pm] .messages .chats-header--catalog {
   background: var(--glass-fill-header);
-  box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border-subtle);
+  box-shadow: inset 0 calc(-1 * var(--hairline)) var(--surface-edge);
 }
 
 [data-pm] .messages .chats-header--catalog > .task-pass-header__row {

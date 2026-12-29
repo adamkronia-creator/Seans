@@ -422,7 +422,7 @@
 
 [data-pm] .ct--contact :is(.ct__action, .ct__card, .ct__personal, .ct__list) {
   border: 0;
-  box-shadow: var(--glass-shadow-panel);
+  box-shadow: var(--surface-inset), var(--glass-shadow-panel);
 }
 
 [data-pm] .ct--contact .ct__personal > .profile__card {
@@ -451,7 +451,7 @@
     &[data-compact] {
       pointer-events: auto;
       background: var(--bg-bar);
-      box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border-subtle);
+      box-shadow: inset 0 calc(-1 * var(--hairline)) var(--surface-edge);
     }
 
     .fp__back {
@@ -627,7 +627,7 @@
     padding-inline: var(--page-gutter);
   }
 
-  :is(.ct__card, .ct__personal, .ct__list) { box-shadow: none; }
+  :is(.ct__card, .ct__personal, .ct__list) { box-shadow: var(--surface-inset); }
 
   .ct__item {
     gap: var(--prose-inset);

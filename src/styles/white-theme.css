@@ -38,7 +38,6 @@
   --glass-solid: var(--bg-raised);
   --glass-card: var(--bg-raised);
   --glass-strong: var(--bg-raised);
-  --glass-border: var(--border-subtle);
   --glass-tab: linear-gradient(135deg,
     color-mix(in srgb, var(--accent-gradient-from) 10%, var(--bg-raised)),
     color-mix(in srgb, var(--accent-gradient-to) 10%, var(--bg-raised)));
@@ -65,7 +64,7 @@
 
 :root[data-bg='white'] [data-pm] :is(.chats-header, .chats-header__top)::before,
 :root[data-bg='white'] [data-pm] .test-settings__header:not(:where(.test-settings--compact > .task-pass-header)) {
-  box-shadow: 0 var(--hairline) 0 var(--border-subtle);
+  box-shadow: 0 var(--hairline) 0 var(--surface-edge);
 }
 
 :root[data-bg='white'] [data-pm] .screen-header__chips .chip--follow:not(.chip--active, [data-filtered])::before {
@@ -86,7 +85,7 @@
 
 :root[data-bg='white'] [data-pm] .profile__card:not(.profile-light .profile__card, .profile__card--joined, .ct__personal > .profile__card) {
   border: 0;
-  box-shadow: var(--glass-shadow-panel);
+  box-shadow: var(--surface-inset), var(--glass-shadow-panel);
 }
 
 :root[data-bg='white'] [data-pm] .test-settings__scroll :is(.blank-card, .ts-card):where(:not(.task-settings__materials)) {

@@ -30,7 +30,7 @@
 
 .archive__stories {
   margin-top: var(--space-4);
-  border-bottom: var(--hairline) solid var(--border-subtle);
+  border-bottom: var(--hairline) solid var(--surface-edge);
 }
 
 .archive__stories h2 {

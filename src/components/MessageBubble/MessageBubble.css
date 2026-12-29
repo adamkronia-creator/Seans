@@ -370,6 +370,7 @@
 
 .bubble-group--card .bubble-button {
   border: 0;
+  box-shadow: var(--surface-inset);
 }
 
 /* «Печатает…»: три точки в белом стекле */

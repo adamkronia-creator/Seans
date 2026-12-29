@@ -33,6 +33,33 @@ def check_reading_sizes(page, base):
     settings.close()
 
 
+def check_capsule(filters, theme):
+    # Контур идёт по видимой заливке, а не по внешнему краю области касания.
+    edge = 'rgba(255, 255, 255, 0.05)' if theme == 'night' else 'rgba(0, 0, 0, 0.04)'
+    expect(filters).to_have_css('outline-style', 'none')
+    expect(filters.locator('.chip').first).to_be_visible()
+    assert filters.evaluate("""(row, edge) => {
+        const box = row.getBoundingClientRect();
+        const chip = row.querySelector('.chip').getBoundingClientRect();
+        const style = getComputedStyle(row);
+        const fill = parseFloat(style.maskSize);
+        const inset = (box.height - fill) / 2;
+        return style.backgroundImage.includes(edge) && fill === 40 &&
+            box.height === 48 && chip.height === 32 && chip.left - box.left === 4 &&
+            chip.top - box.top - inset === 4 && box.bottom - chip.bottom - inset === 4;
+    }""", edge)
+
+
+def check_wallpaper(page, base, theme):
+    page.add_init_script(f"localStorage.setItem('seans-theme', '{theme}')")
+    page.set_viewport_size(dict(width=375, height=800))
+    for route in ['', 'tests/']:
+        page.goto(base + route)
+        expect(page.locator('html')).not_to_have_attribute('data-bg', 'white')
+        check_capsule(page.locator('.screen[data-layer=top] .screen-header__chips').first, theme)
+    page.close()
+
+
 def check(page, base, theme):
     page.add_init_script(f"""
         localStorage.setItem('seans-bg-color', 'white');
@@ -118,17 +145,8 @@ def check(page, base, theme):
         expect(title).to_be_visible()
         expect(title).to_have_css('font-size', '18px')
         expect(title).to_have_css('line-height', '24px')
-        expect(filters).to_have_css('outline-style', 'none')
         expect(filters.locator('button').first).to_have_css('font-size', '14px')
-        # Видимый край капсулы отстоит от чипса на 4 px при высоте касания 48 px.
-        assert filters.evaluate("""row => {
-            const box = row.getBoundingClientRect();
-            const chip = row.querySelector('.chip').getBoundingClientRect();
-            const fill = parseFloat(getComputedStyle(row).maskSize);
-            const inset = (box.height - fill) / 2;
-            return box.height === 48 && chip.height === 32 && chip.left - box.left === 4 &&
-                chip.top - box.top - inset === 4 && box.bottom - chip.bottom - inset === 4;
-        }""")
+        check_capsule(filters, theme)
         for width, bottom in [(320, '0px'), (360, '0'), (375, '0px'), (390, '34px')]:
             page.set_viewport_size(dict(width=width, height=720))
             page.evaluate("v => document.documentElement.style.setProperty('--safe-bottom', v)", bottom)
@@ -163,8 +181,9 @@ if __name__ == '__main__':
         for theme in ['light', 'night']:
             context = browser.new_context(reduced_motion='reduce', is_mobile=True, has_touch=True)
             context.set_default_timeout(10000)
-            page = context.new_page()
-            check(page, f'http://127.0.0.1:{server.server_port}/#/', theme)
+            base = f'http://127.0.0.1:{server.server_port}/#/'
+            check_wallpaper(context.new_page(), base, theme)
+            check(context.new_page(), base, theme)
             context.close()
         browser.close()
         server.shutdown()
