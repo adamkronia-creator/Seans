@@ -63,6 +63,7 @@ def check_retry(context, base):
 
 def check_delivery(context, base):
     page = context.new_page()
+    page.set_viewport_size({'width': 320, 'height': 640})
     page.goto(base + 'tests/gad7')
     page.locator('.settings-switch').filter(has_text='Перемешать вопросы').locator('button').first.click()
     action(page, 'Отправить')
@@ -76,6 +77,10 @@ def check_delivery(context, base):
             box.x + box.width / 2, box.y + box.height / 2));
     }"""), 'Пояснение к ссылке перекрыто панелью действий'
     row = page.locator('.send-sheet--delivery .swipe-pager__page:not([inert]) .send-row').filter(has_text='Максим').first
+    page.evaluate('document.fonts.ready')
+    assert row.locator('.send-row__name').evaluate("""el =>
+        el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight
+    """), 'На узком экране обрезается фамилия получателя'
     confirm = page.get_by_role('dialog', name='Отменить отправку?')
     page.evaluate("""() => {
         window.deliveries = () => JSON.parse(sessionStorage.getItem('seans-dialog-v1:history:maxim') || '[]')
@@ -89,6 +94,8 @@ def check_delivery(context, base):
     assert page.evaluate('deliveries().length') == 0
     confirm.get_by_role('button', name='Продолжить', exact=True).click()
     expect(row.locator('.send-row__button--open')).to_be_visible(timeout=9000)
+    assert row.locator('.send-row__button--open').evaluate('el => el.scrollWidth <= el.clientWidth'), \
+        'Подпись «Открыть чат» выходит за границы кнопки'
     assert page.evaluate('deliveries().length') == 1
 
     other = page.locator('.send-sheet--delivery .swipe-pager__page:not([inert]) .send-row').filter(has_text='Себе').first
