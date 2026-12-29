@@ -1,6 +1,7 @@
 """После npm run build запустить python3 scripts/test-result-storage.py с Playwright и Chromium."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from os import getenv
 from pathlib import Path
 from shutil import which
 from threading import Thread
@@ -84,7 +85,7 @@ if __name__ == '__main__':
     files = partial(StaticFiles, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
     with ThreadingHTTPServer(('127.0.0.1', 0), files) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
-        browser = pw.chromium.launch(executable_path=which('chromium'))
+        browser = pw.chromium.launch(executable_path=None if getenv('GITHUB_ACTIONS') else which('chromium'))
         context = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True,
                                       has_touch=True, reduced_motion='reduce')
         base = f'http://127.0.0.1:{server.server_port}/#/'

@@ -19,6 +19,17 @@ def check(page, base, reduced):
     page.add_init_script("""if (location.protocol==='http:') {
         localStorage.setItem('seans-bg-color', 'white');
         window.transitions = [];
+        // Фиксируем запуск через Web Animations, даже если анимация уже
+        // завершилась к моменту следующего обращения из Playwright.
+        window.rowStarts = new WeakMap();
+        const animate = Element.prototype.animate;
+        Element.prototype.animate = function(...args) {
+            const result = animate.apply(this, args);
+            if (this.dataset.symbol && result.id === 'row-' + this.dataset.symbol) {
+                rowStarts.set(this, (rowStarts.get(this) || 0) + 1);
+            }
+            return result;
+        };
         new MutationObserver(() => {
             const kind = document.documentElement.dataset.transition;
             if (kind) transitions.push(kind);
@@ -69,9 +80,11 @@ def check(page, base, reduced):
             assert 'linear-gradient' in icon.evaluate("el => getComputedStyle(el,'::before').backgroundImage")
             for _ in range(2):
                 previous = button.get_attribute('aria-checked')
+                before = icon.evaluate('el => rowStarts.get(el) || 0')
                 button.click()
                 expect(button).not_to_have_attribute('aria-checked', previous)
-                assert icon.evaluate("el => el.getAnimations().some(a=>a.id==='row-'+el.dataset.icon)") != reduced
+                after = icon.evaluate('el => rowStarts.get(el) || 0')
+                assert after - before == (0 if reduced else 1), (before, after, reduced)
 
         for index, name in [(0, 'blank'), (1, panel)]:
             top.locator('.test-feed__links .chip').last.click()
@@ -130,8 +143,10 @@ def check(page, base, reduced):
     route('/chat/maxim')
     visit('/profile/edit')
     phone = top.locator('.pe__input [data-symbol=phone]')
+    before = phone.evaluate('el => rowStarts.get(el) || 0')
     phone.locator('..').locator('input,textarea').first.focus()
-    assert phone.evaluate("el=>el.getAnimations().some(a=>a.id==='row-phone')") != reduced
+    after = phone.evaluate('el => rowStarts.get(el) || 0')
+    assert after - before == (0 if reduced else 1), (before, after, reduced)
     back()
     route('/')
     expect(top.locator('.tabbar__item[aria-current]')).to_have_attribute('aria-label','Профиль')

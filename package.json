@@ -9,6 +9,7 @@
     "preview": "vite preview --host",
     "typecheck": "tsc -b --noEmit",
     "check:spacing": "node scripts/check-spacing.mjs",
+    "test": "node --test --test-concurrency=1 scripts/test-*.mjs",
     "test:library": "node scripts/test-library.mjs",
     "test:permanent": "node scripts/test-permanent.mjs",
     "test:folders": "node scripts/test-folders.mjs",
