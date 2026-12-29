@@ -258,9 +258,22 @@
   background: var(--sheet-tile);
 }
 
-.send-tools__error {
-  margin: 0;
+.send-sheet .send-tools__note {
+  flex: none;
+  margin: 0 0 calc(var(--bottom-dock-top) + var(--size-touch));
+  padding: var(--space-2) var(--sheet-gutter);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-sm);
   text-align: center;
+  text-wrap: balance;
+}
+
+/* Пояснение уже резервирует место под навигацию и кнопки. Список заканчивается над ним. */
+[data-pm] .send-sheet[data-with-tabs]:has(.send-tools__note) .send-sheet__recipients {
+  --scroll-bottom-floating: var(--block-gap);
+  --floating-list-mask: linear-gradient(to bottom, var(--floating-list-top, black),
+    black calc(100% - var(--block-gap)), transparent);
 }
 
 [data-pm] .send-sheet > .sheet__footer {
@@ -276,6 +289,11 @@
 }
 @container send-viewport (max-height: 480px) {
   .send-list { gap: var(--space-2); }
+  .sheet-overlay[data-keyboard] .send-tools__note {
+    visibility: hidden;
+    height: 0;
+    padding-block: 0;
+  }
 }
 @container send-viewport (max-height: 340px) {
   [data-pm] .sheet.send-sheet[data-with-tabs] { --folder-row: 0px; }

@@ -61,6 +61,47 @@ def check_retry(context, base):
     page.close()
 
 
+def check_delivery(context, base):
+    page = context.new_page()
+    page.goto(base + 'tests/gad7')
+    page.locator('.settings-switch').filter(has_text='Перемешать вопросы').locator('button').first.click()
+    action(page, 'Отправить')
+    note = page.locator('.send-tools__note')
+    expect(note).to_contain_text('без настроек')
+    expect(note).to_be_in_viewport()
+    assert note.evaluate("""el => {
+        const box = el.getBoundingClientRect();
+        const buttons = document.querySelector('.send-sheet__dock .settings-actions').getBoundingClientRect();
+        return box.bottom <= buttons.top + 1 && el.contains(document.elementFromPoint(
+            box.x + box.width / 2, box.y + box.height / 2));
+    }"""), 'Пояснение к ссылке перекрыто панелью действий'
+    row = page.locator('.send-sheet--delivery .swipe-pager__page:not([inert]) .send-row').filter(has_text='Максим').first
+    confirm = page.get_by_role('dialog', name='Отменить отправку?')
+    page.evaluate("""() => {
+        window.deliveries = () => JSON.parse(sessionStorage.getItem('seans-dialog-v1:history:maxim') || '[]')
+            .flatMap(g => g.messages).filter(m => m.test === 'gad7' && m.testOptions?.shuffle);
+    }""")
+    # Отсчёт должен остановиться до решения пользователя, даже если исходные три секунды уже прошли.
+    row.locator('button').click()
+    page.keyboard.press('Escape')
+    expect(confirm).to_contain_text('Максим')
+    page.wait_for_timeout(3200)
+    assert page.evaluate('deliveries().length') == 0
+    confirm.get_by_role('button', name='Продолжить', exact=True).click()
+    expect(row.locator('.send-row__button--open')).to_be_visible(timeout=9000)
+    assert page.evaluate('deliveries().length') == 1
+
+    other = page.locator('.send-sheet--delivery .swipe-pager__page:not([inert]) .send-row').filter(has_text='Себе').first
+    other.locator('button').click()
+    page.get_by_role('button', name='Закрыть окно', exact=True).last.click()
+    expect(confirm).to_be_visible()
+    confirm.get_by_role('button', name='Отменить', exact=True).click()
+    expect(page.locator('.send-sheet--delivery')).to_have_count(0)
+    assert not page.evaluate("""JSON.parse(sessionStorage.getItem('seans-dialog-v1:history:favorites') || '[]')
+        .some(g=>g.messages.some(m=>m.test==='gad7' && m.toSelf))""")
+    page.close()
+
+
 def check_tabs(context, base):
     first, second = context.new_page(), context.new_page()
     first.goto(base + 'tasks/smer')
@@ -91,6 +132,7 @@ if __name__ == '__main__':
         base = f'http://127.0.0.1:{server.server_port}/#/'
         check_retry(context, base)
         check_tabs(context, base)
+        check_delivery(context, base)
         browser.close()
         server.shutdown()
-        print('OK — повтор после отказа записи и назначения из двух вкладок')
+        print('OK — повтор после отказа записи, назначения из двух вкладок и отмена отправки')

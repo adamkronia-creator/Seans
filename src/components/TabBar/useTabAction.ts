@@ -10,6 +10,7 @@ export function useTabAction(action: TabAction) {
   useLayoutEffect(() => {
     setAction?.({ icon, label, disabled, host, progress,
       onClick: () => latest.current.onClick?.(),
+      deferLeave: leave => latest.current.deferLeave?.(leave) ?? false,
       onLeave: () => latest.current.onLeave?.(),
     });
     return () => setAction?.(undefined);

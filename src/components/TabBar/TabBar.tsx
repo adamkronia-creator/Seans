@@ -89,8 +89,11 @@ export function TabBar({ active, onChange }: TabBarProps) {
       navigator.vibrate?.(8);
     }
     if (id !== 'create') {
-      action?.onLeave?.();
-      onChange(id);
+      const leave = () => {
+        action?.onLeave?.();
+        onChange(id);
+      };
+      if (!action?.deferLeave?.(leave)) leave();
     } else if (action) action.onClick?.();
     else navigate('/new', 'forward', active);
   }

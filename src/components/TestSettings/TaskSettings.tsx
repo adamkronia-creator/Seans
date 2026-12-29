@@ -458,7 +458,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
             setSheet(null);
           }} />
       )}
-      {sheet === 'send' && view !== 'pass' && <SendSheet noun="задание" title={task.title} url={taskUrl} chatId={chatId} onDeliver={deliver}
+      {sheet === 'send' && view !== 'pass' && <SendSheet noun="задание" title={task.title} url={taskUrl} shareVariant={Boolean(variant)} chatId={chatId} onDeliver={deliver}
         linkError={Boolean(variant && shared?.variant === variant && !shared.url)} passLabel={rule ? 'Начать журнал' : undefined} onPass={() => {
         if (!rule) return openView('pass');
         setSheet(null);

@@ -15,7 +15,7 @@ import { Toast } from '../Toast/Toast';
 import { useToast } from '../Toast/useToast';
 import { useTabAction } from '../TabBar/useTabAction';
 import { IconShareLine } from '../GroupUi/GroupIcons';
-import { Frame } from '../Frame/Frame';
+import { ConfirmSheet, Frame } from '../Frame/Frame';
 import { Chip } from '../Chip/Chip';
 import { SheetOverlay } from '../EditSheet/SheetOverlay';
 import { pinSheetForExit } from '../../utils/exitAnimation';
@@ -40,6 +40,7 @@ interface DeliveryProps {
   /** Обводка заполнилась: отправить получателю */
   onDeliver: (chatId: string) => string | boolean | undefined;
   linkError?: boolean;
+  shareVariant?: boolean;
   /** Пройти самому: окно закрывается, открывается прохождение */
   onPass?: () => void;
   passLabel?: string;
@@ -49,18 +50,32 @@ interface DeliveryProps {
 /**
  * «Отправить»: получатели в виде строк «выбранных чатов» (фото, имя, роль), справа кнопка «Отправить». Нажатие запускает обводку кнопки,
  * надпись меняется на «Отменить»; когда обводка заполнилась, отправка идёт, под именем «Отправлено», а кнопка становится «Открыть чат».
- * Закрытое окно отменяет незавершённую отправку. Нижние действия остаются за пределами прокрутки списка.
+ * Пока идёт отсчёт, перед выходом уточняем, отменять ли отправку. Нижние действия остаются за пределами прокрутки списка.
  */
 export function SendSheet(delivery: DeliveryProps) {
   const { noun, fromLibrary, onClose, url, title, chatId, onDeliver, linkError } = delivery;
   const dockId = useId();
   const sheet = useRef<HTMLDivElement>(null);
   const timers = useRef<Record<string, number>>({});
+  const [paused, setPaused] = useState<{ ids: string[]; leave: () => void }>();
+  const deferLeave = (leave: () => void) => {
+    if (paused) return true;
+    const ids = Object.keys(timers.current);
+    if (!ids.length) return false;
+    for (const id of ids) window.clearTimeout(timers.current[id]);
+    timers.current = {};
+    // Если окно уже сдвинуто свайпом, возвращаем его под подтверждение.
+    const panel = sheet.current;
+    panel?.style.removeProperty('transform');
+    panel?.parentElement?.style.removeProperty('--sheet-dim');
+    panel?.parentElement?.removeAttribute('data-no-exit');
+    setPaused({ ids, leave });
+    return true;
+  };
   const dismiss = () => {
     const panel = sheet.current;
     const overlay = panel?.parentElement;
     if (overlay?.classList.contains('is-leaving')) return;
-    Object.values(timers.current).forEach((timer) => window.clearTimeout(timer));
     if (!panel || !overlay || overlay.hasAttribute('data-no-exit') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       onClose();
       return;
@@ -155,8 +170,14 @@ export function SendSheet(delivery: DeliveryProps) {
     set(id, 'idle');
   };
   const [notice, notify] = useToast();
+  const resume = () => {
+    setPaused(undefined);
+    for (const id of paused?.ids ?? []) start(id);
+  };
   const copy = () => {
-    if (url) void copyText(url).then(ok => notify(ok ? 'Ссылка скопирована' : 'Не удалось скопировать'));
+    if (url) void copyText(url).then(ok => notify(ok
+      ? delivery.shareVariant ? 'Ссылка на вариант скопирована' : 'Ссылка на материал скопирована'
+      : 'Не удалось скопировать'));
   };
   const share = () => {
     if (!url) return;
@@ -172,10 +193,13 @@ export function SendSheet(delivery: DeliveryProps) {
   const action = (id: string): ReactNode => {
     const s = state[id] ?? 'idle';
     if (s === 'sent') {
+      const open = () => {
+        onClose();
+        navigate(`/chat/${id}`);
+      };
       return (
         <button type="button" className="send-row__button send-row__button--open" onClick={() => {
-          onClose();
-          navigate(`/chat/${id}`);
+          if (!deferLeave(open)) open();
         }}>
           <span className="send-row__open-label">Открыть чат</span>
         </button>
@@ -184,9 +208,9 @@ export function SendSheet(delivery: DeliveryProps) {
     if (s === 'sending') {
       return (
         <button type="button" className="send-row__button send-row__button--sending" onClick={() => cancel(id)}>
-          <svg className="send-row__ring" aria-hidden="true">
+          {!paused && <svg className="send-row__ring" aria-hidden="true">
             <rect pathLength="1" style={{ animationDuration: `${SEND_MS}ms` }} />
-          </svg>
+          </svg>}
           Отменить
         </button>
       );
@@ -228,24 +252,39 @@ export function SendSheet(delivery: DeliveryProps) {
     };
   });
 
+  const note = linkError ? 'Не удалось подготовить ссылку на вариант'
+    : !fromLibrary && !delivery.shareVariant ? 'Ссылка откроет материал без настроек. Для назначения выберите чат.' : '';
+  const recipient = paused?.ids.length === 1 ? rows.find(row => row.id === paused.ids[0]) : undefined;
   return (
-    <SheetOverlay title="Отправить" className="send-sheet send-sheet--delivery" onClose={dismiss}
-      panelRef={sheet} withTabs
-      dock={{ id: dockId, node: <SendDock id={dockId} delivery={delivery} copy={copy} share={share} notice={notice} /> }}>
-      <RecipientPager label="Папки чатов" placeholder={isWhiteBackground() ? 'Поиск по чатам' : 'Поиск чатов'} query={query} onQuery={setQuery}
-        pages={pages} index={index} onIndexChange={tab => setFolder(sections[tab].id)}
-        footer={linkError && <p className="task-hint send-tools__error" role="status">Не удалось подготовить ссылку на вариант</p>}>
-        {sections.map(({ id, name, color, ink }, tab) => (
-          <Chip key={id} follow tone="chat" active={tab === index}
-            paint={{ color, ink }} onClick={() => setFolder(id)}>{name}</Chip>
-        ))}
-      </RecipientPager>
-    </SheetOverlay>
+    <>
+      <SheetOverlay title="Отправить" className="send-sheet send-sheet--delivery" onClose={() => {
+        if (!deferLeave(dismiss)) dismiss();
+      }}
+        panelRef={sheet} withTabs
+        dock={{ id: dockId, node: <SendDock id={dockId} delivery={delivery} deferLeave={deferLeave} copy={copy} share={share} notice={notice} /> }}>
+        <RecipientPager label="Папки чатов" placeholder={isWhiteBackground() ? 'Поиск по чатам' : 'Поиск чатов'} query={query} onQuery={setQuery}
+          pages={pages} index={index} onIndexChange={tab => setFolder(sections[tab].id)}
+          footer={note && <p className="task-hint send-tools__note" role="status">{note}</p>}>
+          {sections.map(({ id, name, color, ink }, tab) => (
+            <Chip key={id} follow tone="chat" active={tab === index}
+              paint={{ color, ink }} onClick={() => setFolder(id)}>{name}</Chip>
+          ))}
+        </RecipientPager>
+      </SheetOverlay>
+      {paused && (
+        <ConfirmSheet title="Отменить отправку?" danger
+          text={recipient
+            ? `Отправка в «${recipient.id === SELF_ID ? 'Избранное' : recipient.name}» приостановлена.`
+            : `Отправка приостановлена. Выбрано чатов — ${paused.ids.length}.`}
+          confirm="Отменить" cancel="Продолжить" onConfirm={paused.leave} onClose={resume} />
+      )}
+    </>
   );
 }
 
 /** Панель вне движущегося листа. При перетаскивании окна вкладки остаются на месте. */
-function SendDock({ id, delivery, copy, share, notice }: {
+function SendDock({ id, delivery, deferLeave, copy, share, notice }: {
+  deferLeave: (leave: () => void) => boolean;
   id: string;
   delivery: DeliveryProps; copy: () => void; share: () => void; notice: string | null;
 }) {
@@ -253,18 +292,21 @@ function SendDock({ id, delivery, copy, share, notice }: {
   const { onPass, onClose } = delivery;
   useTabAction(onPass ? {
     icon: 'play', label: delivery.passLabel ?? 'Пройти', host, disabled: false,
+    deferLeave,
     onClick: () => {
+      if (deferLeave(onPass)) return;
       // Закрытие и открытие инструкции идут одним переходом, без промежуточного самолётика.
       host?.parentElement?.setAttribute('data-no-exit', '');
       onPass();
     },
     onLeave: onClose,
-  } : { icon: 'close', label: 'Закрыть', host, disabled: false, onClick: onClose, onLeave: onClose });
+  } : { icon: 'close', label: 'Закрыть', host, disabled: false, deferLeave,
+    onClick: () => { if (!deferLeave(onClose)) onClose(); }, onLeave: onClose });
 
   return (
     <div id={id} ref={setHost} className="send-sheet__dock action-dock" data-no-swipe="">
       {onPass && <div className="settings-actions">
-        <button type="button" aria-label="Скопировать ссылку" disabled={!delivery.url} onClick={copy}>
+        <button type="button" aria-label={delivery.shareVariant ? 'Скопировать ссылку на вариант' : 'Скопировать ссылку на материал без настроек'} disabled={!delivery.url} onClick={copy}>
           <Link aria-hidden="true" />Ссылка
         </button>
         <button type="button" disabled={!delivery.url} onClick={share}>

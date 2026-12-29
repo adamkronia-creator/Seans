@@ -12,6 +12,8 @@ export interface TabAction {
   host?: HTMLElement | null;
   /** Доля заполненного бланка от 0 до 1, без учёта номера открытой страницы. */
   progress?: number;
+  /** Возвращает true, если сначала нужно подтвердить уход со страницы. */
+  deferLeave?: (leave: () => void) => boolean;
   onLeave?: () => void;
   label: string;
   disabled: boolean;
