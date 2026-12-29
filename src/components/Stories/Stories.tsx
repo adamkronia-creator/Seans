@@ -3,6 +3,7 @@ import { addStory, isSeen, markSeen, STORY_BACKGROUNDS, type StoryAuthor } from 
 import { useAvatarSrc } from '../../data/profile';
 import { navigate } from '../../router';
 import { Avatar } from '../Avatar/Avatar';
+import { cycleFocus } from '../../utils/cycleFocus';
 import { reducedMotion } from '../../utils/swipe';
 import { IconCloseMk } from '../ChatItem/ChatIcons';
 import { useStoryGestures } from './useStoryGestures';
@@ -11,12 +12,12 @@ import './Stories.css';
 /** Сколько длится одна история */
 const STORY_MS = 5000;
 
-export type StoryOverlay = { queue: StoryAuthor[]; startId: string; origin: { x: number; y: number } };
+export type StoryOverlay = { opener?: HTMLElement | null; queue: StoryAuthor[]; startId: string; origin: { x: number; y: number } };
 
 export function storyOverlayFrom(queue: StoryAuthor[], startId: string, anchor: HTMLElement): StoryOverlay {
   const from = anchor.getBoundingClientRect();
   const screen = anchor.closest('.screen')!.getBoundingClientRect();
-  return { queue, startId, origin: { x: from.left + from.width / 2 - screen.left, y: from.top + from.height / 2 - screen.top } };
+  return { queue, startId, opener: anchor.closest<HTMLElement>('button, [tabindex]'), origin: { x: from.left + from.width / 2 - screen.left, y: from.top + from.height / 2 - screen.top } };
 }
 
 const firstName = (name: string) => name.split(' ')[0];
@@ -27,7 +28,7 @@ const firstName = (name: string) => name.split(' ')[0];
  * Жесты (useStoryGestures): вниз — закрыть, влево и вправо — следующий и предыдущий человек. Просмотр вырастает из круга, на который
  * нажали, и сжимается при закрытии; новый человек въезжает с той стороны, куда провели.
  */
-export function StoryViewer({ queue, startId, startStory, origin, onClose }: StoryOverlay & {
+export function StoryViewer({ queue, startId, startStory, origin, opener, onClose }: StoryOverlay & {
   /** Если номер не задан, открываем первую непросмотренную историю. */
   startStory?: number;
   onClose: () => void;
@@ -47,6 +48,18 @@ export function StoryViewer({ queue, startId, startStory, origin, onClose }: Sto
   const elapsed = useRef(0);
   const stage = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const viewer = card.current;
+    const trigger = opener ?? document.activeElement;
+    viewer?.querySelector<HTMLButtonElement>('.story-view__close')?.focus({ preventScroll: true });
+    return () => {
+      if (trigger instanceof HTMLElement && trigger.isConnected && !trigger.closest('[inert], [aria-hidden=true]')
+        && (viewer?.contains(document.activeElement) || document.activeElement === document.body)) {
+        trigger.focus({ preventScroll: true });
+      }
+    };
+  }, [opener]);
 
   const close = () => {
     if (closing) return;
@@ -109,7 +122,9 @@ export function StoryViewer({ queue, startId, startStory, origin, onClose }: Sto
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
+      if (e.defaultPrevented || e.isComposing) return;
+      if (e.key === 'Tab' && card.current) cycleFocus(e, card.current);
+      else if (e.key === 'Escape') close();
       else if (e.key === 'ArrowRight') next();
       else if (e.key === 'ArrowLeft') prev();
     };

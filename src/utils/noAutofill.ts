@@ -1,20 +1,13 @@
-/*
- * Во всех полях приложения отключено автозаполнение: Chrome на Android иначе показывает над клавиатурой пароли, карты и геолокацию.
- * Атрибуты ставятся каждому полю ввода, как только оно появится в документе (поля создаются и убираются на ходу), поэтому
- * новые экраны ничего не должны помнить. Поля с явными своими настройками (autocomplete уже задан) не трогаются.
- */
-const FIELDS = 'input:not([type=hidden]):not([type=file]):not([type=checkbox]):not([type=radio]), textarea';
+// Для текстовых полей, добавленных при навигации. Учитываем явно заданные атрибуты.
+const FIELDS = 'textarea, input:not([type]), input:is([type=text], [type=search], [type=tel], [type=url], [type=email])';
 
 let seq = 0;
 
 function mark(field: Element) {
   if (field.hasAttribute('data-autofill-off')) return;
   field.setAttribute('data-autofill-off', '');
-  // «off» Chrome для адресов, имён и телефонов игнорирует; незнакомое значение он за подсказку для автозаполнения не считает.
-  // Имя у каждого поля своё и ничего не значит, иначе по имени и подписи поле опознаётся как «имя», «телефон» и т. д.
-  field.setAttribute('autocomplete', 'nope');
-  field.setAttribute('name', `f-${(seq += 1)}-${Math.random().toString(36).slice(2, 7)}`);
-  field.setAttribute('aria-autocomplete', 'none');
+  if (!field.hasAttribute('autocomplete')) field.setAttribute('autocomplete', 'off');
+  if (!field.hasAttribute('name')) field.setAttribute('name', `f-${++seq}`);
   field.setAttribute('data-form-type', 'other');
   field.setAttribute('data-lpignore', 'true');
   field.setAttribute('data-1p-ignore', 'true');

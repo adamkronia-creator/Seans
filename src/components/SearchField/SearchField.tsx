@@ -115,7 +115,7 @@ export function SearchField({
         onKeyDown={light ? handleKey : onKeyDown}
         name="dialog-search"
         enterKeyHint="search"
-        autoComplete="nope"
+        autoComplete="off"
         data-lpignore="true"
         data-1p-ignore="true"
         data-form-type="other"

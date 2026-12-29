@@ -1,5 +1,6 @@
-import { useSyncExternalStore } from 'react';
-import { CHATS, CURRENT_USER } from './chats';
+import { useMemo, useSyncExternalStore } from 'react';
+import { CURRENT_USER } from './chats';
+import { useChats } from './chatStore';
 import { AVATAR_GRADIENTS } from '../utils/initialsAvatar';
 
 /** Одна история: текст на цветном фоне (номер фона — в STORY_BACKGROUNDS) */
@@ -146,15 +147,14 @@ export const useStoryFolders = () => useSyncExternalStore(subscribe, () => folde
 
 export const isSeen = (id: string) => seen.has(id);
 
-const authors = (): StoryAuthor[] => [
-  { id: 'me', name: CURRENT_USER.name, stories: own },
-  ...CHATS.filter((c) => SEED[c.id] && !c.archived).map((c) => ({ id: c.id, name: c.name, avatar: c.avatar, stories: SEED[c.id], hidden: hidden.has(c.id) })),
-];
-
-let cache: { v: number; list: StoryAuthor[] } = { v: -1, list: [] };
-/** Авторы историй: «Вы» первым, дальше собеседники; обновляется, когда историю посмотрели или добавили */
-export const useStoryAuthors = (): StoryAuthor[] => {
-  useSyncExternalStore(subscribe, () => version);
-  if (cache.v !== version) cache = { v: version, list: authors() };
-  return cache.list;
-};
+/** Имя и аватар берём из текущего контакта, в том числе в архиве историй. */
+export function useStoryAuthors(): StoryAuthor[] {
+  const chats = useChats();
+  const revision = useSyncExternalStore(subscribe, () => version);
+  return useMemo(() => [
+    { id: 'me', name: CURRENT_USER.name, stories: own },
+    ...chats.filter(chat => SEED[chat.id]).map(chat => ({
+      id: chat.id, name: chat.name, avatar: chat.avatar, stories: SEED[chat.id], hidden: hidden.has(chat.id),
+    })),
+  ], [chats, revision]);
+}

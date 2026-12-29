@@ -8,12 +8,16 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
 /** Даты сохранённых записей журнала имеют формат ДД.ММ.ГГГГ. */
-export function chatDayLabel(label: string): string {
+export function chatDayLabel(label: string, now = Date.now()): string {
   const parts = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(label);
   if (!parts) return label;
   const [, day, month, year] = parts.map(Number);
   const date = new Date(year, month - 1, day);
   if (date.getMonth() !== month - 1 || date.getDate() !== day) return label;
+  const today = new Date(now);
+  if (date.getTime() === dayStart(today)) return 'Сегодня';
+  today.setDate(today.getDate() - 1);
+  if (date.getTime() === dayStart(today)) return 'Вчера';
   const weekday = date.toLocaleDateString('ru-RU', { weekday: 'short' });
   return `${day} ${MONTHS[month - 1]}, ${weekday}`;
 }

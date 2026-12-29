@@ -1,4 +1,5 @@
 """После npm run build запустить python scripts/test-chat-navigation.py [путь к dist]."""
+from datetime import datetime
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -241,6 +242,24 @@ def check_contact(browser, url):
     page.close()
 
 
+def check_midnight(browser, base):
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, timezone_id='UTC',
+                            is_mobile=True, has_touch=True, reduced_motion='reduce')
+    page.clock.set_fixed_time(datetime.fromisoformat('2026-12-31T23:59:00+00:00'))
+    page.goto(base + 'chat/vera')
+    for text in ['До полуночи', 'После полуночи']:
+        page.get_by_role('textbox', name='Сообщение').fill(text)
+        page.locator('.composer__round--send').tap()
+        expect(page.locator('.chat__messages [data-mid]').last).to_contain_text(text)
+        if text == 'До полуночи':
+            page.clock.set_fixed_time(datetime.fromisoformat('2027-01-01T00:01:00+00:00'))
+    days = page.locator('.chat__messages .chat__day')
+    expect(days).to_have_text(['Вчера', 'Сегодня'])
+    page.reload()
+    expect(days).to_have_text(['Вчера', 'Сегодня'])
+    page.close()
+
+
 if __name__ == '__main__':
     dist = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[1] / 'dist')
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(StaticFiles, directory=dist)) as server, sync_playwright() as pw:
@@ -257,6 +276,7 @@ if __name__ == '__main__':
         check_messages(page)
         check_emoji(page)
         check_contact(browser, f'http://127.0.0.1:{server.server_port}/#/chat/maxim')
+        check_midnight(browser, f'http://127.0.0.1:{server.server_port}/#/')
         assert not errors, errors
         browser.close()
         server.shutdown()

@@ -62,7 +62,11 @@ export function useDialogPull(root: RefObject<HTMLElement>, enabled: boolean, in
       if (expanded !== strip.hasAttribute('data-open')) {
         strip.toggleAttribute('data-open', expanded);
         toggle.setAttribute('aria-expanded', String(expanded));
-        if (!expanded) rail.scrollLeft = 0;
+        if (!expanded) {
+          // Перед скрытием возвращаем фокус из ленты на её кнопку в шапке.
+          if (rail.contains(document.activeElement)) toggle.focus({ preventScroll: true });
+          rail.scrollLeft = 0;
+        }
       }
       rail.inert = !expanded;
       if (row && archive) {

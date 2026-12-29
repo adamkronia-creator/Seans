@@ -4,26 +4,40 @@ import { CHATS, type Chat } from './chats';
 import { MESSAGES, type Message, type MessageGroup } from './messages';
 import { firstNameOf, type Contact } from './contacts';
 import { journalDate } from './taskJournal';
+import { chatDayLabel } from './groupFormat';
 import { journalId, restoredJournal, saveJournalMessage } from './journalStorage';
 import { hasVisibleText } from '../utils/messageText';
 
-// Общее состояние: список чатов и переписки. Список и открытый чат видят одни и те же данные.
-let messages: Record<string, MessageGroup[]> = { ...MESSAGES };
+// Для групп храним календарную дату. «Сегодня» и «Вчера» из прежних
+// версий и демонстрационных данных привязываем к дню создания снимка.
+function absoluteDay(label: string, snapshot?: string) {
+  if (label !== 'Сегодня' && label !== 'Вчера') return label;
+  const day = snapshot ? new Date(snapshot) : new Date();
+  if (label === 'Вчера') day.setDate(day.getDate() - 1);
+  return journalDate(day);
+}
+
+function datedHistory(history: MessageGroup[]) {
+  return history.map(group => ({ ...group, label: absoluteDay(group.label) }));
+}
+
+let messages: Record<string, MessageGroup[]> = Object.fromEntries(
+  Object.entries(MESSAGES).map(([id, groups]) => [id, datedHistory(groups)]),
+);
 const restored = session ? [...session.chats, ...CHATS.filter(c => c.kind)] : CHATS;
 for (const chat of restored) {
   if (chat.kind) continue;
   const saved = savedHistory(chat.id);
   if (saved) {
     messages[chat.id] = saved.map(group => ({
-      label: group.label === 'Сегодня' && session && session.date !== new Date().toDateString()
-        ? journalDate(new Date(session.date)) : group.label,
+      label: absoluteDay(group.label, session?.date),
       messages: group.messages.map(m => m.status === 'sending' ? { ...m, status: 'sent' } : m),
     }));
   } else if (!session && !messages[chat.id] && !chat.favorites && chat.lastMessage) {
     const yesterday = chat.time === 'Вчера';
     const intro = chat.id === 'vera' ? 'Добрый день!' : 'Здравствуйте!';
     messages[chat.id] = [{
-      label: yesterday ? 'Вчера' : 'Сегодня',
+      label: absoluteDay(yesterday ? 'Вчера' : 'Сегодня'),
       messages: [
         ...(chat.unread > 1 ? [{ id: 'welcome', from: 'them' as const, text: intro, time: chat.time }] : []),
         { id: 'initial', from: chat.outgoing ? 'me' : 'them', text: chat.lastMessage, time: yesterday ? '18:00' : chat.time },
@@ -60,9 +74,7 @@ for (const [chatId, saved] of Object.entries(restoredJournal.messages)) {
   for (const [id, message] of ordered) {
     reserveId(id);
     if (message && !original.has(id)) {
-      const date = message.createdAt ? journalDate(new Date(message.createdAt)) : undefined;
-      const label = date && date !== journalDate(new Date()) ? date : 'Сегодня';
-      appendMessage(chatId, { ...message, status: 'read' }, label);
+      appendMessage(chatId, { ...message, status: 'read' });
     }
   }
 }
@@ -89,7 +101,7 @@ function previewOf(groups: MessageGroup[] | undefined, kind?: Chat['kind']): Pic
 let chats: Chat[] = restored.map(c => {
   const preview = previewOf(messages[c.id], c.kind);
   if (!preview && session && !c.kind) return { ...c, ...emptyPreview(c) };
-  return { ...c, ...preview, time: messages[c.id]?.slice(-1)[0]?.label === 'Вчера' ? 'Вчера' : preview?.time ?? c.time };
+  return { ...c, ...preview, time: chatDayLabel(messages[c.id]?.slice(-1)[0]?.label ?? '') === 'Вчера' ? 'Вчера' : preview?.time ?? c.time };
 });
 
 const subscribe = (cb: () => void) => {
@@ -332,10 +344,14 @@ function patchMessage(chatId: string, id: string, patch: Partial<Message>) {
   emit();
 }
 
-const clock = () => new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+function timestamp(createdAt = Date.now()) {
+  const time = new Date(createdAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  return { createdAt, time };
+}
 
 /** Добавляет сообщение к последней группе, если дата совпадает. */
-function withMessage(chatId: string, message: Message, label = 'Сегодня'): MessageGroup[] {
+function withMessage(chatId: string, message: Message): MessageGroup[] {
+  const label = journalDate(new Date(message.createdAt ?? Date.now()));
   const groups = messages[chatId] ?? [];
   const last = groups[groups.length - 1];
   return last?.label === label
@@ -343,8 +359,8 @@ function withMessage(chatId: string, message: Message, label = 'Сегодня')
     : [...groups, { label, messages: [message] }];
 }
 
-function appendMessage(chatId: string, message: Message, label?: string) {
-  messages = { ...messages, [chatId]: withMessage(chatId, message, label) };
+function appendMessage(chatId: string, message: Message) {
+  messages = { ...messages, [chatId]: withMessage(chatId, message) };
 }
 
 type ResultCard = Pick<Message, 'text' | 'test' | 'task' | 'record' | 'assignment' | 'createdAt'>;
@@ -360,7 +376,7 @@ export function receiveMessage(
   save?: (card: Message, groups: MessageGroup[]) => boolean, id?: string,
 ) {
   if (getChat(chatId)?.blocked) return false;
-  const message: Message = { id: id ?? String(nextId), from: 'them', time: clock(), ...content };
+  const message: Message = { id: id ?? String(nextId), from: 'them', ...timestamp(content.createdAt), ...content };
   const groups = withMessage(chatId, message);
   if (save && !save(message, groups)) return false;
   if (!id) nextId++;
@@ -385,7 +401,7 @@ export function registerSendHooks(hooks: SendHooks) {
 
 /** Служебная запись в переписке группы («Вы добавили Анну»): по центру, без пузыря */
 export function postService(chatId: string, text: string) {
-  appendMessage(chatId, { id: String(nextId++), from: 'me', service: true, text, time: clock() });
+  appendMessage(chatId, { id: String(nextId++), from: 'me', service: true, text, ...timestamp() });
   reveal(chatId);
   setPreview(chatId);
   emit();
@@ -393,7 +409,7 @@ export function postService(chatId: string, text: string) {
 
 /** Сообщение участника группы или пост канала от другого человека. Если чат открыт, оно сразу прочитано */
 export function postIncoming(chatId: string, content: Pick<Message, 'text' | 'author' | 'views' | 'signature' | 'counts'>) {
-  appendMessage(chatId, { id: String(nextId++), from: 'them', time: clock(), ...content });
+  appendMessage(chatId, { id: String(nextId++), from: 'them', ...timestamp(), ...content });
   reveal(chatId);
   if (openChat !== chatId) chats = chats.map((c) => (c.id === chatId ? { ...c, unread: c.unread + 1 } : c));
   setPreview(chatId);
@@ -413,7 +429,7 @@ export function patchChat(id: string, patch: Partial<Chat>) {
 
 /** Новый чат: встаёт в начало списка (после «Избранного» и закреплённых), с готовой перепиской */
 export function addChat(chat: Chat, history: MessageGroup[] = []) {
-  messages = { ...messages, [chat.id]: history };
+  messages = { ...messages, [chat.id]: datedHistory(history) };
   chats = sorted([{ ...chat, ...previewOf(history, chat.kind) }, ...chats.filter((c) => c.id !== chat.id)]);
   emit();
 }
@@ -432,7 +448,7 @@ export function sendMessage(chatId: string, rawText: string, replyTo?: string, t
 
   const recurring = test?.taskOptions?.permanent;
   const id = recurring ? 'assignment-' + journalId() : String(nextId++);
-  const message: Message = { id, from: 'me', text, time: clock(), status: 'sending', ...sendHooks?.decorate(chatId), ...(replyTo ? { replyTo } : {}), ...test, ...(recurring ? { createdAt: Date.now() } : {}) };
+  const message: Message = { id, from: 'me', text, ...timestamp(), status: 'sending', ...sendHooks?.decorate(chatId), ...(replyTo ? { replyTo } : {}), ...test };
   if (recurring && !saveJournalMessage(chatId, id, message)) return;
   appendMessage(chatId, message);
   reveal(chatId);

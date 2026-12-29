@@ -231,6 +231,33 @@ def check(page, base, compact=False):
     assert not errors, errors
 
 
+def check_story_contact(browser, base):
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True,
+                            has_touch=True, reduced_motion='reduce')
+    page.goto(base + 'chat/maxim/contact')
+    top = page.locator('.screen[data-layer=top]')
+    top.get_by_role('button', name='Меню контакта').click()
+    page.get_by_text('Изменить контакт', exact=True).first.click()
+    page.get_by_placeholder('Имя и фамилия').fill('Контакт Аудит')
+    page.get_by_role('button', name='Сохранить', exact=True).last.click()
+    expect(top.get_by_text('Контакт Аудит', exact=True).first).to_be_visible()
+    page.goto(base)
+    page.reload()
+    top.get_by_role('button', name='Истории', exact=True).click()
+    author = top.locator('.story-strip .story-link').filter(has_text='Контакт')
+    expect(author).to_have_attribute('aria-label', 'Истории: Контакт Аудит, непросмотренных 3')
+    author.focus()
+    page.keyboard.press('Enter')
+    expect(top.locator('.story-view__name')).to_have_text('Контакт Аудит')
+    expect(top.locator('.story-view__close')).to_be_focused()
+    for key in ['Shift+Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Tab']:
+        page.keyboard.press(key)
+        assert page.evaluate("!!document.activeElement.closest('.story-view')")
+    page.keyboard.press('Escape')
+    expect(author).to_be_focused()
+    page.close()
+
+
 if __name__ == '__main__':
     handler = partial(StaticFiles, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
@@ -242,6 +269,7 @@ if __name__ == '__main__':
             page.set_default_timeout(10000)
             check(page, f'http://127.0.0.1:{server.server_port}/#/', small)
             page.close()
+        check_story_contact(browser, f'http://127.0.0.1:{server.server_port}/#/')
         browser.close()
         server.shutdown()
         print('OK — истории, архив, сенсорные жесты, мышь, клавиатура и уменьшение движения')

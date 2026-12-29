@@ -487,6 +487,24 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   // Выбранного раздела может не быть в списке (чат сменился на «Избранное»): тогда открыта переписка
   const section: SectionId = sections.some(({ id }) => id === picked) ? picked : 'messages';
   const groups = useMessages(chatId);
+  // Обновляем относительные заголовки даже в переписке без новых сообщений.
+  const [, setCalendarDay] = useState(() => new Date().toDateString());
+  useEffect(() => {
+    let timer: number;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      const now = new Date();
+      setCalendarDay(now.toDateString());
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      timer = window.setTimeout(schedule, midnight.getTime() - now.getTime());
+    };
+    schedule();
+    document.addEventListener('visibilitychange', schedule);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', schedule);
+    };
+  }, []);
   const typing = useTyping(chatId);
   const docked = isWhiteBackground();
   const saveFailed = useDialogSaveError(chatId);

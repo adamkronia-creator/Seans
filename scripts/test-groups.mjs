@@ -1007,7 +1007,10 @@ test('Подпись открытого чата учитывает пол со�
 
 test('Даты из журнала отображаются как даты переписки', async () => {
   const { chatDayLabel } = await fresh();
-  assert.equal(chatDayLabel('02.12.2026'), '2 декабря, ср');
-  assert.equal(chatDayLabel('29.02.2024'), '29 февраля, чт');
+  const now = new Date(2027, 0, 1, 0, 1).getTime();
+  assert.equal(chatDayLabel('01.01.2027', now), 'Сегодня');
+  assert.equal(chatDayLabel('31.12.2026', now), 'Вчера');
+  assert.equal(chatDayLabel('02.12.2026', now), '2 декабря, ср');
+  assert.equal(chatDayLabel('29.02.2024', now), '29 февраля, чт');
   for (const label of ['Сегодня', 'Вчера', '9 октября, пт', '31.02.2026']) assert.equal(chatDayLabel(label), label);
 });

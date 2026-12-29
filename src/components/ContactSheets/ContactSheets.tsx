@@ -11,9 +11,9 @@ export function EditContactSheet({ chat, onSave, onClose }: { chat: Chat; onSave
   const [phone, setPhone] = useState(chat.phone ?? '');
   return (
     <Frame title="Изменить контакт" onClose={onClose} action={{ label: 'Сохранить', disabled: !name.trim(), run: () => onSave({ name, phone }) }}>
-      <FrameLineField label="Имя" value={name} maxLength={40} autoComplete="nope" name="contact-name"
+      <FrameLineField label="Имя" value={name} maxLength={40} autoComplete="off" name="contact-name"
         onChange={(e) => setName(e.target.value)} placeholder="Имя и фамилия" />
-      <FrameLineField label="Телефон" type="tel" autoComplete="nope" name="contact-phone" value={phone} maxLength={20}
+      <FrameLineField label="Телефон" type="tel" autoComplete="off" name="contact-phone" value={phone} maxLength={20}
         onChange={(e) => setPhone(e.target.value)} placeholder="+7 (900) 000-00-00" />
     </Frame>
   );
