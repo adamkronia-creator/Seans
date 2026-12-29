@@ -44,3 +44,18 @@ export function writeTaskStorage(key: string, value: unknown): boolean {
     return false;
   }
 }
+
+/** Читаем каждый объект один раз. Неисправная запись не скрывает остальные. */
+export function readTaskEntries(prefix: string, visit: (key: string, value: unknown, raw: string) => void) {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(prefix)) continue;
+      const raw = localStorage.getItem(key);
+      if (raw === null) continue;
+      let value: unknown;
+      try { value = JSON.parse(raw); } catch { continue; }
+      visit(key, value, raw);
+    }
+  } catch { /* Хранилище недоступно. Запись сообщит об ошибке. */ }
+}

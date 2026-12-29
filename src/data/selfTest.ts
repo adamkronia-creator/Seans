@@ -1,7 +1,7 @@
 import type { SentTestOptions } from './messages';
-import { passDrafts, saveDialogResult, savedResults, storePassDraft } from './chatSession';
+import { onResultRemoved, passDrafts, savedResults, storePassDraft } from './chatSession';
 import { useSyncExternalStore } from 'react';
-import { receiveMessage } from './chatStore';
+import { receiveResult } from './chatStore';
 import { scoreBdi, scoreBhs } from './beckScoring';
 import { bdiResult, bhsResult, gad7Result, rsesResult, ittResult, osrResult, pfq5Result, phq9Result, scl90Result, smolResult, sqResult, itoResult, type ConclusionData } from './conclusions';
 import { scoreItt } from './ittScoring';
@@ -61,6 +61,12 @@ let nextResultId = Math.max(Date.now(), ...results.map(({ id }) => Number(id.sli
 const listeners = new Set<() => void>();
 
 const emit = () => listeners.forEach((listener) => listener());
+onResultRemoved(id => {
+  const next = results.filter(item => item.id !== id);
+  if (next.length === results.length) return;
+  results = next;
+  emit();
+});
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -212,7 +218,7 @@ const passedText = (testId: string) =>
 /**
  * Посчитать результат по всем ответам и сохранить его. Если включено «Сохранить бланк», вместе с результатом
  * сохраняются ответы (по ним в заключении открывается бланк). В «Избранное» приходит сообщение с кнопкой к результату.
- * Вернёт undefined, если ответили не на все вопросы.
+ * Вернёт undefined при неполном бланке или отказе записи. В обоих случаях можно продолжить.
  */
 export function finishRun(testId: string, total: number, form: string, saveBlank: boolean, runKey = testId, finishedAt = Date.now()): SelfResult | undefined {
   const run = getRun(runKey);
@@ -226,26 +232,20 @@ export function finishRun(testId: string, total: number, form: string, saveBlank
   const result: SelfResult = {
     runKey,
     previous: previous && Object.fromEntries(previous.data.scales.map(s => [s.code, s.score])),
-    id: `r${nextResultId++}`,
+    id: `r${nextResultId}`,
     testId,
     data: score(answers, form, runInfo(run.startedAt ?? now, now)),
     form,
     date: `${pad(day.getDate())}.${pad(day.getMonth() + 1)}`,
     ...(saveBlank ? { answers: { ...run.answers } } : {}),
   };
+  if (!receiveResult(FAVORITES_CHAT, result, { text: passedText(testId), test: testId })) return undefined;
+  nextResultId++;
   results = [result, ...results];
-  saveDialogResult(result);
   runs.delete(runKey);
   orders.delete(runKey);
   storePassDraft('test', runKey);
   emit();
-
-  receiveMessage(FAVORITES_CHAT, {
-    text: passedText(testId),
-    test: testId,
-    testKind: 'passed',
-    buttons: [{ label: 'Посмотреть', href: `/chat/${FAVORITES_CHAT}/result/${result.id}` }],
-  });
   return result;
 }
 

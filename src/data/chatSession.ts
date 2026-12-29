@@ -203,16 +203,37 @@ export function savedResults<T extends { id: string }>(chatId: string, kind: 'te
   return [...results.values()].reverse();
 }
 
-export function forgetDialogResult(href?: string) {
-  const id = linkedResultId(href);
-  if (id) write('result:' + id, null);
+const removedResults = new Set<(id: string) => void>();
+export function onResultRemoved(listener: (id: string) => void) {
+  removedResults.add(listener);
 }
 
-export function saveDialogResult<T extends { id: string }>(result: T) {
-  write('result:' + result.id, result);
+export function forgetDialogResult(chatId: string, href?: string) {
+  const id = linkedResultId(href);
+  if (!id) return;
+  removedResults.forEach(listener => listener(id));
+  // Пока удаление карточки не записано, старая копия истории должна открываться.
+  afterHistorySaved(chatId, () => write('result:' + id, null));
 }
 
 const previous = new Map<string, MessageGroup[]>();
+
+/** Публикуем карточку только после записи результата и самой истории.
+ * Если второй шаг не удался, оставляем исходную историю и черновик для повтора. */
+export function saveDialogResult(chatId: string, result: { id: string }, groups: MessageGroup[]) {
+  const key = 'result:' + result.id;
+  if (!write(key, result, true)) return false;
+  const history = 'history:' + chatId;
+  if (!write(history, groups, true)) {
+    write(key, null);
+    return false;
+  }
+  previous.set(chatId, groups);
+  trackAttachments(chatId, groups);
+  if (pending.delete(history)) saveListeners.forEach(fn => fn());
+  return true;
+}
+
 let previousChats: Chat[] | undefined;
 let previousId = 0;
 export function persistDialogs(chats: Chat[], histories: Record<string, MessageGroup[]>, nextId: number) {

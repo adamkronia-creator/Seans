@@ -12,6 +12,8 @@ import IconRecord from '../../assets/icons/solar/clipboard-text.svg?react';
 import IconDraft from '../../assets/icons/solar/pen-new-round.svg?react';
 import IconStop from '../../assets/icons/solar/close-circle.svg?react';
 import IconSettings from '../../assets/icons/solar/settings.svg?react';
+import { Toast } from '../Toast/Toast';
+import { useToast } from '../Toast/useToast';
 import { ConfirmSheet } from '../Frame/Frame';
 import { SettingsLinkRow } from './SettingsMaterials';
 import { SettingsPanel } from './SettingsPanels';
@@ -64,7 +66,10 @@ export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }
   const progress = journalProgress(message, records.length);
 
   const openSettings = () => navigate(`${base}/sent/${message.id}`);
-  const resume = () => setAssignmentClosed(chatId, message.id, false);
+  const [notice, notify] = useToast();
+  const changeStatus = (closed: boolean) => {
+    if (!setAssignmentClosed(chatId, message.id, closed)) notify('Не удалось сохранить статус журнала');
+  };
 
   let primary;
   if (message.toSelf && !status) {
@@ -74,7 +79,7 @@ export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }
       run: () => navigate(`${base}/entry/${message.id}`),
     };
   } else if (canResume) {
-    primary = { Icon: IconRepeat, label: 'Возобновить приём записей', run: resume };
+    primary = { Icon: IconRepeat, label: 'Возобновить приём записей', run: () => changeStatus(false) };
   } else if (!message.toSelf) {
     primary = { Icon: IconSettings, label: 'Настройки назначения', run: openSettings };
   }
@@ -140,10 +145,11 @@ export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }
           </button>
         </div>
       )}
+      {notice && <Toast text={notice} />}
       {confirm && (
         <ConfirmSheet title="Завершить приём записей?" text="Сохранённые записи останутся в журнале."
           confirm="Завершить" cancel="Назад" onClose={() => setConfirm(false)} onConfirm={() => {
-            setAssignmentClosed(chatId, message.id, true);
+            changeStatus(true);
             setConfirm(false);
           }} />
       )}

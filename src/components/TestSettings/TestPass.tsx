@@ -84,6 +84,7 @@ export function TestPass({ message, duration, header, testId, runKey, material, 
   const firstOpen = blank.questions.findIndex((_, i) => run.answers[i] === undefined);
   const [missing, setMissing] = useState<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const timers = useRef<number[]>([]);
 
@@ -151,6 +152,7 @@ export function TestPass({ message, duration, header, testId, runKey, material, 
       return;
     }
     const result = finishRun(testId, total, form, saveBlank, runKey);
+    setSaveError(!result);
     if (!result) return;
     feedback([10, 55, 10]);
     if (client && !client.toSelf) setFinished(result);
@@ -234,6 +236,11 @@ export function TestPass({ message, duration, header, testId, runKey, material, 
             goTo(-1);
           }}
         />
+      )}
+
+      {saveError && (
+        <ConfirmSheet title="Заключение не сохранено" text="Ответы остались в открытом бланке. Проверьте доступ к хранилищу и свободное место."
+          confirm="Повторить" cancel="К ответам" onConfirm={finish} onClose={() => setSaveError(false)} />
       )}
 
       {resetOpen && (

@@ -38,7 +38,7 @@ interface DeliveryProps {
   /** Чат, из которого открыты настройки: его строка идёт первой */
   chatId?: string;
   /** Обводка заполнилась: отправить получателю */
-  onDeliver: (chatId: string) => void;
+  onDeliver: (chatId: string) => string | boolean | undefined;
   linkError?: boolean;
   /** Пройти самому: окно закрывается, открывается прохождение */
   onPass?: () => void;
@@ -142,8 +142,11 @@ export function SendSheet(delivery: DeliveryProps) {
         set(id, 'idle');
         return;
       }
-      deliver.current?.(id);
-      set(id, 'sent');
+      if (deliver.current(id)) set(id, 'sent');
+      else {
+        set(id, 'idle');
+        notify('Не удалось отправить. Проверьте свободное место и повторите попытку.');
+      }
     }, SEND_MS);
   };
   const cancel = (id: string) => {

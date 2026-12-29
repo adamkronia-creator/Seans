@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm';
 const bundle = await build({
   stdin: { contents: `
     export * from './src/data/chatStore';
+    export { logStep, readClientData } from './src/data/clientStore';
     export { testBlank } from './src/data/testBlank';
     export { testSettings } from './src/data/testSettings';
     export { LIBRARY } from './src/data/library';
@@ -14,7 +15,7 @@ const bundle = await build({
     export { answerQuestion, finishRun, findSelfResult, getRun, questionOrder, rememberQuestion, resetRun, conclusionFromAnswers } from './src/data/selfTest';
     export { editTaskRun, finishTaskRun, findTaskResult, getTaskRun, setTaskRunStep, resetTaskRun } from './src/data/selfTask';
   `, resolveDir: process.cwd() },
-  bundle: true, write: false, platform: 'node', format: 'cjs',
+  bundle: true, write: false, platform: 'node', format: 'cjs', loader: { '.css': 'empty' },
   define: { 'process.env.NODE_ENV': '"production"' },
   plugins: [{ name: 'chat-fixtures', setup(builder) {
     builder.onLoad({ filter: /\.(webp|png|jpe?g|svg)$/ }, () => ({ contents: "export default 'asset';" }));
@@ -22,7 +23,7 @@ const bundle = await build({
   } }],
 });
 
-function fixture({ writable = true, fail = () => false } = {}) {
+function fixture({ localStorage, writable = true, fail = () => false } = {}) {
   const values = new Map();
   const sessionStorage = {
     get length() { return values.size; },
@@ -38,7 +39,7 @@ function fixture({ writable = true, fail = () => false } = {}) {
     const module = { exports: {} };
     const timers = [];
     runInNewContext(bundle.outputFiles[0].text, {
-      module, sessionStorage, setTimeout: (callback, ms) => timers.push({ callback, ms }),
+      module, sessionStorage, localStorage, setTimeout: (callback, ms) => timers.push({ callback, ms }),
     });
     return { ...module.exports, advance: time => timers.filter(t => t.ms <= time).forEach(t => t.callback()) };
   };
@@ -248,6 +249,7 @@ test('Карточки в Избранном открывают конкретн
   assert.equal(next.findTaskResult(ids[2]).info.duration, task.info.duration);
   assert.ok(!JSON.stringify(cards).includes('Личный ответ'));
   next.deleteMessage('favorites', cards[0].id);
+  assert.equal(next.findSelfResult(first.id), undefined);
   const reopened = load();
   assert.equal(reopened.findSelfResult(first.id), undefined);
   assert.equal(reopened.findSelfResult(second.id).data.scales[0].score, 14);
@@ -326,4 +328,172 @@ test('При недоступном хранилище ввод остаётся
   assert.equal(saved, false);
   assert.equal(app.getTaskRun('choice').values.text.first, 'Ответ');
   assert.equal(load().getRun('gad7').startedAt, undefined);
+});
+
+const favoriteCards = app => app.getMessages('favorites').flatMap(group => group.messages);
+const edit = (app, key, first) => app.editTaskRun(key, values => ({ ...values, text: { first } }));
+
+for (const part of [':result:', ':history:favorites']) {
+  test('Отказ записи ' + part + ' сохраняет ответы до успешного повтора без лишних карточек', () => {
+    let fail = true;
+    const load = fixture({ fail: key => fail && key.includes(part) });
+    const app = load();
+    for (let i = 0; i < 7; i++) app.answerQuestion('gad7', i, 1);
+    edit(app, 'choice', 'Не потерять');
+    assert.equal(app.finishRun('gad7', 7, '', true), undefined);
+    assert.ok(app.finishTaskRun('choice', '').error);
+    for (const tab of [app, load()]) {
+      assert.equal(Object.keys(tab.getRun('gad7').answers).length, 7);
+      assert.equal(tab.getTaskRun('choice').values.text.first, 'Не потерять');
+      assert.equal(favoriteCards(tab).filter(m => m.testKind === 'passed').length, 0);
+    }
+    fail = false;
+    const testResult = app.finishRun('gad7', 7, '', true);
+    const taskResult = app.finishTaskRun('choice', '');
+    app.retryDialogSave('favorites');
+    const after = load();
+    assert.equal(favoriteCards(after).filter(m => m.testKind === 'passed').length, 2);
+    assert.equal(after.findSelfResult(testResult.id).data.scales[0].score, 7);
+    assert.equal(after.findTaskResult(taskResult.id).values.text.first, 'Не потерять');
+    assert.equal(after.getRun('gad7').startedAt, undefined);
+    assert.equal(after.getTaskRun('choice').startedAt, undefined);
+  });
+}
+
+test('Удаление карточки сразу обновляет результаты и сравнение при следующем прохождении', () => {
+  const app = fixture()();
+  const complete = value => {
+    for (let i = 0; i < 7; i++) app.answerQuestion('gad7', i, value);
+    return app.finishRun('gad7', 7, '', true);
+  };
+  const first = complete(1);
+  edit(app, 'choice', 'Текст');
+  const task = app.finishTaskRun('choice', '');
+  app.deleteMessages('favorites', favoriteCards(app).slice(-2).map(m => m.id));
+  assert.equal(app.findSelfResult(first.id), undefined);
+  assert.equal(app.findTaskResult(task.id), undefined);
+  assert.equal(complete(2).previous, undefined);
+});
+
+function browserTabs(fail = () => false) {
+  const values = new Map();
+  const localStorage = {
+    get length() { return values.size; },
+    key: i => Array.from(values.keys())[i] ?? null,
+    getItem: key => values.get(key) ?? null,
+    setItem(key, value) {
+      if (fail(key)) throw new Error('Storage unavailable');
+      values.set(key, value);
+    },
+    removeItem: key => values.delete(key),
+  };
+  return { open: () => fixture({ localStorage })(), localStorage };
+}
+const assign = (app, task = 'smer') => app.sendMessage('favorites', task, undefined,
+  { task, toSelf: true, taskOptions: { permanent: { days: 7 } } });
+
+test('Две заранее открытые вкладки сохраняют разные назначения, черновики и записи', () => {
+  const { open } = browserTabs();
+  const a = open(), b = open();
+  const x = assign(a), y = assign(b, 'worry');
+  assert.ok(x && y);
+  assert.notEqual(x, y);
+  const c = open(), d = open();
+  assert.equal(favoriteCards(c).filter(m => m.toSelf).length, 2);
+  assert.ok(edit(c, 'assignment:' + x, 'Первая'));
+  const r = c.finishTaskRun('smer', '1', x);
+  assert.ok(r.id);
+  assert.ok(edit(d, 'assignment:' + y, 'Вторая'));
+  const peek = open();
+  assert.equal(peek.findTaskResult(r.id).values.text.first, 'Первая');
+  assert.equal(peek.getTaskRun('assignment:' + y).values.text.first, 'Вторая');
+  const t = d.finishTaskRun('worry', '1', y);
+  assert.ok(t.id);
+  assert.notEqual(r.id, t.id);
+  const end = open();
+  const cards = favoriteCards(end).filter(m => m.assignment);
+  assert.equal(cards.length, 2);
+  assert.equal(new Set(cards.map(m => m.id)).size, 2);
+  for (const card of cards) {
+    const result = end.findTaskResult(end.linkedResultId(card.buttons[0].href));
+    assert.equal(result.assignment, card.assignment);
+    assert.equal(end.getTaskRun('assignment:' + card.assignment).startedAt, undefined);
+  }
+});
+
+test('Устаревшая вкладка не стирает чужой черновик и не создаёт вторую запись', () => {
+  const { open } = browserTabs();
+  const id = assign(open()), key = 'assignment:' + id;
+  const a = open(), b = open();
+  assert.ok(edit(a, key, 'Оригинал'));
+  assert.equal(edit(b, key, 'Другая версия'), false);
+  assert.ok(b.finishTaskRun('smer', '1', id).error);
+  assert.equal(open().getTaskRun(key).values.text.first, 'Оригинал');
+  const stale = open();
+  assert.ok(a.finishTaskRun('smer', '1', id).id);
+  assert.ok(stale.finishTaskRun('smer', '1', id).error);
+  assert.equal(favoriteCards(open()).filter(m => m.assignment === id).length, 1);
+});
+
+test('При отказе записи в журнал нет ложного назначения, после повтора карточка одна', () => {
+  let fail = true;
+  const { open } = browserTabs(() => fail);
+  const app = open();
+  assert.equal(assign(app), undefined);
+  assert.equal(favoriteCards(app).filter(m => m.toSelf).length, 0);
+  fail = false;
+  const id = assign(app), key = 'assignment:' + id;
+  edit(app, key, 'Запись');
+  fail = true;
+  assert.ok(app.finishTaskRun('smer', '1', id).error);
+  assert.equal(open().getTaskRun(key).values.text.first, 'Запись');
+  fail = false;
+  const result = app.finishTaskRun('smer', '1', id);
+  const next = open();
+  assert.equal(next.findTaskResult(result.id).record, 1);
+  assert.equal(favoriteCards(next).filter(m => m.assignment === id).length, 1);
+});
+
+test('Действия по назначениям из двух вкладок сохраняются в журнале клиента', () => {
+  const { open } = browserTabs();
+  const a = open(), b = open();
+  a.logStep('task', 'smer', 'sent', { permanent: {}, assignment: 'first' });
+  b.logStep('task', 'worry', 'sent', { permanent: {}, assignment: 'second' });
+  a.logStep('test', 'gad7', 'sent');
+  const sent = open().readClientData().activity.filter(item => item.assignment);
+  assert.deepEqual(Array.from(sent, item => item.assignment).sort(), ['first', 'second']);
+  assert.equal(new Set(sent.map(item => item.id)).size, 2);
+});
+
+test('Черновик и сообщения старого формата открываются, завершённый черновик не воскресает', () => {
+  const { open, localStorage } = browserTabs();
+  const key = 'assignment:1042';
+  const base = open().getTaskRun(key);
+  const draft = { ...base, startedAt: Date.now(), values: { ...base.values, text: { first: 'Сохранено в v1' } } };
+  localStorage.setItem('seans-task-journal-v1', JSON.stringify({ drafts: [[key, draft]], results: [] }));
+  localStorage.setItem('seans-task-journal-messages-v1', JSON.stringify({ favorites: {
+    1042: { id: '1042', task: 'smer', text: 'Старый дневник', taskOptions: { permanent: {} }, toSelf: true, from: 'me' },
+  } }));
+  const a = open();
+  const first = a.finishTaskRun('smer', '1', '1042');
+  assert.equal(first.values.text.first, 'Сохранено в v1');
+  const b = open();
+  assert.equal(b.getTaskRun(key).startedAt, undefined);
+  assert.ok(edit(b, key, 'Следующая запись'));
+  const second = b.finishTaskRun('smer', '1', '1042');
+  assert.equal(second.record, 2);
+  const c = open();
+  assert.equal(c.findTaskResult(first.id).values.text.first, 'Сохранено в v1');
+  assert.equal(c.findTaskResult(second.id).values.text.first, 'Следующая запись');
+  assert.equal(c.getTaskRun(key).startedAt, undefined);
+});
+
+test('После закрытия или удаления назначения другая вкладка не принимает записи', () => {
+  const { open } = browserTabs();
+  const a = open(), id = assign(a), b = open();
+  edit(b, 'assignment:' + id, 'Запись');
+  a.setAssignmentClosed('favorites', id, true);
+  assert.equal(b.finishTaskRun('smer', '1', id).error, 'Приём записей завершён');
+  a.deleteMessage('favorites', id);
+  assert.equal(b.finishTaskRun('smer', '1', id).error, 'Назначение недоступно');
 });

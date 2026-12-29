@@ -1,5 +1,6 @@
 import { MaterialCover } from './MaterialCover';
 import { PassActions } from './SettingsActions';
+import { journalFailure } from '../../data/journalStorage';
 import { journalDate } from '../../data/taskJournal';
 import { taskFill } from '../../data/taskProgress';
 import { useTaskProgress } from './useTaskProgress';
@@ -9,7 +10,7 @@ import { activityTime, activityTimes } from '../../data/activityTime';
 import type { LibraryTask } from '../../data/library';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, setTaskRunStep, useTaskRun } from '../../data/selfTask';
+import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, setTaskRunStep, taskDraftError, useTaskRun } from '../../data/selfTask';
 import { valuesFilled, JOURNAL_FORM, progressOf, TASK_DEADLINES, type PermanentRule, type TaskValues, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
 import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
@@ -75,7 +76,7 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
   const at = steps.indexOf(step);
   const { completed: doneSteps, advance, resetProgress } = useTaskProgress(steps, sections, run.values, data.blank.late, at, goTo, run.passed);
   const lastStep = at === steps.length - 1;
-  const [sheet, setSheet] = useState<'steps' | 'reset' | 'finish' | null>(null);
+  const [sheet, setSheet] = useState<'steps' | 'reset' | 'finish' | 'retry' | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   // Клиент выполнил задание: вместо результата экран «Спасибо»; у постоянного задания в нём номер записи
   const [finished, setFinished] = useState(false);
@@ -110,7 +111,8 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
     setSheet(null);
     const result = finishTaskRun(taskId, form, client?.assignment, client?.draftKey, options);
     if ('error' in result) {
-      notify(result.error);
+      if (result.error === journalFailure) setSheet('retry');
+      else notify(result.error);
       return;
     }
     feedback([10, 55, 10]);
@@ -191,7 +193,7 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
                 const { singlePage, comment, state, examples } = options;
                 const ok = editTaskRun(runKey, () => next, step, panel.current, { form, singlePage, comment, state, examples });
                 setSaved(ok);
-                if (!ok) notify('Не удалось сохранить черновик на устройстве');
+                if (!ok) notify(taskDraftError(runKey) ?? 'Не удалось сохранить черновик на устройстве');
               }} />
             </ActivityClock.Provider>
           </Exercise.Provider>
@@ -220,6 +222,10 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
             goTo(next);
           }} />
       )}
+      {sheet === 'retry' && (
+        <ConfirmSheet title="Запись не сохранена" text="Ответы остались в открытом бланке. Проверьте доступ к хранилищу и свободное место."
+          confirm="Повторить" cancel="К ответам" onConfirm={finish} onClose={() => setSheet(null)} />
+      )}
       {sheet === 'finish' && (
         <ConfirmSheet title={client?.assignment ? 'Сохранить запись?' : 'Завершить задание?'} text={unfilledText(done, total)} confirm={client?.assignment ? 'Сохранить' : 'Завершить'} cancel="Вернуться" onConfirm={finish} onClose={() => setSheet(null)} />
       )}
@@ -230,9 +236,10 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
           confirm="Сбросить" danger
           onClose={() => setSheet(null)}
           onConfirm={() => {
-            resetProgress();
-            resetTaskRun(runKey);
+            const error = resetTaskRun(runKey);
             setSheet(null);
+            if (error) return notify(error);
+            resetProgress();
             setStep('rules');
           }}
         />

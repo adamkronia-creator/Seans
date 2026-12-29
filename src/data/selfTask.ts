@@ -1,13 +1,15 @@
 import { activityTimes } from './activityTime';
-import { passDrafts, saveDialogResult, savedResults, storePassDraft } from './chatSession';
+import { onResultRemoved, passDrafts, savedResults, storePassDraft } from './chatSession';
 import { useSyncExternalStore } from 'react';
-import { getMessages, receiveMessage } from './chatStore';
+import { getMessages, receiveResult } from './chatStore';
 import { findClientTaskResult } from './clientTaskResults';
 import { findLibraryTask } from './library';
 import { FAVORITES_CHAT, formatDuration } from './selfTest';
 import { getTaskVariant, type TaskVariant } from './taskVariants';
 import { emptyValues, type TaskFormOptions, type TaskValues } from './taskValues';
-import { journalStatus, readTaskStorage, writeTaskStorage } from './taskJournal';
+import { journalStatus } from './taskJournal';
+import { currentAssignment, journalFailure, journalId, restoredJournal, writeJournalSlot } from './journalStorage';
+import type { Message } from './messages';
 
 /*
  * Самостоятельное выполнение задания («Пройти или отправить» → «Пройти», а также задание, отправленное себе).
@@ -26,7 +28,7 @@ export interface TaskInfo {
   age?: string;
 }
 
-interface TaskResult {
+export interface TaskResult {
   id: string;
   taskId: string;
   /** Форма бланка, по которой выполняли задание */
@@ -45,7 +47,7 @@ interface TaskResult {
   savedAt?: number;
 }
 
-interface TaskRun {
+export interface TaskRun {
   passed?: string[];
   settings?: Pick<TaskFormOptions, 'singlePage' | 'comment' | 'state' | 'examples'> & { form: string };
   values: TaskValues;
@@ -56,24 +58,22 @@ interface TaskRun {
 }
 
 const EMPTY: TaskRun = { values: emptyValues() };
-const JOURNAL = 'seans-task-journal-v1';
-const saved = readTaskStorage<{ drafts: [string, TaskRun][]; results: TaskResult[] }>(JOURNAL, { drafts: [], results: [] });
 const runs = passDrafts<TaskRun>('task', run => !!run.values?.text && !!run.values.entries);
-for (const [id, run] of saved.drafts) runs.set(id, run);
-let results = [...saved.results, ...savedResults<TaskResult>(FAVORITES_CHAT, 'task')]
+for (const [id, run] of restoredJournal.drafts) runs.set(id, run);
+let results = [...restoredJournal.results, ...savedResults<TaskResult>(FAVORITES_CHAT, 'task')]
   .sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
 let nextResultId = Math.max(Date.now(), ...results.map(({ id }) => Number(id.slice(1)) || 0)) + 1;
 export const assignmentRunKey = (id: string) => `assignment:${id}`;
 
-function saveJournal(next = results) {
-  return writeTaskStorage(JOURNAL, {
-    drafts: [...runs].filter(([key, run]) => key.startsWith('assignment:') || run.values.entries.activities),
-    results: next.filter((item) => item.assignment),
-  });
-}
 const listeners = new Set<() => void>();
 
 const emit = () => listeners.forEach((listener) => listener());
+onResultRemoved(id => {
+  const next = results.filter(item => item.id !== id);
+  if (next.length === results.length) return;
+  results = next;
+  emit();
+});
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -107,16 +107,24 @@ export const useAssignmentDraft = (id: string): boolean => useTaskRun(assignment
 export const useAssignmentRecords = (assignment: string): number => useSyncExternalStore(subscribe, () => (assignment ? recordsOf(assignment) : 0));
 
 /** Номер собственного результата по виду («t1», «t2»…): у результатов тестов номера «r1», у результатов клиентов «<чат>-<задание>» */
-const isSelfTaskId = (id: string): boolean => /^t\d+$/.test(id);
+const isSelfTaskId = (id: string): boolean => /^t\d+$/.test(id) || id.startsWith('t-journal-');
 
 /** Номер относится к результату задания: собственному или клиента (остальные номера — результаты тестов) */
 export const isTaskResultId = (id: string): boolean => isSelfTaskId(id) || findClientTaskResult(id) !== undefined;
 
+const slotNumber = (key: string) => key.startsWith('assignment:') ? recordsOf(key.slice('assignment:'.length)) + 1 : 0;
+const draftErrors = new Map<string, string>();
+export const taskDraftError = (key: string) => draftErrors.get(key);
+
 function saveTaskDraft(key: string) {
   const run = runs.get(key);
   if (!key.startsWith('assignment:') && !run?.values.entries.activities) return storePassDraft('task', key, run);
-  if (!saveJournal()) return false;
-  // После добавления запланированного дела черновик уже хранится вместе с журналом.
+  const error = writeJournalSlot(slotNumber(key), { run: key, draft: run });
+  if (error) {
+    draftErrors.set(key, error);
+    return false;
+  }
+  draftErrors.delete(key);
   storePassDraft('task', key);
   return true;
 }
@@ -142,9 +150,13 @@ export function setTaskRunStep(key: string, step: string, passed?: string[]) {
 /** Сбросить начатое выполнение; готовые результаты остаются */
 export function resetTaskRun(taskId: string) {
   const stored = taskId.startsWith('assignment:') || runs.get(taskId)?.values.entries.activities;
+  if (stored) {
+    const error = writeJournalSlot(slotNumber(taskId), { run: taskId });
+    if (error) return error;
+  }
+  draftErrors.delete(taskId);
   runs.delete(taskId);
   storePassDraft('task', taskId);
-  if (stored) saveJournal();
   emit();
 }
 
@@ -170,7 +182,8 @@ export function finishTaskRun(taskId: string, form: string, assignment?: string,
   const key = assignment ? assignmentRunKey(assignment) : draftKey ?? taskId;
   const run = getTaskRun(key);
   if (assignment) {
-    const message = getMessages(FAVORITES_CHAT).flatMap((group) => group.messages).find((item) => item.id === assignment);
+    const card = getMessages(FAVORITES_CHAT).flatMap((group) => group.messages).find((item) => item.id === assignment);
+    const message = card && currentAssignment(FAVORITES_CHAT, card);
     if (!message?.toSelf || message.task !== taskId || !message.taskOptions?.permanent) return { error: 'Назначение недоступно' };
     const status = journalStatus(message, recordsOf(assignment));
     if (status) return { error: status };
@@ -181,7 +194,7 @@ export function finishTaskRun(taskId: string, form: string, assignment?: string,
   const day = new Date(now);
   const record = assignment ? recordsOf(assignment) + 1 : undefined;
   const result: TaskResult = {
-    id: `t${nextResultId++}`,
+    id: assignment ? `t-journal-${journalId()}` : `t${nextResultId}`,
     taskId,
     form,
     info: runInfo(startedAt, now),
@@ -192,23 +205,25 @@ export function finishTaskRun(taskId: string, form: string, assignment?: string,
     options: options && { comment: options.comment, state: options.state },
     ...(assignment && record ? { assignment, record } : {}),
   };
-  runs.delete(key);
-  const next = [result, ...results];
-  if ((assignment || run.values.entries.activities) && !saveJournal(next)) {
-    runs.set(key, run);
-    return { error: 'Не удалось сохранить запись. Освободите место и попробуйте снова.' };
-  }
-  storePassDraft('task', key);
-  results = next;
-  if (!assignment) saveDialogResult(result);
-  emit();
-
-  receiveMessage(FAVORITES_CHAT, {
+  let error: string | undefined;
+  const saveEntry = record ? (card: Message) => {
+    error = writeJournalSlot(record, { run: key, result, card });
+    return !error;
+  } : undefined;
+  const saved = receiveResult(FAVORITES_CHAT, result, {
     text: record ? `Вы добавили запись ${record} в задание «${titleOf(taskId)}»` : `Вы выполнили задание «${titleOf(taskId)}»`,
     task: taskId,
-    testKind: 'passed',
     ...(assignment ? { assignment, record, createdAt: now } : {}),
-    buttons: [{ label: 'Посмотреть', href: `/chat/${FAVORITES_CHAT}/result/${result.id}` }],
-  });
+  }, saveEntry);
+  if (!saved) return { error: error ?? journalFailure };
+  if (!assignment) {
+    nextResultId++;
+    if (run.values.entries.activities) writeJournalSlot(0, { run: key });
+  }
+  runs.delete(key);
+  draftErrors.delete(key);
+  storePassDraft('task', key);
+  results = [result, ...results];
+  emit();
   return result;
 }

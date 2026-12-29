@@ -14,6 +14,7 @@ export function sendTest(chatId: string, test: string, message: string, options:
     testOptions: options.blind ? { ...options, blindTitle: blindTitle() } : options,
   });
   if (id && chatId === 'maxim') logStep('test', test, 'sent');
+  return id;
 }
 
 export function sendTask(chatId: string, task: string, options: SentTaskOptions) {
@@ -31,12 +32,11 @@ export function sendTask(chatId: string, task: string, options: SentTaskOptions)
 export function sendLibraryItem(chatId: string, kind: 'test' | 'task', item: LibraryItem) {
   if (kind === 'test') {
     const { message, forms } = testSettings(item);
-    sendTest(chatId, item.id, message, { ...DEFAULT_SENT_OPTIONS, shuffle: false, form: forms?.[0] });
-    return;
+    return sendTest(chatId, item.id, message, { ...DEFAULT_SENT_OPTIONS, shuffle: false, form: forms?.[0] });
   }
   const data = taskSettings(item);
   if (!data) return;
-  sendTask(chatId, item.id, {
+  return sendTask(chatId, item.id, {
     form: data.formCount ? '1' : data.defaultForm ?? data.forms?.[0],
     formLabel: data.formLabel,
     comment: true, state: true, singlePage: false, examples: true,

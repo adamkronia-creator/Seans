@@ -50,6 +50,7 @@ export function useLibrarySelection(o: Options) {
   const [menu, setMenu] = useState<{ rect: DOMRect; opener: HTMLElement } | null>(null);
   const [sending, setSending] = useState(false);
   const sent = useRef(false);
+  const delivered = useRef(new Map<string, Set<string>>());
   const folders = useFolders(o.scope);
   const selecting = ids.length > 0;
   const noun: [string, string, string] = o.kind === 'test' ? ['тест', 'теста', 'тестов'] : ['задание', 'задания', 'заданий'];
@@ -151,6 +152,7 @@ export function useLibrarySelection(o: Options) {
     const open = () => {
       if (!sendable.length) return o.say(o.kind === 'task' ? 'У выбранных заданий пока нет настроек для отправки' : 'Выбранное нельзя отправить');
       sent.current = false;
+      delivered.current.clear();
       setSending(true);
     };
     return (
@@ -167,8 +169,16 @@ export function useLibrarySelection(o: Options) {
         {sending && (
           <SendSheet fromLibrary noun={o.kind === 'test' ? 'тесты' : 'задания'}
             onDeliver={(chatId) => {
-              sendable.forEach((item) => sendLibraryItem(chatId, o.kind, item));
+              // При повторе после частичной отправки не дублируем уже доставленные карточки.
+              const done = delivered.current.get(chatId) ?? new Set<string>();
+              delivered.current.set(chatId, done);
+              for (const item of sendable) {
+                if (done.has(item.id)) continue;
+                if (!sendLibraryItem(chatId, o.kind, item)) return false;
+                done.add(item.id);
+              }
               sent.current = true;
+              return true;
             }}
             onClose={() => {
               if (!sent.current) return setSending(false);
