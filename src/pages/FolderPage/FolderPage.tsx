@@ -333,7 +333,7 @@ function CollectionDock({ id, count, cancel, save }: {
   return (
     <div id={id} ref={setHost} className="action-dock filter-dock" data-no-swipe="">
       <div className="settings-actions">
-        <button type="button" onClick={cancel}>Отмена</button>
+        <button type="button" onClick={cancel}><IconClose aria-hidden="true" />Отмена</button>
         <button type="button" onClick={save}>Готово <Badge count={count} showZero /></button>
       </div>
     </div>
@@ -506,7 +506,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
       </div>
 
       {!automatic && !emojiOpen && (
-        <div className="fp__actions settings-actions">
+        <div className="fp__actions settings-actions settings-actions--floating">
           <button type="button" aria-haspopup="dialog" onClick={() => setAsking(true)}>
             <Trash aria-hidden="true" />Удалить
           </button>

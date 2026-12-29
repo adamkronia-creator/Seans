@@ -68,11 +68,11 @@ export function NewChatPage({ step }: { step: NewStep }) {
 type NewPageProps = ComponentProps<typeof SubPage> & { final?: boolean; onAddContact?: () => void };
 
 function NewPage({ final, onAddContact, ...props }: NewPageProps) {
-  if (!isWhiteBackground()) return <SubPage {...props} />;
+  const white = isWhiteBackground();
   const { footer, ...page } = props;
   return (
     <>
-      <SubPage {...page} className={`new-chat test-document${footer ? ' new-chat--step' : ''}`} backdrop={<TestWallpaper />} />
+      <SubPage {...page} className={`new-chat${white ? ' test-document' : ''}${footer ? ' new-chat--step' : ''}`} backdrop={white && <TestWallpaper />} />
       {(footer || onAddContact) && <NewControls onAddContact={onAddContact} footer={footer} final={final} onBack={page.onBack} />}
     </>
   );
@@ -87,7 +87,7 @@ function NewControls({ footer, final, onBack, onAddContact }: Pick<NewPageProps,
     onClick: footer?.onClick ?? onAddContact,
   });
   return footer ? (
-    <StepButtons label={footer.label} onNext={footer.onClick} onBack={onBack} disabled={footer.disabled} last={final} />
+    <StepButtons floating label={footer.label} onNext={footer.onClick} onBack={onBack} disabled={footer.disabled} last={final} />
   ) : null;
 }
 
@@ -249,8 +249,8 @@ function StartScreen() {
   const own = useStoryAuthors().find(author => author.id === 'me' && author.stories.length);
   const [story, setStory] = useState<'compose' | 'view' | null>(null);
   const closeStory = useCallback(() => {
-    transition(() => setStory(null), white ? 'back' : 'none');
-  }, [white]);
+    transition(() => setStory(null), 'back');
+  }, []);
   useEffect(() => {
     if (story) return guardBack(closeStory);
   }, [story, closeStory]);
@@ -267,12 +267,12 @@ function StartScreen() {
   if (story === 'compose') {
     return (
       <StoryComposer onClose={closeStory} onDone={() => { closeStory(); say('История опубликована'); }}
-        renderPanel={white ? (editor, colors, publish, ready) => (
+        renderPanel={(editor, colors, publish, ready) => (
           <NewPage final title="Новая история" onBack={closeStory} footer={{ label: 'Опубликовать', onClick: publish, disabled: !ready }}>
             {editor}
             <Card heading="Фон истории" inset={false}>{colors}</Card>
           </NewPage>
-        ) : undefined}
+        )}
       />
     );
   }
@@ -284,10 +284,9 @@ function StartScreen() {
       <Directory contacts={contacts} onPick={open}>
         <Card label="Действия">
           <div className="gu-rows gu-rows--inset nc-actions">
-            {!white && <Row icon={<span className="nc-icon nc-icon--contact" />} title="Добавить контакт" chevron onClick={() => setAdding(true)} />}
             <Row icon={<span className="material-icon" data-kind="group" />} title="Создать общий чат" chevron onClick={() => begin('group')} />
             <Row icon={<span className="material-icon" data-kind="channel" />} title="Создать канал" chevron onClick={() => begin('channel')} />
-            <Row icon={<span className="material-icon" data-kind="story" />} title="Создать историю" chevron onClick={() => transition(() => setStory('compose'), white ? 'forward' : 'none')} />
+            <Row icon={<span className="material-icon" data-kind="story" />} title="Создать историю" chevron onClick={() => transition(() => setStory('compose'), 'forward')} />
             {!white && own && <Row icon={<span className="nc-icon nc-icon--play" />} title="Мои истории" chevron onClick={() => setStory('view')} />}
           </div>
         </Card>

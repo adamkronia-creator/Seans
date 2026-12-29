@@ -616,13 +616,6 @@
   padding-bottom: var(--scroll-bottom-tabbar);
 }
 
-.fp__actions {
-  position: absolute;
-  inset-inline: var(--page-gutter);
-  bottom: var(--actions-bottom);
-  z-index: 3;
-}
-
 .fp__actions.settings-actions svg {
   color: var(--color-red);
 }

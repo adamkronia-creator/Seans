@@ -42,16 +42,6 @@
   white-space: nowrap;
 }
 
-.pe__done {
-  flex-shrink: 0;
-  height: 40px;
-  padding: 0 var(--space-4);
-  color: var(--color-accent);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-md);
-}
-
 /* Полосы во всю ширину, между ними щель фона 8; подписи и пояснения между полосами держат поля 16 */
 .pe__scroll {
   display: flex;
@@ -393,35 +383,8 @@
   font-weight: 400;
 }
 
-/* «Готово» внизу экрана — синяя стеклянная кнопка во всю ширину, как в настройке папки */
-.pe__footer {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 3;
-  padding: var(--space-4) var(--space-4) calc(var(--safe-bottom) + var(--space-4));
-  pointer-events: none;
-}
-
-[data-pm] .pe__footer .pe__done {
-  display: block;
-  width: 100%;
-  height: var(--size-touch);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--glass-border-blue);
-  border-radius: var(--radius-full);
-  background: var(--glass-chip-active);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  color: var(--action-primary-text);
-  font: var(--type-label);
-  font-weight: 600;
-  pointer-events: auto;
-}
-
 [data-pm] .pe {
-  --toast-bottom: calc(var(--size-touch) + var(--space-8) + var(--safe-bottom));
+  --toast-bottom: var(--scroll-bottom-tabbar);
 }
 
 [data-pm] .pe__scroll {

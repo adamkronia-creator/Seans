@@ -264,7 +264,7 @@ export function SendSheet(delivery: DeliveryProps) {
         dock={{ id: dockId, node: <SendDock id={dockId} delivery={delivery} deferLeave={deferLeave} copy={copy} share={share} notice={notice} /> }}>
         <RecipientPager label="Папки чатов" placeholder={isWhiteBackground() ? 'Поиск по чатам' : 'Поиск чатов'} query={query} onQuery={setQuery}
           pages={pages} index={index} onIndexChange={tab => setFolder(sections[tab].id)}
-          footer={note && <p className="task-hint send-tools__note" role="status">{note}</p>}>
+          intro={note && <p className="send-tools__note" role="status">{note}</p>}>
           {sections.map(({ id, name, color, ink }, tab) => (
             <Chip key={id} follow tone="chat" active={tab === index}
               paint={{ color, ink }} onClick={() => setFolder(id)}>{name}</Chip>

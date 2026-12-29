@@ -266,9 +266,6 @@
 
   .pe__scroll {
     --band-gap: var(--block-gap);
-    padding-top: var(--block-gap);
-    padding-bottom: var(--scroll-bottom-tabbar);
-    scroll-padding-block: var(--block-gap) var(--scroll-bottom-tabbar);
   }
 
   .pe__input {

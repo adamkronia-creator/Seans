@@ -7,9 +7,16 @@
   z-index: 3;
 }
 
-.action-dock .settings-actions {
+/* Одинаковая сетка на странице и в листе, где точка отсчёта — верх навигации. */
+.settings-actions--floating,
+.action-dock > .settings-actions {
   position: absolute;
   inset-inline: var(--page-gutter);
+  bottom: var(--actions-bottom);
+  z-index: 3;
+}
+
+.action-dock > .settings-actions {
   bottom: calc(100% + var(--actions-gap));
 }
 
@@ -19,17 +26,23 @@
 }
 
 @container dock-viewport (max-height: 380px) {
+  .action-dock, .action-dock .tabbar {
+    pointer-events: none;
+  }
+
+  .action-dock .tabbar::before,
   .action-dock .tabbar__item {
     display: none;
   }
 
   .action-dock .tabbar__create {
     grid-column: 3;
+    pointer-events: auto;
   }
 
   .action-dock .settings-actions {
     z-index: 4;
-    bottom: calc(var(--bottom-dock-top) - var(--size-touch) - var(--space-2));
+    bottom: calc(var(--bottom-dock-top) - (var(--dock-action-size) + var(--size-touch)) / 2);
     gap: calc(var(--tabbar-height) + var(--space-4));
   }
 }
@@ -46,11 +59,6 @@
 [data-pm] .test-document > .test-pass__cta:not(.tp__footer) {
   padding: 0 var(--page-gutter) var(--actions-bottom);
   background: transparent;
-}
-
-[data-pm] .test-document > .test-settings__cta.settings-actions {
-  display: grid;
-  gap: var(--action-columns-gap, var(--tabbar-height));
 }
 
 .settings-actions > button {

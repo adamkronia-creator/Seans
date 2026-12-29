@@ -117,7 +117,7 @@
 }
 
 .catalog-library .hub-results {
-  --floating-list-top: transparent var(--hub-offset), black calc(var(--hub-offset) + var(--space-2));
+  --floating-list-mask: linear-gradient(transparent var(--hub-offset), black calc(var(--hub-offset) + var(--space-2)));
 }
 
 .hub-filters {

@@ -164,8 +164,8 @@
 
 [data-pm] .pe__scroll {
   gap: var(--block-gap);
-  /* Как в «Диалогах»: от шапки до содержимого 16; от содержимого до кнопки «Готово» 16 */
-  padding: var(--header-content-gap) var(--page-gutter) calc(var(--size-touch) + var(--space-4) * 2 + var(--safe-bottom));
+  padding: var(--header-content-gap) var(--page-gutter) var(--scroll-bottom-tabbar);
+  scroll-padding-block: var(--header-content-gap) var(--scroll-bottom-tabbar);
 }
 
 [data-pm] .test-settings__scroll {
@@ -179,33 +179,17 @@
   scroll-padding-bottom: var(--scroll-bottom-tabbar);
 }
 
-/* Под парящими кнопками список затухает, последняя строка остаётся полностью видимой. */
+/* Как в режиме выбора материалов, список прокручивается за кнопками.
+   Запас в конце поднимает последнюю строку на 16 px выше действий. */
 [data-pm] :is(.catalog-library .hub-results, .sheet.filter-sheet > .sheet__body,
     .send-sheet[data-with-tabs] .send-sheet__recipients, .fp--settings:has(.fp__actions) .fp__scroll) {
   padding-bottom: var(--scroll-bottom-floating);
   scroll-padding-bottom: var(--scroll-bottom-floating);
 }
 
-/* За кнопками текст не читается. Последний блок можно прокрутить выше затухания. */
-[data-pm] .test-document {
-  --list-fade-end: var(--actions-reserve);
-  --list-fade-size: var(--block-gap);
-}
-
-/* Прозрачная часть маски сама по себе пропускает нажатия к скрытым строкам. */
-[data-pm] .test-document:has(> .settings-actions) .test-feed__page {
-  clip-path: inset(0 0 var(--list-fade-end));
-}
-
+/* У фильтров и поиска с обоями остаётся только верхнее затухание под шапкой. */
 [data-pm] :is(.catalog-library .hub-results, .sheet.filter-sheet > .sheet__body,
-    .send-sheet[data-with-tabs] .send-sheet__recipients, .fp--settings:has(.fp__actions) .fp__scroll,
-    .test-document:has(> .settings-actions) .test-feed__page,
-    .test-settings__scroll:has(+ .settings-actions),
-    .test-settings__scroll:has(+ .test-pass__cta > .settings-actions)) {
-  --floating-list-mask: linear-gradient(to bottom,
-    var(--floating-list-top, black),
-    black calc(100% - var(--list-fade-end, var(--bottom-dock-top)) - var(--list-fade-size, var(--space-16))),
-    transparent calc(100% - var(--list-fade-end, var(--bottom-dock-top))));
-  -webkit-mask-image: var(--floating-list-mask);
-  mask-image: var(--floating-list-mask);
+    .send-sheet[data-with-tabs] .send-sheet__recipients) {
+  -webkit-mask-image: var(--floating-list-mask, none);
+  mask-image: var(--floating-list-mask, none);
 }

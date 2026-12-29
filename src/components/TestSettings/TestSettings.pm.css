@@ -433,7 +433,7 @@
 }
 
 /* Закреплённые действия внизу экрана */
-[data-pm] .test-settings__cta:not(.test-pass__cta) {
+[data-pm] .test-settings__cta:not(.test-pass__cta, .settings-actions) {
   display: flex;
   gap: var(--actions-gap);
 }

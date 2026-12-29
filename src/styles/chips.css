@@ -158,9 +158,9 @@
     --header-content-gap: var(--chip-content-gap);
   }
 
-  /* Верх списка непрозрачен. Затухание остаётся только у нижней панели действий. */
+  /* Встроенные в список фильтры не требуют маски под шапкой. */
   :is(.sheet.send-sheet[data-with-tabs] .send-sheet__recipients, .catalog-library .hub-results) {
-    --floating-list-top: black;
+    --floating-list-mask: none;
   }
 
   /* Строки прокручиваются ниже фильтров, не просвечивая в зазорах шапки. */

@@ -25,19 +25,12 @@
   outline-color: color-mix(in srgb, var(--text-secondary) 28%, transparent);
 }
 
-/* Область прокрутки всегда заканчивается над кнопками. Клавиатура
-   перекрывает их, поэтому из её высоты вычитаем уже зарезервированное место. */
-[data-library-search] .search-hub > .swipe-pager,
-.sheet-overlay[data-pm] .sheet.filter-sheet[data-library-filters] > .sheet__body {
-  margin-bottom: var(--actions-reserve);
-}
-
+/* Поле и действия не сдвигаются при открытии клавиатуры. Список можно
+   прокрутить до конца над большей из двух перекрывающих областей. */
 [data-pm] .catalog-library[data-library-search] .search-hub .hub-results,
 .sheet-overlay[data-pm] .sheet.filter-sheet[data-library-filters] > .sheet__body {
-  --scroll-bottom-floating: calc(var(--space-4) + max(0px, var(--keyboard-cover, 0px) - var(--actions-reserve)));
-  --floating-list-top: transparent, black var(--space-2);
-  --floating-list-mask: linear-gradient(var(--floating-list-top),
-    black calc(100% - var(--space-4)), transparent);
+  --scroll-bottom-floating: max(var(--scroll-bottom-actions), calc(var(--keyboard-cover, 0px) + var(--block-gap)));
+  --floating-list-mask: linear-gradient(transparent, black var(--space-2));
 }
 
 [data-pm] .catalog-library[data-library-search] .search-hub .hub-results {

@@ -140,8 +140,12 @@ def check_catalog(page, url):
     expect(field).to_be_focused()
     assert chip_style(catalog.locator('.hub-tabs')) == colors
     results = catalog.locator('.swipe-pager__page:not([inert]) .hub-results')
-    mask = results.evaluate('el => getComputedStyle(el).maskImage')
-    assert mask.startswith('linear-gradient(rgb(0, 0, 0),') and 'rgba(0, 0, 0, 0)' in mask, mask
+    # Список продолжается за кнопками, как при выборе карточки в библиотеке.
+    expect(results).to_have_css('mask-image', 'none')
+    assert results.evaluate('''list => {
+        const actions = list.closest('.search-hub').querySelector('.settings-actions');
+        return list.getBoundingClientRect().bottom >= actions.getBoundingClientRect().bottom;
+    }'''), results.bounding_box()
     field.fill('тревога')
     expect(catalog.locator('.library-send')).to_be_hidden()
     catalog.locator('.search-hub .filter-dock button[aria-label^="Показать"]').click()
@@ -275,7 +279,9 @@ def check_search(page, url, reduced, kind):
     assert bounds()[:3] == fixed[:3]
     assert actions.bounding_box() == fixed[-1]
     keyboard(page)
-    expect(listing).to_have_css('padding-bottom', '16px')
+    # В конце прокрутки последняя строка остаётся в 16 px над действиями.
+    reserve = page.viewport_size['height'] - actions.bounding_box()['y'] + 16
+    expect(listing).to_have_css('padding-bottom', f'{reserve:g}px')
 
 
 if __name__ == '__main__':

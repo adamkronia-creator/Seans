@@ -1,5 +1,4 @@
 import { TabBarAction } from '../../components/TabBar/useTabAction';
-import { DockHandle } from '../../components/TabBar/DockHandle';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { ProfileFieldIcon } from '../../components/Profile/FieldIcons';
@@ -412,14 +411,7 @@ export function ProfileEditPage() {
         </section>
       </div>
 
-      {white ? <TabBarAction icon="done" label="Готово" disabled={false} onClick={() => goBack('/')} /> : (
-        <div className="pe__footer">
-          <DockHandle standalone="profile" />
-          <button type="button" className="pe__done" onClick={() => goBack('/')}>
-            Готово
-          </button>
-        </div>
-      )}
+      <TabBarAction icon="done" label="Готово" disabled={false} onClick={() => goBack('/')} />
 
       {toast && <Toast text={toast} />}
       {picking && <PhotoPickSheet kind={picking} onClose={() => setPicking(null)} onNote={show} />}

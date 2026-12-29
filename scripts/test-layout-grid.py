@@ -50,6 +50,28 @@ def check_capsule(filters, theme):
     }""", edge)
 
 
+def check_actions(screen, scroller):
+    # Между кнопками можно начать прокрутку. Внешний контейнер не накрывает список.
+    row = screen.locator('.settings-actions')
+    expect(row).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
+    expect(row).to_have_css('background-image', 'none')
+    expect(row).to_have_css('pointer-events', 'none')
+    expect(scroller).to_have_css('mask-image', 'none')
+    expect(scroller).to_have_css('clip-path', 'none')
+    left, right = [button.bounding_box() for button in row.locator('button').all()]
+    center = screen.locator('.tabbar__create').bounding_box()
+    area = screen.bounding_box()
+    assert center['width'] == center['height'] == 56
+    assert center['x'] + 28 == area['x'] + area['width'] / 2
+    assert left['height'] == right['height'] == 48 and left['width'] == right['width']
+    assert left['y'] == right['y'] == center['y'] - 56
+    assert left['x'] == area['x'] + 16 and right['x'] + right['width'] == area['x'] + area['width'] - 16
+    assert scroller.evaluate("""(list, point) => {
+        const {x, y} = point;
+        return list.contains(document.elementFromPoint(x, y));
+    }""", dict(x=center['x'] + 28, y=left['y'] + 24))
+
+
 def check_wallpaper(page, base, theme):
     page.add_init_script(f"localStorage.setItem('seans-theme', '{theme}')")
     page.set_viewport_size(dict(width=375, height=800))
@@ -57,6 +79,13 @@ def check_wallpaper(page, base, theme):
         page.goto(base + route)
         expect(page.locator('html')).not_to_have_attribute('data-bg', 'white')
         check_capsule(page.locator('.screen[data-layer=top] .screen-header__chips').first, theme)
+    screen = page.locator('.screen[data-layer=top]')
+    page.goto(base + 'new/group/info')
+    expect(screen.locator('.tabbar__create')).to_have_attribute('aria-label', 'Создать')
+    check_actions(screen, screen.locator('.fp__scroll'))
+    page.goto(base + 'profile/edit')
+    expect(screen.locator('.tabbar__create')).to_have_attribute('aria-label', 'Готово')
+    expect(screen.locator('.tabbar')).to_be_visible()
     page.close()
 
 
@@ -169,8 +198,7 @@ def check(page, base, theme):
     action = screen.locator('.settings-actions > button').first
     expect(action).to_have_css('border-radius', '999px')
     expect(action).to_have_css('font-weight', '500')
-    rect = action.bounding_box()
-    assert rect['height'] == 48 and rect['y'] + rect['height'] + 8 == screen.locator('.tabbar').bounding_box()['y'], rect
+    check_actions(screen, screen.locator('.test-feed__page'))
 
 
 if __name__ == '__main__':

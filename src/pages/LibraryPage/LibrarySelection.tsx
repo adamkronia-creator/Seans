@@ -39,7 +39,7 @@ function SendBar({ open, clear }: { open: () => void; clear: () => void }) {
   useExitAnimation(dock, 'parent');
   useTabAction({ icon: 'send', label: 'Отправить', disabled: false, onClick: open, onLeave: clear });
   return (
-    <div ref={dock} className="library-send settings-actions" data-no-exit={isWhiteBackground() ? undefined : ''}>
+    <div ref={dock} className="library-send settings-actions settings-actions--floating" data-no-exit={isWhiteBackground() ? undefined : ''}>
       <button type="button" onClick={clear}><Close aria-hidden="true" />Отмена</button>
     </div>
   );

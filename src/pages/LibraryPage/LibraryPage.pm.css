@@ -95,13 +95,6 @@
   grid-column: 2;
 }
 
-.library-send.settings-actions {
-  position: absolute;
-  inset-inline: var(--page-gutter);
-  bottom: var(--actions-bottom);
-  z-index: 2;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .lib-card--pin-new .lib-card__pin {
     animation: none;

@@ -204,6 +204,11 @@
   outline-offset: var(--controls-outline-offset);
 }
 
+/* В отправке из библиотеки доступно только центральное действие. */
+[data-pm] .sheet.send-sheet--delivery[data-with-tabs]:not(:has(+ .send-sheet__dock .settings-actions)) {
+  --scroll-bottom-floating: var(--scroll-bottom-tabbar);
+}
+
 /* Поле поиска движется со списком. Капсула папок остаётся над активной страницей. */
 [data-pm] .sheet.send-sheet[data-with-tabs] {
   --sheet-max-h: calc(100% - var(--sheet-top));
@@ -245,7 +250,7 @@
 
 .send-sheet[data-with-tabs] .send-sheet__recipients {
   padding-top: calc(var(--search-row) + var(--folder-row) + var(--block-gap));
-  --floating-list-top: transparent var(--controls-gap), black calc(var(--folder-row) + var(--controls-gap));
+  --floating-list-mask: linear-gradient(transparent var(--controls-gap), black calc(var(--folder-row) + var(--controls-gap)));
   scroll-padding-top: calc(var(--folder-row) + var(--block-gap));
 }
 
@@ -258,22 +263,13 @@
   background: var(--sheet-tile);
 }
 
+/* Пояснение к ссылке идёт перед получателями и прокручивается вместе с ними. */
 .send-sheet .send-tools__note {
-  flex: none;
-  margin: 0 0 var(--actions-reserve);
-  padding: var(--space-2) var(--sheet-gutter);
+  margin: 0 0 var(--block-gap);
   color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
+  font: var(--type-help);
   text-align: center;
   text-wrap: balance;
-}
-
-/* Пояснение уже резервирует место под навигацию и кнопки. Список заканчивается над ним. */
-[data-pm] .send-sheet[data-with-tabs]:has(.send-tools__note) .send-sheet__recipients {
-  --scroll-bottom-floating: var(--block-gap);
-  --floating-list-mask: linear-gradient(to bottom, var(--floating-list-top, black),
-    black calc(100% - var(--block-gap)), transparent);
 }
 
 [data-pm] .send-sheet > .sheet__footer {
@@ -310,20 +306,18 @@
 
 @container send-viewport (max-height: 480px) {
   .send-list { gap: var(--space-2); }
-  .sheet-overlay[data-keyboard] .send-tools__note {
-    visibility: hidden;
-    height: 0;
-    padding-block: 0;
-  }
+  .sheet-overlay[data-keyboard] .send-tools__note { display: none; }
 }
 @container send-viewport (max-height: 340px) {
-  [data-pm] .sheet.send-sheet[data-with-tabs] { --folder-row: 0px; }
+  /* Поле поиска движется со списком. Капсула папок остаётся над активной страницей. */
+[data-pm] .sheet.send-sheet[data-with-tabs] { --folder-row: 0px; }
   .send-sheet__folders { display: none; }
 }
 
 /* Как в библиотеках, поле находится внутри каждой страницы. Для перехода
    между страницами оставляем над ними место той же высоты под общую капсулу. */
-:root[data-bg='white'] [data-pm] .sheet.send-sheet[data-with-tabs] {
+:root[data-bg='white'] /* Поле поиска движется со списком. Капсула папок остаётся над активной страницей. */
+[data-pm] .sheet.send-sheet[data-with-tabs] {
   --floating-gap: var(--space-4);
   --floating-inset: 0px;
   --floating-search-row: var(--search-row);

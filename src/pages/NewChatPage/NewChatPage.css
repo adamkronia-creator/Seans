@@ -6,7 +6,6 @@
   mask: var(--row-icon) center / contain no-repeat;
 }
 
-.nc-icon--contact { --row-icon: url('../../assets/icons/solar/user-plus-rounded.svg'); }
 .nc-icon--play { --row-icon: url('../../assets/icons/solar/play-circle.svg'); }
 .nc-icon--phone { --row-icon: url('../../assets/icons/solar/smartphone.svg'); }
 .nc-icon--qr { --row-icon: url('../../assets/icons/solar/qr-code.svg'); }
@@ -43,8 +42,8 @@
   justify-content: center;
 }
 
-/* Только мастер создания в белой теме. Ширина колонки и рисунок те же, что у настроек. */
-[data-pm] .new-chat {
+/* Оформление карточек на однотонном фоне. */
+:root[data-bg='white'] [data-pm] .new-chat {
   &::before { content: none; }
   .test-wallpaper:empty::after { opacity: .07; }
 
@@ -65,7 +64,10 @@
     color: var(--text-primary);
     font: var(--type-headline);
   }
+}
 
+/* Нижняя навигация и кнопки шага не зависят от выбранного фона. */
+[data-pm] .new-chat {
   &.gu-page--bare .fp__scroll {
     padding-bottom: var(--scroll-bottom-tabbar);
     scroll-padding-block: var(--header-h) var(--scroll-bottom-tabbar);
@@ -74,7 +76,6 @@
   &.new-chat--step:not([data-emoji]) .fp__scroll {
     padding-bottom: var(--scroll-bottom-floating);
     scroll-padding-bottom: var(--scroll-bottom-floating);
-    mask-image: linear-gradient(black calc(100% - var(--scroll-bottom-floating)), transparent calc(100% - var(--bottom-dock-top)));
   }
 
   &[data-emoji] {
@@ -84,13 +85,6 @@
       padding-bottom: calc(var(--nc-picker-height) + var(--block-gap));
       scroll-padding-bottom: calc(var(--nc-picker-height) + var(--block-gap));
     }
-  }
-
-  & + .settings-actions {
-    position: absolute;
-    inset-inline: var(--page-gutter);
-    bottom: var(--actions-bottom);
-    z-index: 3;
   }
 
   --toast-bottom: var(--scroll-bottom-tabbar);

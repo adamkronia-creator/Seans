@@ -86,9 +86,13 @@ def check_sheet_controls(panel, picker=True):
     active.evaluate('el => el.scrollTop = 80')
     expect(tabs).to_have_css('opacity', '1')
     position(tabs, 16)
-    # Сверху маска непрозрачна, снизу сохранено затухание у кнопок.
-    mask = active.evaluate('el => getComputedStyle(el).maskImage')
-    assert mask.startswith('linear-gradient(rgb(0, 0, 0),') and 'rgba(0, 0, 0, 0)' in mask, mask
+    # Строки не пропадают за кнопками, последний элемент прокручивается выше них.
+    expect(active).to_have_css('mask-image', 'none')
+    bounds = active.bounding_box()
+    dock = panel.locator('xpath=following-sibling::*[1]')
+    row = dock.locator('.settings-actions').bounding_box()
+    assert bounds['y'] + bounds['height'] >= row['y'] + row['height']
+    assert float(active.evaluate("el => parseFloat(getComputedStyle(el).paddingBottom)")) >= bounds['y'] + bounds['height'] - row['y'] + 16
     active.evaluate('el => el.scrollTop = 0')
     position(tabs, 72)
     return field.locator('input')

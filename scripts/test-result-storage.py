@@ -67,7 +67,7 @@ def check_delivery(context, base):
     page.goto(base + 'tests/gad7')
     page.locator('.settings-switch').filter(has_text='Перемешать вопросы').locator('button').first.click()
     action(page, 'Отправить')
-    note = page.locator('.send-tools__note')
+    note = page.locator('.swipe-pager__page:not([inert]) .send-tools__note')
     expect(note).to_contain_text('без настроек')
     expect(note).to_be_in_viewport()
     assert note.evaluate("""el => {

@@ -17,13 +17,13 @@ interface RecipientPagerProps {
   onIndexChange: (tab: number) => void;
   pages: { key: string; node: ReactNode }[];
   children: ReactNode;
-  footer?: ReactNode;
+  intro?: ReactNode;
 }
 
 /** Общий список для отправки и добавления в папки. У каждой вкладки своя прокрутка,
  * запрос общий, а капсула переходит между списками так же, как в библиотеках. */
 export function RecipientPager({
-  picker, label, placeholder, query, onQuery, index, onIndexChange, pages, children, footer,
+  picker, label, placeholder, query, onQuery, index, onIndexChange, pages, children, intro,
 }: RecipientPagerProps) {
   const root = useRef<HTMLDivElement>(null);
   const pageKey = pages.map(page => page.key).join('|');
@@ -54,6 +54,7 @@ export function RecipientPager({
           <div className="send-sheet__search sheet-menu-search">{field}</div>
           <div className="sticky-tabs" />
         </>}
+        {intro}
         {node}
       </div>
     ),
@@ -72,7 +73,6 @@ export function RecipientPager({
           if (chipsHost || picker) follow('.send-sheet__pager .swipe-pager__track', position, via);
           onPosition(position, via);
         }} />
-      {footer}
     </div>
   );
 }
