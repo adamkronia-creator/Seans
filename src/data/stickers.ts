@@ -7,6 +7,11 @@ export interface Sticker {
   pixel?: boolean;
 }
 
+// Относительный url() из переменной CSS считается от файла стилей в assets/.
+export function cssArt(src: string) {
+  return 'url("' + new URL(src, document.baseURI).href + '")';
+}
+
 const clovlets: Sticker[] = [
   ['love', 'Любовь'], ['cat', 'Котик'], ['tea', 'Чай'], ['sprout', 'Росток'],
   ['laugh', 'Смех'], ['bunny', 'Зайчик'], ['sun', 'Солнце'], ['moon', 'Луна'],

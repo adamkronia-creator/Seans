@@ -1,4 +1,4 @@
-import { stickerPacks, type Sticker } from './stickers';
+import { stickerPacks, cssArt, type Sticker } from './stickers';
 
 // Сохраняем базовый знак и селектор варианта в одной графеме. В обычных
 // текстовых полях и за пределами приложения остаётся читаемый Unicode.
@@ -37,7 +37,7 @@ export const emojiPacks = {
   clovlets: pack('Clovlets', '\u{E0100}', stickerPacks.clovlets.items.map((item, i) => ({ ...item, sign: bases[i] }))),
   session: pack('На приёме', '\u{E0101}', session.map(([sign, key, title, keywords]) => {
     const src = './packs/session/' + key + '.svg';
-    return { sign, title, keywords, id: 'session/' + key, src, stillSrc: src + '#still' };
+    return { sign, title, keywords, id: 'session/' + key, src, stillSrc: src + '?still#still' };
   })),
 };
 export type EmojiPackId = keyof typeof emojiPacks;
@@ -63,8 +63,8 @@ export function customEmojiNode(value: string) {
   span.contentEditable = 'false';
   span.className = 'composer__clovlet';
   span.textContent = value;
-  span.style.setProperty('--emoji-art', 'url("' + item.src + '")');
-  if (item.stillSrc) span.style.setProperty('--still-art', 'url("' + item.stillSrc + '")');
+  span.style.setProperty('--emoji-art', cssArt(item.src));
+  if (item.stillSrc) span.style.setProperty('--still-art', cssArt(item.stillSrc));
   span.setAttribute('aria-label', item.title);
   return span;
 }
