@@ -583,3 +583,21 @@ button.bubble__avatar {
     linear-gradient(var(--glass-bubble-in), var(--glass-bubble-in)) top / 100% calc(100% - var(--size-touch) - var(--hairline)) no-repeat,
     linear-gradient(var(--glass-bubble-in), var(--glass-bubble-in)) bottom / 100% var(--size-touch) no-repeat;
 }
+
+.bubble > .sticker-art {
+  width: min(40vw, 160px);
+  height: min(40vw, 160px);
+  margin-inline: auto;
+}
+
+.bubble.bubble--sticker {
+  background: transparent;
+  padding: var(--space-1);
+}
+
+.bubble--sticker .bubble__meta--foot {
+  color: var(--text-secondary);
+  background: var(--bg-bar);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--space-2);
+}

@@ -494,10 +494,19 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   const greetingRef = useRef<() => void>(null);
   const atBottom = useRef(true);
   const feedY = useRef(0);
+  const feedHeight = useRef(0);
   const prevCount = useRef(0);
   const [showDown, setShowDown] = useState(false);
   const [unseen, setUnseen] = useState(0);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
+  const sendSticker = useCallback((sticker: string) => {
+    if (!sendMessage(chatId, '', replyTo?.id, { sticker })) {
+      say('Сейчас отправка недоступна');
+      return false;
+    }
+    setReplyTo(null);
+    return true;
+  }, [chatId, replyTo, say]);
   // Сообщение группы или канала, которое правится в поле ввода
   const [editing, setEditing] = useState<Message | null>(null);
   const [leaving, setLeaving] = useState(false);
@@ -561,6 +570,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     if (!docked || !feed) return;
     const resize = new ResizeObserver(() => {
       fillWindow();
+      feedHeight.current = feed.clientHeight;
       if (!atBottom.current) return;
       if (feed.scrollHeight - feed.clientHeight - feed.scrollTop > 0) feed.scrollTop = feed.scrollHeight;
       // При росте ленты браузер сам ограничивает scrollTop. До следующего
@@ -744,7 +754,9 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     if (!el) return;
     // Событие от предыдущей прокрутки может прийти уже после роста
     // поля. Отвязываем ленту, только когда читатель сдвинулся вверх.
-    const following = docked && atBottom.current && el.scrollTop >= feedY.current;
+    // При возврате от эмодзи к клавиатуре браузер может ограничить scrollTop
+    // конечной высотой ещё до первого анимированного кадра и ResizeObserver.
+    const following = docked && atBottom.current && (el.scrollTop >= feedY.current || el.clientHeight > feedHeight.current);
     feedY.current = el.scrollTop;
     const d = el.scrollHeight - el.scrollTop - el.clientHeight;
     atBottom.current = latest && (d < (docked ? 8 : 80) || following);
@@ -842,15 +854,15 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   const permsFor = (m: Message): MenuPerms => {
     const mine = m.from === 'me';
     // Править можно только свой обычный текст: карточки тестов и заданий, фото, файлы и пересланное остаются как есть
-    const editable = mine && !m.image && !m.file && !m.test && !m.task && !m.forwarded && Boolean(m.text);
-    if (!info) return { ...FULL_PERMS, edit: editable && writer, reply: writer };
+    const editable = mine && !m.sticker && !m.image && !m.file && !m.test && !m.task && !m.forwarded && Boolean(m.text);
+    if (!info) return { ...FULL_PERMS, copy: !m.sticker && Boolean(m.text), edit: editable && writer, reply: writer };
     const channel = info.kind === 'channel';
     return {
       reply: writer,
       edit: editable && (channel ? can(info, 'postMessages') : true),
       pin: canPin(info),
       forward: !info.protectContent,
-      copy: !info.protectContent && Boolean(m.text),
+      copy: !m.sticker && !info.protectContent && Boolean(m.text),
       remove: mine ? (channel ? can(info, 'postMessages') : true) : canDeleteOthers(info),
       reactions: info.reactions,
     };
@@ -1110,6 +1122,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
           if (docked && !id) return false;
           setReplyTo(null);
         }}
+        onSticker={sendSticker}
         onAttach={(files, caption) => {
           if (chat.blocked || !canSendMedia(info) || !canSendBatch(chatId, 1)) return 'Сейчас отправка недоступна';
           if (!canSendBatch(chatId, files.length)) return 'В медленном режиме можно отправить только одно вложение';
@@ -1427,7 +1440,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
             setEditing(menu.message);
           }}
           onHistory={menu.message.versions?.length ? () => setVersions(menu.message) : undefined}
-          onSaveText={!kind && !chat.favorites && menu.message.text.trim() ? target => {
+          onSaveText={!kind && !chat.favorites && !menu.message.sticker && menu.message.text.trim() ? target => {
             const m = menu.message;
             const source = (m.from === 'me' ? 'Вы' : chat.name) + ', ' + m.time;
             const id = target === 'notes' ? addNote(chatId, source + '\n' + m.text, m.id) : addSection(chatId, source + '\n' + m.text);
@@ -1444,6 +1457,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       {forwarding && (
         <ForwardSheet
           messageCount={forwarding.length}
+          media={forwarding.some(m => Boolean(m.sticker || m.image || m.file))}
           onClose={() => setForwarding(null)}
           onSend={(ids) => {
             forwarding.forEach((m) => {

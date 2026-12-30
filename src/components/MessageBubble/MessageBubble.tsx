@@ -1,3 +1,5 @@
+import { stickers } from '../../data/stickers';
+import { StickerArt } from '../MessageInput/StickerArt';
 import { materialCover } from '../../utils/materialArt';
 import { attachmentSource } from '../../data/chatSession';
 import { ProseText } from '../Prose/ProseText';
@@ -325,7 +327,8 @@ export function MessageBubble({
   const post = chatKind === 'channel';
   const out = message.from === 'me' && !post;
   const counted = Boolean(chatKind);
-  const hasReaction = Boolean(message.reaction || message.theirReaction || message.file || (counted && message.counts && Object.keys(message.counts).length));
+  const sticker = message.sticker ? stickers.get(message.sticker) : undefined;
+  const hasReaction = Boolean(sticker || message.reaction || message.theirReaction || message.file || (counted && message.counts && Object.keys(message.counts).length));
   // Автор входящего сообщения в группе
   const authored = chatKind === 'group' && !out && Boolean(message.author);
   const authorName = message.author ? nameOf(message.author) : '';
@@ -655,7 +658,7 @@ export function MessageBubble({
   return (
     <li
       {...common}
-      className={`bubble bubble--${out ? 'out' : 'in'}${joinPrev ? ' bubble--joined-prev' : ''}${lastInRun ? ' bubble--last' : ''}${activeMatch ? ' bubble--match' : ''}`}
+      className={`bubble bubble--${out ? 'out' : 'in'}${sticker && !message.replyTo && !message.forwarded && !chatKind ? ' bubble--sticker' : ''}${joinPrev ? ' bubble--joined-prev' : ''}${lastInRun ? ' bubble--last' : ''}${activeMatch ? ' bubble--match' : ''}`}
     >
       {swipeHint}
       {authorFace}
@@ -668,7 +671,8 @@ export function MessageBubble({
       )}
       {message.forwarded && <span className="bubble__fwd">Переслано от {message.forwarded}</span>}
       {message.file && <FileBlock file={message.file} />}
-      <Highlighted text={message.text} query={query} active={activeMatch} />
+      {sticker ? <StickerArt item={sticker} label={message.text} />
+        : <Highlighted text={message.text} query={query} active={activeMatch} />}
       {(hasReaction || commentsOn) && (
         <div className="bubble__foot bubble__foot--text">
           <Reaction message={message} peerAvatar={peerAvatar} onReact={onReact} counted={counted} />

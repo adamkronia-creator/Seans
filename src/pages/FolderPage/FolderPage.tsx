@@ -1,3 +1,4 @@
+import { insertEmojiAtCursor } from '../../utils/insertEmoji';
 import { materialAvatar } from '../../utils/materialArt';
 import { RecipientPager } from '../../components/TestSettings/RecipientPager';
 import { isWhiteBackground } from '../../utils/appearance';
@@ -340,10 +341,10 @@ function CollectionDock({ id, count, cancel, save }: {
   );
 }
 
-function FolderEmoji({ onPick }: { onPick: (emoji: string) => void }) {
+function FolderEmoji({ onPick, onClose }: { onPick: (emoji: string) => boolean; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useExitAnimation(ref, 'parent');
-  return <div ref={ref} className="fp__emoji-panel" data-exit-transform=""><EmojiPanel onPick={onPick} /></div>;
+  return <div ref={ref} className="fp__emoji-panel" data-exit-transform=""><EmojiPanel onPick={onPick} onClose={onClose} /></div>;
 }
 
 interface FolderPageProps {
@@ -414,20 +415,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
     renameFolder(scope, id, cut);
   };
 
-  /** Эмодзи встаёт в место курсора (или в конец); если названию не хватает места, не вставляется */
-  const insertEmoji = (emoji: string) => {
-    const el = field.current;
-    const chars = Array.from(name);
-    // Положение курсора в кодовых единицах переводим в знаки
-    const at = el ? Array.from(name.slice(0, el.selectionStart ?? name.length)).length : chars.length;
-    const end = el ? Array.from(name.slice(0, el.selectionEnd ?? name.length)).length : chars.length;
-    const next = [...chars.slice(0, at), emoji, ...chars.slice(end)];
-    if (next.length > FOLDER_NAME_MAX) return;
-    const value = next.join('');
-    rename(value);
-    const caret = [...chars.slice(0, at), emoji].join('').length;
-    window.requestAnimationFrame(() => el?.setSelectionRange(caret, caret));
-  };
+  const insertEmoji = (emoji: string) => insertEmojiAtCursor(field.current, name, emoji, FOLDER_NAME_MAX, rename);
 
   const remove = () => {
     deleteFolder(scope, id);
@@ -513,7 +501,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
         </div>
       )}
 
-      {emojiOpen && <FolderEmoji onPick={insertEmoji} />}
+      {emojiOpen && <FolderEmoji onPick={insertEmoji} onClose={() => setEmojiOpen(false)} />}
       {picking && <PickSheet scope={scope} folder={folder} entries={entries} onClose={() => setPicking(false)} />}
       {asking && (
         <FolderRemoval scope={scope} name={folder.name} onConfirm={remove} onClose={() => setAsking(false)} />

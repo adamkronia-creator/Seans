@@ -1,0 +1,8 @@
+Animated Noto Emoji
+Google · Animated Noto Emoji
+https://googlefonts.github.io/noto-emoji-animation/
+CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Изображения взяты без изменений. Выбраны примеры из исходного набора.
+https://fonts.gstatic.com/s/e/notoemoji/latest/{code}/{512.webp или lottie.json}
+Статичные варианты · https://fonts.gstatic.com/s/e/notoemoji/latest/{code}/emoji.svg

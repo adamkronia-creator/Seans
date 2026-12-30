@@ -2,7 +2,7 @@ import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useChats } from '../../data/chatStore';
-import { canSendBatch, canWrite, getGroup, useSlowLeft } from '../../data/groups';
+import { canSendBatch, canSendMedia, canWrite, getGroup, useSlowLeft } from '../../data/groups';
 import type { Chat } from '../../data/chats';
 import { guardBack } from '../../router';
 import { Badge } from '../Badge/Badge';
@@ -16,6 +16,7 @@ interface ForwardSheetProps {
   onSend: (chatIds: string[]) => void;
   onClose: () => void;
   messageCount?: number;
+  media?: boolean;
 }
 
 function GroupTarget({ chat, count, selected, onClick }: { chat: Chat; count: number; selected: boolean; onClick: () => void }) {
@@ -26,9 +27,9 @@ function GroupTarget({ chat, count, selected, onClick }: { chat: Chat; count: nu
 }
 
 /** «Переслать»: список чатов, как в «Диалогах», с уже открытым поиском и без историй; чаты отмечаются галочкой (можно несколько), внизу «Отправить» */
-export function ForwardSheet({ onSend, onClose, messageCount = 1 }: ForwardSheetProps) {
+export function ForwardSheet({ onSend, onClose, messageCount = 1, media = false }: ForwardSheetProps) {
   // В канал, где вы только подписчик, и в группу, где писать запрещено, переслать нельзя
-  const all = useChats().filter((c) => !c.archived && !c.blocked && (!c.kind || canWrite(getGroup(c.id))));
+  const all = useChats().filter((c) => !c.archived && !c.blocked && (!media || canSendMedia(getGroup(c.id))) && (!c.kind || canWrite(getGroup(c.id))));
   const [picked, setPicked] = useState<string[]>([]);
   const recipients = picked.filter(id => all.some(chat => chat.id === id) && canSendBatch(id, messageCount));
   const search = useRef<HTMLInputElement>(null);

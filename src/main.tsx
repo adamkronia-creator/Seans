@@ -4,6 +4,8 @@ import '@fontsource-variable/inter/opsz.css';
 // Курсив: настоящий Inter Italic (синтез наклона выключен в global.css, без этой гарнитуры курсив выглядел прямым)
 import '@fontsource-variable/inter/opsz-italic.css';
 import './styles/tokens.css';
+import './styles/emoji.css';
+import { initPacks } from './data/emojiPacks';
 import './styles/global.css';
 import './styles/motion.css';
 import './styles/micro.css';
@@ -33,6 +35,7 @@ import { installPressEffect } from './utils/pressEffect';
 // на компьютере у кнопок со значком появляются подсказки при наведении
 // Фон: вариант, размытие и цвет текста (utils/appearance.ts)
 initAppearance();
+initPacks();
 initSectionSettings();
 installPressEffect();
 installInertiaScroll();

@@ -519,7 +519,12 @@
   margin: 0;
 }
 
+.fp[data-emoji] .fp__footer {
+  display: none;
+}
+
 .fp[data-emoji] .fp__scroll {
+  scroll-padding-bottom: calc(var(--emoji-panel-h) + var(--space-4));
   padding-bottom: calc(var(--emoji-panel-h) + var(--space-4));
 }
 

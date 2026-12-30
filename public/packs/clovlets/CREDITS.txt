@@ -1,0 +1,7 @@
+Clovlets
+Ken Pan · Clovlets
+https://github.com/Ken-pan/clovlets
+CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/
+Изображения взяты без изменений. Выбраны примеры из исходного набора.
+v1.0.4 • https://github.com/Ken-pan/clovlets/releases/download/v1.0.4/clovlets-v1.0.4.zip

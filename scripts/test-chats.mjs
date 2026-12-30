@@ -498,3 +498,27 @@ test('После закрытия или удаления назначения �
   a.deleteMessage('favorites', id);
   assert.equal(b.finishTaskRun('smer', '1', id).error, 'Назначение недоступно');
 });
+
+test('Стикер сохраняется, пересылается и не заменяет черновик. Произвольные ссылки не принимаются', () => {
+  const load = fixture();
+  const store = load();
+  const sticker = 'clovlets/cat';
+  store.saveDraft('vera', 'Черновик');
+  assert.equal(store.sendMessage('vera', '', undefined, { sticker: 'https://example.org/cat' }), undefined);
+  const replyTo = store.sendMessage('vera', 'Привет');
+  const id = store.sendMessage('vera', '', replyTo, { sticker });
+  assert.ok(id);
+  store.advance(1400);
+  const next = load();
+  const message = next.getMessages('vera').at(-1).messages.at(-1);
+  assert.equal(message.id, id);
+  assert.equal(message.sticker, sticker);
+  assert.equal(message.replyTo, replyTo);
+  assert.equal(message.text, 'Стикер · Котик');
+  assert.equal(next.getChat('vera').lastMessage, message.text);
+  assert.equal(next.getDraft('vera'), 'Черновик');
+  next.forwardMessage(['favorites'], message, 'Вы');
+  const copy = next.getMessages('favorites').at(-1).messages.at(-1);
+  assert.equal(copy.sticker, sticker);
+  assert.equal(copy.forwarded, 'Вы');
+});

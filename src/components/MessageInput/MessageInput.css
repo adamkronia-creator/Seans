@@ -296,15 +296,6 @@
   white-space: nowrap;
 }
 
-.composer-wrap--dock .emoji-panel__grid {
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-}
-
-.composer-wrap--dock .emoji-panel__item {
-  min-width: 0;
-  font-size: min(var(--space-7), 8vw);
-}
-
 /* Анимируем только набор текста. Ограничение по высоте клавиатуры
    применяется сразу, даже когда строка ещё раскрывается. */
 @property --composer-extra {

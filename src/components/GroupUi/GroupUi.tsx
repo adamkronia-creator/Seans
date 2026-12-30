@@ -1,3 +1,6 @@
+import { guardBack } from '../../router';
+import { useBackHandler } from '../../utils/backHandler';
+import { insertEmojiAtCursor } from '../../utils/insertEmoji';
 import { RowIcon } from '../RowIcon/RowIcon';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { DockHandle } from '../TabBar/DockHandle';
@@ -417,23 +420,25 @@ export function Field({ label, value, onChange, placeholder, max, multiline, aut
   const box = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const host = emojiOpen ? box.current?.closest('.fp') ?? null : null;
+  useBackHandler(!!host, () => setEmojiOpen(false));
   useEffect(() => {
     if (!host) return;
     host.setAttribute('data-emoji', '');
-    return () => host.removeAttribute('data-emoji');
+    inputRef.current?.scrollIntoView({ block: 'nearest' });
+    const outside = (e: PointerEvent) => {
+      if (e.target instanceof Element && !box.current?.contains(e.target) && !e.target.closest('.fp__emoji-panel')) {
+        setEmojiOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', outside, true);
+    const release = guardBack(() => setEmojiOpen(false));
+    return () => {
+      host.removeAttribute('data-emoji');
+      document.removeEventListener('pointerdown', outside, true);
+      release();
+    };
   }, [host]);
-  /** Эмодзи встаёт в место курсора (или в конец); если не хватает места, не вставляется */
-  const insertEmoji = (e: string) => {
-    const el = inputRef.current;
-    const chars = Array.from(value);
-    const at = el ? Array.from(value.slice(0, el.selectionStart ?? value.length)).length : chars.length;
-    const end = el ? Array.from(value.slice(0, el.selectionEnd ?? value.length)).length : chars.length;
-    const next = [...chars.slice(0, at), e, ...chars.slice(end)];
-    if (max !== undefined && next.length > max) return;
-    onChange(next.join(''));
-    const caret = [...chars.slice(0, at), e].join('').length;
-    window.requestAnimationFrame(() => el?.setSelectionRange(caret, caret));
-  };
+  const insertEmoji = (emoji: string) => insertEmojiAtCursor(inputRef.current, value, emoji, max, onChange);
   const left = max === undefined ? undefined : max - Array.from(value).length;
   const set = (raw: string) => onChange(max === undefined ? raw : Array.from(raw).slice(0, max).join(''));
   const input = multiline ? (
@@ -441,6 +446,7 @@ export function Field({ label, value, onChange, placeholder, max, multiline, aut
   ) : (
     <LineInput
       ref={inputRef}
+      aria-label={label}
       className="fp__input"
       value={value}
       onFocus={() => setEmojiOpen(false)}
@@ -457,7 +463,7 @@ export function Field({ label, value, onChange, placeholder, max, multiline, aut
   );
   return (
     <div className="gu-block" ref={box}>
-      {host && createPortal(<div className="fp__emoji-panel"><EmojiPanel onPick={insertEmoji} /></div>, host)}
+      {host && createPortal(<div className="fp__emoji-panel"><EmojiPanel onPick={insertEmoji} onClose={() => setEmojiOpen(false)} /></div>, host)}
       <section className="fp__card" aria-label={label}>
         <label className="fp__field">
           <span className="fp__heading">{label}</span>

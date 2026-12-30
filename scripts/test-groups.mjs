@@ -1014,3 +1014,16 @@ test('Даты из журнала отображаются как даты пе
   assert.equal(chatDayLabel('29.02.2024', now), '29 февраля, чт');
   for (const label of ['Сегодня', 'Вчера', '9 октября, пт', '31.02.2026']) assert.equal(chatDayLabel(label), label);
 });
+
+test('Запрет медиа в группе действует на отправку и пересылку стикеров', async () => {
+  const L = await fresh();
+  joinYoung(L);
+  const id = 'pub-young';
+  L.setPermissions(id, { sendMedia: false });
+  const count = messagesOf(L, id).length;
+  const sticker = 'noto/1f917';
+  assert.equal(L.sendMessage(id, '', undefined, { sticker }), undefined);
+  L.forwardMessage([id], { sticker, text: 'Стикер · Объятие' }, 'Вы');
+  assert.equal(messagesOf(L, id).length, count);
+  assert.ok(L.sendMessage(id, 'Текст доступен'));
+});

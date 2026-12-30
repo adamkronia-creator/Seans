@@ -101,7 +101,8 @@
   --tone-note: var(--palette-mix-lilac-mist);          /* Заметки: фиолетовый */
 
   /* Шрифт: Inter с оптическими размерами (мелкий кегль рисуется шире и разборчивее, крупный плотнее) */
-  --font-family: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-family: var(--base-font-family);
+  --base-font-family: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;     /* кнопки, чипсы, подписи-акценты */

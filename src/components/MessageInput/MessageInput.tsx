@@ -26,6 +26,7 @@ interface MessageInputProps {
   draftId?: string;
   /** false — отправка не принята: текст остаётся в поле */
   onSend: (text: string) => boolean | void;
+  onSticker?: (id: string) => boolean;
   /** Высота панели поменялась (открылась панель эмодзи): ленту нужно удержать внизу */
   onLayoutChange?: () => void;
   greetingRef?: React.Ref<() => void>;
@@ -78,7 +79,7 @@ function revealCaret(field: HTMLElement, range: Range | null) {
   else if (caret.bottom > bottom) field.scrollTop += caret.bottom - bottom;
 }
 
-export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead }: MessageInputProps) {
+export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead }: MessageInputProps) {
   const [text, setText] = useState(() => draftId ? getDraft(draftId) : '');
   const [closingEmoji, setClosingEmoji] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -403,7 +404,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   useBackHandler(panelVisible, () => setPanel(false));
   useEffect(() => panelVisible ? guardBack(() => setPanel(false)) : undefined, [panelVisible, setPanel]);
   useEffect(() => {
-    if (!docked || !panelVisible) return;
+    if (!panelVisible) return;
     const outside = (event: PointerEvent) => {
       if (!wrapRef.current?.contains(event.target as Node)) setPanel(false);
     };
@@ -649,7 +650,8 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
           className={closingEmoji && !docked ? 'composer-picker composer-picker--closing' : 'composer-picker'}
           {...(closingEmoji ? { inert: '' } : {})}
         >
-          {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText} keyboardNavigation={docked} />}
+          {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText}
+            onSticker={edit || noAttach ? undefined : onSticker} />}
         </div>
       )}
     </div>

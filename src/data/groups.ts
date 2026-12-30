@@ -913,7 +913,7 @@ export function useSlowLeft(chatId: string): number {
 }
 
 registerSendHooks({
-  canSend: (chatId) => canSendBatch(chatId, 1),
+  canSend: (chatId, media) => canSendBatch(chatId, 1) && (!media || canSendMedia(store[chatId])),
   decorate: (chatId) => {
     const g = store[chatId];
     if (g?.kind !== 'channel') return {};

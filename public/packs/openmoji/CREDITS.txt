@@ -1,0 +1,9 @@
+OpenMoji
+OpenMoji · HfG Schwäbisch Gmünd · openmoji.org
+https://github.com/hfg-gmuend/openmoji
+CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+Изображения взяты без изменений. Выбраны примеры из исходного набора.
+OpenMoji 17.0.0 • https://github.com/hfg-gmuend/openmoji/releases/download/17.0.0/openmoji-svg-color.zip
+https://openmoji.org/
+Шрифт OpenMoji-color-glyf_colr_0.woff2 · https://github.com/hfg-gmuend/openmoji/releases/tag/17.0.0 (без изменений)
