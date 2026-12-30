@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { stickerPacks, stickers, type Sticker } from '../../data/stickers';
 import { updatePacks, usePacks } from '../../data/emojiPacks';
 import Clock from '../../assets/icons/solar/clock-circle.svg?react';
@@ -8,7 +8,8 @@ import { StickerArt } from './StickerArt';
 
 const PREVIEW_DELAY = 440;
 
-export function StickerPanel({ send, query, clear, manage, preview, setPreview }: {
+export function StickerPanel({ send, query, clear, manage, preview, setPreview, children }: {
+  children: ReactNode;
   send: (id: string) => boolean;
   query: string;
   clear: () => void;
@@ -18,7 +19,7 @@ export function StickerPanel({ send, query, clear, manage, preview, setPreview }
 }) {
   const { sticker, recent, favorites } = usePacks();
   const [selected, setSelected] = useState('');
-  const [history] = useState(recent);
+  const [history, setHistory] = useState(recent);
   const grid = useRef<HTMLDivElement>(null);
   const hold = useRef<number>();
   const start = useRef<{ x: number; y: number; time: number }>();
@@ -38,11 +39,11 @@ export function StickerPanel({ send, query, clear, manage, preview, setPreview }
   const starred = favorites.map(id => stickers.get(id)!);
   const used = history.map(id => stickers.get(id)!).filter(item => packs.some(pack => pack.items.includes(item)));
   const tabs = [
+    { id: 'recent', title: 'Недавние стикеры', items: used },
     ...(starred.length ? [{ id: 'favorites', title: 'Избранные стикеры', items: starred }] : []),
-    ...(used.length ? [{ id: 'recent', title: 'Недавние стикеры', items: used }] : []),
     ...packs,
   ];
-  const active = tabs.find(pack => pack.id === selected) ?? tabs[0];
+  const active = tabs.find(pack => pack.id === selected) ?? tabs.find(tab => tab.items.length) ?? tabs[0];
   const items = query ? [...new Set([...starred, ...packs.flatMap(pack => pack.items)])]
     .filter(item => item.title.toLowerCase().replace(/ё/g, 'е').includes(query)) : active?.items ?? [];
   useEffect(() => { if (grid.current) grid.current.scrollTop = 0; }, [query, active?.id]);
@@ -56,7 +57,12 @@ export function StickerPanel({ send, query, clear, manage, preview, setPreview }
     {!preview && <div className="emoji-panel__tabs" role="group" aria-label="Наборы стикеров">
       {tabs.map(({ id, title, items }) => (
         <button key={id} type="button" className={'emoji-panel__tab' + (id === active?.id ? ' emoji-panel__tab--on' : '')}
-          aria-label={title} aria-pressed={id === active.id} onClick={() => { clear(); setSelected(id); }}>
+          aria-label={title} aria-pressed={id === active.id} onClick={() => {
+            clear();
+            if (id === 'recent') setHistory(recent);
+            setSelected(id);
+            grid.current?.scrollTo({ top: 0 });
+          }}>
           {id === 'recent' ? <Clock /> : id === 'favorites' ? <Heart /> : <StickerArt item={items[0]} />}
         </button>
       ))}
@@ -97,9 +103,10 @@ export function StickerPanel({ send, query, clear, manage, preview, setPreview }
           ))}
         </div>
       </> : <div className="pack-empty">
-        <p>{query ? 'Стикеры не найдены' : 'Выберите набор стикеров'}</p>
+        <p>{query ? 'Стикеры не найдены' : active.id === 'recent' ? 'Пока нет недавних стикеров' : 'Выберите набор стикеров'}</p>
         <button type="button" className="pack-action" onClick={manage}>Открыть наборы</button>
       </div>}
+      {children}
     </div>
     {preview && <div className="sticker-preview" role="group" aria-label="Просмотр стикера">
       <button type="button" className="pack-icon" autoFocus aria-label="Закрыть просмотр" onClick={() => setPreview()}><Close /></button>

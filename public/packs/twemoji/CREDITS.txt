@@ -1,9 +1,0 @@
-Twemoji
-Twitter, Inc. и участники Twemoji · jdecked/twemoji
-https://github.com/jdecked/twemoji
-CC BY 4.0
-https://creativecommons.org/licenses/by/4.0/
-Изображения взяты без изменений. Выбраны примеры из исходного набора.
-Версия b6b55fef1e8636b540a6d016a4729ca8cdf2e60b
-Copyright 2014–2021 Twitter, 2022–present Jason Sofonia & Justine De Caires and contributors
-Шрифт Twemoji_GlyfColr0.ttf · https://github.com/Nerixyz/twemoji-colr-font/releases/tag/v0.0.2 (сборка nanoemoji, без изменений)

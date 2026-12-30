@@ -1,3 +1,4 @@
+import { clovlets, clovletPattern, isSingleEmoji } from '../../data/clovlets';
 import { stickers } from '../../data/stickers';
 import { StickerArt } from '../MessageInput/StickerArt';
 import { materialCover } from '../../utils/materialArt';
@@ -86,6 +87,17 @@ function Highlighted({ text, query, active }: { text: string; query: string; act
 }
 
 function highlightedLine(text: string, query: string, active: boolean) {
+  if (clovletPattern.test(text)) {
+    return text.split(clovletPattern).map((part, i) => {
+      const item = clovlets.get(part);
+      return item ? <img key={i} className="bubble__inline-emoji" src={item.src} alt={part} />
+        : <span key={i}>{highlightPlain(part, query, active)}</span>;
+    });
+  }
+  return highlightPlain(text, query, active);
+}
+
+function highlightPlain(text: string, query: string, active: boolean) {
   if (!query) return <>{text}</>;
   const lower = text.toLowerCase();
   const q = query.toLowerCase();
@@ -328,7 +340,9 @@ export function MessageBubble({
   const out = message.from === 'me' && !post;
   const counted = Boolean(chatKind);
   const sticker = message.sticker ? stickers.get(message.sticker) : undefined;
-  const hasReaction = Boolean(sticker || message.reaction || message.theirReaction || message.file || (counted && message.counts && Object.keys(message.counts).length));
+  const singleEmoji = !sticker && !message.file && !message.image && !message.test && !message.task && isSingleEmoji(message.text);
+  const largeArt = sticker || (singleEmoji ? clovlets.get(message.text) : undefined);
+  const hasReaction = Boolean(singleEmoji || sticker || message.reaction || message.theirReaction || message.file || (counted && message.counts && Object.keys(message.counts).length));
   // Автор входящего сообщения в группе
   const authored = chatKind === 'group' && !out && Boolean(message.author);
   const authorName = message.author ? nameOf(message.author) : '';
@@ -658,7 +672,7 @@ export function MessageBubble({
   return (
     <li
       {...common}
-      className={`bubble bubble--${out ? 'out' : 'in'}${sticker && !message.replyTo && !message.forwarded && !chatKind ? ' bubble--sticker' : ''}${joinPrev ? ' bubble--joined-prev' : ''}${lastInRun ? ' bubble--last' : ''}${activeMatch ? ' bubble--match' : ''}`}
+      className={`bubble bubble--${out ? 'out' : 'in'}${(sticker || singleEmoji) && !message.replyTo && !message.forwarded && !chatKind ? ' bubble--sticker' : ''}${joinPrev ? ' bubble--joined-prev' : ''}${lastInRun ? ' bubble--last' : ''}${activeMatch ? ' bubble--match' : ''}`}
     >
       {swipeHint}
       {authorFace}
@@ -671,7 +685,8 @@ export function MessageBubble({
       )}
       {message.forwarded && <span className="bubble__fwd">Переслано от {message.forwarded}</span>}
       {message.file && <FileBlock file={message.file} />}
-      {sticker ? <StickerArt item={sticker} label={message.text} />
+      {largeArt ? <StickerArt item={largeArt} label={message.text} />
+        : singleEmoji ? <span className="bubble__single-emoji">{message.text}</span>
         : <Highlighted text={message.text} query={query} active={activeMatch} />}
       {(hasReaction || commentsOn) && (
         <div className="bubble__foot bubble__foot--text">

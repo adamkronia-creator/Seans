@@ -601,3 +601,18 @@ button.bubble__avatar {
   border-radius: var(--radius-pill);
   padding: var(--space-1) var(--space-2);
 }
+
+.bubble__single-emoji {
+  display: grid;
+  place-items: center;
+  font: min(32vw, 128px)/1 system-ui;
+  width: min(40vw, 160px);
+  height: min(40vw, 160px);
+  margin-inline: auto;
+}
+.bubble__inline-emoji {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.4em;
+  height: 1.4em;
+}

@@ -9,11 +9,10 @@
   margin: 0 calc(var(--space-4) * -1);
   padding-bottom: var(--safe-bottom);
   overflow: hidden;
-  border: var(--hairline) solid var(--surface-edge);
-  border-bottom: 0;
+  border: none;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   background: var(--glass-menu);
-  box-shadow: var(--glass-shadow-panel);
+
   -webkit-backdrop-filter: var(--glass-filter-panel);
   backdrop-filter: var(--glass-filter-panel);
 }
@@ -24,59 +23,57 @@
   overflow: clip;
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--size-touch);
-  grid-template-rows: var(--size-touch) var(--size-touch) minmax(0, 1fr);
+  grid-template-columns: var(--size-touch) minmax(0, 1fr) auto;
+  grid-template-rows: var(--size-control) minmax(0, 1fr);
+  padding-top: var(--space-6);
   user-select: none;
   --picker-bottom: var(--space-2);
 }
 .emoji-panel__content[data-switch] { --picker-bottom: var(--space-16); }
 
-.emoji-panel__content::before {
-  content: '';
-  grid-area: 1 / 1 / 2 / -1;
-  box-shadow: inset 0 calc(-1 * var(--hairline)) var(--surface-edge);
+.picker-wallpaper {
+  position: absolute;
+  inset: calc(var(--space-6) + var(--size-control)) 0 0;
   pointer-events: none;
 }
 
-.emoji-panel__settings {
-  grid-area: 1 / 2;
-  place-self: center;
-}
+.emoji-panel__settings { grid-area: 1 / 1; place-self: center; }
+.emoji-panel__content > .pack-link { grid-area: 1 / 3; }
 .emoji-panel__search {
-  grid-area: 2 / 1 / 3 / -1;
-  display: flex;
-  gap: var(--space-1);
-  align-items: end;
-  padding-inline: var(--space-3);
+  order: -1;
+  margin-inline: calc(var(--space-1) * -1);
+  padding-top: var(--controls-gap);
 }
-.emoji-panel__search .search-field {
+:root [data-pm] .emoji-panel .emoji-panel__search .search-field {
   --search-placeholder: var(--text-secondary);
+  height: calc(var(--space-5) + 2 * var(--space-3));
   min-width: 0;
-  flex: 1;
   gap: var(--space-3);
-  padding-inline-start: var(--space-3);
+  padding: var(--space-3);
   border-radius: var(--radius-pill);
   outline: var(--controls-outline);
   outline-offset: var(--controls-outline-offset);
   color: var(--text-primary);
-  background: var(--controls-fill);
+  background: var(--bg-bar);
 }
 .emoji-panel__search .search-field__input { user-select: text; font: var(--type-body); }
-.emoji-panel__search .search-field__icon { color: var(--text-secondary); font-size: var(--space-5); }
-:root [data-pm] .emoji-panel .emoji-panel__search :is(.search-field, .search-field__back, .search-field__clear) {
-  height: var(--size-control);
+:root [data-pm] .emoji-panel__search .search-field .search-field__icon {
+  color: var(--text-secondary);
+  font-size: var(--space-5);
 }
-:root [data-pm] .emoji-panel .emoji-panel__search .search-field__back {
+:root [data-pm] .emoji-panel__search .search-field :is(.search-field__back, .search-field__clear) {
   display: grid;
   place-items: center;
-  width: var(--size-control);
+  height: var(--space-5); /* grid:ok — значок поиска 20 px */
+  width: var(--space-5); /* grid:ok — значок поиска 20 px */
+  min-width: 0;
   color: var(--text-secondary);
 }
-:root [data-pm] .emoji-panel .emoji-panel__search .search-field[data-search-active] {
-  padding-inline: 0 var(--space-1);
-  gap: var(--space-1);
+.emoji-panel__search :is(.search-field__icon, .search-field__back, .search-field__clear) svg {
+  width: var(--space-5); /* grid:ok — значок поиска 20 px */
+  height: var(--space-5); /* grid:ok — значок поиска 20 px */
 }
-.emoji-panel__search .search-field__back svg { width: var(--space-6); height: var(--space-6); }
+.emoji-panel__item .sticker-art { width: 1.15em; height: 1.15em; }
 
 .emoji-panel .emoji-panel__tabs,
 .emoji-panel .emoji-panel__tabs * {
@@ -85,11 +82,11 @@
 
 .emoji-panel__tabs {
   display: flex;
-  grid-area: 1 / 1;
+  grid-area: 1 / 2;
   min-width: 0;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
+  padding: 0 var(--space-2) 0 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
@@ -128,7 +125,9 @@
 
 .emoji-panel__scroll,
 .pack-list {
-  grid-area: 3 / 1 / 4 / -1;
+  grid-area: 2 / 1 / 3 / -1;
+  display: flex;
+  flex-direction: column;
   position: relative;
   overflow-x: hidden;
   flex: 1;
@@ -141,6 +140,7 @@
   scrollbar-width: none;
 }
 
+.emoji-panel__scroll > *, .pack-list > * { flex: none; }
 .emoji-panel__content[data-switch] :is(.emoji-panel__scroll, .pack-list) {
   mask-image: linear-gradient(black calc(100% - var(--space-14)), rgb(0 0 0 / 25%));
 }
@@ -322,32 +322,15 @@
 @keyframes pack-appear {
   from { opacity: .45; translate: var(--slide, 0) 0; }
 }
-@container (height < 208px) {
-  .emoji-panel__content { grid-template-rows: var(--size-control) var(--size-control) minmax(0, 1fr); }
-  .emoji-panel__tabs { padding-block: 0; }
+@container (height < 232px) {
   .emoji-panel__title { padding-block: 0; }
   .sticker-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-}
-
-/* В альбомной ориентации под переключателем не остаётся целого ряда.
-   Выделяем справа место под поиск и переключатель, оставляя сетку открытой. */
-@container (height < 208px) and (width >= 440px) {
-  .emoji-panel__content[data-switch] {
-    grid-template-columns: minmax(0, 1fr) var(--size-touch) min(42%, 288px);
-    grid-template-rows: var(--size-control) minmax(0, 1fr);
+  .emoji-panel__content[data-switch] :is(.emoji-panel__scroll, .pack-list) {
+    padding-right: min(45%, calc(4 * var(--space-14)));
+    mask-image: none;
     --picker-bottom: var(--space-2);
   }
-  .emoji-panel__content[data-switch]::before { grid-column-end: 3; }
-  .emoji-panel__content[data-switch] .emoji-panel__search { grid-area: 1 / 3; }
-  .emoji-panel__content[data-switch] :is(.emoji-panel__scroll, .pack-list) {
-    grid-area: 2 / 1 / 3 / 3;
-    mask-image: none;
-  }
   .emoji-panel__content[data-switch] .emoji-panel__item { font-size: min(var(--space-6), 5cqw); }
-  :root [data-pm] .emoji-panel .emoji-panel__search .search-field:not([data-search-active]) {
-    gap: var(--space-2);
-    padding-inline: var(--space-2);
-  }
-  .emoji-panel .emoji-panel__search .search-field__input::placeholder { font: var(--type-help); }
-  .pack-switch { grid-column: 3; width: calc(100% - var(--space-4)); max-width: 208px; }
+  .pack-switch { right: var(--space-2); width: min(42%, 208px); }
+  .pack-switch button { font: var(--type-meta); }
 }

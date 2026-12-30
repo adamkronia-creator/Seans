@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { watchPickerSearch } from './pickerSearch';
 import { EMOJI_GROUPS, type EmojiGroupId } from '../../data/emojiSet';
 import { reducedMotion } from '../../utils/swipe';
@@ -9,7 +9,10 @@ import { useBackHandler } from '../../utils/backHandler';
 import { SearchField } from '../SearchField/SearchField';
 import { usePickerGesture } from './usePickerGesture';
 import Settings from '../../assets/icons/solar/settings.svg?react';
-import { PackManager } from './PackManager';
+import { clovlets } from '../../data/clovlets';
+import Clock from '../../assets/icons/solar/clock-circle.svg?react';
+import { StickerArt } from './StickerArt';
+import { PackManager, type PackId } from './PackManager';
 import { StickerPanel } from './StickerPanel';
 import './EmojiPanel.css';
 
@@ -110,7 +113,7 @@ function EmojiGrid({ emojis, active, onPick, keyboardNavigation }: EmojiPanelPro
         <button key={emoji} type="button" className="emoji-panel__item" onClick={() => onPick(emoji)}
           tabIndex={keyboardNavigation ? (active && index === cursor ? 0 : -1) : undefined}
           onFocus={keyboardNavigation ? () => setCursor(index) : undefined}>
-          {emoji}
+          {clovlets.has(emoji) ? <StickerArt item={clovlets.get(emoji)!} label={'Clovlets · ' + clovlets.get(emoji)!.title} /> : emoji}
         </button>
       ))}
     </div>
@@ -121,15 +124,16 @@ function EmojiGrid({ emojis, active, onPick, keyboardNavigation }: EmojiPanelPro
  * Панель эмодзи как в Telegram: сверху вкладки категорий, ниже все категории подряд с заголовками.
  * Нажатие на вкладку прокручивает к категории, прокрутка подсвечивает вкладку текущей. «Недавние» запоминаются на устройстве.
  */
-function EmojiList({ onPick, keyboardNavigation, query, clear }: EmojiPanelProps & {
+function EmojiList({ onPick, keyboardNavigation, query, clear, children }: EmojiPanelProps & {
   query: string;
   clear: () => void;
+  children: ReactNode;
 }) {
   const { emoji } = usePacks();
   const uid = useId();
   // Недавние читаются при открытии панели: пока она открыта, плитки под пальцем не прыгают
-  const [recent] = useState<string[]>(readRecent);
-  const [current, setCurrent] = useState<GroupId>(recent.length > 0 ? 'recent' : emoji[0] ?? 'smileys');
+  const [recent, setRecent] = useState<string[]>(readRecent);
+  const [current, setCurrent] = useState<GroupId>(recent.length > 0 ? 'recent' : 'smileys');
   const scroller = useRef<HTMLDivElement>(null);
   const pending = useRef<GroupId>();
   const slide = useRef<Animation>();
@@ -158,26 +162,35 @@ function EmojiList({ onPick, keyboardNavigation, query, clear }: EmojiPanelProps
 
   const sections: { id: GroupId; emojis: string[] }[] = [
     ...(recent.length ? [{ id: 'recent' as const, emojis: recent }] : []),
+    ...EMOJI_GROUPS.slice(0, 2),
     ...emoji.map(id => ({ id, emojis: emojiPacks[id].emojis })),
-    ...EMOJI_GROUPS,
+    ...EMOJI_GROUPS.slice(2),
   ];
-  const ids = sections.map(section => section.id);
+  const ids: GroupId[] = ['recent', ...sections.filter(section => section.id !== 'recent').map(section => section.id)];
 
   const section = (id: string) => scroller.current?.querySelector<HTMLElement>(`[data-group="${id}"]`) ?? null;
 
   const go = (id: GroupId) => {
+    if (id === 'recent') {
+      const updated = readRecent();
+      if (updated.length && updated.join() !== recent.join()) setRecent(updated);
+    }
     if (query) {
       pending.current = id;
       clear();
       return;
     }
     const box = scroller.current;
+    if (id === 'recent' && !recent.length) {
+      box?.scrollTo({ top: 0 });
+      return;
+    }
     const target = section(id);
     if (!box || !target) return;
     // Сразу ставим список на нужный заголовок. Анимируем только содержимое
     // категории, чтобы прокрутка через промежуточные разделы не меняла вкладку.
     slide.current?.cancel();
-    box.scrollTo({ top: target.offsetTop, behavior: 'instant' });
+    box.scrollTo({ top: id === 'recent' ? 0 : target.offsetTop, behavior: 'instant' });
     setCurrent(id);
     if (id !== current && !reducedMotion()) {
       const dx = ids.indexOf(id) > ids.indexOf(current) ? 24 : -24;
@@ -189,8 +202,10 @@ function EmojiList({ onPick, keyboardNavigation, query, clear }: EmojiPanelProps
   };
 
   useLayoutEffect(() => {
+    if (scroller.current) scroller.current.scrollTop = 0;
     if (query) return;
-    go(pending.current ?? current);
+    if (pending.current) go(pending.current);
+    else setCurrent(recent.length ? 'recent' : 'smileys');
     pending.current = undefined;
   }, [query]);
 
@@ -208,6 +223,7 @@ function EmojiList({ onPick, keyboardNavigation, query, clear }: EmojiPanelProps
       default: return;
     }
     event.preventDefault();
+    if (next === 0 && !readRecent().length) next = event.key === 'ArrowLeft' ? ids.length - 1 : 1;
     go(ids[next]);
     (tabs.current?.children[next] as HTMLButtonElement)?.focus({ preventScroll: true });
   };
@@ -216,8 +232,8 @@ function EmojiList({ onPick, keyboardNavigation, query, clear }: EmojiPanelProps
   const onScroll = () => {
     const box = scroller.current;
     if (!box) return;
-    let found: GroupId | null = null;
-    for (const id of ids) {
+    let found: GroupId = sections[0].id;
+    for (const { id } of sections) {
       const el = section(id);
       if (el && el.offsetTop <= box.scrollTop + 1) found = id;
     }
@@ -226,7 +242,7 @@ function EmojiList({ onPick, keyboardNavigation, query, clear }: EmojiPanelProps
 
   useLayoutEffect(() => {
     if (scroller.current) scroller.current.scrollTop = 0;
-    setCurrent(recent.length ? 'recent' : emoji[0] ?? 'smileys');
+    setCurrent(recent.length ? 'recent' : 'smileys');
   }, [emoji, recent]);
 
   return (
@@ -246,13 +262,14 @@ function EmojiList({ onPick, keyboardNavigation, query, clear }: EmojiPanelProps
             className={`emoji-panel__tab${current === id ? ' emoji-panel__tab--on' : ''}`}
             onClick={() => go(id)}
           >
-            {GROUPS[id].tab}
+            {id === 'recent' ? <Clock /> : id === 'clovlets'
+              ? <StickerArt item={clovlets.get(emojiPacks.clovlets.emojis[0])!} /> : GROUPS[id].tab}
           </button>
         ))}
       </div>
-      {query ? <EmojiSearch query={query} onPick={onPick} keyboardNavigation={keyboardNavigation} /> : (
-        <div ref={scroller} className="emoji-panel__scroll" onScroll={onScroll}>
-          {sections.map(({ id, emojis }) => (
+      <div ref={scroller} className="emoji-panel__scroll" onScroll={onScroll}>
+        {query ? <EmojiSearch query={query} onPick={onPick} keyboardNavigation={keyboardNavigation} /> :
+          sections.map(({ id, emojis }) => (
             <section key={id} className="emoji-panel__group" data-group={id} aria-label={GROUPS[id].title}
               id={keyboardNavigation ? `${uid}-panel-${id}` : undefined}
               role={keyboardNavigation ? 'tabpanel' : undefined}
@@ -261,8 +278,8 @@ function EmojiList({ onPick, keyboardNavigation, query, clear }: EmojiPanelProps
               <EmojiGrid emojis={emojis} active={current === id} onPick={onPick} keyboardNavigation={keyboardNavigation} />
             </section>
           ))}
-        </div>
-      )}
+        {children}
+      </div>
     </>
   );
 }
@@ -273,11 +290,17 @@ function EmojiSearch({ query, onPick, keyboardNavigation }: EmojiPanelProps & { 
   useEffect(() => {
     void import('../../data/emojiKeywords.json').then(m => setIndex(m.default), () => setFailed(true));
   }, []);
+  const { emoji: installed } = usePacks();
   const words = query.split(/\s+/);
   const items = Object.entries(index ?? {}).filter(([emoji, keywords]) =>
       emoji.includes(query) || words.every(word => keywords.replace(/ё/g, 'е').includes(word))).map(([emoji]) => emoji);
+  if (installed.includes('clovlets')) {
+    for (const [value, item] of clovlets) {
+      if (value.includes(query) || words.every(word => ('clovlets ' + item.title.toLowerCase().replace(/ё/g, 'е')).includes(word))) items.push(value);
+    }
+  }
   return (
-    <div className="emoji-panel__scroll" key={query}>
+    <div key={query}>
       <h3 className="emoji-panel__title" role="status">{failed ? 'Не удалось загрузить поиск'
         : !index ? 'Загрузка…' : items.length ? 'Результаты поиска' : 'Эмодзи не найдены'}</h3>
       <EmojiGrid emojis={items} active onPick={onPick} keyboardNavigation={keyboardNavigation} />
@@ -288,6 +311,7 @@ function EmojiSearch({ query, onPick, keyboardNavigation }: EmojiPanelProps & { 
 export function EmojiPanel({ onPick, keyboardNavigation = true, onSticker, onClose }: EmojiPanelProps) {
   const [stickers, setStickers] = useState(false);
   const [manager, setManager] = useState(false);
+  const [detail, setDetail] = useState<PackId>();
   const [search, setSearch] = useState('');
   const [focused, setFocused] = useState(false);
   const [preview, setPreview] = useState<Sticker>();
@@ -306,6 +330,7 @@ export function EmojiPanel({ onPick, keyboardNavigation = true, onSticker, onClo
   };
   const back = () => {
     if (preview) setPreview(undefined);
+    else if (detail) setDetail(undefined);
     else if (manager) setManager(false);
     else if (searching) clear();
     else onClose?.();
@@ -313,7 +338,7 @@ export function EmojiPanel({ onPick, keyboardNavigation = true, onSticker, onClo
   useBackHandler(nested, back);
   const latest = useRef(back);
   useLayoutEffect(() => { latest.current = back; });
-  useEffect(() => nested ? guardBack(() => latest.current()) : undefined, [nested, !!preview, manager]);
+  useEffect(() => nested ? guardBack(() => latest.current()) : undefined, [nested, !!preview, manager, detail]);
   useEffect(() => {
     if (!nested && !onClose) return;
     const escape = (event: globalThis.KeyboardEvent) => {
@@ -348,8 +373,19 @@ export function EmojiPanel({ onPick, keyboardNavigation = true, onSticker, onClo
     setManager(true);
   };
   const placeholder = sticker ? 'Поиск стикеров' : 'Поиск эмодзи';
+  const searchRow = (
+    <div className="emoji-panel__search">
+      <SearchField inline inputRef={input} value={search} onChange={setSearch} placeholder={placeholder}
+        onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+        onDismiss={searching ? clear : undefined}
+        onKeyDown={e => {
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); }
+        }} />
+    </div>
+  );
   return (
     <div className="emoji-panel" data-no-swipe data-swipe-lock role="group" aria-label="Эмодзи и наборы">
+      <div className="picker-wallpaper" aria-hidden />
       <div className="emoji-panel__content" data-mode={sticker ? 'stickers' : 'emoji'}
         data-switch={!!onSticker || undefined} {...gestures}
         onMouseDown={event => {
@@ -357,20 +393,12 @@ export function EmojiPanel({ onPick, keyboardNavigation = true, onSticker, onClo
           if (focused && (event.target as Element).closest('button')) event.preventDefault();
         }}>
         {sticker
-          ? <StickerPanel send={onSticker} query={query} clear={clear} manage={manage} preview={preview} setPreview={setPreview} />
-          : <EmojiList query={query} clear={clear} onPick={pick} keyboardNavigation={keyboardNavigation} />}
+          ? <StickerPanel send={onSticker} query={query} clear={clear} manage={manage} preview={preview} setPreview={setPreview}>{searchRow}</StickerPanel>
+          : <EmojiList query={query} clear={clear} onPick={pick} keyboardNavigation={keyboardNavigation}>{searchRow}</EmojiList>}
         {!preview && <>
           <button type="button" className="pack-icon emoji-panel__settings" aria-haspopup="dialog"
             aria-label={sticker ? 'Настроить стикеры' : 'Настроить эмодзи'} onClick={manage}><Settings /></button>
-          <div className="emoji-panel__search">
-            <SearchField inline inputRef={input} value={search} onChange={setSearch} placeholder={placeholder}
-              onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-              onDismiss={searching ? clear : undefined}
-              onKeyDown={e => {
-                if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.blur(); }
-              }} />
-            {onClose && <button type="button" className="pack-link" onClick={onClose}>Готово</button>}
-          </div>
+          {onClose && <button type="button" className="pack-link" onClick={onClose}>Готово</button>}
           {onSticker && <div className="pack-switch" data-stickers={sticker || undefined}>
             <button type="button" aria-pressed={!sticker} onClick={() => change(false)}>Эмодзи</button>
             <button type="button" aria-pressed={sticker} onClick={() => change(true)}>Стикеры</button>
@@ -378,7 +406,7 @@ export function EmojiPanel({ onPick, keyboardNavigation = true, onSticker, onClo
         </>}
         {notice && <span className="pack-notice" role="status">Недостаточно места в названии</span>}
       </div>
-      {manager && <PackManager sticker={sticker} back={back} />}
+      {manager && <PackManager sticker={sticker} back={back} detail={detail} open={setDetail} />}
     </div>
   );
 }

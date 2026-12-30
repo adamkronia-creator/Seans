@@ -270,7 +270,7 @@
 }
 
 /* Узор лежит под лентой и не перерисовывается при прокрутке. Свои фотографии оставляем без узора. */
-:root:not([data-bg='custom']) .chat-wallpaper {
+:root:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper) {
   isolation: isolate;
   --chat-pattern: rgb(57 116 163 / 10%);
   --glass-bubble-in: #fff;
@@ -280,7 +280,7 @@
     #dcedff;
 }
 
-:root[data-ink='light']:not([data-bg='custom']) .chat-wallpaper {
+:root[data-ink='light']:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper) {
   --chat-pattern: rgb(160 209 255 / 7%);
   --glass-bubble-in: #2a4057;
   --glass-card: var(--glass-bubble-in);
@@ -291,7 +291,7 @@
     #102138;
 }
 
-:root:not([data-bg='custom']) .chat-wallpaper::before {
+:root:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper)::before {
   content: '';
   position: absolute;
   inset: 0;

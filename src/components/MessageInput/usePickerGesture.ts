@@ -38,7 +38,7 @@ export function usePickerGesture(switchMode: (stickers: boolean) => void) {
       moved.current = false;
       drag.current = undefined;
       const target = event.target as Element;
-      if (event.button !== 0 || target.closest('dialog, .sticker-preview')) return;
+      if (event.button !== 0 || target.closest('.emoji-panel__search, .sticker-preview')) return;
       const strip = target.closest<HTMLElement>('.emoji-panel__tabs');
       if (strip && event.pointerType !== 'mouse') return;
       if (!strip && !target.closest('.emoji-panel__scroll, .pack-list')) return;

@@ -1,3 +1,4 @@
+import { clovletNode } from '../../data/clovlets';
 import IconContents from '../../assets/icons/solar/list.svg?react';
 import { endOfInput, ProseInput, readProse, writeProse } from '../Prose/ProseInput';
 import { MediaReview, Replies, VoiceCapture } from '../AttachSheet/ComposeTools';
@@ -352,6 +353,7 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
   const insertText = useCallback((fragment: string) => {
     const el = inputRef.current;
     if (!el) return;
+    const icon = clovletNode(fragment);
     // После отправки курсор может оказаться перед пустым абзацем. Вставляем внутрь него, чтобы панель не выросла на строку.
     const saved = docked && !readText() ? null : savedRange.current;
     const range = saved && el.contains(saved.commonAncestorContainer) ? saved : endOfInput(el);
@@ -368,7 +370,10 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
         el.focus({ preventScroll: true });
         selection.removeAllRanges();
         selection.addRange(range);
-        if (!document.execCommand('insertText', false, fragment)) {
+        // HTML создаётся только для известных изображений из локального каталога.
+        const inserted = icon ? document.execCommand('insertHTML', false, icon.outerHTML)
+          : document.execCommand('insertText', false, fragment);
+        if (!inserted) {
           setNotice('Не удалось вставить текст');
           return;
         }
@@ -385,7 +390,7 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
       return;
     }
     range.deleteContents();
-    const node = document.createTextNode(fragment);
+    const node = icon ?? document.createTextNode(fragment);
     range.insertNode(node);
     range.setStartAfter(node);
     range.collapse(true);

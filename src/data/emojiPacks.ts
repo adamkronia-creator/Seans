@@ -1,17 +1,13 @@
 import { useSyncExternalStore } from 'react';
 import { stickerPacks, stickers, type StickerPackId } from './stickers';
 
+import { clovlets } from './clovlets';
+
 export const emojiPacks = {
-  care: { title: 'Поддержка', tab: '🫶', emojis: '🫶 🤗 💛 🫂 🤝 🥰 💌 🕊️ 💖 🌷 🙏 🌈 😊 💪 ❤️‍🩹 ✨'.split(' ') },
-  calm: { title: 'Время для себя', tab: '🌿', emojis: '🌿 🍵 🧘 🫧 🕯️ 🌙 🌊 🪷 ☀️ 🌱 📚 🎧 🛁 🏡 💤 ☁️'.split(' ') },
-  work: { title: 'Планы и дела', tab: '📌', emojis: '📌 🗓️ ✍️ ✅ 💡 📎 📂 🎯 📝 ⏳ 📊 🔔 💬 📣 🚀 🏁'.split(' ') },
+  clovlets: { title: 'Clovlets', tab: '❤', emojis: [...clovlets.keys()] },
 };
 export type EmojiPackId = keyof typeof emojiPacks;
-export const styles = { twemoji: 'Twemoji', openmoji: 'OpenMoji' };
-export type Style = keyof typeof styles;
 export interface PackSettings {
-  style: Style | 'system';
-  fonts: Style[];
   emoji: EmojiPackId[];
   sticker: StickerPackId[];
   recent: string[];
@@ -27,10 +23,8 @@ function read(): PackSettings {
       Object.prototype.hasOwnProperty.call(options, id)))] : fallback;
   }
   const known = (ids?: string[]) => Array.isArray(ids) ? [...new Set(ids.filter(id => stickers.has(id)))] : [];
-  const fonts = list(data.fonts, styles);
   return {
-    style: data.style && data.style !== 'system' && fonts.includes(data.style) ? data.style : 'system',
-    fonts, emoji: list(data.emoji, emojiPacks), sticker: list(data.sticker, stickerPacks, ['clovlets']),
+    emoji: list(data.emoji, emojiPacks, ['clovlets']), sticker: list(data.sticker, stickerPacks, ['clovlets']),
     recent: known(data.recent).slice(0, 16), favorites: known(data.favorites),
   };
 }
@@ -45,7 +39,6 @@ export function usePacks() {
   return useSyncExternalStore(subscribe, () => settings);
 }
 function apply() {
-  if (typeof document !== 'undefined') document.documentElement.dataset.emojiStyle = settings.style;
   listeners.forEach(fn => fn());
 }
 export function initPacks() {
@@ -61,12 +54,4 @@ export function updatePacks(patch: Partial<PackSettings>) {
   settings = { ...settings, ...patch };
   try { localStorage.setItem(key, JSON.stringify(settings)); } catch { /* до перезагрузки */ }
   apply();
-}
-
-export async function activateStyle(style: Style) {
-  if (document.fonts) {
-    const faces = await document.fonts.load('28px "Seans ' + styles[style] + '"', '😊');
-    if (!faces.length) throw Error('Нет шрифта');
-  }
-  updatePacks({ style, fonts: [...new Set([...settings.fonts, style])] });
 }

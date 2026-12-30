@@ -271,7 +271,6 @@
 .composer-wrap--dock .emoji-panel {
   height: 100%;
   border: none;
-  border-top: var(--hairline) solid var(--surface-edge);
   border-radius: 0;
   background: var(--bg-bar);
   box-shadow: none;
@@ -685,6 +684,7 @@
   margin-inline: calc(-1 * var(--space-4));
 }
 
+.composer-wrap--panel:not(.composer-wrap--dock) { gap: 0; }
 .composer-wrap:not(.composer-wrap--dock) .composer-picker > .emoji-panel {
   height: min(var(--emoji-panel-h), 50dvh);
 }
@@ -698,4 +698,15 @@
   inset-inline: var(--space-4);
   top: calc(100% - var(--safe-bottom) - var(--space-1));
   pointer-events: none;
+}
+
+.composer__input .composer__clovlet {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1.4em;
+  height: 1.4em;
+  line-height: 1;
+  background: center / contain no-repeat;
+  color: transparent;
+  white-space: nowrap;
 }

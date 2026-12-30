@@ -36,14 +36,11 @@ def check_packs(browser, base, theme, width):
     def tap(name):
         button(name).tap()
 
-    def style(name):
-        expect(page.locator('html')).to_have_attribute('data-emoji-style', name)
-
     def swipe(area, left):
         box = area.bounding_box()
         x1, x2 = (.8, .2) if left else (.2, .8)
         x = box['x'] + box['width'] * x1
-        y = box['y'] + min(45, box['height'] / 2)
+        y = box['y'] + min(92, box['height'] / 2)
         session = page.context.new_cdp_session(page)
         for i in range(9):
             pt = {'x': x + box['width'] * (x2 - x1) * i / 8, 'y': y}
@@ -66,18 +63,31 @@ def check_packs(browser, base, theme, width):
     name.evaluate('el => el.setSelectionRange(0, 3)')
     page.locator('.fp__emoji').tap()
     expect(button('Стикеры')).to_have_count(0)
-    settings('эмодзи')
-    tap('Установить · OpenMoji')
-    style('openmoji')
-    tap('Установить · Twemoji')
-    style('twemoji')
-    tap('Выбрать · OpenMoji')
-    style('openmoji')
-    tap('Добавить · Поддержка')
-    tap('Добавить · Планы и дела')
-    tap('Выше · Планы и дела')
+    screen = settings('эмодзи')
+    expect(screen.locator('.pack-row strong')).to_have_text(['Системные', 'Clovlets'])
+    screen.get_by_text('Clovlets', exact=True).tap()
+    sheet = panel.locator('.pack-sheet')
+    expect(sheet.locator('.pack-sheet__grid img')).to_have_count(60)
+    surface = sheet.locator('.pack-sheet__panel')
+    box = surface.bounding_box()
+    session = page.context.new_cdp_session(page)
+    for i in range(9):
+        pt = {'x': width / 2, 'y': box['y'] + 120 - i * 36}
+        session.send('Input.dispatchTouchEvent', {'type': 'touchMove' if i else 'touchStart', 'touchPoints': [pt]})
+    session.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    session.detach()
+    expect(sheet).to_have_attribute('data-expanded', 'true')
+    page.wait_for_function("document.querySelector('.pack-sheet__panel').offsetHeight > 600")
+    tap('Удалить 60 эмодзи')
+    expect(sheet).to_have_count(0)
+    tap('Добавить · Clovlets')
+    screen.get_by_text('Системные', exact=True).tap()
+    assert sheet.locator('.pack-sheet__grid span').count() > 1800
+    page.go_back()
+    expect(sheet).to_have_count(0)
+    expect(screen).to_be_visible()
     tap('Назад к панели')
-    expect(panel.get_by_role('tab').first).to_have_accessible_name('Планы и дела')
+    expect(panel.get_by_role('tab').first).to_have_accessible_name('Недавние')
     search = panel.get_by_role('searchbox', name='Поиск эмодзи')
     expect(search).to_be_visible()
     search.tap()
@@ -101,28 +111,35 @@ def check_packs(browser, base, theme, width):
     expect(panel).to_have_count(0)
     page.goto(base + 'chat/favorites')
     page.reload()
-    style('openmoji')
     field = page.get_by_role('textbox', name='Сообщение')
     field.fill('Черновик')
     page.locator('.composer__emoji').tap()
     layout = panel.evaluate('''el => {
       const box = s => el.querySelector(s).getBoundingClientRect();
       return [el.getBoundingClientRect().bottom - box('.pack-switch').bottom,
-        box('.emoji-panel__tabs').bottom <= box('.search-field').top,
+        box('.emoji-panel__tabs').top - document.querySelector('.composer').getBoundingClientRect().bottom,
+        box('.search-field').top - box('.emoji-panel__tabs').bottom,
+        box('.search-field__icon svg').width, box('.search-field__icon svg').height,
+        box('.search-field__input').left - box('.search-field__icon svg').right,
+        getComputedStyle(el.querySelector('.search-field')).padding,
+        box('.emoji-panel__settings').right <= box('.emoji-panel__tabs').left,
         box('.search-field').bottom <= box('.emoji-panel__title').top];
     }''')
-    assert layout == [16, True, True], layout
+    assert layout == [16, 24, 8, 20, 20, 12, '12px', True, True], layout
     tabs = panel.locator('.emoji-panel__tabs')
     swipe(tabs, True)
     page.wait_for_function("document.querySelector('.emoji-panel__tabs').scrollLeft > 0")
     expect(button('Эмодзи')).to_have_attribute('aria-pressed', 'true')
     expect(button('Настроить эмодзи')).to_be_in_viewport(ratio=1)
     settings('эмодзи')
-    tap('Удалить · OpenMoji')
-    style('system')
-    tap('Удалить · Поддержка')
+    tap('Удалить · Clovlets')
     tap('Назад к панели')
-    expect(panel.get_by_role('tab', name='Поддержка')).to_have_count(0)
+    expect(panel.get_by_role('tab', name='Clovlets')).to_have_count(0)
+    panel.get_by_role('tab', name='Флаги').tap()
+    expect(panel.locator('.search-field')).not_to_be_in_viewport()
+    panel.get_by_role('tab', name='Недавние').tap()
+    panel.locator('.emoji-panel__scroll').evaluate('el => el.scrollTop = 0')
+    expect(panel.locator('.search-field')).to_be_in_viewport()
     swipe(panel.locator('.emoji-panel__scroll'), True)
     expect(button('Стикеры')).to_have_attribute('aria-pressed', 'true')
     swipe(panel.locator('.pack-list'), False)
@@ -137,8 +154,8 @@ def check_packs(browser, base, theme, width):
     expect(field).to_have_text('Черновик')
     screen = settings('стикеры')
     screen.get_by_text('Живые эмоции', exact=True).tap()
-    expect(screen.locator('.pack-row__grid img')).to_have_count(12)
-    tap('Добавить · Живые эмоции')
+    expect(sheet.locator('.pack-sheet__grid img')).to_have_count(12)
+    tap('Добавить 12 стикеров')
     tap('Добавить · Пиксельные друзья')
     page.go_back()
     expect(screen).to_have_count(0)
@@ -176,6 +193,25 @@ def check_packs(browser, base, theme, width):
     expect(button('Недавние стикеры')).to_have_count(1)
     page.wait_for_function("document.querySelector('.pack-list').getAnimations().length === 0")
     assert panel.evaluate('el => el.scrollWidth === el.clientWidth')
+    tap('Эмодзи')
+    page.keyboard.press('Escape')
+    for text in ['👩🏽‍💻', '🇦🇲', '1️⃣', '👍👍', 'Привет 😊', '1']:
+        field.fill(text)
+        field.press('Control+Enter')
+    expect(page.locator('.bubble--sticker .bubble__single-emoji')).to_have_text(['👩🏽‍💻', '🇦🇲', '1️⃣'])
+    expect(page.locator('.bubble:not(.bubble--sticker)').last).to_contain_text('1')
+    field.fill('Котик ')
+    page.locator('.composer__emoji').tap()
+    settings('эмодзи')
+    tap('Добавить · Clovlets')
+    tap('Назад к панели')
+    panel.get_by_role('tab', name='Clovlets').tap()
+    panel.locator('[data-group="clovlets"] button').nth(1).tap()
+    expect(field.locator('.composer__clovlet')).to_have_count(1)
+    page.reload()
+    expect(field.locator('.composer__clovlet')).to_have_count(1)
+    field.press('Control+Enter')
+    expect(page.locator('.bubble__inline-emoji')).to_have_count(1)
     assert not errors, errors
     page.close()
 

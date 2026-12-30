@@ -1,3 +1,4 @@
+import { clovletNode, clovletPattern } from '../../data/clovlets';
 import { useLayoutEffect, useRef, type HTMLAttributes, type RefObject } from 'react';
 import { paragraphs, softBreak, syncParagraphStart } from '../../utils/paragraphs';
 
@@ -28,7 +29,12 @@ export function writeProse(root: HTMLElement, value: string) {
   root.removeAttribute('data-leading-text');
   root.replaceChildren(...paragraphs(value).map(line => {
     const block = document.createElement('div');
-    block.textContent = line.split(softBreak).join('\n');
+    const text = line.split(softBreak).join('\n');
+    if (root.classList.contains('composer__input') && clovletPattern.test(text)) {
+      for (const part of text.split(clovletPattern)) {
+        if (part) block.append(clovletNode(part) ?? part);
+      }
+    } else block.textContent = text;
     if (!line || line.endsWith(softBreak)) block.append(document.createElement('br'));
     return block;
   }));
