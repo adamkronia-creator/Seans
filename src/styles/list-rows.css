@@ -9,6 +9,7 @@
    Имена и даты не скачут при разной длине сообщения. */
 [data-list-size="large"] {
   --avatar-size: var(--size-avatar-lg);
+  --list-copy-gap: var(--prose-tight);
 }
 
 @supports (height: round(40px, 8px)) {
@@ -20,12 +21,14 @@
 
 [data-list-size="medium"] {
   --avatar-size: var(--size-avatar-md);
+  --list-copy-gap: calc(var(--space-1) / 2);
   --list-main: 15px;
   --list-secondary: 13px;
 }
 
 [data-list-size="small"] {
   --avatar-size: var(--size-avatar-sm);
+  --list-copy-gap: 0px;
   --list-main: 14px;
   --list-secondary: 12px;
 }
