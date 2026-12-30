@@ -13,11 +13,11 @@
 }
 
 .prefs-sample.test-document,
-:root[data-size-tests] :is([data-catalog='tests'] .library-page__list, [data-catalog='tests'] .hub-caption,
+:root[data-size-tests] :is([data-catalog='tests'] .library-page__list,
   .test-document:not(.task-document) :is(.test-settings__scroll:not(.test-feed__page), [data-feed-part])),
-:root[data-size-tasks] :is([data-catalog='tasks'] .library-page__list, [data-catalog='tasks'] .hub-caption,
+:root[data-size-tasks] :is([data-catalog='tasks'] .library-page__list,
   .task-document :is(.test-settings__scroll:not(.test-feed__page), [data-feed-part])),
-:root[data-size-chats] :is(.messages--dialogs .chat-item__body, .messages--dialogs .hub-caption, .chat__messages, .chat .composer) {
+:root[data-size-chats] :is(.messages--dialogs [data-list-size="large"] .chat-item__body, .chat__messages, .chat .composer) {
   --font-size-md: calc(16px + var(--reading-delta));
   --font-size-read: var(--font-size-md);
   --font-size-name: calc(18px + var(--reading-delta));
@@ -39,14 +39,6 @@
   --type-help: 400 var(--font-size-sm)/var(--line-height-sm) var(--font-sans);
   --type-list-title: 600 var(--font-size-md)/var(--list-title-leading) var(--font-sans);
   --type-list-preview: var(--type-help);
-}
-
-/* Весь список сохраняет одинаковую высоту даже при коротком превью. */
-@supports (height: round(40px, 8px)) {
-  :root[data-size-chats] .messages--dialogs .chat-list .chat-item:not(.chat-item--private) .chat-item__body {
-    --list-text-height: max(var(--list-avatar-size),
-      round(up, var(--list-title-leading) + var(--list-copy-gap) + 2 * var(--line-height-sm), var(--space-2)));
-  }
 }
 
 /* По мере увеличения текста оставляем больше места для подписи на плитке. */

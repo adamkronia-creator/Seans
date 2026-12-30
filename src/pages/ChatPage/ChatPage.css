@@ -55,7 +55,7 @@
   display: flex;
   flex: 1;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--avatar-text-gap);
   min-width: 0;
   height: 100%;
   padding: 0;
@@ -302,8 +302,18 @@
   pointer-events: none;
 }
 
-:root[data-ink='light']:not([data-bg='custom']) .chat-wallpaper .composer-wrap:not(.composer-wrap--dock) .composer:not(.composer--bar) {
-  background: rgb(30 32 36 / 90%);
+/* Над градиентом обе панели берут один тон, достаточно светлый и у краёв обоев. */
+:root[data-ink='light']:not([data-bg='custom']) .chat:has(.chat-wallpaper) {
+  --bg-bar: var(--night-field);
+}
+
+:root:not([data-bg='custom']) .chat:has(.chat-wallpaper) {
+  --glass-fill-header: var(--bg-bar);
+  --glass-fill-panel: var(--bg-bar);
+}
+
+:root:not([data-bg='custom']) .chat-wallpaper .composer-wrap:not(.composer-wrap--dock) .composer:not(.composer--bar) {
+  background: var(--bg-bar);
 }
 
 .chat__messages {
@@ -1070,7 +1080,7 @@
   }
 }
 
-[data-pm] .chat:has(.chat__messages) .chat__header::before {
+:root[data-bg='custom'] [data-pm] .chat:has(.chat__messages) .chat__header::before {
   background: color-mix(in srgb, var(--bg-raised) 40%, var(--glass-fill-header));
 }
 

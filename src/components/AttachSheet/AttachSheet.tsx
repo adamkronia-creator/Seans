@@ -143,7 +143,7 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
         </div>
       </div>
       <div className="send-sheet__recipients" data-sheet-scroll>
-        <ul className="at-list">
+        <ul className="at-list" data-list-size="medium">
           {shown.map((item) => (
             <li key={item.id}>
               <button type="button" className="at-row" onClick={() => pick(item.id)}>

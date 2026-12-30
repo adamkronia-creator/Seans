@@ -100,7 +100,7 @@ function ContactRows({ ids, label, chosen, onPick }: {
   onPick?: (id: string) => void;
 }) {
   return (
-    <ul className="chat-list nc-contacts" aria-label={label}>
+    <ul className="chat-list nc-contacts" data-list-size="small" aria-label={label}>
       {ids.map(id => {
         const name = nameOf(id);
         const checked = chosen?.includes(id);

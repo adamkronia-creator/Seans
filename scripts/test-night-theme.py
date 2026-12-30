@@ -32,7 +32,7 @@ def check(page, base):
         assert set(root.evaluate('el => getComputedStyle(el).colorScheme').split()) == set(scheme.split())
         expect(page.locator('meta[name=color-scheme]')).to_have_attribute('content', scheme)
         if night:
-            expect(page.locator('meta[name=theme-color]')).to_have_attribute('content', '#101927')
+            expect(page.locator('meta[name=theme-color]')).to_have_attribute('content', '#182537')
 
     # Даже на устройстве с тёмной темой сначала действует светлая.
     page.goto(base)
@@ -78,7 +78,7 @@ def check(page, base):
     tab.route('**/*.js', lambda route: route.abort())
     tab.goto(base + 'tests/')
     assert set(tab.evaluate('getComputedStyle(document.documentElement).colorScheme').split()) == {'dark', 'only'}
-    expect(tab.locator('.startup')).to_have_css('background-color', 'rgb(16, 25, 39)')
+    expect(tab.locator('.startup')).to_have_css('background-color', 'rgb(24, 37, 55)')
     tab.unroute('**/*.js')
     tab.reload()
     tab.get_by_role('button', name='Настройки диагностики').click()

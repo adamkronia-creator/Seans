@@ -85,7 +85,7 @@
     }
 
     /* Рамка постоянно присутствует, поэтому и снятие выбора плавное. */
-    .lib-card:not(.row-ghost)::after {
+    .lib-card:not(.row-ghost, .chat-item)::after {
       position: absolute;
       content: '';
       inset: 0;

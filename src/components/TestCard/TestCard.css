@@ -1,8 +1,8 @@
-/* Строка теста: значок 48, название до двух строк, описание в одну. Поля и зазор общие со строкой чата (--row-*, styles/layout.css): 8 и 16, значок через 8 */
+/* Строка теста: значок 48, название до двух строк, описание в одну. Поля и зазор общие со строкой чата (--row-*, styles/layout.css): 8 и 16, значок через 12 */
 .test-card {
   display: flex;
   align-items: center;
-  gap: var(--row-gap);
+  gap: var(--avatar-text-gap);
   width: 100%;
   min-height: var(--row-h-2);
   padding: var(--row-pad-y) var(--row-pad-x);
@@ -18,8 +18,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--size-avatar);
-  height: var(--size-avatar);
+  width: var(--avatar-size, var(--size-avatar));
+  height: var(--avatar-size, var(--size-avatar));
   border-radius: var(--radius-md);
   isolation: isolate;
 }

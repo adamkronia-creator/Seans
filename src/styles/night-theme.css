@@ -2,8 +2,8 @@
 :root[data-ink='light'] {
   --surface-edge: var(--surface-edge-night);
   --night-canvas: #0e1622;
-  --night-bar: #101927;
   --night-card: #182537;
+  --night-bar: var(--night-card);
   --night-field: #233348;
   --night-line: rgb(191 214 245 / 16%);
   --night-text: #edf3fd;
@@ -67,7 +67,7 @@
   --color-bg-panel: var(--bg-raised);
   --glass: rgb(159 199 255 / 13%);
   --glass-fill: rgb(38 55 77 / 83%);
-  --glass-fill-panel: rgb(20 32 49 / 92%);
+  --glass-fill-panel: var(--bg-bar);
   --glass-fill-header: var(--bg-bar);
   --glass-solid: var(--bg-raised);
   --glass-icon-disc: var(--bg-subtle);
@@ -101,7 +101,6 @@
 :root[data-ink='light'][data-bg='white'] [data-pm] {
   --glass-fill: var(--bg-subtle);
   --glass-card: var(--bg-raised);
-  --glass-fill-panel: var(--bg-bar);
 }
 
 :root[data-ink='light'] {

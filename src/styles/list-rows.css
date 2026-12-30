@@ -1,0 +1,58 @@
+/* Размер задаётся на списке. На строке с аватаркой всегда 12 px до текста.
+   Служебные значки, обложки, портрет профиля и плитки в эти правила не входят. */
+[data-list-size] {
+  --row-gap: var(--avatar-text-gap);
+  --row-h-2: calc(var(--avatar-size) + 2 * var(--row-pad-y));
+}
+
+/* В диалогах и библиотеках оставляем место под две строки описания.
+   Имена и даты не скачут при разной длине сообщения. */
+[data-list-size="large"] {
+  --avatar-size: var(--size-avatar-lg);
+}
+
+@supports (height: round(40px, 8px)) {
+  [data-list-size="large"] .chat-item__body {
+    --list-text-height: max(var(--avatar-size),
+      round(up, var(--list-title-leading) + var(--list-copy-gap) + 2 * var(--line-height-sm), var(--space-2)));
+  }
+}
+
+[data-list-size="medium"] {
+  --avatar-size: var(--size-avatar-md);
+  --list-main: 15px;
+  --list-secondary: 13px;
+}
+
+[data-list-size="small"] {
+  --avatar-size: var(--size-avatar-sm);
+  --list-main: 14px;
+  --list-secondary: 12px;
+}
+
+/* Кегль следует за ползунком своего раздела. Интерлиньяж кратен четырём. */
+:is([data-list-size="medium"], [data-list-size="small"]) {
+  --list-title-size: max(14px, var(--list-main) + var(--reading-delta, 0px));
+  --list-preview-size: max(12px, var(--list-secondary) + var(--reading-delta, 0px));
+  --list-title-leading: max(var(--space-5), var(--list-title-size) * 1.3);
+  --list-preview-leading: max(var(--space-4), var(--list-preview-size) * 1.3);
+  @supports (height: round(40px, 8px)) {
+    --list-title-leading: max(var(--space-5), round(nearest, var(--list-title-size) * 1.3, var(--space-1)));
+    --list-preview-leading: max(var(--space-4), round(nearest, var(--list-preview-size) * 1.3, var(--space-1)));
+  }
+  --type-list-title: 600 var(--list-title-size)/var(--list-title-leading) var(--font-sans);
+  --type-list-preview: 400 var(--list-preview-size)/var(--list-preview-leading) var(--font-sans);
+  --list-text-height: 0px;
+}
+
+[data-list-size] :is(.gu-row__text, .send-row__text, .ct__item-body) {
+  gap: var(--list-copy-gap);
+}
+
+[data-list-size] :is(.gu-row__title, .send-row__name, .ct__item-title) {
+  font: var(--type-list-title);
+}
+
+[data-list-size] :is(.gu-row__note, .send-row__note, .ct__item-sub, .ct__item-url) {
+  font: var(--type-list-preview);
+}

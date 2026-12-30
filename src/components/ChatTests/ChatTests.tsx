@@ -86,7 +86,8 @@ function CompletedList({ items, empty, renderCard }: {
           <h2 className="chat-tests__title">Завершённые</h2>
           <Badge count={items.length} variant="neutral" />
         </div>
-        <ul className={isWhiteBackground() ? 'chat-tests__catalog catalog-cards' : 'chat-tests__list'}>{items.map(renderCard)}</ul>
+        <ul className={isWhiteBackground() ? 'chat-tests__catalog catalog-cards' : 'chat-tests__list'}
+          data-list-size={isWhiteBackground() ? undefined : 'medium'}>{items.map(renderCard)}</ul>
       </section>
     </div>
   );

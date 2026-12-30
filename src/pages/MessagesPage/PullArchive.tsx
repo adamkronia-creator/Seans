@@ -27,7 +27,7 @@ export function PullArchive() {
   const unread = archived.filter(chat => chat.unread > 0).length;
 
   return (
-    <button type="button" className="pull-archive chat-list" data-no-page-swipe onClick={() => navigate('/archive')}>
+    <button type="button" className="pull-archive chat-list" data-list-size="large" data-no-page-swipe onClick={() => navigate('/archive')}>
       <span className="chat-item chat-item__button">
         <ArchiveIcon />
         <span className="chat-item__body">

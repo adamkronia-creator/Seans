@@ -231,12 +231,12 @@ export function SendSheet(delivery: DeliveryProps) {
       key: id,
       node: (
         <>
-          <ul className="send-list" aria-label={`Кому отправить ${noun}`}>
+          <ul className="send-list" data-list-size="medium" aria-label={`Кому отправить ${noun}`}>
             {shown.map((r) => {
               const sent = state[r.id] === 'sent';
               const content = (
                 <>
-                  <Avatar src={r.avatar} alt="" size={48} />
+                  <Avatar src={r.avatar} alt="" />
                   <span className="send-row__text">
                     <span className="send-row__name">{r.name}</span>
                     <span className={`send-row__note${sent ? ' send-row__note--sent' : ''}`}>{sent ? 'Отправлено' : r.note}</span>

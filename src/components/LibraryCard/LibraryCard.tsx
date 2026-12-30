@@ -5,7 +5,9 @@ import Variant from '../../assets/icons/solar/pen-new-round.svg?react';
 import { useState, useLayoutEffect, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { useLongPress } from '../../utils/useLongPress';
 import { useJustOn } from '../../utils/useJustOn';
+import { ChatItemCheck, ChatItemPin } from '../ChatItem/ChatItem';
 import { FavoriteButton } from './FavoriteButton';
+import type { CatalogLayout } from '../../data/sectionSettings';
 import type { LibraryItem } from '../../data/library';
 import '../TestCard/TestCard.css';
 import './LibraryCard.css';
@@ -27,7 +29,7 @@ function useLeavingMark(active: boolean) {
 
 interface LibraryCardProps {
   test: LibraryItem;
-  tile: boolean;
+  layout: CatalogLayout;
   hasVariant?: boolean;
   cover?: string;
   coverBadge?: string;
@@ -46,8 +48,8 @@ interface LibraryCardProps {
   onLongPress?: (test: LibraryItem) => void;
 }
 
-/** Материал в ленте или сетке. Кнопка избранного действует независимо от открытия материала. */
-export function LibraryCard({ test, tile, hasVariant, cover, coverBadge, description, favorite, onFavoriteChange, selecting, onClick, facts, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
+/** Материал в списке, ленте или сетке. Кнопка избранного действует независимо от открытия материала. */
+export function LibraryCard({ test, layout, hasVariant, cover, coverBadge, description, favorite, onFavoriteChange, selecting, onClick, facts, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
   const { handlers, swallow } = useLongPress(onLongPress ? () => onLongPress(test) : undefined);
   const leavingPin = useLeavingMark(pinned);
   const newPin = useJustOn(pinned);
@@ -61,9 +63,38 @@ export function LibraryCard({ test, tile, hasVariant, cover, coverBadge, descrip
     },
     ...handlers,
   };
+  const heart = <FavoriteButton title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />;
+  if (layout === 'list') {
+    // Кнопка открытия покрывает строку. Сердце рядом с названием остаётся отдельной кнопкой.
+    const preview = description ?? test.catalogDescription ?? test.description;
+    return (
+      <li className={`lib-card chat-item${selected ? ' lib-card--selected chat-item--selected' : ''}${!preview ? ' chat-item--private' : ''}`} data-item={test.id}>
+        <div className="chat-item__button">
+          <button className="test-card catalog-row__open" aria-label={test.title} {...openProps} />
+          <span className="avatar test-card__avatar">
+            <LoadingImage className="avatar__img test-card__icon" src={materialAvatar(test)} alt="" loading="lazy" decoding="async" />
+          </span>
+          <ChatItemCheck />
+          <span className="chat-item__body">
+            <span className="chat-item__row chat-item__row--top">
+              <span className="chat-item__title">
+                <span className="chat-item__name test-card__title">{test.title}</span>
+                {heart}
+                {pinned && <ChatItemPin label="Закреплено" />}
+                {hasVariant && <Variant className="chat-item__mark lib-task-variant" role="img" aria-label="Есть свой вариант" />}
+              </span>
+            </span>
+            {preview && <span className="chat-item__row chat-item__row--bottom">
+              <span className="chat-item__preview test-card__description">{preview}</span>
+            </span>}
+          </span>
+        </div>
+      </li>
+    );
+  }
   return (
     <li className={`lib-card${selected ? ' lib-card--selected' : ''}${newPin ? ' lib-card--pin-new' : ''}`} data-item={test.id} data-unpin={leavingPin || undefined}>
-      {tile ? (
+      {layout === 'tiles' ? (
         <button style={{ '--tint': test.tint } as CSSProperties} className="test-tile" aria-label={test.abbr ? `${test.abbr} — ${test.title}` : test.title} {...openProps}>
           <LoadingImage className="test-tile__image" src={materialTile(test)} alt="" loading="lazy" decoding="async" />
           <span className="test-tile__badge" data-task={!test.abbr || undefined}>{materialLabel(test)}</span>
@@ -73,7 +104,7 @@ export function LibraryCard({ test, tile, hasVariant, cover, coverBadge, descrip
       ) : (
         <button className="test-card" {...openProps}>
           <span className="test-card__avatar" style={{ '--tint': test.tint } as CSSProperties}>
-            <LoadingImage className={cover ? 'lib-card__cover' : 'test-card__icon'} src={cover ?? materialAvatar(test)} alt="" loading="lazy" decoding="async" />
+            <LoadingImage className="lib-card__cover" src={cover} alt="" loading="lazy" decoding="async" />
             {cover && coverBadge && <span className="lib-card__abbr">{coverBadge}</span>}
           </span>
           <span className="test-card__body">
@@ -91,7 +122,7 @@ export function LibraryCard({ test, tile, hasVariant, cover, coverBadge, descrip
           </span>
         </button>
       )}
-      <FavoriteButton title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />
+      {heart}
     </li>
   );
 }

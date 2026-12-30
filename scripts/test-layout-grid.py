@@ -33,6 +33,77 @@ def check_reading_sizes(page, base):
     settings.close()
 
 
+def check_list_sizes(page, base, theme):
+    page.set_viewport_size(dict(width=320, height=720))
+    page.add_init_script(f"""
+        localStorage.setItem('seans-bg-color', 'white');
+        localStorage.setItem('seans-theme', '{theme}');
+        for (const section of ['tests', 'tasks'])
+            localStorage.setItem('seans-settings-' + section, JSON.stringify({{layout: 'list'}}));
+    """)
+    screen = page.locator('.screen[data-layer=top]')
+
+    def check_row(row, size, main, secondary, avatar='.avatar',
+                  title='.chat-item__name', preview='.chat-item__preview'):
+        expect(row).to_be_visible()
+        icon = row.locator(avatar)
+        heading = row.locator(title)
+        caption = row.locator(preview).first
+        expect(heading).to_have_css('font-size', f'{main}px')
+        expect(caption).to_have_css('font-size', f'{secondary}px')
+        picture = icon.bounding_box()
+        assert picture['width'] == picture['height'] == size, picture
+        assert heading.bounding_box()['x'] == caption.bounding_box()['x'] == picture['x'] + size + 12
+        return row.bounding_box(), picture, heading.bounding_box()['y'], caption.bounding_box()['y']
+
+    page.goto(base)
+    first = screen.locator('.messages__rows .chat-item').first
+    reference = check_row(first, 56, 16, 14)
+    assert screen.evaluate("""screen => {
+        const color = (selector, pseudo) => getComputedStyle(screen.querySelector(selector), pseudo).backgroundColor;
+        const background = color('.messages__list');
+        return color('.chats-header', '::before') === background &&
+            color('.tabbar', '::before') === background;
+    }""")
+    screen.locator('.list-search input').first.fill('а')
+    check_row(screen.locator('.hub-row').first, 40, 14, 12, '.hub-picture', '.hub-caption strong', '.hub-caption > span')
+
+    for catalog in ['tests/', 'tasks/']:
+        page.goto('about:blank')
+        page.goto(base + catalog)
+        listing = screen.locator('.swipe-pager__page:not([inert]) .catalog-list')
+        row = listing.locator('.chat-item').first
+        assert check_row(row, 56, 16, 14) == reference
+        expect(row.locator('.avatar')).to_have_css('border-radius', '999px')
+        item = listing.locator('.chat-item:has(.lib-card__favorite[aria-pressed=true])').first
+        item_id = item.get_attribute('data-item')
+        item = listing.locator(f'[data-item="{item_id}"]')
+        heart = item.locator('.chat-item__title .lib-card__favorite')
+        assert heart.bounding_box()['x'] + 16 <= 320 - 16
+        heart.click()
+        expect(heart).to_have_attribute('aria-pressed', 'false')
+        expect(heart).to_have_css('pointer-events', 'none')
+        item.locator('.catalog-row__open').click(button='right')
+        screen.get_by_role('button', name='Добавить в избранное', exact=True).click()
+        expect(heart).to_have_attribute('aria-pressed', 'true')
+        screen.get_by_role('button', name='Закрепить', exact=True).click()
+        expect(item.locator('.chat-item__title [aria-label="Закреплено"]')).to_be_visible()
+        screen.get_by_role('button', name='Отменить выбор').click()
+        item.locator('.catalog-row__open').click()
+        expect(screen.locator('.material-heading')).to_be_visible()
+
+    page.goto('about:blank')
+    page.goto(base + 'chat/maxim')
+    screen.get_by_role('button', name='Меню чата').click()
+    screen.locator('.chip-menu__item').filter(has_text='Заметки').click()
+    check_row(screen.locator('.cf-row').first, 48, 15, 13, '.cf-icon')
+    assert screen.evaluate("""screen => {
+        const color = selector => getComputedStyle(screen.querySelector(selector), '::before').backgroundColor;
+        return color('.chat__header') === color('.composer');
+    }""")
+    page.close()
+
+
 def check_capsule(filters, theme):
     # Контур идёт по видимой заливке, а не по внешнему краю области касания.
     edge = 'rgba(255, 255, 255, 0.05)' if theme == 'night' else 'rgba(0, 0, 0, 0.04)'
@@ -226,7 +297,9 @@ def check(page, base, theme):
             const note = box('.chat-item__row--bottom');
             return field.top - panel.getBoundingClientRect().top === 16 &&
                 tabs.top + 4 - field.bottom === 8 &&
-                name.left - avatar.right === 12 &&
+                avatar.width === 40 && avatar.height === 40 && name.left - avatar.right === 12 &&
+                getComputedStyle(panel.querySelector('.chat-item__name')).fontSize === '14px' &&
+                getComputedStyle(panel.querySelector('.chat-item__preview')).fontSize === '12px' &&
                 panel.querySelectorAll('.chat-item .avatar')[1].getBoundingClientRect().top - avatar.bottom === 16 &&
                 Math.abs(avatar.top + avatar.bottom - name.top - note.bottom) < 1;
         }''')
@@ -249,5 +322,10 @@ if __name__ == '__main__':
             check_wallpaper(context.new_page(), base, theme)
             check(context.new_page(), base, theme)
             context.close()
+            # Режим списка и избранное сохраняются между экранами.
+            lists = browser.new_context(reduced_motion='reduce', is_mobile=True, has_touch=True)
+            lists.set_default_timeout(10000)
+            check_list_sizes(lists.new_page(), base, theme)
+            lists.close()
         browser.close()
         server.shutdown()

@@ -129,7 +129,8 @@ export function ChatCommentsPage({ chatId, postId }: { chatId: string; postId: s
             <Row
               role="radio"
               checked={as === ME}
-              lead={<PersonAvatar id={ME} size={40} />}
+              avatarSize="small"
+              lead={<PersonAvatar id={ME} />}
               title={<MyName />}
               note="Личный аккаунт"
               end={<RadioDot on={as === ME} />}
@@ -143,7 +144,8 @@ export function ChatCommentsPage({ chatId, postId }: { chatId: string; postId: s
                 key={g.chatId}
                 role="radio"
                 checked={as === asChannel(g.chatId)}
-                lead={<Avatar src={g.avatar} size={40} />}
+                avatarSize="small"
+                lead={<Avatar src={g.avatar} />}
                 title={g.name}
                 note={countText(g)}
                 end={<RadioDot on={as === asChannel(g.chatId)} />}

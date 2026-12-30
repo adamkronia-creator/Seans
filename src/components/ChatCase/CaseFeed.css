@@ -162,7 +162,7 @@
 .cf-dock {
   flex: none;
   padding: var(--space-3) var(--space-4) calc(var(--safe-bottom) + var(--space-3));
-  background: var(--bg-canvas);
+  background: var(--bg-bar);
   border-top: var(--hairline) solid var(--divider);
 }
 .cf-dock button {

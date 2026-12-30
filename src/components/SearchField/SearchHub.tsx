@@ -58,7 +58,7 @@ function Picture({ item }: { item: Entry }) {
 function ResultRows({ children, removable, active }: { children: ReactNode; removable?: boolean; active: boolean }) {
   const list = useRef<HTMLDivElement>(null);
   useListMotion(list, { leave: removable });
-  return <div ref={active ? list : null} className="hub-matches">{children}</div>;
+  return <div ref={active ? list : null} className="hub-matches" data-list-size="small">{children}</div>;
 }
 
 interface SearchPage {

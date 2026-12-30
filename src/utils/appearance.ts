@@ -82,7 +82,7 @@ async function topColor(): Promise<string | null> {
 async function syncChrome(revision: number) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (root().dataset.ink === 'light') {
-    meta?.setAttribute('content', '#101927');
+    meta?.setAttribute('content', '#182537');
     return;
   }
   meta?.setAttribute('content', '#FFFFFF');

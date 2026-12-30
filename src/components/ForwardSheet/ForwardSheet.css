@@ -32,8 +32,6 @@
   height: var(--size-search-h);
 }
 
-.fwd-page .chat-item { --row-gap: var(--avatar-text-gap); }
-
 .fwd-page .screen-header__chips {
   display: none;
 }

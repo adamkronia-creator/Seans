@@ -309,8 +309,9 @@
   .collection-page .collection-intro + * { animation-delay: 35ms; }
   .collection-page .collection-panel:last-child { animation-delay: 65ms; }
 
-  /* При закрытии копия панели не должна запускать вложенную rise-in повторно. */
-  .collection-page .fp__emoji-panel .emoji-panel { animation: none; }
+  /* При закрытии копия панели не должна повторно анимировать содержимое. */
+  .collection-page .fp__emoji-panel .emoji-panel,
+  .collection-page .fp__emoji-panel.is-leaving .emoji-panel__scroll { animation: none; }
   .collection-page .fp__emoji-panel { animation: collection-emoji 230ms var(--ease-ios); }
   .collection-page .fp__emoji-panel.is-leaving { animation: collection-emoji 200ms ease-out reverse both; }
   @keyframes collection-emoji {

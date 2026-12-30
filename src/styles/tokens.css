@@ -184,7 +184,9 @@
   --surface-inset: inset 0 0 0 var(--hairline) var(--surface-edge);
 
   /* Размеры компонентов */
-  --size-avatar-sm: var(--space-10);       /* аватар в шапке */
+  --size-avatar-sm: var(--space-10);
+  --size-avatar-md: var(--space-12);
+  --size-avatar-lg: var(--space-14);
   --size-avatar-xl: 96px;       /* аватар на странице профиля (вместе с кольцом 4) */
   --feed-cover-ratio: 960 / 317;
   --size-cover-h: 144px;        /* обложка профиля */

@@ -62,7 +62,7 @@ export function ForwardSheet({ onSend, onClose, messageCount = 1, media = false 
           </div>
         </header>
         <div className="messages__list">
-          <ul className="messages__rows">
+          <ul className="chat-list messages__rows" data-list-size="medium">
             {favorites && <ChatItem chat={favorites} onClick={() => toggle(favorites.id)} selected={picked.includes(favorites.id)} />}
             {favorites && others.length > 0 && <li className="messages__divider" role="separator" />}
             {others.map((chat) => chat.kind ? (

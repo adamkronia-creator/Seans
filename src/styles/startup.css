@@ -45,6 +45,7 @@
 [data-start-tab="messages"] .startup__row {
   height: calc(var(--list-text-height) + 2 * var(--space-2));
   grid-template-columns: var(--list-avatar-size) 1fr;
+  column-gap: var(--avatar-text-gap);
   grid-template-rows: var(--line-height-sm) var(--line-height-sm);
   align-content: start;
   padding-top: var(--space-2);

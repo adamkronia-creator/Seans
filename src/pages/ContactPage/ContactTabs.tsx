@@ -95,7 +95,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
 
                 {name === 'Файлы' &&
                   (files.length ? (
-                    <ul className="ct__list">
+                    <ul className="ct__list" data-list-size="medium">
                       {files.map((f) => (
                         <li key={f.id} className="ct__item">
                           <span className="ct__item-icon">
@@ -116,7 +116,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
 
                 {name === 'Ссылки' &&
                   (links.length ? (
-                    <ul className="ct__list">
+                    <ul className="ct__list" data-list-size="medium">
                       {links.map((l) => (
                         <li key={l.id} className="ct__item ct__item--link">
                           <a className="ct__item-open" href={l.url} target="_blank" rel="noreferrer noopener">

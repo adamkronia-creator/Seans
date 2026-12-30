@@ -337,7 +337,7 @@
   padding-block: var(--space-2);
 }
 
-.sheet-overlay[data-pm] .sheet .gu-row__title {
+.sheet-overlay[data-pm] .sheet .gu-row:not([data-list-size]) .gu-row__title {
   font: var(--type-body);
 }
 

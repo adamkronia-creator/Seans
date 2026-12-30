@@ -580,7 +580,7 @@ export function GroupLogPage({ chatId }: { chatId: string }) {
       ) : (
         <Card heading={`Записей: ${info.log.length}`}>
           {info.log.map((e) => (
-            <Row key={e.id} top lead={<PersonAvatar id={e.actor} size={40} />} title={e.text} note={whenText(e.at)} />
+            <Row key={e.id} top avatarSize="small" lead={<PersonAvatar id={e.actor} />} title={e.text} note={whenText(e.at)} />
           ))}
         </Card>
       )}

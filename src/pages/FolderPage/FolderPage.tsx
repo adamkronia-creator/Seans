@@ -57,8 +57,6 @@ interface Entry {
   visual: ReactNode;
 }
 
-const VISUAL = 48;
-
 // В начале палитры — точные оттенки фильтров для выбранного элемента.
 const systemTones = TONES.filter(({ id }) => !id.startsWith('mix-'));
 
@@ -178,7 +176,7 @@ function CollectionItems({ scope, folder, selected, onAdd }: { scope: FolderScop
   const editable = folder.id !== 'all';
   return (
     <CollectionPanel title={TEXTS[scope].selected}>
-      <ul ref={list} className="collection-rows">
+      <ul ref={list} className="collection-rows" data-list-size="medium">
         {editable && (
           <li>
             <button type="button" className="collection-entry collection-add" onClick={onAdd}>
@@ -213,7 +211,7 @@ function entriesOf(scope: FolderScope): Entry[] {
       id: chat.id,
       title: chat.name,
       note: recipientStatus(chat),
-      visual: <Avatar src={chat.avatar} size={VISUAL} />,
+      visual: <Avatar src={chat.avatar} />,
     }));
   }
   return (scope === 'tests' ? LIBRARY : TASK_LIBRARY).map((item) => ({
@@ -271,7 +269,7 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
   };
 
   const rows = (items: Entry[], selectedOnly = false) => (
-    <ul className="fp-pick" aria-label={text.add} data-selected-only={selectedOnly || undefined}>
+    <ul className="fp-pick" data-list-size="medium" aria-label={text.add} data-selected-only={selectedOnly || undefined}>
       {items.map((entry) => {
         const on = chosen.has(entry.id);
         return (

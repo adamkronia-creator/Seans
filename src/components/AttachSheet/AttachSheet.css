@@ -115,8 +115,8 @@
 
 .at-row__avatar {
   flex: none;
-  width: var(--size-avatar);
-  height: var(--size-avatar);
+  width: var(--avatar-size);
+  height: var(--avatar-size);
   border-radius: var(--radius-full);
   object-fit: cover;
 }

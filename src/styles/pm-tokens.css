@@ -41,7 +41,7 @@
   --size-control-sm: var(--space-8);
   --size-control: var(--space-10);
   --size-touch: var(--space-12);
-  --size-avatar: var(--space-12);
+  --size-avatar: var(--size-avatar-md);
   --size-bar: var(--space-14);
 
   /* Гарнитура и роли текста: начертание размер/интерлиньяж гарнитура. Интерлиньяж рассчитан в tokens.css */

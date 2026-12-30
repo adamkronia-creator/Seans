@@ -25,7 +25,7 @@ export function EventsPage() {
         onBack={() => goBack()}
       >
         {shown.length ? (
-          <ul className="chat-list archive__list">
+          <ul className="chat-list archive__list" data-list-size="medium">
             {shown.map((event) => (
               <EventItem key={event.id} event={event} onClick={(e) => e.href && navigate(e.href)} />
             ))}

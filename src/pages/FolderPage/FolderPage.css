@@ -179,8 +179,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--size-avatar);
-  height: var(--size-avatar);
+  width: var(--avatar-size, var(--size-avatar));
+  height: var(--avatar-size, var(--size-avatar));
   border-radius: var(--radius-full);
   isolation: isolate;
 }

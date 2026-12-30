@@ -288,7 +288,7 @@ export function CaseFeed({ kind, tabId, chatId, selected, active, onPick, onSele
         <span>В списке · {shown.length}</span>
         <button type="button" onClick={() => onSelect(allPicked ? null : shown.map(e => e.id))}>{allPicked ? 'Снять выбор' : 'Выбрать всё'}</button>
       </div>}
-      {shown.length ? <ul className="chat-list cf-list">{shown.map(entry => <EntryRow key={entry.id} entry={entry}
+      {shown.length ? <ul className="chat-list cf-list" data-list-size="medium">{shown.map(entry => <EntryRow key={entry.id} entry={entry}
         options={options} selected={selected} onPick={onPick} open={() => setOpened(entry.id)} />)}</ul> :
         <div className="cf-empty"><List />
           <strong>{entries.length ? 'Ничего не найдено' : note ? 'Заметок пока нет' : 'Сведений пока нет'}</strong>

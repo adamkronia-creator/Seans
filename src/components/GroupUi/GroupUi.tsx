@@ -136,6 +136,7 @@ interface RowProps {
   icon?: ReactNode;
   /** Свой элемент слева вместо значка (аватар, отметка) */
   lead?: ReactNode;
+  avatarSize?: 'small' | 'medium' | 'large';
   title: ReactNode;
   note?: ReactNode;
   /** Значение справа («Публичный», «Выкл.») */
@@ -158,7 +159,7 @@ interface RowProps {
 }
 
 /** Строка карточки: значок или аватар, название, пояснение, значение и стрелка справа. С onClick это кнопка */
-export function Row({ icon, lead, title, note, value, end, chevron, tone, onClick, disabled, tall, top, role, checked, ariaLabel, rowId }: RowProps) {
+export function Row({ icon, lead, avatarSize, title, note, value, end, chevron, tone, onClick, disabled, tall, top, role, checked, ariaLabel, rowId }: RowProps) {
   const cls = `gu-row${tone ? ` gu-row--${tone}` : ''}${tall || lead ? ' gu-row--tall' : ''}${top ? ' gu-row--top' : ''}`;
   const body = (
     <>
@@ -177,11 +178,11 @@ export function Row({ icon, lead, title, note, value, end, chevron, tone, onClic
     </>
   );
   return onClick ? (
-    <button type="button" className={cls} data-row={rowId} role={role} aria-checked={role ? Boolean(checked) : undefined} aria-label={ariaLabel} disabled={disabled} onClick={onClick}>
+    <button type="button" className={cls} data-row={rowId} data-list-size={avatarSize} role={role} aria-checked={role ? Boolean(checked) : undefined} aria-label={ariaLabel} disabled={disabled} onClick={onClick}>
       {body}
     </button>
   ) : (
-    <div className={cls} data-row={rowId}>
+    <div className={cls} data-row={rowId} data-list-size={avatarSize}>
       {body}
     </div>
   );
@@ -232,7 +233,7 @@ export function Pill({ children, tone = 'quiet' }: { children: ReactNode; tone?:
 // ---------------------------------------------------------------- люди
 
 /** Аватар человека: у самого пользователя актуальное фото профиля, у остальных — из справочника (или цветные инициалы) */
-export function PersonAvatar({ id, size = 48 }: { id: string; size?: number }) {
+export function PersonAvatar({ id, size }: { id: string; size?: number }) {
   const mine = useAvatarSrc();
   const src = id === ME ? mine || avatarOf(ME) : avatarOf(id);
   return <Avatar src={src} size={size} />;
@@ -264,6 +265,7 @@ export function PersonRow({ id, note, pills, check, end, chevron, onClick }: Per
     <Row
       tall
       rowId={id}
+      avatarSize="medium"
       role={check === undefined ? undefined : 'checkbox'}
       checked={check}
       ariaLabel={check === undefined ? undefined : name}

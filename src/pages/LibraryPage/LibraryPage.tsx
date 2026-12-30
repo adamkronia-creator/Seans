@@ -205,7 +205,7 @@ function LibraryList(p: ListProps) {
   const setFavorites = p.onSetFavorites;
 
   const cards = (
-    <ul ref={rows} className={`library-page__list${feed ? ' library-page__list--cards catalog-cards' : tiles ? ' catalog-test-tiles' : ' catalog-list'}`}>
+    <ul ref={rows} data-list-size={p.catalogLayout === 'list' ? 'large' : undefined} className={`library-page__list${feed ? ' library-page__list--cards catalog-cards' : tiles ? ' catalog-test-tiles' : ' catalog-list chat-list'}`}>
       {listing.ids.slice(0, shown).map((id) => {
         const entry = catalog.byId.get(id);
         if (!entry) return null;
@@ -218,7 +218,7 @@ function LibraryList(p: ListProps) {
             key={id}
             test={entry.item}
             cover={feed ? catalogCover(entry.item) : undefined}
-            tile={tiles}
+            layout={p.catalogLayout}
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
             description={!p.descriptions ? false : feed && catalog.kind === 'test' ? testCardDescription(id) : undefined}
             favorite={favorite}
@@ -272,7 +272,7 @@ function LibraryList(p: ListProps) {
   }
 
   return (
-    <div ref={scroller} className="library-page__page" data-material-feed={feed && total > 0 ? p.catalogLayout : undefined}>
+    <div ref={scroller} className="library-page__page" data-layout={p.catalogLayout} data-material-feed={feed && total > 0 ? p.catalogLayout : undefined}>
       {p.searchRow}
       {(ctx.scope.length > 0 || marked) && <ResultsBar tokens={p.tokens} onResetFilters={p.onResetFilters} notes={notes} />}
       {cards}

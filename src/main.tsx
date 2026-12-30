@@ -24,6 +24,7 @@ import './styles/chips.css';
 import './styles/startup.css';
 import './styles/night-theme.css';
 import './styles/reading-size.css';
+import './styles/list-rows.css';
 import { initSectionSettings } from './data/sectionSettings';
 import { initAppearance, isWhiteBackground } from './utils/appearance';
 import { installHoverTitles } from './utils/hoverTitles';

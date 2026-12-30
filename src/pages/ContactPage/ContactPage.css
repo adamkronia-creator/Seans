@@ -345,8 +345,8 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: var(--size-avatar);
-  height: var(--size-avatar);
+  width: var(--avatar-size);
+  height: var(--avatar-size);
   border-radius: var(--radius-md);
   background: var(--glass-chip-active);
   color: var(--text-link);
@@ -630,7 +630,6 @@
   :is(.ct__card, .ct__personal, .ct__list) { box-shadow: var(--surface-inset); }
 
   .ct__item {
-    gap: var(--prose-inset);
     padding: var(--row-pad-y) var(--prose-inset);
     --icon-from: #50c8ff;
     --icon-to: #1762ef;
@@ -638,7 +637,7 @@
 
   .ct__item--link { --icon-from: #36dca8; --icon-to: #008d91; }
   .ct__item-icon { color: var(--palette-white); }
-  .ct__item-title { overflow-wrap: anywhere; font-weight: var(--font-weight-medium); }
+  .ct__item-title { overflow-wrap: anywhere; }
   .ct__item-body { gap: var(--list-copy-gap); }
   .ct__item-copy {
     width: var(--size-touch);

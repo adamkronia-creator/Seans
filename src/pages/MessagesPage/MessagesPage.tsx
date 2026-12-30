@@ -98,7 +98,7 @@ const ChatList = memo(function ChatList({
     <div ref={scroller} className="messages__list">
       {searchRow}
       {withArchive && <PullArchive />}
-      <ul ref={rows} className="chat-list messages__rows">
+      <ul ref={rows} className="chat-list messages__rows" data-list-size="large">
         {favorites && <ChatItem chat={favorites} onClick={onOpen} />}
         {others.map((chat) => {
           const author = onOpenStory && storyAuthors.get(chat.id);

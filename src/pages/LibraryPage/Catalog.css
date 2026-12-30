@@ -382,31 +382,79 @@
   }
 }
 
-/* Список сохраняет отдельную область нажатия для избранного. */
-[data-pm] .catalog-library .catalog-list {
-  background: var(--glass-card);
+/* Список использует те же поля и высоту строк, что и «Диалоги». */
+:root[data-bg="white"] .catalog-library .library-page__page[data-layout="list"] {
+  background: var(--bg-raised);
 }
 
-.catalog-list .test-card {
-  padding-inline-end: calc(var(--page-gutter) + var(--size-touch));
+[data-pm] .catalog-library.messages .library-page__list.catalog-list:not(:empty) {
+  margin-block-start: calc(-1 * var(--row-pad-y));
 }
 
 .catalog-list .test-card__avatar {
   overflow: clip;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
 }
 
 .catalog-list .test-card__icon {
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
-.catalog-list .lib-card__favorite {
-  top: 50%;
-  right: var(--space-2);
-  translate: 0 -50%;
+.catalog-list .chat-item__name {
+  display: block;
+  white-space: nowrap;
 }
 
-.catalog-list .lib-card--selected { background: var(--action-secondary); }
-.catalog-list .test-card__title { overflow-wrap: anywhere; }
+.catalog-list .chat-item__preview {
+  white-space: normal;
+}
+
+.catalog-list .lib-task-variant {
+  width: var(--space-4);
+  height: var(--space-4);
+}
+
+.catalog-list .catalog-row__open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+}
+
+.catalog-list .catalog-row__open:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--border-focus);
+}
+
+/* У отметки размер значка закрепления. Область касания больше значка. */
+[data-pm] .catalog-list .chat-item__title > .lib-card__favorite {
+  --favorite-icon-size: var(--space-4);
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: var(--favorite-icon-size);
+  height: var(--favorite-icon-size);
+}
+
+.catalog-list .lib-card__favorite::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-3));
+}
+
+.catalog-list .lib-card__favorite:disabled { pointer-events: none; }
+[data-pm] .catalog-list .chat-item__title > .lib-card__favorite[aria-pressed="false"]:not(:focus-visible) {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .catalog-list .chat-item__button:hover { --chat-item-bg: var(--bg-subtle); }
+  [data-pm] .catalog-list .chat-item:hover .chat-item__title > .lib-card__favorite[aria-pressed="false"]:enabled {
+    position: relative;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

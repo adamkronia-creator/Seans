@@ -230,8 +230,8 @@ span.hub-picture {
 }
 
 .hub-row .hub-picture {
-  width: var(--size-avatar);
-  height: var(--size-avatar);
+  width: var(--avatar-size);
+  height: var(--avatar-size);
 }
 
 .hub-row:active, .hub-shortcut:active { background: var(--glass); }

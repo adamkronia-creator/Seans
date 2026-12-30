@@ -200,11 +200,6 @@
   }
 
   .swipe-pager .nc-contacts { padding-block-start: 0; }
-  .nc-contacts .chat-item { --row-gap: var(--avatar-text-gap); }
-  .nc-contacts .chat-item__body {
-    min-height: 0;
-    justify-content: center;
-  }
   .nc-contacts .chat-item__button[aria-checked]:not(:focus-visible) { outline: none; }
 
   /* Название, описание и адрес канала. */

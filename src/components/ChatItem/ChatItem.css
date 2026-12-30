@@ -3,7 +3,6 @@
  * Поля и зазор строки общие с остальными списками (styles/layout.css).
  */
 .chat-item {
-  --avatar-size: var(--size-avatar);
   --check-size: var(--size-badge);
 }
 
@@ -62,12 +61,6 @@ button.chat-item__button[data-pressed] {
   min-width: 0;
 }
 
-.chat-list .chat-item {
-  --avatar-size: var(--list-avatar-size);
-  --row-gap: var(--space-4);
-  --row-pad-y: var(--space-2);
-}
-
 .chat-list .chat-item__body {
   /* Имя и начало превью на одной высоте у всех строк. */
   min-height: var(--list-text-height);
@@ -83,7 +76,7 @@ button.chat-item__button[data-pressed] {
 
 /* Нижняя строка высотой со счётчик: превью стоит на одном месте со счётчиком и без него */
 .chat-item__row--bottom {
-  min-height: var(--line-height-sm);
+  min-height: var(--list-preview-leading, var(--line-height-sm));
 }
 
 .chat-list .chat-item__row--bottom {
