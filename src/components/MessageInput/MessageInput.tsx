@@ -1,3 +1,4 @@
+import IconContents from '../../assets/icons/solar/list.svg?react';
 import { endOfInput, ProseInput, readProse, writeProse } from '../Prose/ProseInput';
 import { MediaReview, Replies, VoiceCapture } from '../AttachSheet/ComposeTools';
 import { getDraft, saveDraft } from '../../data/chatSession';
@@ -45,6 +46,7 @@ interface MessageInputProps {
   onAttach?: (files: File[], caption: string) => string | void;
   /** Кнопки «Прикрепить» нет (в группе запрещены фото и файлы); микрофон остаётся */
   noAttach?: boolean;
+  onContents?: () => void;
   /** Тест или задание выбраны в окне «Прикрепить» (только в переписке с клиентом; без этих полей плиток нет) */
   onAttachTest?: (id: string) => void;
   onAttachTask?: (id: string) => void;
@@ -79,7 +81,7 @@ function revealCaret(field: HTMLElement, range: Range | null) {
   else if (caret.bottom > bottom) field.scrollTop += caret.bottom - bottom;
 }
 
-export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead }: MessageInputProps) {
+export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, onContents, noAttach = false, onAttachTest, onAttachTask, bar, lead }: MessageInputProps) {
   const [text, setText] = useState(() => draftId ? getDraft(draftId) : '');
   const [closingEmoji, setClosingEmoji] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -463,9 +465,10 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
     );
   }
 
-  const attachButton = extras && !noAttach && (
-    <button type="button" className="composer__round composer__attach" hidden={(!docked && hasText) || listening || !!edit} aria-label="Прикрепить"
-      aria-haspopup={docked ? 'dialog' : undefined} aria-expanded={docked ? attaching : undefined}
+  const attachButton = extras && (onContents || !noAttach) && (
+    <button type="button" className="composer__round composer__attach" hidden={(!docked && hasText && !onContents) || listening || !!edit}
+      aria-label={onContents ? 'Оглавление' : 'Прикрепить'}
+      aria-haspopup={docked ? 'dialog' : undefined} aria-expanded={docked && !onContents ? attaching : undefined}
       onMouseDown={docked ? e => e.preventDefault() : undefined}
       onClick={(event) => {
         if (docked) {
@@ -473,9 +476,10 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
           event.currentTarget.focus({ preventScroll: true });
           if (emojiOpen) setPanel(false);
         }
-        setAttaching(true);
+        if (onContents) onContents();
+        else setAttaching(true);
       }}>
-      <IconAttach />
+      {onContents ? <IconContents aria-hidden="true" /> : <IconAttach />}
     </button>
   );
 
@@ -565,6 +569,7 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
           />
         </div>
         {docked && emojiButton}
+        {!docked && attachButton}
         {extras && !noAttach && (
           <>
             {([[fileRef, undefined, undefined], [photoRef, 'image/*', undefined], [cameraRef, 'image/*', 'environment']] as const).map(([ref, accept, capture], i) => (
@@ -583,7 +588,6 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
                 }}
               />
             ))}
-            {!docked && attachButton}
             {tool === 'voice' && <VoiceCapture onClose={() => setTool(undefined)} review={file => setTool([file])} />}
             {tool === 'replies' && <Replies onClose={() => setTool(undefined)} insert={value => {
               setTool(undefined);
@@ -622,7 +626,7 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
             key={docked ? 'action' : 'send'}
             settled={!docked && settled.current}
             className="composer__round composer__round--send"
-            aria-label={edit ? 'Сохранить правку' : 'Отправить'}
+            aria-label={edit ? 'Сохранить правку' : onContents ? 'Сохранить заметку' : 'Отправить'}
             onKeyDown={docked ? guardRepeat : undefined}
             onClick={submit}
             onMouseDown={(e) => e.preventDefault()}

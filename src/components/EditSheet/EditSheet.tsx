@@ -22,6 +22,7 @@ export interface EditValues {
   /** null — шапка без цвета */
   tone?: ToneId | null;
   tags?: string[];
+  folder?: string;
   rows?: { label: string; value: string }[];
 }
 
@@ -32,6 +33,9 @@ interface EditSheetProps {
   initial: EditValues;
   draft?: string;
   suggestions?: string[];
+  showIcon?: boolean;
+  showTags?: boolean;
+  folders?: string[];
   /** Подсказка в пустом поле текста (подписей над полями нет) */
   textPlaceholder?: string;
   /** Заголовок обязателен (для сведений и заметок), текст — нет */
@@ -55,6 +59,9 @@ export function EditSheet({
   initial,
   draft,
   suggestions = [],
+  showIcon = true,
+  showTags = true,
+  folders,
   textPlaceholder,
   titleRequired = true,
   onSave,
@@ -69,6 +76,7 @@ export function EditSheet({
   const [iconOn, setIconOn] = useState(initial.icon !== null);
   const [toneOn, setToneOn] = useState(initial.tone !== null);
   const [rows, setRows] = useState(initial.rows ?? []);
+  const [folder, setFolder] = useState(initial.folder ?? '');
   const [tags, setTags] = useState(initial.tags?.join(', ') || '');
   const [picker, setPicker] = useState<'icon' | 'tone'>();
   const uid = useId();
@@ -92,6 +100,7 @@ export function EditSheet({
       ...(hasText ? { text: text.trim() } : {}),
       ...(hasLook ? { icon: iconOn ? icon : null, tone: toneOn ? tone : null } : {}),
       ...(initial.tags ? { tags: topics } : {}),
+      ...(folders && { folder: folder.trim() || undefined }),
       ...(initial.rows ? { rows: rows.filter(row => row.label.trim()).map(row =>
         ({ label: row.label.trim(), value: row.value.trim() })) } : {}),
     });
@@ -108,12 +117,12 @@ export function EditSheet({
     saveDraft(draft + ':meta', JSON.stringify({
       icon: iconOn ? icon : null, tone: toneOn ? tone : null,
       tags: tags.split(/[,;#]/).map(s => s.trim()).filter(Boolean),
-      rows: hasRows ? rows : undefined,
+      folder, rows: hasRows ? rows : undefined,
     }));
-  }, [draft, icon, iconOn, tone, toneOn, tags, rows, hasRows]);
+  }, [draft, icon, iconOn, tone, toneOn, tags, folder, rows, hasRows]);
 
-  const current = toneOf(toneOn ? tone : null);
-  const previewIcon = iconOn ? caseIcon(icon) : undefined;
+  const current = toneOf(showIcon && toneOn ? tone : null);
+  const previewIcon = showIcon && iconOn ? caseIcon(icon) : undefined;
 
   return (
     <Frame title={heading} className="sheet--edit" onClose={onClose}
@@ -145,7 +154,7 @@ export function EditSheet({
         </div>
       )}
 
-      {hasLook && (
+      {hasLook && showIcon && (
         <>
           <section className="sheet__card sheet__appearance" style={{ '--head-fg': current.fg, '--head-icon-filter': current.iconFilter } as CSSProperties}>
             <div className="sheet__toggle-row">
@@ -200,7 +209,7 @@ export function EditSheet({
         </>
       )}
 
-      {initial.tags && <div className="cf-topics">
+      {showTags && initial.tags && <div className="cf-topics">
         <FrameLineField label="Метки через запятую" value={tags} placeholder="Например, Работа, Семья"
           onChange={event => setTags(event.target.value)} />
         {!!suggestions.length && <div className="cf-chips">{suggestions.map(tag => {
@@ -225,6 +234,14 @@ export function EditSheet({
       {hasLook && <section className="sheet__card cf-body">
         <CaseText initial={initial.text ?? ''} active onChange={editText} />
       </section>}
+      {folders && <div className="cf-topics">
+        <FrameLineField label="Сборник" value={folder} placeholder="Название нового сборника" maxLength={40}
+          onChange={event => setFolder(event.target.value)} />
+        {!!folders.length && <div className="cf-chips">{['', ...folders].map(name =>
+          <button type="button" key={name} aria-pressed={name === folder.trim()} onClick={() => setFolder(name)}>
+            {name || 'Без папки'}
+          </button>)}</div>}
+      </div>}
       {hasText && !hasLook && (
         <section className="sheet__card sheet__text">
           <RichEditor

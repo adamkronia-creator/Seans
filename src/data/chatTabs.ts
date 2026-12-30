@@ -5,13 +5,17 @@ export type StandardTab = 'messages' | 'tests' | 'tasks' | CaseKind | 'library';
 export type SectionId = StandardTab | `extra-${string}`;
 export const DEFAULT_TABS: StandardTab[] = ['messages', 'tests', 'tasks', 'notes', 'info', 'library'];
 export const ALWAYS_SHOWN = 'messages';
-export type SortMode = 'recent' | 'oldest' | 'title' | 'original';
+export const NOTE_LINES = [1, 2, 3, 5, 'full'] as const;
 export interface TabOptions {
   kind: StandardTab;
   name?: string;
   previews?: boolean;
   dates?: boolean;
-  sort?: SortMode;
+  icons?: boolean;
+  tags?: boolean;
+  collections?: boolean;
+  lines?: typeof NOTE_LINES[number];
+  privacy?: 'private' | 'shared';
 }
 interface TabsState {
   order: SectionId[];
@@ -36,7 +40,9 @@ function load(chatId: string): TabsState {
       options[id] = {
         kind: o.kind, name: typeof o.name === 'string' ? o.name : undefined,
         dates: o.dates !== false, previews: o.previews !== false,
-        sort: ['recent', 'oldest', 'title', 'original'].includes(o.sort) ? o.sort : undefined,
+        icons: o.icons !== false, tags: o.tags !== false, collections: o.collections !== false,
+        lines: NOTE_LINES.includes(o.lines) ? o.lines : 2,
+        privacy: o.privacy === 'shared' ? 'shared' : 'private',
       };
     }
     const known = (list: unknown): SectionId[] => Array.isArray(list)

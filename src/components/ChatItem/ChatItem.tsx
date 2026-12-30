@@ -8,6 +8,14 @@ import { Badge } from '../Badge/Badge';
 import { IconBookmarkMk, IconTicksMk } from './ChatIcons';
 import './ChatItem.css';
 
+export function ChatItemPin({ label = 'Закреплён' }: { label?: string }) {
+  return (
+    <svg className="chat-item__mark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={label}>
+      <path d="M9 3.5h6l-1 6 3 3.5H7l3-3.5-1-6zM12 13v7.5" />
+    </svg>
+  );
+}
+
 export function ChatItemCheck() {
   return (
     <span className="chat-item__check" aria-hidden="true">
@@ -87,11 +95,7 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, disable
                 <path d="M6 6l12 12" />
               </svg>
             )}
-            {chat.pinned && (
-              <svg className="chat-item__mark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Закреплён">
-                <path d="M9 3.5h6l-1 6 3 3.5H7l3-3.5-1-6zM12 13v7.5" />
-              </svg>
-            )}
+            {chat.pinned && <ChatItemPin />}
           </span>
           <span key={chat.time} className="chat-item__time">{chat.time}</span>
           {!showPreview && <Badge count={chat.unread} ariaLabel={`Непрочитанных: ${chat.unread}`} />}

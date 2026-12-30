@@ -62,8 +62,9 @@
 }
 .ctabs__types button {
   flex: 1;
-  padding: var(--space-3);
-  font: var(--type-button);
+  min-height: var(--size-touch);
+  padding: var(--space-2);
+  font: var(--type-label);
   border-radius: var(--radius-md);
   color: var(--text-secondary);
   background: var(--bg-field);
@@ -82,3 +83,55 @@
   color: var(--text-secondary);
 }
 .ctabs__edit.ctabs__name--off { color: var(--text-secondary); }
+
+[data-pm] .fp__card.ctabs__panel {
+  gap: 0;
+  padding: var(--space-4);
+  background: var(--glass-card);
+}
+[data-pm] .ctabs__panel > :not(ul, [data-pressed]) { background: transparent; }
+.ctabs__panel .ctabs__option + .ctabs__option {
+  box-shadow: inset 0 var(--hairline) var(--divider);
+}
+.ctabs__panel h2, .ctabs__panel h3 {
+  margin: 0 0 var(--space-2);
+}
+.ctabs__panel h3, .ctabs__name {
+  display: block;
+  margin-top: var(--space-4);
+  font: var(--type-label);
+  color: var(--text-secondary);
+}
+.ctabs__name .fp__input {
+  display: block;
+  width: 100%;
+  margin-block: var(--space-2);
+  border-bottom: var(--hairline) solid var(--divider);
+}
+.ctabs__name .fp__input:focus { border-color: var(--border-focus); }
+.ctabs__panel .ctabs__types { gap: var(--space-2); }
+.ctabs__types button { overflow-wrap: anywhere; }
+.ctabs__lines button { padding-inline: var(--space-1); }
+.ctabs__lines button:last-child { flex: 3; }
+.ctabs__actions button { font: var(--type-button); }
+:root[data-ink="light"] :is(.ctabs__types button[aria-pressed=true], .ctabs__actions button:last-child) {
+  color: var(--night-canvas);
+}
+.ctabs__peer {
+  color: var(--text-link);
+  font: var(--type-label);
+  min-height: var(--size-touch);
+}
+.ctabs__actions { margin-top: var(--space-4); }
+.ctabs__actions button:last-child {
+  background: var(--action-primary);
+  color: var(--action-primary-text);
+}
+.ctabs__actions button:disabled { opacity: .45; }
+.ctabs__preview {
+  overflow-wrap: anywhere;
+  font: var(--type-body);
+  user-select: text;
+}
+.ctabs__preview > span { color: var(--text-link); }
+.ctabs__preview .prose-flow { margin-block: var(--space-2); }

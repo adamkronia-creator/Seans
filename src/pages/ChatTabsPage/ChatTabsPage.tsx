@@ -1,13 +1,18 @@
 import { RowIcon } from '../../components/RowIcon/RowIcon';
-import { Frame, FrameLineField } from '../../components/Frame/Frame';
+import { Frame } from '../../components/Frame/Frame';
+import { LineInput } from '../../components/LineInput/LineInput';
+import { CLIENT_CHAT, useClientData } from '../../data/clientStore';
+import { paragraphsToText } from '../../data/case';
+import { parseBlocks, RichBlocks } from '../../utils/richText';
 import { IconCaseEdit, IconPlus } from '../../components/icons';
 import { getChat } from '../../data/chatStore';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { Switch } from '../../components/Switch/Switch';
-import { ALWAYS_SHOWN, addChatTab, configureTab, tabOptions, type CaseKind, moveChatTab, setChatTabShown, useChatTabs, type SectionId } from '../../data/chatTabs';
+import { ALWAYS_SHOWN, NOTE_LINES, addChatTab, configureTab, tabOptions, type CaseKind, moveChatTab, setChatTabShown, useChatTabs, type SectionId } from '../../data/chatTabs';
 import { goBack } from '../../router';
 import { flip } from '../../utils/flip';
+import { reducedMotion } from '../../utils/swipe';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { SECTION_ICON, SECTION_LABEL } from '../ChatPage/chatSections';
 import '../FolderPage/FolderPage.css';
@@ -113,7 +118,11 @@ export function ChatTabsPage({ chatId }: { chatId: string }) {
                   <button type="button" onClick={() => setEditing(id)} aria-label={`Настроить раздел «${label(id)}»`} className={`ctabs__edit fs-row__name${shown ? '' : ' ctabs__name--off'}`}><span>{label(id)}</span><IconCaseEdit /></button>
                   <span className="ctabs__switch">
                     {id === ALWAYS_SHOWN ? <span className="ctabs__always">Всегда</span> :
-                      <Switch checked={shown} onChange={next => setChatTabShown(chatId, id, next)} label={`Показывать вкладку «${label(id)}»`} />}
+                      <Switch checked={shown} onChange={next => {
+                        setChatTabShown(chatId, id, next);
+                        if (next) setEditing(id);
+                        else if (editing === id) setEditing(undefined);
+                      }} label={`Показывать вкладку «${label(id)}»`} />}
                   </span>
                 </li>
               );
@@ -121,7 +130,7 @@ export function ChatTabsPage({ chatId }: { chatId: string }) {
           </ul>
           <button type="button" className="ctabs__add" onClick={() => setEditing('new')}><IconPlus />Добавить раздел</button>
         </section>
-        {editing && <TabEditor chatId={chatId} id={editing} onClose={() => setEditing(undefined)} />}
+        {editing && <TabEditor key={editing} chatId={chatId} id={editing} onClose={() => setEditing(undefined)} />}
       </div>
     </section>
   );
@@ -140,29 +149,93 @@ function TabEditor({ chatId, id, onClose }: { chatId: string; id: SectionId | 'n
   const [kind, setKind] = useState<CaseKind>('notes');
   const [dates, setDates] = useState(initial?.dates !== false);
   const [previews, setPreviews] = useState(initial?.previews !== false);
+  const [icons, setIcons] = useState(initial?.icons !== false);
+  const [tags, setTags] = useState(initial?.tags !== false);
+  const [collections, setCollections] = useState(initial?.collections !== false);
+  const [lines, setLines] = useState(initial?.lines ?? 2);
+  const [privacy, setPrivacy] = useState(initial?.privacy ?? 'private');
+  const [preview, setPreview] = useState(false);
+  const panel = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const card = panel.current;
+    const scroller = card?.closest('.fp__scroll');
+    if (!card || !scroller) return;
+    const offset = card.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    scroller.scrollTo({
+      top: scroller.scrollTop + offset - parseFloat(getComputedStyle(scroller).paddingTop),
+      behavior: reducedMotion() ? 'instant' : 'smooth',
+    });
+  }, []);
+  const type = initial?.kind ?? kind;
   const title = name.trim();
   const duplicate = ['поиск', 'настройки'].includes(title.toLowerCase()) || tabs.order.some(other => {
     const option = tabOptions(tabs, other);
     return other !== id && (option.name || SECTION_LABEL[option.kind]).toLowerCase() === title.toLowerCase();
   });
   const save = () => {
-    const changes = { name: title, dates, previews };
+    const changes = type === 'notes'
+      ? { name: title, dates, icons, tags, collections, lines, privacy }
+      : { name: title, dates, previews };
     if (id === 'new') addChatTab(chatId, { ...changes, kind });
     else configureTab(chatId, id, changes);
     onClose();
   };
-  return <Frame title={initial ? 'Настроить раздел' : 'Новый раздел'} onClose={onClose}
-    action={{ label: initial ? 'Сохранить' : 'Добавить', run: save, disabled: !title || duplicate }}>
-    <FrameLineField label="Название раздела" value={name} onChange={e => setName(e.target.value)} maxLength={32} placeholder="Например, Наблюдения" />
-    {duplicate && <p className="sheet__message" role="alert">Это название уже занято. Выберите другое.</p>}
-    {!initial && <div className="sheet__card">
-      <div className="ctabs__types">{(['notes', 'info'] as const).map(type =>
-        <button type="button" key={type} aria-pressed={kind === type} onClick={() => setKind(type)}>{SECTION_LABEL[type]}</button>)}</div>
-      <p className="ctabs__hint">{kind === 'notes' ? 'Текстовые записи с метками и закреплением.' : 'Текст и поля с названиями и значениями.'}</p>
+  return <section ref={panel} className="fp__card ctabs__panel" aria-label="Настройки раздела">
+    <h2 className="fp__heading">{initial ? 'Настройки раздела' : 'Настройки нового раздела'}</h2>
+    {!initial && <div className="ctabs__types" role="group" aria-label="Тип раздела">
+      {(['notes', 'info'] as const).map(item =>
+        <button type="button" key={item} aria-pressed={kind === item} onClick={() => setKind(item)}>{SECTION_LABEL[item]}</button>)}
     </div>}
-    {(!initial || initial.kind === 'notes' || initial.kind === 'info') && <div className="sheet__card">
-      <div className="ctabs__option">Начало текста<Switch checked={previews} onChange={setPreviews} label="Начало текста" /></div>
-      <div className="ctabs__option">Дата изменения<Switch checked={dates} onChange={setDates} label="Дата изменения" /></div>
-    </div>}
+    <label className="ctabs__name">Название раздела
+      <LineInput className="fp__input" value={name} onChange={e => setName(e.target.value)}
+        maxLength={32} placeholder="Например, Наблюдения" />
+    </label>
+    {duplicate && <p className="ctabs__hint" role="alert">Это название уже занято. Выберите другое.</p>}
+    {type === 'notes' && <>
+      <div className="ctabs__option">Иконка<Switch checked={icons} onChange={setIcons} label="Иконка" /></div>
+      {!icons && <p className="ctabs__hint">В списке останутся название и текст.{tags && ' Метки доступны в поиске и внутри записи.'}</p>}
+      <div className="ctabs__option">Метка<Switch checked={tags} onChange={setTags} label="Метка" /></div>
+      <div className="ctabs__option">Сборник<Switch checked={collections} onChange={setCollections} label="Сборник" /></div>
+    </>}
+    {type === 'info' && <div className="ctabs__option">Начало текста<Switch checked={previews} onChange={setPreviews} label="Начало текста" /></div>}
+    {(type === 'notes' || type === 'info') &&
+      <div className="ctabs__option">Дата изменения<Switch checked={dates} onChange={setDates} label="Дата изменения" /></div>}
+    {type === 'notes' && <>
+      <h3>Количество строк текста</h3>
+      <div className="ctabs__types ctabs__lines" role="group" aria-label="Количество строк текста">
+        {NOTE_LINES.map(n => <button type="button" key={n} aria-pressed={lines === n}
+          onClick={() => setLines(n)}>{n === 'full' ? 'Полная запись' : n}</button>)}
+      </div>
+      <h3>Приватность</h3>
+      <div className="ctabs__types" role="group" aria-label="Приватность">
+        <button type="button" aria-pressed={privacy === 'private'} onClick={() => setPrivacy('private')}>Только я</button>
+        <button type="button" aria-pressed={privacy === 'shared'} onClick={() => setPrivacy('shared')}>Я и собеседник</button>
+      </div>
+      <p className="ctabs__hint">{privacy === 'private' ? 'Заметки видны только вам.' : 'В предпросмотре видны все записи раздела, включая старые.'} Демоверсия не отправляет записи собеседнику.</p>
+      {id !== 'new' && <button className="ctabs__peer" type="button" onClick={() => setPreview(true)}>Что видит собеседник</button>}
+      {preview && id !== 'new' && <PeerPreview chatId={chatId} id={id} tags={tags}
+        visible={privacy === 'shared' && !tabs.hidden.includes(id)} onClose={() => setPreview(false)} />}
+    </>}
+    <div className="ctabs__types ctabs__actions">
+      <button type="button" onClick={onClose}>Отмена</button>
+      <button type="button" disabled={!title || duplicate} onClick={save}>{initial ? 'Сохранить' : 'Добавить'}</button>
+    </div>
+  </section>;
+}
+
+function PeerPreview({ chatId, id, visible, tags, onClose }: {
+  chatId: string; id: SectionId; visible: boolean; tags: boolean; onClose: () => void;
+}) {
+  const { notes } = useClientData();
+  const entries = visible ? notes.filter(n => (n.chatId ?? CLIENT_CHAT) === chatId && (n.tabId ?? 'notes') === id).reverse() : [];
+  return <Frame title="Что видит собеседник" onClose={onClose}>
+    {!entries.length && <p className="sheet__message">{visible ? 'Заметок пока нет' : 'Собеседнику этот раздел не виден.'}</p>}
+    {entries.map(entry => <article className="sheet__card ctabs__preview" key={entry.id}>
+      <strong>{entry.title}</strong>
+      <div className="prose-flow">
+        <RichBlocks blocks={parseBlocks(paragraphsToText(entry.paragraphs))} textClass="case-card__text" listClass="case-card__list" />
+      </div>
+      {tags && entry.tags?.map(tag => <span key={tag}>#{tag} </span>)}
+    </article>)}
   </Frame>;
 }

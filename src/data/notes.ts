@@ -19,6 +19,7 @@ export interface CaseNote extends EntryMeta {
 export const CASE_NOTES: CaseNote[] = [
   {
     id: 'n1',
+    folder: 'Встречи',
     tags: ['Самооценка', 'Работа'],
     title: 'Я не знаю. Мне важно, чтобы он считал, что я хороший специалист',
     paragraphs: [
@@ -32,6 +33,7 @@ export const CASE_NOTES: CaseNote[] = [
   },
   {
     id: 'n2',
+    folder: 'Встречи',
     tags: ['Отношения'],
     title: 'Я старался дать ей всё, что ей нужно',
     paragraphs: [
@@ -44,6 +46,7 @@ export const CASE_NOTES: CaseNote[] = [
   },
   {
     id: 'n3',
+    folder: 'Тесты',
     tags: ['Самооценка'],
     title: 'А у меня нормальные результаты?',
     paragraphs: [
@@ -56,6 +59,7 @@ export const CASE_NOTES: CaseNote[] = [
   },
   {
     id: 'n4',
+    folder: 'Встречи',
     tags: ['Встречи'],
     title: 'Вы иногда просто молчите...',
     paragraphs: [
@@ -68,6 +72,7 @@ export const CASE_NOTES: CaseNote[] = [
   },
   {
     id: 'n5',
+    folder: 'Задания',
     tags: ['Семья', 'Самооценка'],
     title: 'Фраза, которую я запомнил',
     paragraphs: [
@@ -80,6 +85,7 @@ export const CASE_NOTES: CaseNote[] = [
   },
   {
     id: 'n6',
+    folder: 'Встречи',
     tags: ['Самооценка'],
     title: 'Я вообще не понимаю, кто я',
     paragraphs: [
@@ -92,6 +98,7 @@ export const CASE_NOTES: CaseNote[] = [
   },
   {
     id: 'n7',
+    folder: 'Задания',
     tags: ['Задания'],
     title: 'Если никто не узнает',
     paragraphs: [

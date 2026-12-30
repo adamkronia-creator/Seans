@@ -88,11 +88,3 @@ export const sectionText = (s: CaseSection) =>
 
 /** Текст заметки для копирования: название, затем текст */
 export const noteText = (n: CaseNote) => [n.title, paragraphsToText(n.paragraphs)].filter(Boolean).join('\n');
-
-/** Дата «дд.мм.гггг» как число для порядка; без даты — самое давнее */
-const dayKey = (date?: string) => {
-  const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(date ?? '');
-  return m ? Number(m[3]) * 372 + Number(m[2]) * 31 + Number(m[1]) : 0;
-};
-/** Как в переписке: давние выше, свежие ниже (при одной дате порядок записи сохраняется) */
-export const oldestFirst = <T extends { updated?: string }>(list: T[]) => list.map((x, i) => ({ x, i })).sort((a, b) => dayKey(a.x.updated) - dayKey(b.x.updated) || a.i - b.i).map(({ x }) => x);
