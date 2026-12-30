@@ -2,7 +2,11 @@ import { useSyncExternalStore } from 'react';
 import type { FolderScope } from './folders';
 
 export type CatalogLayout = 'list' | 'tiles' | 'feed';
+export const avatarSizes = { small: 40, medium: 48, large: 56 } as const;
+export type AvatarSize = keyof typeof avatarSizes;
 export interface SectionSettings {
+  avatarSize: AvatarSize;
+  tileColumns: 2 | 3;
   size: number;
   layout: CatalogLayout;
   descriptions: boolean;
@@ -11,6 +15,7 @@ export interface SectionSettings {
 }
 
 export const defaults: SectionSettings = {
+  avatarSize: 'large', tileColumns: 3,
   size: 16, layout: 'feed', descriptions: true, previews: true, unreadFirst: false,
 };
 export const minSize = 14;
@@ -24,6 +29,8 @@ function read(scope: FolderScope): SectionSettings {
     return {
       size: Number.isInteger(saved.size) && saved.size >= minSize && saved.size <= maxSize ? saved.size : defaults.size,
       layout: ['list', 'tiles', 'feed'].includes(saved.layout) ? saved.layout : defaults.layout,
+      avatarSize: saved.avatarSize === 'small' || saved.avatarSize === 'medium' ? saved.avatarSize : defaults.avatarSize,
+      tileColumns: saved.tileColumns === 2 ? 2 : defaults.tileColumns,
       descriptions: saved.descriptions !== false,
       previews: saved.previews !== false,
       unreadFirst: saved.unreadFirst === true,

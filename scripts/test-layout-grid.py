@@ -33,6 +33,20 @@ def check_reading_sizes(page, base):
     settings.close()
 
 
+def check_row_alignment(rows):
+    metrics = rows.evaluate_all("""rows => rows.map(row => {
+        const box = selector => row.querySelector(selector)?.getBoundingClientRect();
+        const center = el => el.top + el.height / 2;
+        const name = box('.chat-item__name'), time = box('.chat-item__time');
+        const preview = box('.chat-item__preview'), badge = box('.badge');
+        return [time && center(time) - center(name), badge && [
+            center(badge) - center(preview), preview.top - name.bottom, preview.height
+        ]];
+    })""")
+    assert {time for time, _ in metrics if time is not None} == {0}, metrics
+    return {tuple(badge) for _, badge in metrics if badge is not None}
+
+
 def check_list_sizes(page, base, theme):
     page.set_viewport_size(dict(width=320, height=720))
     page.add_init_script(f"""
@@ -65,6 +79,11 @@ def check_list_sizes(page, base, theme):
         return color('.chats-header', '::before') === background &&
             color('.tabbar', '::before') === background;
     }""")
+    page.set_viewport_size(dict(width=390, height=720))
+    page.evaluate('document.fonts.ready')
+    rows = screen.locator('.swipe-pager__page:not([inert]) .messages__rows .chat-item')
+    assert check_row_alignment(rows) == {(0, 4, 20), (0, 4, 40)}
+    page.set_viewport_size(dict(width=320, height=720))
     screen.locator('.list-search input').first.fill('а')
     check_row(screen.locator('.hub-row').first, 40, 14, 12, '.hub-picture', '.hub-caption strong', '.hub-caption > span')
 
@@ -97,6 +116,7 @@ def check_list_sizes(page, base, theme):
     screen.get_by_role('button', name='Меню чата').click()
     screen.locator('.chip-menu__item').filter(has_text='Заметки').click()
     check_row(screen.locator('.cf-row').first, 48, 15, 13, '.cf-icon')
+    check_row_alignment(screen.locator('.cf-row'))
     assert screen.evaluate("""screen => {
         const color = selector => getComputedStyle(screen.querySelector(selector), '::before').backgroundColor;
         return color('.chat__header') === color('.composer');

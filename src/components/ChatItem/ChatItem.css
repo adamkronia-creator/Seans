@@ -74,7 +74,11 @@ button.chat-item__button[data-pressed] {
   min-width: 0;
 }
 
-/* Нижняя строка высотой со счётчик: превью стоит на одном месте со счётчиком и без него */
+/* Счётчик центрируется по превью, не меняя высоту единственной строки текста. */
+.chat-item__row--bottom > .badge {
+  margin-block: min(0px, calc((var(--list-preview-leading, var(--line-height-sm)) - var(--size-badge)) / 2));
+}
+
 .chat-item__row--bottom {
   min-height: var(--list-preview-leading, var(--line-height-sm));
 }

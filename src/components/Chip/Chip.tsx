@@ -194,7 +194,7 @@ export function Chip({ children, count, showZero = false, muted = false, active 
           className="chip__x"
           role={editing ? 'button' : undefined}
           aria-hidden={!editing}
-          aria-label={`Удалить ${folder.scope === 'tasks' ? 'сборник' : 'папку'} «${typeof children === 'string' ? children : ''}»`}
+          aria-label={`Удалить сборник «${typeof children === 'string' ? children : ''}»`}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();

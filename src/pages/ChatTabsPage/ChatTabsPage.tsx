@@ -1,3 +1,10 @@
+import { OptionSwitch, OptionTitle } from '../../components/RowIcon/OptionRow';
+import Shield from '../../assets/icons/solar/shield-keyhole.svg?react';
+import Smile from '../../assets/icons/solar/smile-circle.svg?react';
+import Bookmark from '../../assets/icons/solar/bookmark.svg?react';
+import Folder from '../../assets/icons/solar/folder-move.svg?react';
+import Text from '../../assets/icons/solar/align-left.svg?react';
+import Calendar from '../../assets/icons/solar/calendar-date.svg?react';
 import { RowIcon } from '../../components/RowIcon/RowIcon';
 import { Frame } from '../../components/Frame/Frame';
 import { LineInput } from '../../components/LineInput/LineInput';
@@ -114,7 +121,7 @@ export function ChatTabsPage({ chatId }: { chatId: string }) {
                   }} onPointerDown={(e) => grab(e, id)}>
                     <Grip />
                   </span>
-                  <RowIcon className="ctabs__icon" name={id} value={shown}><Icon /></RowIcon>
+                  <RowIcon className="option-icon" name={tabOptions(tabs, id).kind} value={shown}><Icon /></RowIcon>
                   <button type="button" onClick={() => setEditing(id)} aria-label={`Настроить раздел «${label(id)}»`} className={`ctabs__edit fs-row__name${shown ? '' : ' ctabs__name--off'}`}><span>{label(id)}</span><IconCaseEdit /></button>
                   <span className="ctabs__switch">
                     {id === ALWAYS_SHOWN ? <span className="ctabs__always">Всегда</span> :
@@ -192,21 +199,21 @@ function TabEditor({ chatId, id, onClose }: { chatId: string; id: SectionId | 'n
     </label>
     {duplicate && <p className="ctabs__hint" role="alert">Это название уже занято. Выберите другое.</p>}
     {type === 'notes' && <>
-      <div className="ctabs__option">Иконка<Switch checked={icons} onChange={setIcons} label="Иконка" /></div>
+      <OptionSwitch name="icons" icon={<Smile />} checked={icons} onChange={setIcons} label="Иконка" />
       {!icons && <p className="ctabs__hint">В списке останутся название и текст.{tags && ' Метки доступны в поиске и внутри записи.'}</p>}
-      <div className="ctabs__option">Метка<Switch checked={tags} onChange={setTags} label="Метка" /></div>
-      <div className="ctabs__option">Сборник<Switch checked={collections} onChange={setCollections} label="Сборник" /></div>
+      <OptionSwitch name="tags" icon={<Bookmark />} checked={tags} onChange={setTags} label="Метка" />
+      <OptionSwitch name="folders" icon={<Folder />} checked={collections} onChange={setCollections} label="Сборник" />
     </>}
-    {type === 'info' && <div className="ctabs__option">Начало текста<Switch checked={previews} onChange={setPreviews} label="Начало текста" /></div>}
+    {type === 'info' && <OptionSwitch name="previews" icon={<Text />} checked={previews} onChange={setPreviews} label="Начало текста" />}
     {(type === 'notes' || type === 'info') &&
-      <div className="ctabs__option">Дата изменения<Switch checked={dates} onChange={setDates} label="Дата изменения" /></div>}
+      <OptionSwitch name="dates" icon={<Calendar />} checked={dates} onChange={setDates} label="Дата изменения" />}
     {type === 'notes' && <>
-      <h3>Количество строк текста</h3>
+      <h3 className="option-row"><OptionTitle name="lines" icon={<Text />} label="Количество строк текста" /></h3>
       <div className="ctabs__types ctabs__lines" role="group" aria-label="Количество строк текста">
         {NOTE_LINES.map(n => <button type="button" key={n} aria-pressed={lines === n}
           onClick={() => setLines(n)}>{n === 'full' ? 'Полная запись' : n}</button>)}
       </div>
-      <h3>Приватность</h3>
+      <h3 className="option-row"><OptionTitle name="shield" icon={<Shield />} label="Приватность" /></h3>
       <div className="ctabs__types" role="group" aria-label="Приватность">
         <button type="button" aria-pressed={privacy === 'private'} onClick={() => setPrivacy('private')}>Только я</button>
         <button type="button" aria-pressed={privacy === 'shared'} onClick={() => setPrivacy('shared')}>Я и собеседник</button>

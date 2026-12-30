@@ -246,7 +246,7 @@ export function SendSheet(delivery: DeliveryProps) {
               return <li key={r.id} className="send-row">{content}{action(r.id)}</li>;
             })}
           </ul>
-          {shown.length === 0 && (q ? <ChatEmpty scene="search" title="Никого не нашли" /> : <p className="send-empty">В этой папке нет доступных чатов</p>)}
+          {shown.length === 0 && (q ? <ChatEmpty scene="search" title="Никого не нашли" /> : <p className="send-empty">В этом сборнике нет доступных чатов</p>)}
         </>
       ),
     };
@@ -262,7 +262,7 @@ export function SendSheet(delivery: DeliveryProps) {
       }}
         panelRef={sheet} withTabs
         dock={{ id: dockId, node: <SendDock id={dockId} delivery={delivery} deferLeave={deferLeave} copy={copy} share={share} notice={notice} /> }}>
-        <RecipientPager label="Папки чатов" placeholder={isWhiteBackground() ? 'Поиск диалогов' : 'Поиск чатов'} query={query} onQuery={setQuery}
+        <RecipientPager label="Сборники чатов" placeholder={isWhiteBackground() ? 'Поиск диалогов' : 'Поиск чатов'} query={query} onQuery={setQuery}
           pages={pages} index={index} onIndexChange={tab => setFolder(sections[tab].id)}
           intro={note && <p className="send-tools__note" role="status">{note}</p>}>
           {sections.map(({ id, name, color, ink }, tab) => (

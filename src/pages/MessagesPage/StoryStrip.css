@@ -20,17 +20,9 @@
   inset: 0;
 }
 
-.story-toggle + h1, .story-strip {
+.story-strip {
   /* Сначала миниатюры спускаются ниже заголовка, затем расходятся по горизонтали. */
   --spread: clamp(0, calc((var(--unfold, 0) - .3) / .7), 1);
-}
-
-.story-toggle + h1 {
-  pointer-events: none;
-  translate: calc(-1 * (var(--stack-size) + var(--space-2)) * var(--spread)) 0;
-}
-
-.story-strip {
   --unfold: 0;
   --fold: calc(1 - var(--unfold));
   --portrait: var(--space-16);

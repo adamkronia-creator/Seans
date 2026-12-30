@@ -68,7 +68,7 @@ import { reducedMotion } from '../../utils/swipe';
 import { normalize } from '../../utils/ruText';
 import './LibraryPage.css';
 import './LibraryPage.pm.css';
-import { useSectionSettings, type CatalogLayout } from '../../data/sectionSettings';
+import { useSectionSettings, type CatalogLayout, type SectionSettings } from '../../data/sectionSettings';
 import '../../components/TestSettings/TaskHeader.css';
 import './Catalog.css';
 import './CatalogMotion.css';
@@ -114,10 +114,9 @@ const wholeCatalog = (id: Section) => id === 'all' || id === FAVORITES;
 /** Что написано там, где нет ничего и нет ни запроса, ни фильтров: зависит от раздела (заголовок и пояснение) */
 function emptyText(marks: Marks, whole: boolean, task: boolean): { title: string; text: string } {
   if (marks.favorites) return { title: 'В избранном пусто', text: 'Отмечайте сердечком нужные материалы — они появятся здесь.' };
-  if (task && !whole) return { title: 'Сборник пуст', text: 'Удерживайте название сборника и выберите «Настроить сборник», чтобы добавить задания.' };
   return whole
     ? { title: 'Пока пусто', text: 'Материалов здесь пока нет.' }
-    : { title: 'Папка пуста', text: 'Чтобы добавить, удерживайте название папки и выберите «Настроить папку».' };
+    : { title: 'Сборник пуст', text: `Удерживайте название сборника и выберите «Настроить сборник», чтобы добавить ${task ? 'задания' : 'тесты'}.` };
 }
 
 const whereText = (m: Marks) => (m.favorites ? 'Среди избранного' : '');
@@ -125,7 +124,7 @@ const whereText = (m: Marks) => (m.favorites ? 'Среди избранного'
 /** Порция карточек: длинный каталог показывается по мере прокрутки, а не весь сразу */
 const STEP = 30;
 
-interface ListProps {
+interface ListProps extends Pick<SectionSettings, 'avatarSize' | 'tileColumns' | 'descriptions'> {
   searchRow?: ReactNode;
   section: Section;
   scrollPositions: Map<Section, number>;
@@ -149,7 +148,6 @@ interface ListProps {
   onSetFavorites: LibraryPageProps['onSetFavorites'];
   selecting: boolean;
   catalogLayout: CatalogLayout;
-  descriptions: boolean;
 }
 
 /** Страница пейджера: выбранные фильтры и пояснения над карточками, карточки или пустая выдача; у каждой страницы своя прокрутка */
@@ -205,7 +203,9 @@ function LibraryList(p: ListProps) {
   const setFavorites = p.onSetFavorites;
 
   const cards = (
-    <ul ref={rows} data-list-size={p.catalogLayout === 'list' ? 'large' : undefined} className={`library-page__list${feed ? ' library-page__list--cards catalog-cards' : tiles ? ' catalog-test-tiles' : ' catalog-list chat-list'}`}>
+    <ul ref={rows} data-list-size={p.catalogLayout === 'list' ? p.avatarSize : undefined}
+      data-columns={tiles ? p.tileColumns : undefined}
+      className={`library-page__list${feed ? ' library-page__list--cards catalog-cards' : tiles ? ' catalog-test-tiles' : ' catalog-list chat-list'}`}>
       {listing.ids.slice(0, shown).map((id) => {
         const entry = catalog.byId.get(id);
         if (!entry) return null;
@@ -312,7 +312,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const [expanded, setExpanded] = useState<string | null>(null);
   const root = useRef<HTMLElement>(null);
   const scope = kind === 'test' ? 'tests' : 'tasks';
-  const { layout: preferredLayout, descriptions } = useSectionSettings(scope);
+  const { layout: preferredLayout, descriptions, avatarSize, tileColumns } = useSectionSettings(scope);
   const layout = useCatalogLayout(root, preferredLayout);
   const [section, setSection] = useState<Section>('all');
   // Пока страницы ведёт палец, чипс подсвечивает ту, что ближе к положению; отпустили — выбранный раздел
@@ -470,7 +470,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   useLayoutEffect(() => {
     if (searching) return;
     syncCatalogScroll(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .library-page__page') ?? null);
-  }, [order, resetKey, layout, sel.selecting, searching, syncCatalogScroll]);
+  }, [order, resetKey, layout, avatarSize, tileColumns, sel.selecting, searching, syncCatalogScroll]);
   // Пока идёт выбор, нажатие на строку выделяет её, а не открывает
   const tap = useCallback(
     (item: LibraryItem, origin: HTMLElement) => {
@@ -534,10 +534,12 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
             selecting={sel.selecting}
             catalogLayout={layout}
             descriptions={descriptions}
+            avatarSize={avatarSize}
+            tileColumns={tileColumns}
           />
         ),
       })),
-    [inList, searching, index, searchPlaceholder, openSearch, sections, catalog, bases, everything, listings, q, query, labels, favorites, recent, tokens, resetKey, tap, relax, kind, pinned, sel.ids, sel.toggle, sel.selecting, layout, descriptions, onSetFavorites],
+    [inList, searching, index, searchPlaceholder, openSearch, sections, catalog, bases, everything, listings, q, query, labels, favorites, recent, tokens, resetKey, tap, relax, kind, pinned, sel.ids, sel.toggle, sel.selecting, layout, descriptions, avatarSize, tileColumns, onSetFavorites],
   );
 
   const onDrag = useCallback(

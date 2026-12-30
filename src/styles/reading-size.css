@@ -13,9 +13,9 @@
 }
 
 .prefs-sample.test-document,
-:root[data-size-tests] :is([data-catalog='tests'] .library-page__list,
+:root[data-size-tests] :is([data-catalog='tests'] .library-page__list:not([data-list-size="small"], [data-list-size="medium"]),
   .test-document:not(.task-document) :is(.test-settings__scroll:not(.test-feed__page), [data-feed-part])),
-:root[data-size-tasks] :is([data-catalog='tasks'] .library-page__list,
+:root[data-size-tasks] :is([data-catalog='tasks'] .library-page__list:not([data-list-size="small"], [data-list-size="medium"]),
   .task-document :is(.test-settings__scroll:not(.test-feed__page), [data-feed-part])),
 :root[data-size-chats] :is(.messages--dialogs [data-list-size="large"] .chat-item__body, .chat__messages, .chat .composer) {
   --font-size-md: calc(16px + var(--reading-delta));
@@ -41,12 +41,7 @@
   --type-list-preview: var(--type-help);
 }
 
-/* По мере увеличения текста оставляем больше места для подписи на плитке. */
-:root[data-size-tests] [data-catalog='tests'] .library-page__list.catalog-test-tiles:not(:empty),
-:root[data-size-tasks] [data-catalog='tasks'] .library-page__list.catalog-test-tiles:not(:empty) {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(30%, var(--font-size-sm) * 7.5)), 1fr));
-}
-
+/* Подпись помещается в выбранные две или три колонки даже при увеличенном тексте. */
 :root[data-size-tests] [data-catalog='tests'] .catalog-test-tiles .test-tile__badge,
 :root[data-size-tasks] [data-catalog='tasks'] .catalog-test-tiles .test-tile__badge {
   max-width: 100%;

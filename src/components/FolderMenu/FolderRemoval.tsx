@@ -15,7 +15,7 @@ interface RemovalProps {
 }
 
 export function FolderRemoval({ scope, name, onConfirm, onClose }: RemovalProps & { scope: FolderScope }) {
-  const title = scope === 'tasks' ? 'Удалить сборник?' : 'Удалить папку?';
+  const title = 'Удалить сборник?';
   return <ConfirmSheet title={title} text={removeFolderText(scope, name)} confirm="Удалить" danger onConfirm={onConfirm} onClose={onClose} />;
 }
 

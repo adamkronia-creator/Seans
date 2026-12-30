@@ -31,7 +31,7 @@ export type FolderPaint = Pick<Folder, 'color' | 'ink' | 'badge' | 'badgeInk'>;
 
 /** Название папки не длиннее: чипсы стоят в один ряд, а длинное название съест его целиком */
 export const FOLDER_NAME_MAX = 16;
-export const NEW_FOLDER_NAME = 'Новая папка';
+export const NEW_FOLDER_NAME = 'Новый сборник';
 
 /** И в настройках, и в диалогах показываем число непрочитанных чатов, а не сообщений. */
 export function unreadInFolder(chats: readonly Chat[], folder: Folder) {
@@ -159,7 +159,7 @@ export function createFolder(scope: FolderScope): string {
   const id = `folder-${serial}`;
   fresh.add(id);
   sectionOrder[scope] = [...sectionOrder[scope], id];
-  commit(scope, [...state[scope], { id, name: scope === 'tasks' ? 'Новый сборник' : NEW_FOLDER_NAME, ids: [], muted: false }]);
+  commit(scope, [...state[scope], { id, name: NEW_FOLDER_NAME, ids: [], muted: false }]);
   return id;
 }
 

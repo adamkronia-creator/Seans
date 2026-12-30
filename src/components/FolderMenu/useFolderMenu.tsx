@@ -97,23 +97,23 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
   if (menu && !folder) {
     const id = menu.id;
     items = [
-      { key: 'edit', label: scope === 'tasks' ? 'Настроить сборник' : 'Настроить папку', Icon: Settings, run: () => navigate(folderPath(id)) },
+      { key: 'edit', label: 'Настроить сборник', Icon: Settings, run: () => navigate(folderPath(id)) },
       ...(id === 'all' ? [
-        { key: 'manage', label: scope === 'tasks' ? 'Настроить сборники' : 'Настроить папки', Icon: Settings, run: () => navigate('/folders') },
-        { key: 'create', label: scope === 'tasks' ? 'Создать сборник' : 'Создать папку', Icon: IconPlusLine, run: () => navigate(folderPath(createFolder(scope))) },
+        { key: 'manage', label: 'Настроить сборники', Icon: Settings, run: () => navigate('/folders') },
+        { key: 'create', label: 'Создать сборник', Icon: IconPlusLine, run: () => navigate(folderPath(createFolder(scope))) },
       ] : []),
       ...reorder,
     ];
   } else if (folder) {
     items = [
-      { key: 'edit', label: scope === 'tasks' ? 'Настроить сборник' : 'Настроить папку', Icon: Settings, run: () => navigate(folderPath(folder.id)) },
+      { key: 'edit', label: 'Настроить сборник', Icon: Settings, run: () => navigate(folderPath(folder.id)) },
       ...(scope === 'chats'
         ? [
             {
               key: 'mute',
               label: folder.muted ? 'Вкл. уведомления' : 'Откл. уведомления',
               Icon: folder.muted ? IconBellOn : IconBellOff,
-              run: () => say(toggleFolderMuted(scope, folder.id) ? `Уведомления папки «${folder.name}» выключены` : `Уведомления папки «${folder.name}» включены`),
+              run: () => say(toggleFolderMuted(scope, folder.id) ? `Уведомления сборника «${folder.name}» выключены` : `Уведомления сборника «${folder.name}» включены`),
             },
           ]
         : []),
@@ -133,7 +133,7 @@ export function useFolderMenu(scope: FolderScope): { open: (id: string, chip: HT
           name={sheet.folder.name}
           onConfirm={() => {
             deleteFolder(scope, sheet.folder.id);
-            say(scope === 'tasks' ? `Сборник «${sheet.folder.name}» удалён` : `Папка «${sheet.folder.name}» удалена`);
+            say(`Сборник «${sheet.folder.name}» удалён`);
             setSheet(null);
           }}
           onClose={() => setSheet(null)}

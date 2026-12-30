@@ -123,8 +123,8 @@ const ChatList = memo(function ChatList({
       {searchRow}
       <ChatEmpty
         scene={view ? 'search' : folderId ? 'archive' : 'message'}
-        title={view ? 'Ничего не найдено' : folderId ? 'В папке пока нет чатов' : 'Пока нет чатов'}
-        text={view ? (folderId ? 'В этой папке нет подходящих чатов.' : 'Попробуйте поискать по имени или по тексту последнего сообщения.') : undefined}
+        title={view ? 'Ничего не найдено' : folderId ? 'В сборнике пока нет чатов' : 'Пока нет чатов'}
+        text={view ? (folderId ? 'В этом сборнике нет подходящих чатов.' : 'Попробуйте поискать по имени или по тексту последнего сообщения.') : undefined}
       >
         {view ? (
           <button type="button" className="messages__empty-action" onClick={folderId ? onSearchEverywhere : onClearQuery}>

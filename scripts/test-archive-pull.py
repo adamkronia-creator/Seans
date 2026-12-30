@@ -45,6 +45,11 @@ def check(page, base, compact=False):
     expect(row).to_have_css('height', '0px')
     expect(top.locator('.chats-header__archive')).to_have_count(0)
     page.evaluate('document.fonts.ready')
+    title = top.locator('[data-section-header] h1').bounding_box()
+    button = toggle.bounding_box()
+    assert title['x'] == 16 and title['x'] + title['width'] + 8 == button['x']
+    face = strip.locator('.story-portrait[data-stack]').first.bounding_box()
+    assert abs(face['x'] - button['x']) < 1, (face, button)
     height = row.locator('.chat-item').evaluate('el => el.offsetHeight')
     opened = f'{height}px'
     stories = strip.locator('.story-rail').evaluate('el => el.offsetHeight')
@@ -78,7 +83,7 @@ def check(page, base, compact=False):
     if not compact:
         page.wait_for_timeout(5200)
         expect(strip).to_have_css('height', expanded)
-    assert top.locator('[data-section-header] h1').bounding_box()['x'] == 16
+    assert top.locator('[data-section-header] h1').bounding_box() == title
     maxim = strip.locator('.story-link').filter(has_text='Максим')
     maxim.tap()
     expect(top.locator('.story-view')).to_contain_text('Сегодня впервые за месяц выспался.')

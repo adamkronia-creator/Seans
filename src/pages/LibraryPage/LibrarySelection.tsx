@@ -125,7 +125,7 @@ export function useLibrarySelection(o: Options) {
         <button
           type="button"
           className="chats-header__action"
-          aria-label={o.scope === 'tasks' ? 'Добавить в сборник' : 'Добавить в папку'}
+          aria-label="Добавить в сборник"
           aria-haspopup="menu"
           onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
         >
@@ -143,9 +143,9 @@ export function useLibrarySelection(o: Options) {
       Icon: IconFolderPlus,
       run: () => {
         const added = ids.filter(id => !f.ids.includes(id));
-        if (!added.length) return o.say(`Все выбранные материалы уже в ${o.scope === 'tasks' ? 'сборнике' : 'папке'} «${f.name}»`);
+        if (!added.length) return o.say(`Все выбранные материалы уже в сборнике «${f.name}»`);
         setFolderItems(o.scope, f.id, [...f.ids, ...added]);
-        done(`Добавлено в ${o.scope === 'tasks' ? 'сборник' : 'папку'} «${f.name}»: ${count(added.length)}`);
+        done(`Добавлено в сборник «${f.name}»: ${count(added.length)}`);
       },
     }));
     const sendable = picked.filter(o.canSend);
@@ -160,8 +160,9 @@ export function useLibrarySelection(o: Options) {
         {menu && (
           <ChipMenu
             anchor={menu.rect}
+            label="Выберите сборник"
             opener={menu.opener}
-            items={folderItems.length ? folderItems : [{ key: 'none', label: o.scope === 'tasks' ? 'Сборников пока нет' : 'Папок пока нет', Icon: IconFolderPlus, run: () => o.say(o.scope === 'tasks' ? 'Чтобы создать сборник, удерживайте «Все»' : 'Создайте папку: удерживайте чипс «Все»') }]}
+            items={folderItems.length ? folderItems : [{ key: 'none', label: 'Сборников пока нет', Icon: IconFolderPlus, run: () => o.say('Чтобы создать сборник, удерживайте «Все»') }]}
             onClose={() => setMenu(null)}
           />
         )}

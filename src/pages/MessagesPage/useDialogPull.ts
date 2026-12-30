@@ -31,8 +31,7 @@ export function useDialogPull(root: RefObject<HTMLElement>, enabled: boolean, in
     const strip = screen.querySelector<HTMLElement>('.story-strip');
     const rail = strip?.querySelector<HTMLElement>('.story-rail');
     const toggle = screen.querySelector<HTMLButtonElement>('.story-toggle');
-    const heading = toggle?.parentElement;
-    if (!list || !strip || !rail || !toggle || !heading) return;
+    if (!list || !strip || !rail || !toggle) return;
     const row = list.querySelector<HTMLButtonElement>('.pull-archive');
     const content = row?.querySelector<HTMLElement>('.chat-item');
 
@@ -57,7 +56,6 @@ export function useDialogPull(root: RefObject<HTMLElement>, enabled: boolean, in
       const progress = String(stories ? visible / stories : 0);
       strip.style.height = visible + 'px';
       strip.style.setProperty('--unfold', progress);
-      heading.style.setProperty('--unfold', progress);
       const expanded = stories > 0 && visible === stories;
       if (expanded !== strip.hasAttribute('data-open')) {
         strip.toggleAttribute('data-open', expanded);

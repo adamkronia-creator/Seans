@@ -1,0 +1,34 @@
+/* Геометрия переключателей на экране настройки теста и задания. */
+.option-row {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--size-bar);
+  padding-block: var(--space-3);
+  font: var(--type-body);
+  color: var(--text-primary);
+  text-align: start;
+}
+
+:is(label, button).option-row { cursor: pointer; }
+.option-row + .option-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto calc(-1 * var(--card-pad));
+  height: var(--hairline);
+  background: var(--divider);
+}
+
+.option-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.option-title small { display: block; font: var(--type-help); color: var(--text-secondary); margin-top: var(--space-1); }
+.option-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  font-size: var(--size-icon-lg);
+}
+.option-icon > svg:last-child { width: 100%; height: 100%; }

@@ -25,10 +25,10 @@ import './FoldersPage.css';
 
 export const foldersPath = '/folders';
 
-const TEXTS: Record<FolderScope, { title: string; all: string; lead: string }> = {
-  chats: { title: 'Порядок папок', all: 'Все чаты', lead: 'Вы можете создать папки с нужными чатами и переключаться между ними.' },
-  tests: { title: 'Порядок папок', all: 'Все тесты', lead: 'Вы можете создавать папки с выбранными тестами для комфортного поиска и навигации в библиотеке.' },
-  tasks: { title: 'Порядок сборника', all: 'Все задания', lead: 'Создавайте папки с материалами, чтобы сделать поиск и навигацию в библиотеке комфортнее' },
+const TEXTS: Record<FolderScope, { all: string; lead: string }> = {
+  chats: { all: 'Все чаты', lead: 'Объединяйте чаты в сборники и переключайтесь между ними в диалогах.' },
+  tests: { all: 'Все тесты', lead: 'Объединяйте тесты в сборники, чтобы быстрее находить их в библиотеке.' },
+  tasks: { all: 'Все задания', lead: 'Объединяйте задания в сборники, чтобы быстрее находить их в библиотеке.' },
 };
 
 /** Рекомендованные папки чатов, как в Telegram: название, пояснение и состав на момент добавления */
@@ -48,8 +48,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
   const text = TEXTS[scope];
   // Рекомендуются только те, которых в ряду ещё нет (по названию)
   const taken = new Set(folders.map((f) => f.name.trim().toLowerCase()));
-  const collection = scope === 'tasks';
-  const suggestions = collection ? TASK_RECOMMENDED : scope === 'chats' ? RECOMMENDED : TEST_RECOMMENDED;
+  const suggestions = scope === 'tasks' ? TASK_RECOMMENDED : scope === 'chats' ? RECOMMENDED : TEST_RECOMMENDED;
   const recommended = suggestions.filter((r) => !taken.has(r.name.toLowerCase()));
   const [menu, setMenu] = useState<{ folder: Folder; rect: DOMRect; opener: HTMLElement } | null>(null);
   const [asking, setAsking] = useState<Folder | null>(null);
@@ -110,7 +109,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
 
   const items: ChipMenuItem[] = menu
     ? [
-        { key: 'edit', label: collection ? 'Настроить сборник' : 'Настроить папку', Icon: Settings, run: () => navigate(folderPath(menu.folder.id)) },
+        { key: 'edit', label: 'Настроить сборник', Icon: Settings, run: () => navigate(folderPath(menu.folder.id)) },
         { key: 'delete', gap: true, label: 'Удалить', Icon: IconTrash, danger: true, run: () => setAsking(menu.folder) },
       ]
     : [];
@@ -118,14 +117,14 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
   return (
     <section className="fp fs collection-page test-document task-document">
       {!asking && <FolderDone />}
-      <CollectionHeader title={collection ? 'Настройка сборников' : 'Настройка папок'} />
+      <CollectionHeader title="Настройка сборников" />
       <div className="fp__scroll">
         <CollectionIntro><p>{text.lead}</p></CollectionIntro>
 
         {/* Блок сворачивается по высоте, когда принята последняя рекомендация (Collapse держит прежнее содержимое, пока уходит) */}
         <Collapse open={recommended.length > 0} gap="var(--document-gap)">
           {recommended.length > 0 && (
-            <CollectionPanel title={collection ? 'Рекомендованные сборники' : 'Рекомендованные папки'}>
+            <CollectionPanel title="Рекомендованные сборники">
               <ul ref={recList} className="collection-rows">
                 {recommended.map((r) => (
                   <li key={r.name} className="fs-rec" data-row={r.name}>
@@ -136,7 +135,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
                     <button
                       type="button"
                       className="fs-rec__add"
-                      aria-label={`Добавить ${collection ? 'сборник' : 'папку'} «${r.name}»`}
+                      aria-label={`Добавить сборник «${r.name}»`}
                       onClick={() =>
                         addFolderWith(
                           scope,
@@ -154,7 +153,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
           )}
         </Collapse>
 
-        <CollectionPanel title={text.title}>
+        <CollectionPanel title="Порядок сборников">
           <ul ref={list} className="collection-rows">
             {sections.map((id) => {
               const folder = folders.find((item) => item.id === id);
@@ -182,7 +181,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
                     <button
                       type="button"
                       className="fs-row__more"
-                      aria-label={`Меню ${collection ? 'сборника' : 'папки'} «${folder.name}»`}
+                      aria-label={`Меню сборника «${folder.name}»`}
                       onClick={(e) => setMenu({ folder, rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
                     >
                       <span />
@@ -198,7 +197,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
                 <span className="fs-row__plus" aria-hidden="true">
                   <IconPlusLine />
                 </span>
-                {collection ? 'Создать сборник' : 'Создать папку'}
+                Создать сборник
               </button>
             </li>
           </ul>

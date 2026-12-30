@@ -237,7 +237,7 @@ function Directory({ contacts, chosen, onPick, empty, children }: {
             <SwipePager key={order} index={index} autoHeight animateHeight boundedSwipe
               onIndexChange={i => setFolder(tabs[i].key)} onPosition={onPosition}
               header={
-                <div className="screen-header__chips nc-folders" ref={row} role="group" aria-label="Папки контактов">
+                <div className="screen-header__chips nc-folders" ref={row} role="group" aria-label="Сборники контактов">
                   <span className="chips-pill" aria-hidden="true" />
                   {tabs.map(({ key, label, items }, i) => (
                     <Chip key={key} count={items.length} paint={chipGreen} follow active={i === index} onClick={() => setFolder(key)}>{label}</Chip>

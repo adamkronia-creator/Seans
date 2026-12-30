@@ -48,6 +48,35 @@ interface LibraryCardProps {
   onLongPress?: (test: LibraryItem) => void;
 }
 
+/** В настройках та же строка без интерактивных кнопок. */
+export function MaterialRowContent({ test, preview, action, marks }: {
+  test: LibraryItem;
+  preview?: string | false;
+  action?: ReactNode;
+  marks?: ReactNode;
+}) {
+  return (
+    <div className="chat-item__button">
+      {action}
+      <span className="avatar test-card__avatar">
+        <LoadingImage className="avatar__img test-card__icon" src={materialAvatar(test)} alt="" loading="lazy" decoding="async" />
+      </span>
+      {action && <ChatItemCheck />}
+      <span className="chat-item__body">
+        <span className="chat-item__row chat-item__row--top">
+          <span className="chat-item__title">
+            <span className="chat-item__name test-card__title">{test.title}</span>
+            {marks}
+          </span>
+        </span>
+        {preview && <span className="chat-item__row chat-item__row--bottom">
+          <span className="chat-item__preview test-card__description">{preview}</span>
+        </span>}
+      </span>
+    </div>
+  );
+}
+
 /** Материал в списке, ленте или сетке. Кнопка избранного действует независимо от открытия материала. */
 export function LibraryCard({ test, layout, hasVariant, cover, coverBadge, description, favorite, onFavoriteChange, selecting, onClick, facts, pinned = false, selected = false, onLongPress }: LibraryCardProps) {
   const { handlers, swallow } = useLongPress(onLongPress ? () => onLongPress(test) : undefined);
@@ -69,26 +98,13 @@ export function LibraryCard({ test, layout, hasVariant, cover, coverBadge, descr
     const preview = description ?? test.catalogDescription ?? test.description;
     return (
       <li className={`lib-card chat-item${selected ? ' lib-card--selected chat-item--selected' : ''}${!preview ? ' chat-item--private' : ''}`} data-item={test.id}>
-        <div className="chat-item__button">
-          <button className="test-card catalog-row__open" aria-label={test.title} {...openProps} />
-          <span className="avatar test-card__avatar">
-            <LoadingImage className="avatar__img test-card__icon" src={materialAvatar(test)} alt="" loading="lazy" decoding="async" />
-          </span>
-          <ChatItemCheck />
-          <span className="chat-item__body">
-            <span className="chat-item__row chat-item__row--top">
-              <span className="chat-item__title">
-                <span className="chat-item__name test-card__title">{test.title}</span>
-                {heart}
-                {pinned && <ChatItemPin label="Закреплено" />}
-                {hasVariant && <Variant className="chat-item__mark lib-task-variant" role="img" aria-label="Есть свой вариант" />}
-              </span>
-            </span>
-            {preview && <span className="chat-item__row chat-item__row--bottom">
-              <span className="chat-item__preview test-card__description">{preview}</span>
-            </span>}
-          </span>
-        </div>
+        <MaterialRowContent test={test} preview={preview}
+          action={<button className="test-card catalog-row__open" aria-label={test.title} {...openProps} />}
+          marks={<>
+            {heart}
+            {pinned && <ChatItemPin label="Закреплено" />}
+            {hasVariant && <Variant className="chat-item__mark lib-task-variant" role="img" aria-label="Есть свой вариант" />}
+          </>} />
       </li>
     );
   }

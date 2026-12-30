@@ -50,8 +50,8 @@ export function ChatsHeader({
         <div key="main" data-section-header={!leading || undefined} className={`nav-row chats-header__top task-pass-header__row${back ? ' chats-header__top--back' : ''}`}>
           {leading}
           <div className="chats-header__task-heading">
-            {stories && <button type="button" className="story-toggle" aria-label="Истории" aria-expanded="false" data-no-press />}
             <h1 className="task-pass-header__title">{heading}</h1>
+            {stories && <button type="button" className="story-toggle" aria-label="Истории" aria-expanded="false" data-no-press />}
             {status && <span className="chats-header__status">{status}</span>}
           </div>
           <div className="task-pass-header__trailing">

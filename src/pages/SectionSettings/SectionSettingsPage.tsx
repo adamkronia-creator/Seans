@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ThemePicker } from '../../components/BackgroundControls/ThemePicker';
 import { ConfirmSheet } from '../../components/Frame/Frame';
-import { Switch } from '../../components/Switch/Switch';
+import { OptionSwitch, OptionTitle } from '../../components/RowIcon/OptionRow';
+import { MaterialRowContent } from '../../components/LibraryCard/LibraryCard';
+import { LIBRARY, TASK_LIBRARY } from '../../data/library';
+import Avatar from '../../assets/icons/solar/user-rounded.svg?react';
 import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import Next from '../../assets/icons/solar/alt-arrow-right.svg?react';
 import Eye from '../../assets/icons/solar/eye.svg?react';
@@ -13,7 +16,7 @@ import More from '../../assets/icons/solar/menu-dots-vertical.svg?react';
 import Restart from '../../assets/icons/solar/restart.svg?react';
 import { ReadingSample } from './ReadingSample';
 import type { FolderScope } from '../../data/folders';
-import { defaults, maxSize, minSize, updateSectionSettings, useSectionSettings } from '../../data/sectionSettings';
+import { avatarSizes, type AvatarSize, type SectionSettings, defaults, maxSize, minSize, updateSectionSettings, useSectionSettings } from '../../data/sectionSettings';
 import { navigate } from '../../router';
 import { useLayer } from '../../utils/layer';
 import { useSwipeBack } from '../../utils/swipeBack';
@@ -40,12 +43,44 @@ function SizePicker({ scope, size }: { scope: FolderScope; size: number }) {
   );
 }
 
-function RowTitle({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+function CatalogOptions({ scope, prefs }: { scope: 'tests' | 'tasks'; prefs: SectionSettings }) {
+  if (prefs.layout === 'feed') return null;
+  if (prefs.layout === 'tiles') return (
+    <div className="option-row prefs-columns">
+      <OptionTitle name="tileColumns" label="Плиток в ряду" icon={
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+          {[2, 13].map(x => [2, 13].map(y => <rect key={x + '-' + y} x={x} y={y} width="9" height="9" rx="2.5" />))}
+        </svg>
+      } />
+      <div className="prefs-choices" role="group" aria-label="Плиток в ряду">
+        {([2, 3] as const).map(tileColumns => (
+          <button key={tileColumns} type="button" aria-pressed={prefs.tileColumns === tileColumns}
+            onClick={() => updateSectionSettings(scope, { tileColumns })}>{tileColumns}</button>
+        ))}
+      </div>
+    </div>
+  );
+
+  const example = scope === 'tests' ? LIBRARY[0] : TASK_LIBRARY[0];
   return (
-    <>
-      <span className="prefs-icon" aria-hidden="true">{icon}</span>
-      <span className="prefs-title">{children}</span>
-    </>
+    <div className="prefs-avatar">
+      <div className="option-row">
+        <OptionTitle name="avatarSize" label="Размер аватарок" icon={<Avatar />} />
+      </div>
+      <div className="prefs-choices" role="group" aria-label="Размер аватарок">
+        {(Object.keys(avatarSizes) as AvatarSize[]).map(avatarSize => (
+          <button key={avatarSize} type="button" aria-pressed={prefs.avatarSize === avatarSize}
+            onClick={() => updateSectionSettings(scope, { avatarSize })}>{avatarSizes[avatarSize]} px</button>
+        ))}
+      </div>
+      <div className="prefs-list-sample" data-catalog={scope} aria-label="Пример строки" role="group">
+        <ul className="library-page__list catalog-list chat-list" data-list-size={prefs.avatarSize}>
+          <li className={`lib-card chat-item${prefs.descriptions ? '' : ' chat-item--private'}`}>
+            <MaterialRowContent test={example} preview={prefs.descriptions && (example.catalogDescription ?? example.description)} />
+          </li>
+        </ul>
+      </div>
+    </div>
   );
 }
 
@@ -71,10 +106,8 @@ export default function SectionSettingsPage({ scope, onBack }: { scope: FolderSc
 
   function toggle(key: 'descriptions' | 'previews' | 'unreadFirst', label: string, icon: ReactNode, note?: string) {
     return (
-      <label className="prefs-row" data-option={key}>
-        <RowTitle icon={icon}>{label}{note && <small>{note}</small>}</RowTitle>
-        <Switch label={label} checked={prefs[key]} onChange={value => updateSectionSettings(scope, { [key]: value })} />
-      </label>
+      <OptionSwitch name={key} icon={icon} label={label} note={note} checked={prefs[key]}
+        onChange={value => updateSectionSettings(scope, { [key]: value })} />
     );
   }
 
@@ -99,7 +132,8 @@ export default function SectionSettingsPage({ scope, onBack }: { scope: FolderSc
         ) : (
           <section className="prefs-card">
             <h2>{scope === 'tests' ? 'Вид тестов' : 'Вид заданий'}</h2>
-            <CatalogLayoutSwitch layout={prefs.layout} onLayout={layout => updateSectionSettings(scope, { layout })} />
+            <CatalogLayoutSwitch layout={prefs.layout} tileColumns={prefs.tileColumns} onLayout={layout => updateSectionSettings(scope, { layout })} />
+            <CatalogOptions scope={scope} prefs={prefs} />
             {prefs.layout !== 'tiles' && toggle('descriptions', 'Показывать описания', <Text />)}
           </section>
         )}
@@ -108,8 +142,8 @@ export default function SectionSettingsPage({ scope, onBack }: { scope: FolderSc
           <ThemePicker />
         </section>
         <section className="prefs-card" aria-label="Организация раздела">
-          <button type="button" className="prefs-row" data-option="folders" onClick={() => navigate('/folders')}>
-            <RowTitle icon={<Folder />}>{scope === 'tasks' ? 'Сборники заданий' : scope === 'tests' ? 'Папки тестов' : 'Папки чатов'}</RowTitle>
+          <button type="button" className="option-row" data-option="folders" onClick={() => navigate('/folders')}>
+            <OptionTitle name="folders" icon={<Folder />} label={scope === 'tasks' ? 'Сборники заданий' : scope === 'tests' ? 'Сборники тестов' : 'Сборники чатов'} />
             <Next aria-hidden="true" />
           </button>
         </section>

@@ -42,7 +42,7 @@ const IconBlock = () => (
 
 /**
  * Выбор чатов в списке (как в Telegram): долгое нажатие на строку включает выбор, дальше строки выбираются нажатием. В шапке вместо
- * заголовка крестик, число выбранных и кнопки — уведомления, архив, удалить, «ещё» (закрепить, в папку, очистить историю, заблокировать).
+ * заголовка крестик, число выбранных и кнопки — уведомления, архив, удалить, «ещё» (закрепить, в сборник, очистить историю, заблокировать).
  * После любого действия выбор снимается. «Избранное» не выбирается: у него нет ни архива, ни удаления.
  */
 export function useChatSelection(say: (text: string) => void, onArchive: (ids: string[]) => void) {
@@ -107,7 +107,7 @@ export function useChatSelection(say: (text: string) => void, onArchive: (ids: s
       },
       ...(place > 0 ? [{ key: 'up', label: 'Переместить выше', Icon: IconUp, run: () => movePinned(ids[0], -1) }] : []),
       ...(place >= 0 && place < pinned.length - 1 ? [{ key: 'down', label: 'Переместить ниже', Icon: IconDown, run: () => movePinned(ids[0], 1) }] : []),
-      { key: 'folder', label: 'Добавить в папку', Icon: IconFolderPlus, run: () => more('folder', menu?.opener ?? document.body) },
+      { key: 'folder', label: 'Добавить в сборник', Icon: IconFolderPlus, run: () => more('folder', menu?.opener ?? document.body) },
       { key: 'clear', label: 'Очистить историю', Icon: IconBroom, run: () => setAsk('clear') },
       ...(hasGroups
         ? []
@@ -130,7 +130,7 @@ export function useChatSelection(say: (text: string) => void, onArchive: (ids: s
       Icon: IconFolderPlus,
       run: () => {
         setFolderItems('chats', f.id, [...new Set([...f.ids, ...ids])]);
-        done(`Добавлено в папку «${f.name}»: ${count(n)}`);
+        done(`Добавлено в сборник «${f.name}»: ${count(n)}`);
       },
     }));
     return (
@@ -170,7 +170,7 @@ export function useChatSelection(say: (text: string) => void, onArchive: (ids: s
         <button type="button" className="chats-header__action" aria-label="Ещё" aria-haspopup="menu" onClick={(e) => more('more', e.currentTarget)}>
           <IconMore />
         </button>
-        {menu && screen && createPortal(<ChipMenu label={menu.kind === 'more' ? 'Действия с чатами' : 'Выберите папку'} width={Math.min(280, window.innerWidth - 32)} anchor={menu.rect} opener={menu.opener} items={menu.kind === 'more' ? moreItems : folderItems.length ? folderItems : [{ key: 'none', label: 'Папок пока нет', Icon: IconFolderPlus, run: () => say('Создайте папку: удерживайте чипс «Все»') }]} onClose={() => setMenu(null)} />, screen)}
+        {menu && screen && createPortal(<ChipMenu label={menu.kind === 'more' ? 'Действия с чатами' : 'Выберите сборник'} width={Math.min(280, window.innerWidth - 32)} anchor={menu.rect} opener={menu.opener} items={menu.kind === 'more' ? moreItems : folderItems.length ? folderItems : [{ key: 'none', label: 'Сборников пока нет', Icon: IconFolderPlus, run: () => say('Чтобы создать сборник, удерживайте «Все»') }]} onClose={() => setMenu(null)} />, screen)}
         {ask === 'delete' && (
           <RemoveSheet
             title={`Удалить ${count(n)}?`}

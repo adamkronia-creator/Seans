@@ -1,15 +1,21 @@
-:root[data-bg='white'] [data-symbol] {
+:root[data-bg='white'] [data-symbol],
+.option-icon[data-symbol] {
   --icon-from: #46c7fe;
   --icon-to: #1957df;
   --icon-glow: color-mix(in srgb, var(--row-start, var(--icon-from)), var(--row-end, var(--icon-to)));
-  &[data-symbol='phone'], &[data-symbol='tasks'] { --icon-from: #32db99; --icon-to: #00857d; }
+  &[data-symbol='folders'] { --icon-from: #ffb84c; --icon-to: #ef5515; }
+  &[data-symbol='unreadFirst'], &[data-symbol='dates'] { --icon-from: #ff8c91; --icon-to: #ed2764; }
+  &[data-symbol='avatarSize'], &[data-symbol='lines'] { --icon-from: #bd82ff; --icon-to: #6036e6; }
+  &[data-symbol='tileColumns'] { --icon-from: #35dcf7; --icon-to: #0767bd; }
+  &[data-symbol='previews'] { --icon-from: #50c8ff; --icon-to: #1762ef; }
+  &[data-symbol='descriptions'], &[data-symbol='phone'], &[data-symbol='tasks'] { --icon-from: #32db99; --icon-to: #00857d; }
   &[data-symbol='cake'], &[data-symbol='comment'] { --icon-from: #ff81bb; --icon-to: #ed3267; }
   &[data-symbol='badge'], &[data-symbol='tests'] { --icon-from: #cd83ff; --icon-to: #6542e8; }
   &[data-symbol='city'], &[data-symbol='notes'] { --icon-from: #ffb84c; --icon-to: #ee5416; }
   &[data-symbol='heart'], &[data-symbol='library'] { --icon-from: #ff9a76; --icon-to: #fa3561; }
   &[data-symbol='user'], &[data-symbol='info'] { --icon-from: #52dbea; --icon-to: #00719a; }
   &[data-symbol='about'] { --icon-from: #96a4ff; --icon-to: #5740d3; }
-  &[data-symbol='tag'] { --icon-from: #ed91ff; --icon-to: #b231aa; }
+  &[data-symbol='tag'], &[data-symbol='tags'] { --icon-from: #ed91ff; --icon-to: #b231aa; }
   &[data-symbol='at'] { --icon-from: #52bdff; --icon-to: #3651ef; }
   &[data-symbol='state'] { --icon-from: #ffc443; --icon-to: #f35b1b; }
   &[data-symbol='signature'] { --icon-from: #c28bff; --icon-to: #7136d8; }
@@ -19,14 +25,16 @@
   [fill='currentColor'] { fill: var(--field-stroke); }
 }
 
-:root[data-bg='white'] [data-pm] :is(.profile-symbol, .task-settings__panel .ts-row__icon[data-icon]) {
+:root[data-bg='white'] [data-pm] :is(.profile-symbol, .task-settings__panel .ts-row__icon[data-icon]),
+.option-icon[data-symbol] {
   --glow-strength: 48%;
   filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--icon-glow) var(--glow-strength), transparent));
   &[data-on='false'] { --glow-strength: 32%; }
   &[data-on='true'] { --glow-strength: 66%; }
 }
 
-:root[data-bg='white'] [data-pm] :is([data-symbol], .ts-row__icon[data-icon], .nc-actions .nc-icon) {
+:root[data-bg='white'] [data-pm] :is([data-symbol], .ts-row__icon[data-icon], .nc-actions .nc-icon),
+.option-icon[data-symbol] {
   @media (prefers-reduced-motion: no-preference) {
     transition: filter var(--dur-base) ease-out, opacity var(--dur-quick) ease-out, scale var(--dur-quick) var(--ease-ios);
   }

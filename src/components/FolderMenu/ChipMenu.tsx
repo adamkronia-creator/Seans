@@ -40,7 +40,7 @@ interface ChipMenuProps {
  * Плашка не выходит за колонку приложения, на широком экране не растягивается на всё окно. Закрывается нажатием мимо и Escape;
  * с клавиатуры: стрелки и Home/End ходят по пунктам, Tab уводит фокус дальше и закрывает меню.
  */
-export function ChipMenu({ anchor, opener, items, label = 'Меню папки', width = MENU_W, className, onClose }: ChipMenuProps) {
+export function ChipMenu({ anchor, opener, items, label = 'Меню сборника', width = MENU_W, className, onClose }: ChipMenuProps) {
   const { top: onTop } = useLayer();
   const close = useRef(onClose);
   close.current = onClose;

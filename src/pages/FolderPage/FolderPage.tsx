@@ -86,7 +86,7 @@ function ToneGrid({ part, label, value, onChange }: { part: Paint; label: string
   );
 }
 
-const paintLabels = { color: 'Цвет папки', ink: 'Цвет текста', badge: 'Цвет счётчика', badgeInk: 'Цвет цифр' };
+const paintLabels = { color: 'Цвет сборника', ink: 'Цвет текста', badge: 'Цвет счётчика', badgeInk: 'Цвет цифр' };
 type Paint = keyof typeof paintLabels;
 
 // В светлой библиотеке на чипсах нет счётчиков. Превью и палитра повторяют вид чипса.
@@ -113,7 +113,6 @@ function Palette({ part, label, value, apply }: { part: Paint; label: string; va
 
 function FolderPaint({ scope, folder, onOpen }: { scope: FolderScope; folder: Folder; onOpen: () => void }) {
   const parts: Paint[] = showsBadge(scope) ? ['color', 'ink', 'badge', 'badgeInk'] : ['color', 'ink'];
-  const labels = scope === 'tasks' ? { ...paintLabels, color: 'Цвет сборника' } : paintLabels;
   const [active, setActive] = useState<Paint | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const opened = active !== null;
@@ -139,7 +138,7 @@ function FolderPaint({ scope, folder, onOpen }: { scope: FolderScope; folder: Fo
   return (
     <div className="folder-paint" ref={root}>
       {parts.map(key => (
-        <button type="button" className="folder-marker" key={key} aria-label={labels[key]}
+        <button type="button" className="folder-marker" key={key} aria-label={paintLabels[key]}
           aria-expanded={key === active} onClick={() => {
             onOpen();
             setActive(key === active ? null : key);
@@ -147,7 +146,7 @@ function FolderPaint({ scope, folder, onOpen }: { scope: FolderScope; folder: Fo
           <span style={{ background: colors[key] }} />
         </button>
       ))}
-      {active && <Palette part={active} label={labels[active]} value={colors[active]} apply={apply} />}
+      {active && <Palette part={active} label={paintLabels[active]} value={colors[active]} apply={apply} />}
     </div>
   );
 }
@@ -192,7 +191,7 @@ function CollectionItems({ scope, folder, selected, onAdd }: { scope: FolderScop
               <CollectionCopy title={title} note={note} />
             </button>
             {editable && (
-              <button type="button" className="fp__remove" aria-label={`Убрать «${title}» из ${scope === 'tasks' ? 'сборника' : 'папки'}`}
+              <button type="button" className="fp__remove" aria-label={`Убрать «${title}» из сборника`}
                 onClick={() => remove(id)}>
                 <IconClose />
               </button>
@@ -228,8 +227,8 @@ function entriesOf(scope: FolderScope): Entry[] {
 }
 
 const TEXTS = {
-  chats: { selected: 'Чаты в папке', add: 'Добавить чат', all: 'Все чаты', search: 'Поиск диалогов', empty: 'Здесь пока нет чатов', none: 'Вы пока не выбрали чаты' },
-  tests: { selected: 'Тесты в папке', add: 'Добавить тест', all: 'Все материалы', search: 'Поиск тестов', empty: 'Здесь пока нет тестов', none: 'Вы пока не выбрали тесты' },
+  chats: { selected: 'Чаты в сборнике', add: 'Добавить чат', all: 'Все чаты', search: 'Поиск диалогов', empty: 'Здесь пока нет чатов', none: 'Вы пока не выбрали чаты' },
+  tests: { selected: 'Тесты в сборнике', add: 'Добавить тест', all: 'Все материалы', search: 'Поиск тестов', empty: 'Здесь пока нет тестов', none: 'Вы пока не выбрали тесты' },
   tasks: { selected: 'Задания в сборнике', add: 'Добавить задание', all: 'Все материалы', search: 'Поиск заданий', empty: 'Здесь пока нет заданий', none: 'Вы пока не выбрали задания' },
 };
 
@@ -421,7 +420,6 @@ export function FolderPage({ scope, id }: FolderPageProps) {
     goBackBy(1, scope === 'chats' ? '/' : `/${scope}/`);
   };
 
-  const collection = scope === 'tasks';
   const paint = collectionPaint(folder);
   const count = scope === 'chats' ? unreadInFolder(getChats(), folder) : selected.length;
   const preview = (active: boolean) => {
@@ -444,7 +442,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
         <LineInput
           ref={field}
           className="fp__input"
-          aria-label={collection ? 'Название сборника' : 'Название папки'}
+          aria-label="Название сборника"
           value={name}
           placeholder={scope === 'chats' ? 'Например, Коллеги' : scope === 'tests' ? 'Например, Тренинг' : 'Например, Практика'}
           {...plainText}
@@ -476,12 +474,12 @@ export function FolderPage({ scope, id }: FolderPageProps) {
   return (
     <section className="fp fp--settings collection-page test-document task-document" data-emoji={emojiOpen ? '' : undefined}>
       {!picking && !asking && <FolderDone />}
-      <CollectionHeader title={collection ? 'Настройка сборника' : 'Настройка папки'} />
+      <CollectionHeader title="Настройка сборника" />
       <div className="fp__scroll">
         <CollectionIntro>
           <CollectionSamples>
-            <div>{preview(true)}{collection ? 'Активный' : 'Активная'}</div>
-            <div>{preview(false)}{collection ? 'Неактивный' : 'Неактивная'}</div>
+            <div>{preview(true)}Активный</div>
+            <div>{preview(false)}Неактивный</div>
           </CollectionSamples>
         </CollectionIntro>
         <CollectionPanel title="Оформление"
