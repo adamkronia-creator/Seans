@@ -1,6 +1,8 @@
 import { DEFAULT_TEST_MESSAGE } from './testMessage';
 import { LIBRARY, type LibraryTest } from './library';
 
+export const SAVE_BLANK_LABEL = 'Сохранить бланк';
+
 /*
  * Содержимое экрана «Настройка теста». Подробный макет есть только у BDI;
  * у остальных тестов известны лишь название и краткое описание из библиотеки,

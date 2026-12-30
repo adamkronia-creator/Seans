@@ -6,38 +6,6 @@
   min-height: 0;
 }
 
-/* Шапка как у чата, без вкладок: строка 56, кнопки 40, аватарка теста 36 (круг, как у чата), снизу разделитель */
-.test-settings__header {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: calc(56px + var(--safe-top));
-  padding: var(--safe-top) var(--space-4) 0;
-  border-bottom: var(--hairline) solid var(--color-divider);
-  background: var(--color-bg-panel);
-}
-
-.test-settings__button {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  font-size: var(--size-icon);
-}
-
-.test-settings__name {
-  overflow: hidden;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-lg);
-  letter-spacing: var(--letter-spacing-title);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Полосы: от шапки щель фона 8, между полосами 8. Поля 16 у контейнера нужны подписям и пояснениям между полосами,
    сами полосы выходят на всю ширину (--bleed) */
 .test-settings__scroll {
@@ -228,11 +196,6 @@
   flex: 1;
   min-width: 0;
   line-height: var(--line-height-tight);
-}
-
-/* Последнее слово названия и «?» после него переносятся вместе */
-.ts-row__tail {
-  white-space: nowrap;
 }
 
 /* Подпись с пояснением: пояснение тише и мельче, строка при этом не выше, чем нужно */
@@ -428,52 +391,10 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* Меню формы бланка: варианты в карточке окна, пояснение под ней */
 .ts-select {
   border: 0;
   font: inherit;
   cursor: pointer;
-}
-
-/* Карточка меню формы: строки как у «Итога для клиента», подпись внутри под линией */
-.form-menu__card {
-  overflow: hidden;
-}
-
-/* Тест добавлен в избранное: сердечко вырастает с пружинкой и оседает (класс is-pop ставит TestHeader на время анимации) */
-.test-settings__button.is-pop svg {
-  animation: heart-pop 0.46s var(--ease-ios);
-}
-
-@keyframes heart-pop {
-  0% {
-    transform: scale(0.55);
-  }
-  45% {
-    transform: scale(1.3);
-  }
-  72% {
-    transform: scale(0.92);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .test-settings__button.is-pop svg {
-    animation: none;
-  }
-}
-
-/* Окно «Форма бланка»: строки карточки сами держат поля 16 и высоту 48, общая подкладка плитки 12 только отодвигала текст (28 от края вместо 16) */
-[data-pm] .sheet .sheet__card.form-menu__card:not(.sheet__text) {
-  padding: 0;
-}
-
-/* Сердечко «Избранного» в шапке: опущено на 1 для оптического центра кнопки (translate не мешает heart-pop) */
-.test-settings__button[aria-pressed] svg {
-  translate: 0 1px; /* grid:ok — оптическое выравнивание */
 }
 
 /* Отправленный тест: настройки только для просмотра, поверх них водяной знак */
@@ -509,12 +430,4 @@
 .test-settings--sent > :not(.ts-watermark, .test-wallpaper) {
   position: relative;
   z-index: 1;
-}
-
-.ts-select__value > span {
-  grid-area: 1 / 1;
-}
-
-.ts-select__measure {
-  visibility: hidden;
 }

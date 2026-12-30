@@ -98,12 +98,12 @@
   }
 
   /* Варианты ответа и фильтры могут занимать несколько строк. */
-  :is(.ct-chips, .pe__chips, .tf-chips, .filter-group__chips, .hub-options) {
+  :is(.ct-chips, .pe__chips, .tf-chips, .filter-group__chips) {
     gap: var(--chip-gap);
   }
 
   :is(.ct-chip, .pe__chip, .tf-chip:not(.tf-chip--static), .filter-group__chips .chip,
-      .hub-time, .hub-token, .filter-token:not(.filter-token--reset), .gu-chosen__chip) {
+      .filter-token:not(.filter-token--reset), .gu-chosen__chip) {
     min-height: var(--chip-height);
     height: auto;
     gap: var(--chip-gap);
@@ -113,7 +113,7 @@
     overflow-wrap: anywhere;
   }
 
-  :is(.tp__tab, .ct-chip, .pe__chip, .tf-chip:not(.tf-chip--static), .filter-group__chips .chip, .hub-time) {
+  :is(.tp__tab, .ct-chip, .pe__chip, .tf-chip:not(.tf-chip--static), .filter-group__chips .chip) {
     background: var(--action-secondary);
     color: var(--palette-blue-pressed);
     border: 0;
@@ -121,7 +121,7 @@
   }
 
   :is(.tp__tab--on, .ct-chip[aria-pressed='true'], .tf-chip--on, .filter-group__chips .chip--active,
-      .gu-chosen__chip, .filter-token:not(.filter-token--reset), .hub-token) {
+      .gu-chosen__chip, .filter-token:not(.filter-token--reset)) {
     background: var(--picked-fill);
     color: var(--picked-ink);
   }
@@ -141,10 +141,6 @@
   .filter-group__chips .chip--active > .badge {
     background: var(--picked-badge);
     color: var(--palette-white);
-  }
-
-  .hub-filters {
-    margin-bottom: var(--chip-content-gap);
   }
 
   /* Отступ измеряем от капсулы до видимого содержимого. */

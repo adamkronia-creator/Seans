@@ -33,10 +33,6 @@ interface TestPreviewProps extends Completion {
   /** Время выполнения из описания теста («15–20 мин.») */
   duration?: string;
   message?: string;
-  /** С какого этапа открыть (в подсказках — нужный экран сразу) */
-  initialStage?: Stage;
-  /** Только экран телефона без вкладок этапов и рамки (макеты в подсказках); кнопки внизу те же, что у клиента */
-  bare?: boolean;
   /** Предпросмотр в окне: без вкладок этапов, вопросов не больше первых пяти */
   screen?: boolean;
   /** «Отмена» в шапке экрана (предпросмотр в окне) */
@@ -52,11 +48,11 @@ interface TestPreviewProps extends Completion {
 /** Сколько первых вопросов показывает предпросмотр в окне: остальные устроены так же */
 export const PREVIEW_QUESTIONS = 5;
 
-export function TestPreview({ test, blank: fullBlank, blind, result, completionText, duration, message = '', initialStage = 'start', bare, screen, onClose }: TestPreviewProps) {
+export function TestPreview({ test, blank: fullBlank, blind, result, completionText, duration, message = '', screen, onClose }: TestPreviewProps) {
   const blank = screen ? { ...fullBlank, questions: fullBlank.questions.slice(0, PREVIEW_QUESTIONS) } : fullBlank;
   // Номер слепого теста в предпросмотре: время открытия настроек; у настоящего теста он ставится при отправке
   const [title] = useState(() => blindTitle());
-  const [stage, setStage] = useState<Stage>(initialStage);
+  const [stage, setStage] = useState<Stage>('start');
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<Record<number, number>>({});
   const [jumpOpen, setJumpOpen] = useState(false);
@@ -100,8 +96,8 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
 
   return (
     <>
-      <div id={bare ? undefined : 'preview'} className={`tp tp--inline${bare ? ' tp--bare' : ''}`}>
-        {!bare && !screen && (
+      <div id="preview" className="tp tp--inline">
+        {!screen && (
           <div className="tp__tabs" role="group" aria-label="Этап прохождения">
             {STAGES.map(({ id, label }) => (
               <button key={id} type="button" className={`tp__tab${stage === id ? ' tp__tab--on' : ''}`} aria-pressed={stage === id} onClick={() => toStage(id)}>

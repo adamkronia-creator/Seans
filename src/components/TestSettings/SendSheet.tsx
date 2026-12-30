@@ -93,7 +93,7 @@ export function SendSheet(delivery: DeliveryProps) {
   useLayoutEffect(() => {
     const panel = sheet.current;
     const screen = document.querySelector('.screen[data-layer="top"]');
-    const anchor = screen?.querySelector(fromLibrary ? '.catalog-library .screen-header__chips' : '.test-feed__bar, .test-settings__header');
+    const anchor = screen?.querySelector(fromLibrary ? '.catalog-library .screen-header__chips' : '.test-feed__bar');
     if (!panel || !anchor) return;
     const alignTop = () => {
       const bounds = anchor.getBoundingClientRect();

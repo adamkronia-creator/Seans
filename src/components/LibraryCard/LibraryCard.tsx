@@ -91,7 +91,7 @@ export function LibraryCard({ test, tile, hasVariant, cover, coverBadge, descrip
           </span>
         </button>
       )}
-      <FavoriteButton plain title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />
+      <FavoriteButton title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />
     </li>
   );
 }

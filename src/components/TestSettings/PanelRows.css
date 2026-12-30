@@ -11,7 +11,7 @@
     position: relative;
   }
 
-  > li + li:not(.task-schedule-options)::before,
+  > li + li:not(.task-schedule-options, .fs-row)::before,
   > .task-schedule-options .ts-rows > li:first-child::before {
     content: '';
     display: block;

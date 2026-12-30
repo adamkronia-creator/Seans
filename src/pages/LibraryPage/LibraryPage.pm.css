@@ -59,16 +59,6 @@
   font: var(--type-meta);
 }
 
-/* Фильтры в шапке: выбранные — синее стекло, с числом выбранного */
-.chats-header__action.library-page__tile--on {
-  background: var(--accent-gradient-circle);
-  color: var(--action-primary-text);
-}
-
-.chats-header__action.library-page__tile {
-  position: relative;
-}
-
 /* ——— Выбор тестов и заданий (долгое нажатие) ——— */
 
 /* Название, а за ним значок закрепа вплотную: название не растягивается на всю строку */

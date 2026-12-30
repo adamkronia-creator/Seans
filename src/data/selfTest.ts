@@ -147,13 +147,6 @@ export function runInfo(startedAt: number, finishedAt: number): ConclusionData['
   };
 }
 
-/** Пояснения в меню выбора формы бланка (без точки в конце, как все подписи настроек): тесты, где форма меняет подсчёт (нормы), и чем именно */
-const FORM_HINT: Record<string, string> = {
-  itt: 'От формы бланка зависят нормы для перевода баллов в стэны: мужская — для взрослых и юношей, женская — для девушек',
-};
-
-export const formHint = (testId: string): string => FORM_HINT[testId] ?? '';
-
 /** Текст сообщения в «Избранном» о пройденном тесте */
 const PASSED_TEXT: Record<string, string> = {
   smol: 'Вы прошли сокращённый многофакторный опросник для исследования личности «СМОЛ»',

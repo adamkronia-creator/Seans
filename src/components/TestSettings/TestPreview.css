@@ -75,13 +75,3 @@
 .tp__footer .test-pass__toast {
   bottom: calc(100% + var(--space-2));
 }
-
-/* Макет в подсказке: экран телефона без рамки, шириной 393 */
-.tp--bare .tp__phone {
-  width: 393px; /* grid:ok — ширина экрана эталонного телефона */
-  max-width: none;
-  height: 624px;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}

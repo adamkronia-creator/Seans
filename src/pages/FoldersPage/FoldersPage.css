@@ -15,11 +15,6 @@
   margin: 0;
 }
 
-.fs__art {
-  width: 96px;
-  height: 80px;
-}
-
 .fs__list {
   margin: 0;
   padding: 0;
@@ -119,8 +114,7 @@
 }
 
 /* Строки без разделителей; от последней строки «Создать новую папку» отделяет только просвет 1 px */
-[data-pm] .fp__card:not(.fp__delete) > ul.fs__list,
-[data-pm] .fp__card:not(.fp__delete) > ul.fs__rec {
+[data-pm] .fp__card > ul.fs__list {
   gap: 0;
 }
 
@@ -132,14 +126,7 @@
   border: 0;
 }
 
-/* Рекомендованные папки: название и пояснение слева, «Добавить» справа синей стеклянной кнопкой */
-.fs__rec {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.fs-rec {
+/* Рекомендованные папки: название и пояснение слева, «Добавить» справа синей стеклянной кнопкой */.fs-rec {
   display: flex;
   align-items: center;
   gap: var(--row-gap);

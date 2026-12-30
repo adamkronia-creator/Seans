@@ -98,43 +98,8 @@
   padding-inline: 0;
 }
 
-/* Иллюстрация и переключатель образуют одну мишень с подписью. */
 .test-document .completion[data-diary] > .tf-entry-panel__head {
   align-items: center;
-}
-
-.test-document .completion__option {
-  gap: var(--space-1);
-  color: var(--text-secondary);
-}
-
-.test-document .completion__option:has(:checked) {
-  color: var(--text-link);
-}
-
-.test-document .completion__option .completion__picture {
-  position: relative;
-  width: var(--space-16);
-  height: var(--space-16);
-  padding: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--art-ink) 8%, transparent);
-}
-
-.test-document .completion__picture svg {
-  height: 100%;
-}
-
-.test-document .completion__radio {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  background: var(--bg-raised);
-  box-shadow: 0 0 0 2px var(--bg-raised);
-}
-
-.test-document .completion__option input:checked + .completion__picture {
-  outline-color: var(--text-link);
 }
 
 .test-document .blank-rules {

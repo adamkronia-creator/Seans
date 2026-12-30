@@ -63,7 +63,6 @@
 .chat-tests__list .test-card__title,
 .chat-tests__title,
 .chat__name,
-.test-settings__name,
 .hist-card__title,
 .tf-entry__title {
   font-family: var(--font-family);
@@ -120,8 +119,7 @@
 
 /* Узкий экран: имя в шапке делит строку с двумя кнопками, кегль на ступень меньше, чтобы имя не обрезалось раньше времени */
 @media (max-width: 359px) {
-  .chat__name,
-  .test-settings__name {
+  .chat__name {
     font-size: var(--font-size-lg);
     line-height: var(--line-height-lg);
   }

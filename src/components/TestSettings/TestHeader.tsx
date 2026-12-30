@@ -68,7 +68,7 @@ export function TestHeader({ test, kind = 'test', status, shortName, onBack, cli
       <span><RollingValue value={progress.at} format={String} /> / {progress.total}</span>
     </button>
   ) : !client && (
-    <FavoriteButton plain title={title} favorite={favorite} onToggle={() => toggle(test.id)} />
+    <FavoriteButton title={title} favorite={favorite} onToggle={() => toggle(test.id)} />
   ));
 
   const label = hidden ? title : test.variantBaseId ? 'Модификация' : status;

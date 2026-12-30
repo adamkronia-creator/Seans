@@ -2,30 +2,6 @@
    Фон-сцена позади (pm-chats.css), стеклянная шапка, блоки — карточки с полями 16 и скруглением 20, разделители --divider, Inter.
    Селекторы с [data-pm] весомее базовых, поэтому порядок подключения файлов не важен. */
 
-[data-pm] .test-settings__header {
-  border-bottom: 0;
-  background: var(--glass-fill-header);
-  -webkit-backdrop-filter: var(--glass-filter-panel);
-  backdrop-filter: var(--glass-filter-panel);
-}
-
-[data-pm] .test-settings__button {
-  border-radius: var(--radius-full);
-  color: var(--icon-action, var(--text-primary));
-  font-size: var(--size-icon-lg);
-}
-
-[data-pm] .test-settings__button[data-pressed],
-[data-pm] .test-settings__button:active {
-  background: var(--bg-subtle);
-}
-
-[data-pm] .test-settings__name {
-  color: var(--text-primary);
-  font: var(--type-headline);
-  letter-spacing: 0;
-}
-
 /* Прокрутка с общим зазором карточек и запасом под плавающие действия. */
 [data-pm] .test-settings__scroll {
   --bleed: 0px;
@@ -112,52 +88,8 @@
   background: var(--glass-card);
 }
 
-/* Шапка как у открытого чата (ChatPage.css): фото (здесь значок теста) 40, имя и подпись слева, справа стеклянные «назад» и сердечко
-   на месте меню. Общие поля и зазоры из layout.css; подложка стеклянная, линии под ней нет */
-[data-pm] .test-settings__header {
-  position: relative;
-  z-index: 3;
-  border: 0;
-  background: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  isolation: isolate;
-}
-
-[data-pm] .test-settings__header::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--glass-fill-header);
-  -webkit-backdrop-filter: var(--glass-filter-panel);
-  backdrop-filter: var(--glass-filter-panel);
-  pointer-events: none;
-}
-
 [data-pm] .test-settings--compact > .task-pass-header {
   border-block-end: var(--controls-outline);
-}
-
-[data-pm] .test-settings__name {
-  font: var(--type-bar-title);
-}
-
-[data-pm] .test-settings__button {
-  width: var(--size-control);
-  height: var(--size-control);
-  border: 1px solid var(--glass-border);
-  background: var(--glass-fill);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-}
-
-[data-pm] .test-settings__button:active {
-  background: var(--glass-solid);
-}
-
-[data-pm] .test-settings__button:disabled {
-  opacity: 1;
 }
 
 /* «Все вопросы» не доходит до шапки теста: сверху от её нижней границы ещё 16; снизу лист парит в --sheet-inset от края */
@@ -226,16 +158,6 @@
   max-width: 20em;
   color: var(--text-secondary);
   font: var(--type-body);
-}
-
-/* Шапка в рамке телефона лежит на том же фоне, что и сам экран: без стеклянной подложки и своей заливки */
-[data-pm] .tp__phone .test-settings__header:not(.task-pass-header) {
-  padding: var(--space-2) var(--space-4);
-  background: none;
-}
-
-[data-pm] .tp__phone .test-settings__header::before {
-  display: none;
 }
 
 /* «Сортировка» в заголовке блока: без плашки и поля справа, текст вплотную к полю карточки (16), как заголовок слева; порядок выбран — цвет ссылки */
@@ -592,21 +514,11 @@
   border: 0;
 }
 
-.ts-settings-page--setup .ts-row {
-  padding: var(--space-2) var(--space-4);
-}
-
-.ts-settings-page--setup .blank-card .ts-row__label,
 .ts-info-rows .ts-row--info .ts-row__label,
 .ts-info-rows .ts-row__value {
   color: var(--text-primary);
   font-size: var(--font-size-md);
   line-height: var(--line-height-md);
-}
-
-.ts-settings-page--setup .blank-card .ts-row__text {
-  gap: var(--space-1);
-  padding-block: 0;
 }
 
 .ts-select--settings {
@@ -693,16 +605,6 @@
 
 .ts-select[aria-expanded="true"] .ts-select__chevron {
   transform: rotate(180deg);
-}
-
-[data-pm] .ts-settings-page--setup .ts-row:has(> .ts-form-options) {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  row-gap: var(--space-2);
-}
-
-.ts-settings-page--setup .ts-form-options {
-  grid-column: 1 / -1;
 }
 
 .ts-choice-menu[data-checkmark] {

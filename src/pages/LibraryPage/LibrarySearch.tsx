@@ -147,7 +147,7 @@ export function LibrarySearchRow({ item, note, search, favorite, onFavorite, onO
           <span className="library-match__note"><Highlight text={note} words={search?.words} /></span>
         </span>
       </button>
-      <FavoriteButton plain title={item.title} favorite={favorite} onToggle={onFavorite} />
+      <FavoriteButton title={item.title} favorite={favorite} onToggle={onFavorite} />
     </div>
   );
 }

@@ -525,7 +525,7 @@
 
 /* Разделители как в личной информации: между частями карточки просвет 1 px, через который виден фон.
    Заголовок, кнопка «Добавить», строки списка, строки цвета — каждая часть лежит на своей стеклянной подложке */
-[data-pm] .fp__card:not(.fp__delete) {
+[data-pm] .fp__card {
   display: flex;
   flex-direction: column;
   gap: 1px; /* grid:ok — просвет-разделитель 1 px */
@@ -533,15 +533,14 @@
   background: none;
 }
 
-[data-pm] .fp__card:not(.fp__delete) > :not(ul, [data-pressed]),
+[data-pm] .fp__card > :not(ul, [data-pressed]),
 [data-pm] .fp__field > .fp__heading,
 [data-pm] .fp__field > .fp__input-row,
-[data-pm] .fs__list > li:not(.fs-row--dragging),
-[data-pm] .fs__rec > li {
+[data-pm] .fs__list > li:not(.fs-row--dragging) {
   background: var(--glass-card);
 }
 
-[data-pm] .fp__card:not(.fp__delete) > ul {
+[data-pm] .fp__card > ul {
   display: flex;
   flex-direction: column;
   gap: 1px; /* grid:ok — просвет-разделитель 1 px */
@@ -591,12 +590,12 @@
 }
 
 /* «Выбранные чаты»: отступ сверху до «Добавить» и снизу после последней строки — 8, как в списках контактов (просвет между аватарами 16) */
-[data-pm] .fp__card:not(.fp__delete) > .fp__add {
+[data-pm] .fp__card > .fp__add {
   min-height: calc(var(--row-h-2) + var(--space-2));
   padding-top: var(--space-2);
 }
 
-[data-pm] .fp__card:not(.fp__delete) > .fp__add:last-child {
+[data-pm] .fp__card > .fp__add:last-child {
   min-height: calc(var(--row-h-2) + var(--space-2));
   padding-bottom: var(--space-2);
 }

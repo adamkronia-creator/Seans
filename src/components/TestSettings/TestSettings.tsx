@@ -7,14 +7,12 @@ import { EmptyState } from '../EmptyState/EmptyState';
 import { TestDescription } from './TestDescription';
 import { TestSettingsFeed, TestInfoRow } from './TestSettingsFeed';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { HelpContext } from '../OptionHelp/HelpContext';
 import { PreviewSheet, SendSheet } from './SendSheet';
 import { sendTest } from '../../data/sendMaterials';
 import type { LibraryTest } from '../../data/library';
 import { DEFAULT_SENT_OPTIONS, type Message } from '../../data/messages';
-import { MESSAGE_LIMIT, testSettings } from '../../data/testSettings';
+import { MESSAGE_LIMIT, SAVE_BLANK_LABEL, testSettings } from '../../data/testSettings';
 import { testBlank } from '../../data/testBlank';
-import { SAVE_BLANK_LABEL } from '../../data/optionHelp';
 import { TestBlank } from './TestBlank';
 import { completionOptions, needsCompletionText, type ResultMode } from '../../data/resultMode';
 import { TestHeader, type TestProgress } from './TestHeader';
@@ -23,7 +21,7 @@ import { TestPass } from './TestPass';
 import { TestConclusion } from './TestConclusion';
 import { TestResult } from './TestResult';
 import { conclusionFor } from '../../data/conclusions';
-import { consumePass, formHint, getPendingPass, getRun } from '../../data/selfTest';
+import { consumePass, getPendingPass, getRun } from '../../data/selfTest';
 import { Toast } from '../Toast/Toast';
 import { useBackHandler } from '../../utils/backHandler';
 import { useSwipeBack } from '../../utils/swipeBack';
@@ -169,7 +167,6 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
   );
 
   return (
-    <HelpContext.Provider value={{ test, blank: blank ?? null, conclusion: conclusion ?? null, form, testForms: data.forms, formDetails: formHint(test.id), duration: data.duration }}>
     <section data-reading={view !== 'settings' || undefined} data-saving={leaving || undefined} className={`test-settings test-settings--compact test-document${locked ? ' test-settings--sent' : ''}`}>
       <TestWallpaper testId={live && passRequest?.blind ? undefined : test.id} />
       {view !== 'settings' && view !== 'conclusion' && (view !== 'pass' || !blank) && header()}
@@ -209,7 +206,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         onBack={onBack}
         setup={
           <>
-            <FormChoice stateStyle forms={data.forms} value={form} onChange={setForm} locked={locked} />
+            <FormChoice forms={data.forms} value={form} onChange={setForm} locked={locked} />
             <SettingsPanel title="Прохождение">
               <ul className="ts-rows">
                 <SettingsSwitch icon="eye" label="Слепое тестирование" checked={blind} onChange={setBlind} disabled={locked} />
@@ -218,7 +215,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
               </ul>
             </SettingsPanel>
 
-            <ResultChoice stateStyle value={result} text={completionText} onChange={setResult} onText={setCompletionText}
+            <ResultChoice value={result} text={completionText} onChange={setResult} onText={setCompletionText}
               locked={locked} canScore={Boolean(conclusion)} />
 
             <ClientMessagePanel message={message} enabled={messageOn} locked={locked} limit={MESSAGE_LIMIT}
@@ -297,6 +294,5 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         }} onClose={() => setSheet(null)} />
       )}
     </section>
-    </HelpContext.Provider>
   );
 }

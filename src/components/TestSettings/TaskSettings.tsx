@@ -14,7 +14,6 @@ import { TestInfoRow, TestSettingsFeed } from './TestSettingsFeed';
 import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
 import { SettingsLinkRow } from './SettingsMaterials';
-import { HelpContext } from '../OptionHelp/HelpContext';
 import { ConfirmSheet } from '../Frame/Frame';
 import { TestHeader } from './TestHeader';
 import { TaskForm } from './TaskForm';
@@ -305,7 +304,6 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
   );
 
   return (
-    <HelpContext.Provider value={{ test: task, task: { data }, blank: null, conclusion: null, form, duration: data.duration }}>
     <section data-reading={view !== 'settings' && !variantBlank || undefined} className={`test-settings test-settings--compact test-document task-document${locked ? ' test-settings--sent' : ''}`}>
       <TestWallpaper testId={task.variantBaseId ?? task.id} />
       {view === 'blank' && (
@@ -466,7 +464,6 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
         if (id) navigate(`${chatId ? `/chat/${SELF_ID}` : '/tasks'}/journal/${id}`);
       }} onClose={() => setSheet(null)} />}
     </section>
-    </HelpContext.Provider>
   );
 }
 

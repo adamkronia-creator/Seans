@@ -2,12 +2,6 @@
   display: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .catalog-library [data-filter-removal] > .empty-results {
-    animation: fade-in var(--dur-base) var(--ease-ios) backwards;
-  }
-}
-
 [data-pm] .catalog-library.messages .library-page__page {
   --pm-top: 0px;
   --header-content-gap: var(--space-4);

@@ -38,7 +38,7 @@ const lib = await import(pathToFileURL(file).href);
 fs.rmSync(dir, { recursive: true, force: true });
 
 const { FOLDER_NAME_MAX, NEW_FOLDER_NAME, cleanFolderName, getFolder, getFolders, createFolder, isFreshFolder, discardUntouchedFolder } = lib;
-const { renameFolder, setFolderItems, removeFromFolder, toggleFolderMuted, moveFolder, deleteFolder } = lib;
+const { renameFolder, setFolderItems, removeFromFolder, toggleFolderMuted, moveFolderSection, deleteFolder } = lib;
 const { CHATS, LIBRARY, TASK_LIBRARY } = lib;
 
 const names = (scope, ids) => ids.map((id) => getFolder(scope, id)?.name);
@@ -155,22 +155,22 @@ test('уведомления папки переключаются и возвр
 });
 
 test('порядок чипсов: шаг вверх и вниз, на краях ничего не происходит', () => {
-  moveFolder('chats', 'clients', 1);
+  moveFolderSection('chats', 'clients', 1);
   assert.deepEqual(row('chats'), ['colleagues', 'clients', 'seminars'], 'вниз');
-  moveFolder('chats', 'seminars', -1);
+  moveFolderSection('chats', 'seminars', -1);
   assert.deepEqual(row('chats'), ['colleagues', 'seminars', 'clients'], 'вверх');
   const before = getFolders('chats');
-  moveFolder('chats', 'colleagues', -1);
-  moveFolder('chats', 'clients', 1);
+  moveFolderSection('chats', 'all', -1);
+  moveFolderSection('chats', 'clients', 1);
   assert.equal(getFolders('chats'), before, 'за первое и последнее место не уходит, ряд не пересоздаётся');
-  moveFolder('chats', 'no-such-folder', 1);
+  moveFolderSection('chats', 'no-such-folder', 1);
   assert.equal(getFolders('chats'), before);
   const folder = getFolder('chats', 'seminars');
-  moveFolder('chats', 'seminars', 1);
+  moveFolderSection('chats', 'seminars', 1);
   assert.equal(getFolder('chats', 'seminars'), folder, 'сама папка при сдвиге остаётся тем же объектом');
   // вернуть как было: клиенты, коллеги, семинары
-  moveFolder('chats', 'clients', -1);
-  moveFolder('chats', 'clients', -1);
+  moveFolderSection('chats', 'clients', -1);
+  moveFolderSection('chats', 'clients', -1);
   assert.deepEqual(row('chats'), ['clients', 'colleagues', 'seminars']);
   assert.deepEqual(row('tests'), ['training', 'svo'], 'другие разделы не затронуты');
 });
@@ -186,7 +186,7 @@ test('удаление: папка исчезает, повторное удал
 });
 
 test('системные разделы можно переставлять вместе с папками, порядок разделов независим', () => {
-  const { getFolderSections, moveFolderSection } = lib;
+  const { getFolderSections } = lib;
   const chats = getFolderSections('chats');
   const start = getFolderSections('tests');
   assert.ok(!start.includes('recent'));

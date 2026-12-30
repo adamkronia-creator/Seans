@@ -162,7 +162,7 @@
 }
 
 /* Карточка данных — как «Личная информация» в профиле: стеклянная подложка, подпись над значением (field-gap 4), слева значок поля */
-[data-pm] .fp__card.ct__card:not(.fp__delete) {
+[data-pm] .fp__card.ct__card {
   display: block;
   background: var(--glass-card);
 }
@@ -405,7 +405,7 @@
 }
 
 /* Общее правило карточек делает любой список колонкой с просветом; здесь строки данных идут без просветов между ними */
-[data-pm] .fp__card:not(.fp__delete) > ul.ct__rows {
+[data-pm] .fp__card > ul.ct__rows {
   gap: 0;
 }
 

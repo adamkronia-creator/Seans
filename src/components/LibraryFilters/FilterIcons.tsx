@@ -1,5 +1,4 @@
 // Значки — Solar Icons (480 Design, CC BY 4.0), см. assets/icons/solar. Размер задаётся кеглем (1em), цвет — currentColor.
-export { default as IconSliders } from '../../assets/icons/solar/tuning-2.svg?react';
 
 import type { Kind } from '../../data/libraryMeta';
 import { isWhiteBackground } from '../../utils/appearance';

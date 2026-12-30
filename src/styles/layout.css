@@ -128,7 +128,7 @@
 }
 
 /* Шапка вложенного экрана: «назад» слева, название, действия справа. Положение (absolute или в потоке) задаёт сам экран */
-[data-pm] :is(.fp__header, .pe__header, .test-settings__header) {
+[data-pm] :is(.fp__header, .pe__header) {
   align-items: center;
   gap: var(--header-gap);
   min-height: 0;

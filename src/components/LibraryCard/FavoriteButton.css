@@ -13,32 +13,10 @@
   color: var(--palette-white);
 }
 
-.lib-card__favorite::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: var(--favorite-badge-size);
-  height: var(--favorite-badge-size);
-  margin: auto;
-  border-radius: inherit;
-  background: linear-gradient(135deg, var(--palette-mix-blossom), var(--palette-pink));
-  content: '';
-}
-
-.lib-card__favorite svg {
-  width: var(--favorite-icon-size);
-  height: var(--favorite-icon-size);
-  translate: 0 1px; /* grid:ok — оптическое выравнивание */
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .lib-card__favorite.is-pop :is(svg, .task-heart) {
+  .lib-card__favorite.is-pop .task-heart {
     animation: pop-in 0.36s var(--ease-spring) backwards;
   }
-}
-
-.lib-card__favorite.is-plain::before {
-  content: none;
 }
 
 .task-heart {

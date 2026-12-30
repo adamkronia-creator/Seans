@@ -35,8 +35,6 @@ export { default as IconHeartRed } from '../../assets/icons/library/heart-red.sv
 export { default as IconTestMic } from '../../assets/icons/solar/microphone.svg?react';
 export { default as IconTestChevron } from '../../assets/icons/solar/alt-arrow-right.svg?react';
 export { default as IconTestChevronDown } from '../../assets/icons/solar/alt-arrow-down.svg?react';
-// Вопрос в круге: подсказка у настройки (OptionHelp)
-export { default as IconTestQuestion } from '../../assets/icons/solar/question-circle.svg?react';
 
 // Окно редактирования: строки «Иконка» и «Цвет»
 export { default as IconSheetIcon } from '../../assets/icons/solar/object-scan.svg?react';

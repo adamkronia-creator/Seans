@@ -142,8 +142,6 @@ export const getFolder = (scope: FolderScope, id: string): Folder | undefined =>
 export const getFolders = (scope: FolderScope): readonly Folder[] => state[scope];
 
 /** Название без лишних пробелов и не длиннее предела; пустое не годится */
-/** Длина названия считается знаками, а не кодовыми единицами: эмодзи из двух единиц — один знак, и обрезка не рвёт его пополам */
-export const nameLength = (name: string) => Array.from(name).length;
 export const cleanFolderName = (name: string) => Array.from(name.replace(/\s+/g, ' ').trim()).slice(0, FOLDER_NAME_MAX).join('').trim();
 
 /** Только что созданные папки: пока в них ничего не тронули, при выходе с экрана настроек они убираются */
@@ -207,20 +205,6 @@ export function toggleFolderMuted(scope: FolderScope, id: string): boolean {
   if (!folder) return false;
   patch(scope, id, { muted: !folder.muted });
   return !folder.muted;
-}
-
-/** Сдвинуть пользовательскую папку относительно соседней пользовательской папки. */
-export function moveFolder(scope: FolderScope, id: string, step: -1 | 1) {
-  const folders = state[scope];
-  const from = folders.findIndex((f) => f.id === id);
-  const to = from + step;
-  if (from < 0 || to < 0 || to >= folders.length) return;
-  const next = folders.slice();
-  [next[from], next[to]] = [next[to], next[from]];
-  const first = folders[from].id;
-  const second = folders[to].id;
-  sectionOrder[scope] = sectionOrder[scope].map((key) => key === first ? second : key === second ? first : key);
-  commit(scope, next);
 }
 
 export function deleteFolder(scope: FolderScope, id: string) {

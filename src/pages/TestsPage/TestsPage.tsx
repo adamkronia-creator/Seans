@@ -8,7 +8,6 @@ export function TestsPage() {
   return (
     <LibraryPage
       kind="test"
-      chatLike
       title="Диагностика"
       searchPlaceholder="Поиск по тестам"
       items={LIBRARY}
@@ -18,7 +17,7 @@ export function TestsPage() {
       onSetPinned={setPinned}
       onOpen={(t, origin) => navigate(`/tests/${t.id}`, 'forward', undefined,
         isWhiteBackground() && origin.matches('.lib-card') ? origin : undefined)}
-      labels={{ all: 'Все тесты', filters: 'Фильтр тестов', noun: ['тест', 'теста', 'тестов'], everywhere: 'Искать во всех тестах' }}
+      labels={{ all: 'Все тесты', noun: ['тест', 'теста', 'тестов'], everywhere: 'Искать во всех тестах' }}
     />
   );
 }

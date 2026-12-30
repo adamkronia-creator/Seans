@@ -9,7 +9,6 @@ export function TasksPage() {
   return (
     <LibraryPage
       kind="task"
-      chatLike
       title="Практика"
       searchPlaceholder="Поиск по заданиям"
       items={TASK_LIBRARY}
@@ -20,7 +19,7 @@ export function TasksPage() {
       // Настройки пока есть не у всех заданий: остальные карточки без перехода
       onOpen={(t, origin) => hasTaskSettings(t.id) && navigate(`/tasks/${t.id}`, 'forward', undefined,
         isWhiteBackground() && origin.matches('.lib-card') ? origin : undefined)}
-      labels={{ all: 'Все задания', filters: 'Фильтр заданий', noun: ['задание', 'задания', 'заданий'], everywhere: 'Искать во всех заданиях' }}
+      labels={{ all: 'Все задания', noun: ['задание', 'задания', 'заданий'], everywhere: 'Искать во всех заданиях' }}
     />
   );
 }

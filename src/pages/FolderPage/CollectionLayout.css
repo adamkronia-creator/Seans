@@ -144,6 +144,9 @@
 [data-pm] .collection-rows :is(.fs-row__grip, .fs-row__plus, .fp__add-icon) {
   width: var(--size-avatar);
   height: var(--size-avatar);
+}
+
+[data-pm] .collection-rows :is(.fs-row__plus, .fp__add-icon) {
   border-radius: var(--radius-full);
   background: var(--bg-subtle);
 }

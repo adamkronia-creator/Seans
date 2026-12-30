@@ -17,29 +17,6 @@
   min-height: 0;
 }
 
-/* Плитка фильтров рядом с полем поиска; когда что-то выбрано — акцентная, с числом выбранного */
-.library-page__tile {
-  position: relative;
-}
-
-.library-page__tile--on {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
-.library-page__tile-badge {
-  position: absolute;
-  top: calc(var(--space-2) * -1);
-  right: calc(var(--space-2) * -1);
-  display: flex;
-  pointer-events: none;
-}
-
-/* Раздел, где по запросу ничего нет: бледнее остальных, но нажимается */
-.chip--dim:not(.chip--active) {
-  opacity: 0.45;
-}
-
 /* Страница раздела: строка над списком и сам список прокручиваются вместе. Фон белый во всю высоту, как у списка чатов:
    ниже последней строки тот же фон, а не пустота */
 .library-page__page {

@@ -1,8 +1,7 @@
 import { DEFAULT_SENT_OPTIONS, type Message } from '../../data/messages';
 import type { LibraryTest } from '../../data/library';
 import { RESULT_MODES } from '../../data/resultMode';
-import { testSettings } from '../../data/testSettings';
-import { SAVE_BLANK_LABEL } from '../../data/optionHelp';
+import { SAVE_BLANK_LABEL, testSettings } from '../../data/testSettings';
 import { SentSettings, onOff, type SettingRow } from './SentSettings';
 
 interface SentTestSheetProps {

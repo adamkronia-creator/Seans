@@ -104,6 +104,9 @@ def check_folders(page, chats):
     all_chip.click(button='right')
     page.get_by_role('menuitem', name='Настроить папки', exact=True).click()
     expect(page.locator('.screen[data-layer=top] .collection-header')).to_have_text('Настройка папок')
+    rows = page.locator('.collection-rows .fs-row[data-id]')
+    expect(rows.first.locator('.fs-row__grip')).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
+    assert rows.nth(1).evaluate("row => getComputedStyle(row, '::before').content") == 'none'
     suggestion = page.locator('.fs-rec').first
     title = suggestion.locator('.fs-rec__name').inner_text()
     suggestion.locator('button').click()

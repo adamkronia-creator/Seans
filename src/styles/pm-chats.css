@@ -96,7 +96,7 @@
   backdrop-filter: var(--controls-blur);
 }
 
-[data-pm] :is(.ct .ct__bar .fp__back, .profile :is(.profile__qr-btn, .profile__menu-btn, .profile__side-btn, .profile__card-button), .test-settings__button[aria-pressed]):not(:focus-visible),
+[data-pm] :is(.ct .ct__bar .fp__back, .profile :is(.profile__qr-btn, .profile__menu-btn, .profile__side-btn, .profile__card-button)):not(:focus-visible),
 [data-pm] .chip-menu.chip-menu--chat {
   border: 0;
   outline: var(--controls-outline);
@@ -510,11 +510,11 @@ html:has([data-pm]) body {
  * Увеличиваем область касания кнопок с 40 до 48 без изменения раскладки.
  * Остальные кнопки (боковое меню, «вниз» в чате) уже стоят absolute, им достаточно самой рамки.
  */
-[data-pm] :is(.composer__round, .composer__emoji, .reply-bar__close, .chat__action, .chats-header__action, .test-settings__button, .story-view__close) {
+[data-pm] :is(.composer__round, .composer__emoji, .reply-bar__close, .chat__action, .chats-header__action, .story-view__close) {
   position: relative;
 }
 
-[data-pm] :is(.composer__round, .composer__emoji, .reply-bar__close, .chat__action, .chats-header__action, .test-settings__button, .story-view__close, .chat__down)::after {
+[data-pm] :is(.composer__round, .composer__emoji, .reply-bar__close, .chat__action, .chats-header__action, .story-view__close, .chat__down)::after {
   content: '';
   position: absolute;
   inset: calc((var(--size-control) - var(--size-touch)) / 2);
@@ -630,7 +630,7 @@ html:has([data-pm]) body {
 /* Кнопки и поля внутри шапок со стеклянной подложкой («назад», поиск, значки): у шапки уже есть размытие, поэтому она становится «корнем фона»,
    и собственный backdrop-filter кнопки видит сквозь неё пустоту — кнопка выходила заметно темнее, чем в «Диалогах» (там подложка — отдельный слой).
    Без своего размытия кнопка просто лежит заливкой на шапке и выглядит так же */
-[data-pm] :is(.fp__header, .pe__header, .test-settings__header) * {
+[data-pm] :is(.fp__header, .pe__header) * {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
