@@ -144,9 +144,12 @@
   }
   .profile-panel > .profile__empty { padding: var(--prose-inset); }
   .profile-entry {
-    --avatar-size: var(--header-avatar-size);
     overflow-wrap: anywhere;
-    .profile__card-head { gap: var(--prose-inset); padding-block: var(--prose-inset); }
+    .profile__card-head {
+      gap: var(--avatar-text-gap);
+      padding-block: var(--prose-inset);
+      min-height: calc(var(--avatar-size) + var(--space-1) + 2 * var(--prose-inset));
+    }
     .profile__card-head + .profile-entry__text { padding-top: 0; }
     > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
     h2 { font: var(--type-title); padding-inline: var(--prose-inset); }

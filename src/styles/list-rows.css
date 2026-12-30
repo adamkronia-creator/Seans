@@ -1,4 +1,4 @@
-/* Размер задаётся на списке. На строке с аватаркой всегда 12 px до текста.
+/* Списки и шапки с аватарками используют общие размеры. На строке с аватаркой всегда 12 px до текста.
    Служебные значки, обложки, портрет профиля и плитки в эти правила не входят. */
 [data-list-size] {
   --row-gap: var(--avatar-text-gap);
@@ -19,33 +19,41 @@
   }
 }
 
-[data-list-size="medium"] {
-  --avatar-size: var(--size-avatar-md);
-  --list-copy-gap: calc(var(--space-1) / 2);
-  --list-main: 15px;
-  --list-secondary: 13px;
-}
-
-[data-list-size="small"] {
+/* Шапки с аватаркой используют маленький формат. На обложке фото
+   скрыто, поэтому заголовок сохраняет обычную типографику навигации. */
+[data-list-size="small"],
+[data-list-size="medium"],
+.chat__peer,
+.test-feed__bar:not([data-cover]) > .material-heading,
+.story-view__head:has(> .avatar),
+.profile-entry > .profile__card-head {
   --avatar-size: var(--size-avatar-sm);
   --list-copy-gap: 0px;
   --list-main: 14px;
   --list-secondary: 12px;
-}
 
-/* Кегль следует за ползунком своего раздела. Интерлиньяж кратен четырём. */
-:is([data-list-size="medium"], [data-list-size="small"]) {
   --list-title-size: max(14px, var(--list-main) + var(--reading-delta, 0px));
   --list-preview-size: max(12px, var(--list-secondary) + var(--reading-delta, 0px));
   --list-title-leading: max(var(--space-5), var(--list-title-size) * 1.3);
   --list-preview-leading: max(var(--space-4), var(--list-preview-size) * 1.3);
+  --type-list-title: 600 var(--list-title-size)/var(--list-title-leading) var(--font-sans);
+  --type-list-preview: 400 var(--list-preview-size)/var(--list-preview-leading) var(--font-sans);
+  --list-text-height: 0px;
+
   @supports (height: round(40px, 8px)) {
     --list-title-leading: max(var(--space-5), round(nearest, var(--list-title-size) * 1.3, var(--space-1)));
     --list-preview-leading: max(var(--space-4), round(nearest, var(--list-preview-size) * 1.3, var(--space-1)));
   }
-  --type-list-title: 600 var(--list-title-size)/var(--list-title-leading) var(--font-sans);
-  --type-list-preview: 400 var(--list-preview-size)/var(--list-preview-leading) var(--font-sans);
-  --list-text-height: 0px;
+
+  &[data-list-size="medium"] {
+    --avatar-size: var(--size-avatar-md);
+    --list-copy-gap: calc(var(--space-1) / 2);
+    --list-main: 15px;
+    --list-secondary: 13px;
+  }
+
+  /* Ползунок размера текста раздела не меняет размеры шапки. */
+  &:not([data-list-size]) { --reading-delta: 0px; }
 }
 
 [data-list-size] :is(.gu-row__text, .send-row__text, .ct__item-body) {

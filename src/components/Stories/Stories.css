@@ -154,7 +154,6 @@
 }
 
 .story-view__head {
-  --avatar-size: var(--space-10);
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -177,8 +176,9 @@
   opacity: 1;
 }
 
-:root[data-bg='white'] .story-view__head:has(.avatar) {
-  --avatar-size: var(--header-avatar-size);
+.story-view__head:has(> .avatar) {
+  min-height: calc(var(--avatar-size) + var(--space-1));
+  gap: var(--avatar-text-gap);
   .story-view__who { gap: var(--list-copy-gap); }
   .story-view__who .story-view__name { font: var(--type-list-title); }
   .story-view__ago { font: var(--type-list-preview); }

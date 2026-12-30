@@ -46,11 +46,6 @@
   padding-inline: var(--space-2);
 }
 
-.chat__top .avatar,
-.chat__peer .avatar {
-  --avatar-size: var(--size-avatar-sm);
-}
-
 .chat__peer {
   display: flex;
   flex: 1;
@@ -63,6 +58,7 @@
 }
 
 .chat__who {
+  gap: var(--list-copy-gap);
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -79,14 +75,12 @@
 
 .chat .chat__name {
   color: var(--text-primary);
-  font: var(--type-bar-title);
-  font-size: var(--font-size-md);
-  line-height: var(--space-5);
+  font: var(--type-list-title);
 }
 
 .chat .chat__status {
   color: var(--text-secondary);
-  font: var(--type-bar-status);
+  font: var(--type-list-preview);
 }
 
 .chat .chat__status--typing {

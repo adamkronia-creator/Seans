@@ -1,7 +1,6 @@
 /* Общая геометрия белой темы. Обе боковые колонки резервируют место
    для более широкой стороны, даже когда второй кнопки нет. */
 :root[data-bg='white'] [data-pm] {
-  --header-avatar-size: var(--size-avatar-sm);
   --header-h: calc(var(--safe-top) + var(--size-bar));
   --search-inset: var(--space-4);
 }
@@ -111,8 +110,6 @@
     justify-self: stretch;
     justify-content: flex-start;
     gap: var(--avatar-text-gap);
-
-    .avatar { --avatar-size: var(--header-avatar-size); }
   }
 
   :is(.chat__who, .material-heading__copy) {
@@ -248,7 +245,7 @@
     --nav-padding: var(--space-4);
   }
 
-  :root[data-bg='white'] [data-pm] .nav-row.test-feed__bar:has(.task-pass-header__steps) h1 {
+  :root[data-bg='white'] [data-pm] .nav-row.test-feed__bar[data-cover]:has(.task-pass-header__steps) h1 {
     font-size: var(--font-size-md);
   }
 }
