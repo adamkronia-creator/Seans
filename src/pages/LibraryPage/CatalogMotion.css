@@ -37,12 +37,14 @@
       transition: scale var(--dur-release) var(--ease-ios), filter var(--dur-quick) ease;
     }
 
-    :is(.test-card, .test-tile)[data-pressed] img {
+    .catalog-row__open[data-pressed] ~ .test-card__avatar img,
+    .test-tile[data-pressed] img {
       scale: 1.025;
       filter: brightness(.94);
     }
 
-    :is(.test-card, .test-tile):focus-visible img {
+    .catalog-row__open:focus-visible ~ .test-card__avatar img,
+    .test-tile:focus-visible img {
       scale: 1.015;
     }
 
@@ -139,7 +141,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :root[data-bg='white'] .catalog-library :is(.test-card, .test-tile):hover:not([data-pressed]) img {
+  :root[data-bg='white'] .catalog-library :is(.test-tile:hover:not([data-pressed]), .catalog-row__open:hover:not([data-pressed]) ~ .test-card__avatar) img {
     scale: 1.02;
   }
 }

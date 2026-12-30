@@ -1,7 +1,7 @@
 import { useLayer } from '../../utils/layer';
 import { loadTestSettings } from '../../components/TestSettings/TestSettingsLazy';
 import { loadTaskSettings } from '../../components/TestSettings/TaskSettingsLazy';
-import { materialAvatar, catalogCover } from '../../utils/materialArt';
+import { materialAvatar } from '../../utils/materialArt';
 import { RemovalDock } from '../../components/FolderMenu/FolderRemoval';
 import { getFolder } from '../../data/folders';
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
@@ -10,12 +10,11 @@ import { FilterDock, SearchTopics } from '../../components/LibraryFilters/Search
 import { Chip } from '../../components/Chip/Chip';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { IconFavorites, IconTabTests } from '../../components/icons';
-import { MaterialFacts } from '../../components/LibraryCard/MaterialFacts';
 import { useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
 import { EmptyResults, type EmptyAction } from '../../components/LibraryFilters/EmptyResults';
 import { FilterSheet } from '../../components/LibraryFilters/FilterSheet';
 import { ResultsBar, type FilterToken } from '../../components/LibraryFilters/ResultsBar';
-import { LibraryCard } from '../../components/LibraryCard/LibraryCard';
+import { LibraryCard, catalogClasses } from '../../components/LibraryCard/LibraryCard';
 import { useSearchTransition } from '../../components/SearchField/useSearchTransition';
 import { SearchField } from '../../components/SearchField/SearchField';
 import '../../components/ScreenHeader/ScreenHeader.css';
@@ -26,7 +25,7 @@ import { recentIds, useClientData } from '../../data/clientStore';
 import { stopFolderEdit, useFolderEditing, useFrozenWhile } from '../../data/folderEdit';
 import { useFolderSections, useFolders } from '../../data/folders';
 import type { LibraryItem } from '../../data/library';
-import { taskApproachLabel, type Kind } from '../../data/libraryMeta';
+import type { Kind } from '../../data/libraryMeta';
 import {
   searchPages,
   forSearchTab,
@@ -59,7 +58,6 @@ import { followChips, placePill, type PositionVia } from '../../utils/followChip
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
 import { useTaskVariants } from '../../data/taskVariants';
 import { taskSettings } from '../../data/taskSettings';
-import { testCardDescription } from '../../data/testSettings';
 import { ChatsHeader } from '../MessagesPage/ChatsHeader';
 import { useLibrarySelection } from './LibrarySelection';
 import '../MessagesPage/MessagesPage.css';
@@ -205,28 +203,24 @@ function LibraryList(p: ListProps) {
   const cards = (
     <ul ref={rows} data-list-size={p.catalogLayout === 'list' ? p.avatarSize : undefined}
       data-columns={tiles ? p.tileColumns : undefined}
-      className={`library-page__list${feed ? ' library-page__list--cards catalog-cards' : tiles ? ' catalog-test-tiles' : ' catalog-list chat-list'}`}>
+      className={`library-page__list ${catalogClasses[p.catalogLayout]}`}>
       {listing.ids.slice(0, shown).map((id) => {
         const entry = catalog.byId.get(id);
         if (!entry) return null;
-        const facts = feed
-          ? <MaterialFacts kind={catalog.kind} item={entry.item} details={entry.d} />
-          : undefined;
         const favorite = ctx.favorites.has(id);
         return (
           <LibraryCard
             key={id}
             test={entry.item}
-            cover={feed ? catalogCover(entry.item) : undefined}
+            kind={catalog.kind}
             layout={p.catalogLayout}
-            coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
-            description={!p.descriptions ? false : feed && catalog.kind === 'test' ? testCardDescription(id) : undefined}
+            descriptions={p.descriptions}
+            details={entry.d}
             favorite={favorite}
             hasVariant={entry.d.facets.authorship?.includes('custom')}
             onFavoriteChange={(on) => setFavorites([id], on)}
             selecting={p.selecting}
             onClick={p.onOpen}
-            facts={facts}
             pinned={p.pinned.has(id)}
             selected={p.selected.includes(id)}
             onLongPress={p.onHold}

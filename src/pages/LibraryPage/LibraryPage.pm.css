@@ -61,12 +61,6 @@
 
 /* ——— Выбор тестов и заданий (долгое нажатие) ——— */
 
-/* Название, а за ним значок закрепа вплотную: название не растягивается на всю строку */
-[data-pm] .lib-card .lib-card__top {
-  align-items: center;
-  gap: var(--space-1);
-}
-
 [data-pm] .lib-card .test-card__title {
   flex: 0 1 auto;
 }

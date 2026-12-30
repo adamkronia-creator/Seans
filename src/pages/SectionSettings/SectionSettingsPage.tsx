@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { ThemePicker } from '../../components/BackgroundControls/ThemePicker';
 import { ConfirmSheet } from '../../components/Frame/Frame';
 import { OptionSwitch, OptionTitle } from '../../components/RowIcon/OptionRow';
-import { MaterialRowContent } from '../../components/LibraryCard/LibraryCard';
+import { LibraryCard, catalogClasses } from '../../components/LibraryCard/LibraryCard';
 import { LIBRARY, TASK_LIBRARY } from '../../data/library';
-import Avatar from '../../assets/icons/solar/user-rounded.svg?react';
+import { materialAvatar } from '../../utils/materialArt';
 import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import Next from '../../assets/icons/solar/alt-arrow-right.svg?react';
 import Eye from '../../assets/icons/solar/eye.svg?react';
@@ -43,44 +43,53 @@ function SizePicker({ scope, size }: { scope: FolderScope; size: number }) {
   );
 }
 
-function CatalogOptions({ scope, prefs }: { scope: 'tests' | 'tasks'; prefs: SectionSettings }) {
-  if (prefs.layout === 'feed') return null;
-  if (prefs.layout === 'tiles') return (
-    <div className="option-row prefs-columns">
-      <OptionTitle name="tileColumns" label="Плиток в ряду" icon={
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-          {[2, 13].map(x => [2, 13].map(y => <rect key={x + '-' + y} x={x} y={y} width="9" height="9" rx="2.5" />))}
-        </svg>
-      } />
-      <div className="prefs-choices" role="group" aria-label="Плиток в ряду">
-        {([2, 3] as const).map(tileColumns => (
-          <button key={tileColumns} type="button" aria-pressed={prefs.tileColumns === tileColumns}
-            onClick={() => updateSectionSettings(scope, { tileColumns })}>{tileColumns}</button>
+type CatalogProps = { scope: 'tests' | 'tasks'; prefs: SectionSettings };
+
+function CatalogSample({ scope, prefs }: CatalogProps) {
+  const { layout, avatarSize, descriptions, tileColumns } = prefs;
+  const items = scope === 'tests' ? LIBRARY : TASK_LIBRARY;
+  const tiles = layout === 'tiles';
+  const feed = layout === 'feed';
+  return (
+    <div className="prefs-catalog catalog-library" data-catalog={scope} data-material-feed={feed || undefined}>
+      <ul ref={list => { if (list) list.inert = true; }}
+        className={`library-page__list ${catalogClasses[layout]}${layout === 'list' ? ' prefs-list-sample' : ''}`}
+        data-list-size={layout === 'list' ? avatarSize : undefined} data-columns={tiles ? tileColumns : undefined}>
+        {items.slice(0, tiles ? tileColumns : 1).map(item => (
+          <LibraryCard key={item.id} test={item} layout={layout} favorite={false} onFavoriteChange={() => {}}
+            kind={scope === 'tests' ? 'test' : 'task'} descriptions={descriptions} />
         ))}
-      </div>
+      </ul>
     </div>
   );
+}
 
+function CatalogOptions({ scope, prefs }: CatalogProps) {
+  if (prefs.layout === 'feed') return null;
+  const tiles = prefs.layout === 'tiles';
+  const title = tiles ? 'Количество рядов' : 'Размер иконки';
   const example = scope === 'tests' ? LIBRARY[0] : TASK_LIBRARY[0];
   return (
-    <div className="prefs-avatar">
-      <div className="option-row">
-        <OptionTitle name="avatarSize" label="Размер аватарок" icon={<Avatar />} />
-      </div>
-      <div className="prefs-choices" role="group" aria-label="Размер аватарок">
-        {(Object.keys(avatarSizes) as AvatarSize[]).map(avatarSize => (
+    <section className="prefs-card">
+      <h2>{title}</h2>
+      <div className="prefs-options" role="group" aria-label={title}>
+        {tiles ? ([2, 3] as const).map(tileColumns => (
+          <button key={tileColumns} type="button" aria-pressed={prefs.tileColumns === tileColumns}
+            onClick={() => updateSectionSettings(scope, { tileColumns })}>
+            <span className="prefs-grid" style={{ gridTemplateColumns: `repeat(${tileColumns}, 1fr)` }} aria-hidden="true">
+              {Array.from({ length: tileColumns ** 2 }, (_, i) => <i key={i} />)}
+            </span>
+            {tileColumns}
+          </button>
+        )) : (Object.keys(avatarSizes) as AvatarSize[]).map(avatarSize => (
           <button key={avatarSize} type="button" aria-pressed={prefs.avatarSize === avatarSize}
-            onClick={() => updateSectionSettings(scope, { avatarSize })}>{avatarSizes[avatarSize]} px</button>
+            onClick={() => updateSectionSettings(scope, { avatarSize })}>
+            <img src={materialAvatar(example)} width={avatarSizes[avatarSize]} height={avatarSizes[avatarSize]} alt="" />
+            {avatarSizes[avatarSize]} px
+          </button>
         ))}
       </div>
-      <div className="prefs-list-sample" data-catalog={scope} aria-label="Пример строки" role="group">
-        <ul className="library-page__list catalog-list chat-list" data-list-size={prefs.avatarSize}>
-          <li className={`lib-card chat-item${prefs.descriptions ? '' : ' chat-item--private'}`}>
-            <MaterialRowContent test={example} preview={prefs.descriptions && (example.catalogDescription ?? example.description)} />
-          </li>
-        </ul>
-      </div>
-    </div>
+    </section>
   );
 }
 
@@ -130,12 +139,20 @@ export default function SectionSettingsPage({ scope, onBack }: { scope: FolderSc
             {toggle('unreadFirst', 'Сначала непрочитанные', <Message />, 'Закреплённые чаты останутся наверху')}
           </section>
         ) : (
-          <section className="prefs-card">
-            <h2>{scope === 'tests' ? 'Вид тестов' : 'Вид заданий'}</h2>
-            <CatalogLayoutSwitch layout={prefs.layout} tileColumns={prefs.tileColumns} onLayout={layout => updateSectionSettings(scope, { layout })} />
+          <>
+            <section className="prefs-card prefs-format">
+              <h2>Формат отображения {scope === 'tests' ? 'диагностики' : 'практики'}</h2>
+              <CatalogLayoutSwitch layout={prefs.layout} onLayout={layout => updateSectionSettings(scope, { layout })} />
+              <CatalogSample scope={scope} prefs={prefs} />
+            </section>
             <CatalogOptions scope={scope} prefs={prefs} />
-            {prefs.layout !== 'tiles' && toggle('descriptions', 'Показывать описания', <Text />)}
-          </section>
+            {prefs.layout !== 'tiles' && (
+              <section className="prefs-card">
+                <h2>Дополнительно</h2>
+                {toggle('descriptions', 'Показывать описания', <Text />)}
+              </section>
+            )}
+          </>
         )}
         <section className="prefs-card prefs-theme">
           <h2>Тема приложения</h2>

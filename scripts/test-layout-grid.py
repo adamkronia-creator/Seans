@@ -101,13 +101,38 @@ def check_list_sizes(page, base, theme):
         assert heart.bounding_box()['x'] + 16 <= 320 - 16
         heart.click()
         expect(heart).to_have_attribute('aria-pressed', 'false')
-        expect(heart).to_have_css('pointer-events', 'none')
+        expect(heart).to_be_visible()
+        expect(heart).to_have_css('pointer-events', 'auto')
         item.locator('.catalog-row__open').click(button='right')
         screen.get_by_role('button', name='Добавить в избранное', exact=True).click()
         expect(heart).to_have_attribute('aria-pressed', 'true')
         screen.get_by_role('button', name='Закрепить', exact=True).click()
         expect(item.locator('.chat-item__title [aria-label="Закреплено"]')).to_be_visible()
         screen.get_by_role('button', name='Отменить выбор').click()
+
+        # На узком экране отметки не перекрывают друг друга и не открывают материал.
+        for mode in ('Плитка', 'Лента', 'Список'):
+            screen.locator('.chats-header__settings').click()
+            screen.locator('.prefs-layout').get_by_role('button', name=mode, exact=True).click()
+            screen.locator('.prefs-header').get_by_role('button', name='Назад').click()
+            current = screen.locator(f'.swipe-pager__page:not([inert]) .lib-card[data-item="{item_id}"]')
+            pin = current.locator('.task-pin')
+            favorite = current.locator('.lib-card__favorite')
+            expect(pin).to_be_visible()
+            expect(favorite).to_have_attribute('aria-pressed', 'true')
+            left, right = pin.bounding_box(), favorite.bounding_box()
+            assert left['x'] + left['width'] <= right['x']
+            if mode == 'Плитка':
+                assert abs(left['y'] + left['height']/2 - right['y'] - right['height']/2) < 1
+            else:
+                expect(current.locator('.lib-card__marks .lib-card__favorite')).to_be_visible()
+                assert left['width'] == right['width']
+                assert abs(right['x'] - left['x'] - left['width'] * 1.25) < 1
+            favorite.click()
+            expect(favorite).to_have_attribute('aria-pressed', 'false')
+            favorite.click()
+            expect(favorite).to_have_attribute('aria-pressed', 'true')
+
         item.locator('.catalog-row__open').click()
         expect(screen.locator('.material-heading')).to_be_visible()
 

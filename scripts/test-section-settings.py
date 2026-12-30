@@ -53,6 +53,10 @@ def check(page, base, night):
             return box.left === card.left && box.right === card.right && box.bottom === card.bottom;
         }''')
         if scope != 'chats':
+            title = 'Формат отображения ' + ('практики' if scope == 'tasks' else 'диагностики')
+            expect(prefs.locator('.prefs-format h2')).to_have_text(title)
+            assert prefs.locator('.prefs-card > h2').evaluate_all(
+                'els => new Set(els.map(el => getComputedStyle(el).font)).size === 1')
             expect(prefs.get_by_role('combobox')).to_have_count(0)
             expect(prefs.locator('.prefs-sample .test-wallpaper svg')).to_be_visible()
         menu.click()
@@ -67,6 +71,7 @@ def check(page, base, night):
         expect(top.locator('.chats-header__settings')).to_be_visible()
 
     def check_avatars(size):
+        expect(prefs.get_by_role('heading', name='Размер иконки')).to_be_visible()
         sample = prefs.locator('.prefs-list-sample')
         for diameter, delta in ((56, 0), (40, -2), (48, -1)):
             choice = prefs.get_by_role('button', name=f'{diameter} px', exact=True)
@@ -101,7 +106,9 @@ def check(page, base, night):
     expect(prefs.get_by_role('radio')).to_have_count(4)
     prefs.locator('.blank-answer').nth(1).click()
     expect(prefs.get_by_role('radio').nth(1)).to_be_checked()
-    expect(prefs.locator('.prefs-layout button')).to_have_count(3)
+    expect(prefs.locator('.prefs-layout button')).to_have_text(['Список', 'Плитка', 'Лента'])
+    expect(prefs.locator('.prefs-format .lib-card__cover')).to_be_visible()
+    expect(prefs.get_by_role('heading', name='Дополнительно')).to_be_visible()
     assert slider.bounding_box()['y'] == start
     expect(prefs.get_by_role('button', name='Увеличить текст')).to_be_disabled()
     prefs.get_by_role('button', name='Список', exact=True).click()
@@ -128,10 +135,11 @@ def check(page, base, night):
     prefs.get_by_role('button', name='Список', exact=True).click()
     expect(prefs.locator('.prefs-list-sample .avatar')).to_have_css('width', '56px')
     check_avatars(16)
-    prefs.get_by_role('button', name='Плитки', exact=True).click()
+    prefs.get_by_role('button', name='Плитка', exact=True).click()
     expect(prefs.locator('.prefs-list-sample')).to_have_count(0)
-    columns = prefs.get_by_role('group', name='Плиток в ряду')
+    columns = prefs.get_by_role('group', name='Количество рядов')
     expect(columns.get_by_role('button', name='3')).to_have_attribute('aria-pressed', 'true')
+    expect(prefs.locator('.prefs-format .test-tile')).to_have_count(3)
     expect(prefs.get_by_role('switch')).to_have_count(0)
     slider.press('End')
     expect(prefs.locator('.tf-hint').first).to_have_css('font-size', '22px')
@@ -142,6 +150,7 @@ def check(page, base, night):
     check_tiles(3)
     settings('tasks')
     columns.get_by_role('button', name='2').click()
+    expect(prefs.locator('.prefs-format .test-tile')).to_have_count(2)
     back()
     page.reload()
     check_tiles(2)
@@ -177,10 +186,10 @@ def check(page, base, night):
     reset.click()
     page.get_by_role('dialog').get_by_role('button', name='Сбросить').click()
     expect(slider).to_have_value('16')
-    expect(prefs.get_by_role('button', name='Лентой')).to_have_attribute('aria-pressed', 'true')
+    expect(prefs.get_by_role('button', name='Лента')).to_have_attribute('aria-pressed', 'true')
     prefs.get_by_role('button', name='Список', exact=True).click()
     expect(prefs.locator('.prefs-list-sample .avatar')).to_have_css('width', '56px')
-    prefs.get_by_role('button', name='Плитки', exact=True).click()
+    prefs.get_by_role('button', name='Плитка', exact=True).click()
     expect(columns.get_by_role('button', name='3')).to_have_attribute('aria-pressed', 'true')
     expect(page.locator('html')).to_have_attribute('data-ink', 'light' if night else 'dark')
     back()
@@ -196,7 +205,7 @@ def check(page, base, night):
     for scope in ('tests', 'tasks'):
         visit(scope + '/')
         settings(scope)
-        prefs.get_by_role('button', name='Лентой').click()
+        prefs.get_by_role('button', name='Лента').click()
         back()
         page.reload()
         covers = active.locator('[data-material-feed=feed] .lib-card__cover')
@@ -209,7 +218,7 @@ def check(page, base, night):
         assert len({url for url, *_ in dimensions}) == 12
         assert all(w == 960 and h == 317 and abs(width * h / w - height) < 1 for _, w, h, width, height in dimensions)
         settings(scope)
-        expect(prefs.get_by_role('button', name='Лентой')).to_have_attribute('aria-pressed', 'true')
+        expect(prefs.get_by_role('button', name='Лента')).to_have_attribute('aria-pressed', 'true')
         expect(prefs.get_by_role('button', name='Карточки')).to_have_count(0)
     assert not errors, errors
 
