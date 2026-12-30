@@ -229,7 +229,7 @@ export const taskFormLabel = (form: string): string => TASK_FORM_LABELS[form] ??
 /** Выбранная форма бланка словами: «Я должна» или, если форма — число записей, «3 записи» */
 export const formText = (data: TaskSettingsData, form: string): string => (data.formCount ? volumeText(data, form) : taskFormLabel(form));
 
-/** Задания, у которых есть экран настройки, бланк и выполнение (остальные пока только в списке) */
+/** Задания, у которых есть экран настройки, бланк и выполнение */
 const TASKS_WITH_SETTINGS = [
   'should', 'choice', 'phrase', 'secret', 'pie', 'smer', 'worry', 'activation', 'evidence',
   'self-compassion', 'assertive-no', 'good-enough',

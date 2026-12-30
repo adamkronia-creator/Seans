@@ -1,6 +1,5 @@
 import { DEFAULT_TASK_MESSAGE } from './taskMessage';
 import { DEFAULT_TEST_MESSAGE } from './testMessage';
-import type { Crosspost } from './crosspost';
 import type { Completion } from './resultMode';
 import { clientResultPath, recordRef } from './resultLinks';
 import type { PermanentRule } from './taskValues';
@@ -61,8 +60,6 @@ export interface Message {
   /** Сообщение изменено после отправки */
   edited?: boolean;
   versions?: { text: string; changedAt: number }[];
-  /** Свой пост канала, который уходит (или ушёл) ещё и в Telegram или ВКонтакте: состояние по каждой сети (data/integrations.ts) */
-  crossposts?: Crosspost[];
 }
 
 /** Настройки, с которыми тест ушёл клиенту (то, что стояло на экране «Настройка теста» в момент отправки) */

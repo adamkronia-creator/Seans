@@ -2,7 +2,7 @@ import type { MessageGroup } from './messages';
 
 /*
  * Переписка групповых чатов для показа: группа «Супервизия КПТ» (создали вы), канал «Психология без мифов» (вы подписчик)
- * и ваш канал «Заметки психолога» с подключениями к Telegram и ВК (data/integrations.ts).
+ * и ваш канал «Заметки психолога».
  * Участники — контакты из data/contacts.ts; тексты придуманы.
  */
 export const GROUP_MESSAGES: Record<string, MessageGroup[]> = {
@@ -86,7 +86,6 @@ export const GROUP_MESSAGES: Record<string, MessageGroup[]> = {
       ],
     },
   ],
-  // Ваш канал: первый пост ушёл в Telegram и ВК, во втором ВК не принял ключ (его отозвали), третий опубликован только в приложении
   'psy-notes': [
     {
       label: '20 октября, вт',
@@ -99,10 +98,6 @@ export const GROUP_MESSAGES: Record<string, MessageGroup[]> = {
           time: '11:20',
           views: 128,
           counts: { '❤️': 9, '👍': 5 },
-          crossposts: [
-            { network: 'telegram', state: 'sent', remoteId: '11' },
-            { network: 'vk', state: 'sent', remoteId: '4' },
-          ],
         },
       ],
     },
@@ -116,10 +111,6 @@ export const GROUP_MESSAGES: Record<string, MessageGroup[]> = {
           time: '18:40',
           views: 97,
           counts: { '🔥': 3 },
-          crossposts: [
-            { network: 'telegram', state: 'sent', remoteId: '12' },
-            { network: 'vk', state: 'failed', op: 'publish', failure: 'invalid_token' },
-          ],
         },
       ],
     },

@@ -41,19 +41,11 @@ function settingsSection(path: string) {
   return /^\/settings\/(tests|tasks|chats)$/.exec(path)?.[1] as FolderScope | undefined;
 }
 
-const HeaderGallery = lazy(() => import('./pages/HeaderGallery/HeaderGallery'));
-
-function headerGallerySection(path: string) {
-  if (path === '/headers' || path === '/headers/tests') return 'tests';
-  if (path === '/headers/tasks') return 'tasks';
-  if (path === '/headers/chats') return 'chats';
-}
-
 /** Что показывает адрес: key один и тот же, пока на экране тот же экран, поэтому при смене слоёв он не рисуется заново */
 interface Screen {
   key: string;
   node: ReactNode;
-  /** Экран уже на новой системе (цвета, шрифт и сетка из справочника мессенджера): его слой получает data-pm */
+  /** Атрибут data-pm включает стили мессенджера для слоя экрана. */
   pm?: boolean;
 }
 
@@ -89,7 +81,7 @@ const FOLDER_ROUTE = /^\/folder\/([^/]+)/;
 
 /** Куда вёл бы «назад» с этого адреса, если истории нет (открыли по прямой ссылке) */
 function parentOf(path: string): string | null {
-  const scope = headerGallerySection(path) ?? settingsSection(path);
+  const scope = settingsSection(path);
   if (scope) return scope === 'chats' ? '/' : `/${scope}/`;
   // Мастер нового чата: шаг ведёт на предыдущий, первый — в список
   if (newStepOf(path)) {
@@ -217,16 +209,6 @@ export default function App() {
       build: () => (
         <Suspense fallback={<main className="app__content" aria-busy="true" />}>
           <SectionSettingsPage scope={section} onBack={() => goBack(parentOf(path) ?? '/')} />
-        </Suspense>
-      ),
-    };
-    const gallery = headerGallerySection(path);
-    if (gallery) return {
-      key: path,
-      pm: true,
-      build: () => (
-        <Suspense fallback={<main className="app__content" aria-busy="true" />}>
-          <HeaderGallery initial={gallery} onBack={() => goBack(parentOf(path) ?? '/')} />
         </Suspense>
       ),
     };

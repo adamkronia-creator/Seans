@@ -439,7 +439,7 @@ const SIMULATE_TYPING = true;
 
 /**
  * Отправка сообщения: попадает в переписку и в превью чата; статус идёт «отправляется → отправлено → прочитано».
- * С `test` уходит карточка теста: текст в ней необязателен. Возвращает номер нового сообщения (пост канала по нему уходит в другие сети).
+ * С `test` уходит карточка теста: текст в ней необязателен. Возвращает номер нового сообщения.
  */
 export function sendMessage(chatId: string, rawText: string, replyTo?: string, test?: Pick<Message, 'test' | 'testKind' | 'testOptions' | 'toSelf' | 'task' | 'taskOptions' | 'buttons' | 'forwarded' | 'image' | 'file'>): string | undefined {
   if (getChat(chatId)?.blocked || sendHooks?.canSend(chatId) === false) return;

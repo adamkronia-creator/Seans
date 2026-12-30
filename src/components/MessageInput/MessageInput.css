@@ -278,7 +278,7 @@
   animation: none;
 }
 
-.composer-wrap--dock :is(.reply-bar, .cross-bar, .composer-notice) {
+.composer-wrap--dock :is(.reply-bar, .composer-notice) {
   margin: var(--space-2) var(--page-gutter);
   border-radius: var(--radius-md);
   box-shadow: none;
@@ -366,7 +366,7 @@
   from { opacity: .4; scale: .72; rotate: -12deg; }
 }
 
-.composer-wrap--dock > :is(.reply-bar, .cross-bar, .composer-notice) ~ .composer {
+.composer-wrap--dock > :is(.reply-bar, .composer-notice) ~ .composer {
   --composer-above: calc(var(--size-touch) + var(--space-6));
 }
 

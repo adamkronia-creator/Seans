@@ -1,10 +1,7 @@
 // Значки групп и каналов — Solar Icons (480 Design, CC BY 4.0), см. assets/icons/solar. Размер задаётся кеглем (1em), цвет — currentColor.
 export { default as IconCameraAdd } from '../../assets/icons/solar/camera-add.svg?react';
 export { default as IconCloseCircle } from '../../assets/icons/solar/close-circle.svg?react';
-export { default as IconCrosspost } from '../../assets/icons/solar/multiple-forward-right.svg?react';
-export { default as IconWarning } from '../../assets/icons/solar/danger-triangle.svg?react';
 export { default as IconEye } from '../../assets/icons/solar/eye.svg?react';
-export { default as IconEyeClosed } from '../../assets/icons/solar/eye-closed.svg?react';
 export { default as IconGalleryAdd } from '../../assets/icons/solar/gallery-add.svg?react';
 export { default as IconGlobal } from '../../assets/icons/solar/global.svg?react';
 export { default as IconHourglass } from '../../assets/icons/solar/hourglass-line.svg?react';

@@ -12,7 +12,6 @@ import { chatDayLabel } from '../../data/groupFormat';
 import { Fragment, lazy, Suspense, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
-import { CrossBar, CrossMenuRow, CrossSheet } from '../../components/CrossPost/CrossPost';
 import { channelOf, countIn, useCommentsStore } from '../../data/comments';
 import { IconCalendarMk, IconBookmarkMk, IconMenuMk, IconGearMk } from '../../components/ChatItem/ChatIcons';
 import { IconBellLine, IconBellOffLine, IconHourglass, IconInfo, IconLeave, IconPenNew, IconUserPlus } from '../../components/GroupUi/GroupIcons';
@@ -41,9 +40,7 @@ import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { deleteMessages, ensureContactChat, forwardMessage, markRead, sendMessage, setBlockedMany, setMessagePinned, setMessageReaction, setMutedMany, setOpenChat, updateMessage, useChat, useChats, useMessages, useTyping } from '../../data/chatStore';
 import type { PsyTest } from '../../data/tests';
 import { ME, avatarOf, contactOf, firstNameOf, presenceLabel, nameOf } from '../../data/contacts';
-import { can, canSendBatch, getGroup, canDeleteOthers, canInvite, canPin, canWrite, canSendMedia, leaveGroup, memberOf, myMember, myRole, subtitleOf, useGroup, useSlowLeft } from '../../data/groups';
-import { NETWORK_META, planPublish, type Network } from '../../data/crosspost';
-import { editCrossposts, pickedNetworks, publishPost, removeCrossposts, resetPicks, retryCrosspost, syncedNetworks } from '../../data/integrations';
+import { can, canSendBatch, getGroup, canDeleteOthers, canInvite, canPin, canWrite, canSendMedia, leaveGroup, memberOf, myMember, subtitleOf, useGroup, useSlowLeft } from '../../data/groups';
 import { ForwardSheet } from '../../components/ForwardSheet/ForwardSheet';
 import { EMOJI_GROUPS } from '../../data/emojiSet';
 import { addNote, addSection, cancelPermanent, deleteItems, deleteNotes, deleteSections, itemsWithStatus, useClientData } from '../../data/clientStore';
@@ -107,9 +104,6 @@ const REACT_GRID_H = 240;
 const REACT_BAR_W = 328;
 const MENU_W = 200;
 const MENU_ITEM_H = 48;
-/** Меню с состоянием в сетях шире: «Опубликовано в ВКонтакте» должно поместиться. Строка состояния 40, отступ между группами 16 (полоса 8 и по 4 вокруг) */
-const MENU_W_STATUS = 256;
-const MENU_STATUS_H = 40;
 const MENU_GAP_H = 16;
 /** Не ближе к краю ленты, чем поле страницы (--page-gutter), как у меню чипса */
 const MENU_EDGE = 16;
@@ -158,7 +152,6 @@ function MessageMenu({
   onDelete,
   onReact,
   onForward,
-  onCrossFailed,
   onCopy,
 }: {
   message: Message;
@@ -177,7 +170,6 @@ function MessageMenu({
   onReact: (emoji: string) => void;
   onForward: () => void;
   /** Нажали на неудачу в строке состояния: открыть окно с причиной */
-  onCrossFailed: (network: Network) => void;
   onCopy: () => void;
 }) {
   const backdropRef = useRef<HTMLDivElement>(null);
@@ -225,8 +217,6 @@ function MessageMenu({
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [close]);
-  // Группы пунктов, между ними отступ: состояние в сетях | ответить, переслать, копировать | изменить, закрепить | удалить
-  const statuses = message.crossposts ?? [];
   const groups = [
     [
       ...(perms.reply ? [{ label: 'Ответить', Icon: IconReply, run: onReply, danger: false }] : []),
@@ -245,20 +235,17 @@ function MessageMenu({
     [...(perms.remove ? [{ label: 'Удалить', Icon: IconTrash, run: onDelete, danger: true }] : [])],
   ].filter((g) => g.length > 0);
   const items = groups.flat();
-  // Блоков, между которыми отступ: состояние (если есть) и группы пунктов
-  const blocks = groups.length + (statuses.length ? 1 : 0);
-  const menuW = statuses.length ? MENU_W_STATUS : MENU_W;
   // Панель реакций: в группе и канале только те, что разрешил владелец, и без стрелки «ещё»; если реакции выключены, панели нет
   const quick = perms.reactions ?? QUICK_REACTIONS;
   const reactable = quick.length > 0;
   const expandable = perms.reactions === null;
   const barH = reactable ? REACT_BAR_H + 8 : 0;
-  const hasList = items.length > 0 || statuses.length > 0;
-  const h = items.length * MENU_ITEM_H + statuses.length * MENU_STATUS_H + Math.max(0, blocks - 1) * MENU_GAP_H + (hasList ? 8 : 0);
+  const hasList = items.length > 0;
+  const h = items.length * MENU_ITEM_H + Math.max(0, groups.length - 1) * MENU_GAP_H + (hasList ? 8 : 0);
   const minLeft = (bounds?.left ?? 0) + MENU_EDGE;
   const right = (bounds?.right ?? window.innerWidth) - MENU_EDGE;
-  const maxLeft = right - menuW;
-  const left = Math.max(minLeft, Math.min(mine ? rect.right - menuW : rect.left, maxLeft));
+  const maxLeft = right - MENU_W;
+  const left = Math.max(minLeft, Math.min(mine ? rect.right - MENU_W : rect.left, maxLeft));
   // 16 — поля плашки, 40 — кнопка реакции, 32 — стрелка «ещё»
   const barW = Math.min(expandable ? REACT_BAR_W : 16 + quick.length * 40, right - minLeft);
   const barLeft = Math.max(minLeft, Math.min(mine ? rect.right - barW : rect.left, right - barW));
@@ -322,23 +309,7 @@ function MessageMenu({
       </div>
       )}
       {!more && hasList && (
-        <ul className="msg-menu" role="menu" style={{ left, top, width: menuW, maxHeight: bottomLimit - top, transformOrigin: origin }} onClick={(e) => e.stopPropagation()}>
-          {statuses.length > 0 && (
-            <>
-              {statuses.map((c) => (
-                <li key={c.network}>
-                  <CrossMenuRow
-                    item={c}
-                    onFailed={(network) => {
-                      onCrossFailed(network);
-                      onClose();
-                    }}
-                  />
-                </li>
-              ))}
-              {groups.length > 0 && <li className="msg-menu__gap" role="separator" aria-hidden="true" />}
-            </>
-          )}
+        <ul className="msg-menu" role="menu" style={{ left, top, width: MENU_W, maxHeight: bottomLimit - top, transformOrigin: origin }} onClick={(e) => e.stopPropagation()}>
           {groups.map((group, gi) => (
             <Fragment key={group[0].label}>
               {gi > 0 && <li className="msg-menu__gap" role="separator" aria-hidden="true" />}
@@ -538,8 +509,6 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   const [selected, setSelected] = useState<string[] | null>(null);
   // Что удаляется, ждёт подтверждения в окне: одно сообщение из меню, отмеченные при выборе (null — окна нет)
   const [removing, setRemoving] = useState<string[] | null>(null);
-  // Плашка сети, куда пост не ушёл, открыта окном с причиной
-  const [crossOpen, setCrossOpen] = useState<{ messageId: string; network: Network } | null>(null);
   const allChats = useChats();
   const [searchOpen, setSearchOpen] = useState(false);
   /** Плашка закрепа видна: есть закреплённые, открыты сообщения и поиск по чату закрыт */
@@ -933,10 +902,6 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       else if (section === 'notes') deleteNotes(ids);
       else deleteSections(ids);
     } else {
-      // Посты, вышедшие в Telegram и ВК, убираются и там (номера записей лежат в постах, поэтому до удаления из переписки)
-      void removeCrossposts(chatId, ids).then((failed) => {
-        if (failed.length) say(`Не удалось удалить пост в ${failed.map((n) => NETWORK_META[n].chip).join(' и ')}: удалите его там вручную`);
-      });
       removalMotion.current = prepareRemoval(listRef.current, ids);
       deleteMessages(chatId, ids);
       if (replyTo && ids.includes(replyTo.id)) setReplyTo(null);
@@ -949,20 +914,6 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   const forwardedTo = (ids: string[]) =>
     ids.length === 1 ? `Переслано: ${allChats.find((c) => c.id === ids[0])?.name ?? 'чат'}` : `Переслано: ${ids.length} чатов`;
   const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-  /** Названия сетей через «и»: «Telegram и ВК» */
-  const netNames = (list: Network[]) => list.map((n) => NETWORK_META[n].chip).join(' и ');
-  /** Пояснение в окне удаления: посты, вышедшие в сети, исчезнут и оттуда */
-  const removeText = (ids: string[]) => {
-    const nets = syncedNetworks(chatId, ids);
-    const many = ids.length > 1;
-    const base = many ? `Будет удалено: ${ids.length}. Это нельзя отменить.` : 'Удаление нельзя отменить.';
-    return nets.length ? `${base} ${many ? 'Посты, вышедшие' : 'Пост, вышедший'} в ${netNames(nets)}, ${many ? 'будут удалены' : 'будет удалён'} и там.` : base;
-  };
-  /** Подключение сети не работает: владельца ведёт в «Подключения», остальным объясняет, кто его чинит */
-  const onCrossBroken = (network: Network) => {
-    if (info && myRole(info) === 'owner') navigate(`/chat/${chatId}/g/integrations`);
-    else say(`${NETWORK_META[network].name}: подключение не работает. Его настраивает владелец канала`);
-  };
   let composerBar: ReactNode;
   if (selecting && section === 'messages') {
     // Пока выбирают сообщения, вместо поля ввода (оно остаётся со своим черновиком) стоят действия: ответить на одно и переслать
@@ -1145,55 +1096,35 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
         noAttach={!canSendMedia(info)}
         onAttachTest={!kind && !chat?.favorites ? (id) => navigate(`/chat/${chatId}/tests/${id}`) : undefined}
         onAttachTask={!kind && !chat?.favorites ? (id) => navigate(`/chat/${chatId}/tasks/${id}`) : undefined}
-        above={kind === 'channel' && writer && !editing ? (draft) => <CrossBar chatId={chatId} text={draft} onBroken={onCrossBroken} /> : undefined}
         onSend={(text) => {
-          // Правка заменяет текст, новое сообщение не появляется; «изм.» только если текст правда изменился. Вышедший в сети пост обновляется и там
           if (editing) {
             if (text && text !== editing.text) {
               updateMessage(chatId, editing.id, {
                 text, edited: true, versions: [{ text: editing.text, changedAt: Date.now() }, ...(editing.versions ?? [])],
               });
-              void editCrossposts(chatId, editing.id);
             }
             setEditing(null);
             return;
           }
-          // Пост канала уходит ещё и в выбранные сети; не помещается в одну из них — остаётся в поле, как в Telegram
-          const nets = kind === 'channel' ? pickedNetworks(chatId) : [];
-          const over = planPublish({ text }, nets).filter((p) => !p.fits);
-          if (over.length) {
-            say(`${over.map((p) => `${NETWORK_META[p.network].chip} — до ${p.limit.toLocaleString('ru-RU')} знаков`).join(', ')}. Сократите пост или отключите сеть`);
-            return false;
-          }
           const id = sendMessage(chatId, text, replyTo?.id);
           if (docked && !id) return false;
           setReplyTo(null);
-          if (id && nets.length) void publishPost(chatId, id, nets);
-          // Выбор «Также в…» действует на один пост: следующий снова идёт по настройкам подключений
-          if (kind === 'channel') resetPicks(chatId);
         }}
         onAttach={(files, caption) => {
           if (chat.blocked || !canSendMedia(info) || !canSendBatch(chatId, 1)) return 'Сейчас отправка недоступна';
           if (!canSendBatch(chatId, files.length)) return 'В медленном режиме можно отправить только одно вложение';
-          let crossed = false;
           files.forEach((f, index) => {
             const url = createAttachmentUrl(f);
-            // Картинка уходит фото, остальное — файлом с названием и размером; фото канала идёт и в выбранные сети, файл — только в приложении
             const photo = f.type.startsWith('image/');
-            const id = sendMessage(chatId, index === 0 ? caption : '', replyTo?.id, photo ? { image: url } : { file: { name: f.name, size: f.size, url, audio: f.type.startsWith('audio/') } });
-            const nets = kind === 'channel' && photo ? pickedNetworks(chatId) : [];
-            if (id && nets.length) void publishPost(chatId, id, nets);
-            if (kind === 'channel' && photo) crossed = true;
+            sendMessage(chatId, index === 0 ? caption : '', replyTo?.id, photo ? { image: url } : { file: { name: f.name, size: f.size, url, audio: f.type.startsWith('audio/') } });
           });
-          // Выбор сетей учтён для всех фото сразу, потом сбрасывается; файлы в сети не уходят и выбор не трогают
           setReplyTo(null);
-          if (crossed) resetPicks(chatId);
         }}
         onLayoutChange={() => atBottom.current && scrollToBottom()}
         edit={editing ? { key: editing.id, text: editing.text } : undefined}
         reply={
           editing
-            ? { id: editing.id, name: syncedNetworks(chatId, [editing.id]).length ? `также в ${netNames(syncedNetworks(chatId, [editing.id]))}` : '', text: editing.text.replace(/\s*\n\s*/g, ' '), edit: true }
+            ? { id: editing.id, name: '', text: editing.text.replace(/\s*\n\s*/g, ' '), edit: true }
             : replyTo
               ? { id: replyTo.id, name: replyFrom(replyTo), text: replyTo.test ? 'Тест' : replyTo.task ? 'Задание' : replyTo.text.replace(/\s*\n\s*/g, ' ') || replyTo.file?.name || (replyTo.image ? 'Фото' : '') }
               : undefined
@@ -1505,7 +1436,6 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
           onPin={() => setMessagePinned(chatId, menu.message.id, !menu.message.pinned)}
           onReact={(emoji) => reactTo(menu.message.id, emoji)}
           onForward={() => setForwarding([menu.message])}
-          onCrossFailed={(network) => setCrossOpen({ messageId: menu.message.id, network })}
           onCopy={() => void copyText(menu.message.text).then((ok) => say(ok ? 'Скопировано' : 'Не удалось скопировать'))}
           onDelete={() => setRemoving([menu.message.id])}
         />
@@ -1552,22 +1482,10 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       {removing && (
         <RemoveSheet
           title={removeTitle(removing.length)}
-          text={removeText(removing)}
+          text={removing.length > 1 ? `Будет удалено: ${removing.length}. Это нельзя отменить.` : 'Удаление нельзя отменить.'}
           confirm="Удалить"
           onClose={() => setRemoving(null)}
           onConfirm={removeNow}
-        />
-      )}
-
-      {crossOpen && byId.get(crossOpen.messageId) && (
-        <CrossSheet
-          chatId={chatId}
-          post={byId.get(crossOpen.messageId)!}
-          network={crossOpen.network}
-          owner={Boolean(info && myRole(info) === 'owner')}
-          onRetry={() => void retryCrosspost(chatId, crossOpen.messageId, crossOpen.network)}
-          onSettings={() => navigate(`/chat/${chatId}/g/integrations`)}
-          onClose={() => setCrossOpen(null)}
         />
       )}
 

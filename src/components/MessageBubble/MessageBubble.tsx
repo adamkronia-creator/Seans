@@ -262,7 +262,6 @@ interface MessageBubbleProps {
   selected?: boolean;
   /** Долгое нажатие: сразу начать выбор с этого сообщения (без него долгое нажатие открывает меню) */
   onSelect?: (m: Message) => void;
-  /** Нажали на плашку сети, куда пост не ушёл: окно с причиной и «Повторить» */
 }
 
 export function MessageBubble({
@@ -360,7 +359,6 @@ export function MessageBubble({
       <IconTestChevron className="bubble__comments-chevron" aria-hidden="true" />
     </button>
   );
-  // Свой пост канала, который уходит ещё и в Telegram или ВК: состояние по каждой сети стоит в нижней строке поста
   const authorFace = authored && showAvatar && (
     <button
       type="button"

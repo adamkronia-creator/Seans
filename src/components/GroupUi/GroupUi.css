@@ -174,15 +174,6 @@
   color: var(--text-link);
 }
 
-/* Состояние подключения: работает (зелёная) и требует внимания (оранжевая) */
-.gu-pill--ok {
-  color: var(--cross-ok, color-mix(in srgb, var(--palette-green) 57%, var(--palette-black)));
-}
-
-.gu-pill--warn {
-  color: var(--cross-warn, color-mix(in srgb, var(--palette-orange) 55%, var(--palette-black)));
-}
-
 /* Точка выбора одного варианта: кольцо меняет цвет, а точка внутри вырастает с пружинкой (выбор виден по движению, а не только по цвету) */
 .gu-radio {
   position: relative;
@@ -761,10 +752,4 @@
   .gu-status--error {
     animation: none;
   }
-}
-
-/* Ключ или токен: вместо знаков точки (поле — textarea, поэтому тип password не годится; менеджеры паролей его и не должны трогать) */
-.fp .gu-secret {
-  -webkit-text-security: disc;
-  text-security: disc;
 }

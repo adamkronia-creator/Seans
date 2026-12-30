@@ -24,7 +24,7 @@ const ComposerEmojiPanel = memo(EmojiPanel);
 
 interface MessageInputProps {
   draftId?: string;
-  /** false — отправка не принята (например, текст не помещается в выбранную сеть): текст остаётся в поле */
+  /** false — отправка не принята: текст остаётся в поле */
   onSend: (text: string) => boolean | void;
   /** Высота панели поменялась (открылась панель эмодзи): ленту нужно удержать внизу */
   onLayoutChange?: () => void;
@@ -51,8 +51,6 @@ interface MessageInputProps {
   bar?: ReactNode;
   /** Свой элемент в начале капсулы: у комментария — фото, от чьего имени он будет написан */
   lead?: ReactNode;
-  /** Полоса над капсулой (под плашкой ответа), которой нужен набранный текст: в канале — «Также в Telegram, ВК» и предупреждение о длине */
-  above?: (draft: string) => ReactNode;
 }
 
 /**
@@ -80,7 +78,7 @@ function revealCaret(field: HTMLElement, range: Range | null) {
   else if (caret.bottom > bottom) field.scrollTop += caret.bottom - bottom;
 }
 
-export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead, above }: MessageInputProps) {
+export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, noAttach = false, onAttachTest, onAttachTask, bar, lead }: MessageInputProps) {
   const [text, setText] = useState(() => draftId ? getDraft(draftId) : '');
   const [closingEmoji, setClosingEmoji] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -501,7 +499,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
         <div className="reply-bar">
           {reply.edit ? <IconPenNew className="reply-bar__icon" /> : <IconReply className="reply-bar__icon" />}
           <div className="reply-bar__text">
-            <span className="reply-bar__name">{reply.edit ? `Редактирование${reply.name ? ` · ${reply.name}` : ''}` : `Ответ: ${reply.name}`}</span>
+            <span className="reply-bar__name">{reply.edit ? 'Редактирование' : `Ответ: ${reply.name}`}</span>
             <span className="reply-bar__quote">{reply.text}</span>
           </div>
           <button type="button" className="reply-bar__close" aria-label={reply.edit ? 'Отменить правку' : 'Отменить ответ'} onMouseDown={docked ? e => e.preventDefault() : undefined} onClick={onCancelReply}>
@@ -509,7 +507,6 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
           </button>
         </div>
       )}
-      {above?.(text)}
       {notice && <div role="status" className="composer-notice">{notice}</div>}
       {/* Не <form> и не <input>: иначе телефон предлагает пароли, карты и адреса */}
       <div className="composer"

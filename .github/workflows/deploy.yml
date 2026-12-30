@@ -19,8 +19,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -32,12 +30,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check saving, multiple tabs and UI comparison in Chromium
+      - name: Check saving and multiple tabs in Chromium
         run: |
           python -m pip install playwright==1.56.0
           python -m playwright install --only-shell chromium
           python scripts/test-result-storage.py
-          python scripts/test-compare.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

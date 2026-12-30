@@ -276,7 +276,6 @@ function seeds(): Record<string, GroupInfo> {
     createdAt: NOW - 30 * DAY,
   };
 
-  // Ваш канал для показа подключений к Telegram и ВКонтакте (data/integrations.ts): вы его владелец
   const notes: GroupInfo = {
     chatId: 'psy-notes',
     kind: 'channel',
@@ -952,4 +951,3 @@ registerSendHooks({
     }, 2800 + Math.random() * 2400);
   },
 });
-

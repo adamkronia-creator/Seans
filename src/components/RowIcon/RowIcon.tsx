@@ -32,7 +32,6 @@ const gestures: Record<string, string[]> = {
   signature: ['translate(-3px, 1px)', 'translate(3px, -2px) rotate(8deg)'],
   shield: ['scale(.88)', 'scale(1.12) translateY(-1px)'],
   history: ['rotate(-35deg)', 'rotate(7deg)'],
-  publish: ['translateX(-2px)', 'translateX(4px) scale(1.04)'],
   limit: ['scaleX(.78)', 'scaleX(1.1)'],
   period: ['rotate(20deg)', 'rotate(-7deg)'],
   form: ['translateY(-3px) rotate(6deg)', 'rotate(-3deg)'],

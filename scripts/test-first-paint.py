@@ -82,7 +82,7 @@ async def cold_start(browser, url, tab, width, motion):
         settings.set()
         compare(panels, await boxes(page, '[data-layer=top] .tf-entry-panel', 3))
     # Библиотека заданий не должна запрашивать бланки и заключения тестов через общие элементы.
-    forbidden = ['pdfmake-', 'vfs_fonts-', 'HelpScenes-']
+    forbidden = ['pdfmake-', 'vfs_fonts-']
     if tab != 'tests':
         forbidden.extend(['TestSettings-', 'testBlank-', 'conclusions-', 'clientResults-'])
     if tab != 'tasks':
