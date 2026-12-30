@@ -1,0 +1,51 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Время встречи</title>
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
+<linearGradient id="rose" x2="0" y2="1"><stop stop-color="#ffb5d5"/><stop offset=".37" stop-color="#ff5593"/><stop offset=".79" stop-color="#f51e60"/><stop offset="1" stop-color="#cf114d"/></linearGradient>
+<linearGradient id="ice" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".37" stop-color="#f2fcff"/><stop offset=".79" stop-color="#cbeeff"/><stop offset="1" stop-color="#91baf9"/></linearGradient>
+</defs>
+<style>
+@keyframes minute { 10% {transform:rotate(0)} 55% {transform:rotate(360deg)} 100% {transform:rotate(360deg)} }
+@keyframes ring { 12% {transform:translateY(4px) scale(1.04,.91)} 27% {transform:translateY(-4px) rotate(5deg)} 41% {transform:translateY(2px) rotate(-3deg)} 49% {transform:rotate(8deg)} 55% {transform:rotate(-8deg)} 61% {transform:rotate(7deg)} 67% {transform:rotate(-7deg)} 74% {transform:rotate(5deg)} 83% {transform:rotate(-3deg)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g transform="translate(2 3) rotate(0) scale(0.96)">
+<g style="transform-origin:50px 56px;animation:ring 3s 0s ease-in-out infinite">
+<path d="M29 79L20 90" fill="none" stroke="#842f39" stroke-width="8"/>
+<path d="M29 78L20 89" fill="none" stroke="#f67930" stroke-width="4"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M29 79L20 90" fill="none" stroke="#842f39" stroke-width="8"/>
+<path d="M29 78L20 89" fill="none" stroke="#f67930" stroke-width="4"/>
+</g>
+<path d="M50 22V10" fill="none" stroke="#8e4516" stroke-width="6"/>
+<rect x="40" y="5" width="20" height="7" rx="3" fill="url(#sun)" stroke="#e58004" stroke-width="2"/>
+<path d="M9 35Q2 21 15 12Q29 4 38 15Z" fill="url(#sun)" stroke="#e58004" stroke-width="2.6"/>
+<path d="M11 25Q12 16 24 14" fill="none" stroke="white" stroke-width="3"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M9 35Q2 21 15 12Q29 4 38 15Z" fill="url(#sun)" stroke="#e58004" stroke-width="2.6"/>
+<path d="M11 25Q12 16 24 14" fill="none" stroke="white" stroke-width="3"/>
+</g>
+<ellipse cx="50" cy="54" rx="37" ry="37" fill="url(#rose)" stroke="#b60f44" stroke-width="2.6"/>
+<ellipse cx="50" cy="54" rx="30" ry="30" fill="url(#ice)" stroke="#bc2354" stroke-width="2.5"/>
+<g transform="rotate(0 50 54)">
+<path d="M50 29V32" fill="none" stroke="#6c55aa" stroke-width="4"/>
+</g>
+<g transform="rotate(90 50 54)">
+<path d="M50 29V32" fill="none" stroke="#6c55aa" stroke-width="4"/>
+</g>
+<g transform="rotate(180 50 54)">
+<path d="M50 29V32" fill="none" stroke="#6c55aa" stroke-width="4"/>
+</g>
+<g transform="rotate(270 50 54)">
+<path d="M50 29V32" fill="none" stroke="#6c55aa" stroke-width="4"/>
+</g>
+<g style="transform-origin:50px 54px;animation:minute 3s 0s ease-in-out infinite">
+<path d="M50 54V35" fill="none" stroke="#453172" stroke-width="5"/>
+</g>
+<path d="M50 54L66 62" fill="none" stroke="#453172" stroke-width="6"/>
+<ellipse cx="50" cy="54" rx="5" ry="5" fill="url(#sun)" stroke="#e58004" stroke-width="1.8"/>
+</g>
+</g>
+</svg>

@@ -706,7 +706,11 @@
   width: 1.4em;
   height: 1.4em;
   line-height: 1;
-  background: center / contain no-repeat;
+  background: var(--emoji-art) center / contain no-repeat;
   color: transparent;
   white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .composer__input .composer__clovlet { background-image: var(--still-art, var(--emoji-art)); }
 }

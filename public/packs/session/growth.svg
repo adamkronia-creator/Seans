@@ -1,0 +1,56 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Маленький шаг</title>
+<defs>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff99b"/><stop offset=".37" stop-color="#ffdf21"/><stop offset=".79" stop-color="#ff9e04"/><stop offset="1" stop-color="#f47808"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
+<linearGradient id="leaf" x2="0" y2="1"><stop stop-color="#e5ff83"/><stop offset=".37" stop-color="#a5ef28"/><stop offset=".79" stop-color="#61cb14"/><stop offset="1" stop-color="#24ae32"/></linearGradient>
+<linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ffe08a"/><stop offset=".37" stop-color="#ffaf42"/><stop offset=".79" stop-color="#ff7421"/><stop offset="1" stop-color="#ec4c09"/></linearGradient>
+</defs>
+<style>
+@keyframes twinkle { 10% {transform:scale(.85)} 26% {transform:rotate(60deg) scale(0)} 42% {transform:rotate(-45deg) scale(0)} 58% {transform:scale(1.16)} 76% {transform:scale(.58)} 88% {transform:scale(1)} }
+@keyframes unfold { 12% {transform:rotate(-7deg)} 29% {transform:rotate(25deg) scale(.26)} 51% {transform:rotate(-10deg) scale(1.04)} 67% {transform:rotate(7deg)} 81% {transform:rotate(-3deg)} }
+@keyframes open { 25% {transform:rotate(-29deg) scale(.19)} 39% {transform:rotate(-15deg) scale(.46)} 56% {transform:rotate(10deg) scale(1.1)} 70% {transform:rotate(-6deg)} 87% {transform:rotate(3deg)} }
+@keyframes grow { 25% {transform:scale(1,.23)} 52% {transform:scale(.98,1.04)} 68% {transform:scale(1.02,.92)} 83% {transform:scale(1,1.02)} }
+@keyframes pot { 25% {transform:scale(1.1,.83)} 51% {transform:scale(.96,1.05)} 63% {transform:scale(1.06,.92)} 78% {transform:scale(1)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g style="transform-origin:50px 56px;animation:grow 3s 0s ease-in-out infinite">
+<path d="M50 57Q54 31 35 25" fill="none" stroke="#218938" stroke-width="7"/>
+<path d="M50 57Q54 31 35 25" fill="none" stroke="#a6f83a" stroke-width="3"/>
+<g style="transform-origin:48px 38px;animation:unfold 3s 0s ease-in-out infinite">
+<path d="M48 38Q14 47 10 11Q46 5 48 38Z" fill="url(#leaf)" stroke="#18872e" stroke-width="2.6"/>
+<path d="M48 38L27 25" fill="none" stroke="#38aa29" stroke-width="3.2"/>
+<path d="M17 16Q29 14 35 19" fill="none" stroke="white" stroke-width="3.6"/>
+</g>
+<g style="transform-origin:51px 45px;animation:open 3s 0s ease-in-out infinite">
+<path d="M51 45 Q53 11 89 16Q86 51 51 45Z" fill="url(#leaf)" stroke="#18872e" stroke-width="2.6"/>
+<path d="M51 45L72 31" fill="none" stroke="#38a332" stroke-width="3.2"/>
+<path d="M64 26Q71 20 81 21" fill="none" stroke="white" stroke-width="3"/>
+</g>
+</g>
+<g style="transform-origin:50px 92px;animation:pot 3s 0s ease-in-out infinite">
+<path d="M21 59H79L72 85Q71 92 63 92H37Q29 92 28 85Z" fill="url(#orange)" stroke="#c03908" stroke-width="2.6"/>
+<rect x="17" y="52" width="66" height="14" rx="6" fill="url(#gold)" stroke="#c75406" stroke-width="2.6"/>
+<path d="M23 57H53" fill="none" stroke="white" stroke-width="3"/>
+<ellipse cx="37" cy="76" rx="3.8" ry="4.7" fill="#562424"/>
+<ellipse cx="36" cy="74" rx="1.2" ry="1.2" fill="white"/>
+<g transform="translate(100 0) scale(-1 1)">
+<ellipse cx="37" cy="76" rx="3.8" ry="4.7" fill="#562424"/>
+<ellipse cx="36" cy="74" rx="1.2" ry="1.2" fill="white"/>
+</g>
+<path d="M45 79Q50 86 55 79" fill="none" stroke="#53242c" stroke-width="3"/>
+</g>
+<g style="transform-origin:14px 42px;animation:twinkle 3s -0.3s ease-in-out infinite">
+<g transform="translate(14 42) rotate(0) scale(0.61)">
+<path d="M0 -12 Q1 -2 9 0 Q1 2 0 12 Q-1 2 -9 0 Q-1 -2 0 -12Z" fill="url(#sun)" stroke="#f49600" stroke-width="2"/>
+<path d="M0 -4V2" fill="none" stroke="white" stroke-width="2"/>
+</g>
+</g>
+<g style="transform-origin:87px 51px;animation:twinkle 3s 0s ease-in-out infinite">
+<g transform="translate(87 51) rotate(0) scale(0.66)">
+<path d="M0 -12 Q1 -2 9 0 Q1 2 0 12 Q-1 2 -9 0 Q-1 -2 0 -12Z" fill="url(#sun)" stroke="#f49600" stroke-width="2"/>
+<path d="M0 -4V2" fill="none" stroke="white" stroke-width="2"/>
+</g>
+</g>
+</svg>

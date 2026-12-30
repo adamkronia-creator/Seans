@@ -1,12 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { stickerPacks, stickers, type StickerPackId } from './stickers';
+import { emojiPacks, type EmojiPackId } from './customEmoji';
 
-import { clovlets } from './clovlets';
-
-export const emojiPacks = {
-  clovlets: { title: 'Clovlets', tab: '❤', emojis: [...clovlets.keys()] },
-};
-export type EmojiPackId = keyof typeof emojiPacks;
 export interface PackSettings {
   emoji: EmojiPackId[];
   sticker: StickerPackId[];
@@ -24,7 +19,7 @@ function read(): PackSettings {
   }
   const known = (ids?: string[]) => Array.isArray(ids) ? [...new Set(ids.filter(id => stickers.has(id)))] : [];
   return {
-    emoji: list(data.emoji, emojiPacks, ['clovlets']), sticker: list(data.sticker, stickerPacks, ['clovlets']),
+    emoji: list(data.emoji, emojiPacks, ['clovlets', 'session']), sticker: list(data.sticker, stickerPacks, ['clovlets']),
     recent: known(data.recent).slice(0, 16), favorites: known(data.favorites),
   };
 }

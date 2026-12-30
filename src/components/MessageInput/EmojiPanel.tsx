@@ -2,14 +2,14 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 import { watchPickerSearch } from './pickerSearch';
 import { EMOJI_GROUPS, type EmojiGroupId } from '../../data/emojiSet';
 import { reducedMotion } from '../../utils/swipe';
-import { emojiPacks, usePacks, type EmojiPackId } from '../../data/emojiPacks';
+import { usePacks } from '../../data/emojiPacks';
 import type { Sticker } from '../../data/stickers';
 import { guardBack } from '../../router';
 import { useBackHandler } from '../../utils/backHandler';
 import { SearchField } from '../SearchField/SearchField';
 import { usePickerGesture } from './usePickerGesture';
 import Settings from '../../assets/icons/solar/settings.svg?react';
-import { clovlets } from '../../data/clovlets';
+import { customEmoji, emojiPacks, isEmojiPack, type EmojiPackId } from '../../data/customEmoji';
 import Clock from '../../assets/icons/solar/clock-circle.svg?react';
 import { StickerArt } from './StickerArt';
 import { PackManager, type PackId } from './PackManager';
@@ -109,13 +109,16 @@ function EmojiGrid({ emojis, active, onPick, keyboardNavigation }: EmojiPanelPro
   return (
     <div ref={grid} className="emoji-panel__grid" onKeyDown={keyboardNavigation ? navigate : undefined}
       style={{ height: `calc(${Math.ceil(emojis.length / COLUMNS)} * var(--size-touch))` }}>
-      {(near || active) && emojis.map((emoji, index) => (
-        <button key={emoji} type="button" className="emoji-panel__item" onClick={() => onPick(emoji)}
-          tabIndex={keyboardNavigation ? (active && index === cursor ? 0 : -1) : undefined}
-          onFocus={keyboardNavigation ? () => setCursor(index) : undefined}>
-          {clovlets.has(emoji) ? <StickerArt item={clovlets.get(emoji)!} label={'Clovlets · ' + clovlets.get(emoji)!.title} /> : emoji}
-        </button>
-      ))}
+      {(near || active) && emojis.map((emoji, index) => {
+        const item = customEmoji.get(emoji);
+        return (
+          <button key={emoji} type="button" className="emoji-panel__item" onClick={() => onPick(emoji)}
+            tabIndex={keyboardNavigation ? (active && index === cursor ? 0 : -1) : undefined}
+            onFocus={keyboardNavigation ? () => setCursor(index) : undefined}>
+            {item ? <StickerArt item={item} label={item.pack + ' · ' + item.title} /> : emoji}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -262,8 +265,8 @@ function EmojiList({ onPick, keyboardNavigation, query, clear, children }: Emoji
             className={`emoji-panel__tab${current === id ? ' emoji-panel__tab--on' : ''}`}
             onClick={() => go(id)}
           >
-            {id === 'recent' ? <Clock /> : id === 'clovlets'
-              ? <StickerArt item={clovlets.get(emojiPacks.clovlets.emojis[0])!} /> : GROUPS[id].tab}
+            {id === 'recent' ? <Clock /> : isEmojiPack(id)
+              ? <StickerArt item={emojiPacks[id].items[0]} /> : GROUPS[id].tab}
           </button>
         ))}
       </div>
@@ -294,9 +297,11 @@ function EmojiSearch({ query, onPick, keyboardNavigation }: EmojiPanelProps & { 
   const words = query.split(/\s+/);
   const items = Object.entries(index ?? {}).filter(([emoji, keywords]) =>
       emoji.includes(query) || words.every(word => keywords.replace(/ё/g, 'е').includes(word))).map(([emoji]) => emoji);
-  if (installed.includes('clovlets')) {
-    for (const [value, item] of clovlets) {
-      if (value.includes(query) || words.every(word => ('clovlets ' + item.title.toLowerCase().replace(/ё/g, 'е')).includes(word))) items.push(value);
+  for (const id of installed) {
+    for (const value of emojiPacks[id].emojis) {
+      const item = customEmoji.get(value)!;
+      const keywords = [item.pack, item.title, item.keywords].join(' ').toLowerCase().replace(/ё/g, 'е');
+      if (value.includes(query) || words.every(word => keywords.includes(word))) items.push(value);
     }
   }
   return (

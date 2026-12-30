@@ -3,6 +3,7 @@ export interface Sticker {
   id: string;
   title: string;
   src: string;
+  stillSrc?: string;
   pixel?: boolean;
 }
 

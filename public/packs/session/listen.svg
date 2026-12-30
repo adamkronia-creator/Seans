@@ -1,0 +1,59 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Я слушаю</title>
+<defs>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff99b"/><stop offset=".37" stop-color="#ffdf21"/><stop offset=".79" stop-color="#ff9e04"/><stop offset="1" stop-color="#f47808"/></linearGradient>
+<linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ffd4ff"/><stop offset=".37" stop-color="#ff82ec"/><stop offset=".79" stop-color="#f539bc"/><stop offset="1" stop-color="#d51087"/></linearGradient>
+<linearGradient id="plum" x2="0" y2="1"><stop stop-color="#e0c3ff"/><stop offset=".37" stop-color="#b18bff"/><stop offset=".79" stop-color="#9255f7"/><stop offset="1" stop-color="#6d33db"/></linearGradient>
+<linearGradient id="cat" x2="0" y2="1"><stop stop-color="#e4eaff"/><stop offset=".37" stop-color="#b7c9ff"/><stop offset=".79" stop-color="#94a3ff"/><stop offset="1" stop-color="#7671e4"/></linearGradient>
+<linearGradient id="ink" x2="0" y2="1"><stop stop-color="#593569"/><stop offset=".37" stop-color="#382455"/><stop offset=".79" stop-color="#23153c"/><stop offset="1" stop-color="#170f2d"/></linearGradient>
+</defs>
+<style>
+@keyframes blink { 18% {transform:scaleY(1)} 21% {transform:scaleY(.08)} 25% {transform:scaleY(1)} 71% {transform:scaleY(1)} 74% {transform:scaleY(.08)} 78% {transform:scaleY(1)} }
+@keyframes nod { 13% {transform:rotate(-6deg) translateY(3px) scale(1.02,.92)} 27% {transform:rotate(5deg) translateY(-4px)} 40% {transform:rotate(6deg) translateY(5px) scale(1.01,.92)} 53% {transform:rotate(-4deg) translateY(-3px)} 71% {transform:rotate(-7deg)} 86% {transform:rotate(2deg)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g transform="translate(3 3) rotate(0) scale(0.94)">
+<g style="transform-origin:50px 56px;animation:nod 3s 0s ease-in-out infinite">
+<g transform="translate(7 13) rotate(0) scale(0.86)">
+<path d="M13 44 Q10 26 15 13 Q17 7 24 10 Q37 15 41 22 Q50 20 59 22 Q63 15 76 10 Q83 7 85 13 Q90 26 87 44 C104 69 84 89 50 89 C16 89 -4 69 13 44Z" fill="url(#cat)" stroke="#5045ad" stroke-width="3.2"/>
+<path d="M19 35Q17 26 20 17Q28 19 34 25Q25 28 19 35" fill="url(#pink)" stroke="#9b4aab" stroke-width="2"/>
+<ellipse cx="22" cy="62" rx="8" ry="4" fill="#ff85b4"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M19 35Q17 26 20 17Q28 19 34 25Q25 28 19 35" fill="url(#pink)" stroke="#9b4aab" stroke-width="2"/>
+<ellipse cx="22" cy="62" rx="8" ry="4" fill="#ff85b4"/>
+</g>
+<path d="M23 77 C8 61 39 61 44 57 Q50 53 56 57 C61 61 92 61 77 77 C68 90 32 90 23 77" fill="#f7faff"/>
+<path d="M34 30Q46 23 62 29" fill="none" stroke="white" stroke-width="3" opacity="0.8"/>
+<path d="M44 25L45 31 M54 25L54 29" fill="none" stroke="#706ad1" stroke-width="3"/>
+<g style="transform-origin:50px 50px;animation:blink 3s 0s ease-in-out infinite">
+<ellipse cx="31" cy="49" rx="9" ry="12" fill="url(#ink)"/>
+<ellipse cx="28" cy="44" rx="3.8" ry="3.8" fill="white"/>
+<ellipse cx="34" cy="54" rx="1.9" ry="1.9" fill="#b4d2ff"/>
+<g transform="translate(100 0) scale(-1 1)">
+<ellipse cx="31" cy="49" rx="9" ry="12" fill="url(#ink)"/>
+<ellipse cx="28" cy="44" rx="3.8" ry="3.8" fill="white"/>
+<ellipse cx="34" cy="54" rx="1.9" ry="1.9" fill="#b4d2ff"/>
+</g>
+</g>
+<path d="M50 59 C49 66 40 66 39 61" fill="none" stroke="#352457" stroke-width="3.2"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M50 59 C49 66 40 66 39 61" fill="none" stroke="#352457" stroke-width="3.2"/>
+</g>
+<path d="M46 56Q50 54 54 56Q54 59 50 60Q46 59 46 56" fill="#392350"/>
+</g>
+<path d="M12 61C2 -9 98 -9 88 61" fill="none" stroke="#5434b2" stroke-width="11"/>
+<path d="M12 61C2 -9 98 -9 88 61" fill="none" stroke="url(#plum)" stroke-width="6"/>
+<rect x="4" y="44" width="18" height="32" rx="8" fill="url(#gold)" stroke="#c75406" stroke-width="2.6"/>
+<rect x="14" y="41" width="10" height="37" rx="5" fill="url(#plum)" stroke="#542bb6" stroke-width="2.6"/>
+<path d="M8 57V52L10 50" fill="none" stroke="white" stroke-width="2.4"/>
+<g transform="translate(100 0) scale(-1 1)">
+<rect x="4" y="44" width="18" height="32" rx="8" fill="url(#gold)" stroke="#c75406" stroke-width="2.6"/>
+<rect x="14" y="41" width="10" height="37" rx="5" fill="url(#plum)" stroke="#542bb6" stroke-width="2.6"/>
+<path d="M8 57V52L10 50" fill="none" stroke="white" stroke-width="2.4"/>
+</g>
+<path d="M83 69Q84 84 58 83" fill="none" stroke="#483796" stroke-width="3.5"/>
+<rect x="51" y="79" width="16" height="8" rx="4" fill="url(#plum)" stroke="#453082" stroke-width="2"/>
+</g>
+</g>
+</svg>

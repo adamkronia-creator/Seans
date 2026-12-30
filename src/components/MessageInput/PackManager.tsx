@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { updatePacks, usePacks } from '../../data/emojiPacks';
+import { emojiPacks, isEmojiPack, type EmojiPackId } from '../../data/customEmoji';
 import { EMOJI_GROUPS } from '../../data/emojiSet';
 import { stickerPacks, type StickerPackId } from '../../data/stickers';
 import { plural } from '../../data/taskValues';
@@ -10,9 +11,18 @@ import Close from '../../assets/icons/solar/close.svg?react';
 import { StickerArt } from './StickerArt';
 import './PackManager.css';
 
-export type PackId = StickerPackId | 'system';
+export type PackId = StickerPackId | EmojiPackId | 'system';
 const system = EMOJI_GROUPS.flatMap(group => group.emojis);
-const title = (id: PackId) => id === 'system' ? 'Системные' : stickerPacks[id].title;
+const packs = { ...stickerPacks, ...emojiPacks };
+const title = (id: PackId) => id === 'system' ? 'Системные' : packs[id].title;
+
+function isStickerPack(id: PackId): id is StickerPackId {
+  return Object.prototype.hasOwnProperty.call(stickerPacks, id);
+}
+
+function toggle<T>(list: T[], id: T) {
+  return list.includes(id) ? list.filter(item => item !== id) : [...list, id];
+}
 
 function useDialog() {
   const ref = useRef<HTMLDialogElement>(null);
@@ -94,7 +104,7 @@ function PackSheet({ id, sticker, count, installed, change, back }: {
         </header>
         <div className="pack-sheet__grid" data-stickers={sticker || undefined} tabIndex={0}>
           {id === 'system' ? system.map(value => <span key={value}>{value}</span>)
-            : stickerPacks[id].items.map(item => <StickerArt key={item.id} item={item} label={item.title} />)}
+            : packs[id].items.map(item => <StickerArt key={item.id} item={item} label={item.title} />)}
         </div>
         <footer>
           {id === 'system' ? <button type="button" onClick={back}>Готово</button> :
@@ -116,17 +126,20 @@ export function PackManager({ sticker, back, detail, open }: {
   const prefs = usePacks();
   const dialog = useDialog();
   const mine: PackId[] = sticker ? prefs.sticker : ['system', ...prefs.emoji];
-  const options: StickerPackId[] = sticker ? Object.keys(stickerPacks) as StickerPackId[] : ['clovlets'];
+  const options = Object.keys(sticker ? stickerPacks : emojiPacks) as (StickerPackId | EmojiPackId)[];
   const available = options.filter(id => !mine.includes(id));
   const kind = sticker ? 'стикеров' : 'эмодзи';
   const count = (id: PackId) => {
-    const n = id === 'system' ? system.length : stickerPacks[id].items.length;
+    const n = id === 'system' ? system.length : packs[id].items.length;
     return n + ' ' + (sticker ? plural(n, ['стикер', 'стикера', 'стикеров']) : 'эмодзи');
   };
   const change = (id: PackId) => {
     if (id === 'system') return;
-    if (sticker) updatePacks({ sticker: mine.includes(id) ? prefs.sticker.filter(key => key !== id) : [...prefs.sticker, id] });
-    else updatePacks({ emoji: mine.includes(id) ? [] : ['clovlets'] });
+    if (sticker && isStickerPack(id)) {
+      updatePacks({ sticker: toggle(prefs.sticker, id) });
+    } else if (!sticker && isEmojiPack(id)) {
+      updatePacks({ emoji: toggle(prefs.emoji, id) });
+    }
   };
   const moveUp = (index: number) => {
     const ids = prefs.sticker.slice();
@@ -136,7 +149,7 @@ export function PackManager({ sticker, back, detail, open }: {
   const row = (id: PackId, index: number): ReactNode => (
     <div className="pack-row" key={id}>
       <button type="button" className="pack-row__info" aria-haspopup="dialog" onClick={() => open(id)}>
-        <span className="pack-row__cover" aria-hidden>{id === 'system' ? '😊' : <StickerArt item={stickerPacks[id].items[0]} />}</span>
+        <span className="pack-row__cover" aria-hidden>{id === 'system' ? '😊' : <StickerArt item={packs[id].items[0]} />}</span>
         <span className="pack-row__label"><strong>{title(id)}</strong><span>{count(id)}</span></span>
       </button>
       {id !== 'system' && (mine.includes(id) ? <>

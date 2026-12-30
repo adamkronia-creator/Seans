@@ -1,0 +1,49 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Запись подтверждена</title>
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
+<linearGradient id="rose" x2="0" y2="1"><stop stop-color="#ffb5d5"/><stop offset=".37" stop-color="#ff5593"/><stop offset=".79" stop-color="#f51e60"/><stop offset="1" stop-color="#cf114d"/></linearGradient>
+<linearGradient id="blue" x2="0" y2="1"><stop stop-color="#acfaff"/><stop offset=".37" stop-color="#42cfff"/><stop offset=".79" stop-color="#2791ff"/><stop offset="1" stop-color="#2561e7"/></linearGradient>
+<linearGradient id="ice" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".37" stop-color="#f2fcff"/><stop offset=".79" stop-color="#cbeeff"/><stop offset="1" stop-color="#91baf9"/></linearGradient>
+<linearGradient id="leaf" x2="0" y2="1"><stop stop-color="#e5ff83"/><stop offset=".37" stop-color="#a5ef28"/><stop offset=".79" stop-color="#61cb14"/><stop offset="1" stop-color="#24ae32"/></linearGradient>
+</defs>
+<style>
+@keyframes date { 12% {transform:rotate(-8deg)} 28% {transform:rotate(6deg) scale(.95)} 48% {transform:rotate(-4deg)} 65% {transform:rotate(4deg) scale(1,.92)} 79% {transform:rotate(-2deg)} }
+@keyframes stamp { 15% {transform:rotate(-10deg) scale(1.11)} 27% {transform:rotate(45deg) scale(.01)} 38% {transform:rotate(-37deg) scale(.01)} 55% {transform:rotate(-8deg) scale(1.15)} 63% {transform:scale(1.07,.86)} 75% {transform:scale(.95,1.06)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g style="transform-origin:50px 44px;animation:date 3s 0s ease-in-out infinite">
+<rect x="11" y="19" width="78" height="71" rx="12" fill="url(#blue)" stroke="#104dbc" stroke-width="2.6"/>
+<rect x="11" y="16" width="78" height="68" rx="11" fill="url(#ice)" stroke="#416bc3" stroke-width="2.6"/>
+<path d="M11 40V28Q11 16 24 16H76Q89 16 89 28V40Z" fill="url(#rose)" stroke="#b60f44" stroke-width="2.6"/>
+<path d="M17 29Q17 22 24 22H72" fill="none" stroke="white" stroke-width="3"/>
+<ellipse cx="30" cy="28" rx="6" ry="6" fill="#a61847"/>
+<rect x="26" y="7" width="8" height="23" rx="4" fill="url(#sun)" stroke="#e58004" stroke-width="2"/>
+<path d="M29 11v9" fill="none" stroke="white" stroke-width="2"/>
+<ellipse cx="70" cy="28" rx="6" ry="6" fill="#a61847"/>
+<rect x="66" y="7" width="8" height="23" rx="4" fill="url(#sun)" stroke="#e58004" stroke-width="2"/>
+<path d="M69 11v9" fill="none" stroke="white" stroke-width="2"/>
+<rect x="19" y="48" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="32" y="48" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="45" y="48" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="58" y="48" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="71" y="48" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="19" y="60" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="32" y="60" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="45" y="60" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="58" y="60" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="71" y="60" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="19" y="72" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="32" y="72" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="45" y="72" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="58" y="72" width="8" height="6" rx="2" fill="#90b6ee"/>
+<rect x="71" y="72" width="8" height="6" rx="2" fill="#90b6ee"/>
+</g>
+<g style="transform-origin:66px 66px;animation:stamp 3s 0s ease-in-out infinite">
+<ellipse cx="66" cy="66" rx="26" ry="26" fill="url(#leaf)" stroke="#18872e" stroke-width="2.6"/>
+<path d="M50 51Q56 44 66 44" fill="none" stroke="#f8ffbf" stroke-width="3"/>
+<path d="M52 66L62 76L80 56" fill="none" stroke="#229333" stroke-width="10"/>
+<path d="M52 65L62 75L80 55" fill="none" stroke="white" stroke-width="7.4"/>
+</g>
+</svg>

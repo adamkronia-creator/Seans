@@ -1,4 +1,4 @@
-import { clovlets, clovletPattern, isSingleEmoji } from '../../data/clovlets';
+import { customEmoji, customEmojiPattern, isSingleEmoji } from '../../data/customEmoji';
 import { stickers } from '../../data/stickers';
 import { StickerArt } from '../MessageInput/StickerArt';
 import { materialCover } from '../../utils/materialArt';
@@ -87,10 +87,10 @@ function Highlighted({ text, query, active }: { text: string; query: string; act
 }
 
 function highlightedLine(text: string, query: string, active: boolean) {
-  if (clovletPattern.test(text)) {
-    return text.split(clovletPattern).map((part, i) => {
-      const item = clovlets.get(part);
-      return item ? <img key={i} className="bubble__inline-emoji" src={item.src} alt={part} />
+  if (customEmojiPattern.test(text)) {
+    return text.split(customEmojiPattern).map((part, i) => {
+      const item = customEmoji.get(part);
+      return item ? <StickerArt key={i} className="bubble__inline-emoji" item={item} label={item.title} />
         : <span key={i}>{highlightPlain(part, query, active)}</span>;
     });
   }
@@ -341,7 +341,7 @@ export function MessageBubble({
   const counted = Boolean(chatKind);
   const sticker = message.sticker ? stickers.get(message.sticker) : undefined;
   const singleEmoji = !sticker && !message.file && !message.image && !message.test && !message.task && isSingleEmoji(message.text);
-  const largeArt = sticker || (singleEmoji ? clovlets.get(message.text) : undefined);
+  const largeArt = sticker || (singleEmoji ? customEmoji.get(message.text) : undefined);
   const hasReaction = Boolean(singleEmoji || sticker || message.reaction || message.theirReaction || message.file || (counted && message.counts && Object.keys(message.counts).length));
   // Автор входящего сообщения в группе
   const authored = chatKind === 'group' && !out && Boolean(message.author);
@@ -685,7 +685,7 @@ export function MessageBubble({
       )}
       {message.forwarded && <span className="bubble__fwd">Переслано от {message.forwarded}</span>}
       {message.file && <FileBlock file={message.file} />}
-      {largeArt ? <StickerArt item={largeArt} label={message.text} />
+      {largeArt ? <StickerArt item={largeArt} label={sticker ? message.text : largeArt.title} />
         : singleEmoji ? <span className="bubble__single-emoji">{message.text}</span>
         : <Highlighted text={message.text} query={query} active={activeMatch} />}
       {(hasReaction || commentsOn) && (

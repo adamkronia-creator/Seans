@@ -1,0 +1,59 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Обнимаю</title>
+<defs>
+<linearGradient id="rose" x2="0" y2="1"><stop stop-color="#ffb5d5"/><stop offset=".37" stop-color="#ff5593"/><stop offset=".79" stop-color="#f51e60"/><stop offset="1" stop-color="#cf114d"/></linearGradient>
+<linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ffd4ff"/><stop offset=".37" stop-color="#ff82ec"/><stop offset=".79" stop-color="#f539bc"/><stop offset="1" stop-color="#d51087"/></linearGradient>
+<linearGradient id="ice" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".37" stop-color="#f2fcff"/><stop offset=".79" stop-color="#cbeeff"/><stop offset="1" stop-color="#91baf9"/></linearGradient>
+<linearGradient id="cat" x2="0" y2="1"><stop stop-color="#e4eaff"/><stop offset=".37" stop-color="#b7c9ff"/><stop offset=".79" stop-color="#94a3ff"/><stop offset="1" stop-color="#7671e4"/></linearGradient>
+</defs>
+<style>
+@keyframes squeeze { 17% {transform:scale(1.07,.94)} 32% {transform:scale(.76,1.13)} 43% {transform:scale(.92,1.03)} 53% {transform:scale(.76,1.11)} 76% {transform:scale(1.04,.93)} }
+@keyframes cuddle { 17% {transform:translateX(-4px) rotate(10deg)} 32% {transform:translateX(8px) rotate(-25deg)} 43% {transform:translateX(5px) rotate(-15deg)} 53% {transform:translateX(8px) rotate(-25deg)} 76% {transform:translateX(-2px)} }
+@keyframes tilt { 16% {transform:rotate(-5deg)} 32% {transform:rotate(5deg) scale(1,.95)} 54% {transform:rotate(5deg) scale(1,.95)} 75% {transform:rotate(-4deg)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g transform="translate(5 2) rotate(0) scale(0.9)">
+<g style="transform-origin:50px 60px;animation:tilt 3s 0s ease-in-out infinite">
+<g transform="translate(6 -3) rotate(0) scale(0.88)">
+<path d="M13 44 Q10 26 15 13 Q17 7 24 10 Q37 15 41 22 Q50 20 59 22 Q63 15 76 10 Q83 7 85 13 Q90 26 87 44 C104 69 84 89 50 89 C16 89 -4 69 13 44Z" fill="url(#cat)" stroke="#5045ad" stroke-width="3.2"/>
+<path d="M19 35Q17 26 20 17Q28 19 34 25Q25 28 19 35" fill="url(#pink)" stroke="#9b4aab" stroke-width="2"/>
+<ellipse cx="22" cy="62" rx="8" ry="4" fill="#ff85b4"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M19 35Q17 26 20 17Q28 19 34 25Q25 28 19 35" fill="url(#pink)" stroke="#9b4aab" stroke-width="2"/>
+<ellipse cx="22" cy="62" rx="8" ry="4" fill="#ff85b4"/>
+</g>
+<path d="M23 77 C8 61 39 61 44 57 Q50 53 56 57 C61 61 92 61 77 77 C68 90 32 90 23 77" fill="#f7faff"/>
+<path d="M34 30Q46 23 62 29" fill="none" stroke="white" stroke-width="3" opacity="0.8"/>
+<path d="M44 25L45 31 M54 25L54 29" fill="none" stroke="#706ad1" stroke-width="3"/>
+<path d="M22 51Q30 39 38 51" fill="none" stroke="#2a1e50" stroke-width="4.6"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M22 51Q30 39 38 51" fill="none" stroke="#2a1e50" stroke-width="4.6"/>
+</g>
+<path d="M50 59 C49 66 40 66 39 61" fill="none" stroke="#352457" stroke-width="3.2"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M50 59 C49 66 40 66 39 61" fill="none" stroke="#352457" stroke-width="3.2"/>
+</g>
+<path d="M46 56Q50 54 54 56Q54 59 50 60Q46 59 46 56" fill="#392350"/>
+</g>
+<g style="transform-origin:50px 74px;animation:squeeze 3s 0s ease-in-out infinite">
+<g transform="translate(50 72) rotate(0) scale(1.1)">
+<path d="M0 -11 C-14 -30 -38 -14 -25 6 Q-21 14 -4 24 Q0 26 4 24 Q21 14 25 6 C38 -14 14 -30 0 -11Z" fill="url(#rose)" stroke="#b60f44" stroke-width="2.4545454545454546"/>
+<path d="M-25 -1 Q-22 8 -6 15 Q8 21 25 -2 Q24 7 3 22 Q0 24 -4 22 Q-25 9 -25 -1" fill="#990b4a" opacity="0.22"/>
+<path d="M-21 -5 Q-18 -14 -10 -12" fill="none" stroke="white" stroke-width="4" opacity="0.94"/>
+<ellipse cx="15" cy="-9" rx="4" ry="2.5" fill="white" opacity="0.7"/>
+</g>
+</g>
+<g style="transform-origin:20px 66px;animation:cuddle 3s 0s ease-in-out infinite">
+<path d="M13 61C6 70 11 87 28 88C44 90 43 73 34 71L25 68Q22 57 13 61Z" fill="url(#ice)" stroke="#5045ad" stroke-width="3"/>
+<path d="M31 86L32 80M24 86L25 81" fill="none" stroke="#8f9ce1" stroke-width="2"/>
+</g>
+<g transform="translate(100 0) scale(-1 1)">
+<g style="transform-origin:20px 66px;animation:cuddle 3s 0s ease-in-out infinite">
+<path d="M13 61C6 70 11 87 28 88C44 90 43 73 34 71L25 68Q22 57 13 61Z" fill="url(#ice)" stroke="#5045ad" stroke-width="3"/>
+<path d="M31 86L32 80M24 86L25 81" fill="none" stroke="#8f9ce1" stroke-width="2"/>
+</g>
+</g>
+</g>
+</g>
+</svg>

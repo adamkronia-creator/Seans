@@ -1,4 +1,4 @@
-import { clovletNode, clovletPattern } from '../../data/clovlets';
+import { customEmojiNode, customEmojiPattern } from '../../data/customEmoji';
 import { useLayoutEffect, useRef, type HTMLAttributes, type RefObject } from 'react';
 import { paragraphs, softBreak, syncParagraphStart } from '../../utils/paragraphs';
 
@@ -30,9 +30,9 @@ export function writeProse(root: HTMLElement, value: string) {
   root.replaceChildren(...paragraphs(value).map(line => {
     const block = document.createElement('div');
     const text = line.split(softBreak).join('\n');
-    if (root.classList.contains('composer__input') && clovletPattern.test(text)) {
-      for (const part of text.split(clovletPattern)) {
-        if (part) block.append(clovletNode(part) ?? part);
+    if (root.classList.contains('composer__input') && customEmojiPattern.test(text)) {
+      for (const part of text.split(customEmojiPattern)) {
+        if (part) block.append(customEmojiNode(part) ?? part);
       }
     } else block.textContent = text;
     if (!line || line.endsWith(softBreak)) block.append(document.createElement('br'));

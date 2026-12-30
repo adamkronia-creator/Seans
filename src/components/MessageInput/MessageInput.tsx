@@ -1,4 +1,4 @@
-import { clovletNode } from '../../data/clovlets';
+import { customEmojiNode } from '../../data/customEmoji';
 import IconContents from '../../assets/icons/solar/list.svg?react';
 import { endOfInput, ProseInput, readProse, writeProse } from '../Prose/ProseInput';
 import { MediaReview, Replies, VoiceCapture } from '../AttachSheet/ComposeTools';
@@ -353,7 +353,7 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
   const insertText = useCallback((fragment: string) => {
     const el = inputRef.current;
     if (!el) return;
-    const icon = clovletNode(fragment);
+    const icon = customEmojiNode(fragment);
     // После отправки курсор может оказаться перед пустым абзацем. Вставляем внутрь него, чтобы панель не выросла на строку.
     const saved = docked && !readText() ? null : savedRange.current;
     const range = saved && el.contains(saved.commonAncestorContainer) ? saved : endOfInput(el);
