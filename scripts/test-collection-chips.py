@@ -342,6 +342,10 @@ def check_collection_editor(page):
         const s = getComputedStyle(el);
         return [s.fontFamily, s.fontSize, s.fontWeight, s.letterSpacing, s.lineHeight];
     }"""
+    rows = page.locator('.collection-rows:has(.collection-item)')
+    expect(rows).to_have_css('row-gap', '16px')
+    expect(rows.locator('.collection-entry').last).to_have_css('column-gap', '12px')
+    assert rows.locator('.collection-item').last.evaluate("el => getComputedStyle(el, '::before').content === 'none'")
     assert page.locator('.collection-add').evaluate(font) == page.locator('.collection-copy strong').first.evaluate(font)
     page.locator('.collection-add').click()
     tasks = page.locator('.folder-picker .send-sheet__recipients').first

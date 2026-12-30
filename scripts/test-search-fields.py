@@ -99,13 +99,15 @@ def check_transition(page):
     assert start == end and start[2] == 21, frames
     for _, gap, offset in opening + closing:
         assert abs(gap - 8) < 1 and offset == 21, frames
-    up, down = ([y for y, _, _ in rows] for rows in (opening, closing))
-    assert up == sorted(up, reverse=True) and down == sorted(down), frames
+    entering, leaving = ([y for y, _, _ in rows] for rows in (opening, closing))
+    # В библиотеке поле раскрывается под шапкой, в чатах занимает её место.
+    library = page.locator('.catalog-library').count() > 0
+    assert entering == sorted(entering, reverse=not library) and leaving == sorted(leaving, reverse=library), frames
     if page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"):
-        assert len(set(up)) == len(set(down)) == 1, frames
+        assert len(set(entering)) == len(set(leaving)) == 1, frames
     else:
-        assert up[0] == down[-1] == start[0] and up[-1] == down[0], frames
-        assert len(set(up)) > 2 and len(set(down)) > 2, frames
+        assert entering[0] == leaving[-1] == start[0] and entering[-1] == leaving[0], frames
+        assert len(set(entering)) > 2 and len(set(leaving)) > 2, frames
 
 
 def check_page(page, url):

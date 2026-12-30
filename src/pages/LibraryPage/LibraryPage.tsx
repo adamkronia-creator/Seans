@@ -420,11 +420,12 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
   const index = Math.max(0, sections.indexOf(section));
   const inList = isWhiteBackground();
-  const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll, follow: followSearch, chipsHost } = useFloatingSearch(root, inList);
+  const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll, follow: followSearch, chipsHost } =
+    useFloatingSearch(root, inList && (searching ? 'shared-field' : true));
 
   const onCatalogScroll = (event: UIEvent<HTMLDivElement>) => {
     const page = event.target;
-    if (!(page instanceof HTMLElement) || !page.matches('.library-page__page:not([inert] *)')) return;
+    if (searching || !(page instanceof HTMLElement) || !page.matches('.library-page__page:not([inert] *)')) return;
     syncCatalogScroll(page);
   };
   const shown = dragIndex ?? index;
@@ -467,8 +468,9 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     canSend: (item) => kind === 'test' || Boolean(taskSettings(item)),
   });
   useLayoutEffect(() => {
+    if (searching) return;
     syncCatalogScroll(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > .library-page__page') ?? null);
-  }, [order, resetKey, layout, sel.selecting, syncCatalogScroll]);
+  }, [order, resetKey, layout, sel.selecting, searching, syncCatalogScroll]);
   // Пока идёт выбор, нажатие на строку выделяет её, а не открывает
   const tap = useCallback(
     (item: LibraryItem, origin: HTMLElement) => {
@@ -547,11 +549,16 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
 
   // Цвет чипсов идёт за положением страниц
   const onPosition = useCallback((position: number, via?: PositionVia) => {
+    if (searching) return;
     followSearch('.library-page__body .swipe-pager__track', position, via);
     const row = catalogChips.current ?? root.current?.querySelector<HTMLElement>('.screen-header__chips');
     if (!row) return;
     followChips(row.querySelectorAll<HTMLElement>(SECTION_CHIP), position, via);
     centerChips(row, position, SECTION_CHIP, via, true);
+  }, [followSearch, searching]);
+
+  const onSearchPosition = useCallback((position: number, via?: PositionVia) => {
+    followSearch('.search-hub .swipe-pager__track', position, via);
   }, [followSearch]);
 
   // Долгое нажатие открывает меню раздела.
@@ -648,7 +655,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   // В покое подвижная заливка стоит под выбранным чипсом (как в «Диалогах»)
   const keptOrder = useRef('');
   useLayoutEffect(() => {
-    const row = root.current?.querySelector<HTMLElement>('.screen-header__chips');
+    const row = catalogChips.current;
     if (!row) return;
     const place = () => {
       const chips = Array.from(row.querySelectorAll<HTMLElement>(SECTION_CHIP));
@@ -676,11 +683,11 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   }, [index, order, liveOrder, searching, tokens, folders, editing]);
 
   return (
-    <section ref={root} data-catalog={scope} data-library-search={searching ? kind : undefined} data-collections className="library-page messages catalog-library" data-selecting={sel.selecting ? '' : undefined} data-searching={searching ? '' : undefined}>
+    <section ref={root} data-catalog={scope} data-library-search={searching ? kind : undefined} data-collections className="library-page messages catalog-library" data-selecting={sel.selecting && !searching ? '' : undefined} data-searching={searching ? '' : undefined}>
       {searching && <TestWallpaper testId="library-search" />}
       <ChatsHeader
         chipsHost={chipsHost}
-        heading={title}
+        heading={searching ? 'Поиск' : title}
         scope={scope}
         chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
         chipsRef={catalogChips}
@@ -707,14 +714,14 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
             />}
           </div>
         }
-        chips={chipNodes}
-        selection={sel.header()}
+        chips={searching ? undefined : chipNodes}
+        selection={searching ? undefined : sel.header()}
       />
 
       {searching && (
         <SearchHub onClose={expanded ? closeOptions : closeSearch} scope={kind} query={searchQuery} initial={recent}
           entries={pager?.pages[0].entries ?? matches.map(searchEntry)}
-          pager={pager} keyboardOverlay
+          pager={pager} keyboardOverlay chipsHost={chipsHost} onListScroll={syncCatalogScroll} onPagePosition={onSearchPosition}
           emptyRecent={{ title: 'Здесь ничего нет', text: 'Откройте любой материал, чтобы сохранить его здесь' }}
           removalDock={(remove, cancel) => <RemovalDock onConfirm={remove} onClose={cancel} />}
           renderRow={(id, onOpen, selection) => {

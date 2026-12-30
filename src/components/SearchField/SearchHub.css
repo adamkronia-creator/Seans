@@ -6,27 +6,32 @@
   transition: transform var(--dur-base) var(--ease-ios), opacity var(--dur-base) ease;
 }
 
-[data-pm] .messages[data-searching] > .chats-header {
+[data-pm] .messages--dialogs[data-searching] > .chats-header {
   border-color: transparent;
   background: transparent;
 }
 
-.messages[data-searching] > .chats-header > .chats-header__top {
+.messages--dialogs[data-searching] > .chats-header > .chats-header__top {
   transform: translateY(-100%);
   opacity: 0;
   visibility: hidden;
 }
 
-.messages[data-searching] > .chats-header > .floating-search {
+.messages--dialogs[data-searching] > .chats-header > .floating-search {
   transform: translateY(calc(-1 * var(--size-bar)));
 }
 
-[data-pm] .messages[data-searching] > .chats-header .floating-search .search-field {
+[data-pm] .messages--dialogs[data-searching] > .chats-header .floating-search .search-field {
   translate: none;
+}
+
+[data-pm] .messages[data-searching] > .chats-header .floating-search .search-field {
   animation: none;
-  background: var(--controls-fill);
   -webkit-backdrop-filter: var(--controls-blur);
   backdrop-filter: var(--controls-blur);
+  gap: var(--space-2);
+  padding-inline: 0 var(--space-2);
+  background: var(--bg-raised);
 }
 
 .screen:has(.messages--dialogs[data-searching]) .tabbar,
@@ -83,13 +88,6 @@
   scroll-padding-top: calc(var(--hub-offset) + var(--space-2));
 }
 
-/* Единое поле с возвратом в раздел и отдельной очисткой запроса. */
-[data-pm] .messages[data-searching] > .chats-header .floating-search .search-field {
-  gap: var(--space-2);
-  padding-inline: 0 var(--space-2);
-  background: var(--bg-raised);
-}
-
 .search-field__back {
   display: grid;
   place-items: center;
@@ -101,9 +99,15 @@
   border-radius: var(--radius-full);
 }
 
+.hub-content, .hub-matches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .hub-strip {
-  padding: var(--space-2) var(--page-gutter) var(--space-4);
-  gap: var(--space-2);
+  padding-inline: var(--page-gutter);
+  gap: var(--space-4);
 }
 
 .catalog-library:not([data-library-search]) .search-hub[data-keyboard] {
@@ -112,18 +116,9 @@
   --scroll-bottom-floating: calc(var(--dock-height) + var(--actions-gap) + var(--size-touch) + var(--block-gap));
 }
 
-.catalog-library[data-searching] > .chats-header > .floating-search {
-  transform: translateY(calc(-1 * var(--size-bar)));
-}
-
-.catalog-library .hub-results {
-  --floating-list-mask: linear-gradient(transparent var(--hub-offset), black calc(var(--hub-offset) + var(--space-2)));
-}
-
 .hub-topics {
   scroll-snap-type: x proximity;
   scroll-padding-inline: var(--page-gutter);
-  padding-bottom: var(--space-2);
 }
 
 .hub-topic {
@@ -165,7 +160,7 @@
   flex: none;
   display: grid;
   justify-items: center;
-  gap: var(--space-2);
+  gap: var(--avatar-text-gap);
   font: var(--type-caption);
   color: var(--text-primary);
 }
@@ -207,16 +202,22 @@ span.hub-picture {
 .hub-heading {
   justify-content: space-between;
   padding-inline: var(--page-gutter);
-  min-height: var(--size-control);
+  min-height: var(--space-6);
   color: var(--text-primary);
 }
 
 .hub-clear {
-  min-height: var(--size-control);
+  position: relative;
   color: var(--text-link);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-sm);
   font-weight: var(--font-weight-medium);
+}
+
+.hub-clear::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-3)) 0;
 }
 
 .hub-row {
@@ -224,8 +225,8 @@ span.hub-picture {
   align-items: center;
   width: 100%;
   text-align: left;
-  padding: var(--space-2) var(--page-gutter);
-  gap: var(--row-gap);
+  padding-inline: var(--page-gutter);
+  gap: var(--avatar-text-gap);
 }
 
 .hub-row .hub-picture {
@@ -252,7 +253,7 @@ span.hub-picture {
   text-wrap: pretty;
 }
 
-.hub-results .chat-empty { margin-block: var(--space-6); }
+.hub-results .chat-empty { margin-block: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   .hub-content > .hub-heading, .hub-content > .hub-strip, .hub-content > .chat-empty, .hub-content > .hub-matches {

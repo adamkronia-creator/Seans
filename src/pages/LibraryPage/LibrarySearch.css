@@ -25,6 +25,15 @@
   outline-color: color-mix(in srgb, var(--text-secondary) 28%, transparent);
 }
 
+/* Шапка остаётся на месте, поле и чипсы следуют за активной страницей. */
+.catalog-library .search-hub {
+  inset-block-start: calc(var(--safe-top) + var(--size-bar));
+}
+
+[data-pm] .catalog-library .search-hub > .hub-tabs {
+  transform: translateY(calc(-1 * var(--floating-shift)));
+}
+
 /* Поле и действия не сдвигаются при открытии клавиатуры. Список можно
    прокрутить до конца над большей из двух перекрывающих областей. */
 [data-pm] .catalog-library[data-library-search] .search-hub .hub-results,
@@ -34,15 +43,21 @@
 }
 
 [data-pm] .catalog-library[data-library-search] .search-hub .hub-results {
-  margin-top: var(--hub-offset);
-  padding-top: var(--space-2);
-  scroll-padding-top: var(--space-2);
+  --floating-list-mask: none;
+  padding-top: calc(var(--hub-offset) + var(--block-gap) - var(--chip-mask-inset));
+  scroll-padding-top: calc(var(--hub-offset) - var(--floating-search-row) + var(--block-gap));
   overflow-anchor: none;
+}
+
+[data-pm] .catalog-library[data-library-search] .hub-results:has(> .sticky-tabs) {
+  --pinned-inset: calc(var(--floating-tabs-gap) + var(--floating-chips-height) + var(--block-gap));
+  padding-top: 0;
+  .sticky-tabs { margin-bottom: calc(var(--block-gap) - var(--chip-mask-inset)); }
 }
 
 /* Капсула начинается после поля и двух зазоров. Лист открывается на той же линии. */
 [data-pm] .sheet.filter-sheet[data-library-filters]:has(> .sheet__close) {
-  --sheet-top: calc(var(--safe-top) + var(--size-touch) + 2 * var(--controls-gap));
+  --sheet-top: calc(var(--safe-top) + var(--size-bar) + var(--size-touch) + 2 * var(--controls-gap));
 }
 
 [data-library-filters] .filter-group__title {
@@ -71,7 +86,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin: 0 var(--floating-inset) var(--space-2);
+  margin: 0 var(--floating-inset) var(--space-4);
 }
 
 .library-filter-picked {
@@ -140,10 +155,6 @@
 [data-pm] :is(.library-filter-options, [data-library-filters]) .chip--active {
   background: var(--picked-fill);
   color: var(--picked-ink);
-}
-
-[data-pm] [data-library-search] .chat-empty {
-  margin-block: var(--space-6);
 }
 
 [data-library-search] .hub-topic {
@@ -286,9 +297,4 @@
 
 @keyframes library-action-enter {
   from { opacity: 0; translate: 0 var(--space-1); }
-}
-
-/* При открытом поиске у шапки нет отдельной нижней границы. */
-:root[data-bg='white'] [data-pm] .catalog-library[data-library-search] > .chats-header {
-  box-shadow: none;
 }

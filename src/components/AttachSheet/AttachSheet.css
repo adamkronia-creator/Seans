@@ -107,7 +107,7 @@
 .at-row {
   display: flex;
   align-items: center;
-  gap: var(--row-gap);
+  gap: var(--avatar-text-gap);
   width: 100%;
   color: var(--text-primary);
   text-align: left;

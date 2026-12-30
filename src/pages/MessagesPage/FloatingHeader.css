@@ -202,8 +202,7 @@
   color: var(--text-primary);
 }
 
-[data-pm] .messages--dialogs .chats-header__action,
-[data-pm] .chats-header__tools .chats-header__settings {
+[data-pm] .chats-header .chats-header__action {
   border: 0;
   background: none;
   backdrop-filter: none;
@@ -258,7 +257,7 @@
   transition: none;
 }
 
-:root[data-bg='white'] .messages[data-searching] > .chats-header > .floating-search {
+:root[data-bg='white'] .messages--dialogs[data-searching] > .chats-header > .floating-search {
   inset-block-start: var(--safe-top);
   transform: none;
 }
@@ -283,7 +282,7 @@
   margin-bottom: calc(var(--header-content-gap) - var(--row-pad-y));
 }
 
-[data-pm] .messages:not([data-searching]) .section-tabs > .screen-header__chips {
+[data-pm] .messages .section-tabs > .screen-header__chips {
   pointer-events: auto;
 }
 

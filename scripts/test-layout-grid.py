@@ -189,6 +189,11 @@ def check(page, base, theme):
             cover = listing.locator('.test-card__avatar').first.bounding_box()
             assert cover['x'] == 0 and cover['width'] == width, (catalog, width, cover)
 
+        screen.locator('.list-search input').first.click()
+        expect(screen.locator('.chats-header h1')).to_have_text('Поиск')
+        check_capsule(screen.locator('.hub-tabs'), theme)
+        screen.locator('.search-field__back').click()
+
     page.set_viewport_size(dict(width=320, height=720))
     page.goto(base + 'tests/smol')
     page.evaluate("document.documentElement.style.setProperty('--safe-top', '47px')")
@@ -211,6 +216,7 @@ def check(page, base, theme):
         page.goto(base + path)
         panel = screen.locator('.nc-directory')
         expect(panel.locator('.nc-folders')).to_be_visible()
+        expect(panel).to_have_css('border-radius', '24px')
         assert panel.evaluate('''panel => {
             const box = selector => panel.querySelector(selector).getBoundingClientRect();
             const field = box('.search-field');
@@ -220,6 +226,8 @@ def check(page, base, theme):
             const note = box('.chat-item__row--bottom');
             return field.top - panel.getBoundingClientRect().top === 16 &&
                 tabs.top + 4 - field.bottom === 8 &&
+                name.left - avatar.right === 12 &&
+                panel.querySelectorAll('.chat-item .avatar')[1].getBoundingClientRect().top - avatar.bottom === 16 &&
                 Math.abs(avatar.top + avatar.bottom - name.top - note.bottom) < 1;
         }''')
 

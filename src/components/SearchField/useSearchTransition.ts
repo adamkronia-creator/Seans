@@ -29,7 +29,7 @@ export function useSearchTransition(root: RefObject<HTMLElement>, initial: boole
     // Капсула едет вместе с полем. Панель действий у нижнего края остаётся на месте.
     const rows = page.querySelectorAll(searching
       ? ':scope > .chats-header > .floating-search, :scope > .search-hub > :is(.hub-tabs, .swipe-pager)'
-      : ':scope > :is(.chats-header, .swipe-pager, .library-page__body)');
+      : ':scope.messages--dialogs > .chats-header, :scope > :is(.swipe-pager, .library-page__body)');
     const animations = Array.from(rows, row => row.animate(
       [{ translate: `0 ${top - target}px` }, { translate: '0 0' }],
       { duration: 240, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)' },

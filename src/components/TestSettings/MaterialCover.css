@@ -99,8 +99,6 @@
     border-radius: var(--radius-full);
   }
 
-  > .task-pass-header__steps { padding-inline: var(--space-2); }
-
   &:not([data-cover='solid']) {
     background: transparent;
     box-shadow: none;

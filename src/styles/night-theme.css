@@ -35,7 +35,7 @@
   --accent-gradient-to: #3561d9;
   --active-ring-color: var(--night-line);
   --shadow-lg: 0 4px 24px #02091652;
-  --shadow-floating-action: 0 4px 20px #02091666;
+  --shadow-floating-action: 0 1px 4px #02091652, 0 4px 20px #02091666;
 }
 
 :root[data-ink='light'],
@@ -129,8 +129,7 @@
   }
 
   [data-pm] .catalog-library[data-library-search] .catalog-search .search-field,
-  &:not([data-bg='white']) [data-pm] .catalog-library[data-library-search] .hub-tabs,
-  [data-pm] .catalog-library[data-library-search] .hub-tabs { background: var(--bg-field); }
+  &:not([data-bg='white']) [data-pm] .catalog-library[data-library-search] .hub-tabs { background: var(--bg-field); }
 
   :is(.material-cover__image, .lib-card__cover, .test-tile__image) { filter: brightness(.82); }
   .tf-entry-panel__letter, :not([data-missing]) > .step-status { color: var(--night-bar); }

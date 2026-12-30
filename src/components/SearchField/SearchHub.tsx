@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useTabVisibility } from '../../utils/floatingRow';
 import { useListMotion } from '../../utils/listMotion';
 import { guardBack } from '../../router';
@@ -71,6 +72,9 @@ interface SearchPage {
 interface Props {
   pager?: { pages: SearchPage[]; index: number; editing?: boolean; onSelect: (index: number) => void; label: string };
   keyboardOverlay?: boolean;
+  chipsHost?: HTMLElement | null;
+  onListScroll?: (list: HTMLElement | null) => void;
+  onPagePosition?: (position: number, via?: PositionVia) => void;
   emptyRecent?: { title: string; text: string };
   scope: Scope;
   query: string;
@@ -93,7 +97,7 @@ interface Props {
 
 export function SearchHub({
   scope, query, entries, initial = [], onClose, onOpen, renderRow, removalDock, resultsLabel = 'Результаты',
-  emptyText, emptyRecent, notice, tools, topics, filterKey, dock, showAll, pager, keyboardOverlay,
+  emptyText, emptyRecent, notice, tools, topics, filterKey, dock, showAll, pager, keyboardOverlay, chipsHost, onListScroll, onPagePosition,
 }: Props) {
   const { top } = useLayer();
   const [selected, setSelected] = useState<string | null>(null);
@@ -122,11 +126,12 @@ export function SearchHub({
   const position = useRef(index);
   const onPosition = useCallback((value: number, via?: PositionVia) => {
     position.current = value;
+    onPagePosition?.(value, via);
     const row = tabs.current;
     if (!row) return;
     followChips(row.querySelectorAll<HTMLElement>('.chip'), value, via);
     centerChips(row, value, '.chip', via, true);
-  }, []);
+  }, [onPagePosition]);
   useLayoutEffect(() => {
     const row = tabs.current;
     if (!row) return;
@@ -141,6 +146,9 @@ export function SearchHub({
       if (!pager?.editing || list.closest('[inert]')) list.scrollTop = 0;
     });
   }, [scope, query, filterKey, showAll, pager?.editing]);
+  useLayoutEffect(() => {
+    onListScroll?.(root.current?.querySelector<HTMLElement>('.hub-results:not([inert] *)') ?? null);
+  }, [onListScroll, index, scope, query, filterKey, showAll, pager?.editing]);
   useLayoutEffect(() => {
     const viewport = window.visualViewport;
     const node = root.current;
@@ -214,10 +222,13 @@ export function SearchHub({
     return (
       <div className="hub-results" onScroll={event => {
         const list = event.currentTarget;
-        if (isWhiteBackground() && !list.closest('[inert]')) {
+        if (list.closest('[inert]')) return;
+        onListScroll?.(list);
+        if (isWhiteBackground() && !chipsHost) {
           showTabs(tabs.current, () => list.scrollTop > (tabs.current?.offsetHeight ?? 0));
         }
       }}>
+        {chipsHost && <div className="sticky-tabs" data-no-page-swipe />}
         {page ? page.tools : tools}
         <div className="hub-content" key={mode}>
           {recentMode && topics}
@@ -268,16 +279,20 @@ export function SearchHub({
 
   const pages = categories.map(({ id }, i) => ({ key: id, node: results(id, pager?.pages[i]) }));
 
+  const tabRow = (
+    <div ref={tabs} className="screen-header__chips hub-tabs" data-hscroll role="group" aria-label={pager?.label ?? 'Раздел поиска'}>
+      <span className="chips-pill" aria-hidden="true" />
+      {categories.map(({ id, label }, i) => (
+        <Chip key={id} tone="chat" follow paint={isWhiteBackground() ? chipGreen : undefined}
+          active={(drag ?? index) === i}
+          onClick={() => setIndex(i)}>{label}</Chip>
+      ))}
+    </div>
+  );
+
   return (
     <section ref={root} className="search-hub" aria-label="Поиск">
-      <div ref={tabs} className="screen-header__chips hub-tabs" data-hscroll role="group" aria-label={pager?.label ?? 'Раздел поиска'}>
-        <span className="chips-pill" aria-hidden="true" />
-        {categories.map(({ id, label }, i) => (
-          <Chip key={id} tone="chat" follow paint={isWhiteBackground() ? chipGreen : undefined}
-            active={(drag ?? index) === i}
-            onClick={() => setIndex(i)}>{label}</Chip>
-        ))}
-      </div>
+      {chipsHost ? createPortal(tabRow, chipsHost) : tabRow}
       <SwipePager boundedSwipe={!!pager} index={index} pages={pages} onIndexChange={setIndex} onPosition={onPosition}
         onDrag={(value) => setDrag(value === null ? null : Math.max(0, Math.min(pages.length - 1, Math.round(value))))} />
       {selected && canSelect && removalDock

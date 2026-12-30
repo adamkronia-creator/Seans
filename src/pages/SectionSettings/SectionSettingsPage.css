@@ -22,7 +22,7 @@
   grid-template-columns: var(--size-touch) minmax(0, 1fr) var(--size-touch);
   align-items: center;
   background: var(--prefs-panel);
-  padding: var(--safe-top) var(--space-2) 0;
+  padding: var(--safe-top) var(--space-1) 0;
   min-height: calc(var(--size-bar) + var(--safe-top));
   box-shadow: inset 0 calc(-1 * var(--hairline)) var(--surface-edge);
   flex: none;

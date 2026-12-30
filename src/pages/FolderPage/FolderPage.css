@@ -621,7 +621,7 @@
 
 [data-pm] .folder-picker .fp-pick__row {
   min-height: 0;
-  gap: var(--row-gap);
+  gap: var(--avatar-text-gap);
   height: auto;
   padding: 0;
 }

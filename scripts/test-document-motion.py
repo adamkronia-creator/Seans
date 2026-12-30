@@ -225,6 +225,12 @@ def check(page, base, task, reduced):
         }''')
     expect(preview.locator('[data-pass-leaving]')).to_have_count(0)
     expect(preview.locator('.material-cover')).to_have_count(0)
+    assert preview.locator('.task-pass-header__steps').evaluate('''button => {
+        const bar = button.closest('header').getBoundingClientRect();
+        const text = button.querySelector('span').getBoundingClientRect();
+        return Math.abs(bar.right - button.getBoundingClientRect().right - 4) < 1 &&
+            Math.abs(bar.right - text.right - 16) < 1;
+    }''')
     if task:
         expect(preview.locator('input[type=datetime-local]')).to_be_visible()
         preview.locator('.tp__footer button').last.click()

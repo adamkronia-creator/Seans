@@ -105,6 +105,7 @@
 
 .collection-rows {
   display: flex;
+  gap: var(--space-4);
   flex-direction: column;
   margin: 0;
   padding: 0;
@@ -120,7 +121,7 @@
 
 .collection-entry {
   flex: 1;
-  gap: var(--row-gap);
+  gap: var(--avatar-text-gap);
   width: 100%;
   color: var(--text-primary);
   font: var(--type-body);

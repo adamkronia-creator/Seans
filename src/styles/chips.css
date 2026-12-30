@@ -161,10 +161,10 @@
   }
 
   /* Поле остаётся доступным над выдачей, результаты проходят за капсулой. */
-  .messages:is([data-library-search], .messages--dialogs) .search-hub .hub-results {
+  .messages--dialogs .search-hub .hub-results {
     margin-top: var(--floating-search-row);
     overflow-anchor: none;
-    --results-inset: calc(var(--hub-offset) - var(--floating-search-row) + var(--chip-content-gap));
+    --results-inset: calc(var(--hub-offset) - var(--floating-search-row) + var(--chip-content-gap) - var(--chip-mask-inset));
     padding-top: var(--results-inset);
     scroll-padding-top: var(--results-inset);
   }

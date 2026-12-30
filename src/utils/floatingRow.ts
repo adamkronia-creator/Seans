@@ -21,7 +21,7 @@ export function useTabVisibility() {
 }
 
 /** Синхронизирует строку поиска и капсулу с прокруткой активного списка. */
-export function useFloatingSearch(root: RefObject<HTMLElement>, sticky = false) {
+export function useFloatingSearch(root: RefObject<HTMLElement>, sticky: boolean | 'shared-field' = false) {
   const search = useRef<HTMLDivElement>(null);
   const [collapsed, setCollapsed] = useState(false);
   const showTabs = useTabVisibility();
@@ -37,6 +37,15 @@ export function useFloatingSearch(root: RefObject<HTMLElement>, sticky = false) 
     chipsHost?.remove();
   }, [chipsHost]);
 
+  useLayoutEffect(() => {
+    const field = search.current;
+    if (sticky !== 'shared-field' || !field) return;
+    return () => {
+      field.style.removeProperty('--floating-shift');
+      field.removeAttribute('data-scrolled');
+    };
+  }, [sticky]);
+
   const setOffset = useCallback((value: number) => {
     const row = search.current;
     if (!row) return;
@@ -46,15 +55,16 @@ export function useFloatingSearch(root: RefObject<HTMLElement>, sticky = false) 
     if (chipsHost) {
       // Не пересчитываем стили всей ленты при смене папки.
       chipsHost.style.setProperty('--floating-shift', offsetValue);
-      return;
+      if (sticky === 'shared-field') row.style.setProperty('--floating-shift', offsetValue);
+      else return;
     }
-    const style = root.current?.style;
+    const style = !chipsHost && root.current?.style;
     if (style && style.getPropertyValue('--floating-search-offset') !== offsetValue) {
       style.setProperty('--floating-search-offset', offsetValue);
     }
     row.toggleAttribute('data-scrolled', offset > 0);
     setCollapsed(height > 0 && offset >= height);
-  }, [root, chipsHost]);
+  }, [root, chipsHost, sticky]);
 
   const reveal = useCallback((list: HTMLElement | null) => {
     showTabs(chipsHost, list ? () => {
@@ -71,10 +81,12 @@ export function useFloatingSearch(root: RefObject<HTMLElement>, sticky = false) 
   }, [chipsHost, reveal]);
 
   const sync = useCallback((list: HTMLElement | null) => {
-    if (!chipsHost) setOffset(list?.scrollTop ?? 0);
-    else if (!chipsHost.isConnected) dock(list);
+    // В выдаче поле одно на все вкладки, чтобы при свайпе не терять фокус и клавиатуру.
+    if (!chipsHost || sticky === 'shared-field') setOffset(list?.scrollTop ?? 0);
+    if (!chipsHost) return;
+    if (!chipsHost.isConnected) dock(list);
     else if (chipsHost.parentElement?.parentElement === list) reveal(list);
-  }, [chipsHost, setOffset, dock, reveal]);
+  }, [chipsHost, sticky, setOffset, dock, reveal]);
 
   // Только во время горизонтального перехода капсула находится над обеими
   // страницами. По вертикали внутри списка её ведёт браузер (position: sticky).
@@ -89,6 +101,7 @@ export function useFloatingSearch(root: RefObject<HTMLElement>, sticky = false) 
     if (chipsHost) {
       if (position === from || position === to) {
         dock(list(position));
+        if (sticky === 'shared-field') setOffset(list(position)?.scrollTop ?? 0);
         return;
       }
       const header = root.current?.querySelector(':scope > :is(.chats-header, .send-sheet__filters)');
@@ -100,6 +113,6 @@ export function useFloatingSearch(root: RefObject<HTMLElement>, sticky = false) 
     const h = search.current.offsetHeight;
     const offset = (i: number) => Math.min(h, Math.max(0, list(i)?.scrollTop ?? 0));
     setOffset(offset(from) * (1 - t) + offset(to) * t);
-  }, [root, chipsHost, dock, reveal, setOffset]);
+  }, [root, chipsHost, sticky, dock, reveal, setOffset]);
   return { search, collapsed, sync, follow, chipsHost };
 }

@@ -124,6 +124,11 @@ def check_catalog(page, url):
     tiles.nth(1).click()
     expect(catalog.locator('.library-selection__title .badge')).to_have_text('2')
 
+    assert catalog.locator('.chats-header__top--select button').evaluate_all("""buttons =>
+        buttons.length > 1 && buttons.every(b => getComputedStyle(b).backgroundColor === 'rgba(0, 0, 0, 0)')""")
+    shadow = catalog.locator('.library-send button').evaluate('el => getComputedStyle(el).boxShadow')
+    assert shadow != 'none'
+
     # Поиск временно управляет панелью действий, выбор восстанавливается после закрытия.
     def chip_style(row):
         return row.evaluate('''el => {
@@ -140,6 +145,29 @@ def check_catalog(page, url):
     expect(field).to_be_focused()
     assert chip_style(catalog.locator('.hub-tabs')) == colors
     results = catalog.locator('.swipe-pager__page:not([inert]) .hub-results')
+    expect(catalog.locator('.chats-header h1')).to_have_text('Поиск')
+    expect(catalog.locator('.chats-header__settings')).to_be_visible()
+    expect(catalog.locator('.search-hub .settings-actions button').last).to_have_css('box-shadow', shadow)
+    chips = results.locator('.hub-tabs')
+    expect(chips).to_be_visible()
+    expect(results.locator('.hub-row').first).to_have_css('column-gap', '12px')
+    expect(results.locator('.hub-matches')).to_have_css('row-gap', '16px')
+    # Отсчитываем от видимой границы капсулы, внутри области нажатия есть 4 px.
+    topics = results.get_by_text('Темы', exact=True)
+    topics.evaluate('el => Promise.allSettled(el.getAnimations().map(a => a.finished))')
+    y = chips.bounding_box()['y']
+    gap = topics.bounding_box()['y'] - y - 44
+    assert abs(gap - 16) < 1, gap
+    # На высоком экране все недавние материалы могут помещаться без прокрутки.
+    catalog.locator('.search-hub .filter-dock button[aria-label^="Показать"]').click()
+    expect(results.get_by_text('Найдено')).to_be_visible()
+    page.mouse.move(chips.bounding_box()['x'] + 32, y + 24)
+    page.mouse.wheel(0, 24)
+    page.wait_for_function('el => el.scrollTop === 24', arg=results.element_handle(), timeout=3000)
+    assert chips.bounding_box()['y'] == y - 24
+    expect(catalog.locator('.floating-search')).to_have_attribute('data-scrolled', '')
+    results.evaluate('el => el.scrollTop = 0')
+    expect(catalog.locator('.floating-search')).not_to_have_attribute('data-scrolled', '')
     # Список продолжается за кнопками, как при выборе карточки в библиотеке.
     expect(results).to_have_css('mask-image', 'none')
     assert results.evaluate('''list => {
@@ -264,6 +292,12 @@ def check_search(page, url, reduced, kind):
     def bounds():
         return [el.bounding_box() for el in (field, tabs, listing, matches.last, actions)]
 
+    # В конце выдачи поле скрыто, капсула закреплена под шапкой.
+    page.wait_for_function("() => document.querySelector('.floating-search').hasAttribute('data-scrolled')")
+    header = page.locator('.chats-header').first.bounding_box()
+    assert abs(tabs.bounding_box()['y'] - header['y'] - header['height'] - 4) < 1
+    listing.evaluate('el => el.scrollTop = 0')
+    expect(page.locator('.floating-search').first).not_to_have_attribute('data-scrolled', '')
     fixed = bounds()
     field.click()
     expect(listing.get_by_text('Найдено')).to_be_visible()
