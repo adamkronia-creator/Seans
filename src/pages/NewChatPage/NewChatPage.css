@@ -148,10 +148,9 @@
   /* Поиск остаётся в DOM при смене папок и при переходе к выдаче.
      Обе капсулы лежат над строками, зазоры между ними прозрачны. */
   .nc-search {
-    position: sticky;
-    top: var(--controls-gap);
-    z-index: 2;
-    margin: var(--controls-gap) var(--chip-capsule-inset) 0;
+    position: relative;
+    z-index: 1;
+    margin: var(--card-pad) var(--chip-capsule-inset) 0;
   }
 
   .nc-directory .nc-search .search-field {
@@ -166,10 +165,12 @@
   }
 
   .swipe-pager__head {
+    --frame-inset: var(--chip-capsule-inset);
     position: sticky;
-    top: 0;
-    z-index: 1;
-    padding: calc(var(--size-touch) + 2 * var(--controls-gap)) var(--chip-capsule-inset) var(--space-2);
+    top: var(--search-chips-gap);
+    z-index: 2;
+    margin-top: calc(var(--card-pad) + var(--size-touch) + var(--search-chips-gap));
+    padding: 0 var(--chip-capsule-inset) var(--space-2);
     pointer-events: none;
   }
 
@@ -199,6 +200,7 @@
   }
 
   .swipe-pager .nc-contacts { padding-block-start: 0; }
+  .nc-contacts .chat-item__body { justify-content: center; }
   .nc-contacts .chat-item__button[aria-checked]:not(:focus-visible) { outline: none; }
 
   /* Название, описание и адрес канала. */

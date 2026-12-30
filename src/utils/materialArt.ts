@@ -22,10 +22,7 @@ export function materialTile(item: LibraryItem) {
   return lightArt(item, 'squares') ?? item.catalogCover ?? item.icon;
 }
 
-// В ленте широкие панорамы. Для своего варианта берём рисунок исходного задания.
-const panoramas = import.meta.glob<string>('../assets/feed/*.webp', { eager: true, import: 'default' });
-
-export function catalogCover(item: LibraryItem, feed: boolean) {
+export function catalogCover(item: LibraryItem) {
   const id = item.variantBaseId ?? item.id;
-  return (feed ? panoramas[`../assets/feed/${id}.webp`] : art[`../assets/light/covers/${id}.webp`]) ?? materialCover(item);
+  return art[`../assets/light/covers/${id}.webp`] ?? item.catalogCover;
 }

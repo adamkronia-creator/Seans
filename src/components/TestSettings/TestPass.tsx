@@ -1,5 +1,4 @@
 import { MaterialCover } from './MaterialCover';
-import { materialCover } from '../../utils/materialArt';
 import { PassActions } from './SettingsActions';
 import type { TestProgress } from './TestHeader';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
@@ -13,8 +12,7 @@ import { ClientIntro, testFacts } from './ClientParts';
 import { REGULATION_TITLE } from './FormPanel';
 import { TestDone } from './TestDone';
 import { ADVANCE_MS, JumpSheet, PassQuestion } from './TestPassSingle';
-import { feedback } from './usePassSwipe';
-import { useTestMotion } from './TestMotion';
+import { feedback, usePassSwipe } from './usePassSwipe';
 import { ConfirmSheet } from '../Frame/Frame';
 import './TestPass.css';
 
@@ -116,11 +114,11 @@ export function TestPass({ message, duration, header, testId, runKey, material, 
     [],
   );
 
-  const swipe = useTestMotion(scrollRef, finished ? -2 : step, !finished && !jumpOpen && !resetOpen, delta => {
+  const swipe = usePassSwipe(scrollRef, finished ? -2 : step, !finished && !jumpOpen && !resetOpen, delta => {
     if (delta < 0 && step >= 0) goTo(step - 1);
     if (delta > 0 && step < 0) start();
     else if (delta > 0 && step < total - 1 && run.answers[step] !== undefined) goTo(step + 1);
-  }, materialCover(material) ?? material?.icon);
+  });
 
   const later = (fn: () => void, ms: number) => timers.current.push(window.setTimeout(fn, ms));
 
@@ -183,7 +181,7 @@ export function TestPass({ message, duration, header, testId, runKey, material, 
       {header(finished ? undefined : { at: step + 1, total, answered, onOpen: openAll })}
       <div className="test-settings__scroll test-run" data-finished={!!finished} key={finished ? 'thanks' : step} ref={scrollRef}
         onKeyDownCapture={() => window.clearTimeout(advance.current)} {...swipe}>
-        {!finished && material && <MaterialCover item={material} compact={step >= 0} />}
+        {!finished && step < 0 && material && <MaterialCover intro item={material} />}
         {finished && client ? (
           <TestDone material={material} data={finished.data} previous={finished.previous} result={client.result} completionText={client.completionText} />
         ) : step < 0 ? (

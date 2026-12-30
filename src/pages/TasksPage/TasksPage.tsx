@@ -10,7 +10,7 @@ export function TasksPage() {
     <LibraryPage
       kind="task"
       title="Практика"
-      searchPlaceholder="Поиск по заданиям"
+      searchPlaceholder="Поиск заданий"
       items={TASK_LIBRARY}
       favorites={useTaskFavorites()}
       pinned={useTaskPinned()}

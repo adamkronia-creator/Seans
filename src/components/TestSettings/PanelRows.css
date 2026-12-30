@@ -35,3 +35,9 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* Как в «Прохождении», строка занимает не меньше высоты переключателя. */
+[data-pm] .test-document .task-settings__panel .ts-info-rows > .ts-row {
+  min-height: var(--space-8);
+  gap: var(--document-control);
+}

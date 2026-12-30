@@ -9,7 +9,7 @@ export function TestsPage() {
     <LibraryPage
       kind="test"
       title="Диагностика"
-      searchPlaceholder="Поиск по тестам"
+      searchPlaceholder="Поиск тестов"
       items={LIBRARY}
       favorites={useFavorites()}
       pinned={usePinned()}

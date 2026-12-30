@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { FolderScope } from './folders';
 
-export type CatalogLayout = 'cards' | 'list' | 'tiles' | 'feed';
+export type CatalogLayout = 'list' | 'tiles' | 'feed';
 export interface SectionSettings {
   size: number;
   layout: CatalogLayout;
@@ -11,7 +11,7 @@ export interface SectionSettings {
 }
 
 export const defaults: SectionSettings = {
-  size: 16, layout: 'cards', descriptions: true, previews: true, unreadFirst: false,
+  size: 16, layout: 'feed', descriptions: true, previews: true, unreadFirst: false,
 };
 export const minSize = 14;
 export const maxSize = 22;
@@ -23,7 +23,7 @@ function read(scope: FolderScope): SectionSettings {
     if (!saved) return defaults;
     return {
       size: Number.isInteger(saved.size) && saved.size >= minSize && saved.size <= maxSize ? saved.size : defaults.size,
-      layout: ['cards', 'list', 'tiles', 'feed'].includes(saved.layout) ? saved.layout : defaults.layout,
+      layout: ['list', 'tiles', 'feed'].includes(saved.layout) ? saved.layout : defaults.layout,
       descriptions: saved.descriptions !== false,
       previews: saved.previews !== false,
       unreadFirst: saved.unreadFirst === true,

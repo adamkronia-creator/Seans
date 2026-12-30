@@ -69,7 +69,7 @@ def check_sheet_controls(panel, picker=True):
         assert abs(box['y'] - bounds['y'] - top) < 1, (box, bounds, top)
 
     position(field, 16)
-    position(tabs, 72)
+    position(tabs, 68)
     if picker:
         first, last = tabs.locator('.chip').all()
         assert abs(first.bounding_box()['x'] - bounds['x'] - 20) < 1
@@ -78,14 +78,14 @@ def check_sheet_controls(panel, picker=True):
         assert abs(last.bounding_box()['x'] + last.bounding_box()['width'] - bounds['x'] - bounds['width'] + 20) < 1
     active.evaluate('el => el.scrollTop = 24')
     position(field, -8)
-    position(tabs, 48)
+    position(tabs, 44)
     active.evaluate('el => el.scrollTop = 112')
-    position(tabs, 16)
+    position(tabs, 12)
     expect(tabs).to_have_css('opacity', '0')
     expect(tabs).to_have_css('pointer-events', 'none')
     active.evaluate('el => el.scrollTop = 80')
     expect(tabs).to_have_css('opacity', '1')
-    position(tabs, 16)
+    position(tabs, 12)
     # Строки не пропадают за кнопками, последний элемент прокручивается выше них.
     expect(active).to_have_css('mask-image', 'none')
     bounds = active.bounding_box()
@@ -94,7 +94,7 @@ def check_sheet_controls(panel, picker=True):
     assert bounds['y'] + bounds['height'] >= row['y'] + row['height']
     assert float(active.evaluate("el => parseFloat(getComputedStyle(el).paddingBottom)")) >= bounds['y'] + bounds['height'] - row['y'] + 16
     active.evaluate('el => el.scrollTop = 0')
-    position(tabs, 72)
+    position(tabs, 68)
     return field.locator('input')
 
 
@@ -245,7 +245,7 @@ def check_picker(page):
         elif mode == 'collapsed':
             active.evaluate('el => el.scrollTop = 300')
             expect(field).not_to_be_in_viewport()
-            assert abs(picker.locator('.send-sheet__folders').bounding_box()['y'] - picker.bounding_box()['y'] - 16) < 1
+            assert abs(picker.locator('.send-sheet__folders').bounding_box()['y'] - picker.bounding_box()['y'] + 4 - 16) < 1
 
         # Сравниваем координаты относительно самой панели, пока она уезжает вниз.
         frames = page.evaluate("""() => new Promise(resolve => {

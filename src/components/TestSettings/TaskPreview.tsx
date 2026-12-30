@@ -63,9 +63,9 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
           </>
         )}
         <div ref={scroll} className="test-settings__scroll task-form-page tp__screen exercise-stage" key={finished ? 'thanks' : step} {...swipe}>
-          {!finished && <MaterialCover item={task} compact={step !== 'rules'} />}
+          {!finished && step === 'rules' && <MaterialCover intro item={task} />}
           {finished ? (
-            <TaskDone material={task} art={<ExerciseFinish id={task.id} values={values} />} text={options.completionText} record={permanent ? 1 : undefined} limit={permanent?.limit} />
+            <TaskDone art={<ExerciseFinish id={task.id} values={values} />} text={options.completionText} record={permanent ? 1 : undefined} limit={permanent?.limit} />
           ) : step === 'rules' ? (
             <ClientIntro task message={message} rules={data.blank.rules(blankForm)} rulesTitle={data.blank.rulesTitle} facts={taskFacts(data, deadline, permanent)} />
           ) : (

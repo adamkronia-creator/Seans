@@ -2,11 +2,12 @@
   --floating-inset: var(--chip-capsule-inset);
   --floating-gap: var(--controls-gap);
   --floating-chips-height: var(--chip-capsule-height);
-  --floating-controls-space: calc(var(--floating-row) + var(--floating-gap) + var(--floating-chips-height));
+  --floating-controls-space: calc(var(--floating-row) + var(--floating-tabs-gap, var(--floating-gap)) + var(--floating-chips-height));
   --floating-motion: 120ms ease-out;
 }
 
 [data-pm] :is(.catalog-library, .messages--dialogs) {
+  --floating-tabs-gap: var(--search-chips-gap);
   --floating-search-row: calc(var(--size-touch) + var(--floating-gap));
   --floating-shift: var(--floating-search-offset, 0px);
   --floating-row: var(--floating-search-row);
@@ -93,7 +94,7 @@
 
 /* Координата шапки постоянна: при прокрутке смещается только слой капсулы. */
 [data-pm] :is(.catalog-library, .messages--dialogs) .screen-header__chips {
-  inset-block-start: calc(100% + var(--floating-gap) + var(--floating-row));
+  inset-block-start: calc(100% + var(--floating-tabs-gap) + var(--floating-row));
   translate: 0 calc(-1 * var(--floating-shift));
   transition: none;
 }
@@ -109,6 +110,7 @@
   }
 
   /* В библиотеке положение задаёт пейджер с учётом прокрутки обеих страниц. */
+  :root:not([data-bg='white']) [data-pm] .messages--dialogs .chats-header::after,
   :root:not([data-bg='white']) [data-pm] .messages--dialogs :is(.floating-search .search-field, .chats-header > .screen-header__chips) {
     translate: none;
     animation: floating-row-scroll linear both;
@@ -267,7 +269,7 @@
 
 /* Место под ряд остаётся и на соседней странице, пока папки сменяют друг друга. */
 :root[data-bg='white'] [data-pm] .messages[data-collections] :is(.library-page__page, .messages__list, .messages__empty) {
-  --pinned-inset: calc(var(--floating-gap) + var(--floating-chips-height) + var(--header-content-gap));
+  --pinned-inset: calc(var(--floating-tabs-gap) + var(--floating-chips-height) + var(--header-content-gap));
   padding-top: 0;
   scroll-padding-top: var(--pinned-inset);
 }
@@ -291,5 +293,5 @@
 }
 
 [data-pm] .messages .chats-header > .section-tabs > .screen-header__chips {
-  inset-block-start: calc(100% + var(--floating-gap) + var(--floating-row));
+  inset-block-start: calc(100% + var(--floating-tabs-gap) + var(--floating-row));
 }

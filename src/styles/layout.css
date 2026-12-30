@@ -41,6 +41,11 @@
   font-size: var(--size-icon);
   background: var(--accent-gradient-circle);
   border: 1px solid var(--palette-white);
+}
+
+.tabbar__create,
+.composer-wrap--dock .composer > .composer__round:is(.composer__mic, .composer__round--send),
+.switch--on {
   box-shadow:
     0 6px 16px color-mix(in srgb, var(--accent-gradient-to) 26%, transparent),
     0 2px 5px color-mix(in srgb, var(--accent-gradient-from) 12%, transparent);
@@ -82,6 +87,9 @@
   --chip-height: var(--space-8);
   --chip-capsule-fill: calc(var(--chip-height) + 2 * var(--chip-capsule-pad));
   --chip-capsule-height: var(--size-touch);
+  /* Видимая капсула ниже области нажатия на 4 px. */
+  --chip-mask-inset: calc((var(--chip-capsule-height) - var(--chip-capsule-fill)) / 2);
+  --search-chips-gap: calc(var(--controls-gap) - var(--chip-mask-inset));
   --chip-hit-pad: calc((var(--chip-capsule-height) - var(--chip-height)) / 2);
   --scroll-bottom: calc(var(--space-8) + var(--safe-bottom));
   --bottom-dock-inset: calc(var(--safe-bottom) + var(--space-2));

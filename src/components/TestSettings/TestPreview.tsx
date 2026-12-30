@@ -1,7 +1,5 @@
 import { MaterialCover } from './MaterialCover';
-import { materialCover } from '../../utils/materialArt';
-import { feedback } from './usePassSwipe';
-import { useTestMotion } from './TestMotion';
+import { feedback, usePassSwipe } from './usePassSwipe';
 import { useEffect, useRef, useState } from 'react';
 import type { LibraryTest } from '../../data/library';
 import { conclusionFor } from '../../data/conclusions';
@@ -86,13 +84,13 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
     setStage(next);
   };
 
-  const swipe = useTestMotion(screenRef, stage === 'start' ? -1 : stage === 'end' ? -2 : index,
+  const swipe = usePassSwipe(screenRef, stage === 'start' ? -1 : stage === 'end' ? -2 : index,
     !jumpOpen, delta => {
       if (stage === 'progress' && delta < 0 && index > 0) goTo(index - 1);
       else if (stage === 'progress' && delta > 0 && !last && picked[index] !== undefined) goTo(index + 1);
       else if (stage === 'progress' && delta < 0) toStage('start');
       else if ((stage === 'start' && delta > 0) || (stage === 'end' && delta < 0)) toStage('progress');
-    }, blind ? undefined : materialCover(test) ?? test.icon);
+    });
 
   return (
     <>
@@ -119,7 +117,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
             }} />
           <div className="test-settings__scroll tp__screen test-run" data-finished={stage === 'end'}
             onKeyDownCapture={() => window.clearTimeout(advance.current)} {...swipe} key={stage === 'progress' ? index : stage} ref={screenRef}>
-            {!blind && stage !== 'end' && <MaterialCover item={test} compact={stage === 'progress'} />}
+            {!blind && stage === 'start' && <MaterialCover intro item={test} />}
             {stage === 'start' && <ClientIntro message={message} rules={blank.rules} facts={testFacts(total, duration)} />}
             {stage === 'progress' && (
               <PassQuestion

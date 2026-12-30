@@ -262,7 +262,7 @@ export function SendSheet(delivery: DeliveryProps) {
       }}
         panelRef={sheet} withTabs
         dock={{ id: dockId, node: <SendDock id={dockId} delivery={delivery} deferLeave={deferLeave} copy={copy} share={share} notice={notice} /> }}>
-        <RecipientPager label="Папки чатов" placeholder={isWhiteBackground() ? 'Поиск по чатам' : 'Поиск чатов'} query={query} onQuery={setQuery}
+        <RecipientPager label="Папки чатов" placeholder={isWhiteBackground() ? 'Поиск диалогов' : 'Поиск чатов'} query={query} onQuery={setQuery}
           pages={pages} index={index} onIndexChange={tab => setFolder(sections[tab].id)}
           intro={note && <p className="send-tools__note" role="status">{note}</p>}>
           {sections.map(({ id, name, color, ink }, tab) => (

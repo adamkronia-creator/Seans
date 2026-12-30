@@ -3,12 +3,28 @@ import type { PositionVia } from './followChips';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import '../styles/sticky-tabs.css';
 
+/** Показываем фильтры при прокрутке и скрываем после остановки за началом списка. */
+export function useTabVisibility() {
+  const { top } = useLayer();
+  const timer = useRef<number>();
+  useLayoutEffect(() => () => window.clearTimeout(timer.current), []);
+  return useCallback((tabs: HTMLElement | null, shouldFade?: () => boolean) => {
+    window.clearTimeout(timer.current);
+    if (!tabs) return;
+    tabs.removeAttribute('data-faded');
+    if (top && shouldFade) {
+      timer.current = window.setTimeout(() => {
+        if (shouldFade()) tabs.setAttribute('data-faded', '');
+      }, 1000);
+    }
+  }, [top]);
+}
+
 /** Синхронизирует строку поиска и капсулу с прокруткой активного списка. */
 export function useFloatingSearch(root: RefObject<HTMLElement>, sticky = false) {
   const search = useRef<HTMLDivElement>(null);
   const [collapsed, setCollapsed] = useState(false);
-  const { top } = useLayer();
-  const timer = useRef<number>();
+  const showTabs = useTabVisibility();
   // Один ряд для всех папок. При смене страницы сохраняются прокрутка чипсов,
   // текущая заливка, обработчики и состояние редактирования.
   const chipsHost = useMemo(() => {
@@ -18,7 +34,6 @@ export function useFloatingSearch(root: RefObject<HTMLElement>, sticky = false) 
     return host;
   }, [sticky]);
   useLayoutEffect(() => () => {
-    window.clearTimeout(timer.current);
     chipsHost?.remove();
   }, [chipsHost]);
 
@@ -42,17 +57,11 @@ export function useFloatingSearch(root: RefObject<HTMLElement>, sticky = false) 
   }, [root, chipsHost]);
 
   const reveal = useCallback((list: HTMLElement | null) => {
-    if (!chipsHost) return;
-    window.clearTimeout(timer.current);
-    chipsHost.removeAttribute('data-faded');
-    // Как у даты в чате, проверяем смещение только после остановки прокрутки.
-    if (top && list) {
-      timer.current = window.setTimeout(() => {
-        const height = search.current?.offsetHeight;
-        if (height && list.scrollTop > height + 1) chipsHost.setAttribute('data-faded', '');
-      }, 1000);
-    }
-  }, [chipsHost, top]);
+    showTabs(chipsHost, list ? () => {
+      const height = search.current?.offsetHeight;
+      return !!height && list.scrollTop > height + 1;
+    } : undefined);
+  }, [chipsHost, showTabs]);
 
   const dock = useCallback((list: HTMLElement | null) => {
     if (!chipsHost || !list) return;

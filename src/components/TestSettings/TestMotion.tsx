@@ -1,37 +1,12 @@
 import { isWhiteBackground } from '../../utils/appearance';
 import Check from '../../assets/icons/solar/check.svg?react';
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { reducedMotion } from '../../utils/swipe';
-import { feedback, usePassSwipe } from './usePassSwipe';
+import { feedback } from './usePassSwipe';
 import './TestMotion.css';
 
 const shift = 'cubic-bezier(.2,.8,.25,1)';
 const answerSelector = '.blank-answer,.blank-scale__item';
-
-export function useTestMotion(ref: RefObject<HTMLDivElement>, step: number, enabled: boolean,
-  onSwipe: (delta: number) => void, cover?: string) {
-  const swipe = usePassSwipe(ref, step, enabled, onSwipe);
-  const prior = useRef(step);
-  useLayoutEffect(() => {
-    const previous = prior.current;
-    prior.current = step;
-    if (step < 0 || reducedMotion() || isWhiteBackground()) return;
-    const paper = ref.current?.parentElement?.querySelector<HTMLElement>(':scope > .test-wallpaper');
-    if (paper && previous === -1 && cover) {
-      const image = new Image();
-      image.className = 'test-dissolve';
-      image.alt = '';
-      image.src = cover;
-      paper.append(image);
-      const fade = image.animate([{ opacity: .6, scale: '1' }, { opacity: 0, scale: '1.24' }],
-        { duration: 720, easing: 'ease-out' });
-      fade.onfinish = fade.oncancel = () => image.remove();
-      return () => image.remove();
-    }
-  }, [ref, step, cover]);
-
-  return swipe;
-}
 
 // Радиокнопки сохраняют нативное управление с клавиатуры.
 export function useAnswerMotion<T extends HTMLElement = HTMLDivElement>(index: number, answer?: number) {

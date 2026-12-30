@@ -15,7 +15,7 @@ export function TestDone({ material, result, completionText, data, preview, prev
 }) {
   if (result === 'custom' && completionText?.trim()) {
     return (
-      <ClientDone material={material} art={!material && <OutcomeArt mode="custom" />} title="Тест завершён" handover={false}>
+      <ClientDone art={!material && <OutcomeArt mode="custom" />} title="Тест завершён" handover={false}>
         <p className="tp__completion-text">{completionText}</p>
       </ClientDone>
     );
@@ -23,7 +23,7 @@ export function TestDone({ material, result, completionText, data, preview, prev
 
   return (
     <>
-      <ClientDone material={material} art={!material && <OutcomeArt mode={result === 'custom' ? 'thanks' : result} />} title="Спасибо за прохождение теста!" handover={false}>
+      <ClientDone art={!material && <OutcomeArt mode={result === 'custom' ? 'thanks' : result} />} title="Спасибо за прохождение теста!" handover={false}>
         {preview && (result === 'score' || result === 'full') && <p className="tp__done-text">Пример результата</p>}
         {result === 'score' && data && (
           <div className="tp__sample">

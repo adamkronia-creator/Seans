@@ -71,7 +71,7 @@ def check_transition(page):
                 .map(el => el.getBoundingClientRect());
             const fields = rects('.search-field'), tabs = rects('.screen-header__chips');
             if (fields.length !== 1 || tabs.length !== 1) throw Error([fields.length, tabs.length]);
-            return [fields[0].y, tabs[0].top - fields[0].bottom, list.scrollTop];
+            return [fields[0].y, tabs[0].top + (tabs[0].height - 40) / 2 - fields[0].bottom, list.scrollTop];
         };
         async function measure() {
             await new Promise(requestAnimationFrame);
@@ -136,14 +136,14 @@ def check_page(page, url):
     tabs = page.locator('.hub-tabs')
     results.evaluate('el => el.scrollTop = 119')
     assert results.evaluate('el => el.scrollTop') > 0
-    assert results.bounding_box()['y'] >= tabs.bounding_box()['y'] + tabs.bounding_box()['height']
+    assert results.bounding_box()['y'] == tabs.bounding_box()['y'] - 4
     page.evaluate("""() => {
         Object.defineProperty(visualViewport, 'height', {value: 340, configurable: true});
         visualViewport.dispatchEvent(new Event('resize'));
     }""")
     box = results.bounding_box()
     assert abs(box['y'] + box['height'] - 340) < 1
-    assert box['y'] >= tabs.bounding_box()['y'] + tabs.bounding_box()['height']
+    assert box['y'] == tabs.bounding_box()['y'] - 4
     page.evaluate("""() => {
         delete visualViewport.height;
         visualViewport.dispatchEvent(new Event('resize'));

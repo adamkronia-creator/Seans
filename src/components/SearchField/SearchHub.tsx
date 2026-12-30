@@ -1,3 +1,4 @@
+import { useTabVisibility } from '../../utils/floatingRow';
 import { useListMotion } from '../../utils/listMotion';
 import { guardBack } from '../../router';
 import { useBackHandler } from '../../utils/backHandler';
@@ -111,6 +112,10 @@ export function SearchHub({
   }, [scope, top]);
   const root = useRef<HTMLElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
+  const showTabs = useTabVisibility();
+  useLayoutEffect(() => {
+    showTabs(tabs.current);
+  }, [index, query, filterKey, showTabs]);
   const categories = pager?.pages ?? [
     { id: 'all', label: 'Чаты' }, { id: 'group', label: 'Общие чаты' }, { id: 'channel', label: 'Каналы' },
   ];
@@ -207,7 +212,12 @@ export function SearchHub({
     // При уточнении запроса двигаем только изменившиеся строки.
     const mode = recentMode ? 'recent' : typed ? 'search' : 'category';
     return (
-      <div className="hub-results">
+      <div className="hub-results" onScroll={event => {
+        const list = event.currentTarget;
+        if (isWhiteBackground() && !list.closest('[inert]')) {
+          showTabs(tabs.current, () => list.scrollTop > (tabs.current?.offsetHeight ?? 0));
+        }
+      }}>
         {page ? page.tools : tools}
         <div className="hub-content" key={mode}>
           {recentMode && topics}

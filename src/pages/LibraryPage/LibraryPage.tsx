@@ -188,12 +188,11 @@ function LibraryList(p: ListProps) {
   }, [shown, total]);
 
   const feed = p.catalogLayout === 'feed';
-  const illustrated = feed || p.catalogLayout === 'cards';
   const tiles = p.catalogLayout === 'tiles';
   const grid = tiles && isWhiteBackground();
   useListMotion(rows, {
     attr: 'data-item', view: p.catalogLayout + p.resetKey, enter: grid,
-    leave: illustrated || grid, grid,
+    leave: feed || grid, grid,
   });
 
   const search = listing.search;
@@ -206,11 +205,11 @@ function LibraryList(p: ListProps) {
   const setFavorites = p.onSetFavorites;
 
   const cards = (
-    <ul ref={rows} className={`library-page__list${illustrated ? ' library-page__list--cards catalog-cards' : tiles ? ' catalog-test-tiles' : ' catalog-list'}`}>
+    <ul ref={rows} className={`library-page__list${feed ? ' library-page__list--cards catalog-cards' : tiles ? ' catalog-test-tiles' : ' catalog-list'}`}>
       {listing.ids.slice(0, shown).map((id) => {
         const entry = catalog.byId.get(id);
         if (!entry) return null;
-        const facts = illustrated
+        const facts = feed
           ? <MaterialFacts kind={catalog.kind} item={entry.item} details={entry.d} />
           : undefined;
         const favorite = ctx.favorites.has(id);
@@ -218,10 +217,10 @@ function LibraryList(p: ListProps) {
           <LibraryCard
             key={id}
             test={entry.item}
-            cover={illustrated ? catalogCover(entry.item, feed) : undefined}
+            cover={feed ? catalogCover(entry.item) : undefined}
             tile={tiles}
             coverBadge={catalog.kind === 'task' ? taskApproachLabel(id) : entry.item.abbr}
-            description={!p.descriptions ? false : illustrated && catalog.kind === 'test' ? testCardDescription(id) : undefined}
+            description={!p.descriptions ? false : feed && catalog.kind === 'test' ? testCardDescription(id) : undefined}
             favorite={favorite}
             hasVariant={entry.d.facets.authorship?.includes('custom')}
             onFavoriteChange={(on) => setFavorites([id], on)}
@@ -273,7 +272,7 @@ function LibraryList(p: ListProps) {
   }
 
   return (
-    <div ref={scroller} className="library-page__page" data-material-feed={illustrated && total > 0 ? p.catalogLayout : undefined}>
+    <div ref={scroller} className="library-page__page" data-material-feed={feed && total > 0 ? p.catalogLayout : undefined}>
       {p.searchRow}
       {(ctx.scope.length > 0 || marked) && <ResultsBar tokens={p.tokens} onResetFilters={p.onResetFilters} notes={notes} />}
       {cards}

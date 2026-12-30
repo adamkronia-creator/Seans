@@ -180,9 +180,9 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
         aria-label={finished ? 'Завершение задания' : step === 'rules' ? REGULATION_TITLE : `Шаг ${at} из ${steps.length - 1}`}
         {...swipe}
       >
-        {!finished && header && <MaterialCover item={header.task} compact={step !== 'rules'} />}
+        {!finished && step === 'rules' && header && <MaterialCover intro item={header.task} />}
         {finished ? (
-          <TaskDone material={header?.task} art={completed && <ExerciseFinish id={taskId} values={completed} />} text={options.completionText} record={record} limit={client?.permanent?.limit} />
+          <TaskDone art={completed && <ExerciseFinish id={taskId} values={completed} />} text={options.completionText} record={record} limit={client?.permanent?.limit} />
         ) : step === 'rules' ? (
           <ClientIntro task message={client?.message ?? message} rules={rules} rulesTitle={data.blank.rulesTitle}
             facts={taskFacts(data, client?.deadline ?? TASK_DEADLINES[0], client?.permanent)} />

@@ -68,7 +68,7 @@ def check(page, base, night):
 
     visit('tests/')
     # Устаревший выбор сортировки не должен менять порядок каталога.
-    page.evaluate("localStorage.setItem('seans-settings-tests', JSON.stringify({sort:'alpha'}))")
+    page.evaluate("localStorage.setItem('seans-settings-tests', JSON.stringify({sort:'alpha',layout:'cards'}))")
     page.reload()
     expect(active.locator('.lib-card[data-item]').first).to_have_attribute('data-item', 'smol')
     settings('tests')
@@ -82,7 +82,7 @@ def check(page, base, night):
     expect(prefs.get_by_role('radio')).to_have_count(4)
     prefs.locator('.blank-answer').nth(1).click()
     expect(prefs.get_by_role('radio').nth(1)).to_be_checked()
-    expect(prefs.locator('.prefs-layout button')).to_have_count(4)
+    expect(prefs.locator('.prefs-layout button')).to_have_count(3)
     assert slider.bounding_box()['y'] == start
     expect(prefs.get_by_role('button', name='Увеличить текст')).to_be_disabled()
     prefs.get_by_role('button', name='Список', exact=True).click()
@@ -147,7 +147,7 @@ def check(page, base, night):
     reset.click()
     page.get_by_role('dialog').get_by_role('button', name='Сбросить').click()
     expect(slider).to_have_value('16')
-    expect(prefs.get_by_role('button', name='Карточки')).to_have_attribute('aria-pressed', 'true')
+    expect(prefs.get_by_role('button', name='Лентой')).to_have_attribute('aria-pressed', 'true')
     expect(page.locator('html')).to_have_attribute('data-ink', 'light' if night else 'dark')
     back()
     expect(page).to_have_url(base + 'tests/')
@@ -157,7 +157,7 @@ def check(page, base, night):
     expect(chat_list.locator('.chat-item__name').first).to_have_css('font-size', '14px')
     expect(chat_list.locator('.chat-item__preview')).to_have_count(0)
 
-    # В ленте у каждого материала своя панорама. При переключении карточки сохраняют старый формат.
+    # Лента использует обложки карточек без обрезки.
     for scope in ('tests', 'tasks'):
         visit(scope + '/')
         settings(scope)
@@ -172,14 +172,10 @@ def check(page, base, night):
             return [img.src, img.naturalWidth, img.naturalHeight, img.width, img.height];
         }))''')
         assert len({url for url, *_ in dimensions}) == 12
-        assert all(w == 960 and h == 317 and abs(width * h / w - height) < 1 for _, w, h, width, height in dimensions)
+        assert all(w * 9 == h * 16 and abs(width * h / w - height) < 1 for _, w, h, width, height in dimensions)
         settings(scope)
         expect(prefs.get_by_role('button', name='Лентой')).to_have_attribute('aria-pressed', 'true')
-        prefs.get_by_role('button', name='Карточки').click()
-        back()
-        expect(active.locator('[data-material-feed=cards]')).to_have_count(1)
-        cover = active.locator('.catalog-cards .lib-card__cover').first
-        assert cover.evaluate('img => img.width === innerWidth && Math.abs(img.width * 9 / 16 - img.height) < 1')
+        expect(prefs.get_by_role('button', name='Карточки')).to_have_count(0)
     assert not errors, errors
 
 

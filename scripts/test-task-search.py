@@ -55,7 +55,7 @@ def check_sticky_tabs(page, listing, first):
     expect(tabs).to_have_css('opacity', '0')
     expect(tabs).to_have_css('pointer-events', 'none')
     assert field.bounding_box()['y'] < 0
-    pinned = initial[0]
+    pinned = initial[0] - (box['height'] - 40) / 2
     assert tabs.bounding_box()['y'] == pinned
     listing.evaluate('el => el.scrollTop = 160')
     expect(tabs).to_have_css('opacity', '1')
@@ -96,7 +96,7 @@ def check_catalog(page, url):
     last = listing.locator('.lib-card[data-item]').last
     expect(last).to_be_in_viewport()
     bottom = last.bounding_box()['y']
-    for mode in ('Плитки', 'Список', 'Лентой', 'Карточки'):
+    for mode in ('Плитки', 'Список', 'Лентой'):
         layout(mode)
         expect(catalog.locator('.catalog-transition')).to_have_count(0)
     assert abs(last.bounding_box()['y'] - bottom) < 1
@@ -220,7 +220,7 @@ def check_search(page, url, reduced, kind):
     expect(groups.first).to_be_visible()
     expect(groups.locator('h2 svg')).to_have_count(groups.count())
     sheet.evaluate('e => Promise.all(e.getAnimations({subtree:true}).map(a => a.finished.catch(()=>{})))')
-    assert abs(sheet.bounding_box()['y'] - tabs.bounding_box()['y']) < 1
+    assert abs(sheet.bounding_box()['y'] - tabs.bounding_box()['y'] - 4) < 1
     positions = 'els => els.map(el => el.offsetTop)'
     before = groups.evaluate_all(positions)
     groups.first.locator('button').first.click()

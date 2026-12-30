@@ -11,6 +11,7 @@ import { reducedMotion } from '../../utils/swipe';
 import { transition } from '../../utils/transition';
 import { Chip } from '../../components/Chip/Chip';
 import { chipGreen } from '../../components/Chip/collectionPaint';
+import { useTabVisibility } from '../../utils/floatingRow';
 import { useChipPill } from '../../utils/useChipPill';
 import { isWhiteBackground } from '../../utils/appearance';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
@@ -178,6 +179,18 @@ function Directory({ contacts, chosen, onPick, empty, children }: {
 
   const selected = useChosenMotion(chosen);
   const directory = useRef<HTMLDivElement>(null);
+  const showTabs = useTabVisibility();
+  useLayoutEffect(() => {
+    const panel = directory.current;
+    const scroller = panel?.closest('.fp__scroll');
+    const field = panel?.querySelector('.nc-search');
+    if (!field || !scroller || !row.current) return;
+    const reveal = () => showTabs(row.current, () =>
+      field.getBoundingClientRect().bottom < scroller.getBoundingClientRect().top);
+    reveal();
+    scroller.addEventListener('scroll', reveal);
+    return () => scroller.removeEventListener('scroll', reveal);
+  }, [row, order, index, showTabs]);
   const previousHeight = useRef<number>();
   const changeQuery = (text: string) => {
     previousHeight.current = directory.current?.offsetHeight;

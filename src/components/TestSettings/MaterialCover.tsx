@@ -1,4 +1,4 @@
-import { materialAvatar, materialCover } from '../../utils/materialArt';
+import { materialAvatar, catalogCover } from '../../utils/materialArt';
 import type { LibraryItem } from '../../data/library';
 import { CompletionCheck } from './TestMotion';
 import { useLayoutEffect, useRef } from 'react';
@@ -6,10 +6,10 @@ import { isWhiteBackground } from '../../utils/appearance';
 import './MaterialCover.css';
 
 /** Обложка прокручивается со страницей, а кнопки остаются над ней. */
-export function MaterialCover({ item, completed = false, compact = false }: {
+export function MaterialCover({ item, intro = false, completed = false }: {
   item: LibraryItem;
+  intro?: boolean;
   completed?: boolean;
-  compact?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const white = isWhiteBackground();
@@ -50,10 +50,10 @@ export function MaterialCover({ item, completed = false, compact = false }: {
     };
   }, [white]);
 
-  if (!white && !completed) return null;
-  const cover = materialCover(item);
+  if (!white && !intro && !completed) return null;
+  const cover = catalogCover(item);
   return (
-    <div ref={ref} className="material-cover" data-compact={compact || undefined} aria-hidden="true">
+    <div ref={ref} className="material-cover" aria-hidden="true">
       {cover ? (
         <img className="material-cover__image" src={cover} alt="" />
       ) : (

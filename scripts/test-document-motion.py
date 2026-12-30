@@ -213,6 +213,7 @@ def check(page, base, task, reduced):
             return Math.abs(prev.right - next.left) < 1 && getComputedStyle(old).opacity === '1';
         }''')
     expect(preview.locator('[data-pass-leaving]')).to_have_count(0)
+    expect(preview.locator('.material-cover')).to_have_count(0)
     if task:
         expect(preview.locator('input[type=datetime-local]')).to_be_visible()
         preview.locator('.tp__footer button').last.click()

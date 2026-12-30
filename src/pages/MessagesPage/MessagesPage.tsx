@@ -337,7 +337,7 @@ export function MessagesPage() {
           searchRow={inList && <>
             {!searching && (
               <div className="list-search">
-                <SearchField value="" onChange={setQuery} placeholder="Поиск по чатам" onFocus={openSearch} />
+                <SearchField value="" onChange={setQuery} placeholder="Поиск диалогов" onFocus={openSearch} />
               </div>
             )}
             <div className="sticky-tabs" data-no-page-swipe />
@@ -422,7 +422,7 @@ export function MessagesPage() {
         chipsRef={chipsRef}
         inlineSearch={
           <div className="floating-search" ref={floatingSearch} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
-            {(!inList || searching) && <SearchField value={query} onChange={setQuery} placeholder="Поиск по чатам"
+            {(!inList || searching) && <SearchField value={query} onChange={setQuery} placeholder="Поиск диалогов"
               hints={inList && searching ? CHAT_SEARCH_HINTS : undefined}
               inputRef={searchInput} onClear={() => setQuery('')}
               onFocus={inList ? undefined : openSearch}

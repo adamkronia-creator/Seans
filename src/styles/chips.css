@@ -16,6 +16,7 @@
 [data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) .screen-header__chips,
 [data-pm] .screen-header__chips:is(.send-sheet__folders, .ptabs--compact, .chat-tests__filters) {
   align-items: center;
+  column-gap: var(--space-2);
   --cap: var(--chip-capsule-fill);
   /* Три части кромки привязаны к маске, поэтому не уезжают вместе с чипсами. */
   --cap-r: calc(var(--cap) / 2);
@@ -159,12 +160,13 @@
     --floating-list-mask: none;
   }
 
-  /* Строки прокручиваются ниже фильтров, не просвечивая в зазорах шапки. */
+  /* Поле остаётся доступным над выдачей, результаты проходят за капсулой. */
   .messages:is([data-library-search], .messages--dialogs) .search-hub .hub-results {
-    margin-top: var(--hub-offset);
+    margin-top: var(--floating-search-row);
     overflow-anchor: none;
-    padding-top: var(--chip-content-gap);
-    scroll-padding-top: var(--chip-content-gap);
+    --results-inset: calc(var(--hub-offset) - var(--floating-search-row) + var(--chip-content-gap));
+    padding-top: var(--results-inset);
+    scroll-padding-top: var(--results-inset);
   }
 
   .test-feed__links ~ [data-feed-part] {
@@ -251,6 +253,7 @@
   container-type: inline-size;
   height: var(--size-touch);
   display: flex;
+  gap: var(--space-2);
   padding: var(--space-1);
   border-radius: var(--space-4);
   background: var(--section-pale);
@@ -310,6 +313,7 @@
 @container (max-width: 300px) {
   .screen .section-chips > button[aria-pressed] {
     font-size: var(--font-size-xs);
+    padding-inline: 0;
   }
 }
 

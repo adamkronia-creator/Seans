@@ -287,15 +287,16 @@
   .pe__add-title, .pe__field-label { font: var(--type-headline); letter-spacing: normal; }
   .pe__field-head {
     box-shadow: inset 0 calc(-1 * var(--hairline)) var(--divider);
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--card-pad);
   }
   .pe__field:focus-within { box-shadow: inset 0 0 0 var(--hairline) var(--text-link); }
   .pe__tool { font-size: var(--size-icon); width: var(--size-touch); }
   .pe__field-text {
-    min-height: calc(1lh + var(--prose-inset));
+    min-height: calc(1lh + var(--card-pad));
+    padding-bottom: var(--card-pad);
     overflow-wrap: anywhere;
   }
-  .pe__add .pe__chips { padding-top: 0; padding-bottom: var(--prose-inset); }
+  .pe__add .pe__chips { padding: 0 var(--card-pad) var(--card-pad); }
   .pe__chips .pe__chip--own {
     display: flex;
     align-items: center;

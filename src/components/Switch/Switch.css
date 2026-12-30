@@ -5,6 +5,7 @@
   height: var(--space-8);
   border-radius: var(--radius-pill);
   background: var(--color-bg-fill-strong);
+  transition: box-shadow var(--dur-base) ease;
 }
 
 .switch::before {
@@ -57,7 +58,7 @@
 
 /* Тем, кто просит поменьше движения, ползунок встаёт на место сразу, а цвет дорожки всё так же меняется плавно */
 @media (prefers-reduced-motion: reduce) {
-  .switch::after {
+  .switch, .switch::after {
     transition: none;
   }
 }

@@ -5,12 +5,12 @@
 
 .sticky-tabs {
   position: sticky;
-  top: var(--floating-gap);
+  top: var(--floating-tabs-gap);
   z-index: 3;
   flex: none;
   height: var(--floating-chips-height);
   margin-inline: var(--floating-inset);
-  margin-top: calc(var(--floating-search-row) + var(--floating-gap));
+  margin-top: calc(var(--floating-search-row) + var(--floating-tabs-gap));
   pointer-events: none;
 }
 
@@ -27,4 +27,56 @@
   [data-pm] :is(.messages, .send-sheet[data-with-tabs]) .section-tabs > .screen-header__chips {
     transition: opacity var(--dur-quick) ease;
   }
+}
+
+[data-pm] :is(.messages .hub-tabs, .new-chat .nc-folders)[data-faded]:not(:focus-within, :has(.chip--editing, .chip--dragging)) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-pm] :is(.messages .hub-tabs, .new-chat .nc-folders) {
+    transition: opacity var(--dur-quick) ease;
+  }
+}
+
+/* Неподвижная рамка и внутренняя маска имеют общий центр. Даже часть
+   прокрученного чипса повторяет дугу рамки с отступом 4 px. */
+:root [data-pm] :is(.messages--dialogs .sticky-tabs .section-tabs, .new-chat .swipe-pager__head)::before,
+:root [data-pm] .messages--dialogs:not([data-searching]) .chats-header:has(.screen-header__chips)::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: var(--chip-mask-inset) var(--frame-inset, 0px) auto;
+  height: var(--chip-capsule-fill);
+  border-radius: var(--radius-full);
+  background: var(--controls-fill);
+  box-shadow: inset 0 0 0 var(--hairline) var(--surface-edge);
+  -webkit-backdrop-filter: blur(var(--space-2));
+  backdrop-filter: blur(var(--space-2));
+}
+
+:root [data-pm] .messages--dialogs:not([data-searching]) .chats-header:has(.screen-header__chips)::after {
+  z-index: -1;
+  --frame-inset: var(--floating-inset);
+  top: calc(100% + var(--floating-row) + var(--controls-gap));
+  translate: 0 calc(-1 * var(--floating-shift));
+}
+
+:root [data-pm] :is(.messages--dialogs :is(.chats-header, .sticky-tabs), .new-chat .swipe-pager__head) .screen-header__chips {
+  --cap: var(--chip-height);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  mask-origin: padding-box;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sticky-tabs .section-tabs::before,
+  .new-chat .swipe-pager__head::before { transition: opacity var(--dur-quick) ease; }
+}
+
+.messages--dialogs:not([data-selecting]) .sticky-tabs .section-tabs[data-faded]:not(:has(:focus-visible, .chip--editing, .chip--dragging))::before,
+.new-chat .swipe-pager__head:has(.nc-folders[data-faded]:not(:focus-within))::before {
+  opacity: 0;
 }

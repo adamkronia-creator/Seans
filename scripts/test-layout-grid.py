@@ -43,10 +43,13 @@ def check_capsule(filters, theme):
         const chip = row.querySelector('.chip').getBoundingClientRect();
         const style = getComputedStyle(row);
         const fill = parseFloat(style.maskSize);
-        const inset = (box.height - fill) / 2;
-        return style.backgroundImage.includes(edge) && fill === 40 &&
-            box.height === 48 && chip.height === 32 && chip.left - box.left === 4 &&
-            chip.top - box.top - inset === 4 && box.bottom - chip.bottom - inset === 4;
+        const dialogs = row.closest('.messages--dialogs');
+        if (dialogs) {
+            const frame = getComputedStyle(row.closest('.chats-header'), '::after');
+            if (!frame.boxShadow.includes(edge) || frame.height !== '40px' || fill !== 32) return false;
+        } else if (!style.backgroundImage.includes(edge) || fill !== 40) return false;
+        return box.height === 48 && chip.height === 32 && chip.left - box.left === 4 &&
+            chip.top - box.top === 8 && box.bottom - chip.bottom === 8;
     }""", edge)
 
 
@@ -199,6 +202,31 @@ def check(page, base, theme):
     expect(action).to_have_css('border-radius', '999px')
     expect(action).to_have_css('font-weight', '500')
     check_actions(screen, screen.locator('.test-feed__page'))
+
+    expect(screen.locator('.ts-info-rows .ts-row').first).to_have_css('min-height', '32px')
+    expect(screen.locator('.switch--on').first).not_to_have_css('box-shadow', 'none')
+    expect(screen.locator('.switch:not(.switch--on)').first).to_have_css('box-shadow', 'none')
+
+    for path in ('new', 'new/group'):
+        page.goto(base + path)
+        panel = screen.locator('.nc-directory')
+        expect(panel.locator('.nc-folders')).to_be_visible()
+        assert panel.evaluate('''panel => {
+            const box = selector => panel.querySelector(selector).getBoundingClientRect();
+            const field = box('.search-field');
+            const tabs = box('.nc-folders');
+            const avatar = box('.chat-item .avatar');
+            const name = box('.chat-item__row--top');
+            const note = box('.chat-item__row--bottom');
+            return field.top - panel.getBoundingClientRect().top === 16 &&
+                tabs.top + 4 - field.bottom === 8 &&
+                Math.abs(avatar.top + avatar.bottom - name.top - note.bottom) < 1;
+        }''')
+
+    page.goto(base + 'profile/edit')
+    expect(screen.locator('.pe__field-head').first).to_have_css('margin-bottom', '16px')
+    expect(screen.locator('.pe__field-text').first).to_have_css('margin-inline', '16px')
+    expect(screen.locator('.pe__field-text').first).to_have_css('padding-bottom', '16px')
 
 
 if __name__ == '__main__':

@@ -53,7 +53,7 @@
 }
 
 [data-pm] .messages .search-hub > .screen-header__chips.hub-tabs {
-  inset-block-start: calc(var(--hub-offset) + var(--floating-gap));
+  inset-block-start: calc(var(--hub-offset) + var(--floating-tabs-gap));
   translate: none;
   z-index: 1;
 }

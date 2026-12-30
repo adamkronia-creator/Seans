@@ -7,7 +7,7 @@
   display: block;
   width: 100%;
   min-height: var(--size-cover-h);
-  aspect-ratio: var(--material-cover-ratio, 960 / 317);
+  aspect-ratio: var(--material-cover-ratio, 16 / 9);
   object-fit: cover;
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   box-shadow: 0 var(--space-1) 0 var(--glass-solid);
@@ -70,10 +70,6 @@
 
   > .test-settings__scroll:has(> .material-cover) {
     scroll-padding-top: calc(var(--safe-top) + var(--size-bar));
-  }
-
-  .material-cover[data-compact] .material-cover__image {
-    height: calc(var(--safe-top) + var(--size-cover-h));
   }
 }
 
