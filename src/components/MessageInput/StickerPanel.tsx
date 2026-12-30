@@ -6,6 +6,8 @@ import Heart from '../../assets/icons/solar/heart.svg?react';
 import Close from '../../assets/icons/solar/close.svg?react';
 import { StickerArt } from './StickerArt';
 
+const PREVIEW_DELAY = 440;
+
 export function StickerPanel({ send, query, manage, preview, setPreview }: {
   send: (id: string) => boolean;
   query: string | null;
@@ -18,9 +20,17 @@ export function StickerPanel({ send, query, manage, preview, setPreview }: {
   const [history] = useState(recent);
   const grid = useRef<HTMLDivElement>(null);
   const hold = useRef<number>();
-  const start = useRef<{ x: number; y: number }>();
+  const start = useRef<{ x: number; y: number; time: number }>();
   const suppress = useRef(false);
-  const cancel = () => window.clearTimeout(hold.current);
+  const cancel = () => {
+    window.clearTimeout(hold.current);
+    start.current = undefined;
+  };
+  const show = (item: Sticker) => {
+    cancel();
+    suppress.current = true;
+    setPreview(item);
+  };
   useEffect(() => cancel, []);
   const packs = sticker.map(id => ({ id, ...stickerPacks[id] }));
   // Избранное остаётся доступным даже после удаления исходного набора.
@@ -59,14 +69,12 @@ export function StickerPanel({ send, query, manage, preview, setPreview }: {
             <button type="button" key={item.id} aria-label={'Отправить стикер · ' + item.title}
               title={item.title + ' · удерживайте для просмотра'}
               onPointerDown={event => {
+                if (!event.isPrimary || event.button !== 0) return;
                 cancel();
                 suppress.current = false;
-                if (!event.isPrimary || event.button !== 0) return;
-                start.current = { x: event.clientX, y: event.clientY };
-                hold.current = window.setTimeout(() => {
-                  suppress.current = true;
-                  setPreview(item);
-                }, 440);
+                event.currentTarget.setPointerCapture(event.pointerId);
+                start.current = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+                hold.current = window.setTimeout(() => show(item), PREVIEW_DELAY);
               }}
               onPointerMove={event => {
                 const pos = start.current;
@@ -75,14 +83,14 @@ export function StickerPanel({ send, query, manage, preview, setPreview }: {
                   suppress.current = true;
                 }
               }}
-              onPointerLeave={cancel} onPointerCancel={cancel} onPointerUp={cancel}
-              onContextMenu={event => {
-                event.preventDefault();
-                cancel();
-                suppress.current = true;
-                setPreview(item);
+              onPointerCancel={cancel} onLostPointerCapture={cancel}
+              onPointerUp={event => {
+                // На занятом устройстве отпускание может прийти до срабатывания таймера.
+                if (start.current && event.timeStamp - start.current.time >= PREVIEW_DELAY) show(item);
+                else cancel();
               }}
-              onKeyDown={e => { if (e.key === ' ') { e.preventDefault(); setPreview(item); } }}
+              onContextMenu={event => { event.preventDefault(); show(item); }}
+              onKeyDown={e => { if (e.key === ' ') { e.preventDefault(); show(item); } }}
               onClick={event => { if (!preview && (!event.detail || !suppress.current)) pick(item); }}>
               <StickerArt item={item} />
             </button>
