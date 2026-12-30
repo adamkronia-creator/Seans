@@ -1,0 +1,52 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Нет сил</title>
+<defs>
+<linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ffd4ff"/><stop offset=".37" stop-color="#ff82ec"/><stop offset=".79" stop-color="#f539bc"/><stop offset="1" stop-color="#d51087"/></linearGradient>
+<linearGradient id="plum" x2="0" y2="1"><stop stop-color="#e0c3ff"/><stop offset=".37" stop-color="#b18bff"/><stop offset=".79" stop-color="#9255f7"/><stop offset="1" stop-color="#6d33db"/></linearGradient>
+<linearGradient id="ice" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".37" stop-color="#f2fcff"/><stop offset=".79" stop-color="#cbeeff"/><stop offset="1" stop-color="#91baf9"/></linearGradient>
+<linearGradient id="cat" x2="0" y2="1"><stop stop-color="#e4eaff"/><stop offset=".37" stop-color="#b7c9ff"/><stop offset=".79" stop-color="#94a3ff"/><stop offset="1" stop-color="#7671e4"/></linearGradient>
+</defs>
+<style>
+@keyframes pop { 12% {transform:scale(1.09,.86)} 25% {transform:scale(.06)} 36% {transform:scale(.06)} 51% {transform:scale(.93,1.14)} 62% {transform:scale(1.06,.92)} 75% {transform:scale(.99,1.03)} 87% {transform:scale(1)} }
+@keyframes yawn { 16% {transform:scale(.6,.4)} 45% {transform:scale(1.3,1.53)} 66% {transform:scale(1.05,1.24)} 84% {transform:scale(.5,.4)} }
+@keyframes cover { 25% {transform:translate(3px,4px)} 41% {transform:translate(-8px,-5px)} 65% {transform:translate(-8px,-5px)} 80% {transform:translate(5px,2px)} }
+@keyframes droop { 48% {transform:rotate(-8deg) translateY(3px)} 77% {transform:rotate(2deg)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g transform="translate(3.0 3.0) rotate(0) scale(0.94)">
+<g style="transform-origin:50px 70px;animation:droop 3s 0s ease-in-out infinite">
+<g transform="translate(0 7) rotate(0) scale(0.93)">
+<path d="M13 44 Q10 26 15 13 Q17 7 24 10 Q37 15 41 22 Q50 20 59 22 Q63 15 76 10 Q83 7 85 13 Q90 26 87 44 C104 69 84 89 50 89 C16 89 -4 69 13 44Z" fill="url(#cat)" stroke="#5045ad" stroke-width="3.2"/>
+<path d="M19 35Q17 26 20 17Q28 19 34 25Q25 28 19 35" fill="url(#pink)" stroke="#9b4aab" stroke-width="2"/>
+<ellipse cx="22" cy="62" rx="8" ry="4" fill="#ff85b4"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M19 35Q17 26 20 17Q28 19 34 25Q25 28 19 35" fill="url(#pink)" stroke="#9b4aab" stroke-width="2"/>
+<ellipse cx="22" cy="62" rx="8" ry="4" fill="#ff85b4"/>
+</g>
+<path d="M23 77 C8 61 39 61 44 57 Q50 53 56 57 C61 61 92 61 77 77 C68 90 32 90 23 77" fill="#f7faff"/>
+<path d="M34 30Q46 23 62 29" fill="none" stroke="white" stroke-width="3" opacity="0.8"/>
+<path d="M44 25L45 31 M54 25L54 29" fill="none" stroke="#706ad1" stroke-width="3"/>
+<path d="M20 46Q29 57 38 46" fill="none" stroke="#322049" stroke-width="4.2"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M20 46Q29 57 38 46" fill="none" stroke="#322049" stroke-width="4.2"/>
+</g>
+<path d="M45 56Q50 54 55 56Q55 59 50 61Q45 59 45 56" fill="#322049"/>
+<g style="transform-origin:50px 62px;animation:yawn 3s 0s ease-in-out infinite">
+<ellipse cx="50" cy="69" rx="7" ry="8" fill="#322049"/>
+<ellipse cx="50" cy="74" rx="4" ry="2" fill="#ff87a6"/>
+</g>
+<g style="transform-origin:54px 79px;animation:cover 3s 0s ease-in-out infinite">
+<g transform="translate(61 78) rotate(22) scale(1)">
+<ellipse cx="0" cy="0" rx="13" ry="12" fill="url(#ice)" stroke="#5045ad" stroke-width="3"/>
+<path d="M-5 -10L-4 -5 M3 -10L3 -5" fill="none" stroke="#989bec" stroke-width="2.5"/>
+</g>
+</g>
+</g>
+</g>
+<g style="transform-origin:79px 20px;animation:pop 3s -0.52s ease-in-out infinite">
+<path d="M70 10H90L72 29H91" fill="none" stroke="#542bb6" stroke-width="9"/>
+<path d="M70 10H90L72 29H91" fill="none" stroke="url(#plum)" stroke-width="5"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,66 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Горжусь собой</title>
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
+<linearGradient id="rose" x2="0" y2="1"><stop stop-color="#ffb5d5"/><stop offset=".37" stop-color="#ff5593"/><stop offset=".79" stop-color="#f51e60"/><stop offset="1" stop-color="#cf114d"/></linearGradient>
+<linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ffd4ff"/><stop offset=".37" stop-color="#ff82ec"/><stop offset=".79" stop-color="#f539bc"/><stop offset="1" stop-color="#d51087"/></linearGradient>
+<linearGradient id="cat" x2="0" y2="1"><stop stop-color="#e4eaff"/><stop offset=".37" stop-color="#b7c9ff"/><stop offset=".79" stop-color="#94a3ff"/><stop offset="1" stop-color="#7671e4"/></linearGradient>
+<linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ffe08a"/><stop offset=".37" stop-color="#ffaf42"/><stop offset=".79" stop-color="#ff7421"/><stop offset="1" stop-color="#ec4c09"/></linearGradient>
+</defs>
+<style>
+@keyframes twinkle { 10% {transform:scale(.85)} 26% {transform:rotate(60deg) scale(0)} 42% {transform:rotate(-45deg) scale(0)} 58% {transform:scale(1.16)} 76% {transform:scale(.58)} 88% {transform:scale(1)} }
+@keyframes sway { 18% {transform:rotate(-6deg)} 42% {transform:rotate(6deg)} 68% {transform:rotate(-3.0deg)} 85% {transform:rotate(2.0deg)} }
+@keyframes pulse { 16% {transform:scale(.82)} 27% {transform:scale(1.13)} 42% {transform:scale(.94)} 53% {transform:scale(1.12)} 74% {transform:scale(.93)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g transform="translate(3.0 2.0) rotate(0) scale(0.94)">
+<g style="transform-origin:50px 73px;animation:sway 3s 0s ease-in-out infinite">
+<g transform="translate(5 -1) rotate(0) scale(0.9)">
+<path d="M13 44 Q10 26 15 13 Q17 7 24 10 Q37 15 41 22 Q50 20 59 22 Q63 15 76 10 Q83 7 85 13 Q90 26 87 44 C104 69 84 89 50 89 C16 89 -4 69 13 44Z" fill="url(#cat)" stroke="#5045ad" stroke-width="3.2"/>
+<path d="M19 35Q17 26 20 17Q28 19 34 25Q25 28 19 35" fill="url(#pink)" stroke="#9b4aab" stroke-width="2"/>
+<ellipse cx="22" cy="62" rx="8" ry="4" fill="#ff85b4"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M19 35Q17 26 20 17Q28 19 34 25Q25 28 19 35" fill="url(#pink)" stroke="#9b4aab" stroke-width="2"/>
+<ellipse cx="22" cy="62" rx="8" ry="4" fill="#ff85b4"/>
+</g>
+<path d="M23 77 C8 61 39 61 44 57 Q50 53 56 57 C61 61 92 61 77 77 C68 90 32 90 23 77" fill="#f7faff"/>
+<path d="M34 30Q46 23 62 29" fill="none" stroke="white" stroke-width="3" opacity="0.8"/>
+<path d="M44 25L45 31 M54 25L54 29" fill="none" stroke="#706ad1" stroke-width="3"/>
+<path d="M20 50Q29 36 38 50" fill="none" stroke="#322049" stroke-width="4.7"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M20 50Q29 36 38 50" fill="none" stroke="#322049" stroke-width="4.7"/>
+</g>
+<path d="M50 60 C49 67 40 66 39 61" fill="none" stroke="#322049" stroke-width="3.2"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M50 60 C49 67 40 66 39 61" fill="none" stroke="#322049" stroke-width="3.2"/>
+</g>
+<path d="M45 56Q50 54 55 56Q55 59 50 61Q45 59 45 56" fill="#322049"/>
+</g>
+</g>
+<path d="M26 63L43 68L51 84L32 78Z" fill="url(#rose)" stroke="#b60f44" stroke-width="2.6"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M26 63L43 68L51 84L32 78Z" fill="url(#rose)" stroke="#b60f44" stroke-width="2.6"/>
+</g>
+<g style="transform-origin:50px 80px;animation:pulse 3s 0s ease-in-out infinite">
+<ellipse cx="50" cy="80" rx="16" ry="16" fill="url(#sun)" stroke="#e58004" stroke-width="2.6"/>
+<path d="M38.16 74.24 q3.04 -6.40 9.92 -7.20" fill="none" stroke="white" stroke-width="3.8" opacity="0.87"/>
+<g transform="translate(50 79) rotate(0) scale(0.46)">
+<path d="M-8 -10L-3 -21Q0 -27 4 -20L9 -10L21 -8Q27 -7 23 -2L14 7L16 20Q16 25 11 22L0 16L-12 22Q-17 24 -16 19L-14 7L-23 -2Q-27 -7 -21 -8Z" fill="url(#orange)" stroke="#c03908" stroke-width="3.692307692307692"/>
+<path d="M-16 -4L-6 -5L-1 -16" fill="none" stroke="white" stroke-width="3"/>
+</g>
+</g>
+<g style="transform-origin:10px 38px;animation:twinkle 3s 0s ease-in-out infinite">
+<g transform="translate(10 38) rotate(0) scale(0.9)">
+<path d="M0 -12 Q1 -2 9 0 Q1 2 0 12 Q-1 2 -9 0 Q-1 -2 0 -12Z" fill="url(#sun)" stroke="#f49600" stroke-width="2"/>
+<path d="M0 -4V2" fill="none" stroke="white" stroke-width="2"/>
+</g>
+</g>
+<g style="transform-origin:89px 22px;animation:twinkle 3s -0.6s ease-in-out infinite">
+<g transform="translate(89 22) rotate(0) scale(0.86)">
+<path d="M0 -12 Q1 -2 9 0 Q1 2 0 12 Q-1 2 -9 0 Q-1 -2 0 -12Z" fill="url(#sun)" stroke="#f49600" stroke-width="2"/>
+<path d="M0 -4V2" fill="none" stroke="white" stroke-width="2"/>
+</g>
+</g>
+</g>
+</svg>

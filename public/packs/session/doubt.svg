@@ -1,0 +1,62 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Сомневаюсь</title>
+<defs>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff99b"/><stop offset=".37" stop-color="#ffdf21"/><stop offset=".79" stop-color="#ff9e04"/><stop offset="1" stop-color="#f47808"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
+<linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ffd4ff"/><stop offset=".37" stop-color="#ff82ec"/><stop offset=".79" stop-color="#f539bc"/><stop offset="1" stop-color="#d51087"/></linearGradient>
+<linearGradient id="ice" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".37" stop-color="#f2fcff"/><stop offset=".79" stop-color="#cbeeff"/><stop offset="1" stop-color="#91baf9"/></linearGradient>
+<linearGradient id="cat" x2="0" y2="1"><stop stop-color="#e4eaff"/><stop offset=".37" stop-color="#b7c9ff"/><stop offset=".79" stop-color="#94a3ff"/><stop offset="1" stop-color="#7671e4"/></linearGradient>
+<linearGradient id="ink" x2="0" y2="1"><stop stop-color="#593569"/><stop offset=".37" stop-color="#382455"/><stop offset=".79" stop-color="#23153c"/><stop offset="1" stop-color="#170f2d"/></linearGradient>
+</defs>
+<style>
+@keyframes pop { 12% {transform:scale(1.09,.86)} 25% {transform:scale(.06)} 36% {transform:scale(.06)} 51% {transform:scale(.93,1.14)} 62% {transform:scale(1.06,.92)} 75% {transform:scale(.99,1.03)} 87% {transform:scale(1)} }
+@keyframes blink { 22% {transform:scaleY(1)} 25% {transform:scaleY(.08)} 29% {transform:scaleY(1)} 72% {transform:scaleY(1)} 75% {transform:scaleY(.08)} 79% {transform:scaleY(1)} }
+@keyframes look { 19% {transform:translate(-4px,1px)} 47% {transform:translate(4px,-5px)} 68% {transform:translate(4px,-5px)} }
+@keyframes sway { 18% {transform:rotate(-8deg)} 42% {transform:rotate(8deg)} 68% {transform:rotate(-4.0deg)} 85% {transform:rotate(2.6666666666666665deg)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g transform="translate(3.0 3.0) rotate(0) scale(0.94)">
+<g style="transform-origin:42px 66px;animation:sway 3s 0s ease-in-out infinite">
+<g transform="translate(0 10) rotate(0) scale(0.88)">
+<path d="M13 44 Q10 26 15 13 Q17 7 24 10 Q37 15 41 22 Q50 20 59 22 Q63 15 76 10 Q83 7 85 13 Q90 26 87 44 C104 69 84 89 50 89 C16 89 -4 69 13 44Z" fill="url(#cat)" stroke="#5045ad" stroke-width="3.2"/>
+<path d="M19 35Q17 26 20 17Q28 19 34 25Q25 28 19 35" fill="url(#pink)" stroke="#9b4aab" stroke-width="2"/>
+<ellipse cx="22" cy="62" rx="8" ry="4" fill="#ff85b4"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M19 35Q17 26 20 17Q28 19 34 25Q25 28 19 35" fill="url(#pink)" stroke="#9b4aab" stroke-width="2"/>
+<ellipse cx="22" cy="62" rx="8" ry="4" fill="#ff85b4"/>
+</g>
+<path d="M23 77 C8 61 39 61 44 57 Q50 53 56 57 C61 61 92 61 77 77 C68 90 32 90 23 77" fill="#f7faff"/>
+<path d="M34 30Q46 23 62 29" fill="none" stroke="white" stroke-width="3" opacity="0.8"/>
+<path d="M44 25L45 31 M54 25L54 29" fill="none" stroke="#706ad1" stroke-width="3"/>
+<g style="transform-origin:50px 49px;animation:look 3s 0s ease-in-out infinite">
+<g style="transform-origin:50px 48px;animation:blink 3s 0s ease-in-out infinite">
+<g transform="translate(0 0)">
+<ellipse cx="30" cy="48" rx="9" ry="11.8" fill="url(#ink)"/>
+<ellipse cx="27" cy="44" rx="3.8" ry="3.8" fill="white"/>
+<ellipse cx="33" cy="53" rx="1.7" ry="1.7" fill="#c7bfff"/>
+<g transform="translate(100 0) scale(-1 1)">
+<ellipse cx="30" cy="48" rx="9" ry="11.8" fill="url(#ink)"/>
+<ellipse cx="27" cy="44" rx="3.8" ry="3.8" fill="white"/>
+<ellipse cx="33" cy="53" rx="1.7" ry="1.7" fill="#c7bfff"/>
+</g>
+</g>
+</g>
+</g>
+<path d="M45 56Q50 54 55 56Q55 59 50 61Q45 59 45 56" fill="#322049"/>
+<path d="M44 67L57 64 M20 36L35 33" fill="none" stroke="#322049" stroke-width="3"/>
+</g>
+</g>
+<g style="transform-origin:80px 30px;animation:pop 3s 0s ease-in-out infinite">
+<path d="M66 20C66 3 92 3 92 17C92 28 79 26 79 34" fill="none" stroke="#e58004" stroke-width="11"/>
+<path d="M66 20C66 3 92 3 92 17C92 28 79 26 79 34" fill="none" stroke="url(#sun)" stroke-width="7"/>
+<ellipse cx="79" cy="46" rx="5" ry="5" fill="url(#gold)" stroke="#c75406" stroke-width="2"/>
+</g>
+<g style="transform-origin:53px 86px;animation:sway 3s -0.45s ease-in-out infinite">
+<g transform="translate(52 81) rotate(18) scale(1)">
+<ellipse cx="0" cy="0" rx="13" ry="12" fill="url(#ice)" stroke="#5045ad" stroke-width="3"/>
+<path d="M-5 -10L-4 -5 M3 -10L3 -5" fill="none" stroke="#989bec" stroke-width="2.5"/>
+</g>
+</g>
+</g>
+</svg>

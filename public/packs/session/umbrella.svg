@@ -1,0 +1,50 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Я укрою</title>
+<defs>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff99b"/><stop offset=".37" stop-color="#ffdf21"/><stop offset=".79" stop-color="#ff9e04"/><stop offset="1" stop-color="#f47808"/></linearGradient>
+<linearGradient id="plum" x2="0" y2="1"><stop stop-color="#e0c3ff"/><stop offset=".37" stop-color="#b18bff"/><stop offset=".79" stop-color="#9255f7"/><stop offset="1" stop-color="#6d33db"/></linearGradient>
+<linearGradient id="blue" x2="0" y2="1"><stop stop-color="#acfaff"/><stop offset=".37" stop-color="#42cfff"/><stop offset=".79" stop-color="#2791ff"/><stop offset="1" stop-color="#2561e7"/></linearGradient>
+</defs>
+<style>
+@keyframes sway { 18% {transform:rotate(-6deg)} 42% {transform:rotate(6deg)} 68% {transform:rotate(-3.0deg)} 85% {transform:rotate(2.0deg)} }
+@keyframes canopy { 21% {transform:scale(1.02,.91)} 41% {transform:scale(.72,1.28)} 58% {transform:scale(1.04,.96)} 71% {transform:scale(.98,1.03)} }
+@keyframes rain { 20% {transform:translateY(14px) scale(.9)} 33% {transform:translateY(20px) scale(0)} 42% {transform:translateY(-5px) scale(0)} 72% {transform:scale(.9)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g transform="translate(3.0 3.0) rotate(0) scale(0.94)">
+<g style="transform-origin:50px 53px;animation:sway 3s 0s ease-in-out infinite">
+<path d="M50 15V81Q50 97 36 90Q31 88 31 82" fill="none" stroke="#c75406" stroke-width="9"/>
+<path d="M50 15V81Q50 97 36 90Q31 88 31 82" fill="none" stroke="url(#gold)" stroke-width="5"/>
+<g style="transform-origin:50px 31px;animation:canopy 3s 0s ease-in-out infinite">
+<path d="M5 59C5 5 95 5 95 59Q83 47 72 58Q61 47 50 58Q39 47 28 58Q16 47 5 59Z" fill="url(#blue)" stroke="#104dbc" stroke-width="2.6"/>
+<path d="M28 58Q28 25 50 18Q71 26 72 58Q60 47 50 58Q39 47 28 58Z" fill="url(#plum)" stroke="#542bb6" stroke-width="2.6"/>
+<path d="M14 43Q19 30 32 27 M36 40L42 29" fill="none" stroke="white" stroke-width="3"/>
+</g>
+</g>
+<g style="transform-origin:12px 12px;animation:rain 3s 0.0s ease-in-out infinite">
+<g transform="translate(12 13) rotate(0) scale(0.49)">
+<path d="M0 -18 C-3 -11 -14 -3 -12 7 C-9 20 9 20 12 7 C14 -3 3 -11 0 -18Z" fill="url(#blue)" stroke="#104dbc" stroke-width="2.6"/>
+<path d="M-7 6Q-8 2 -4 -3" fill="none" stroke="white" stroke-width="3"/>
+</g>
+</g>
+<g style="transform-origin:32px 12px;animation:rain 3s -0.64s ease-in-out infinite">
+<g transform="translate(32 13) rotate(0) scale(0.49)">
+<path d="M0 -18 C-3 -11 -14 -3 -12 7 C-9 20 9 20 12 7 C14 -3 3 -11 0 -18Z" fill="url(#blue)" stroke="#104dbc" stroke-width="2.6"/>
+<path d="M-7 6Q-8 2 -4 -3" fill="none" stroke="white" stroke-width="3"/>
+</g>
+</g>
+<g style="transform-origin:69px 12px;animation:rain 3s -1.28s ease-in-out infinite">
+<g transform="translate(69 13) rotate(0) scale(0.49)">
+<path d="M0 -18 C-3 -11 -14 -3 -12 7 C-9 20 9 20 12 7 C14 -3 3 -11 0 -18Z" fill="url(#blue)" stroke="#104dbc" stroke-width="2.6"/>
+<path d="M-7 6Q-8 2 -4 -3" fill="none" stroke="white" stroke-width="3"/>
+</g>
+</g>
+<g style="transform-origin:87px 12px;animation:rain 3s -1.92s ease-in-out infinite">
+<g transform="translate(87 13) rotate(0) scale(0.49)">
+<path d="M0 -18 C-3 -11 -14 -3 -12 7 C-9 20 9 20 12 7 C14 -3 3 -11 0 -18Z" fill="url(#blue)" stroke="#104dbc" stroke-width="2.6"/>
+<path d="M-7 6Q-8 2 -4 -3" fill="none" stroke="white" stroke-width="3"/>
+</g>
+</g>
+</g>
+</svg>

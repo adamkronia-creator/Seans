@@ -1,0 +1,42 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Равновесие</title>
+<defs>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff99b"/><stop offset=".37" stop-color="#ffdf21"/><stop offset=".79" stop-color="#ff9e04"/><stop offset="1" stop-color="#f47808"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
+<linearGradient id="rose" x2="0" y2="1"><stop stop-color="#ffb5d5"/><stop offset=".37" stop-color="#ff5593"/><stop offset=".79" stop-color="#f51e60"/><stop offset="1" stop-color="#cf114d"/></linearGradient>
+<linearGradient id="plum" x2="0" y2="1"><stop stop-color="#e0c3ff"/><stop offset=".37" stop-color="#b18bff"/><stop offset=".79" stop-color="#9255f7"/><stop offset="1" stop-color="#6d33db"/></linearGradient>
+</defs>
+<style>
+@keyframes pan { 19% {transform:rotate(-15deg)} 47% {transform:rotate(12deg)} 72% {transform:rotate(-6deg)} 88% {transform:rotate(2deg)} }
+@keyframes tilt { 19% {transform:rotate(15deg)} 47% {transform:rotate(-12deg)} 72% {transform:rotate(6deg)} 88% {transform:rotate(-2deg)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g transform="translate(5.5 5.5) rotate(0) scale(0.89)">
+<rect x="46" y="14" width="8" height="70" rx="4" fill="url(#gold)" stroke="#c75406" stroke-width="2.6"/>
+<rect x="29" y="81" width="42" height="10" rx="5" fill="url(#plum)" stroke="#542bb6" stroke-width="2.6"/>
+<ellipse cx="50" cy="13" rx="7" ry="7" fill="url(#sun)" stroke="#e58004" stroke-width="2.6"/>
+<g style="transform-origin:50px 25px;animation:tilt 3s 0s ease-in-out infinite">
+<path d="M12 30L50 25L88 30" fill="none" stroke="#e58004" stroke-width="10"/>
+<path d="M12 30L50 25L88 30" fill="none" stroke="url(#sun)" stroke-width="6"/>
+<g style="transform-origin:19px 30px;animation:pan 3s 0s ease-in-out infinite">
+<path d="M3 62L19 31L35 62" fill="none" stroke="#7c4cba" stroke-width="3.3"/>
+<path d="M2 61H36Q34 77 19 77Q4 77 2 61Z" fill="url(#plum)" stroke="#542bb6" stroke-width="2.6"/>
+<path d="M9 65H25" fill="none" stroke="white" stroke-width="3"/>
+</g>
+<g style="transform-origin:81px 30px;animation:pan 3s 0s ease-in-out infinite">
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M3 62L19 31L35 62" fill="none" stroke="#7c4cba" stroke-width="3.3"/>
+<path d="M2 61H36Q34 77 19 77Q4 77 2 61Z" fill="url(#plum)" stroke="#542bb6" stroke-width="2.6"/>
+<path d="M9 65H25" fill="none" stroke="white" stroke-width="3"/>
+</g>
+</g>
+</g>
+<g transform="translate(50 27) rotate(0) scale(0.49)">
+<path d="M0 -11 C-14 -30 -38 -14 -25 6 Q-21 14 -4 24 Q0 26 4 24 Q21 14 25 6 C38 -14 14 -30 0 -11Z" fill="url(#rose)" stroke="#b60f44" stroke-width="3.8571428571428577"/>
+<path d="M-25 -1 Q-22 8 -6 15 Q8 21 25 -2 Q24 7 3 22 Q0 24 -4 22 Q-25 9 -25 -1" fill="#990b4a" opacity="0.22"/>
+<path d="M-21 -5 Q-18 -14 -10 -12" fill="none" stroke="white" stroke-width="4" opacity="0.94"/>
+<ellipse cx="15" cy="-9" rx="4" ry="2.5" fill="white" opacity="0.7"/>
+</g>
+</g>
+</svg>

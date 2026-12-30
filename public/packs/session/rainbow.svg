@@ -1,0 +1,60 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Есть надежда</title>
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
+<linearGradient id="rose" x2="0" y2="1"><stop stop-color="#ffb5d5"/><stop offset=".37" stop-color="#ff5593"/><stop offset=".79" stop-color="#f51e60"/><stop offset="1" stop-color="#cf114d"/></linearGradient>
+<linearGradient id="blue" x2="0" y2="1"><stop stop-color="#acfaff"/><stop offset=".37" stop-color="#42cfff"/><stop offset=".79" stop-color="#2791ff"/><stop offset="1" stop-color="#2561e7"/></linearGradient>
+<linearGradient id="ice" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".37" stop-color="#f2fcff"/><stop offset=".79" stop-color="#cbeeff"/><stop offset="1" stop-color="#91baf9"/></linearGradient>
+<linearGradient id="leaf" x2="0" y2="1"><stop stop-color="#e5ff83"/><stop offset=".37" stop-color="#a5ef28"/><stop offset=".79" stop-color="#61cb14"/><stop offset="1" stop-color="#24ae32"/></linearGradient>
+</defs>
+<style>
+@keyframes bounce { 13% {transform:scale(1.05,.86)} 30% {transform:translateY(-5px) scale(.96,1.04)} 48% {transform:scale(1.06,.87)} 60% {transform:scale(.97,1.02)} 74% {transform:scale(1.02,.96)} }
+@keyframes twinkle { 10% {transform:scale(.85)} 26% {transform:rotate(60deg) scale(0)} 42% {transform:rotate(-45deg) scale(0)} 58% {transform:scale(1.16)} 76% {transform:scale(.58)} 88% {transform:scale(1)} }
+@keyframes arc0 { 18% {transform:scaleY(.9)} 32% {transform:scaleY(.09)} 55% {transform:scaleY(1.14)} 66% {transform:scaleY(.95)} 82% {transform:scaleY(1)} }
+@keyframes arc1 { 18% {transform:scaleY(.9)} 35% {transform:scaleY(.09)} 59% {transform:scaleY(1.14)} 70% {transform:scaleY(.95)} 85% {transform:scaleY(1)} }
+@keyframes arc2 { 18% {transform:scaleY(.9)} 38% {transform:scaleY(.09)} 63% {transform:scaleY(1.14)} 74% {transform:scaleY(.95)} 88% {transform:scaleY(1)} }
+@keyframes arc3 { 18% {transform:scaleY(.9)} 41% {transform:scaleY(.09)} 67% {transform:scaleY(1.14)} 78% {transform:scaleY(.95)} 91% {transform:scaleY(1)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g transform="translate(3.0 3.0) rotate(0) scale(0.94)">
+<g style="transform-origin:50px 64px;animation:arc0 3s 0s ease-in-out infinite">
+<path d="M11 64A39 39 0 0 1 89 64" fill="none" stroke="#b60f44" stroke-width="12"/>
+<path d="M11 64A39 39 0 0 1 89 64" fill="none" stroke="url(#rose)" stroke-width="8"/>
+</g>
+<g style="transform-origin:50px 64px;animation:arc1 3s 0s ease-in-out infinite">
+<path d="M19 64A31 31 0 0 1 81 64" fill="none" stroke="#e58004" stroke-width="12"/>
+<path d="M19 64A31 31 0 0 1 81 64" fill="none" stroke="url(#sun)" stroke-width="8"/>
+</g>
+<g style="transform-origin:50px 64px;animation:arc2 3s 0s ease-in-out infinite">
+<path d="M27 64A23 23 0 0 1 73 64" fill="none" stroke="#18872e" stroke-width="12"/>
+<path d="M27 64A23 23 0 0 1 73 64" fill="none" stroke="url(#leaf)" stroke-width="8"/>
+</g>
+<g style="transform-origin:50px 64px;animation:arc3 3s 0s ease-in-out infinite">
+<path d="M35 64A15 15 0 0 1 65 64" fill="none" stroke="#104dbc" stroke-width="12"/>
+<path d="M35 64A15 15 0 0 1 65 64" fill="none" stroke="url(#blue)" stroke-width="8"/>
+</g>
+<g style="transform-origin:21px 77px;animation:bounce 3s 0s ease-in-out infinite">
+<path d="M11 80C-2 79 0 62 8 62C12 46 29 49 30 63C42 61 46 81 30 80Z" fill="url(#ice)" stroke="#416bc3" stroke-width="2.6"/>
+<path d="M12 63Q14 57 20 57" fill="none" stroke="white" stroke-width="3"/>
+</g>
+<g transform="translate(100 0) scale(-1 1)">
+<g style="transform-origin:21px 77px;animation:bounce 3s 0s ease-in-out infinite">
+<path d="M11 80C-2 79 0 62 8 62C12 46 29 49 30 63C42 61 46 81 30 80Z" fill="url(#ice)" stroke="#416bc3" stroke-width="2.6"/>
+<path d="M12 63Q14 57 20 57" fill="none" stroke="white" stroke-width="3"/>
+</g>
+</g>
+<g style="transform-origin:89px 22px;animation:twinkle 3s -0.42s ease-in-out infinite">
+<g transform="translate(89 22) rotate(0) scale(0.86)">
+<path d="M0 -12 Q1 -2 9 0 Q1 2 0 12 Q-1 2 -9 0 Q-1 -2 0 -12Z" fill="url(#sun)" stroke="#f49600" stroke-width="2"/>
+<path d="M0 -4V2" fill="none" stroke="white" stroke-width="2"/>
+</g>
+</g>
+<g style="transform-origin:11px 26px;animation:twinkle 3s 0s ease-in-out infinite">
+<g transform="translate(11 26) rotate(0) scale(0.7)">
+<path d="M0 -12 Q1 -2 9 0 Q1 2 0 12 Q-1 2 -9 0 Q-1 -2 0 -12Z" fill="url(#sun)" stroke="#f49600" stroke-width="2"/>
+<path d="M0 -4V2" fill="none" stroke="white" stroke-width="2"/>
+</g>
+</g>
+</g>
+</svg>

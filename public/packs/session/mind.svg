@@ -1,0 +1,50 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Работа мысли</title>
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
+<linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ffd4ff"/><stop offset=".37" stop-color="#ff82ec"/><stop offset=".79" stop-color="#f539bc"/><stop offset="1" stop-color="#d51087"/></linearGradient>
+</defs>
+<style>
+@keyframes twinkle { 10% {transform:scale(.85)} 26% {transform:rotate(60deg) scale(0)} 42% {transform:rotate(-45deg) scale(0)} 58% {transform:scale(1.16)} 76% {transform:scale(.58)} 88% {transform:scale(1)} }
+@keyframes pop { 12% {transform:scale(1.09,.86)} 25% {transform:scale(.06)} 36% {transform:scale(.06)} 51% {transform:scale(.93,1.14)} 62% {transform:scale(1.06,.92)} 75% {transform:scale(.99,1.03)} 87% {transform:scale(1)} }
+@keyframes think { 15% {transform:scale(.96,.88)} 35% {transform:scale(1.04,1.08)} 56% {transform:scale(.99,.97)} 70% {transform:scale(1.03,1.03)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g transform="translate(3.0 3.0) rotate(0) scale(0.94)">
+<g style="transform-origin:50px 55px;animation:think 3s 0s ease-in-out infinite">
+<path d="M50 25C47 9 30 12 28 24Q13 23 14 39Q-1 48 10 62Q8 76 25 77C33 93 50 86 50 77Z" fill="url(#pink)" stroke="#ab217b" stroke-width="3"/>
+<path d="M28 25Q27 35 36 36M14 39Q24 35 28 46M11 62Q19 54 28 60M25 77Q22 67 34 66M49 51Q36 50 38 60" fill="none" stroke="#bd287f" stroke-width="3.6"/>
+<path d="M35 21Q41 17 44 25 M20 32L23 29" fill="none" stroke="white" stroke-width="3"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M50 25C47 9 30 12 28 24Q13 23 14 39Q-1 48 10 62Q8 76 25 77C33 93 50 86 50 77Z" fill="url(#pink)" stroke="#ab217b" stroke-width="3"/>
+<path d="M28 25Q27 35 36 36M14 39Q24 35 28 46M11 62Q19 54 28 60M25 77Q22 67 34 66M49 51Q36 50 38 60" fill="none" stroke="#bd287f" stroke-width="3.6"/>
+<path d="M35 21Q41 17 44 25 M20 32L23 29" fill="none" stroke="white" stroke-width="3"/>
+</g>
+</g>
+<g style="transform-origin:30px 42px;animation:pop 3s -0.0s ease-in-out infinite">
+<ellipse cx="30" cy="42" rx="6" ry="6" fill="url(#sun)" stroke="#e58004" stroke-width="2.6"/>
+<path d="M25.56 39.84 q1.14 -2.40 3.72 -2.70" fill="none" stroke="white" stroke-width="3.8" opacity="0.87"/>
+</g>
+<g style="transform-origin:54px 62px;animation:pop 3s -0.54s ease-in-out infinite">
+<ellipse cx="54" cy="62" rx="6" ry="6" fill="url(#sun)" stroke="#e58004" stroke-width="2.6"/>
+<path d="M49.56 59.84 q1.14 -2.40 3.72 -2.70" fill="none" stroke="white" stroke-width="3.8" opacity="0.87"/>
+</g>
+<g style="transform-origin:71px 34px;animation:pop 3s -1.08s ease-in-out infinite">
+<ellipse cx="71" cy="34" rx="6" ry="6" fill="url(#sun)" stroke="#e58004" stroke-width="2.6"/>
+<path d="M66.56 31.84 q1.14 -2.40 3.72 -2.70" fill="none" stroke="white" stroke-width="3.8" opacity="0.87"/>
+</g>
+<g style="transform-origin:12px 21px;animation:twinkle 3s 0s ease-in-out infinite">
+<g transform="translate(12 21) rotate(0) scale(0.78)">
+<path d="M0 -12 Q1 -2 9 0 Q1 2 0 12 Q-1 2 -9 0 Q-1 -2 0 -12Z" fill="url(#sun)" stroke="#f49600" stroke-width="2"/>
+<path d="M0 -4V2" fill="none" stroke="white" stroke-width="2"/>
+</g>
+</g>
+<g style="transform-origin:88px 80px;animation:twinkle 3s -0.72s ease-in-out infinite">
+<g transform="translate(88 80) rotate(0) scale(0.72)">
+<path d="M0 -12 Q1 -2 9 0 Q1 2 0 12 Q-1 2 -9 0 Q-1 -2 0 -12Z" fill="url(#sun)" stroke="#f49600" stroke-width="2"/>
+<path d="M0 -4V2" fill="none" stroke="white" stroke-width="2"/>
+</g>
+</g>
+</g>
+</svg>

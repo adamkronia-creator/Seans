@@ -1,0 +1,46 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Вижу свет</title>
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
+<linearGradient id="plum" x2="0" y2="1"><stop stop-color="#e0c3ff"/><stop offset=".37" stop-color="#b18bff"/><stop offset=".79" stop-color="#9255f7"/><stop offset="1" stop-color="#6d33db"/></linearGradient>
+<linearGradient id="ice" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".37" stop-color="#f2fcff"/><stop offset=".79" stop-color="#cbeeff"/><stop offset="1" stop-color="#91baf9"/></linearGradient>
+<linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ffe08a"/><stop offset=".37" stop-color="#ffaf42"/><stop offset=".79" stop-color="#ff7421"/><stop offset="1" stop-color="#ec4c09"/></linearGradient>
+</defs>
+<style>
+@keyframes twinkle { 10% {transform:scale(.85)} 26% {transform:rotate(60deg) scale(0)} 42% {transform:rotate(-45deg) scale(0)} 58% {transform:scale(1.16)} 76% {transform:scale(.58)} 88% {transform:scale(1)} }
+@keyframes sway { 18% {transform:rotate(-10deg)} 42% {transform:rotate(10deg)} 68% {transform:rotate(-5.0deg)} 85% {transform:rotate(3.3333333333333335deg)} }
+@keyframes pulse { 16% {transform:scale(.82)} 27% {transform:scale(1.13)} 42% {transform:scale(.94)} 53% {transform:scale(1.12)} 74% {transform:scale(.93)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g transform="translate(4.5 4.5) rotate(0) scale(0.91)">
+<g style="transform-origin:50px 15px;animation:sway 3s 0s ease-in-out infinite">
+<ellipse cx="50" cy="17" rx="11" ry="11" fill="url(#ice)" stroke="#416bc3" stroke-width="2.6"/>
+<ellipse cx="50" cy="17" rx="5" ry="5" fill="#354589"/>
+<path d="M21 33H79L72 82H28Z" fill="url(#sun)" stroke="#e58004" stroke-width="2.6"/>
+<path d="M24 34L31 81" fill="none" stroke="#7744bc" stroke-width="6"/>
+<g transform="translate(100 0) scale(-1 1)">
+<path d="M24 34L31 81" fill="none" stroke="#7744bc" stroke-width="6"/>
+</g>
+<g style="transform-origin:50px 71px;animation:pulse 3s 0s ease-in-out infinite">
+<path d="M50 78Q26 71 52 45Q72 74 50 78Z" fill="url(#orange)" stroke="#c03908" stroke-width="2.6"/>
+<path d="M50 77Q40 73 51 59Q60 76 50 77" fill="#fffcd4"/>
+</g>
+<path d="M17 33L39 18H61L83 33Q87 39 80 39H20Q13 39 17 33Z" fill="url(#plum)" stroke="#542bb6" stroke-width="2.6"/>
+<rect x="22" y="79" width="56" height="12" rx="6" fill="url(#plum)" stroke="#542bb6" stroke-width="2.6"/>
+<path d="M29 32L42 23" fill="none" stroke="white" stroke-width="3"/>
+</g>
+<g style="transform-origin:9px 55px;animation:twinkle 3s 0s ease-in-out infinite">
+<g transform="translate(9 55) rotate(0) scale(0.8)">
+<path d="M0 -12 Q1 -2 9 0 Q1 2 0 12 Q-1 2 -9 0 Q-1 -2 0 -12Z" fill="url(#sun)" stroke="#f49600" stroke-width="2"/>
+<path d="M0 -4V2" fill="none" stroke="white" stroke-width="2"/>
+</g>
+</g>
+<g style="transform-origin:92px 43px;animation:twinkle 3s -0.58s ease-in-out infinite">
+<g transform="translate(92 43) rotate(0) scale(0.77)">
+<path d="M0 -12 Q1 -2 9 0 Q1 2 0 12 Q-1 2 -9 0 Q-1 -2 0 -12Z" fill="url(#sun)" stroke="#f49600" stroke-width="2"/>
+<path d="M0 -4V2" fill="none" stroke="white" stroke-width="2"/>
+</g>
+</g>
+</g>
+</svg>

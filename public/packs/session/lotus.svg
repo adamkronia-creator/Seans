@@ -1,0 +1,88 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Здесь и сейчас</title>
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
+<linearGradient id="rose" x2="0" y2="1"><stop stop-color="#ffb5d5"/><stop offset=".37" stop-color="#ff5593"/><stop offset=".79" stop-color="#f51e60"/><stop offset="1" stop-color="#cf114d"/></linearGradient>
+<linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ffd4ff"/><stop offset=".37" stop-color="#ff82ec"/><stop offset=".79" stop-color="#f539bc"/><stop offset="1" stop-color="#d51087"/></linearGradient>
+<linearGradient id="leaf" x2="0" y2="1"><stop stop-color="#e5ff83"/><stop offset=".37" stop-color="#a5ef28"/><stop offset=".79" stop-color="#61cb14"/><stop offset="1" stop-color="#24ae32"/></linearGradient>
+</defs>
+<style>
+@keyframes twinkle { 10% {transform:scale(.85)} 26% {transform:rotate(60deg) scale(0)} 42% {transform:rotate(-45deg) scale(0)} 58% {transform:scale(1.16)} 76% {transform:scale(.58)} 88% {transform:scale(1)} }
+@keyframes pulse { 16% {transform:scale(.82)} 27% {transform:scale(1.13)} 42% {transform:scale(.94)} 53% {transform:scale(1.12)} 74% {transform:scale(.93)} }
+@keyframes petal0 { 17% {transform:rotate(14.5deg) scaleY(.95)} 36% {transform:rotate(45.24deg) scaleY(.82)} 65% {transform:rotate(-5.800000000000001deg)} 83% {transform:scaleY(1.04)} }
+@keyframes petal1 { 17% {transform:rotate(-14.5deg) scaleY(.95)} 36% {transform:rotate(-45.24deg) scaleY(.82)} 65% {transform:rotate(5.800000000000001deg)} 83% {transform:scaleY(1.04)} }
+@keyframes petal2 { 17% {transform:rotate(8.0deg) scaleY(.95)} 36% {transform:rotate(24.96deg) scaleY(.82)} 65% {transform:rotate(-3.2deg)} 83% {transform:scaleY(1.04)} }
+@keyframes petal3 { 17% {transform:rotate(-8.0deg) scaleY(.95)} 36% {transform:rotate(-24.96deg) scaleY(.82)} 65% {transform:rotate(3.2deg)} 83% {transform:scaleY(1.04)} }
+@keyframes petal4 { 17% {transform:rotate(0.0deg) scaleY(.95)} 36% {transform:rotate(0.0deg) scaleY(.82)} 65% {transform:rotate(0.0deg)} 83% {transform:scaleY(1.04)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g transform="translate(2.0 3.0) rotate(0) scale(0.96)">
+<g transform="translate(49 83) rotate(-86) scale(0.92)">
+<path d="M0 0Q-26 -21 0 -45 Q26 -21 0 0Z" fill="url(#leaf)" stroke="#18872e" stroke-width="2.6"/>
+<path d="M-6 -18 Q-7 -26 -2 -34" fill="none" stroke="white" stroke-width="3"/>
+<path d="M0 -2V-22" fill="none" stroke="#32a72c" stroke-width="2.6"/>
+</g>
+<g transform="translate(100 0) scale(-1 1)">
+<g transform="translate(49 83) rotate(-86) scale(0.92)">
+<path d="M0 0Q-26 -21 0 -45 Q26 -21 0 0Z" fill="url(#leaf)" stroke="#18872e" stroke-width="2.6"/>
+<path d="M-6 -18 Q-7 -26 -2 -34" fill="none" stroke="white" stroke-width="3"/>
+<path d="M0 -2V-22" fill="none" stroke="#32a72c" stroke-width="2.6"/>
+</g>
+</g>
+<g style="transform-origin:50px 80px;animation:petal0 3s 0s ease-in-out infinite">
+<g transform="rotate(-58 50 80)">
+<g transform="translate(12 19) rotate(0) scale(0.76)">
+<path d="M50 80Q17 52 50 12 Q83 52 50 80Z" fill="url(#rose)" stroke="#b60f44" stroke-width="2.6"/>
+<path d="M40 43Q41 35 49 23" fill="none" stroke="white" stroke-width="3.3" opacity="0.87"/>
+</g>
+</g>
+</g>
+<g style="transform-origin:50px 80px;animation:petal1 3s 0s ease-in-out infinite">
+<g transform="rotate(58 50 80)">
+<g transform="translate(12 19) rotate(0) scale(0.76)">
+<path d="M50 80Q17 52 50 12 Q83 52 50 80Z" fill="url(#rose)" stroke="#b60f44" stroke-width="2.6"/>
+<path d="M40 43Q41 35 49 23" fill="none" stroke="white" stroke-width="3.3" opacity="0.87"/>
+</g>
+</g>
+</g>
+<g style="transform-origin:50px 80px;animation:petal2 3s 0s ease-in-out infinite">
+<g transform="rotate(-32 50 80)">
+<g transform="translate(6 10) rotate(0) scale(0.88)">
+<path d="M50 80Q17 52 50 12 Q83 52 50 80Z" fill="url(#pink)" stroke="#b71371" stroke-width="2.6"/>
+<path d="M40 43Q41 35 49 23" fill="none" stroke="white" stroke-width="3.3" opacity="0.87"/>
+</g>
+</g>
+</g>
+<g style="transform-origin:50px 80px;animation:petal3 3s 0s ease-in-out infinite">
+<g transform="rotate(32 50 80)">
+<g transform="translate(6 10) rotate(0) scale(0.88)">
+<path d="M50 80Q17 52 50 12 Q83 52 50 80Z" fill="url(#pink)" stroke="#b71371" stroke-width="2.6"/>
+<path d="M40 43Q41 35 49 23" fill="none" stroke="white" stroke-width="3.3" opacity="0.87"/>
+</g>
+</g>
+</g>
+<g style="transform-origin:50px 80px;animation:petal4 3s 0s ease-in-out infinite">
+<g transform="rotate(0 50 80)">
+<path d="M50 80Q17 52 50 12 Q83 52 50 80Z" fill="url(#pink)" stroke="#b71371" stroke-width="2.6"/>
+<path d="M40 43Q41 35 49 23" fill="none" stroke="white" stroke-width="3.3" opacity="0.87"/>
+</g>
+</g>
+<g style="transform-origin:50px 70px;animation:pulse 3s 0s ease-in-out infinite">
+<ellipse cx="50" cy="70" rx="11" ry="11" fill="url(#sun)" stroke="#e58004" stroke-width="2.6"/>
+<path d="M41.86 66.04 q2.09 -4.40 6.82 -4.95" fill="none" stroke="white" stroke-width="3.8" opacity="0.87"/>
+</g>
+<g style="transform-origin:21px 24px;animation:twinkle 3s 0s ease-in-out infinite">
+<g transform="translate(21 24) rotate(0) scale(0.75)">
+<path d="M0 -12 Q1 -2 9 0 Q1 2 0 12 Q-1 2 -9 0 Q-1 -2 0 -12Z" fill="url(#sun)" stroke="#f49600" stroke-width="2"/>
+<path d="M0 -4V2" fill="none" stroke="white" stroke-width="2"/>
+</g>
+</g>
+<g style="transform-origin:79px 24px;animation:twinkle 3s -0.4s ease-in-out infinite">
+<g transform="translate(79 24) rotate(0) scale(0.75)">
+<path d="M0 -12 Q1 -2 9 0 Q1 2 0 12 Q-1 2 -9 0 Q-1 -2 0 -12Z" fill="url(#sun)" stroke="#f49600" stroke-width="2"/>
+<path d="M0 -4V2" fill="none" stroke="white" stroke-width="2"/>
+</g>
+</g>
+</g>
+</svg>

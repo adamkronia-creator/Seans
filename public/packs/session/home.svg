@@ -1,0 +1,40 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<title>Безопасное место</title>
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
+<linearGradient id="rose" x2="0" y2="1"><stop stop-color="#ffb5d5"/><stop offset=".37" stop-color="#ff5593"/><stop offset=".79" stop-color="#f51e60"/><stop offset="1" stop-color="#cf114d"/></linearGradient>
+<linearGradient id="blue" x2="0" y2="1"><stop stop-color="#acfaff"/><stop offset=".37" stop-color="#42cfff"/><stop offset=".79" stop-color="#2791ff"/><stop offset="1" stop-color="#2561e7"/></linearGradient>
+<linearGradient id="ice" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".37" stop-color="#f2fcff"/><stop offset=".79" stop-color="#cbeeff"/><stop offset="1" stop-color="#91baf9"/></linearGradient>
+<linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ffe08a"/><stop offset=".37" stop-color="#ffaf42"/><stop offset=".79" stop-color="#ff7421"/><stop offset="1" stop-color="#ec4c09"/></linearGradient>
+</defs>
+<style>
+@keyframes pulse { 16% {transform:scale(.82)} 27% {transform:scale(1.13)} 42% {transform:scale(.94)} 53% {transform:scale(1.12)} 74% {transform:scale(.93)} }
+@keyframes roof { 19% {transform:translateY(4px)} 39% {transform:translateY(-5px)} 52% {transform:translateY(3px)} 69% {transform:translateY(-1px)} }
+svg:target g { animation: none !important }
+@media (prefers-reduced-motion: reduce) { g { animation: none !important } }
+</style>
+<g transform="translate(3.0 3.0) rotate(0) scale(0.94)">
+<rect x="66" y="15" width="12" height="27" rx="3" fill="url(#orange)" stroke="#c03908" stroke-width="2.6"/>
+<rect x="18" y="39" width="64" height="50" rx="6" fill="url(#sun)" stroke="#e58004" stroke-width="2.6"/>
+<rect x="37" y="54" width="26" height="35" rx="12" fill="url(#blue)" stroke="#104dbc" stroke-width="2.6"/>
+<ellipse cx="56" cy="73" rx="3" ry="3" fill="white"/>
+<rect x="23" y="58" width="9" height="13" rx="2" fill="url(#ice)" stroke="#416bc3" stroke-width="1.7"/>
+<g transform="translate(100 0) scale(-1 1)">
+<rect x="23" y="58" width="9" height="13" rx="2" fill="url(#ice)" stroke="#416bc3" stroke-width="1.7"/>
+</g>
+<g style="transform-origin:50px 43px;animation:roof 3s 0s ease-in-out infinite">
+<path d="M10 44L45 11Q50 6 55 11L90 44Q94 50 86 54L50 25L14 54Q6 51 10 44Z" fill="url(#rose)" stroke="#b60f44" stroke-width="2.6"/>
+<path d="M17 43L46 16" fill="none" stroke="white" stroke-width="3.8"/>
+</g>
+<g style="transform-origin:50px 44px;animation:pulse 3s 0s ease-in-out infinite">
+<g transform="translate(50 44) rotate(0) scale(0.53)">
+<path d="M0 -11 C-14 -30 -38 -14 -25 6 Q-21 14 -4 24 Q0 26 4 24 Q21 14 25 6 C38 -14 14 -30 0 -11Z" fill="url(#rose)" stroke="#b60f44" stroke-width="3.8571428571428577"/>
+<path d="M-25 -1 Q-22 8 -6 15 Q8 21 25 -2 Q24 7 3 22 Q0 24 -4 22 Q-25 9 -25 -1" fill="#990b4a" opacity="0.22"/>
+<path d="M-21 -5 Q-18 -14 -10 -12" fill="none" stroke="white" stroke-width="4" opacity="0.94"/>
+<ellipse cx="15" cy="-9" rx="4" ry="2.5" fill="white" opacity="0.7"/>
+</g>
+</g>
+<path d="M14 90H86" fill="none" stroke="#22883b" stroke-width="6"/>
+<path d="M14 89H86" fill="none" stroke="#96e83a" stroke-width="3"/>
+</g>
+</svg>
