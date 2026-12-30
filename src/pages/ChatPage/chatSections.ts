@@ -1,9 +1,9 @@
 import type { ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { IconTabInfo, IconTabLibrary, IconTabMessages, IconTabNotes, IconTabPractices, IconTabTests } from '../../components/icons';
-import type { SectionId } from '../../data/chatTabs';
+import type { StandardTab } from '../../data/chatTabs';
 
 /** Названия вкладок чата */
-export const SECTION_LABEL: Record<SectionId, string> = {
+export const SECTION_LABEL: Record<StandardTab, string> = {
   messages: 'Диалог',
   tests: 'Опросники',
   tasks: 'Задания',
@@ -13,7 +13,7 @@ export const SECTION_LABEL: Record<SectionId, string> = {
 };
 
 /** Значки вкладок (компоненты: и меню, и экран настройки берут их отсюда) */
-export const SECTION_ICON: Record<SectionId, ChipMenuItem['Icon']> = {
+export const SECTION_ICON: Record<StandardTab, ChipMenuItem['Icon']> = {
   messages: IconTabMessages,
   tests: IconTabTests,
   tasks: IconTabPractices,
@@ -23,4 +23,4 @@ export const SECTION_ICON: Record<SectionId, ChipMenuItem['Icon']> = {
 };
 
 /** Смысловые группы для отступов в меню: диалог и заметки, опросники и задания, сведения и история */
-export const SECTION_GROUP: Record<SectionId, number> = { messages: 0, notes: 0, tests: 1, tasks: 1, info: 2, library: 2 };
+export const SECTION_GROUP: Record<StandardTab, number> = { messages: 0, notes: 0, tests: 1, tasks: 1, info: 2, library: 2 };

@@ -18,6 +18,7 @@ import markerTask from '../../assets/icons/history/task.svg';
 import markerNote from '../../assets/icons/history/note.svg';
 import markerInvite from '../../assets/icons/history/invite.svg';
 import { Avatar } from '../Avatar/Avatar';
+import { tabOptions, useChatTabs } from '../../data/chatTabs';
 import { useChat } from '../../data/chatStore';
 import { useAvatarSrc } from '../../data/profile';
 import { CHATS } from '../../data/chats';
@@ -230,7 +231,7 @@ const HistoryList = memo(function HistoryList({ events, onEdit }: { events: Hist
  * Ленты разных фильтров — страницы пейджера: их можно листать пальцем, как разделы чата, а чипсы идут следом.
  * Пейджер вложенный: с последней ленты (и с первой, если листать назад) тот же жест листает уже разделы чата.
  */
-export function ChatHistory({ hasData }: { hasData: boolean }) {
+export function ChatHistory({ hasData, chatId }: { hasData: boolean; chatId: string }) {
   const [filter, setFilter] = useState<HistoryFilter>('all');
   // Пока страницы ведёт палец, чипс подсвечивает ту, что ближе к положению; отпустили — выбранный фильтр
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -240,7 +241,15 @@ export function ChatHistory({ hasData }: { hasData: boolean }) {
   const chipPosition = useRef(0);
   useChipsDrag(root);
   const data = useClientData();
-  const events = useMemo(() => (hasData ? historyEvents(data) : []), [hasData, data]);
+  const tabs = useChatTabs(chatId);
+  const noteTabs = useMemo(() => new Set<string>(tabs.order.filter(id =>
+    tabOptions(tabs, id).kind === 'notes' && !tabs.hidden.includes(id))), [tabs]);
+  const filters = useMemo(() => noteTabs.size ? FILTERS : FILTERS.filter(f => f.id !== 'note'), [noteTabs]);
+  const events = useMemo(() => {
+    if (!hasData) return [];
+    const visible = new Set(data.notes.filter(note => noteTabs.has(note.tabId ?? 'notes')).map(note => note.id));
+    return historyEvents(data).filter(event => event.kind !== 'note' || visible.has(event.ref));
+  }, [hasData, data, noteTabs]);
   const editing = events.find((e) => e.id === editingId);
 
   // Число у каждого вида — прямо на чипсе: сеансы и заметки считаются, у тестов и заданий «выполнено / всего»
@@ -249,24 +258,24 @@ export function ChatHistory({ hasData }: { hasData: boolean }) {
     session: { value: n(countOf(data, 'session')) },
     test: { value: n(doneCount(data, 'test')), total: n(countOf(data, 'test')) },
     task: { value: n(doneCount(data, 'task')), total: n(countOf(data, 'task')) },
-    note: { value: n(countOf(data, 'note')) },
+    note: { value: events.filter(event => event.kind === 'note').length },
   };
 
   const pages = useMemo(
     () =>
-      FILTERS.map(({ id }) => ({
+      filters.map(({ id }) => ({
         key: id,
         node: <HistoryList events={id === 'all' ? events : events.filter((e) => e.kind === id)} onEdit={setEditingId} />,
       })),
-    [events],
+    [events, filters],
   );
 
-  const index = FILTERS.findIndex((item) => item.id === filter);
+  const index = Math.max(0, filters.findIndex(item => item.id === filter));
   const shown = dragIndex ?? index;
 
   const onDrag = useCallback((position: number | null) => {
-    setDragIndex(position === null ? null : Math.round(Math.min(FILTERS.length - 1, Math.max(0, position))));
-  }, []);
+    setDragIndex(position === null ? null : Math.round(Math.min(filters.length - 1, Math.max(0, position))));
+  }, [filters]);
 
   const onPosition = useCallback((position: number, via?: PositionVia) => {
     chipPosition.current = position;
@@ -291,7 +300,7 @@ export function ChatHistory({ hasData }: { hasData: boolean }) {
   const chips = (
     <div ref={row} className="screen-header__chips hist-chips" role="group" aria-label="Фильтр событий" data-hscroll>
       <span className="chips-pill" aria-hidden="true" />
-      {FILTERS.map(({ id, label }, i) => {
+      {filters.map(({ id, label }, i) => {
         const c = counts[id];
         return (
           <Chip
@@ -324,7 +333,7 @@ export function ChatHistory({ hasData }: { hasData: boolean }) {
             nested
             index={index}
             pages={pages}
-            onIndexChange={(i) => setFilter(FILTERS[i].id)}
+            onIndexChange={(i) => setFilter(filters[i].id)}
             onPosition={onPosition}
             onDrag={onDrag}
           />

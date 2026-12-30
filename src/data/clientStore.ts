@@ -59,6 +59,7 @@ interface ClientData {
   caseSections: CaseSection[];
   /** Комментарии психолога к тестам и заданиям в истории: id записи журнала → текст */
   comments: Record<string, string>;
+  caseSaveError?: boolean;
 }
 
 /** Как называется тест в тексте событий и истории */
@@ -213,13 +214,26 @@ readTaskEntries(activityPrefix, (key, value) => {
 const savedAssignments = [...storedActivity.values()].sort((a, b) => (a.createdAt ?? 0) - (b.createdAt ?? 0));
 seq = savedAssignments.reduce((last, item) => Math.max(last, Number(item.id.slice(1)) || 0), seq);
 
-let data: ClientData = {
-  activity: [...SEED, ...savedAssignments],
-  notes: CASE_NOTES,
-  sessions: SESSIONS,
-  caseSections: CASE_SECTIONS,
-  comments: {},
-};
+// Записи психолога, как и переписка, живут только в текущей вкладке.
+// Восстанавливаем также ссылки в истории, не затрагивая журнал заданий.
+const caseKey = 'seans-case-v1';
+function loadEntries() {
+  let notes = CASE_NOTES;
+  let caseSections = CASE_SECTIONS;
+  let added: Activity[] = [];
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(caseKey) ?? 'null');
+    if (Array.isArray(saved?.notes) && Array.isArray(saved?.caseSections) && Array.isArray(saved?.added)) {
+      notes = saved.notes;
+      caseSections = saved.caseSections;
+      added = saved.added;
+    }
+  } catch { /* Нет доступа к хранилищу. */ }
+  const seed = SEED.filter(a => a.kind !== 'note' || notes.some(item => item.id === a.ref));
+  return { notes, caseSections, activity: [...seed, ...savedAssignments, ...added] };
+}
+let data: ClientData = { ...loadEntries(), sessions: SESSIONS, comments: {} };
+
 const listeners = new Set<() => void>();
 
 function update(next: Partial<ClientData>) {
@@ -236,6 +250,14 @@ function update(next: Partial<ClientData>) {
     }
   }
   data = { ...data, ...next };
+  if (next.notes || next.caseSections) {
+    const { notes, caseSections, activity } = data;
+    const added = activity.filter(a => a.kind === 'note' && !SEED.some(seed => seed.id === a.id));
+    try {
+      sessionStorage.setItem(caseKey, JSON.stringify({ notes, caseSections, added }));
+      data.caseSaveError = false;
+    } catch { data.caseSaveError = true; }
+  }
   listeners.forEach((l) => l());
 }
 
@@ -280,10 +302,25 @@ const splitTitle = (text: string, fallback: string) => {
 };
 
 // Поле чата передаёт простой текст, встроенный редактор — отдельное название и текст с разметкой.
-type CaseInput = string | { title: string; text: string };
+type CaseInput = string | {
+  title: string;
+  text: string;
+  tabId?: string;
+  tags?: string[];
+  folder?: string;
+  icon?: CaseSection['icon'];
+  tone?: CaseSection['tone'];
+  rows?: CaseSection['rows'];
+};
+
+function entryOptions(input: CaseInput, tabId?: string) {
+  if (typeof input === 'string') return { tabId };
+  const { icon, tone, tags, folder } = input;
+  return { tabId: input.tabId, tags, folder, ...(icon !== undefined && { icon }), ...(tone !== undefined && { tone }) };
+}
 
 /** У Максима заметка попадает и в историю взаимодействия. */
-export function addNote(chatId: string, input: CaseInput, sourceMessage?: string): string | null {
+export function addNote(chatId: string, input: CaseInput, sourceMessage?: string, tabId?: string): string | null {
   const paragraphs = textToParagraphs(typeof input === 'string' ? toRichParagraphs(input) : input.text);
   if (!paragraphs.length && typeof input === 'string') return null;
   const now = new Date();
@@ -295,19 +332,20 @@ export function addNote(chatId: string, input: CaseInput, sourceMessage?: string
     id: `n${data.notes.length + 1}-${Date.now()}`,
     title,
     paragraphs,
-    icon: 'pin',
+    icon: 'notebook',
     tone: 'mix-orchid',
+    ...entryOptions(input, tabId),
     updated: date,
     ...(chatId === CLIENT_CHAT ? {} : { chatId }),
   };
   update({
     notes: [...data.notes, note],
-    ...(chatId === CLIENT_CHAT ? { activity: [...data.activity, { id: nextId(), kind: 'note' as const, ref: note.id, date }] } : {}),
+    ...(chatId === CLIENT_CHAT ? { activity: [...data.activity, { id: 'note-' + note.id, kind: 'note' as const, ref: note.id, date }] } : {}),
   });
   return note.id;
 }
 
-export function addSection(chatId: string, input: CaseInput): string | null {
+export function addSection(chatId: string, input: CaseInput, sourceMessage?: string, tabId?: string): string | null {
   if (typeof input === 'string' && !textToBlocks(input).length) return null;
   const { title, body } = typeof input === 'string' ? splitTitle(input, 'Сведения') : { title: input.title, body: input.text };
   const blocks = textToBlocks(typeof input === 'string' ? toRichParagraphs(body) : body);
@@ -317,6 +355,9 @@ export function addSection(chatId: string, input: CaseInput): string | null {
     title,
     icon: 'info',
     tone: 'blue',
+    sourceMessage,
+    ...entryOptions(input, tabId),
+    rows: typeof input === 'string' ? undefined : input.rows,
     blocks,
     updated: date,
     ...(chatId === CLIENT_CHAT ? {} : { chatId }),
@@ -330,9 +371,29 @@ export function updateSection(id: string, patch: Partial<Omit<CaseSection, 'id'>
   const { date } = nowStamp();
   update({
     caseSections: data.caseSections.map((x) =>
-      x.id === id ? { ...x, ...patch, ...(x.blocks ? { updated: date } : {}) } : x,
+      x.id === id ? { ...x, ...patch, updated: date } : x,
     ),
   });
+}
+
+// Закрепление и перенос не меняют дату текста. Закрепление одно на раздел и чат.
+export function setEntryPin(kind: 'notes' | 'info', id: string) {
+  function toggle<T extends CaseNote | CaseSection>(items: T[]) {
+    const target = items.find(item => item.id === id);
+    if (!target) return items;
+    return items.map(item => (item.chatId ?? CLIENT_CHAT) === (target.chatId ?? CLIENT_CHAT)
+      && (item.tabId ?? kind) === (target.tabId ?? kind)
+      ? { ...item, pinned: item.id === id && !target.pinned } : item);
+  }
+  if (kind === 'notes') update({ notes: toggle(data.notes) });
+  else update({ caseSections: toggle(data.caseSections) });
+}
+
+export function moveEntries(kind: 'notes' | 'info', ids: string[], folder: string) {
+  const move = <T extends CaseNote | CaseSection>(item: T) =>
+    ids.includes(item.id) ? { ...item, folder: folder.trim() || undefined } : item;
+  if (kind === 'notes') update({ notes: data.notes.map(move) });
+  else update({ caseSections: data.caseSections.map(move) });
 }
 
 /** Удаляет заметки; запись о них в журнале клиента («История взаимодействия») уходит вместе с ними */
@@ -351,7 +412,7 @@ export function deleteSections(ids: string[]) {
 /** Меняет заметку; дата обновления ставится сегодняшняя */
 export function updateNote(id: string, patch: Partial<Omit<CaseNote, 'id' | 'updated'>>) {
   const { date } = nowStamp();
-  const title = patch.title?.replace(/[«»]/g, '').trim();
+  const title = patch.title?.trim();
   update({ notes: data.notes.map((x) => (x.id === id ? { ...x, ...patch, title: title || x.title, updated: date } : x)) });
 }
 

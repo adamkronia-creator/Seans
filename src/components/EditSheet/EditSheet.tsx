@@ -1,14 +1,16 @@
-import { useId, useState, type CSSProperties } from 'react';
-import { LineInput } from '../LineInput/LineInput';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { CaseText } from '../ChatCase/CaseText';
+import { IconClose } from '../ChatParts/ChatIcons';
+import { saveDraft } from '../../data/chatSession';
 import { CASE_ICON_GROUPS, caseIcon } from '../ChatCase/caseIcons';
-import { IconSheetIcon, IconSheetPalette } from '../icons';
+import { IconChevron, IconPlus, IconSheetIcon, IconSheetPalette } from '../icons';
 import { RichEditor } from '../RichEditor/RichEditor';
 import { TonePalette } from './TonePalette';
 import { Switch } from '../Switch/Switch';
 import type { CaseIconId } from '../../data/case';
 import { editorToneId, toneOf, type ToneId } from '../../data/tones';
 import { AutoTextarea } from './AutoTextarea';
-import { Frame } from '../Frame/Frame';
+import { Frame, FrameLineField } from '../Frame/Frame';
 import './EditSheet.css';
 import { plainText } from '../../utils/plainText';
 
@@ -19,8 +21,8 @@ export interface EditValues {
   icon?: CaseIconId | null;
   /** null — шапка без цвета */
   tone?: ToneId | null;
-  /** Значения строк «Общей информации», в том же порядке */
-  rows?: string[];
+  tags?: string[];
+  rows?: { label: string; value: string }[];
 }
 
 interface EditSheetProps {
@@ -28,8 +30,8 @@ interface EditSheetProps {
   heading: string;
   /** Что показывать: поле появляется, если для него есть начальное значение */
   initial: EditValues;
-  /** Подписи строк «Общей информации» */
-  rowLabels?: string[];
+  draft?: string;
+  suggestions?: string[];
   /** Подсказка в пустом поле текста (подписей над полями нет) */
   textPlaceholder?: string;
   /** Заголовок обязателен (для сведений и заметок), текст — нет */
@@ -51,7 +53,8 @@ export function Collapse({ open, children }: { open: boolean; children: React.Re
 export function EditSheet({
   heading,
   initial,
-  rowLabels,
+  draft,
+  suggestions = [],
   textPlaceholder,
   titleRequired = true,
   onSave,
@@ -66,12 +69,21 @@ export function EditSheet({
   const [iconOn, setIconOn] = useState(initial.icon !== null);
   const [toneOn, setToneOn] = useState(initial.tone !== null);
   const [rows, setRows] = useState(initial.rows ?? []);
+  const [tags, setTags] = useState(initial.tags?.join(', ') || '');
+  const [picker, setPicker] = useState<'icon' | 'tone'>();
   const uid = useId();
+  const topics = tags.split(/[,;#]/).map(s => s.trim()).filter(Boolean)
+    .filter((tag, i, all) => all.findIndex(t => t.toLowerCase() === tag.toLowerCase()) === i);
+  const editText = (next: string) => {
+    setText(next);
+    if (draft) saveDraft(draft, next);
+  };
 
   const hasTitle = initial.title !== undefined;
   const hasText = initial.text !== undefined;
   const hasLook = initial.icon !== undefined && initial.tone !== undefined;
-  const canSave = !hasTitle || !titleRequired || title.trim().length > 0;
+  const canSave = (!hasTitle || !titleRequired || title.trim().length > 0)
+    && rows.every(row => row.label.trim() || !row.value.trim());
 
   const save = () => {
     if (!canSave) return;
@@ -79,16 +91,33 @@ export function EditSheet({
       ...(hasTitle ? { title: title.trim() } : {}),
       ...(hasText ? { text: text.trim() } : {}),
       ...(hasLook ? { icon: iconOn ? icon : null, tone: toneOn ? tone : null } : {}),
-      ...(initial.rows ? { rows: rows.map((r) => r.trim()) } : {}),
+      ...(initial.tags ? { tags: topics } : {}),
+      ...(initial.rows ? { rows: rows.filter(row => row.label.trim()).map(row =>
+        ({ label: row.label.trim(), value: row.value.trim() })) } : {}),
     });
   };
+
+  const hasRows = !!initial.rows;
+  const initialMeta = useRef(true);
+  useEffect(() => {
+    if (!draft) return;
+    if (initialMeta.current) {
+      initialMeta.current = false;
+      return;
+    }
+    saveDraft(draft + ':meta', JSON.stringify({
+      icon: iconOn ? icon : null, tone: toneOn ? tone : null,
+      tags: tags.split(/[,;#]/).map(s => s.trim()).filter(Boolean),
+      rows: hasRows ? rows : undefined,
+    }));
+  }, [draft, icon, iconOn, tone, toneOn, tags, rows, hasRows]);
 
   const current = toneOf(toneOn ? tone : null);
   const previewIcon = iconOn ? caseIcon(icon) : undefined;
 
   return (
     <Frame title={heading} className="sheet--edit" onClose={onClose}
-      toolbar={hasText && <div className="sheet__format" ref={setToolbarHost} />}
+      toolbar={hasText && !hasLook && <div className="sheet__format" ref={setToolbarHost} />}
       action={{ label: 'Сохранить', run: save, disabled: !canSave }}>
       {hasTitle && (
         <div
@@ -104,7 +133,11 @@ export function EditSheet({
             className="sheet__preview-input"
             rows={1}
             value={title}
-            onChange={(v) => setTitle(v.replace(/\n/g, ' '))}
+            onChange={v => {
+              const next = v.replace(/[\r\n]+/g, ' ');
+              setTitle(next);
+              if (draft) saveDraft(draft + ':title', next);
+            }}
             placeholder="Заголовок"
             aria-label="Заголовок"
             {...plainText}
@@ -117,10 +150,14 @@ export function EditSheet({
           <section className="sheet__card sheet__appearance" style={{ '--head-fg': current.fg, '--head-icon-filter': current.iconFilter } as CSSProperties}>
             <div className="sheet__toggle-row">
               <IconSheetIcon className="sheet__toggle-icon" aria-hidden="true" />
-              <span className="sheet__toggle-label" id={`${uid}-icon`}>Иконка</span>
+              <button type="button" className="sheet__toggle-label cf-picker" id={`${uid}-icon`}
+                aria-expanded={iconOn && picker === 'icon'} onClick={() => {
+                  setIconOn(true); setPicker(picker === 'icon' && iconOn ? undefined : 'icon');
+                }}>Значок <IconChevron /></button>
               <Switch checked={iconOn} onChange={setIconOn} label="Иконка" />
             </div>
-            <Collapse open={iconOn}>
+            <Collapse open={iconOn && picker === 'icon'}>
+              {picker === 'icon' &&
               <div className="sheet__icon-picker" role="radiogroup" aria-labelledby={`${uid}-icon`}>
                 {CASE_ICON_GROUPS.map(({ title, icons }) => (
                   <section key={title} aria-label={title}>
@@ -143,43 +180,52 @@ export function EditSheet({
                     </div>
                   </section>
                 ))}
-              </div>
+              </div>}
             </Collapse>
           </section>
 
           <section className="sheet__card sheet__appearance">
             <div className="sheet__toggle-row">
               <IconSheetPalette className="sheet__toggle-icon" aria-hidden="true" />
-              <span className="sheet__toggle-label" id={`${uid}-tone`}>Цвет</span>
+              <button type="button" className="sheet__toggle-label cf-picker" id={`${uid}-tone`}
+                aria-expanded={toneOn && picker === 'tone'} onClick={() => {
+                  setToneOn(true); setPicker(picker === 'tone' && toneOn ? undefined : 'tone');
+                }}>Цвет <span className="cf-swatch" style={{ background: current.fg }} /><IconChevron /></button>
               <Switch checked={toneOn} onChange={setToneOn} label="Цвет шапки" />
             </div>
-            <Collapse open={toneOn}>
+            <Collapse open={toneOn && picker === 'tone'}>
               <TonePalette labelledBy={`${uid}-tone`} value={tone} onChange={setTone} />
             </Collapse>
           </section>
         </>
       )}
 
-      {initial.rows && rowLabels && (
-        <ul className="sheet__card sheet__rows">
-          {rowLabels.map((label, i) => (
-            <li key={label} className="sheet__row">
-              <label className="sheet__row-label" htmlFor={`${uid}-row-${i}`}>
-                {label}
-              </label>
-              <LineInput
-                id={`${uid}-row-${i}`}
-                className="sheet__row-input"
-                value={rows[i] ?? ''}
-                onChange={(e) => setRows(rows.map((r, j) => (j === i ? e.target.value : r)))}
-                {...plainText}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      {initial.tags && <div className="cf-topics">
+        <FrameLineField label="Метки через запятую" value={tags} placeholder="Например, Работа, Семья"
+          onChange={event => setTags(event.target.value)} />
+        {!!suggestions.length && <div className="cf-chips">{suggestions.map(tag => {
+          const chosen = topics.some(t => t.toLowerCase() === tag.toLowerCase());
+          return <button type="button" key={tag} aria-pressed={chosen} onClick={() =>
+            setTags((chosen ? topics.filter(t => t.toLowerCase() !== tag.toLowerCase()) : [...topics, tag]).join(', '))}>{tag}</button>;
+        })}</div>}
+      </div>}
 
-      {hasText && (
+      {initial.rows && <section className="sheet__card cf-fields">
+        {rows.map((row, i) => <div key={i} className="cf-field">
+          <AutoTextarea rows={1} aria-label={`Название поля ${i + 1}`} placeholder="Название" value={row.label}
+            onChange={label => setRows(rows.map((r, j) => i === j ? { ...r, label: label.replace(/\n/g, ' ') } : r))} />
+          <AutoTextarea rows={1} aria-label={`Значение поля ${i + 1}`} placeholder="Значение" value={row.value}
+            onChange={value => setRows(rows.map((r, j) => i === j ? { ...r, value } : r))} />
+          <button type="button" aria-label={`Убрать поле ${i + 1}`} onClick={() => setRows(rows.filter((_, j) => i !== j))}><IconClose /></button>
+        </div>)}
+        {!canSave && rows.some(r => !r.label.trim() && r.value.trim()) && <p>Укажите название для каждого значения.</p>}
+        <button type="button" className="cf-link" onClick={() => setRows([...rows, { label: '', value: '' }])}><IconPlus />Добавить поле</button>
+      </section>}
+
+      {hasLook && <section className="sheet__card cf-body">
+        <CaseText initial={initial.text ?? ''} active onChange={editText} />
+      </section>}
+      {hasText && !hasLook && (
         <section className="sheet__card sheet__text">
           <RichEditor
             initial={initial.text ?? ''}

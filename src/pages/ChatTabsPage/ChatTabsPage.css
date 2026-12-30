@@ -27,3 +27,58 @@
 [data-pm] .ctabs .fs__list > li:last-child {
   margin-top: 0;
 }
+
+.ctabs__edit, .ctabs__add, .ctabs__option, .ctabs__types {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-touch);
+}
+.ctabs__edit {
+  color: inherit;
+  text-align: left;
+}
+.ctabs__edit span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ctabs__edit svg {
+  color: var(--text-secondary);
+  width: var(--space-4);
+  height: var(--space-4);
+  flex: none;
+}
+.ctabs__add {
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-link);
+  font: var(--type-button);
+}
+.ctabs__add svg { font-size: var(--size-icon); }
+.ctabs__option {
+  justify-content: space-between;
+  color: var(--text-primary);
+  font: var(--type-body);
+}
+.ctabs__types button {
+  flex: 1;
+  padding: var(--space-3);
+  font: var(--type-button);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  background: var(--bg-field);
+}
+.ctabs__types button[aria-pressed=true] {
+  background: var(--action-primary);
+  color: var(--action-primary-text);
+}
+.ctabs__hint {
+  color: var(--text-secondary);
+  font: var(--type-help);
+  margin: var(--space-3) 0 0;
+}
+.ctabs__always {
+  font: var(--type-meta);
+  color: var(--text-secondary);
+}
+.ctabs__edit.ctabs__name--off { color: var(--text-secondary); }

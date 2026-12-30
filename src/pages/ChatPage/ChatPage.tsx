@@ -22,11 +22,11 @@ import { SearchField } from '../../components/SearchField/SearchField';
 import { IconSearch } from '../../components/icons';
 import { ScreenSkeleton } from '../../components/Skeleton/Skeleton';
 import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
-import { useChatTabs, type SectionId } from '../../data/chatTabs';
+import { useChatTabs, tabOptions, type SectionId, type CaseKind, type StandardTab } from '../../data/chatTabs';
 import { SECTION_GROUP, SECTION_ICON, SECTION_LABEL } from './chatSections';
 import { Collapse } from '../../components/Collapse/Collapse';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
-import { ChatInfo, ChatNotes, noteText, sectionText } from '../../components/ChatCase/ChatCase';
+import { noteText, sectionText } from '../../components/ChatCase/ChatCase';
 import { TabBar, type TabId } from '../../components/TabBar/TabBar';
 import { materialContent, MessageBubble } from '../../components/MessageBubble/MessageBubble';
 import { SentTaskSheet } from '../../components/MessageBubble/SentTaskSheet';
@@ -147,6 +147,7 @@ function MessageMenu({
   onReply,
   onEdit,
   onHistory,
+  targets,
   onSaveText,
   onPin,
   onDelete,
@@ -164,7 +165,8 @@ function MessageMenu({
   onReply: () => void;
   onEdit: () => void;
   onHistory?: () => void;
-  onSaveText?: (target: 'notes' | 'info') => void;
+  targets: { id: SectionId; kind: CaseKind; label: string }[];
+  onSaveText?: (target: CaseKind, id: SectionId) => void;
   onPin: () => void;
   onDelete: () => void;
   onReact: (emoji: string) => void;
@@ -225,10 +227,10 @@ function MessageMenu({
     ],
     [
       ...(onHistory ? [{ label: 'История правок', Icon: IconHistory, run: onHistory, danger: false }] : []),
-      ...(onSaveText ? [
-        { label: 'В заметки', Icon: SECTION_ICON.notes, run: () => onSaveText('notes'), danger: false },
-        { label: 'В сведения', Icon: IconInfo, run: () => onSaveText('info'), danger: false },
-      ] : []),
+      ...(onSaveText ? targets.map(({ id, kind, label }) => ({
+        label: label === SECTION_LABEL[kind] ? (kind === 'notes' ? 'В заметки' : 'В сведения') : 'В «' + label + '»',
+        Icon: SECTION_ICON[kind], run: () => onSaveText(kind, id), danger: false,
+      })) : []),
       ...(perms.edit ? [{ label: 'Изменить', Icon: IconPenNew, run: onEdit, danger: false }] : []),
       ...(perms.pin ? [{ label: message.pinned ? 'Открепить' : 'Закрепить', Icon: IconPinned, run: onPin, danger: false }] : []),
     ],
@@ -326,7 +328,7 @@ function MessageMenu({
                     }}
                   >
                     <Icon />
-                    {label}
+                    <span className="msg-menu__label">{label}</span>
                   </button>
                 </li>
               ))}
@@ -339,30 +341,20 @@ function MessageMenu({
 }
 
 interface SectionPageProps {
-  id: Exclude<SectionId, 'messages'>;
+  id: Exclude<StandardTab, 'messages' | CaseKind>;
   chatId: string;
   /** Чат «Избранное»: вместо тестов клиента показываются свои */
   favorites: boolean;
   hasClientData: boolean;
-  /** Раздел сейчас на экране */
-  active: boolean;
   /** Выбранные карточки заметок или сведений (null — выбора нет) и отметка карточки */
   picked: string[] | null;
   onPick: (id: string) => void;
   onCardMenu: (id: string, opener: HTMLButtonElement) => void;
   /** Напомнить клиенту о тестах или заданиях, которые ждут ответа */
-  onSource: (id: string) => void;
   onRemind: (kind: 'test' | 'task', items: PsyTest[]) => void;
 }
 
-/**
- * Страница раздела, кроме переписки: содержимое и снизу панель. У «Заметок» и «Сведений» это поле ввода, как в переписке:
- * зашёл во вкладку и сразу пишешь; у остальных — панель приложения. Не перерисовывается, пока не изменились эти поля
- */
-const SectionPage = memo(function SectionPage({ id, chatId, favorites, hasClientData, active, picked, onPick, onCardMenu, onRemind, onSource }: SectionPageProps) {
-  if ((id === 'notes' || id === 'info') && isWhiteBackground()) {
-    return <CaseFeed key={chatId + id} kind={id} chatId={chatId} active={active} selected={picked} onPick={onPick} onSource={onSource} />;
-  }
+const SectionPage = memo(function SectionPage({ id, chatId, favorites, hasClientData, picked, onPick, onCardMenu, onRemind }: SectionPageProps) {
   return (
     <>
       {id === 'tests' &&
@@ -394,19 +386,7 @@ const SectionPage = memo(function SectionPage({ id, chatId, favorites, hasClient
             onOpenResult={(taskId) => findClientTaskResult(clientResultId(chatId, taskId)) && navigate(clientResultPath(chatId, taskId))}
           />
         ))}
-      {id === 'notes' && (
-        <>
-          <ChatNotes onSource={onSource} chatId={chatId} selected={picked} onPick={onPick} />
-          <MessageInput draftId={'notes:' + chatId} placeholder="Напишите заметку" extras={false} active={active} onSend={(text) => void addNote(chatId, text)} />
-        </>
-      )}
-      {id === 'info' && (
-        <>
-          <ChatInfo chatId={chatId} selected={picked} onPick={onPick} />
-          <MessageInput draftId={'info:' + chatId} placeholder="Добавьте сведения" extras={false} active={active} onSend={(text) => void addSection(chatId, text)} />
-        </>
-      )}
-      {id === 'library' && <ChatHistory hasData={hasClientData} />}
+      {id === 'library' && <ChatHistory chatId={chatId} hasData={hasClientData} />}
     </>
   );
 });
@@ -454,16 +434,24 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     },
     [chatId, say, chat?.blocked],
   );
-  const tabs = useChatTabs();
+  const tabs = useChatTabs(chatId);
   // Вкладки в порядке пользователя, без скрытых им; в «Избранном» ещё и без истории; в группе и канале вкладок собеседника нет — только переписка
   // Прямая ссылка из карточки показывает даже скрытую историю до смены раздела.
   const showHistory = openHistory && picked === 'library';
   const sections = useMemo(() => {
     const all = tabs.order.filter((id) => (!tabs.hidden.includes(id) || (showHistory && id === 'library')) && !(chat?.favorites && FAVORITES_HIDDEN.includes(id)));
-    return (kind ? (['messages'] as SectionId[]) : all).map((id) => ({ id, label: SECTION_LABEL[id] }));
+    return (kind ? (['messages'] as SectionId[]) : all).map(id => {
+      const options = tabOptions(tabs, id);
+      return { id, kind: options.kind, label: options.name || SECTION_LABEL[options.kind] };
+    });
   }, [tabs, chat?.favorites, kind, showHistory]);
   // Выбранного раздела может не быть в списке (чат сменился на «Избранное»): тогда открыта переписка
   const section: SectionId = sections.some(({ id }) => id === picked) ? picked : 'messages';
+  useEffect(() => {
+    if (picked !== section) setSection(section);
+  }, [picked, section]);
+  const currentKind = tabOptions(tabs, section).kind;
+  const caseOpen = currentKind === 'notes' || currentKind === 'info';
   const groups = useMessages(chatId);
   // Обновляем относительные заголовки даже в переписке без новых сообщений.
   const [, setCalendarDay] = useState(() => new Date().toDateString());
@@ -804,7 +792,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   const { notes: allNotes, caseSections: allSections } = clientData;
   // Тесты и задания клиента выбираются так же, как карточки заметок: отмечаются, удаляются, у постоянных заданий есть «Снять»
   const listing = !chat?.favorites && (section === 'tests' || section === 'tasks');
-  const cards = section === 'notes' || section === 'info' || listing;
+  const cards = caseOpen || listing;
   const pickedPermanent = section === 'tasks' && selected ? itemsWithStatus(clientData, 'task').filter((t) => t.status === 'permanent' && selected.includes(t.id)).map((t) => t.id) : [];
   // Жест и системная «назад» при выборе сообщений выходят из выбора, а не из чата
   const cancelSelect = useCallback(() => setSelected(null), []);
@@ -814,7 +802,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   // Escape (на компьютере) выходит из выбора, если поверх него не открыто меню, пересылка или подтверждение: те закрывает сам Escape
   useEffect(() => {
     if (!selecting || menu || forwarding || removing) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && cancelSelect();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.sheet-overlay') && cancelSelect();
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [selecting, menu, forwarding, removing, cancelSelect]);
@@ -896,7 +884,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     const text = listing
       ? ''
       : cards
-      ? (section === 'notes' ? allNotes.filter((n) => ids.includes(n.id)).map(noteText) : allSections.filter((x) => ids.includes(x.id)).map(sectionText)).join('\n\n')
+      ? (currentKind === 'notes' ? allNotes.filter((n) => ids.includes(n.id)).map(noteText) : allSections.filter((x) => ids.includes(x.id)).map(sectionText)).join('\n\n')
       : chosen.filter((m) => permsFor(m).copy).map((m) => m.text).join('\n\n');
     void copyText(text).then((ok) => say(ok ? 'Скопировано' : 'Не удалось скопировать'));
     setSelected(null);
@@ -906,12 +894,12 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       ? n > 1 ? 'Удалить тесты?' : 'Удалить тест?'
       : section === 'tasks'
         ? n > 1 ? 'Удалить задания?' : 'Удалить задание?'
-        : section === 'notes' ? (n > 1 ? 'Удалить заметки?' : 'Удалить заметку?') : section === 'info' ? 'Удалить сведения?' : n > 1 ? 'Удалить сообщения?' : 'Удалить сообщение?';
+        : currentKind === 'notes' ? (n > 1 ? 'Удалить заметки?' : 'Удалить заметку?') : currentKind === 'info' ? 'Удалить сведения?' : n > 1 ? 'Удалить сообщения?' : 'Удалить сообщение?';
   const removeNow = () => {
     const ids = removing ?? [];
     if (cards) {
       if (listing) deleteItems(section === 'tests' ? 'test' : 'task', ids);
-      else if (section === 'notes') deleteNotes(ids);
+      else if (currentKind === 'notes') deleteNotes(ids);
       else deleteSections(ids);
     } else {
       removalMotion.current = prepareRemoval(listRef.current, ids);
@@ -1147,27 +1135,19 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     </>
   );
 
-  const pages = sections.map(({ id }) => ({
+  const pages = sections.map(({ id, kind: type }) => ({
     key: id,
-    node:
-      id === 'messages' ? (
-        messagesPage
-      ) : (
-        <Suspense fallback={<ScreenSkeleton />}>
-          <SectionPage
-            id={id}
-            chatId={chatId}
-            favorites={Boolean(chat.favorites)}
-            hasClientData={hasClientData}
-            active={id === section}
-            picked={id === section ? selected : null}
-            onPick={pickCard}
-            onCardMenu={openCardMenu}
-            onSource={openSource}
-            onRemind={remind}
-          />
-        </Suspense>
-      ),
+    node: type === 'messages' ? messagesPage : type === 'notes' || type === 'info' ? (
+      <CaseFeed key={chatId + ':' + id} kind={type} tabId={id} chatId={chatId} active={id === section}
+        selected={id === section ? selected : null} onPick={pickCard} onSource={openSource}
+        onSelect={setSelected} onCopy={copyMany} onDelete={() => setRemoving(selected)} />
+    ) : (
+      <Suspense fallback={<ScreenSkeleton />}>
+        <SectionPage id={type} chatId={chatId} favorites={Boolean(chat.favorites)}
+          hasClientData={hasClientData} picked={id === section ? selected : null}
+          onPick={pickCard} onCardMenu={openCardMenu} onRemind={remind} />
+      </Suspense>
+    ),
   }));
 
   // Подпись под именем: в диалоге — состояние собеседника, в остальных вкладках — название вкладки (чипсов разделов в шапке больше нет)
@@ -1205,7 +1185,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
             <h1 className="chat__select-title" aria-live="polite">
               Выбрано <Badge count={cards ? (selected?.length ?? 0) : chosen.length} />
             </h1>
-            <div className="chat__select-actions">
+            {!caseOpen && <div className="chat__select-actions">
               {listing ? (
                 section === 'tasks' && (
                   <button
@@ -1235,7 +1215,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
               <button type="button" className="chat__action" aria-label="Удалить" disabled={!canRemoveMany} onClick={() => setRemoving(selected)}>
                 <IconTrash />
               </button>
-            </div>
+            </div>}
           </div>
         ) : searchOpen && section === 'messages' ? (
           <div key="search" className="chat__top chat__search">
@@ -1407,11 +1387,11 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
               : [
             { key: 'm-search', label: 'Поиск', Icon: IconSearch, run: openSearch },
             // Порядок меню — порядок вкладок пользователя; отступ там, где меняется смысловая группа
-            ...sections.map(({ id, label }, i) => ({
+            ...sections.map(({ id, kind: type, label }, i) => ({
               key: `m-${id}`, active: id === section,
               label,
-              Icon: SECTION_ICON[id],
-              gap: i > 0 && SECTION_GROUP[id] !== SECTION_GROUP[sections[i - 1].id],
+              Icon: SECTION_ICON[type],
+              gap: i > 0 && SECTION_GROUP[type] !== SECTION_GROUP[sections[i - 1].kind],
               run: () => {
                 setSection(id);
                 setMenuOpen(false);
@@ -1440,11 +1420,13 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
             setEditing(menu.message);
           }}
           onHistory={menu.message.versions?.length ? () => setVersions(menu.message) : undefined}
-          onSaveText={!kind && !chat.favorites && !menu.message.sticker && menu.message.text.trim() ? target => {
+          targets={sections.flatMap(({ id, kind, label }) =>
+            kind === 'notes' || kind === 'info' ? [{ id, kind, label }] : [])}
+          onSaveText={!kind && !chat.favorites && !menu.message.sticker && menu.message.text.trim() ? (target, tabId) => {
             const m = menu.message;
             const source = (m.from === 'me' ? 'Вы' : chat.name) + ', ' + m.time;
-            const id = target === 'notes' ? addNote(chatId, source + '\n' + m.text, m.id) : addSection(chatId, source + '\n' + m.text);
-            if (id) say(target === 'notes' ? 'Сохранено в заметках' : 'Добавлено в сведения');
+            const id = target === 'notes' ? addNote(chatId, source + '\n' + m.text, m.id, tabId) : addSection(chatId, source + '\n' + m.text, m.id, tabId);
+            if (id) say(`Сохранено в разделе «${tabOptions(tabs, tabId).name || SECTION_LABEL[target]}»`);
           } : undefined}
           onPin={() => setMessagePinned(chatId, menu.message.id, !menu.message.pinned)}
           onReact={(emoji) => reactTo(menu.message.id, emoji)}

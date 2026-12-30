@@ -64,7 +64,15 @@ import { parseBlocks, serializeBlocks, type RichBlock } from '../utils/richText'
 
 export type CaseBlock = RichBlock;
 
-export interface CaseSection {
+export interface EntryMeta {
+  tabId?: string;
+  tags?: string[];
+  folder?: string;
+  pinned?: boolean;
+  sourceMessage?: string;
+}
+
+export interface CaseSection extends EntryMeta {
   id: string;
   title: string;
   /** null — иконка отключена в редакторе */
@@ -98,9 +106,10 @@ export const CASE_SECTIONS: CaseSection[] = [
   },
   {
     id: 'anamnesis',
+    tags: ['Семья'],
     title: 'Анамнестические сведения',
     icon: 'anamnesis',
-    tone: 'blue',
+    tone: 'orange',
     updated: '20.09.2026',
     blocks: [
       {
@@ -119,9 +128,10 @@ export const CASE_SECTIONS: CaseSection[] = [
   },
   {
     id: 'request',
+    tags: ['Запрос'],
     title: 'Психологический запрос',
     icon: 'request',
-    tone: 'blue',
+    tone: 'mint',
     updated: '04.09.2026',
     blocks: [
       {
@@ -136,6 +146,7 @@ export const CASE_SECTIONS: CaseSection[] = [
   },
   {
     id: 'hypothesis',
+    tags: ['Самооценка'],
     title: 'Клиническая гипотеза',
     icon: 'hypothesis',
     tone: 'brown',
@@ -159,7 +170,7 @@ export const CASE_SECTIONS: CaseSection[] = [
     id: 'structure',
     title: 'Структура субъективного запроса',
     icon: 'structure',
-    tone: 'blue',
+    tone: 'slate',
     updated: '20.09.2026',
     blocks: [
       {
@@ -174,9 +185,10 @@ export const CASE_SECTIONS: CaseSection[] = [
   },
   {
     id: 'signifiers',
+    tags: ['Самооценка'],
     title: 'Ключевые означающие',
     icon: 'signifiers',
-    tone: 'blue',
+    tone: 'mix-gold',
     updated: '20.09.2026',
     blocks: [
       {
@@ -198,9 +210,10 @@ export const CASE_SECTIONS: CaseSection[] = [
   },
   {
     id: 'scenario',
+    tags: ['Отношения'],
     title: 'Повторяющийся сценарий',
     icon: 'scenario',
-    tone: 'blue',
+    tone: 'pink',
     updated: '20.09.2026',
     blocks: [
       {
@@ -215,9 +228,10 @@ export const CASE_SECTIONS: CaseSection[] = [
   },
   {
     id: 'transfer',
+    tags: ['Отношения'],
     title: 'Перенос и позиция аналитика',
     icon: 'transfer',
-    tone: 'blue',
+    tone: 'green',
     updated: '20.09.2026',
     blocks: [
       {

@@ -346,11 +346,6 @@
   padding-bottom: var(--page-bottom);
 }
 
-[data-pm] .chat .chat-case {
-  padding-top: calc(var(--chat-top) + var(--header-content-gap));
-  padding-bottom: calc(var(--page-bottom) + var(--space-2));
-}
-
 /* День одной группой: подпись дня — стеклянная плашка, прилипает под шапкой, пока идёт день */
 .chat__group {
   display: flex;
@@ -500,7 +495,14 @@
   text-align: left;
 }
 
+.msg-menu__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .msg-menu__item svg {
+  flex: none;
   color: var(--text-icon);
   font-size: var(--size-icon);
 }
@@ -1109,7 +1111,7 @@
   color: var(--text-primary);
 }
 
-.chat-versions strong, .case-card__source {
+.chat-versions strong {
   color: var(--text-link);
   font: var(--type-caption);
   font-weight: 500;
@@ -1122,7 +1124,6 @@
   font: var(--type-body);
 }
 
-.case-card__source { padding-block: var(--space-2); }
 
 .chat__save-error {
   display: flex;
