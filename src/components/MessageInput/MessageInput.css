@@ -271,7 +271,7 @@
 .composer-wrap--dock .emoji-panel {
   height: 100%;
   border: none;
-  border-top: var(--hairline) solid var(--divider);
+  border-top: var(--hairline) solid var(--surface-edge);
   border-radius: 0;
   background: var(--bg-bar);
   box-shadow: none;
@@ -683,6 +683,10 @@
 
 .composer-picker {
   margin-inline: calc(-1 * var(--space-4));
+}
+
+.composer-wrap:not(.composer-wrap--dock) .composer-picker > .emoji-panel {
+  height: min(var(--emoji-panel-h), 50dvh);
 }
 
 .composer-picker > .emoji-panel {

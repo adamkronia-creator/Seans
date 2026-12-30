@@ -14,7 +14,6 @@ export interface PackSettings {
   fonts: Style[];
   emoji: EmojiPackId[];
   sticker: StickerPackId[];
-  animated: boolean;
   recent: string[];
   favorites: string[];
 }
@@ -32,7 +31,7 @@ function read(): PackSettings {
   return {
     style: data.style && data.style !== 'system' && fonts.includes(data.style) ? data.style : 'system',
     fonts, emoji: list(data.emoji, emojiPacks), sticker: list(data.sticker, stickerPacks, ['clovlets']),
-    animated: data.animated !== false, recent: known(data.recent).slice(0, 16), favorites: known(data.favorites),
+    recent: known(data.recent).slice(0, 16), favorites: known(data.favorites),
   };
 }
 
@@ -44,9 +43,6 @@ function subscribe(listener: () => void) {
 }
 export function usePacks() {
   return useSyncExternalStore(subscribe, () => settings);
-}
-export function useStickerAnimation() {
-  return useSyncExternalStore(subscribe, () => settings.animated);
 }
 function apply() {
   if (typeof document !== 'undefined') document.documentElement.dataset.emojiStyle = settings.style;

@@ -8,9 +8,10 @@ import { StickerArt } from './StickerArt';
 
 const PREVIEW_DELAY = 440;
 
-export function StickerPanel({ send, query, manage, preview, setPreview }: {
+export function StickerPanel({ send, query, clear, manage, preview, setPreview }: {
   send: (id: string) => boolean;
-  query: string | null;
+  query: string;
+  clear: () => void;
   manage: () => void;
   preview?: Sticker;
   setPreview: (item?: Sticker) => void;
@@ -52,14 +53,13 @@ export function StickerPanel({ send, query, manage, preview, setPreview }: {
   };
   const saved = preview && favorites.includes(preview.id);
   return <>
-    {!preview && query === null && <div className="emoji-panel__tabs" role="group" aria-label="Наборы стикеров">
+    {!preview && <div className="emoji-panel__tabs" role="group" aria-label="Наборы стикеров">
       {tabs.map(({ id, title, items }) => (
         <button key={id} type="button" className={'emoji-panel__tab' + (id === active?.id ? ' emoji-panel__tab--on' : '')}
-          aria-label={title} aria-pressed={id === active.id} onClick={() => setSelected(id)}>
-          {id === 'recent' ? <Clock /> : id === 'favorites' ? <Heart /> : <StickerArt item={items[0]} thumb />}
+          aria-label={title} aria-pressed={id === active.id} onClick={() => { clear(); setSelected(id); }}>
+          {id === 'recent' ? <Clock /> : id === 'favorites' ? <Heart /> : <StickerArt item={items[0]} />}
         </button>
       ))}
-      <button className="pack-link" type="button" onClick={manage}>+ Наборы</button>
     </div>}
     <div className="pack-list" ref={grid} aria-hidden={!!preview || undefined} {...(preview ? { inert: '' } : {})}>
       {items.length > 0 ? <>

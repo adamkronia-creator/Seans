@@ -3,7 +3,6 @@ export interface Sticker {
   id: string;
   title: string;
   src: string;
-  still?: string;
   pixel?: boolean;
 }
 
@@ -30,7 +29,7 @@ const noto: Sticker[] = [
   ['1f49b', 'Сердце'], ['1f60a', 'Улыбка'], ['1f343', 'Листья'], ['1f622', 'Грусть'],
   ['1f60c', 'Облегчение'], ['1f31e', 'Солнце'], ['1f64f', 'Спасибо'], ['2728', 'Искры'],
 ].map(([key, title]) => ({
-  id: 'noto/' + key, title, src: './packs/noto/' + key + '.webp', still: './packs/noto/' + key + '.svg',
+  id: 'noto/' + key, title, src: './packs/noto/' + key + '.webp',
 }));
 
 const bananamoji: Sticker[] = [['fox', 'Лиса'], ['duck', 'Утка'], ['pig', 'Поросёнок']].flatMap(([animal, name]) =>

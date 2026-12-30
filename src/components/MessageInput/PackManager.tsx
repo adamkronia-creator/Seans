@@ -1,40 +1,61 @@
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { activateStyle, emojiPacks, styles, updatePacks, usePacks, type Style } from '../../data/emojiPacks';
 import { stickerPacks } from '../../data/stickers';
+import { plural } from '../../data/taskValues';
 import Up from '../../assets/icons/solar/alt-arrow-up.svg?react';
 import Remove from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
 import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import Check from '../../assets/icons/solar/check.svg?react';
 import { StickerArt } from './StickerArt';
+import './PackManager.css';
 
-function PackRows<T extends string>({ options, installed, change, preview }: {
+function PackRows<T extends string>({ options, installed, change, content, kind }: {
   options: Record<T, { title: string }>;
   installed: T[];
   change: (ids: T[]) => void;
-  preview: (id: T) => ReactNode;
+  content: (id: T) => ReactNode[];
+  kind: 'эмодзи' | 'стикеров';
 }) {
   const available = (Object.keys(options) as T[]).filter(id => !installed.includes(id));
-  return [...installed, ...available].map((id, i) => {
+  const [expanded, setExpanded] = useState<T>();
+  const row = (id: T) => {
     const { title } = options[id];
+    const index = installed.indexOf(id);
     const rest = installed.filter(key => key !== id);
+    const items = content(id);
+    const open = expanded === id;
     return (
       <div className="pack-row" key={id}>
-        <div className="pack-row__info">
-          <strong>{title}</strong>
-          <div className="pack-row__preview" aria-hidden>{preview(id)}</div>
-        </div>
-        {i < installed.length ? <>
-          {i > 0 && <button type="button" className="pack-icon" aria-label={'Выше · ' + title}
-            onClick={() => change([...rest.slice(0, i - 1), id, ...rest.slice(i - 1)])}><Up /></button>}
+        <button type="button" className="pack-row__info" aria-expanded={open} onClick={() => setExpanded(open ? undefined : id)}>
+          <span className="pack-row__cover" aria-hidden>{items[0]}</span>
+          <span className="pack-row__label">
+            <strong>{title}</strong>
+            <span>{items.length} {kind === 'эмодзи' ? kind : plural(items.length, ['стикер', 'стикера', 'стикеров'])}</span>
+          </span>
+        </button>
+        {index >= 0 ? <>
+          {index > 0 && <button type="button" className="pack-icon" aria-label={'Выше · ' + title}
+            onClick={() => change([...rest.slice(0, index - 1), id, ...rest.slice(index - 1)])}><Up /></button>}
           <button type="button" className="pack-icon" aria-label={'Удалить · ' + title}
-            onClick={() => change(rest)}><Remove /></button>
+            onClick={() => { setExpanded(undefined); change(rest); }}><Remove /></button>
         </> : (
           <button type="button" className="pack-action" aria-label={'Добавить · ' + title}
-            onClick={() => change([...installed, id])}>Добавить</button>
+            onClick={() => { setExpanded(undefined); change([...installed, id]); }}>Добавить</button>
         )}
+        {open && <div className="pack-row__grid" data-stickers={kind === 'стикеров' || undefined}>{items}</div>}
       </div>
     );
-  });
+  };
+  return <>
+    <section className="pack-card">
+      <h2>Мои наборы {kind}</h2>
+      {installed.length ? installed.map(row) : <p>Добавьте набор из списка ниже, чтобы открыть его в панели.</p>}
+    </section>
+    {!!available.length && <section className="pack-card">
+      <h2>Доступные наборы {kind}</h2>
+      {available.map(row)}
+    </section>}
+  </>;
 }
 
 function FontRows() {
@@ -47,8 +68,8 @@ function FontRows() {
     setBusy(id);
     try { await activateStyle(id); } catch { setFailed(true); } finally { setBusy(undefined); }
   };
-  return <>
-    <h3 className="emoji-panel__title">Оформление на этом устройстве</h3>
+  return <section className="pack-card pack-card--fonts">
+    <h2>Оформление на этом устройстве</h2>
     {(['system', 'twemoji', 'openmoji'] as const).map(id => {
       const title = id === 'system' ? 'Системные' : styles[id];
       const installed = id === 'system' || fonts.includes(id);
@@ -56,11 +77,10 @@ function FontRows() {
       return (
         <div className="pack-row" key={id}>
           <div className="pack-row__info">
-            <strong>{title}</strong>
-            <div className="pack-row__preview" aria-hidden>
-              {id === 'system' ? '😊 🥰 🤗' : ['1f60a', '1f970', '1f917'].map(code =>
-                <img alt="" key={code} src={'./packs/' + id + '/' + code + '.svg'} />)}
-            </div>
+            <span className="pack-row__cover" aria-hidden>
+              {id === 'system' ? '😊' : <img alt="" src={'./packs/' + id + '/1f60a.svg'} />}
+            </span>
+            <span className="pack-row__label"><strong>{title}</strong></span>
           </div>
           {style === id
             ? <span className="pack-selected" role="status"><Check /> Выбрано</span>
@@ -76,33 +96,37 @@ function FontRows() {
       );
     })}
     {failed && <p role="alert">Не удалось загрузить шрифт. Повторите попытку.</p>}
-  </>;
+  </section>;
 }
 
+/** Отдельный полноэкранный раздел поверх текущего поля. Нативный диалог
+ * изолирует фокус и сохраняет положение панели и черновика под ним. */
 export function PackManager({ sticker, back }: { sticker: boolean; back: () => void }) {
   const prefs = usePacks();
-  return <>
-    <div className="pack-head">
-      <button type="button" className="pack-icon" aria-label="Назад к панели" onClick={back}><Back /></button>
-      <strong>{sticker ? 'Наборы стикеров' : 'Наборы эмодзи'}</strong>
-      <button type="button" className="pack-link" onClick={back}>Готово</button>
-    </div>
-    <div className="pack-list">
-      {sticker ? <>
-        <label className="pack-motion">
-          Анимация стикеров
-          <input type="checkbox" role="switch" checked={prefs.animated}
-            onChange={event => updatePacks({ animated: event.target.checked })} />
-        </label>
-        <PackRows options={stickerPacks} installed={prefs.sticker} change={ids => updatePacks({ sticker: ids })}
-          preview={id => stickerPacks[id].items.slice(0, 4).map(item => <StickerArt key={item.id} item={item} thumb />)} />
-        <p>Удерживайте стикер, чтобы рассмотреть его или добавить в избранное.</p>
-      </> : <>
-        <FontRows />
-        <h3 className="emoji-panel__title">Тематические вкладки</h3>
-        <PackRows options={emojiPacks} installed={prefs.emoji} change={ids => updatePacks({ emoji: ids })}
-          preview={id => emojiPacks[id].emojis.slice(0, 5).join(' ')} />
-      </>}
-    </div>
-  </>;
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const screen = dialog.current!;
+    screen.showModal();
+    return () => screen.close();
+  }, []);
+  return (
+    <dialog ref={dialog} className="pack-settings" data-pm aria-label={sticker ? 'Наборы стикеров' : 'Наборы эмодзи'}
+      onCancel={event => { event.preventDefault(); back(); }}>
+      <header className="pack-settings__header">
+        <button type="button" className="pack-icon" aria-label="Назад к панели" onClick={back}><Back /></button>
+        <h1>{sticker ? 'Стикеры' : 'Эмодзи'}</h1>
+      </header>
+      <div className="pack-settings__scroll">
+        {sticker ? <>
+          <PackRows options={stickerPacks} installed={prefs.sticker} kind="стикеров" change={ids => updatePacks({ sticker: ids })}
+            content={id => stickerPacks[id].items.map(item => <StickerArt key={item.id} item={item} label={item.title} />)} />
+          <p>В чате удерживайте стикер, чтобы рассмотреть его или добавить в избранное.</p>
+        </> : <>
+          <PackRows options={emojiPacks} installed={prefs.emoji} kind="эмодзи" change={ids => updatePacks({ emoji: ids })}
+            content={id => emojiPacks[id].emojis.map(emoji => <span key={emoji}>{emoji}</span>)} />
+          <FontRows />
+        </>}
+      </div>
+    </dialog>
+  );
 }
