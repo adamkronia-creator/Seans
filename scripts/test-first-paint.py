@@ -75,12 +75,22 @@ async def cold_start(browser, url, tab, width, motion):
     compare(search, await boxes(page, '.screen .search-field', 1))
     compare(first, await boxes(page, '.messages__rows .chat-item' if chats else '.test-card', 1))
     if not chats:
+        assert await page.locator('.lib-card__cover').first.evaluate(
+            "img => img.currentSrc === document.querySelector('link[rel=preload][as=image]').href")
         await page.locator('.test-card').first.tap()
         await expect(page.locator('.settings-skeleton')).to_be_visible()
         await page.wait_for_timeout(450)  # завершается переход между экранами
         panels = await boxes(page, '.settings-skeleton .skeleton-card', 3)
         settings.set()
-        compare(panels, await boxes(page, '[data-layer=top] .tf-entry-panel', 3))
+        # При короткой обложке «Завершение» уже в зоне видимости и появляется со сдвигом.
+        # Сравниваем с заглушкой после завершения анимации входа.
+        selector = '[data-layer=top] .tf-entry-panel'
+        await expect(page.locator(selector).nth(2)).to_be_visible()
+        await page.locator(selector).evaluate_all('''async items => {
+            await new Promise(requestAnimationFrame);
+            await Promise.allSettled(items.slice(0, 3).flatMap(el => el.getAnimations().map(a => a.finished)));
+        }''')
+        compare(panels, await boxes(page, selector, 3))
     # Библиотека заданий не должна запрашивать бланки и заключения тестов через общие элементы.
     forbidden = ['pdfmake-', 'vfs_fonts-']
     if tab != 'tests':

@@ -192,7 +192,7 @@
 
 [data-pm] .catalog-library .catalog-cards > li .test-card__avatar {
   height: auto;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--feed-cover-ratio);
 }
 
 [data-pm] .catalog-library .catalog-cards > .lib-card .test-card__title {

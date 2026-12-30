@@ -157,7 +157,7 @@ def check(page, base, night):
     expect(chat_list.locator('.chat-item__name').first).to_have_css('font-size', '14px')
     expect(chat_list.locator('.chat-item__preview')).to_have_count(0)
 
-    # Лента использует обложки карточек без обрезки.
+    # В ленте у каждого материала своя панорама без обрезки.
     for scope in ('tests', 'tasks'):
         visit(scope + '/')
         settings(scope)
@@ -172,7 +172,7 @@ def check(page, base, night):
             return [img.src, img.naturalWidth, img.naturalHeight, img.width, img.height];
         }))''')
         assert len({url for url, *_ in dimensions}) == 12
-        assert all(w * 9 == h * 16 and abs(width * h / w - height) < 1 for _, w, h, width, height in dimensions)
+        assert all(w == 960 and h == 317 and abs(width * h / w - height) < 1 for _, w, h, width, height in dimensions)
         settings(scope)
         expect(prefs.get_by_role('button', name='Лентой')).to_have_attribute('aria-pressed', 'true')
         expect(prefs.get_by_role('button', name='Карточки')).to_have_count(0)

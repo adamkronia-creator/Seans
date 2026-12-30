@@ -32,7 +32,7 @@
 .startup__bar i:nth-child(2) { width: 35%; height: var(--space-4); margin-right: auto; }
 .startup__search, .startup__tabs { margin: var(--controls-gap) var(--page-gutter) 0; }
 .startup__search { height: var(--size-touch); }
-.startup__tabs { height: var(--chip-capsule-height); margin-bottom: var(--space-4); }
+.startup__tabs { height: var(--chip-capsule-fill); margin-bottom: calc(var(--space-4) + var(--chip-mask-inset)); }
 .startup__row {
   display: grid;
   padding-inline: var(--page-gutter);
@@ -65,9 +65,8 @@
 }
 :is([data-start-tab="tests"], [data-start-tab="tasks"]) .startup__row i:first-child {
   margin-inline: calc(-1 * var(--page-gutter));
-  aspect-ratio: var(--material-cover-ratio);
+  aspect-ratio: var(--feed-cover-ratio);
   width: calc(100% + 2 * var(--page-gutter));
-  min-height: calc(2 * var(--space-16));
   border-radius: 0;
 }
 :is([data-start-tab="tests"], [data-start-tab="tasks"]) .startup__row i + i {

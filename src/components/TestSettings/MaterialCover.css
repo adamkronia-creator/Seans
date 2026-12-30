@@ -6,8 +6,8 @@
 .material-cover__image {
   display: block;
   width: 100%;
-  min-height: var(--size-cover-h);
-  aspect-ratio: var(--material-cover-ratio, 16 / 9);
+  min-height: calc(var(--safe-top) + var(--size-bar) + var(--space-2));
+  aspect-ratio: var(--feed-cover-ratio);
   object-fit: cover;
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   box-shadow: 0 var(--space-1) 0 var(--glass-solid);

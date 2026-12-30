@@ -13,11 +13,21 @@ class StaticFiles(SimpleHTTPRequestHandler):
         pass
 
 
+def check_panorama(image):
+    expect(image).to_be_visible()
+    assert image.evaluate("""async img => {
+        await img.decode();
+        const {width, height} = img.getBoundingClientRect();
+        return img.naturalWidth === 960 && img.naturalHeight === 317 &&
+            Math.abs(width * 317 / 960 - height) < 1;
+    }""")
+
+
 def check_cover(screen, scroller, reduced):
     header = screen.locator('.test-feed__bar')
     image = scroller.locator('.material-cover__image')
     transparent = 'rgba(0, 0, 0, 0)'
-    expect(image).to_be_visible()
+    check_panorama(image)
     expect(header).to_have_css('background-color', transparent)
     expect(image).to_have_css('border-radius', '0px')
     assert abs(image.bounding_box()['y'] - header.bounding_box()['y']) < 1
@@ -38,7 +48,8 @@ def check_cover(screen, scroller, reduced):
         const bar = el.parentElement.querySelector('.test-feed__bar');
         const ctx = document.createElement('canvas').getContext('2d');
         const samples = [];
-        for (const gap of [72, 36, 16, 0, 36, edge]) {
+        const fade = Math.min(bar.offsetHeight, edge / 2);
+        for (const gap of [edge, Math.round(fade * .7), Math.round(fade * .3), 0, Math.round(fade * .7), edge]) {
             el.scrollTop = edge - gap;
             await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             ctx.clearRect(0, 0, 1, 1);
@@ -199,7 +210,7 @@ def check(page, base, task, reduced):
         expect(preview.locator('.material-cover')).to_have_count(0)
         assert full not in blind.evaluate('el => el.outerHTML')
     else:
-        expect(preview.locator('.material-cover__image')).to_be_visible()
+        check_panorama(preview.locator('.material-cover__image'))
     titles = preview.locator('.tf-entry-panel__title')
     expect(titles.first).to_contain_text('Сообщение для клиента')
     expect(titles.last).to_contain_text('Параметры')
