@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent, type MouseEvent, type WheelEvent } from 'react';
+import { useEffect, useRef, type PointerEvent, type MouseEvent, type WheelEvent } from 'react';
 
 interface Drag {
   id: number;
@@ -11,10 +11,28 @@ interface Drag {
 /** На ленте категорий жест прокручивает её, на сетке меняет режим.
  * Вертикальную прокрутку и инерцию на сенсорных экранах оставляем браузеру. */
 export function usePickerGesture(switchMode: (stickers: boolean) => void) {
+  const content = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag>();
   const moved = useRef(false);
 
+  useEffect(() => {
+    const node = content.current!;
+    // Если браузер начнёт инерционную прокрутку при смене режима,
+    // первое касание после свайпа уйдёт на её остановку.
+    const preventFling = (event: TouchEvent) => {
+      if (event.touches.length !== 1) {
+        drag.current = undefined;
+        return;
+      }
+      const start = drag.current;
+      if (event.cancelable && start && !start.strip && moved.current) event.preventDefault();
+    };
+    node.addEventListener('touchmove', preventFling, { passive: false });
+    return () => node.removeEventListener('touchmove', preventFling);
+  }, []);
+
   return {
+    ref: content,
     onPointerDownCapture(event: PointerEvent<HTMLDivElement>) {
       if (!event.isPrimary) return;
       moved.current = false;
