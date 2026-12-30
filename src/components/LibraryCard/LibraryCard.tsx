@@ -105,8 +105,10 @@ export function LibraryCard({ test, kind, layout, hasVariant, descriptions, favo
     },
     ...handlers,
   };
-  const heart = <FavoriteButton title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />;
-  const marks = (
+  const heart = (layout === 'list' || favorite) && (
+    <FavoriteButton title={test.title} favorite={favorite} disabled={selecting} onToggle={() => onFavoriteChange(!favorite)} />
+  );
+  const marks = (hasVariant || pin || heart) && (
     <span className="lib-card__marks">
       {hasVariant && <Variant className="lib-task-variant" role="img" aria-label="Есть свой вариант" />}
       {pin}
@@ -141,7 +143,7 @@ export function LibraryCard({ test, kind, layout, hasVariant, descriptions, favo
             {cover && coverBadge && <span className="lib-card__abbr">{coverBadge}</span>}
           </span>
           <span className="test-card__body">
-            <span className="test-card__title">{test.title}{'\u00a0'}{marks}</span>
+            <span className="test-card__title">{test.title}{marks && '\u00a0'}{marks}</span>
             {description && <span className="test-card__description">{description}</span>}
             <span className="lib-card__facts"><MaterialFacts kind={kind} item={test} details={details} /></span>
           </span>

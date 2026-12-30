@@ -48,10 +48,16 @@ def check(page, base, night):
         expect(page).to_have_url(base + 'settings/' + scope)
         expect(slider).to_be_visible()
         expect(prefs.locator('h1')).to_have_text(headings[scope])
-        assert prefs.locator('.prefs-sample').evaluate('''el => {
-            const box = el.getBoundingClientRect(), card = el.parentElement.getBoundingClientRect();
-            return box.left === card.left && box.right === card.right && box.bottom === card.bottom;
-        }''')
+        assert prefs.locator('.prefs-card > h2').evaluate_all('''headings => headings.every(h =>
+            h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom === 16
+        )''')
+        assert prefs.locator('.prefs-sample, .prefs-catalog > ul').evaluate_all('''els => els.every(el => {
+            const box = el.getBoundingClientRect(), card = el.closest('.prefs-card');
+            const bounds = card.getBoundingClientRect();
+            const controls = card.querySelector('.prefs-slider, .prefs-layout').getBoundingClientRect();
+            return [box.left - bounds.left, bounds.right - box.right, bounds.bottom - box.bottom,
+                    box.top - controls.bottom].every(gap => Math.abs(gap - 16) < 1);
+        })''')
         if scope != 'chats':
             title = 'Формат отображения ' + ('практики' if scope == 'tasks' else 'диагностики')
             expect(prefs.locator('.prefs-format h2')).to_have_text(title)
@@ -78,6 +84,7 @@ def check(page, base, night):
             choice.click()
             expect(choice).to_have_attribute('aria-pressed', 'true')
             expect(sample.locator('.avatar')).to_have_css('width', f'{diameter}px')
+            expect(sample.locator('.chat-item__button')).to_have_css('padding', '0px')
             expect(sample.locator('.chat-item__name')).to_have_css('font-size', f'{size + delta}px')
             expect(sample.locator('.chat-item__preview')).to_have_css('font-size', f'{size + delta - 2}px')
 
@@ -108,6 +115,7 @@ def check(page, base, night):
     expect(prefs.get_by_role('radio').nth(1)).to_be_checked()
     expect(prefs.locator('.prefs-layout button')).to_have_text(['Список', 'Плитка', 'Лента'])
     expect(prefs.locator('.prefs-format .lib-card__cover')).to_be_visible()
+    expect(prefs.locator('.prefs-format .lib-card__favorite')).to_have_count(0)
     expect(prefs.get_by_role('heading', name='Дополнительно')).to_be_visible()
     assert slider.bounding_box()['y'] == start
     expect(prefs.get_by_role('button', name='Увеличить текст')).to_be_disabled()
@@ -140,6 +148,8 @@ def check(page, base, night):
     columns = prefs.get_by_role('group', name='Количество рядов')
     expect(columns.get_by_role('button', name='3')).to_have_attribute('aria-pressed', 'true')
     expect(prefs.locator('.prefs-format .test-tile')).to_have_count(3)
+    expect(columns.get_by_role('button')).to_have_text(['', ''])
+    expect(prefs.locator('.prefs-format .lib-card__favorite')).to_have_count(0)
     expect(prefs.get_by_role('switch')).to_have_count(0)
     slider.press('End')
     expect(prefs.locator('.tf-hint').first).to_have_css('font-size', '22px')

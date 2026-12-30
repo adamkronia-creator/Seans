@@ -124,13 +124,28 @@ def check_list_sizes(page, base, theme):
             assert left['x'] + left['width'] <= right['x']
             if mode == 'Плитка':
                 assert abs(left['y'] + left['height']/2 - right['y'] - right['height']/2) < 1
+                assert current.evaluate('''tile => {
+                    const box = tile.getBoundingClientRect();
+                    const pin = tile.querySelector('.task-pin').getBoundingClientRect();
+                    const label = tile.querySelector('.test-tile__badge').getBoundingClientRect();
+                    const heart = tile.querySelector('.lib-card__favorite');
+                    const badge = parseFloat(getComputedStyle(heart, '::before').width);
+                    const right = box.right - heart.getBoundingClientRect().right + (heart.offsetWidth - badge)/2;
+                    return [pin.left - box.left, right, box.bottom - label.bottom].every(gap => Math.abs(gap - 8) < 1);
+                }''')
             else:
                 expect(current.locator('.lib-card__marks .lib-card__favorite')).to_be_visible()
                 assert left['width'] == right['width']
                 assert abs(right['x'] - left['x'] - left['width'] * 1.25) < 1
             favorite.click()
-            expect(favorite).to_have_attribute('aria-pressed', 'false')
-            favorite.click()
+            if mode == 'Список':
+                expect(favorite).to_have_attribute('aria-pressed', 'false')
+                favorite.click()
+            else:
+                expect(favorite).to_have_count(0)
+                current.locator('.test-tile, .catalog-row__open').click(button='right')
+                screen.get_by_role('button', name='Добавить в избранное', exact=True).click()
+                screen.get_by_role('button', name='Отменить выбор').click()
             expect(favorite).to_have_attribute('aria-pressed', 'true')
 
         item.locator('.catalog-row__open').click()

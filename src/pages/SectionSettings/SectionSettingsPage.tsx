@@ -74,12 +74,11 @@ function CatalogOptions({ scope, prefs }: CatalogProps) {
       <h2>{title}</h2>
       <div className="prefs-options" role="group" aria-label={title}>
         {tiles ? ([2, 3] as const).map(tileColumns => (
-          <button key={tileColumns} type="button" aria-pressed={prefs.tileColumns === tileColumns}
+          <button key={tileColumns} type="button" aria-label={`${tileColumns} плитки в ряду`} aria-pressed={prefs.tileColumns === tileColumns}
             onClick={() => updateSectionSettings(scope, { tileColumns })}>
             <span className="prefs-grid" style={{ gridTemplateColumns: `repeat(${tileColumns}, 1fr)` }} aria-hidden="true">
               {Array.from({ length: tileColumns ** 2 }, (_, i) => <i key={i} />)}
             </span>
-            {tileColumns}
           </button>
         )) : (Object.keys(avatarSizes) as AvatarSize[]).map(avatarSize => (
           <button key={avatarSize} type="button" aria-pressed={prefs.avatarSize === avatarSize}
