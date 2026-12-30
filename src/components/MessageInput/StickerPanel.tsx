@@ -51,7 +51,7 @@ export function StickerPanel({ send, query, manage, preview, setPreview }: {
       ))}
       <button className="pack-link" type="button" onClick={manage}>+ Наборы</button>
     </div>}
-    <div className="pack-list" ref={grid} {...(preview ? { inert: '' } : {})}>
+    <div className="pack-list" ref={grid} aria-hidden={!!preview || undefined} {...(preview ? { inert: '' } : {})}>
       {items.length > 0 ? <>
         <h3 className="emoji-panel__title">{query ? 'Результаты поиска' : active.title}</h3>
         <div className="sticker-grid" key={active?.id}>

@@ -648,6 +648,7 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
       {(docked || emojiOpen || closingEmoji) && (
         <div
           className={closingEmoji && !docked ? 'composer-picker composer-picker--closing' : 'composer-picker'}
+          aria-hidden={closingEmoji || undefined}
           {...(closingEmoji ? { inert: '' } : {})}
         >
           {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText}
