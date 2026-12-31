@@ -2,7 +2,7 @@ import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { packOrder, updatePacks, usePacks } from '../../data/emojiPacks';
 import { packCategories } from './emojiCategories';
 import { customEmoji, emojiPacks, type EmojiPackId } from '../../data/customEmoji';
-import { Switch } from '../Switch/Switch';
+import { Switch } from '../../components/Switch/Switch';
 import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import Close from '../../assets/icons/solar/close.svg?react';
 import { EmojiRenderer } from './EmojiRenderer';

@@ -171,7 +171,7 @@ export function EmojiPreview({ preview, title, close, pick }: {
     next.splice(index + delta, 0, value);
     updatePacks({ favorites: next });
   };
-  const art = <EmojiRenderer value={value} glyphClass="emoji-preview__glyph" label="" />;
+  const art = <EmojiRenderer value={value} size={192} glyphClass="emoji-preview__glyph" label="" />;
   if (preview.holding) return (
     <div ref={peek} {...{ popover: 'manual' }} className="emoji-peek">{art}<strong>{title}</strong></div>
   );

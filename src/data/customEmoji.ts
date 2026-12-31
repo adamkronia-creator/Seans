@@ -127,6 +127,14 @@ export function emojiRun(text: string): string[] | undefined {
   if (units && units.length <= 3 && units.every(isSingleEmoji)) return units;
 }
 
+// Полноразмерная картинка остаётся резервной и доступна для крупного просмотра.
+export function emojiSources(item: Emoji) {
+  if (item.format !== 'webp') return;
+  const file = item.src.split('/').pop();
+  return [...[64, 96, 128, 256].map(size =>
+    './media/clovlets/' + size + '/' + file + ' ' + size + 'w'), item.src + ' 512w'].join(', ');
+}
+
 /** Вставляем картинку как строчный элемент. При вставке закрытого для
  * правки span Chromium выносит его за границу последнего абзаца. */
 export function customEmojiNode(value: string) {
@@ -134,6 +142,11 @@ export function customEmojiNode(value: string) {
   if (!item) return;
   const image = document.createElement('img');
   image.className = 'composer__inline-emoji';
+  const variants = emojiSources(item);
+  if (variants) {
+    image.sizes = '24px';
+    image.srcset = variants;
+  }
   image.src = item.preview;
   image.alt = value;
   image.draggable = false;

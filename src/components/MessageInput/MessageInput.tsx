@@ -15,7 +15,7 @@ import { reducedMotion } from '../../utils/swipe';
 import { guardBack } from '../../router';
 import { useBackHandler } from '../../utils/backHandler';
 import { useLayer } from '../../utils/layer';
-import { EmojiPanel } from './EmojiPanel';
+import { EmojiPanel } from '../../features/emoji/EmojiPanel';
 import { IconClose, IconReply } from '../ChatParts/ChatIcons';
 import { IconAttach, IconEmoji, IconMicrophone } from '../icons';
 import { IconPenNew } from '../GroupUi/GroupIcons';

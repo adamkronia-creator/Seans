@@ -197,12 +197,12 @@ export function SwipePager({ index, pages, onIndexChange, onPosition, onDrag, ne
     if (!stableHeight) setLoaded((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
   }, [index, stableHeight]);
 
-  // Остальные дорисовываются по одной в простое, сначала ближайшие. Пока страницы движутся или их тянут, ждём
+  // В простое готовим только соседние страницы. Пока страницы движутся или их тянут, ждём
   useEffect(() => {
     if (stableHeight || !preload) return;
     let next = -1;
     for (let i = 0; i < pages.length; i += 1) {
-      if (!loaded.has(i) && i !== index && (next < 0 || Math.abs(i - index) < Math.abs(next - index))) next = i;
+      if (!loaded.has(i) && Math.abs(i - index) === 1) { next = i; break; }
     }
     if (next < 0) return;
     let timer = 0;

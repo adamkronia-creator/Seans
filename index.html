@@ -23,7 +23,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Сеанс" />
-    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./icon-192.png" type="image/png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Сеанс</title>
@@ -32,8 +32,8 @@
     <link data-start="font" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2" />
     <link data-start="tests" as="image" href="/src/assets/feed/smol.webp" />
     <link data-start="tasks" as="image" href="/src/assets/feed/evidence.webp" />
-    <link data-start="messages" as="image" href="/src/assets/avatars/maxim.jpg" />
-    <link data-start="messages" as="image" href="/src/assets/avatars/vera.jpg" />
+    <link data-start="messages" as="image" href="./media/avatars/maxim.webp" />
+    <link data-start="messages" as="image" href="./media/avatars/vera.webp" />
     <script>
       (() => {
         try {
@@ -74,6 +74,6 @@
         document.getElementById('root').append(content);
       })();
     </script>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/boot.ts"></script>
   </body>
 </html>

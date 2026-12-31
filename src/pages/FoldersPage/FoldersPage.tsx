@@ -23,7 +23,7 @@ import { useSwipeBack } from '../../utils/swipeBack';
 import '../FolderPage/FolderPage.css';
 import './FoldersPage.css';
 
-export const foldersPath = '/folders';
+
 
 const TEXTS: Record<FolderScope, { all: string; lead: string }> = {
   chats: { all: 'Все чаты', lead: 'Объединяйте чаты в сборники и переключайтесь между ними в диалогах.' },

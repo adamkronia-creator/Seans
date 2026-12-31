@@ -114,3 +114,16 @@
     animation: skeleton-pulse 950ms ease-in-out infinite alternate;
   }
 }
+
+.app__content.screen-error {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--page-gutter);
+  text-align: center;
+}
+.screen-error button {
+  color: var(--text-link);
+  padding: var(--space-3);
+}

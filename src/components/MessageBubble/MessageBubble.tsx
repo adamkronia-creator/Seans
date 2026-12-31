@@ -1,7 +1,7 @@
 import { customEmoji, customEmojiPattern, emojiRun } from '../../data/customEmoji';
-import { EmojiRenderer } from '../MessageInput/EmojiRenderer';
+import { EmojiRenderer } from '../../features/emoji/EmojiRenderer';
 import { materialCover } from '../../utils/materialArt';
-import { attachmentSource } from '../../data/chatSession';
+import { useAttachment } from '../../data/chatSession';
 import { ProseText } from '../Prose/ProseText';
 import Check from '../../assets/icons/solar/check.svg?react';
 import { MaterialFacts } from '../LibraryCard/MaterialFacts';
@@ -89,7 +89,7 @@ function highlightedLine(text: string, query: string, active: boolean) {
   if (customEmojiPattern.test(text)) {
     return text.split(customEmojiPattern).map((part, i) => {
       const item = customEmoji.get(part);
-      return item ? <EmojiRenderer key={i} className="bubble__inline-emoji" item={item} label={item.title} />
+      return item ? <EmojiRenderer key={i} className="bubble__inline-emoji" size={24} item={item} label={item.title} />
         : <span key={i}>{highlightPlain(part, query, active)}</span>;
     });
   }
@@ -121,9 +121,16 @@ const SWIPE_TRIGGER = 56;
 
 const fileSize = (n: number) => (n < 1024 ? `${n} Б` : n < 1024 * 1024 ? `${Math.round(n / 1024)} КБ` : `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} МБ`);
 
+function PhotoBlock({ url }: { url: string }) {
+  const src = useAttachment(url);
+  if (src === undefined) return <span aria-busy="true">Загрузка фото…</span>;
+  return src ? <img className="bubble__img" src={src} alt="Фото" draggable={false} /> : <span>Фото недоступно</span>;
+}
+
 /** Файл в сообщении: значок, название, размер; нажатие на значок скачивает */
 function FileBlock({ file }: { file: NonNullable<Message['file']> }) {
-  const url = attachmentSource(file.url);
+  const url = useAttachment(file.url);
+  if (url === undefined) return <span aria-busy="true">{file.name}</span>;
   if (url === null) return <span>{file.name} · Файл недоступен</span>;
   if (file.audio) return <audio controls preload="metadata" className="bubble__voice" src={url} aria-label={file.name} />;
   const download = () => {
@@ -641,7 +648,6 @@ export function MessageBubble({
 
   // Фото: пузырь по размеру картинки с узкой каймой, подпись под ней; внизу плашка реакций слева и время справа
   if (message.image) {
-    const src = attachmentSource(message.image);
     return (
       <li
         {...common}
@@ -650,7 +656,7 @@ export function MessageBubble({
         {swipeHint}
         {authorFace}
         {message.forwarded && <span className="bubble__fwd bubble__fwd--photo">Переслано от {message.forwarded}</span>}
-        {src ? <img className="bubble__img" src={src} alt="Фото" draggable={false} /> : <span>Фото недоступно</span>}
+        <PhotoBlock url={message.image} />
         {message.text && (
           <p className="bubble__caption">
             <Highlighted text={message.text} query={query} active={activeMatch} />
@@ -684,7 +690,7 @@ export function MessageBubble({
       {message.forwarded && <span className="bubble__fwd">Переслано от {message.forwarded}</span>}
       {message.file && <FileBlock file={message.file} />}
       {run ? <div className="bubble__emoji-run" data-count={run.length}>
-        {run.map((value, i) => <EmojiRenderer key={i} value={value} glyphClass="bubble__single-emoji" />)}
+        {run.map((value, i) => <EmojiRenderer key={i} value={value} size={run.length === 1 ? 144 : run.length === 2 ? 64 : 48} glyphClass="bubble__single-emoji" />)}
       </div>
         : <Highlighted text={message.text} query={query} active={activeMatch} />}
       {(hasReaction || commentsOn) && (

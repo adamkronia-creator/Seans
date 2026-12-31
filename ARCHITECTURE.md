@@ -4,20 +4,24 @@
 
 | Что меняется | С чего начать | Связанные данные и логика |
 | --- | --- | --- |
-| Запуск, глобальные стили | `main.tsx`, `App.tsx` | `utils/appearance.ts`, `data/sectionSettings.ts` |
+| Запуск, глобальные стили | `boot.ts`, `main.tsx`, `App.tsx` | `utils/appearance.ts`, `data/sectionSettings.ts` |
 | Маршруты и возврат | `router.ts`, `components/TabBar/` | `utils/backHandler.ts`, `utils/swipeBack.ts` |
 | Список чатов, архив, папки | `pages/MessagesPage/`, `ArchivePage/`, `FoldersPage/`, `FolderPage/` | `data/chatStore.ts`, `data/folders.ts` |
 | Переписка и меню | `pages/ChatPage/ChatPage.tsx`, `MessageMenu.tsx`, `components/MessageBubble/` | `data/messages.ts`, `data/chatSession.ts`, `data/chatTabs.ts` |
 | Поле сообщения, клавиатура | `components/MessageInput/MessageInput.tsx`, `composerViewport.ts` | `emojiEditing.ts`, `utils/insertEmoji.ts` |
-| Эмодзи | В `components/MessageInput/` см. `EmojiPanel.tsx`, `EmojiButton.tsx`, `EmojiRenderer.tsx`, `PackManager.tsx`, `emojiSearch.ts` | В `data/` см. `customEmoji.ts`, `emojiPacks.ts`, `clovlets.ts`, `emojiTopics.ts`. Изображения в `public/packs/` от корня проекта |
+| Эмодзи | В `features/emoji/` см. `Picker.tsx`, `EmojiList.tsx`, `EmojiGrid.tsx`, `EmojiRenderer.tsx`, `frames.worker.ts` и `search.worker.ts` | В `data/` см. `customEmoji.ts`, `emojiPacks.ts`, `clovlets.ts`, `emojiTopics.ts`. Изображения в `public/packs/` от корня проекта |
 | Группы, каналы, приглашения | `pages/GroupPages/`, `components/GroupUi/LinkTools.tsx` | `data/groups.ts`, `data/comments.ts` |
 | Профиль, контакты, фото | `pages/ProfilePage/`, `ContactPage/`, `PersonProfilePage/`, `PhotosPage/` | `data/profile.ts`, `data/contacts.ts`, `data/photoDb.ts` |
 | Библиотека и фильтры | `pages/LibraryPage/`, `components/LibraryFilters/` | `data/libraryQuery.ts`, `data/libraryMeta.ts`, `utils/searchIndex.ts` |
-| Бланки и задания | В `components/TestSettings/` см. `TestBlank.tsx`, `TaskForm.tsx`, `TaskFields.tsx` | `data/taskValues.ts`, `data/taskContent.ts`, `data/testBlank.ts` |
+| Бланки и задания | В `components/TestSettings/` см. `TestBlank.tsx`, `TaskForm.tsx`, `TaskFields.tsx` | `data/taskValues.ts`, `data/taskContent.ts`, `content/tasks/`, `data/testBlank.ts` |
 | Результаты и дневники | `components/ChatTests/`, `components/ChatCase/` | `data/clientStore.ts`, `data/taskJournal.ts`, `data/journalStorage.ts` |
-| Шкалы и заключения | `data/testScoring.ts`, отдельные `*Scoring.ts` | `data/conclusions.ts`, [источники и границы интерпретации](docs/test-interpretations.md) |
+| Шкалы и заключения | `data/testScoring.ts`, отдельные `*Scoring.ts` | `data/conclusions.ts`, `content/interpretations/`, [источники и границы интерпретации](docs/test-interpretations.md) |
 
 ## Связи, которые легко пропустить
+
+- `boot.ts` восстанавливает большие записи вкладки до загрузки `main.tsx`. Синхронный журнал обслуживают `data/chatSession.ts` и `shared/storage/sessionVault.ts`.
+- `scripts/media.mjs` формирует версии WebP для сетки и списка чатов. За пользовательские загрузки отвечают `components/CropSheet/` и `utils/imageResize.ts`.
+- `scripts/offline.mjs` добавляет к `src/app/service-worker.js` список публичных ресурсов сборки. В Cache Storage можно класть только файлы из этого списка.
 
 - Маршрут читается из хеша URL. Для переходов используй `navigate`, для возврата — `goBack`. Временные окна могут регистрировать `guardBack`. Проверяй аппаратную кнопку возврата и Escape.
 - Переписки и разовые результаты привязаны к вкладке. Постоянные назначения и записи журнала переживают перезагрузку. При изменении сохранения проверь чтение старых данных и конфликт двух вкладок. Фотографии хранятся в IndexedDB.

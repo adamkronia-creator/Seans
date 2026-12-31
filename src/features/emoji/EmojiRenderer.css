@@ -1,0 +1,18 @@
+.emoji-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.emoji-vector { position: relative; }
+.emoji-vector > :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.emoji-vector:has(canvas[data-ready]) > img { opacity: 0; }

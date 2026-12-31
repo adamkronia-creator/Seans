@@ -8,7 +8,7 @@ async function fileOf(id: string, fulls: Record<string, string>, thumbs: Record<
   if (!url) return null;
   try {
     const blob = await (await fetch(url)).blob();
-    return new File([blob], name, { type: blob.type || 'image/jpeg' });
+    return new File([blob], name + '.' + extOf(blob.type), { type: blob.type || 'image/jpeg' });
   } catch {
     return null;
   }
@@ -39,7 +39,7 @@ export async function downloadPhotos(ids: string[], fulls: Record<string, string
 export async function sharePhotos(ids: string[], fulls: Record<string, string>, thumbs: Record<string, string>): Promise<boolean> {
   const files: File[] = [];
   for (const id of ids) {
-    const file = await fileOf(id, fulls, thumbs, `seans-${id}.jpg`);
+    const file = await fileOf(id, fulls, thumbs, `seans-${id}`);
     if (file) files.push(file);
   }
   const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };

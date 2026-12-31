@@ -1,41 +1,50 @@
+import { ScreenBoundary } from './app/ScreenBoundary';
 import { ActivityReminder } from './components/TestSettings/ActivitySchedule';
 import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TabBar, type TabId } from './components/TabBar/TabBar';
 import { reducedMotion } from './utils/swipe';
 import { registerTabSwitch } from './utils/tabNav';
-import { ChatPage } from './pages/ChatPage/ChatPage';
-import { ChatJournalScreen, ChatResultScreen, ChatSentTestScreen, ChatTaskScreen, ChatTestScreen } from './pages/ChatPage/ChatScreens';
-import { ChatCommentsPage } from './pages/ChatPage/ChatCommentsPage';
-import { ChatTabsPage } from './pages/ChatTabsPage/ChatTabsPage';
-import { ContactPage } from './pages/ContactPage/ContactPage';
-import { EventsPage } from './pages/EventsPage/EventsPage';
-import { FolderPage } from './pages/FolderPage/FolderPage';
-import { FoldersPage, foldersPath } from './pages/FoldersPage/FoldersPage';
-import { PersonProfilePage } from './pages/PersonProfilePage/PersonProfilePage';
-import { ProfileEditPage } from './pages/ProfilePage/ProfileEdit';
-import { PhotoGallery } from './pages/PhotosPage/PhotoGallery';
-import { PhotosPage } from './pages/PhotosPage/PhotosPage';
-import { StoryArchive } from './pages/PhotosPage/StoryArchive';
-import { ProfilePage } from './pages/ProfilePage/ProfilePage';
-import { TasksPage } from './pages/TasksPage/TasksPage';
-import { TestsPage } from './pages/TestsPage/TestsPage';
-import { SharedTaskVariantScreen } from './components/TestSettings/SharedTaskVariantScreen';
 import { TaskSettings } from './components/TestSettings/TaskSettingsLazy';
 import { TestSettings } from './components/TestSettings/TestSettingsLazy';
 import { getChat } from './data/chatStore';
 import { getFolder, type FolderScope } from './data/folders';
 import { findLibraryTask, LIBRARY } from './data/library';
 import { FAVORITES_CHAT } from './data/selfTest';
-import { ArchivePage } from './pages/ArchivePage/ArchivePage';
 import { MessagesPage } from './pages/MessagesPage/MessagesPage';
-import { NewChatPage, type NewStep } from './pages/NewChatPage/NewChatPage';
-import { GroupScreen, groupParentOf, groupSubOf } from './pages/GroupPages/GroupRoute';
-import { JoinPage } from './pages/GroupPages/JoinPage';
 import { goBack, keepTabbarOnNextShow, navigate, tabForPath, useRoute, type DocumentPanel } from './router';
 import { useEdgeBack } from './utils/edgeBack';
 import { LayerContext, type TabAction } from './utils/layer';
 import type { TransitionKind } from './utils/transition';
 
+import { groupParentOf, groupSubOf } from './pages/GroupPages/paths';
+import { type NewStep } from './pages/NewChatPage/NewChatPage';
+
+const foldersPath = '/folders';
+const ChatPage = lazy(() => import('./pages/ChatPage/ChatPage').then(m => ({ default: m.ChatPage })));
+const ChatJournalScreen = lazy(() => import('./pages/ChatPage/ChatScreens').then(m => ({ default: m.ChatJournalScreen })));
+const ChatResultScreen = lazy(() => import('./pages/ChatPage/ChatScreens').then(m => ({ default: m.ChatResultScreen })));
+const ChatSentTestScreen = lazy(() => import('./pages/ChatPage/ChatScreens').then(m => ({ default: m.ChatSentTestScreen })));
+const ChatTaskScreen = lazy(() => import('./pages/ChatPage/ChatScreens').then(m => ({ default: m.ChatTaskScreen })));
+const ChatTestScreen = lazy(() => import('./pages/ChatPage/ChatScreens').then(m => ({ default: m.ChatTestScreen })));
+const ChatCommentsPage = lazy(() => import('./pages/ChatPage/ChatCommentsPage').then(m => ({ default: m.ChatCommentsPage })));
+const ChatTabsPage = lazy(() => import('./pages/ChatTabsPage/ChatTabsPage').then(m => ({ default: m.ChatTabsPage })));
+const ContactPage = lazy(() => import('./pages/ContactPage/ContactPage').then(m => ({ default: m.ContactPage })));
+const EventsPage = lazy(() => import('./pages/EventsPage/EventsPage').then(m => ({ default: m.EventsPage })));
+const FolderPage = lazy(() => import('./pages/FolderPage/FolderPage').then(m => ({ default: m.FolderPage })));
+const FoldersPage = lazy(() => import('./pages/FoldersPage/FoldersPage').then(m => ({ default: m.FoldersPage })));
+const PersonProfilePage = lazy(() => import('./pages/PersonProfilePage/PersonProfilePage').then(m => ({ default: m.PersonProfilePage })));
+const ProfileEditPage = lazy(() => import('./pages/ProfilePage/ProfileEdit').then(m => ({ default: m.ProfileEditPage })));
+const PhotoGallery = lazy(() => import('./pages/PhotosPage/PhotoGallery').then(m => ({ default: m.PhotoGallery })));
+const PhotosPage = lazy(() => import('./pages/PhotosPage/PhotosPage').then(m => ({ default: m.PhotosPage })));
+const StoryArchive = lazy(() => import('./pages/PhotosPage/StoryArchive').then(m => ({ default: m.StoryArchive })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage/ProfilePage').then(m => ({ default: m.ProfilePage })));
+const TasksPage = lazy(() => import('./pages/TasksPage/TasksPage').then(m => ({ default: m.TasksPage })));
+const TestsPage = lazy(() => import('./pages/TestsPage/TestsPage').then(m => ({ default: m.TestsPage })));
+const SharedTaskVariantScreen = lazy(() => import('./components/TestSettings/SharedTaskVariantScreen').then(m => ({ default: m.SharedTaskVariantScreen })));
+const ArchivePage = lazy(() => import('./pages/ArchivePage/ArchivePage').then(m => ({ default: m.ArchivePage })));
+const NewChatPage = lazy(() => import('./pages/NewChatPage/NewChatPage').then(m => ({ default: m.NewChatPage })));
+const GroupScreen = lazy(() => import('./pages/GroupPages/GroupRoute').then(m => ({ default: m.GroupScreen })));
+const JoinPage = lazy(() => import('./pages/GroupPages/JoinPage').then(m => ({ default: m.JoinPage })));
 const SectionSettingsPage = lazy(() => import('./pages/SectionSettings/SectionSettingsPage'));
 function settingsSection(path: string) {
   return /^\/settings\/(tests|tasks|chats)$/.exec(path)?.[1] as FolderScope | undefined;
@@ -480,7 +489,7 @@ export default function App() {
       <ActivityReminder />
       {layers.map(({ screen, top: onTop }) => (
         <Layer key={screen.key} top={onTop} pm={screen.pm} panel={onTop ? panel : prevPanel}>
-          {screen.node}
+          <ScreenBoundary>{screen.node}</ScreenBoundary>
         </Layer>
       ))}
     </div>

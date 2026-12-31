@@ -1,13 +1,13 @@
 /*
  * Фото из телефона весят 3–10 МБ и раскрываются в десятки мегабайт памяти. Перед сохранением снимок уменьшается:
  * «full» — до FULL_SIDE по длинной стороне (хватает и для просмотра, и для обложки на экране с плотностью 3),
- * «thumb» — до THUMB_SIDE (сетка и аватар). Поворот по данным камеры (EXIF) применяется, прозрачность заливается белым.
+ * «thumb» — до THUMB_SIDE (сетка и аватар). Поворот по данным камеры (EXIF) применяется, прозрачность сохраняется.
  */
 
 const FULL_SIDE = 1600;
-const FULL_QUALITY = 0.85;
+const FULL_QUALITY = 0.92;
 const THUMB_SIDE = 480;
-const THUMB_QUALITY = 0.8;
+const THUMB_QUALITY = 0.88;
 
 interface PreparedImage {
   thumb: Blob;
@@ -44,7 +44,11 @@ async function decode(file: Blob): Promise<Decoded> {
 
 function toBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Не удалось сжать снимок'))), 'image/jpeg', quality);
+    // При отсутствии кодека браузер возвращает PNG. MIME берём из самого Blob.
+    canvas.toBlob(blob => {
+      if (blob) return resolve(blob);
+      canvas.toBlob(png => png ? resolve(png) : reject(new Error('Не удалось сжать снимок')), 'image/png');
+    }, 'image/webp', quality);
   });
 }
 
@@ -56,8 +60,6 @@ function draw(source: CanvasImageSource, width: number, height: number, maxSide:
   canvas.height = Math.max(1, Math.round(height * scale));
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Холст недоступен');
-  context.fillStyle = '#fff';
-  context.fillRect(0, 0, canvas.width, canvas.height);
   context.imageSmoothingQuality = 'high';
   context.drawImage(source, 0, 0, canvas.width, canvas.height);
   return canvas;
@@ -78,7 +80,7 @@ export async function prepareImage(file: Blob): Promise<PreparedImage> {
 }
 
 /**
- * Квадратное фото для аватарки группы или канала: середина снимка, не больше side по стороне, JPEG в адресе data:
+ * Квадратное фото для аватарки группы или канала: середина снимка, не больше side по стороне, WebP или PNG в адресе data:
  * (ровно так фото лежит в чатах и профиле, отдельного хранилища для него не нужно). Бросает ошибку, если файл не картинка.
  */
 export async function squareAvatar(file: Blob, side = 256): Promise<string> {
@@ -90,11 +92,9 @@ export async function squareAvatar(file: Blob, side = 256): Promise<string> {
     canvas.height = side;
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Холст недоступен');
-    context.fillStyle = '#fff';
-    context.fillRect(0, 0, side, side);
     context.imageSmoothingQuality = 'high';
     context.drawImage(image.source, (image.width - crop) / 2, (image.height - crop) / 2, crop, crop, 0, 0, side, side);
-    return canvas.toDataURL('image/jpeg', 0.85);
+    return canvas.toDataURL('image/webp', 0.92);
   } finally {
     image.close();
   }

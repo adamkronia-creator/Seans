@@ -21,7 +21,7 @@ import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
 import { ProseInput } from '../Prose/ProseInput';
 import { Frame } from '../Frame/Frame';
 import { IconEmoji } from '../icons';
-import { EmojiPanel } from '../MessageInput/EmojiPanel';
+import { EmojiPanel } from '../../features/emoji/EmojiPanel';
 import { IconCamera, IconCheck } from '../Profile/ProfileIcons';
 import { SearchField } from '../SearchField/SearchField';
 import '../Switch/Switch.css';

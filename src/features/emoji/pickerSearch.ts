@@ -51,11 +51,3 @@ export function watchPickerSearch(input: HTMLInputElement) {
     panel.style.removeProperty('--picker-lift');
   };
 }
-
-// Один порядок обработки слов и разделителей для обоих режимов.
-export function searchTerms(query: string) {
-  return query.split(/[\s\p{P}]+/u).filter(Boolean);
-}
-export function normalizeSearch(text: string) {
-  return text.toLowerCase().replace(/ё/g, 'е');
-}

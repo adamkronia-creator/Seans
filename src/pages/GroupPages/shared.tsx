@@ -7,8 +7,8 @@ import { ME, contactOf, firstNameOf, gendered, nameOf } from '../../data/contact
 import { canManage, can, memberOf, removeMember, silenceMember, type GroupInfo, type Member } from '../../data/groups';
 import { navigate } from '../../router';
 
-/** Адрес страницы группы или канала: /chat/<чат>/g и дальше раздел */
-export const gPath = (chatId: string, sub = ''): string => `/chat/${chatId}/g${sub ? `/${sub}` : ''}`;
+import { gPath } from './paths';
+export { gPath };
 
 /** Метка роли рядом с именем: владелец, администратор (со своей подписью, если она есть) */
 export function rolePills(m: Member): ReactNode {

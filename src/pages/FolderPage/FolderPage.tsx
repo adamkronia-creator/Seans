@@ -15,7 +15,7 @@ import { Badge } from '../../components/Badge/Badge';
 import { TONES } from '../../data/tones';
 import { IconClose } from '../../components/ChatParts/ChatIcons';
 import { IconEmoji } from '../../components/icons';
-import { EmojiPanel } from '../../components/MessageInput/EmojiPanel';
+import { EmojiPanel } from '../../features/emoji/EmojiPanel';
 import { IconCheck, IconPlusLine } from '../../components/Profile/ProfileIcons';
 import { FolderRemoval } from '../../components/FolderMenu/FolderRemoval';
 import { recipientStatus } from '../../data/contacts';

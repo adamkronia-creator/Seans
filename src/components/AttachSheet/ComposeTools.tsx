@@ -72,6 +72,15 @@ export function Replies({ onClose, insert }: Close & { insert: (text: string) =>
   </Frame>;
 }
 
+function voiceRecorder(stream: MediaStream) {
+  for (const mimeType of ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus']) {
+    if (!MediaRecorder.isTypeSupported?.(mimeType)) continue;
+    try { return new MediaRecorder(stream, { mimeType }); }
+    catch { /* Конкретное устройство может не поддерживать выбранный кодек. */ }
+  }
+  return new MediaRecorder(stream);
+}
+
 export function VoiceCapture({ onClose, review }: Close & { review: (file: File) => void }) {
   const recorder = useRef<MediaRecorder>();
   const alive = useRef(true);
@@ -96,7 +105,7 @@ export function VoiceCapture({ onClose, review }: Close & { review: (file: File)
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!alive.current) return stream.getTracks().forEach(t => t.stop());
-      const rec = recorder.current = new MediaRecorder(stream);
+      const rec = recorder.current = voiceRecorder(stream);
       const chunks: Blob[] = [];
       rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
       rec.onstop = () => {

@@ -4,7 +4,7 @@ import './CropSheet.css';
 
 /*
  * Кадрирование аватарки при загрузке: фото лежит под круглым окном, его двигают пальцем, масштабируют щипком, колесом или ползунком.
- * Результат — квадрат 512×512 (JPEG): круг вырезает уже сама аватарка.
+ * Результат — квадрат 512×512 (промежуточный PNG без повторного сжатия с потерями): круг вырезает уже сама аватарка.
  */
 
 const OUT = 512;
@@ -120,14 +120,15 @@ export function CropSheet({ file, title = 'Кадрирование', initial, o
     canvas.width = OUT;
     canvas.height = OUT;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return onError?.();
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, center.x - visible / 2, center.y - visible / 2, visible, visible, 0, 0, OUT, OUT);
     canvas.toBlob(
       (blob) => {
-        if (blob) onDone(new File([blob], 'avatar.jpg', { type: 'image/jpeg' }), { x: center.x / size.w, y: center.y / size.h, zoom });
+        if (!blob) return onError?.();
+        onDone(new File([blob], 'avatar.png', { type: blob.type }), { x: center.x / size.w, y: center.y / size.h, zoom });
       },
-      'image/jpeg',
-      0.9,
+      'image/png',
     );
   };
 

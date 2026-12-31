@@ -8,7 +8,7 @@ import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { prepareReaction } from './reactionMotion';
 import { useChatHistory } from './useChatHistory';
 import { chatDayLabel } from '../../data/groupFormat';
-import { Fragment, lazy, Suspense, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { channelOf, countIn, useCommentsStore } from '../../data/comments';
@@ -21,7 +21,7 @@ import { SearchField } from '../../components/SearchField/SearchField';
 import { IconSearch } from '../../components/icons';
 import { ScreenSkeleton } from '../../components/Skeleton/Skeleton';
 import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
-import { useChatTabs, tabOptions, type SectionId, type CaseKind, type StandardTab } from '../../data/chatTabs';
+import { useChatTabs, tabOptions, type SectionId } from '../../data/chatTabs';
 import { SECTION_GROUP, SECTION_ICON, SECTION_LABEL } from './chatSections';
 import { Collapse } from '../../components/Collapse/Collapse';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
@@ -44,10 +44,8 @@ import { ForwardSheet } from '../../components/ForwardSheet/ForwardSheet';
 import { addNote, addSection, cancelPermanent, deleteItems, deleteNotes, deleteSections, itemsWithStatus, useClientData } from '../../data/clientStore';
 import type { Message } from '../../data/messages';
 import { findLibraryTask, LIBRARY } from '../../data/library';
-import { findClientTaskResult } from '../../data/clientTaskResults';
 import { findTaskResult } from '../../data/selfTask';
-import { clientResultId, clientResultPath, linkedResultId } from '../../data/resultLinks';
-import { hasTaskSettings } from '../../data/taskValues';
+import { linkedResultId } from '../../data/resultLinks';
 import { goBack, goBackBy, guardBack, navigate } from '../../router';
 import { IconPinned } from '../../components/FolderMenu/FolderIcons';
 import { useBackHandler } from '../../utils/backHandler';
@@ -55,14 +53,7 @@ import { copyText } from '../../utils/clipboard';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { MessageMenu, FULL_PERMS, hasMenu, type MenuPerms } from './MessageMenu';
 import './ChatPage.css';
-
-// Переписка открывается без бланков, расчётов и шкал. Их подключают только вкладки с результатами.
-const loadActivities = () => import('../../components/ChatTests/ChatTests');
-const ChatTests = lazy(() => loadActivities().then(m => ({ default: m.ChatTests })));
-const ChatTasks = lazy(() => loadActivities().then(m => ({ default: m.ChatTasks })));
-const SelfTests = lazy(() => loadActivities().then(m => ({ default: m.SelfTests })));
-const SelfTasks = lazy(() => loadActivities().then(m => ({ default: m.SelfTasks })));
-const ChatHistory = lazy(() => import('../../components/ChatHistory/ChatHistory').then(m => ({ default: m.ChatHistory })));
+import { SectionPage } from './SectionPage';
 
 // Разделы карточки собеседника; при открытии чата виден «Диалог». Порядок и видимость вкладок настраивает пользователь (data/chatTabs.ts)
 
@@ -103,57 +94,6 @@ function feedBounds(list: HTMLElement | null) {
 
 /** Текст плашки закреплённого: сообщение одной строкой, у карточки — её вид */
 const pinPreview = (m: Message) => (m.test ? 'Тест' : m.task ? 'Задание' : m.text.replace(/\s*\n\s*/g, ' '));
-
-interface SectionPageProps {
-  id: Exclude<StandardTab, 'messages' | CaseKind>;
-  chatId: string;
-  /** Чат «Избранное»: вместо тестов клиента показываются свои */
-  favorites: boolean;
-  hasClientData: boolean;
-  /** Выбранные карточки заметок или сведений (null — выбора нет) и отметка карточки */
-  picked: string[] | null;
-  onPick: (id: string) => void;
-  onCardMenu: (id: string, opener: HTMLButtonElement) => void;
-  /** Напомнить клиенту о тестах или заданиях, которые ждут ответа */
-  onRemind: (kind: 'test' | 'task', items: PsyTest[]) => void;
-}
-
-const SectionPage = memo(function SectionPage({ id, chatId, favorites, hasClientData, picked, onPick, onCardMenu, onRemind }: SectionPageProps) {
-  return (
-    <>
-      {id === 'tests' &&
-        (favorites ? (
-          <SelfTests onOpen={(resultId) => navigate(`/chat/${chatId}/result/${resultId}`)} />
-        ) : (
-          <ChatTests
-            selected={picked}
-            onPick={onPick}
-            onCardMenu={onCardMenu}
-            onRemind={(items) => onRemind('test', items)}
-            hasData={hasClientData}
-            onOpenTest={(testId) => navigate(`/chat/${chatId}/tests/${testId}`)}
-            onOpenResult={(resultId) => navigate(clientResultPath(chatId, resultId))}
-          />
-        ))}
-      {id === 'tasks' &&
-        (favorites ? (
-          <SelfTasks chatId={chatId} onOpen={(resultId) => navigate(`/chat/${chatId}/result/${resultId}`)} />
-        ) : (
-          <ChatTasks
-            chatId={chatId}
-            selected={picked}
-            onPick={onPick}
-            onCardMenu={onCardMenu}
-            onRemind={(items) => onRemind('task', items)}
-            hasData={hasClientData}
-            onOpenTask={(taskId) => hasTaskSettings(taskId) && navigate(`/chat/${chatId}/tasks/${taskId}`)}
-            onOpenResult={(taskId) => findClientTaskResult(clientResultId(chatId, taskId)) && navigate(clientResultPath(chatId, taskId))}
-          />
-        ))}
-      {id === 'library' && <ChatHistory chatId={chatId} hasData={hasClientData} />}
-    </>
-  );
-});
 
 interface ChatPageProps {
   openHistory?: boolean;
@@ -1099,7 +1039,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       </header>
 
       <div className="chat-wallpaper">
-        <SwipePager index={index} preload={!docked} pages={pages} onIndexChange={(i) => setSection(sections[i].id)} />
+        <SwipePager index={index} preload={false} pages={pages} onIndexChange={(i) => setSection(sections[i].id)} />
       </div>
       {(section === 'tests' || section === 'tasks' || section === 'library') && (
         <TabBar active="messages" onChange={onAppTabChange} />

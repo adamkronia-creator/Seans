@@ -5,7 +5,7 @@ import { useDictation } from '../../utils/useDictation';
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { endOfInput, ProseInput, readProse } from '../Prose/ProseInput';
 import { Frame } from '../Frame/Frame';
-import { EmojiPanel } from '../MessageInput/EmojiPanel';
+import { EmojiPanel } from '../../features/emoji/EmojiPanel';
 import { IconEmoji, IconTestMic } from '../icons';
 
 interface DiaryAnswerProps {

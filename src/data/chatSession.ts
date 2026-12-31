@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from 'react';
+import { readText, writeText, storedFile, saveFile } from '../shared/storage/sessionVault';
+import { useEffect, useSyncExternalStore } from 'react';
 import { linkedResultId } from './resultLinks';
 import type { Chat } from './chats';
 import type { MessageGroup } from './messages';
@@ -6,13 +7,12 @@ import type { MessageGroup } from './messages';
 // Данные прототипа ограничены вкладкой. Отказ хранилища не должен блокировать ввод.
 const prefix = 'seans-dialog-v1:';
 function read<T>(key: string, fallback: T): T {
-  try { return JSON.parse(sessionStorage.getItem(prefix + key) ?? 'null') ?? fallback; }
+  try { return JSON.parse(readText(prefix + key) ?? 'null') ?? fallback; }
   catch { return fallback; }
 }
 function write(key: string, value: unknown, keepPrevious = false) {
   try {
-    if (value) sessionStorage.setItem(prefix + key, JSON.stringify(value));
-    else sessionStorage.removeItem(prefix + key);
+    writeText(prefix + key, value ? JSON.stringify(value) : null);
     return true;
   } catch {
     // У бланков не восстанавливаем старые ответы. Для переписки оставляем
@@ -69,10 +69,31 @@ export function createAttachmentUrl(file: Blob) {
   return url;
 }
 
-export function attachmentSource(url: string) {
-  if (!url.startsWith('blob:') || localFiles.has(url)) return url;
-  if (!restoredFiles.has(url)) restoredFiles.set(url, read<string | null>('media:' + url, null));
-  return restoredFiles.get(url) ?? null;
+const loading = new Set<string>();
+const filesChanged = new Set<() => void>();
+function subscribeFile(change: () => void) {
+  filesChanged.add(change);
+  return () => { filesChanged.delete(change); };
+}
+
+export function useAttachment(url: string) {
+  const local = !url.startsWith('blob:') || localFiles.has(url);
+  const source = useSyncExternalStore(subscribeFile, () => local ? url : restoredFiles.get(url));
+  useEffect(() => {
+    if (source !== undefined || loading.has(url)) return;
+    loading.add(url);
+    const key = 'media:' + url;
+    const finish = (result: string | null) => {
+      loading.delete(url);
+      if (referenced(url)) restoredFiles.set(url, result);
+      else if (result?.startsWith('blob:')) URL.revokeObjectURL(result);
+      filesChanged.forEach(change => change());
+    };
+    const blob = storedFile(prefix + key);
+    if (blob) void blob.then(file => finish(URL.createObjectURL(file)), () => finish(null));
+    else finish(read<string | null>(key, null)); // Старый data: или вкладка без IndexedDB.
+  }, [source, url]);
+  return source;
 }
 
 function referenced(url: string) {
@@ -84,6 +105,15 @@ function referenced(url: string) {
 // квоту sessionStorage (5 МиБ). Вкладка продолжает показывать сам файл.
 const readFailed = Symbol('media');
 function saveAttachment(url: string, file: Blob) {
+  const key = 'media:' + url;
+  void saveFile(prefix + key, file, () => referenced(url)).then(() => {
+    if (pending.delete(key)) saveListeners.forEach(fn => fn());
+  }, () => {
+    if (referenced(url)) saveLegacyAttachment(url, file);
+  });
+}
+
+function saveLegacyAttachment(url: string, file: Blob) {
   const key = 'media:' + url;
   const failed = () => {
     if (!referenced(url)) return;
@@ -114,6 +144,8 @@ function trackAttachments(id: string, groups: MessageGroup[]) {
   before?.forEach(url => {
     if (referenced(url)) return;
     writeDialog('media:' + url, null);
+    const restored = restoredFiles.get(url);
+    if (restored?.startsWith('blob:')) URL.revokeObjectURL(restored);
     restoredFiles.delete(url);
   });
 }

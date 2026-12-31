@@ -36,16 +36,17 @@ def compare(before, after):
 
 
 async def cold_start(browser, url, tab, width, motion):
-    page = await browser.new_page(viewport={'width': width, 'height': 740}, has_touch=True,
+    # page.route должен управлять задержками ответов. С кэшем проверяем отдельно в test-optimized.py.
+    page = await browser.new_page(service_workers='block', viewport={'width': width, 'height': 740}, has_touch=True,
                                   is_mobile=True, reduced_motion=motion)
     scripts = set()
     page.on('request', lambda req: scripts.add(Path(urlparse(req.url).path).name) if req.resource_type == 'script' else None)
     page.set_default_timeout(12000)
     await page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
     app = await hold(page, '**/assets/index-*.js')
-    settings = await hold(page, '**/assets/*Settings-*.js')
+    settings = await hold(page, '**/assets/{Task,Test}Settings-*.js')
     chats = tab == 'messages'
-    images = await hold(page, '**/assets/*.jpg' if chats else '**/assets/*.webp')
+    images = await hold(page, '**/media/avatars/*.webp' if chats else '**/assets/*.webp')
     if width == 390:
         await page.add_init_script(f"history.replaceState({{rootTab: '{tab}'}}, '')")
     await page.goto(url if chats or width == 390 else url + tab + '/', wait_until='commit')

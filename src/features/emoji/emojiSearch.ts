@@ -1,9 +1,9 @@
 import { customEmoji, emojiPacks, type EmojiPackId } from '../../data/customEmoji';
 import { baseEmoji, withTone } from '../../data/emojiVariants';
-import keywords from '../../data/emojiKeywords.json';
+import system from './systemIndex';
 // Русские названия из emojibase-data 15.3.2 (public/emojibase-LICENSE.txt).
 import names from '../../data/emojiNames.json';
-import { normalizeSearch, searchTerms } from './pickerSearch';
+import { normalizeSearch, searchTerms, stem } from './terms';
 
 export function emojiTitle(value: string) {
   return customEmoji.get(value)?.title ?? (names as Record<string, string>)[baseEmoji(value)] ?? value;
@@ -41,27 +41,6 @@ const associations: Record<string, string> = {
   joy: 'рад радуюсь весело',
   anger: 'злость злиться сердит злюсь',
 };
-const aliases: Record<string, string> = {};
-for (const group of [
-  'кот коты кота котов котик котики кошка кошки кошек котенок котята',
-  'объятия объятие обнять обниму обнимаю обнимашки обниматься',
-  'дышать дышим дыхание подышать дыши',
-  'тревога тревожность тревожно тревоги тревожусь',
-  'собака собаки пес песик щенок',
-  'сердце сердца сердечко сердечки', 'улыбка улыбаться улыбаюсь улыбки',
-  'психолог психолога психологи психологу психотерапевт',
-  'поддержка поддержать поддержи поддержкой поддержки',
-  'пауза передышка перерыв', 'запись записи записаться',
-]) {
-  const terms = group.split(' ');
-  for (const term of terms) aliases[term] = terms[0];
-}
-
-function stem(word: string) {
-  if (Object.hasOwnProperty.call(aliases, word)) return aliases[word];
-  return word.replace(/^([а-я]{4,}?)(иями|ами|ями|ыми|ого|ему|ому|ать|ять|ить|ов|ев|ам|ям|ах|ях|ой|ая|ые|ый|ий|ую|ом|а|у|е|ы|и|я|ю)$/u, '$1');
-}
-
 // Одна замена, вставка, потеря или перестановка соседних букв.
 function typo(a: string, b: string) {
   if (a.length < 4 || Math.abs(a.length - b.length) > 1) return false;
@@ -72,17 +51,16 @@ function typo(a: string, b: string) {
     (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
 }
 
-function entry(value: string, tags: string) {
+function entry(value: string) {
   const item = customEmoji.get(value);
   const session = item?.id.startsWith('session/') ? item.id.slice(8) : '';
   const title = normalizeSearch(emojiTitle(value));
   const aliases = item?.packId === 'cbt' ? 'cbt когнитивно поведенческая терапия' : '';
-  const terms = [...new Set(searchTerms(normalizeSearch([title, tags, item?.pack, aliases, item?.keywords.join(' '), associations[session]].join(' '))))];
+  const terms = [...new Set(searchTerms(normalizeSearch([title, item?.pack, aliases, item?.keywords.join(' '), associations[session]].join(' '))))];
   const topic = item?.categoryTitle ? searchTerms(normalizeSearch(item.categoryTitle)) : [];
   return { value, session, title, terms, topic, roots: terms.map(stem) };
 }
-const system = Object.entries(keywords).map(([value, tags]) => entry(value, tags));
-const packs = new Map(Array.from(customEmoji.keys(), value => [value, entry(value, '')]));
+const packs = new Map(Array.from(customEmoji.keys(), value => [value, entry(value)]));
 
 export function findEmoji(raw: string, installed: EmojiPackId[],
   tone: string, boost: Map<string, number>) {
