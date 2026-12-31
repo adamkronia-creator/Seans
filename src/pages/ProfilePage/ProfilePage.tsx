@@ -2,6 +2,7 @@ import { ProseText } from '../../components/Prose/ProseText';
 import { useOwnStories } from '../../data/stories';
 import { StoryTile, useOwnStoryMedia } from '../../components/Profile/StoryMedia';
 import { useRef, useState, useLayoutEffect, type ChangeEvent, type MouseEvent } from 'react';
+import { Avatar } from '../../components/Avatar/Avatar';
 import { ProfileFieldIcon } from '../../components/Profile/FieldIcons';
 import { PhotoViewer } from '../../components/Profile/PhotoViewer';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
@@ -9,7 +10,7 @@ import { CollectionCaption } from '../../components/Profile/CollectionCaption';
 import { AlbumCover } from '../../components/Profile/AlbumCover';
 import { AlbumNameSheet } from '../../components/Profile/AlbumSheets';
 import { PhotoTabs, useMediaChips, PHOTO_PATHS, PHOTO_VIEWS, type PhotoView } from '../../components/Profile/PhotoTabs';
-import { IconAlbum, IconPlusLine, IconImage, IconPencil, IconStories, IconWallpaper } from '../../components/Profile/ProfileIcons';
+import { IconAlbum, IconCamera, IconPlusLine, IconImage, IconPencil, IconStories, IconWallpaper } from '../../components/Profile/ProfileIcons';
 import { BackgroundSheet, PhotoPickSheet } from '../../components/Profile/ProfileSheets';
 import { filesOf, uploadPhotos } from '../../components/Profile/upload';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
@@ -23,7 +24,7 @@ import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
 import { useChats } from '../../data/chatStore';
-import { useProfile } from '../../data/profile';
+import { avatarSrcOf, coverSrcOf, useProfile } from '../../data/profile';
 import { wantEdit } from '../../data/profileIntent';
 import { navigate } from '../../router';
 import { useTabSwipe } from '../../utils/tabNav';
@@ -48,6 +49,7 @@ function InfoCard({ id, title, rows, onEdit }: {
   onEdit: (event: MouseEvent<HTMLButtonElement>, field?: BasicField) => void;
 }) {
   const values = useProfile();
+  const white = isWhiteBackground();
   return (
     <section className="profile__card" aria-labelledby={id}>
       <header className="profile__card-head">
@@ -65,15 +67,17 @@ function InfoCard({ id, title, rows, onEdit }: {
           return (
             <li key={field}>
               <button type="button" className="profile__field profile__field--icon"
-                aria-label={!value ? `Добавить поле «${label}»` : undefined}
+                aria-label={white && !value ? `Добавить поле «${label}»` : undefined}
                 onClick={(event) => onEdit(event, field)}>
                 <ProfileFieldIcon icon={icon} />
-                {!value ? (
+                {white && !value ? (
                   <span className="profile__missing">{label}<IconPlusLine aria-hidden="true" /></span>
                 ) : (
                   <span className="profile__field-text">
                     <span className="profile__field-label">{label}</span>
-                    <span className="profile__field-value"><ProseText text={value} /></span>
+                    <span className={`profile__field-value${value ? '' : ' profile__field-value--empty'}`}>
+                      <ProseText text={value || 'Не заполнено'} />
+                    </span>
                   </span>
                 )}
               </button>
@@ -148,6 +152,7 @@ export function ProfilePage() {
   }, [white]);
 
   const { photos, albums, thumbs, uploading, name, headline, username, fields } = profile;
+  const cover = coverSrcOf(profile);
   const shown = photos.slice(0, PHOTOS_SHOWN);
 
   const edit = (target?: string, trigger?: HTMLElement) => {
@@ -326,9 +331,52 @@ export function ProfilePage() {
       {white && <header ref={controls} className="nav-row profile-bar">{headerButtons}</header>}
       <div className="profile__scroll">
         <div className="profile__top">
-          {!white && headerButtons}
-          <ProfilePortrait onPick={setPicking} onView={setViewing} onBackground={() => setPickingBackground(true)} />
+          {white ? <ProfilePortrait onPick={setPicking} onView={setViewing} onBackground={() => setPickingBackground(true)} /> : (
+            <div className="profile__cover">
+              <button
+                type="button"
+                className="profile__cover-hit"
+                aria-label={profile.coverId ? 'Открыть обложку' : 'Добавить обложку'}
+                onClick={() => (profile.coverId ? setViewing(profile.coverId) : setPicking('cover'))}
+              >
+                {cover ? (
+                  <img className="profile__cover-img" src={cover} alt="" />
+                ) : (
+                  <span className="profile__cover-empty">
+                    <IconImage />
+                    Добавить обложку
+                  </span>
+                )}
+              </button>
+              {headerButtons}
+            </div>
+          )}
+
           <div className="profile__head">
+            {!white && (
+              <div className="profile__row">
+                <button type="button" className="profile__side-btn" aria-label={profile.coverId ? 'Изменить обложку' : 'Добавить обложку'} onClick={() => setPicking('cover')}>
+                  <IconCamera />
+                </button>
+                <div className="profile__avatar">
+                  <button
+                    type="button"
+                    className="profile__avatar-hit"
+                    aria-label={profile.avatarId ? 'Открыть фото профиля' : 'Выбрать фото профиля'}
+                    onClick={() => (profile.avatarId ? setViewing(profile.avatarId) : setPicking('avatar'))}
+                  >
+                    <Avatar src={avatarSrcOf(profile)} size={88} />
+                  </button>
+                  <button type="button" className="profile__badge profile__badge--avatar" aria-label="Изменить фото профиля" onClick={() => setPicking('avatar')}>
+                    <IconCamera />
+                  </button>
+                </div>
+                <button type="button" className="profile__side-btn" aria-label="Изменить фон приложения" onClick={() => setPickingBackground(true)}>
+                  <IconWallpaper />
+                </button>
+              </div>
+            )}
+
             <h1 ref={title} className={`profile__name${name.trim() ? '' : ' profile__name--empty'}`}>
               {name.trim() || 'Ваше имя'}{white && <SpecialistBadge />}
             </h1>

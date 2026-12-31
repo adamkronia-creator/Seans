@@ -35,7 +35,7 @@ def check_profile(browser, url):
         page.get_by_role('button', name='Готово', exact=True).last.click()
         expect(page.get_by_text('Фото профиля обновлено', exact=True)).to_be_visible(timeout=12000)
         page.reload()
-        avatar = page.locator('.profile-portrait__avatar img').first
+        avatar = page.locator(':is(.profile__avatar-hit, .profile-portrait__avatar) img').first
         expect(avatar).to_have_attribute('src', re.compile('^blob:'))
         mime, alpha = avatar.evaluate("""async img => {
           await img.decode();

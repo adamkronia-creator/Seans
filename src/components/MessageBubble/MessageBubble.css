@@ -1,10 +1,13 @@
-/* У соседних сообщений одного автора скругления со стороны стыка меньше. */
+/*
+ * Пузыри чата на системе мессенджера: входящие — на светлой или тёмной подложке, исходящие — синий градиент акцента с белым текстом.
+ * Текст — body 16/24, время — meta 12/16; поля 8 / 12, углы radius-lg, «хвостик» со стороны автора radius-xs. Геометрия кратна 8, отступы текста кратны 4.
+ */
 .bubble {
   position: relative;
   max-width: 85%;
   padding: var(--prose-small-inset);
   border: 0;
-  border-radius: var(--bubble-radius);
+  border-radius: var(--radius-lg);
   font: var(--type-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -14,12 +17,21 @@
   transition: transform 0.18s ease;
 }
 
+/* Серия сообщений одного автора: «хвостик» только у последнего, стыки скруглены слабее. */
 .bubble--in.bubble--joined-prev {
   border-top-left-radius: var(--radius-xs);
 }
 
 .bubble--out.bubble--joined-prev {
   border-top-right-radius: var(--radius-xs);
+}
+
+.bubble--in:not(.bubble--last) {
+  border-bottom-left-radius: var(--radius-xs);
+}
+
+.bubble--out:not(.bubble--last) {
+  border-bottom-right-radius: var(--radius-xs);
 }
 
 .bubble--in {
@@ -31,8 +43,9 @@
 
 .bubble--out {
   align-self: flex-end;
-  background: var(--m3-tint);
-  color: var(--text-primary);
+  background-color: var(--glass-bubble-out-to);
+  background-image: linear-gradient(165deg, var(--glass-bubble-out-from), var(--glass-bubble-out-to));
+  color: var(--action-primary-text);
   border-bottom-right-radius: var(--radius-xs);
 }
 
@@ -55,7 +68,7 @@
 }
 
 .bubble--out .bubble__meta {
-  color: var(--m3-primary);
+  color: color-mix(in srgb, var(--palette-white) 84%, transparent);
 }
 
 /* Невидимая копия времени плавает справа: места в последней строке нет — она опускается и добавляет 16, а не целую строку текста (24) */
@@ -74,8 +87,8 @@
 /* Подсветка в поиске по чату */
 .bubble__mark {
   border-radius: var(--radius-xs);
-  background: color-mix(in srgb, var(--palette-yellow) 45%, var(--palette-white));
-  color: var(--palette-black);
+  background: color-mix(in srgb, var(--palette-yellow) 55%, transparent);
+  color: inherit;
 }
 
 .bubble__mark--active {
@@ -99,21 +112,29 @@
   animation: bubble-flash 1.1s ease;
 }
 
-/* Цитата ответа внутри сообщения. */
+/* Цитата ответа внутри пузыря: во входящем акцентная, в исходящем белая на синем */
 .bubble__quote {
   display: flex;
   flex-direction: column;
   max-width: 100%;
   margin: 0 0 var(--space-1);
   padding: 0 0 0 var(--space-2);
-  border-left: 2px solid var(--m3-primary); /* grid:ok — линия цитаты */
+  border-left: 2px solid var(--action-primary); /* grid:ok — линия цитаты */
   text-align: left;
   font: var(--type-caption);
 }
 
+.bubble--out .bubble__quote {
+  border-left-color: color-mix(in srgb, var(--palette-white) 70%, transparent);
+}
+
 .bubble__quote-name {
-  color: var(--m3-primary);
+  color: var(--text-link);
   font-weight: 600;
+}
+
+.bubble--out .bubble__quote-name {
+  color: var(--action-primary-text);
 }
 
 .bubble__quote-text {
@@ -127,7 +148,7 @@
 }
 
 .bubble--out .bubble__quote-text {
-  color: var(--m3-primary);
+  color: color-mix(in srgb, var(--palette-white) 85%, transparent);
 }
 
 /* Подсказка свайпа: значок «ответить» появляется слева */
@@ -186,7 +207,7 @@
   margin: calc(-1 * var(--prose-inset)) calc(-1 * var(--prose-inset)) calc(var(--prose-inset) - var(--material-gap, var(--prose-gap)));
   aspect-ratio: 2.8;
   overflow: hidden;
-  border-radius: var(--bubble-radius) var(--bubble-radius) 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .tcard__cover img {
@@ -296,7 +317,8 @@
   list-style: none;
 }
 
-/* Кнопки продолжают форму карточки сообщения. */
+/* Кнопка под пузырём: белое стекло с акцентной подписью, высота 48: отдельное действие, а не ещё один синий пузырь.
+   Углы разные: стык с пузырём и между кнопками 4, нижние у последней кнопки как у пузыря (radius-lg, у «хвостика» 4) */
 .bubble-button {
   display: flex;
   align-items: center;
@@ -307,7 +329,7 @@
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-xs);
   background: var(--glass-bubble-in);
-  color: var(--m3-primary);
+  color: var(--text-link);
   font: var(--type-button);
   text-align: center;
   transition: filter 0.15s ease;
@@ -329,8 +351,8 @@
 }
 
 .bubble-buttons li:last-child .bubble-button {
-  border-bottom-right-radius: var(--bubble-radius);
-  border-bottom-left-radius: var(--bubble-radius);
+  border-bottom-right-radius: var(--radius-lg);
+  border-bottom-left-radius: var(--radius-lg);
 }
 
 .bubble-group--in .bubble-buttons li:last-child .bubble-button {
@@ -451,7 +473,7 @@
   max-width: 90%;
   padding: var(--space-1) var(--space-4);
   box-shadow: inset 0 0 0 var(--hairline) var(--glass-border);
-  border-radius: var(--bubble-radius);
+  border-radius: var(--radius-lg);
   background: var(--glass-fill-panel);
   color: var(--text-secondary);
   font: var(--type-caption);
@@ -504,7 +526,7 @@ button.bubble__avatar {
   margin: var(--space-2) calc(var(--space-3) * -1) calc(var(--space-2) * -1);
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: 0 0 var(--bubble-radius) var(--bubble-radius);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   background: transparent;
   color: var(--text-link, var(--color-accent));
   font: var(--type-body);

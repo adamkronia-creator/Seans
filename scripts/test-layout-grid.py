@@ -262,14 +262,6 @@ def check(page, base, theme):
         expect(rows.first.locator('.chat-item__name')).to_have_css('line-height', '20px')
         assert screen.locator('.tabbar').bounding_box() == dict(
             x=x, y=height - bottom - 72, width=column, height=72 + bottom)
-        labels = screen.locator('.tabbar__label')
-        expect(labels).to_have_text(['Задания', 'Диагностика', 'Чаты', 'Профиль'])
-        assert labels.evaluate_all("""labels => labels.every(label => {
-            const button = label.closest('button').getBoundingClientRect();
-            const text = label.getBoundingClientRect();
-            return button.width >= 48 && button.height >= 48 && text.left >= button.left &&
-                text.right <= button.right && text.bottom <= button.bottom;
-        })""")
         action = screen.locator('.tabbar__create').bounding_box()
         assert action['y'] == height - bottom - 72 and action['width'] == action['height'] == 56
         gear.click()

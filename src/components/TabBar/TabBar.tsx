@@ -125,17 +125,14 @@ export function TabBar({ active, onChange }: TabBarProps) {
               </span>
             </>
           ) : (
-            <>
-              <span className="tabbar__icon" aria-hidden="true" style={{ '--tab-section': `tab-${item.id}` } as CSSProperties}>
-                {item.id === 'profile' ? <ProfileIcon /> : <TabGlyph src={item.icon} />}
-                {item.id === 'messages' && (
-                  <span className="tabbar__badge">
-                    <Badge count={unread} />
-                  </span>
-                )}
-              </span>
-              <span className="tabbar__label">{item.label}</span>
-            </>
+            <span className="tabbar__icon" aria-hidden="true" style={{ '--tab-section': `tab-${item.id}` } as CSSProperties}>
+              {item.id === 'profile' ? <ProfileIcon /> : <TabGlyph src={item.icon} />}
+              {item.id === 'messages' && (
+                <span className="tabbar__badge">
+                  <Badge count={unread} />
+                </span>
+              )}
+            </span>
           )}
         </button>
       ))}

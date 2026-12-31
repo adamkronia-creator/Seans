@@ -23,9 +23,11 @@
 }
 
 /* Мягкая тень повторяет цвет значка. */
+:root[data-bg='white'] :is(.ct__action-icon, .profile-portrait__row .profile__side-btn, .profile-portrait__camera),
 .task-pin,
 :is(.library-page, .library-match) .task-heart.is-filled,
-.material-icon {
+.material-icon,
+.tabbar__item[aria-current] .tabbar__icon:has(.tabbar__glyph) {
   filter: drop-shadow(0 4px 5px color-mix(in srgb, var(--icon-glow, var(--accent-gradient-from)) 24%, transparent));
 }
 
@@ -91,6 +93,7 @@
   --chip-hit-pad: calc((var(--chip-capsule-height) - var(--chip-height)) / 2);
   --scroll-bottom: calc(var(--space-8) + var(--safe-bottom));
   --bottom-dock-inset: calc(var(--safe-bottom) + var(--space-2));
+  --dock-icon-color: color-mix(in srgb, var(--palette-black) 47%, var(--palette-white));
   --dock-icon-size: var(--space-6);
   --tabbar-height: var(--space-16);
   --tabbar-rise: var(--space-2);
@@ -139,10 +142,6 @@
   gap: var(--header-gap);
   min-height: 0;
   padding: var(--header-top) var(--page-gutter) var(--header-bottom);
-}
-
-[data-pm] .ct--contact .ct__bar {
-  height: var(--header-h);
 }
 
 [data-pm] :is(.fp__header:not(.ct__bar), .pe__header) {

@@ -1,37 +1,35 @@
 .prefs {
+  --prefs-page: color-mix(in srgb, var(--text-link) 3%, var(--bg-subtle));
   --prefs-panel: var(--bg-raised);
-  --prefs-track: #dce5f4;
-  --prefs-radius: var(--radius-sheet);
-
+  --prefs-tint: color-mix(in srgb, var(--text-link) 9%, var(--prefs-panel));
   --controls-outline: none;
   flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--m3-page);
+  background: var(--prefs-page);
   color: var(--text-primary);
   font: var(--type-body);
 }
 
 :root[data-ink='light'] .prefs {
-  --prefs-track: #394c66;
+  --prefs-page: var(--bg-canvas);
 }
 
 .prefs-header {
   display: grid;
   grid-template-columns: var(--size-touch) minmax(0, 1fr) var(--size-touch);
   align-items: center;
+  background: var(--prefs-panel);
   padding: var(--safe-top) var(--space-1) 0;
   min-height: calc(var(--size-bar) + var(--safe-top));
+  box-shadow: inset 0 calc(-1 * var(--hairline)) var(--surface-edge);
   flex: none;
 }
 
 .prefs-header h1 {
   font: var(--type-bar-title);
-  font-size: clamp(var(--font-size-lg), 6vw, var(--font-size-2xl));
-  font-weight: 500;
-  letter-spacing: -.025em;
-  padding-inline-start: var(--space-1);
+  text-align: center;
 }
 
 .prefs-header button {
@@ -42,11 +40,6 @@
   border-radius: var(--radius-full);
   color: var(--text-primary);
   font-size: var(--size-icon-lg);
-}
-
-.prefs-header button:focus-visible {
-  outline-color: var(--m3-primary);
-  outline-offset: calc(-1 * var(--space-1));
 }
 
 .prefs-header button:last-child { font-size: var(--size-icon); }
@@ -67,7 +60,8 @@
   flex: none;
   padding-inline: var(--card-pad);
   background: var(--prefs-panel);
-  border-radius: var(--prefs-radius);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--surface-inset), 0 1px 3px rgb(22 46 84 / 4%);
 }
 
 .prefs-card > h2 {
@@ -77,18 +71,15 @@
   padding-top: var(--card-pad);
   margin-bottom: var(--card-pad);
   font: var(--type-list-title);
-  font-size: var(--font-size-lg);
-  line-height: var(--line-height-lg);
-  letter-spacing: -.02em;
+  color: var(--text-link);
 }
 
-.prefs-card output {
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--m3-tint);
-  color: var(--m3-primary);
-  font: var(--type-label);
-  font-variant-numeric: tabular-nums;
+.prefs-card output { color: var(--text-link); font: var(--type-label); font-variant-numeric: tabular-nums; }
+
+.prefs-card > h2 + .option-row {
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: var(--card-pad);
 }
 
 .prefs-reading > h2 { gap: var(--space-2); }
@@ -99,7 +90,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  border-radius: 0 0 var(--prefs-radius) var(--prefs-radius);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   margin: var(--card-pad) calc(-1 * var(--card-pad)) 0;
   padding: var(--card-pad);
 }
@@ -117,7 +108,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-  background: var(--chat-surface);
+  background: linear-gradient(125deg, var(--prefs-tint), color-mix(in srgb, #55cca3 18%, var(--prefs-panel)));
 }
 
 .prefs-sample--chat::before {
@@ -125,7 +116,8 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--chat-pattern);
+  background: var(--text-link);
+  opacity: .16;
   mask: url('../../assets/chat-pattern.svg') center / cover;
 }
 
@@ -133,13 +125,14 @@
   background: var(--prefs-panel);
   padding: var(--prose-small-inset);
   max-width: 91%;
-  border-radius: var(--bubble-radius) var(--bubble-radius) var(--bubble-radius) var(--space-1);
+  border-radius: var(--space-4) var(--space-4) var(--space-4) var(--space-1);
 }
 
 .prefs-sample--chat p + p {
   align-self: flex-end;
-  background: var(--m3-tint);
-  border-radius: var(--bubble-radius) var(--bubble-radius) var(--space-1);
+  background: var(--accent-gradient-chip);
+  color: var(--palette-white);
+  border-radius: var(--space-4) var(--space-4) var(--space-1);
 }
 
 .prefs-sample--chat p span {
@@ -150,7 +143,7 @@
   font: var(--type-meta);
   line-height: inherit;
   margin-inline-start: var(--space-2);
-  color: var(--m3-primary);
+  opacity: .82;
 }
 
 .prefs-sample--chat p:first-child span { color: var(--text-secondary); }
@@ -159,21 +152,17 @@
 .prefs-slider {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  margin-inline: calc(-1 * var(--space-2));
 }
 
 .prefs-slider button {
   width: var(--size-touch);
   height: var(--size-touch);
-  border-radius: var(--radius-full);
-  background: var(--m3-tint);
   font: var(--type-label);
-  color: var(--m3-primary);
+  color: var(--text-link);
 }
 
 .prefs-slider button:last-child { font-size: var(--font-size-figure); }
-
-/* Полоса и ручка разделены просветом. Сам input сохраняет высоту касания 48 px. */
 .prefs-slider input {
   flex: 1;
   min-width: 0;
@@ -181,165 +170,59 @@
   margin: 0;
   cursor: pointer;
   appearance: none;
-  background: transparent;
+  background: linear-gradient(to right, var(--text-link) var(--progress), var(--border-subtle) var(--progress)) center / 100% var(--space-1) no-repeat;
   touch-action: pan-y;
-  --rail: linear-gradient(to right, var(--m3-primary) var(--progress), var(--prefs-track) var(--progress));
-  --handle: 0 0 0 var(--space-1) var(--prefs-panel);
-}
-
-.prefs-slider input::-webkit-slider-runnable-track {
-  height: var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--rail);
-}
-
-.prefs-slider input::-moz-range-track {
-  height: var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--rail);
 }
 
 .prefs-slider input::-webkit-slider-thumb {
   appearance: none;
-  width: var(--space-1); /* grid:ok — тонкая ручка Material, область касания задана у input */
-  height: var(--size-control);
-  margin-top: calc(-1 * var(--space-3));
-  border-radius: var(--radius-pill);
-  background: var(--m3-primary);
-  box-shadow: var(--handle);
+  width: var(--size-icon);
+  height: var(--size-icon);
+  border-radius: 50%;
+  background: var(--text-link);
 }
 
 .prefs-slider input::-moz-range-thumb {
-  width: var(--space-1); /* grid:ok — тонкая ручка Material, область касания задана у input */
-  height: var(--size-control);
+  width: var(--size-icon);
+  height: var(--size-icon);
   border: none;
-  border-radius: var(--radius-pill);
-  background: var(--m3-primary);
-  box-shadow: var(--handle);
+  border-radius: 50%;
+  background: var(--text-link);
 }
 
 .prefs .theme-picker {
+  --sheet-tile: var(--bg-subtle);
   padding-bottom: var(--card-pad);
-  gap: var(--space-3);
+  /* Внешняя рамка выбранной темы занимает 4 px из зазора. */
+  gap: calc(var(--space-2) + var(--space-1));
 }
 
-.prefs .theme-picker button {
-  min-width: 0;
-  font: var(--type-caption);
-  font-weight: var(--font-weight-semibold);
-  color: var(--m3-muted);
-}
+.prefs .theme-picker button { min-width: 0; font: var(--type-caption); }
+.prefs .theme-picker button[aria-pressed=true] { font-weight: var(--font-weight-semibold); }
+.prefs .theme-picker button > span { display: grid; place-items: center; }
+.prefs .theme-picker i { bottom: var(--space-1); right: var(--space-1); }
 
-.prefs .theme-picker button > span { border-radius: var(--radius-lg); }
-.prefs .theme-picker button[aria-pressed=true] {
-  color: var(--m3-primary);
-}
-
-.prefs .theme-picker button[aria-pressed=true] > span {
-  border-radius: var(--space-8);
-  outline-width: 3px;
-  outline-offset: 2px;
-}
-
-.prefs .theme-picker i {
-  bottom: var(--space-2);
-  right: var(--space-2);
-  background: var(--m3-primary);
-  color: var(--m3-on-primary);
-  border-color: var(--prefs-panel);
-}
-
-.prefs-group {
-  background: transparent;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.prefs-group > h2 {
-  padding: var(--space-1) var(--card-pad) 0;
-  color: var(--m3-primary);
-}
-
-.prefs-group .option-row {
-  padding: var(--card-pad);
-  gap: var(--space-3);
-  background: var(--prefs-panel);
-  border-radius: var(--space-1);
-}
-
-.prefs-group .option-row:first-of-type {
-  border-start-start-radius: var(--prefs-radius);
-  border-start-end-radius: var(--prefs-radius);
-}
-.prefs-group .option-row:last-child {
-  border-end-start-radius: var(--prefs-radius);
-  border-end-end-radius: var(--prefs-radius);
-}
-.prefs-group .option-row + .option-row { margin-top: var(--space-1); }
-.prefs-group .option-row + .option-row::before { content: none; }
-.prefs-group .option-row:active { background: var(--m3-tint); }
-.prefs-group .option-title { font-weight: 500; }
-.prefs-group small { color: var(--m3-muted); }
-.prefs-group .option-icon[data-symbol] {
-  --icon-from: var(--m3-primary);
-  --icon-to: var(--m3-primary);
-  filter: none;
-  width: var(--size-control);
-  height: var(--size-control);
-  padding: var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--m3-tint);
-}
-.prefs-group .option-icon[data-on=false] {
-  background: var(--m3-page);
-  --icon-from: var(--m3-muted);
-  --icon-to: var(--m3-muted);
-  border-radius: var(--radius-md);
-}
-
-.prefs-group .option-row > svg { color: var(--m3-muted); font-size: var(--size-icon-sm); flex: none; }
-
-.prefs-group .switch {
-  background: var(--m3-page);
-  box-shadow: inset 0 0 0 2px var(--m3-muted);
-}
-.prefs-group .switch::before { background: var(--m3-primary) padding-box; }
-.prefs-group .switch::after {
-  background: var(--m3-muted);
-  box-shadow: none;
-}
-.prefs-group .switch:not(.switch--on)::after { transform: scale(.67); }
-.prefs-group .switch--on::after { background: var(--m3-on-primary); }
+.prefs .option-row > svg { color: var(--text-icon); font-size: var(--size-icon-sm); flex: none; }
 
 .prefs-choices {
   display: flex;
-  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
 }
 .prefs-choices button {
   flex: 1;
   min-width: var(--size-touch);
-  min-height: var(--size-touch);
+  min-height: var(--size-control);
   font: var(--type-label);
-  border-radius: var(--space-1);
-  color: var(--m3-muted);
-  background: var(--m3-page);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
 }
-.prefs-choices button:first-child { border-radius: var(--radius-pill) var(--space-1) var(--space-1) var(--radius-pill); }
-.prefs-choices button:last-child { border-radius: var(--space-1) var(--radius-pill) var(--radius-pill) var(--space-1); }
 .prefs-choices button[aria-pressed=true] {
-  border-radius: var(--radius-pill);
-  background: var(--m3-primary);
-  color: var(--m3-on-primary);
+  background: var(--prefs-panel);
+  color: var(--text-link);
   font-weight: var(--font-weight-semibold);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .prefs-choices button,
-  .prefs .theme-picker button > span,
-  .prefs-group .option-icon[data-symbol] {
-    transition: border-radius var(--dur-base) var(--ease-spring), background-color var(--dur-quick) ease;
-  }
+  box-shadow: var(--surface-inset), 0 1px 3px rgb(22 46 84 / 12%);
 }
 
 .prefs-catalog {
@@ -373,17 +256,17 @@
   display: grid;
   place-items: center;
   padding-block: var(--card-pad);
-  background: var(--m3-page);
-  color: var(--m3-muted);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
   font: var(--type-label);
   border-radius: var(--radius-md);
 }
 
 .prefs-options button[aria-pressed=true] {
-  background: var(--m3-tint);
-  color: var(--m3-primary);
+  background: var(--prefs-tint);
+  color: var(--text-link);
   font-weight: var(--font-weight-semibold);
-  box-shadow: inset 0 0 0 2px var(--m3-primary);
+  box-shadow: inset 0 0 0 2px var(--text-link);
 }
 
 .prefs-options .prefs-avatar-tile {
@@ -392,7 +275,7 @@
   grid-template-rows: minmax(var(--size-avatar-lg), 1fr) auto;
   gap: var(--space-1);
   padding-block: var(--space-2);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xs);
 }
 .prefs-avatar-tile img { border-radius: var(--radius-full); }
 .prefs-avatar-tile span {
@@ -402,8 +285,8 @@
   background: var(--prefs-panel);
 }
 .prefs-avatar-tile[aria-pressed=true] span {
-  background: var(--m3-primary);
-  color: var(--m3-on-primary);
+  background: var(--accent-gradient-chip);
+  color: var(--action-primary-text);
 }
 
 .prefs-grid {
@@ -416,9 +299,4 @@
 
 @media (max-width: 359px) {
   .prefs-header h1 { font-size: var(--font-size-md); }
-  .prefs-group .option-row { gap: var(--space-2); }
-}
-
-@media (max-width: 399px) {
-  .prefs .theme-picker button { font-size: var(--font-size-caption); }
 }

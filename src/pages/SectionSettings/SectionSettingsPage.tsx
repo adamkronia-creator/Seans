@@ -31,7 +31,7 @@ function SizePicker({ scope, size }: { scope: FolderScope; size: number }) {
   const change = (value: number) => updateSectionSettings(scope, { size: value });
   return (
     <section className="prefs-card prefs-reading" style={{ '--reading-size': size + 'px' } as CSSProperties}>
-      <h2>Размер текста <output htmlFor="reading-size">{size} px</output></h2>
+      <h2>{scope === 'chats' ? 'Размер текста сообщений' : 'Размер текста'} <output htmlFor="reading-size">{size} px</output></h2>
       <div className="prefs-slider" data-no-swipe-back style={{ '--progress': (size - minSize) * 100 / (maxSize - minSize) + '%' } as CSSProperties}>
         <button type="button" aria-label="Уменьшить текст" disabled={size === minSize} onClick={() => change(size - 1)}>А</button>
         <input id="reading-size" aria-label="Размер текста" aria-valuetext={size + ' пикс.'}
@@ -131,13 +131,9 @@ export default function SectionSettingsPage({ scope, onBack }: { scope: FolderSc
         </button>
       </header>
       <div className="prefs-body">
-        <section className="prefs-card prefs-theme">
-          <h2>Тема приложения</h2>
-          <ThemePicker />
-        </section>
         <SizePicker scope={scope} size={prefs.size} />
         {chats ? (
-          <section className="prefs-card prefs-group">
+          <section className="prefs-card">
             <h2>Список чатов</h2>
             {toggle('previews', 'Текст сообщений', <Eye />, 'Показывать последние сообщения и черновики в списке и архиве')}
             {toggle('unreadFirst', 'Сначала непрочитанные', <Message />, 'Закреплённые чаты останутся наверху')}
@@ -151,14 +147,18 @@ export default function SectionSettingsPage({ scope, onBack }: { scope: FolderSc
             </section>
             <CatalogOptions scope={scope} prefs={prefs} />
             {prefs.layout !== 'tiles' && (
-              <section className="prefs-card prefs-group">
+              <section className="prefs-card">
                 <h2>Дополнительно</h2>
                 {toggle('descriptions', 'Показывать описания', <Text />)}
               </section>
             )}
           </>
         )}
-        <section className="prefs-card prefs-group" aria-label="Организация раздела">
+        <section className="prefs-card prefs-theme">
+          <h2>Тема приложения</h2>
+          <ThemePicker />
+        </section>
+        <section className="prefs-card" aria-label="Организация раздела">
           <button type="button" className="option-row" data-option="folders" onClick={() => navigate('/folders')}>
             <OptionTitle name="folders" icon={<Folder />} label={scope === 'tasks' ? 'Сборники заданий' : scope === 'tests' ? 'Сборники тестов' : 'Сборники чатов'} />
             <Next aria-hidden="true" />

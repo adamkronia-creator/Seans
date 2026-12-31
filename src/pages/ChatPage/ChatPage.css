@@ -266,8 +266,23 @@
 /* Узор лежит под лентой и не перерисовывается при прокрутке. Свои фотографии оставляем без узора. */
 :root:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper) {
   isolation: isolate;
-  --glass-bubble-in: var(--bg-raised);
-  background: var(--chat-surface);
+  --chat-pattern: rgb(57 116 163 / 10%);
+  --glass-bubble-in: #fff;
+  background:
+    radial-gradient(ellipse at 0% 40%, #d7f3ef, transparent 70%),
+    radial-gradient(ellipse at 100% 100%, #e8e3fc, transparent 70%),
+    #dcedff;
+}
+
+:root[data-ink='light']:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper) {
+  --chat-pattern: rgb(160 209 255 / 7%);
+  --glass-bubble-in: #2a4057;
+  --glass-card: var(--glass-bubble-in);
+  --glass-strong: #263b51;
+  background:
+    radial-gradient(ellipse at 0% 40%, #123941, transparent 70%),
+    radial-gradient(ellipse at 100% 100%, #262448, transparent 70%),
+    #102138;
 }
 
 :root:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper)::before {
@@ -281,22 +296,18 @@
   pointer-events: none;
 }
 
-/* Вкладки тестов используют тот же каркас .chat, но свою шапку. */
-.chat:has(.chat-wallpaper) .nav-row.chat__top {
-  --text-secondary: var(--m3-muted);
-}
-
-[data-pm] .chat:has(.chat-wallpaper) .nav-row.chat__top > .chat__action {
-  color: var(--m3-primary);
-}
-
-.chat:has(.chat-wallpaper) .nav-row.chat__top > .chat__action:last-child {
-  background: var(--m3-tint);
+/* Над градиентом обе панели берут один тон, достаточно светлый и у краёв обоев. */
+:root[data-ink='light']:not([data-bg='custom']) .chat:has(.chat-wallpaper) {
+  --bg-bar: var(--night-field);
 }
 
 :root:not([data-bg='custom']) .chat:has(.chat-wallpaper) {
-  --glass-fill-header: var(--bg-raised);
-  --glass-fill-panel: var(--bg-raised);
+  --glass-fill-header: var(--bg-bar);
+  --glass-fill-panel: var(--bg-bar);
+}
+
+:root:not([data-bg='custom']) .chat-wallpaper .composer-wrap:not(.composer-wrap--dock) .composer:not(.composer--bar) {
+  background: var(--bg-bar);
 }
 
 .chat__messages {
@@ -371,9 +382,9 @@
   padding: var(--space-1) var(--space-4);
   box-shadow: inset 0 0 0 var(--hairline) var(--glass-border);
   border-radius: var(--radius-full);
-  /* Дата остаётся читаемой поверх сообщений при прокрутке. */
-  background: var(--bg-raised);
-  color: var(--m3-muted);
+  /* Плотнее обычного стекла: плашка проезжает над синими пузырями, и на прозрачной подписи не прочесть */
+  background: var(--glass-strong);
+  color: var(--text-secondary);
   font: var(--type-caption);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
@@ -403,8 +414,8 @@
   height: var(--size-control);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-full);
-  background: var(--bg-raised);
-  color: var(--m3-primary);
+  background: var(--glass-strong);
+  color: var(--text-link);
   font-size: var(--size-icon-lg);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
@@ -754,14 +765,19 @@
   padding-right: var(--space-2);
 }
 
-.bubble--out .bubble__reaction {
-  background: var(--bg-raised);
-  color: var(--m3-primary);
+.bubble__reaction--mine {
+  background: var(--accent-gradient-chip);
+  color: var(--palette-white);
 }
 
-.bubble .bubble__reaction--mine {
-  background: var(--m3-primary);
-  color: var(--m3-on-primary);
+.bubble--out .bubble__reaction {
+  background: rgb(255 255 255 / 22%);
+  color: var(--palette-white);
+}
+
+.bubble--out .bubble__reaction--mine {
+  background: var(--palette-white);
+  color: var(--color-accent);
 }
 
 .bubble__reaction-emoji {
@@ -796,15 +812,15 @@
 
 /* Фото в серии: верхний угол у стыка скруглён как у фото, а не острый */
 .bubble--photo.bubble--joined-prev {
-  border-top-left-radius: var(--bubble-radius);
-  border-top-right-radius: var(--bubble-radius);
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
 }
 
 .bubble__img {
   display: block;
   width: 100%;
   max-height: 360px; /* grid:ok */
-  border-radius: calc(var(--bubble-radius) - var(--space-1));
+  border-radius: calc(var(--radius-lg) - var(--space-1));
   object-fit: cover;
 }
 
@@ -863,8 +879,8 @@
   width: var(--size-touch);
   height: var(--size-touch);
   border-radius: var(--radius-full);
-  background: var(--bg-raised);
-  color: var(--m3-primary);
+  background: color-mix(in srgb, var(--palette-white) 22%, transparent);
+  color: inherit;
   font-size: var(--size-icon);
 }
 
@@ -901,7 +917,7 @@
 }
 
 .bubble--out .bubble__fwd {
-  color: var(--m3-primary);
+  color: color-mix(in srgb, var(--palette-white) 85%, transparent);
 }
 
 /* ——— Группы и каналы ——— */

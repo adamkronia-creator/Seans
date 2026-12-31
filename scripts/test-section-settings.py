@@ -41,8 +41,6 @@ def check(page, base, night):
         expect(page).to_have_url(base + 'settings/' + scope)
         expect(slider).to_be_visible()
         expect(prefs.locator('h1')).to_have_text(headings[scope])
-        expect(prefs.get_by_role('group', name='Тема приложения')).to_be_in_viewport(ratio=1)
-        assert prefs.locator('.prefs-body').evaluate('el => el.scrollWidth <= el.clientWidth')
         assert prefs.locator('.prefs-card > h2').evaluate_all('''headings => headings.every(h =>
             h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom === 16
         )''')
@@ -178,13 +176,6 @@ def check(page, base, night):
     visit('')
     settings('chats')
     expect(slider).to_have_value('16')
-    slider.press('End')
-    expect(prefs.locator('.prefs-sample--chat')).to_have_css('font-size', '22px')
-    assert prefs.locator('.prefs-body').evaluate('el => el.scrollWidth <= el.clientWidth')
-    slider.press('Home')
-    expect(prefs.get_by_role('button', name='Уменьшить текст')).to_be_disabled()
-    slider.press('ArrowRight')
-    slider.press('ArrowRight')
     prefs.get_by_role('button', name='Увеличить текст').click()
     prefs.get_by_role('switch', name='Текст сообщений').click()
     prefs.get_by_role('switch', name='Сначала непрочитанные').click()

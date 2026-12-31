@@ -4,15 +4,6 @@
  */
 
 :root {
-  --m3-page: #eff3fb;
-  --m3-primary: #325fa6;
-  --m3-on-primary: var(--palette-white);
-  --m3-tint: #d7e5ff;
-  --m3-muted: #546176;
-  --chat-surface: linear-gradient(135deg, #e1eef6, var(--m3-page) 55%, #e8e5f9);
-  --chat-pattern: rgb(57 98 152 / 9%);
-  --bubble-radius: var(--space-5);
-
   --bg-canvas: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
   --bg-bar: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 5%, var(--palette-white)) 88%, transparent);
   --bg-field: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));

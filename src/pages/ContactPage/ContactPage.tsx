@@ -21,7 +21,7 @@ import { usePanelMotion } from '../../components/TestSettings/DocumentMotion';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import { isWhiteBackground } from '../../utils/appearance';
 import { goBack, navigate, useRoute } from '../../router';
-import { initialsAvatar } from '../../utils/initialsAvatar';
+import { heroAvatar, initialsAvatar } from '../../utils/initialsAvatar';
 import { copyText } from '../../utils/clipboard';
 import { useChangePulse } from '../../utils/pulse';
 import { useSwipeBack } from '../../utils/swipeBack';
@@ -64,7 +64,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
   const moreInfoId = useId();
   // Экран профиля: на нём лежит просмотр историй
   const [screen, setScreen] = useState<HTMLElement | null>(null);
-  useContactPortrait(screen);
+  useContactPortrait(white ? screen : null);
   const panels = usePanelMotion<HTMLDivElement>(white, { scroller: '.ct__scroll', items: ':scope > *' });
   const groups = useMessages(chatId);
   const stories = useStoryAuthors().find((a) => a.id === chatId)?.stories ?? [];
@@ -155,14 +155,16 @@ export function ContactPage({ chatId }: { chatId: string }) {
   return (
     <section ref={setScreen} className={`fp ct ct--contact${white ? ' test-document' : ''}`}>
       {white && <TestWallpaper />}
-      <header className={white ? 'nav-row ct__controls' : 'fp__header ct__bar ct__controls'}>
+      <header className={white ? 'nav-row ct__controls' : 'fp__header ct__bar'}>
         <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
           <IconBackMk />
         </button>
-        <div className="ct__compact" aria-hidden="true">
-          <strong>{chat.name}</strong>
-          <span>{status}</span>
-        </div>
+        {white && (
+          <div className="ct__compact" aria-hidden="true">
+            <strong>{chat.name}</strong>
+            <span>{status}</span>
+          </div>
+        )}
         <button
           type="button"
           className="fp__back"
@@ -178,11 +180,17 @@ export function ContactPage({ chatId }: { chatId: string }) {
       <div className="fp__scroll ct__scroll">
         <div className="ct__summary">
           <div className="ct__hero">
-            <div className="ct__portrait">
-              <button type="button" className="ct__avatar" aria-label={`Открыть профиль: ${chat.name}`} onClick={openProfile}>
-                <LoadingImage src={chat.avatar || initialsAvatar(chat.name, chat.id)} alt="" />
-              </button>
-            </div>
+            {white ? (
+              <div className="ct__portrait">
+                <button type="button" className="ct__avatar" aria-label={`Открыть профиль: ${chat.name}`} onClick={openProfile}>
+                  <LoadingImage src={chat.avatar || initialsAvatar(chat.name, chat.id)} alt="" />
+                </button>
+              </div>
+            ) : (
+              <div className="ct__photo">
+                {chat.avatar ? <img src={heroAvatar(chat.avatar)} alt="" /> : <span className="ct__photo-empty" />}
+              </div>
+            )}
             <div className="ct__id">
               <h1 className="ct__name">{chat.name}</h1>
               <p className="ct__status">{status}</p>
