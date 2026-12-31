@@ -82,7 +82,7 @@
   width: var(--space-5); /* grid:ok — значок поиска 20 px */
   height: var(--space-5); /* grid:ok — значок поиска 20 px */
 }
-.emoji-panel__item .sticker-art { width: 1.15em; height: 1.15em; }
+.emoji-panel__item .emoji-art { width: 1em; height: 1em; }
 
 .emoji-panel .emoji-panel__tabs,
 .emoji-panel .emoji-panel__tabs * {
@@ -211,7 +211,7 @@
   height: var(--picker-cell);
   min-width: 0;
   touch-action: pan-y pinch-zoom;
-  font-size: min(var(--space-7), 8vw);
+  font-size: min(var(--space-8), 10vw);
   line-height: 1;
 }
 
@@ -288,7 +288,7 @@
   pointer-events: none;
 }
 
-.sticker-art {
+.emoji-art {
   display: block;
   width: 100%;
   height: 100%;
@@ -296,14 +296,14 @@
   pointer-events: none;
   user-select: none;
 }
-.emoji-panel .emoji-panel__content :is(.emoji-panel__tab, .emoji-panel__settings, .emoji-panel__erase) :is(svg, .sticker-art) {
+.emoji-panel .emoji-panel__content :is(.emoji-panel__tab, .emoji-panel__settings, .emoji-panel__erase) :is(svg, .emoji-art) {
   width: var(--space-5); /* grid:ok — значок панели 20 px */
   height: var(--space-5); /* grid:ok — значок панели 20 px */
   flex: none;
 }
 
-.sticker-peek,
-dialog.sticker-preview {
+.emoji-peek,
+dialog.emoji-preview {
   position: fixed;
   inset: auto;
   top: calc(var(--anchor-y) - var(--space-2));
@@ -320,13 +320,13 @@ dialog.sticker-preview {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.sticker-peek {
+.emoji-peek {
   pointer-events: none;
-  width: min(192px, 70vw);
+  width: min(216px, 80vw);
   border-radius: var(--radius-lg);
   padding: var(--space-3);
 }
-.sticker-peek[data-compact] {
+.emoji-peek[data-compact] {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -334,24 +334,24 @@ dialog.sticker-preview {
   gap: var(--space-3);
   padding: var(--space-2);
 }
-.sticker-peek[data-compact] .sticker-art { width: min(72px, var(--room-above) * .38); flex: none; }
-.sticker-peek[data-compact] strong { margin-top: 0; }
-.sticker-peek::backdrop { pointer-events: none; background: transparent; }
-dialog.sticker-preview {
+.emoji-peek[data-compact] .emoji-art { width: min(72px, var(--room-above) * .38); flex: none; }
+.emoji-peek[data-compact] strong { margin-top: 0; }
+.emoji-peek::backdrop { pointer-events: none; background: transparent; }
+dialog.emoji-preview {
   width: min(480px, var(--panel-width));
   border-radius: var(--sheet-radius);
   padding: 0 var(--space-2) var(--space-4);
 }
-.sticker-preview::backdrop { background: rgb(0 0 0 / 24%); }
-.sticker-preview > .pack-icon { position: absolute; right: var(--space-2); top: var(--space-2); }
-.sticker-preview__handle {
+.emoji-preview::backdrop { background: rgb(0 0 0 / 24%); }
+.emoji-preview > .pack-icon { position: absolute; right: var(--space-2); top: var(--space-2); }
+.emoji-preview__handle {
   height: var(--space-8);
   display: grid;
   place-items: center;
   touch-action: none;
   cursor: grab;
 }
-.sticker-preview__handle::before {
+.emoji-preview__handle::before {
   content: '';
   border-radius: var(--radius-pill);
   background: var(--text-secondary);
@@ -359,7 +359,7 @@ dialog.sticker-preview {
   width: var(--space-10);
   height: var(--space-1); /* grid:ok — ручка нижнего окна */
 }
-.sticker-preview > div:not(.sticker-preview__handle) {
+.emoji-preview > div:not(.emoji-preview__handle) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -367,36 +367,36 @@ dialog.sticker-preview {
   gap: var(--space-1);
   margin-top: var(--space-2);
 }
-.sticker-preview > strong, .sticker-peek strong {
+.emoji-preview > strong, .emoji-peek strong {
   display: block;
   font: var(--type-list-title);
   margin-top: var(--space-2);
 }
-.sticker-preview__glyph {
+.emoji-preview__glyph {
   display: block;
-  font-size: min(88px, var(--room-above) * .32);
+  font-size: min(192px, var(--room-above) * .48);
   line-height: 1.15;
 }
-.sticker-preview [aria-label="Оттенок кожи"] button { font-size: var(--space-6); }
-.sticker-preview [aria-label="Оттенок кожи"] [aria-pressed=true] { background: var(--bg-field); }
-.sticker-peek .sticker-art, .sticker-preview .sticker-art { height: min(112px, var(--room-above) * .38); }
-.sticker-preview[data-compact] { padding-bottom: var(--space-2); }
-.sticker-preview[data-compact] .sticker-art { height: var(--space-10); }
-.sticker-preview[data-compact] .sticker-preview__glyph { font-size: var(--space-8); }
-.sticker-preview[data-compact] .sticker-preview__handle { height: var(--space-4); }
-.sticker-preview [aria-pressed="true"] path { fill: currentColor; }
-.sticker-preview .pack-action { background: var(--action-primary); color: var(--action-primary-text); }
+.emoji-preview [aria-label="Оттенок кожи"] button { font-size: var(--space-6); }
+.emoji-preview [aria-label="Оттенок кожи"] [aria-pressed=true] { background: var(--bg-field); }
+.emoji-peek .emoji-art, .emoji-preview .emoji-art { height: min(192px, var(--room-above) * .48); }
+.emoji-preview[data-compact] { padding-bottom: var(--space-2); }
+.emoji-preview[data-compact] .emoji-art { height: var(--space-10); }
+.emoji-preview[data-compact] .emoji-preview__glyph { font-size: var(--space-8); }
+.emoji-preview[data-compact] .emoji-preview__handle { height: var(--space-4); }
+.emoji-preview [aria-pressed="true"] path { fill: currentColor; }
+.emoji-preview .pack-action { background: var(--action-primary); color: var(--action-primary-text); }
 
 @media (hover: hover) {
   .emoji-panel :is(.pack-icon, .pack-link, .emoji-panel__tab):hover { background: var(--bg-field); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .emoji-panel__scroll, .emoji-panel__categories { animation: pack-appear 180ms var(--ease-ios); }
-  .sticker-preview[open] { animation: emoji-sheet-in 180ms var(--ease-ios); }
+  .emoji-preview[open] { animation: emoji-sheet-in 180ms var(--ease-ios); }
   .emoji-panel__item::before { transition: opacity 100ms ease; }
   .emoji-panel__item { transition: scale 160ms ease; }
   .emoji-panel__item:active { scale: .9; }
-  .sticker-preview .pack-link[aria-pressed=true] svg { animation: favorite-pop 220ms ease; }
+  .emoji-preview .pack-link[aria-pressed=true] svg { animation: favorite-pop 220ms ease; }
 }
 @keyframes emoji-sheet-in {
   from { opacity: 0; translate: 0 var(--space-6); }
@@ -436,3 +436,13 @@ dialog.sticker-preview {
     padding-block: var(--space-1);
   }
 }
+
+.emoji-vector { position: relative; }
+.emoji-vector > :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.emoji-vector:has(canvas[data-ready]) > img { opacity: 0; }

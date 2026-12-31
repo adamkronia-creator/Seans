@@ -719,17 +719,17 @@
   pointer-events: none;
 }
 
-.composer__input .composer__clovlet {
+.composer__input .composer__inline-emoji {
   display: inline-block;
   vertical-align: middle;
-  width: 1.4em;
-  height: 1.4em;
+  width: var(--space-6);
+  height: var(--space-6);
   line-height: 1;
   object-fit: contain;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .composer__input .composer__clovlet { content: var(--still-art, normal); }
+  .composer__input .composer__inline-emoji { content: var(--still-art, normal); }
 }
 
 /* Переписка и комментарии. Редактор заметок использует отдельное оформление. */
@@ -788,4 +788,8 @@
   .chat__feed ~ .composer-wrap:not(.composer-wrap--dock) .composer__round {
     transition: border-radius var(--dur-base) var(--ease-spring);
   }
+}
+
+[data-static-emoji] .composer__input .composer__inline-emoji {
+  content: var(--still-art, normal);
 }

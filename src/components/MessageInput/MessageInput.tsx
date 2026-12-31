@@ -1,6 +1,5 @@
 import { editorRange, selectAdjacentEmoji } from './emojiEditing';
 import { customEmojiNode } from '../../data/customEmoji';
-import { stickerByValue } from '../../data/stickers';
 import IconContents from '../../assets/icons/solar/list.svg?react';
 import { endOfInput, ProseInput, readProse, writeProse } from '../Prose/ProseInput';
 import { MediaReview, Replies, VoiceCapture } from '../AttachSheet/ComposeTools';
@@ -30,7 +29,6 @@ interface MessageInputProps {
   draftId?: string;
   /** false — отправка не принята: текст остаётся в поле */
   onSend: (text: string) => boolean | void;
-  onSticker?: (id: string) => boolean;
   /** Высота панели поменялась (открылась панель эмодзи): ленту нужно удержать внизу */
   onLayoutChange?: () => void;
   greetingRef?: React.Ref<() => void>;
@@ -84,7 +82,7 @@ function revealCaret(field: HTMLElement, range: Range | null) {
   else if (caret.bottom > bottom) field.scrollTop += caret.bottom - bottom;
 }
 
-export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, onContents, noAttach = false, onAttachTest, onAttachTask, bar, lead }: MessageInputProps) {
+export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, reply, onCancelReply, edit, placeholder = 'Сообщение', extras = true, active, onAttach, onContents, noAttach = false, onAttachTest, onAttachTask, bar, lead }: MessageInputProps) {
   const [text, setText] = useState(() => draftId ? getDraft(draftId) : '');
   const [closingEmoji, setClosingEmoji] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -332,10 +330,7 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
   const submit = () => {
     if (!hasText || (docked && (composing.current || performance.now() < guardUntil.current))) return;
     const value = text.trim();
-    const sticker = stickerByValue.get(value);
-    if (sticker && onSticker && !edit && !noAttach) {
-      if (!onSticker(sticker.id)) return;
-    } else if (onSend(value) === false) return;
+    if (onSend(value) === false) return;
     if (docked) guardUntil.current = performance.now() + 400;
     setText('');
     savedRange.current = null;
@@ -694,8 +689,7 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
           aria-hidden={closingEmoji || undefined}
           {...(closingEmoji ? { inert: '' } : {})}
         >
-          {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText} onErase={erase} canErase={!!text} hidden={closingEmoji}
-            withStickers={!!onSticker && !edit && !noAttach} />}
+          {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText} onErase={erase} canErase={!!text} hidden={closingEmoji} />}
         </div>
       )}
     </div>

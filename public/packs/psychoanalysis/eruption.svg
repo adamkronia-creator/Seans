@@ -1,4 +1,4 @@
-<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" color-interpolation="sRGB" stroke-linecap="round" stroke-linejoin="round">
 <title>Катарсис</title>
 <defs>
 <linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffdb0"/><stop offset=".48" stop-color="#ffd92e"/><stop offset="1" stop-color="#ff9104"/></linearGradient>
@@ -11,6 +11,7 @@
 svg:target g {animation:none!important}
 @media (prefers-reduced-motion:reduce) {g {animation:none!important}}
 </style>
+<g transform="translate(26 26) scale(4.600000) translate(-0 -0)">
 <g style="transform-origin:50px 60px;animation:m1 3s ease-in-out infinite">
 <path d="M8 87L36 39H64L92 87Z" fill="url(#v)" stroke="#52149e" stroke-width="3"/>
 <path d="M17 72L36 39H64L82 69L64 57Q67 83 54 73L46 54L39 65Q30 72 32 61Z" fill="url(#r)" stroke="#99032c" stroke-width="3"/>
@@ -20,5 +21,6 @@ svg:target g {animation:none!important}
 <ellipse cx="77" cy="13" rx="5" ry="5" fill="url(#r)" stroke="#99032c" stroke-width="3"/>
 </g>
 <path d="M16 83H82" fill="none" stroke="#52149e" stroke-width="4"/>
+</g>
 </g>
 </svg>

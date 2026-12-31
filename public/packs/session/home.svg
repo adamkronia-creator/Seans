@@ -1,4 +1,4 @@
-<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" color-interpolation="sRGB" stroke-linejoin="round" stroke-linecap="round">
 <title>Безопасное место</title>
 <defs>
 <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
@@ -13,6 +13,7 @@
 svg:target g { animation: none !important }
 @media (prefers-reduced-motion: reduce) { g { animation: none !important } }
 </style>
+<g transform="translate(26 26) scale(4.600000) translate(-0 -0)">
 <g transform="translate(3.0 3.0) rotate(0) scale(0.94)">
 <rect x="66" y="15" width="12" height="27" rx="3" fill="url(#orange)" stroke="#c03908" stroke-width="2.6"/>
 <rect x="18" y="39" width="64" height="50" rx="6" fill="url(#sun)" stroke="#e58004" stroke-width="2.6"/>
@@ -36,5 +37,6 @@ svg:target g { animation: none !important }
 </g>
 <path d="M14 90H86" fill="none" stroke="#22883b" stroke-width="6"/>
 <path d="M14 89H86" fill="none" stroke="#96e83a" stroke-width="3"/>
+</g>
 </g>
 </svg>

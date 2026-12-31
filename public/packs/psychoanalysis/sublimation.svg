@@ -1,4 +1,4 @@
-<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 104 104" stroke-linecap="round" stroke-linejoin="round">
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" color-interpolation="sRGB" stroke-linecap="round" stroke-linejoin="round">
 <title>Сублимация</title>
 <defs>
 <linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffdb0"/><stop offset=".48" stop-color="#ffd92e"/><stop offset="1" stop-color="#ff9104"/></linearGradient>
@@ -16,6 +16,7 @@
 svg:target g {animation:none!important}
 @media (prefers-reduced-motion:reduce) {g {animation:none!important}}
 </style>
+<g transform="translate(26 26) scale(4.423077) translate(2 2)">
 <g style="transform-origin:50px 60px;animation:m1 3s ease-in-out infinite">
 <path d="M62 88C-2 102 -13 12 47 10C87 8 103 58 76 57Q52 53 64 68Q78 83 62 88Z" fill="url(#i)" stroke="#ac4922" stroke-width="3"/>
 <ellipse cx="43" cy="65" rx="8" ry="8" fill="url(#w)" stroke="#655299" stroke-width="3"/>
@@ -28,6 +29,7 @@ svg:target g {animation:none!important}
 <rect x="46" y="27" width="9" height="55" rx="4" fill="url(#v)" stroke="#52149e" stroke-width="3"/>
 <rect x="44" y="23" width="13" height="15" rx="3" fill="url(#y)" stroke="#b55408" stroke-width="3"/>
 <path d="M44 23Q35 16 50 3Q51 11 57 13Q63 20 56 24Z" fill="url(#p)" stroke="#a51164" stroke-width="3"/>
+</g>
 </g>
 </g>
 </g>

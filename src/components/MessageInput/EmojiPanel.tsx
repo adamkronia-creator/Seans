@@ -3,18 +3,17 @@ import { watchPickerSearch } from './pickerSearch';
 import { EMOJI_GROUPS, type EmojiGroupId } from '../../data/emojiSet';
 import { reducedMotion } from '../../utils/swipe';
 import { usePacks } from '../../data/emojiPacks';
-import { stickers, stickerByValue } from '../../data/stickers';
 import { guardBack } from '../../router';
 import { useBackHandler } from '../../utils/backHandler';
 import { SearchField } from '../SearchField/SearchField';
 import { usePickerGesture } from './usePickerGesture';
 import Settings from '../../assets/icons/solar/settings.svg?react';
-import { customEmoji, emojiByStickerId, emojiPacks, type EmojiPackId } from '../../data/customEmoji';
+import { customEmoji, emojiPacks, type EmojiPackId } from '../../data/customEmoji';
 import Clock from '../../assets/icons/solar/clock-circle.svg?react';
-import { StickerArt, PauseArt } from './StickerArt';
+import { EmojiRenderer, PauseArt } from './EmojiRenderer';
 import { PackManager } from './PackManager';
 import Heart from '../../assets/icons/solar/heart.svg?react';
-import { StickerButton, StickerPreview, type Preview, type ShowPreview } from './StickerButton';
+import { EmojiButton, EmojiPreview, type Preview, type ShowPreview } from './EmojiButton';
 import { GROUPS, packCategories, type PackGroupId } from './emojiCategories';
 import { withTone } from '../../data/emojiVariants';
 import { readHistory, remember, rankedHistory, searchBoost } from './emojiHistory';
@@ -45,7 +44,6 @@ interface EmojiPanelProps {
   canErase?: boolean;
   hidden?: boolean;
   onErase?: (forward?: boolean) => void;
-  withStickers?: boolean;
   onClose?: () => void;
   keyboardNavigation?: boolean;
 }
@@ -159,7 +157,7 @@ const EmojiGrid = memo(function EmojiGrid({ emojis, active, onPick, setPreview, 
     <div ref={grid} className="emoji-panel__grid" onKeyDown={keyboardNavigation ? navigate : undefined}
       style={{ height: `calc(${rows} * ${cell})`, paddingTop: `calc(${first / columns} * ${cell})` }}>
       {visible && emojis.slice(first, last).map((value, offset) => (
-        <StickerButton key={value} value={value} setPreview={setPreview} onPick={() => onPick(value)}
+        <EmojiButton key={value} value={value} setPreview={setPreview} onPick={() => onPick(value)}
           tabIndex={keyboardNavigation ? (active && first + offset === entry ? 0 : -1) : undefined}
           onFocus={keyboardNavigation ? () => setCursor(first + offset) : undefined} />
       ))}
@@ -177,8 +175,8 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
   index?: SearchIndex;
   failed: boolean;
 }) {
-  const { keyboardNavigation, withStickers } = gridProps;
-  const { emoji, recent: used, favorites, tone } = usePacks();
+  const { keyboardNavigation } = gridProps;
+  const { emoji, recent: used, favorites: starred, tone } = usePacks();
   const uid = useId();
   const paused = useContext(PauseArt);
   // Снимок на открытие: повторные нажатия не сдвигают плитки.
@@ -188,22 +186,15 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
   }, [searching]);
   const [showEmpty, setShowEmpty] = useState(false);
   const boost = useMemo(() => searchBoost(history), [history]);
-  const starred = useMemo(() => favorites.filter(value => withStickers || !stickerByValue.has(value)), [favorites, withStickers]);
-  const extra = useMemo(() => starred.filter(value => stickerByValue.has(value)), [starred]);
+  const extra = useMemo(() => starred.filter(value => customEmoji.get(value)?.categoryId === 'archive'), [starred]);
   const recent = useMemo(() => {
-    const values = new Set(rankedHistory(history, starred));
-    if (withStickers) {
-      for (const id of used) {
-        const value = emojiByStickerId.get(id) ?? stickers.get(id)?.value;
-        if (value) values.add(value);
-      }
-    }
+    const values = new Set([...rankedHistory(history, starred), ...used]);
     return [...values].filter(value => !customEmoji.has(value) || extra.includes(value) ||
       emoji.some(id => emojiPacks[id].emojis.includes(value))).slice(0, 24);
-  }, [history, starred, emoji, used, withStickers, extra]);
+  }, [history, starred, emoji, used, extra]);
   const matches = useMemo(() => query && index
-    ? index.findEmoji(query, emoji, extra, !!withStickers, tone, boost) : [],
-    [query, index, emoji, extra, withStickers, tone, boost]);
+    ? index.findEmoji(query, emoji, extra, tone, boost) : [],
+    [query, index, emoji, extra, tone, boost]);
   const hasRecent = !!recent.length;
   const first = hasRecent || showEmpty ? 'recent' : starred.length ? 'favorites' : 'smileys';
   const [current, setCurrent] = useState<GroupId>(first);
@@ -251,7 +242,7 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
       capsule.removeEventListener('scroll', fade);
       resize.disconnect();
     };
-  }, [current, emoji, favorites]);
+  }, [current, emoji, starred]);
 
   useEffect(() => () => {
     slide.current?.cancel();
@@ -263,7 +254,7 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
     ...(starred.length ? [{ id: 'favorites' as const, title: 'Избранное', tab: <Heart />, emojis: starred }] : []),
   ];
   const bundles = emoji.map(id => ({
-    id, title: emojiPacks[id].title, tab: <StickerArt item={emojiPacks[id].items[0]} />,
+    id, title: emojiPacks[id].title, tab: <EmojiRenderer item={emojiPacks[id].items[0]} />,
   }));
   const catalog = useMemo(() => tone ? system.map(group => ({
     ...group, emojis: group.emojis.map(value => withTone(value, tone)),
@@ -395,7 +386,7 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
 
   return (
     <>
-      <div ref={tabs} className="emoji-panel__tabs" role="tablist" aria-label={withStickers ? 'Категории эмодзи и стикеров' : 'Категории эмодзи'}>
+      <div ref={tabs} className="emoji-panel__tabs" role="tablist" aria-label="Категории эмодзи">
         {shortcuts.map(renderTab)}
         {activePack ? renderTab(catalog[0]) : capsule(catalog, 'system')}
         {bundles.map(pack => pack.id === activePack
@@ -420,7 +411,7 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
                 role={keyboardNavigation ? 'tabpanel' : undefined}
                 aria-labelledby={keyboardNavigation && visibleTabs.some(tab => tab.id === id) ? `${uid}-tab-${id}` : undefined}>
                 <h3 className="emoji-panel__title">{title}</h3>
-                {id === 'recent' && !hasRecent && <p className="emoji-panel__empty" role="status">Пока нет недавних эмодзи{withStickers && ' и стикеров'}</p>}
+                {id === 'recent' && !hasRecent && <p className="emoji-panel__empty" role="status">Пока нет недавних эмодзи</p>}
                 {!!emojis?.length && <EmojiGrid emojis={emojis} active={current === id} {...gridProps} />}
               </section>
             </Fragment>
@@ -431,7 +422,7 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
   );
 }
 
-export function EmojiPanel({ onPick, keyboardNavigation = true, withStickers, onErase, onClose, hidden, canErase }: EmojiPanelProps) {
+export function EmojiPanel({ onPick, keyboardNavigation = true, onErase, onClose, hidden, canErase }: EmojiPanelProps) {
   const gestures = usePickerGesture();
   const [index, setIndex] = useState<SearchIndex>();
   const [failed, setFailed] = useState(false);
@@ -513,13 +504,11 @@ export function EmojiPanel({ onPick, keyboardNavigation = true, withStickers, on
     return () => document.removeEventListener('keydown', erase);
   }, [onErase, manager, preview, searching]);
   const pick = useCallback((emoji: string) => {
-    const item = customEmoji.get(emoji);
-    const sticker = withStickers && item && stickers.get(item.id);
-    if (onPick(sticker ? sticker.value : emoji) === false) return setNotice(true);
+    if (onPick(emoji) === false) return setNotice(true);
     setNotice(false);
     remember(emoji);
     setPreview(undefined);
-  }, [onPick, withStickers]);
+  }, [onPick]);
   const show = useCallback<ShowPreview>((next, button) => {
     if (button && !next?.holding) {
       origin.current = button;
@@ -531,7 +520,7 @@ export function EmojiPanel({ onPick, keyboardNavigation = true, withStickers, on
     input.current?.blur();
     setManager(true);
   };
-  const placeholder = withStickers ? 'Поиск эмодзи и стикеров' : 'Поиск эмодзи';
+  const placeholder = 'Поиск эмодзи';
   const searchRow = (
     <div className="emoji-panel__search">
       <SearchField inline inputRef={input} value={search} onChange={setSearch} placeholder={placeholder}
@@ -559,19 +548,19 @@ export function EmojiPanel({ onPick, keyboardNavigation = true, withStickers, on
           if (focused && (event.target as Element).closest('button')) event.preventDefault();
         }}>
         <button type="button" className="pack-icon emoji-panel__settings" aria-haspopup="dialog"
-          aria-label={withStickers ? 'Настроить эмодзи и стикеры' : 'Настроить эмодзи'} onClick={manage}><Settings /></button>
+          aria-label="Настроить эмодзи" onClick={manage}><Settings /></button>
         <PauseArt.Provider value={background || !!hidden || manager || !!preview && !preview.holding}>
           <EmojiList query={query} clear={clear} searching={searching} index={index} failed={failed}
-            onPick={pick} keyboardNavigation={keyboardNavigation} withStickers={withStickers} setPreview={show}>{searchRow}</EmojiList>
+            onPick={pick} keyboardNavigation={keyboardNavigation} setPreview={show}>{searchRow}</EmojiList>
         </PauseArt.Provider>
         {(onErase || searching) && <EraseButton key={String(searching)} disabled={searching ? !search : !canErase}
           erase={() => searching ? input.current && eraseQuery(input.current, setSearch) : onErase?.()} />}
         {onClose && !searching && <button type="button" className="pack-link" onClick={onClose}>Готово</button>}
         {notice && <span className="pack-notice" role="status">Недостаточно места в названии</span>}
       </div>
-      {preview && <StickerPreview key={preview.value} preview={preview} close={back} pick={pick}
+      {preview && <EmojiPreview key={preview.value} preview={preview} close={back} pick={pick}
         title={index?.emojiTitle(preview.value) ?? customEmoji.get(preview.value)?.title ?? preview.value} />}
-      {manager && <PackManager withStickers={withStickers} back={back} detail={detail} open={setDetail} />}
+      {manager && <PackManager back={back} detail={detail} open={setDetail} />}
     </div>
   );
 }

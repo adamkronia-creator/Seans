@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { stickers } from './stickers';
 import { tones } from './emojiVariants';
-import { emojiByStickerId, isSingleEmoji, type EmojiPackId } from './customEmoji';
+import { emojiValue, isSingleEmoji, type EmojiPackId } from './customEmoji';
 
 export const packOrder: readonly EmojiPackId[] = ['session', 'clovlets', 'psychoanalysis'];
 
@@ -10,6 +9,7 @@ interface PackSettings {
   recent: string[];
   favorites: string[];
   tone: string;
+  animate: boolean;
 }
 
 const key = 'seans-emoji-packs';
@@ -19,17 +19,14 @@ function read(): PackSettings {
   // В старых настройках Clovlets можно было включить только как стикеры.
   const enabled = Array.isArray(data.emoji) ? data.emoji : packOrder;
   const legacyClovlets = Array.isArray(data.sticker) && data.sticker.includes('clovlets');
-  const known = (ids?: string[]) => Array.isArray(ids) ? [...new Set(ids.filter(id => stickers.has(id)))] : [];
-  // Прежние закладки хранили id стикера. Используем единое значение плитки.
-  const values = Array.isArray(data.favorites) ? data.favorites.flatMap(id => {
-    if (typeof id !== 'string') return [];
-    const value = emojiByStickerId.get(id) ?? stickers.get(id)?.value ?? id;
-    return isSingleEmoji(value) ? [value] : [];
-  }) : [];
+  // Старые закладки и недавние хранили id или альтернативный код Clovlets.
+  const known = (ids?: string[]) => Array.isArray(ids)
+    ? [...new Set(ids.filter(id => typeof id === 'string').map(emojiValue).filter(isSingleEmoji))] : [];
   return {
+    animate: data.animate !== false,
     tone: data.tone && tones.includes(data.tone) ? data.tone : '',
     emoji: packOrder.filter(id => enabled.includes(id) || (id === 'clovlets' && legacyClovlets)),
-    recent: known(data.recent).slice(0, 16), favorites: [...new Set(values)],
+    recent: known(data.recent).slice(0, 16), favorites: known(data.favorites),
   };
 }
 
@@ -43,6 +40,7 @@ export function usePacks() {
   return useSyncExternalStore(subscribe, () => settings);
 }
 function apply() {
+  document.documentElement.toggleAttribute('data-static-emoji', !settings.animate);
   listeners.forEach(fn => fn());
 }
 export function initPacks() {

@@ -562,18 +562,27 @@ button.bubble__avatar {
     linear-gradient(var(--glass-bubble-in), var(--glass-bubble-in)) bottom / 100% var(--size-touch) no-repeat;
 }
 
-.bubble > .sticker-art {
-  width: min(40vw, 160px);
-  height: min(40vw, 160px);
+.bubble__emoji-run {
+  --art-size: min(45vw, 144px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1);
   margin-inline: auto;
 }
+.bubble__emoji-run[data-count="2"] { --art-size: min(20vw, 64px); }
+.bubble__emoji-run[data-count="3"] { --art-size: min(15vw, 48px); }
+.bubble__emoji-run > :is(.emoji-art, .bubble__single-emoji) {
+  width: var(--art-size);
+  height: var(--art-size);
+}
 
-.bubble.bubble--sticker {
+.bubble.bubble--emoji {
   background: transparent;
   padding: var(--space-1);
 }
 
-.bubble--sticker .bubble__meta--foot {
+.bubble--emoji .bubble__meta--foot {
   color: var(--text-secondary);
   background: var(--bg-bar);
   border-radius: var(--radius-pill);
@@ -583,14 +592,11 @@ button.bubble__avatar {
 .bubble__single-emoji {
   display: grid;
   place-items: center;
-  font: min(32vw, 128px)/1 system-ui;
-  width: min(40vw, 160px);
-  height: min(40vw, 160px);
-  margin-inline: auto;
+  font: var(--art-size)/1 system-ui;
 }
 .bubble__inline-emoji {
   display: inline-block;
   vertical-align: middle;
-  width: 1.4em;
-  height: 1.4em;
+  width: clamp(var(--space-5), 1.4em, var(--space-6));
+  height: clamp(var(--space-5), 1.4em, var(--space-6));
 }

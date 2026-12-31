@@ -1,4 +1,4 @@
-<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" color-interpolation="sRGB" stroke-linejoin="round" stroke-linecap="round">
 <title>Давайте изучим</title>
 <defs>
 <linearGradient id="rose" x2="0" y2="1"><stop stop-color="#ffb5d5"/><stop offset=".37" stop-color="#ff5593"/><stop offset=".79" stop-color="#f51e60"/><stop offset="1" stop-color="#cf114d"/></linearGradient>
@@ -10,6 +10,7 @@
 svg:target g { animation: none !important }
 @media (prefers-reduced-motion: reduce) { g { animation: none !important } }
 </style>
+<g transform="translate(26 26) scale(4.600000) translate(-0 -0)">
 <g transform="translate(3.5 4.5) rotate(0) scale(0.89)">
 <g style="transform-origin:42px 43px;animation:pulse 3s 0s ease-in-out infinite">
 <g transform="translate(42 43) rotate(0) scale(0.86)">
@@ -27,6 +28,7 @@ svg:target g { animation: none !important }
 <ellipse cx="41" cy="42" rx="32" ry="32" fill="none" stroke="#1457b9" stroke-width="10"/>
 <ellipse cx="41" cy="42" rx="32" ry="32" fill="none" stroke="#42bfff" stroke-width="5"/>
 <path d="M19 37Q22 25 36 21" fill="none" stroke="white" stroke-width="3.6"/>
+</g>
 </g>
 </g>
 </svg>

@@ -1,3 +1,4 @@
+import { emojiTopics } from '../../data/emojiTopics';
 import type { ReactNode } from 'react';
 import { emojiPacks, type EmojiPackId } from '../../data/customEmoji';
 import Heart from '../../assets/icons/solar/heart.svg?react';
@@ -73,65 +74,41 @@ export const GROUPS: Record<EmojiGroupId, { tab: ReactNode; title: string }> = {
 
 export type PackGroupId = EmojiPackId | `${EmojiPackId}-${string}`;
 
-interface Category {
-  id: PackGroupId;
-  title: string;
-  tab: ReactNode;
-  keys: string;
-}
+const icons: Record<string, ReactNode> = {
+  'session': <Support />,
+  'session-calm': <Calm />,
+  'session-feelings': <Pulse />,
+  'session-empathy': <Heart />,
+  'session-practice': <Journal />,
+  'session-booking': <Calendar />,
+  'session-greeting': <Welcome />,
+  'clovlets': <Smile />,
+  'clovlets-animals': GROUPS.animals.tab,
+  'clovlets-tasks': <Journal />,
+  'clovlets-food': GROUPS.food.tab,
+  'clovlets-nature': <Calm />,
+  'psychoanalysis': <Book />,
+  'psychoanalysis-dreams': <Dream />,
+  'psychoanalysis-mind': <Eye />,
+  'psychoanalysis-defense': <Shield />,
+  'psychoanalysis-feelings': <Heart />,
+  'psychoanalysis-bonds': <People />,
+};
 
 // Первая тема и свёрнутая вкладка используют один адрес в ленте.
-// Порядок внутри темы задаёт исходный набор, коды в сообщениях не меняются.
-function categories(pack: EmojiPackId, groups: Category[]) {
-  const { title, items, emojis } = emojiPacks[pack];
-  return groups.map(({ keys, ...group }) => {
-    const members = new Set(keys.split(' ').map(key => pack + '/' + key));
-    const values = emojis.filter((_, i) => members.has(items[i].id));
-    return { ...group, emojis: values, packTitle: group.id === pack ? title : undefined };
-  });
+function categories(pack: EmojiPackId) {
+  const { title, items } = emojiPacks[pack];
+  return emojiTopics[pack].map(group => ({
+    id: group.id as PackGroupId,
+    title: group.title,
+    tab: icons[group.id],
+    packTitle: group.id === pack ? title : undefined,
+    emojis: items.filter(item => item.categoryId === group.id).map(item => item.value),
+  }));
 }
 
 export const packCategories = {
-  session: categories('session', [
-    { id: 'session', title: 'Поддержка', tab: <Support />,
-      keys: 'support growth anchor light rainbow summit progress' },
-    { id: 'session-calm', title: 'Спокойствие', tab: <Calm />,
-      keys: 'pause relief sleep water candle music charge home balance' },
-    { id: 'session-feelings', title: 'Эмоции', tab: <Pulse />,
-      keys: 'thoughts joy anger anxiety doubt shy tired proud release' },
-    { id: 'session-empathy', title: 'Сопереживание', tab: <Heart />,
-      keys: 'listen privacy tears tissue hug healing umbrella' },
-    { id: 'session-practice', title: 'Практики', tab: <Journal />,
-      keys: 'journal breath insight lotus stones shield stop key compass puzzle letter goal checklist explore mind change' },
-    { id: 'session-booking', title: 'Организация приёма', tab: <Calendar />,
-      keys: 'booking time bell hourglass' },
-    { id: 'session-greeting', title: 'Приветствие и завершение', tab: <Welcome />,
-      keys: 'chair talk video thanks' },
-  ]),
-  clovlets: categories('clovlets', [
-    { id: 'clovlets', title: 'Реакции', tab: <Smile />,
-      keys: 'love laugh thanks thumbs-up celebrate thinking wow happy sad cool fire 100' },
-    { id: 'clovlets-animals', title: 'Зверята и персонажи', tab: GROUPS.animals.tab,
-      keys: 'cat bunny bear frog panda fox dog duck ghost octopus capybara penguin butterfly' },
-    { id: 'clovlets-tasks', title: 'Дела и цели', tab: <Journal />,
-      keys: 'done yes no review idea question important reminder focus rocket progress flag book' },
-    { id: 'clovlets-food', title: 'Еда и напитки', tab: GROUPS.food.tab,
-      keys: 'tea coffee cookie croissant toast avocado cherry peach cupcake pizza' },
-    { id: 'clovlets-nature', title: 'Природа и отдых', tab: <Calm />,
-      keys: 'sprout sun moon sleep cloud rainbow sparkle flower mushroom planet tulip lucky' },
-  ]),
-  psychoanalysis: categories('psychoanalysis', [
-    { id: 'psychoanalysis', title: 'Кабинет аналитика', tab: <Book />,
-      keys: 'couch glasses cigar red-book mirror bear clock key journal chair' },
-    { id: 'psychoanalysis-dreams', title: 'Сны и фантазии', tab: <Dream />,
-      keys: 'dream fantasy gaze butterfly wish door spiral pillow wave uncanny' },
-    { id: 'psychoanalysis-mind', title: 'Психика и бессознательное', tab: <Eye />,
-      keys: 'iceberg mind persona shadow mandala insight association meaning loop knot' },
-    { id: 'psychoanalysis-defense', title: 'Защитные механизмы', tab: <Shield />,
-      keys: 'defense secret wall umbrella shell spines denial projection sublimation memory' },
-    { id: 'psychoanalysis-feelings', title: 'Чувства и переживания', tab: <Heart />,
-      keys: 'loss grief desire anger anxiety fear shame eruption relief hope' },
-    { id: 'psychoanalysis-bonds', title: 'Отношения и привязанность', tab: <People />,
-      keys: 'attraction counter talk listen regression child bond balance letter healing' },
-  ]),
+  session: categories('session'),
+  clovlets: categories('clovlets'),
+  psychoanalysis: categories('psychoanalysis'),
 };

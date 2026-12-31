@@ -9,7 +9,7 @@
 | Список чатов, архив, папки | `pages/MessagesPage/`, `ArchivePage/`, `FoldersPage/`, `FolderPage/` | `data/chatStore.ts`, `data/folders.ts` |
 | Переписка и меню | `pages/ChatPage/ChatPage.tsx`, `MessageMenu.tsx`, `components/MessageBubble/` | `data/messages.ts`, `data/chatSession.ts`, `data/chatTabs.ts` |
 | Поле сообщения, клавиатура | `components/MessageInput/MessageInput.tsx`, `composerViewport.ts` | `emojiEditing.ts`, `utils/insertEmoji.ts` |
-| Эмодзи и стикеры | В `components/MessageInput/` см. `EmojiPanel.tsx`, `StickerButton.tsx`, `PackManager.tsx`, `emojiSearch.ts` | В `data/` см. `customEmoji.ts`, `emojiPacks.ts`, `stickers.ts`. Изображения в `public/packs/` от корня проекта |
+| Эмодзи | В `components/MessageInput/` см. `EmojiPanel.tsx`, `EmojiButton.tsx`, `EmojiRenderer.tsx`, `PackManager.tsx`, `emojiSearch.ts` | В `data/` см. `customEmoji.ts`, `emojiPacks.ts`, `webpEmoji.ts`, `emojiTopics.ts`. Изображения в `public/packs/` от корня проекта |
 | Группы, каналы, приглашения | `pages/GroupPages/`, `components/GroupUi/LinkTools.tsx` | `data/groups.ts`, `data/comments.ts` |
 | Профиль, контакты, фото | `pages/ProfilePage/`, `ContactPage/`, `PersonProfilePage/`, `PhotosPage/` | `data/profile.ts`, `data/contacts.ts`, `data/photoDb.ts` |
 | Библиотека и фильтры | `pages/LibraryPage/`, `components/LibraryFilters/` | `data/libraryQuery.ts`, `data/libraryMeta.ts`, `utils/searchIndex.ts` |

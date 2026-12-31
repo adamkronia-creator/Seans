@@ -76,13 +76,13 @@ function entry(value: string, tags: string) {
   const item = customEmoji.get(value);
   const session = item?.id.startsWith('session/') ? item.id.slice(8) : '';
   const title = normalizeSearch(emojiTitle(value));
-  const terms = [...new Set(searchTerms(normalizeSearch([title, tags, item?.pack, item?.keywords, associations[session]].join(' '))))];
+  const terms = [...new Set(searchTerms(normalizeSearch([title, tags, item?.pack, item?.keywords.join(' '), associations[session]].join(' '))))];
   return { value, session, title, terms, roots: terms.map(stem) };
 }
 const system = Object.entries(keywords).map(([value, tags]) => entry(value, tags));
 const packs = new Map(Array.from(customEmoji.keys(), value => [value, entry(value, '')]));
 
-export function findEmoji(raw: string, installed: EmojiPackId[], extra: string[], stickers: boolean,
+export function findEmoji(raw: string, installed: EmojiPackId[], extra: string[],
   tone: string, boost: Map<string, number>) {
   const query = normalizeSearch(raw.trim());
   const words = searchTerms(query);
@@ -103,7 +103,7 @@ export function findEmoji(raw: string, installed: EmojiPackId[], extra: string[]
       let total = 0;
       for (let i = 0; i < words.length; i++) {
         const word = words[i];
-        if (terms.includes(word) || (stickers && !session && packs.has(value) && 'стикеры'.startsWith(word))) total += 80;
+        if (terms.includes(word)) total += 80;
         else if (row.roots.includes(roots[i])) total += 70;
         else if (terms.some(t => t.startsWith(word))) total += 60;
         else if (terms.some(t => typo(word, t))) { total += 40; fuzzy = true; }
@@ -113,7 +113,7 @@ export function findEmoji(raw: string, installed: EmojiPackId[], extra: string[]
       if (!total) continue;
       score = total / words.length + (title.startsWith(query) ? 12 : 0) + (session ? 8 : 0);
     }
-    const display = exact && /\p{Emoji_Modifier}/u.test(query) ? query : withTone(value, tone);
+    const display = exact && /\p{Emoji_Modifier}/u.test(query) ? query : customEmoji.has(value) ? value : withTone(value, tone);
     (fuzzy ? suggestions : results).push({ value: display, score: score + (boost.get(value) ?? 0) });
   }
   return (results.length ? results : suggestions).sort((a, b) => b.score - a.score).map(row => row.value);

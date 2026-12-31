@@ -5,7 +5,7 @@ import { customEmoji, emojiPacks, type EmojiPackId } from '../../data/customEmoj
 import { Switch } from '../Switch/Switch';
 import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import Close from '../../assets/icons/solar/close.svg?react';
-import { StickerArt } from './StickerArt';
+import { EmojiRenderer } from './EmojiRenderer';
 import '../../pages/FolderPage/FolderPage.css';
 import './PackManager.css';
 
@@ -95,7 +95,7 @@ function PackSheet({ id, installed, change, back }: {
               <h3>{group.title}</h3>
               {group.emojis.map(value => {
                 const item = customEmoji.get(value)!;
-                return <StickerArt key={item.id} item={item} label={item.title} />;
+                return <EmojiRenderer key={item.id} item={item} label={item.title} />;
               })}
             </Fragment>
           ))}
@@ -111,24 +111,23 @@ function PackSheet({ id, installed, change, back }: {
 }
 
 interface ManagerProps {
-  withStickers?: boolean;
   back: () => void;
   detail?: EmojiPackId;
   open: (detail: EmojiPackId) => void;
 }
 
-export function PackManager({ withStickers, back, detail, open }: ManagerProps) {
+export function PackManager({ back, detail, open }: ManagerProps) {
   const dialog = useDialog();
-  const { emoji } = usePacks();
+  const { emoji, animate } = usePacks();
   const toggle = (id: EmojiPackId) => {
     updatePacks({ emoji: packOrder.filter(key => key === id ? !emoji.includes(key) : emoji.includes(key)) });
   };
   return (
-    <dialog ref={dialog} className="pack-settings" data-pm aria-label={withStickers ? 'Эмодзи и стикеры' : 'Наборы эмодзи'}
+    <dialog ref={dialog} className="pack-settings" data-pm aria-label="Наборы эмодзи"
       onCancel={event => { event.preventDefault(); back(); }}>
       <header className="pack-settings__header">
         <button type="button" className="pack-icon" aria-label="Назад к панели" onClick={back}><Back /></button>
-        <h1>{withStickers ? 'Эмодзи и стикеры' : 'Эмодзи'}</h1>
+        <h1>Эмодзи</h1>
       </header>
       <div className="pack-settings__scroll">
         <section className="fp__card" aria-label="Мои наборы">
@@ -138,7 +137,7 @@ export function PackManager({ withStickers, back, detail, open }: ManagerProps) 
             return (
               <div className="pack-row" key={id}>
                 <button type="button" className="pack-row__info" aria-haspopup="dialog" onClick={() => open(id)}>
-                  <span className="pack-row__cover" aria-hidden><StickerArt item={pack.items[0]} /></span>
+                  <span className="pack-row__cover" aria-hidden><EmojiRenderer item={pack.items[0]} /></span>
                   <span className="pack-row__label"><strong>{pack.title}</strong><span>{count(id)}</span></span>
                 </button>
                 <Switch checked={emoji.includes(id)} label={'Показывать ' + pack.title} onChange={() => toggle(id)} />
@@ -146,6 +145,12 @@ export function PackManager({ withStickers, back, detail, open }: ManagerProps) 
             );
           })}
         </section>
+        <div className="fp__card pack-motion">
+          <div className="pack-row">
+            <span className="pack-row__info">Анимация эмодзи</span>
+            <Switch checked={animate} label="Анимация эмодзи" onChange={value => updatePacks({ animate: value })} />
+          </div>
+        </div>
       </div>
       {detail && <PackSheet id={detail} installed={emoji.includes(detail)} change={() => toggle(detail)} back={back} />}
     </dialog>

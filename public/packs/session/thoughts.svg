@@ -1,4 +1,4 @@
-<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" color-interpolation="sRGB" stroke-linejoin="round" stroke-linecap="round">
 <title>Клубок мыслей</title>
 <defs>
 <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff99b"/><stop offset=".37" stop-color="#ffdf21"/><stop offset=".79" stop-color="#ff9e04"/><stop offset="1" stop-color="#f47808"/></linearGradient>
@@ -10,6 +10,7 @@
 svg:target g { animation: none !important }
 @media (prefers-reduced-motion: reduce) { g { animation: none !important } }
 </style>
+<g transform="translate(26 26) scale(4.600000) translate(-0 -0)">
 <g style="transform-origin:15px 90px;animation:unravel 3s 0s ease-in-out infinite">
 <path d="M38 74 C49 91 77 98 88 83 C100 67 73 58 72 78 Q69 94 52 90 L13 90" fill="none" stroke="#b64419" stroke-width="8"/>
 <path d="M38 74 C49 91 77 98 88 83 C100 67 73 58 72 78 Q69 94 52 90 L13 90" fill="none" stroke="#ffae22" stroke-width="4"/>
@@ -22,5 +23,6 @@ svg:target g { animation: none !important }
 <path d="M10 44 Q35 50 49 80 Q10 82 10 44Z" fill="url(#orange)" stroke="#bd360d" stroke-width="2.3"/>
 <path d="M12 54 Q26 57 37 78 M55 78 Q50 68 45 61 M64 73 Q59 61 53 54 M71 66 L62 48 M77 56L71 45 M21 21L28 28 M32 14L41 23" fill="none" stroke="#bd430e" stroke-width="2.6"/>
 <path d="M17 33 Q21 23 32 18" fill="none" stroke="white" stroke-width="4"/>
+</g>
 </g>
 </svg>

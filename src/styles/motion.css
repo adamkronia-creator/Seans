@@ -416,9 +416,3 @@ html[data-transition]:not([data-vt-chat]) .screen[data-layer='top']:not([data-ac
     animation: symbol-out 150ms ease-in both;
   }
 }
-
-/* Внешний SVG не всегда получает настройки движения из документа.
-   Фрагмент #still оставляет ту же иллюстрацию без анимации. */
-@media (prefers-reduced-motion: reduce) {
-  img.sticker-art, img.bubble__inline-emoji { content: var(--still-art, normal); }
-}

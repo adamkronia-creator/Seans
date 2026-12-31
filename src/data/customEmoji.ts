@@ -1,5 +1,7 @@
 import { psychoanalysis } from './psychoanalysis';
-import { stickerPacks, cssArt, type Sticker } from './stickers';
+import { archived, clovlets } from './webpEmoji';
+import { emojiTopics } from './emojiTopics';
+import durations from './emojiDurations.json';
 
 // Сохраняем базовый знак и селектор варианта в одной графеме. В обычных
 // текстовых полях и за пределами приложения остаётся читаемый Unicode.
@@ -62,39 +64,70 @@ const session = [
   ['⭐', 'progress', 'Вижу прогресс', 'звезда достижение похвала молодец успех'],
 ];
 
-function pack(title: string, selector: string, items: (Sticker & { sign: string; keywords?: string })[]) {
-  const emojis = items.map(item => item.sign + selector);
-  return { title, items, emojis, tab: items[0].sign };
+export interface Emoji {
+  id: string;
+  packId: string;
+  pack: string;
+  categoryId: string;
+  title: string;
+  keywords: string[];
+  unicode: string;
+  value: string;
+  format: 'svg' | 'lottie' | 'webp';
+  animated: boolean;
+  src: string;
+  preview: string;
+  duration: number; // миллисекунды
+  pixel?: boolean;
 }
 
-function svgItems(folder: string, entries: string[][]) {
-  return entries.map(([sign, key, title, keywords]) => {
-    const id = folder + '/' + key;
-    const src = './packs/' + id + '.svg';
-    return { sign, title, keywords, id, src, stillSrc: src + '?still#still' };
+export type EmojiPackId = keyof typeof emojiTopics;
+
+function pack(packId: EmojiPackId, title: string, selector: string, entries: string[][]) {
+  const topics = new Map(emojiTopics[packId].flatMap(group =>
+    group.keys.split(' ').map(key => [key, group] as const)));
+  const items = entries.map(([unicode, key, name, tags = '']): Emoji => {
+    const id = packId + '/' + key;
+    const topic = topics.get(key)!;
+    const format = id === 'psychoanalysis/talk' ? 'lottie' : packId === 'clovlets' ? 'webp' : 'svg';
+    const src = './packs/' + id + '.' + format;
+    const animated = format !== 'webp';
+    return {
+      id, packId, pack: title, categoryId: topic.id, title: name,
+      keywords: [...tags.split(' '), topic.title], unicode, value: unicode + selector,
+      format, animated, src, duration: animated ? 3000 : 0,
+      preview: animated ? './packs/' + id + '.svg?still#still' : src,
+    };
   });
+  return { title, items, emojis: items.map(item => item.value) };
 }
 
 export const emojiPacks = {
-  clovlets: pack('Clovlets', '\u{E0100}', stickerPacks.clovlets.items.map(item => ({ ...item, sign: Array.from(item.value)[0] }))),
-  session: pack('На приёме', '\u{E0101}', svgItems('session', session)),
-  psychoanalysis: pack('Psychoanalysis Collection', '\u{E010C}', svgItems('psychoanalysis', psychoanalysis)),
+  clovlets: pack('clovlets', 'Clovlets', '\u{E0100}', clovlets),
+  session: pack('session', 'На приёме', '\u{E0101}', session),
+  psychoanalysis: pack('psychoanalysis', 'Psychoanalysis Collection', '\u{E010C}', psychoanalysis),
 };
-export type EmojiPackId = keyof typeof emojiPacks;
-// Один рисунок Clovlets имеет два сохранённых кода — эмодзи и стикера.
-// В панели и истории оба соответствуют одной плитке.
-export const emojiByStickerId = new Map(emojiPacks.clovlets.items.map((item, index) =>
-  [item.id, emojiPacks.clovlets.emojis[index]]));
 
-export const customEmoji = new Map(Object.values(emojiPacks).flatMap(pack =>
-  pack.emojis.map((value, i) => [value, { ...pack.items[i], pack: pack.title }] as const)));
-// Стикер в тексте тоже занимает одну графему. Селекторы сохраняют набор
-// и вариант при восстановлении черновика, в том числе для двух версий Clovlets.
-for (const pack of Object.values(stickerPacks)) {
-  for (const item of pack.items) {
-    customEmoji.set(item.value, { ...item, sign: Array.from(item.value)[0], pack: pack.title });
-  }
+const archive = archived.map((item): Emoji => {
+  const src = './packs/' + item.id + '.webp';
+  const duration = (durations as Record<string, number>)[item.id] ?? 0;
+  return {
+    ...item, packId: item.id.split('/')[0], categoryId: 'archive', keywords: [],
+    unicode: Array.from(item.value)[0], format: 'webp', animated: duration > 0, duration,
+    src, preview: 'preview' in item ? item.preview : src,
+  };
+});
+
+const catalog = [...Object.values(emojiPacks).flatMap(group => group.items), ...archive];
+export const emojiById = new Map(catalog.map(item => [item.id, item]));
+export const customEmoji = new Map(catalog.map(item => [item.value, item]));
+// Старые коды Clovlets ведут на тот же объект и не создают вторую плитку.
+for (const item of emojiPacks.clovlets.items) customEmoji.set(item.unicode + '\u{E0102}', item);
+
+export function emojiValue(value: string) {
+  return (customEmoji.get(value) ?? emojiById.get(value))?.value ?? value;
 }
+
 export const customEmojiPattern = /(\p{Extended_Pictographic}[\u{E0100}-\u{E010C}])/u;
 
 
@@ -104,18 +137,25 @@ export function isSingleEmoji(text: string) {
   return customEmoji.has(text) || (single.test(text) && !/^[©®™]$/u.test(text));
 }
 
+// Одна графема может включать тон кожи, флаг, селектор набора или несколько знаков с ZWJ.
+export function emojiRun(text: string): string[] | undefined {
+  if (!text || text.length > 192) return;
+  const units = text.match(/\p{Regional_Indicator}{2}|.(?:[\p{Mark}\p{Emoji_Modifier}\u{E0020}-\u{E007F}]|\u200D.)*/gsu);
+  if (units && units.length <= 3 && units.every(isSingleEmoji)) return units;
+}
+
 /** Вставляем картинку как строчный элемент. При вставке закрытого для
  * правки span Chromium выносит его за границу последнего абзаца. */
 export function customEmojiNode(value: string) {
   const item = customEmoji.get(value);
   if (!item) return;
   const image = document.createElement('img');
-  image.className = 'composer__clovlet';
-  image.src = item.src;
+  image.className = 'composer__inline-emoji';
+  image.src = item.format === 'lottie' ? item.preview : item.src;
   image.alt = value;
   image.draggable = false;
   image.setAttribute('aria-label', item.title);
   if (item.pixel) image.style.imageRendering = 'pixelated';
-  if (item.stillSrc) image.style.setProperty('--still-art', cssArt(item.stillSrc));
+  if (item.animated) image.style.setProperty('--still-art', 'url("' + new URL(item.preview, document.baseURI).href + '")');
   return image;
 }

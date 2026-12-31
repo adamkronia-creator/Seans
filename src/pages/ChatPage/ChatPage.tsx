@@ -251,14 +251,6 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   const [showDown, setShowDown] = useState(false);
   const [unseen, setUnseen] = useState(0);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
-  const sendSticker = useCallback((sticker: string) => {
-    if (!sendMessage(chatId, '', replyTo?.id, { sticker })) {
-      say('Сейчас отправка недоступна');
-      return false;
-    }
-    setReplyTo(null);
-    return true;
-  }, [chatId, replyTo, say]);
   // Сообщение группы или канала, которое правится в поле ввода
   const [editing, setEditing] = useState<Message | null>(null);
   const [leaving, setLeaving] = useState(false);
@@ -874,7 +866,6 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
           if (docked && !id) return false;
           setReplyTo(null);
         }}
-        onSticker={sendSticker}
         onAttach={(files, caption) => {
           if (chat.blocked || !canSendMedia(info) || !canSendBatch(chatId, 1)) return 'Сейчас отправка недоступна';
           if (!canSendBatch(chatId, files.length)) return 'В медленном режиме можно отправить только одно вложение';

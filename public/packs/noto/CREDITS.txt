@@ -3,5 +3,5 @@ Google · Animated Noto Emoji
 https://googlefonts.github.io/noto-emoji-animation/
 CC BY 4.0
 https://creativecommons.org/licenses/by/4.0/
-Анимации взяты без изменений. В папке still находятся отдельные кадры для режима ограничения движения.
+Анимации адаптированы для «Сеанса» — изменены поля, частота кадров и сжатие. В папке still находятся отдельные кадры для режима ограничения движения.
 https://fonts.gstatic.com/s/e/notoemoji/latest/{code}/512.webp

@@ -1,11 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { stickerByValue } from '../../data/stickers';
 import { customEmoji } from '../../data/customEmoji';
 import { baseEmoji, supportsTone, tones, withTone } from '../../data/emojiVariants';
 import { updatePacks, usePacks } from '../../data/emojiPacks';
 import Heart from '../../assets/icons/solar/heart.svg?react';
 import Close from '../../assets/icons/solar/close.svg?react';
-import { StickerArt } from './StickerArt';
+import { EmojiRenderer } from './EmojiRenderer';
 
 const PREVIEW_DELAY = 430;
 export interface Preview {
@@ -19,7 +18,7 @@ function tileAt(origin: HTMLElement, x: number, y: number) {
   if (tile && origin.closest('.emoji-panel')?.contains(tile)) return tile;
 }
 
-export function StickerButton({ value, tabIndex, onFocus, onPick, setPreview }: {
+export function EmojiButton({ value, tabIndex, onFocus, onPick, setPreview }: {
   value: string;
   tabIndex?: number;
   onFocus?: () => void;
@@ -27,7 +26,7 @@ export function StickerButton({ value, tabIndex, onFocus, onPick, setPreview }: 
   setPreview: ShowPreview;
 }) {
   const item = customEmoji.get(value);
-  const label = item && (stickerByValue.has(value) ? 'Вставить стикер' : item.pack) + ' · ' + item.title;
+  const label = item && item.pack + ' · ' + item.title;
   const timer = useRef<number>();
   const start = useRef<{ x: number; y: number; time: number; holding: boolean }>();
   const suppress = useRef(false);
@@ -93,7 +92,7 @@ export function StickerButton({ value, tabIndex, onFocus, onPick, setPreview }: 
       }}
       onKeyDown={e => { if (e.key === ' ') { e.preventDefault(); show(e.currentTarget); } }}
       onClick={event => { if (!event.detail || !suppress.current) onPick(); }}>
-      {item ? <StickerArt item={item} /> : value}
+      <EmojiRenderer value={value} label="" />
     </button>
   );
 }
@@ -152,7 +151,7 @@ function usePreviewPosition(holding: boolean) {
   return { peek, sheet };
 }
 
-export function StickerPreview({ preview, title, close, pick }: {
+export function EmojiPreview({ preview, title, close, pick }: {
   preview: Preview;
   title: string;
   close: () => void;
@@ -172,19 +171,19 @@ export function StickerPreview({ preview, title, close, pick }: {
     next.splice(index + delta, 0, value);
     updatePacks({ favorites: next });
   };
-  const art = item ? <StickerArt item={item} /> : <span className="sticker-preview__glyph">{value}</span>;
+  const art = <EmojiRenderer value={value} glyphClass="emoji-preview__glyph" label="" />;
   if (preview.holding) return (
-    <div ref={peek} {...{ popover: 'manual' }} className="sticker-peek">{art}<strong>{title}</strong></div>
+    <div ref={peek} {...{ popover: 'manual' }} className="emoji-peek">{art}<strong>{title}</strong></div>
   );
   return (
-    <dialog ref={sheet} className="sticker-preview" aria-label="Просмотр эмодзи"
+    <dialog ref={sheet} className="emoji-preview" aria-label="Просмотр эмодзи"
       onCancel={e => { e.preventDefault(); close(); }}
       onClick={e => {
         if (e.target !== e.currentTarget) return;
         const rect = e.currentTarget.getBoundingClientRect();
         if (e.clientY < rect.top || e.clientY > rect.bottom || e.clientX < rect.left || e.clientX > rect.right) close();
       }}>
-      <div className="sticker-preview__handle" aria-hidden
+      <div className="emoji-preview__handle" aria-hidden
         onPointerDown={e => {
           if (!e.isPrimary || e.button !== 0) return;
           drag.current = e.clientY;

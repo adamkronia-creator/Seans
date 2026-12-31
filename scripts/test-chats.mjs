@@ -6,8 +6,7 @@ import { runInNewContext } from 'node:vm';
 const bundle = await build({
   stdin: { contents: `
     export * from './src/data/chatStore';
-    export { stickers, stickerByValue } from './src/data/stickers';
-    export { customEmoji, customEmojiPattern, isSingleEmoji, emojiPacks } from './src/data/customEmoji';
+    export { emojiById, emojiRun, customEmoji, customEmojiPattern, isSingleEmoji, emojiPacks } from './src/data/customEmoji';
     export { logStep, readClientData } from './src/data/clientStore';
     export { testBlank } from './src/data/testBlank';
     export { testSettings } from './src/data/testSettings';
@@ -48,20 +47,30 @@ function fixture({ localStorage, writable = true, fail = () => false } = {}) {
   };
 }
 
-test('Каждый стикер в тексте сохраняет исходный рисунок и отличается от эмодзи из того же набора', () => {
-  const { stickers, stickerByValue, customEmoji, customEmojiPattern, isSingleEmoji, emojiPacks } = fixture()();
+test('Эмодзи и старые коды Clovlets используют один каталог и сохраняют исходный рисунок', () => {
+  const { emojiById, customEmoji, customEmojiPattern, isSingleEmoji, emojiPacks } = fixture()();
   const emoji = new Set(Object.values(emojiPacks).flatMap(pack => pack.emojis));
   const graphemes = new Intl.Segmenter('ru');
-  for (const item of stickers.values()) {
+  for (const item of emojiById.values()) {
     const { id, value } = item;
-    assert.equal(stickerByValue.get(value), item, id);
+    assert.equal(customEmoji.get(value), item, id);
+    if (item.packId === 'clovlets') assert.equal(customEmoji.get(item.unicode + '\u{E0102}'), item, id);
     assert.equal(customEmoji.get(value)?.src, item.src, id);
-    assert.equal(emoji.has(value), false, id);
+    assert.equal(emoji.has(value), item.categoryId !== 'archive', id);
     assert.equal([...graphemes.segment(value)].length, 1, id);
     assert.deepEqual([...('До' + value + 'после').split(customEmojiPattern)], ['До', value, 'после'], id);
     assert.ok(isSingleEmoji(value), id);
     assert.equal(isSingleEmoji(value + value), false, id);
   }
+});
+
+test('Размер зависит от числа графем, включая флаги, ZWJ и смешанные наборы', () => {
+  const { emojiRun, emojiPacks } = fixture()();
+  const cat = emojiPacks.clovlets.emojis[1];
+  for (const list of [['👩🏽‍💻'], ['1️⃣', cat], [cat, '🇦🇲', '👍🏾']]) {
+    assert.deepEqual([...emojiRun(list.join(''))], list);
+  }
+  for (const text of ['123', '👍👍👍👍', 'Привет ' + cat, '!', '']) assert.equal(emojiRun(text), undefined);
 });
 
 test('Прочтение синхронизируется с превью, текст и черновик переживают обновление', () => {
@@ -530,13 +539,56 @@ test('Стикер сохраняется, пересылается и не за
   const next = load();
   const message = next.getMessages('vera').at(-1).messages.at(-1);
   assert.equal(message.id, id);
-  assert.equal(message.sticker, sticker);
+  assert.equal(message.sticker, undefined);
   assert.equal(message.replyTo, replyTo);
-  assert.equal(message.text, 'Стикер · Котик');
+  assert.equal(message.text, next.emojiById.get(sticker).value);
   assert.equal(next.getChat('vera').lastMessage, message.text);
   assert.equal(next.getDraft('vera'), 'Черновик');
   next.forwardMessage(['favorites'], message, 'Вы');
   const copy = next.getMessages('favorites').at(-1).messages.at(-1);
-  assert.equal(copy.sticker, sticker);
+  assert.equal(copy.sticker, undefined);
+  assert.equal(copy.text, message.text);
   assert.equal(copy.forwarded, 'Вы');
+});
+
+test('Единый каталог — уникальные коды, локальные файлы и лимиты веса', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { emojiById, emojiPacks, customEmoji } = fixture()();
+  const active = Object.values(emojiPacks).flatMap(pack => pack.items);
+  assert.equal(new Set(active.map(item => item.id)).size, active.length);
+  for (const item of emojiById.values()) {
+    assert.equal(customEmoji.get(item.value), item);
+    assert.ok(item.categoryId && item.packId && Array.isArray(item.keywords));
+    assert.equal(item.animated, item.duration > 0);
+    assert.ok(item.duration <= 3000);
+    for (const src of new Set([item.preview, item.src])) {
+      assert.match(src, /^\.\/packs\/[\w-]+\/(still\/)?[\w-]+\.(svg|lottie|webp)(\?still#still)?$/);
+      const file = await readFile('public/' + src.split('?')[0]);
+      const limit = src.endsWith('webp') ? (src === item.src && item.animated ? 256 : 32) : 64;
+      assert.ok(file.length <= limit * 1024, src);
+      if (src.includes('.svg')) assert.match(file.toString(), /viewBox="0 0 512 512"/);
+      if (src.endsWith('webp')) {
+        assert.equal(file.toString('ascii', 8, 12), 'WEBP');
+        const type = file.toString('ascii', 12, 16);
+        const size = type === 'VP8X' ? [file.readUIntLE(24, 3) + 1, file.readUIntLE(27, 3) + 1]
+          : type === 'VP8L' ? [(file.readUInt32LE(21) & 16383) + 1, ((file.readUInt32LE(21) >>> 14) & 16383) + 1]
+          : [file.readUInt16LE(26), file.readUInt16LE(28)];
+        assert.deepEqual(size, [512, 512], src);
+      }
+    }
+  }
+});
+
+test('История до объединения форматов восстанавливается без подмены рисунка и подписи в тексте', () => {
+  const load = fixture();
+  const old = load();
+  const chat = old.getChat('vera');
+  const message = { id: '98', from: 'me', time: '10:00', sticker: 'clovlets/cat', text: 'Стикер · Котик' };
+  old.persistDialogs([chat], { vera: [{ label: 'Сегодня', messages: [message] }] }, 100);
+  const next = load();
+  const restored = next.getMessages('vera')[0].messages[0];
+  assert.equal(restored.text, next.emojiById.get('clovlets/cat').value);
+  assert.equal(next.getChat('vera').lastMessage, restored.text);
+  assert.equal(restored.sticker, undefined);
+  assert.equal(restored.id, '98');
 });

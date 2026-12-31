@@ -1,4 +1,4 @@
-<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" color-interpolation="sRGB" stroke-linecap="round" stroke-linejoin="round">
 <title>Границы</title>
 <defs>
 <linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffdb0"/><stop offset=".48" stop-color="#ffd92e"/><stop offset="1" stop-color="#ff9104"/></linearGradient>
@@ -10,6 +10,7 @@
 svg:target g {animation:none!important}
 @media (prefers-reduced-motion:reduce) {g {animation:none!important}}
 </style>
+<g transform="translate(26 26) scale(4.600000) translate(-0 -0)">
 <g style="transform-origin:50px 60px;animation:m1 3s ease-in-out infinite">
 <rect x="8" y="66" width="42" height="23" rx="5" fill="url(#r)" stroke="#99032c" stroke-width="3"/>
 <path d="M14 72h29" fill="none" stroke="#ffbc99" stroke-width="3"/>
@@ -26,6 +27,7 @@ svg:target g {animation:none!important}
 <g style="transform-origin:71px 29px;animation:m0 3s ease-in-out infinite">
 <rect x="50" y="18" width="42" height="23" rx="5" fill="url(#y)" stroke="#b55408" stroke-width="3"/>
 <path d="M56 24H85" fill="none" stroke="#fff" stroke-width="4"/>
+</g>
 </g>
 </g>
 </svg>

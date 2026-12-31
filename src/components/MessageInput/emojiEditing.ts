@@ -18,7 +18,7 @@ export function selectAdjacentEmoji(range: Range, forward: boolean) {
     next = node.childNodes[offset - (forward ? 0 : 1)];
   }
   while (next instanceof Text && !next.length) next = forward ? next.nextSibling : next.previousSibling;
-  if (!(next instanceof HTMLElement) || !next.classList.contains('composer__clovlet')) return false;
+  if (!(next instanceof HTMLElement) || !next.classList.contains('composer__inline-emoji')) return false;
   range.selectNode(next);
   return true;
 }

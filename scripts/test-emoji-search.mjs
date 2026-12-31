@@ -20,7 +20,7 @@ runInNewContext(bundle.outputFiles[0].text, {
 });
 const { emojiTitle, findEmoji, baseEmoji, supportsTone, withTone, EMOJI_GROUPS,
   rankedHistory, readHistory, remember, searchBoost } = module.exports;
-const search = (query, packs = ['session', 'clovlets', 'psychoanalysis']) => findEmoji(query, packs, [], true, '', searchBoost());
+const search = (query, packs = ['session', 'clovlets', 'psychoanalysis']) => findEmoji(query, packs, [], '', searchBoost());
 
 test('поиск по смыслу, словоформам, опечаткам и вставленным эмодзи', () => {
   for (const [query, expected] of Object.entries({

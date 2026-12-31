@@ -6,7 +6,7 @@ import { firstNameOf, type Contact } from './contacts';
 import { journalDate } from './taskJournal';
 import { chatDayLabel } from './groupFormat';
 import { journalId, restoredJournal, saveJournalMessage } from './journalStorage';
-import { stickers } from './stickers';
+import { emojiById } from './customEmoji';
 import { hasVisibleText } from '../utils/messageText';
 
 // Для групп храним календарную дату. «Сегодня» и «Вчера» из прежних
@@ -32,7 +32,16 @@ for (const chat of restored) {
   if (saved) {
     messages[chat.id] = saved.map(group => ({
       label: absoluteDay(group.label, session?.date),
-      messages: group.messages.map(m => m.status === 'sending' ? { ...m, status: 'sent' } : m),
+      messages: group.messages.map(m => {
+        const item = m.sticker && emojiById.get(m.sticker);
+        const message = { ...m };
+        if (item) {
+          message.text = item.value;
+          delete message.sticker;
+        }
+        if (message.status === 'sending') message.status = 'sent';
+        return message;
+      }),
     }));
   } else if (!session && !messages[chat.id] && !chat.favorites && chat.lastMessage) {
     const yesterday = chat.time === 'Вчера';
@@ -444,9 +453,13 @@ const SIMULATE_TYPING = true;
  */
 export function sendMessage(chatId: string, rawText: string, replyTo?: string, test?: Pick<Message, 'test' | 'testKind' | 'testOptions' | 'toSelf' | 'task' | 'taskOptions' | 'buttons' | 'forwarded' | 'image' | 'file' | 'sticker'>): string | undefined {
   if (getChat(chatId)?.blocked || sendHooks?.canSend(chatId, Boolean(test?.sticker || test?.image || test?.file)) === false) return;
-  const sticker = test?.sticker && stickers.get(test.sticker);
+  const sticker = test?.sticker && emojiById.get(test.sticker);
   if (test?.sticker !== undefined && (!sticker || test.image || test.file || test.test || test.task)) return;
-  const text = sticker ? 'Стикер · ' + sticker.title : rawText.trim();
+  const text = sticker ? sticker.value : rawText.trim();
+  if (sticker) {
+    test = { ...test };
+    delete test.sticker;
+  }
   if (!hasVisibleText(text) && !test?.test && !test?.task && !test?.image && !test?.file && !test?.buttons?.length) return;
 
   const recurring = test?.taskOptions?.permanent;

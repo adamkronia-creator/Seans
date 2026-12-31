@@ -1,4 +1,4 @@
-<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" color-interpolation="sRGB" stroke-linejoin="round" stroke-linecap="round">
 <title>Запись подтверждена</title>
 <defs>
 <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
@@ -13,6 +13,7 @@
 svg:target g { animation: none !important }
 @media (prefers-reduced-motion: reduce) { g { animation: none !important } }
 </style>
+<g transform="translate(26 26) scale(4.600000) translate(-0 -0)">
 <g style="transform-origin:50px 44px;animation:date 3s 0s ease-in-out infinite">
 <rect x="11" y="19" width="78" height="71" rx="12" fill="url(#blue)" stroke="#104dbc" stroke-width="2.6"/>
 <rect x="11" y="16" width="78" height="68" rx="11" fill="url(#ice)" stroke="#416bc3" stroke-width="2.6"/>
@@ -45,5 +46,6 @@ svg:target g { animation: none !important }
 <path d="M50 51Q56 44 66 44" fill="none" stroke="#f8ffbf" stroke-width="3"/>
 <path d="M52 66L62 76L80 56" fill="none" stroke="#229333" stroke-width="10"/>
 <path d="M52 65L62 75L80 55" fill="none" stroke="white" stroke-width="7.4"/>
+</g>
 </g>
 </svg>

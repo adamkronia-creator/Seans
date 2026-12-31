@@ -1,4 +1,4 @@
-<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" color-interpolation="sRGB" stroke-linejoin="round" stroke-linecap="round">
 <title>Перемены</title>
 <defs>
 <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
@@ -13,6 +13,7 @@
 svg:target g { animation: none !important }
 @media (prefers-reduced-motion: reduce) { g { animation: none !important } }
 </style>
+<g transform="translate(26 26) scale(4.600000) translate(-0 -0)">
 <g transform="translate(3.0 3.0) rotate(0) scale(0.94)">
 <g style="transform-origin:50px 56px;animation:fly 3s 0s ease-in-out infinite">
 <g style="transform-origin:50px 55px;animation:flutter 3s 0s ease-in-out infinite">
@@ -39,6 +40,7 @@ svg:target g { animation: none !important }
 </g>
 <ellipse cx="50" cy="56" rx="6" ry="19" fill="url(#plum)" stroke="#542bb6" stroke-width="2.6"/>
 <ellipse cx="50" cy="40" rx="7" ry="7" fill="url(#sun)" stroke="#e58004" stroke-width="2.6"/>
+</g>
 </g>
 </g>
 </svg>

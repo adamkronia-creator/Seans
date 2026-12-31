@@ -1,4 +1,4 @@
-<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" color-interpolation="sRGB" stroke-linejoin="round" stroke-linecap="round">
 <title>Салфетки</title>
 <defs>
 <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffffc2"/><stop offset=".37" stop-color="#fff35c"/><stop offset=".79" stop-color="#ffc116"/><stop offset="1" stop-color="#ff9610"/></linearGradient>
@@ -11,6 +11,7 @@
 svg:target g { animation: none !important }
 @media (prefers-reduced-motion: reduce) { g { animation: none !important } }
 </style>
+<g transform="translate(26 26) scale(4.600000) translate(-0 -0)">
 <g transform="translate(3 5) rotate(0) scale(0.95)">
 <g style="transform-origin:50px 90px;animation:box 3s 0s ease-in-out infinite">
 <path d="M8 53L20 39Q22 36 28 36H72Q78 36 80 39L92 53V82Q92 90 84 90H16Q8 90 8 82Z" fill="url(#plum)" stroke="#542bb6" stroke-width="2.6"/>
@@ -32,6 +33,7 @@ svg:target g { animation: none !important }
 <ellipse cx="22" cy="74" rx="4" ry="4" fill="#dbbdff"/>
 <g transform="translate(100 0) scale(-1 1)">
 <ellipse cx="22" cy="74" rx="4" ry="4" fill="#dbbdff"/>
+</g>
 </g>
 </g>
 </g>

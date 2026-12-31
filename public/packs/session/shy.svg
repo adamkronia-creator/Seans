@@ -1,4 +1,4 @@
-<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" color-interpolation="sRGB" stroke-linejoin="round" stroke-linecap="round">
 <title>Смущаюсь</title>
 <defs>
 <linearGradient id="pink" x2="0" y2="1"><stop stop-color="#ffd4ff"/><stop offset=".37" stop-color="#ff82ec"/><stop offset=".79" stop-color="#f539bc"/><stop offset="1" stop-color="#d51087"/></linearGradient>
@@ -14,6 +14,7 @@
 svg:target g { animation: none !important }
 @media (prefers-reduced-motion: reduce) { g { animation: none !important } }
 </style>
+<g transform="translate(26 26) scale(4.600000) translate(-0 -0)">
 <g transform="translate(3.0 3.0) rotate(0) scale(0.94)">
 <g style="transform-origin:50px 59px;animation:sway 3s 0s ease-in-out infinite">
 <path d="M13 44 Q10 26 15 13 Q17 7 24 10 Q37 15 41 22 Q50 20 59 22 Q63 15 76 10 Q83 7 85 13 Q90 26 87 44 C104 69 84 89 50 89 C16 89 -4 69 13 44Z" fill="url(#cat)" stroke="#5045ad" stroke-width="3.2"/>
@@ -64,6 +65,7 @@ svg:target g { animation: none !important }
 <g transform="translate(29 78) rotate(-14) scale(1)">
 <ellipse cx="0" cy="0" rx="13" ry="12" fill="url(#ice)" stroke="#5045ad" stroke-width="3"/>
 <path d="M-5 -10L-4 -5 M3 -10L3 -5" fill="none" stroke="#989bec" stroke-width="2.5"/>
+</g>
 </g>
 </g>
 </g>

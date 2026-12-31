@@ -1,4 +1,4 @@
-<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round">
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" color-interpolation="sRGB" stroke-linejoin="round" stroke-linecap="round">
 <title>Глоток воды</title>
 <defs>
 <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#acfaff"/><stop offset=".37" stop-color="#42cfff"/><stop offset=".79" stop-color="#2791ff"/><stop offset="1" stop-color="#2561e7"/></linearGradient>
@@ -12,6 +12,7 @@
 svg:target g { animation: none !important }
 @media (prefers-reduced-motion: reduce) { g { animation: none !important } }
 </style>
+<g transform="translate(26 26) scale(4.600000) translate(-0 -0)">
 <g transform="translate(3.0 3.0) rotate(0) scale(0.94)">
 <path d="M15 23H85L77 83Q76 92 65 92H35Q24 92 23 83Z" fill="url(#ice)" stroke="#416bc3" stroke-width="2.6"/>
 <path d="M22 51H78L73 82Q72 86 65 86H35Q28 86 27 82Z" fill="url(#blue)"/>
@@ -40,6 +41,7 @@ svg:target g { animation: none !important }
 <g transform="translate(32 39) rotate(0) scale(0.32)">
 <path d="M0 -18 C-3 -11 -14 -3 -12 7 C-9 20 9 20 12 7 C14 -3 3 -11 0 -18Z" fill="url(#blue)" stroke="#104dbc" stroke-width="2.6"/>
 <path d="M-7 6Q-8 2 -4 -3" fill="none" stroke="white" stroke-width="3"/>
+</g>
 </g>
 </g>
 </g>

@@ -1,6 +1,5 @@
-import { customEmoji, customEmojiPattern, isSingleEmoji } from '../../data/customEmoji';
-import { stickers } from '../../data/stickers';
-import { StickerArt } from '../MessageInput/StickerArt';
+import { customEmoji, customEmojiPattern, emojiById, emojiRun } from '../../data/customEmoji';
+import { EmojiRenderer } from '../MessageInput/EmojiRenderer';
 import { materialCover } from '../../utils/materialArt';
 import { attachmentSource } from '../../data/chatSession';
 import { ProseText } from '../Prose/ProseText';
@@ -90,7 +89,7 @@ function highlightedLine(text: string, query: string, active: boolean) {
   if (customEmojiPattern.test(text)) {
     return text.split(customEmojiPattern).map((part, i) => {
       const item = customEmoji.get(part);
-      return item ? <StickerArt key={i} className="bubble__inline-emoji" item={item} label={item.title} />
+      return item ? <EmojiRenderer key={i} className="bubble__inline-emoji" item={item} label={item.title} />
         : <span key={i}>{highlightPlain(part, query, active)}</span>;
     });
   }
@@ -339,10 +338,10 @@ export function MessageBubble({
   const post = chatKind === 'channel';
   const out = message.from === 'me' && !post;
   const counted = Boolean(chatKind);
-  const sticker = message.sticker ? stickers.get(message.sticker) : undefined;
-  const singleEmoji = !sticker && !message.file && !message.image && !message.test && !message.task && isSingleEmoji(message.text);
-  const largeArt = sticker || (singleEmoji ? customEmoji.get(message.text) : undefined);
-  const hasReaction = Boolean(singleEmoji || sticker || message.reaction || message.theirReaction || message.file || (counted && message.counts && Object.keys(message.counts).length));
+  const legacy = message.sticker && emojiById.get(message.sticker);
+  const run = message.file || message.image || message.test || message.task ? undefined
+    : emojiRun(legacy ? legacy.value : message.text);
+  const hasReaction = Boolean(run || message.reaction || message.theirReaction || message.file || (counted && message.counts && Object.keys(message.counts).length));
   // Автор входящего сообщения в группе
   const authored = chatKind === 'group' && !out && Boolean(message.author);
   const authorName = message.author ? nameOf(message.author) : '';
@@ -672,7 +671,7 @@ export function MessageBubble({
   return (
     <li
       {...common}
-      className={`bubble bubble--${out ? 'out' : 'in'}${(sticker || singleEmoji) && !message.replyTo && !message.forwarded && !chatKind ? ' bubble--sticker' : ''}${joinPrev ? ' bubble--joined-prev' : ''}${lastInRun ? ' bubble--last' : ''}${activeMatch ? ' bubble--match' : ''}`}
+      className={`bubble bubble--${out ? 'out' : 'in'}${run && !message.replyTo && !message.forwarded && !chatKind ? ' bubble--emoji' : ''}${joinPrev ? ' bubble--joined-prev' : ''}${lastInRun ? ' bubble--last' : ''}${activeMatch ? ' bubble--match' : ''}`}
     >
       {swipeHint}
       {authorFace}
@@ -685,8 +684,9 @@ export function MessageBubble({
       )}
       {message.forwarded && <span className="bubble__fwd">Переслано от {message.forwarded}</span>}
       {message.file && <FileBlock file={message.file} />}
-      {largeArt ? <StickerArt item={largeArt} label={sticker ? message.text : largeArt.title} />
-        : singleEmoji ? <span className="bubble__single-emoji">{message.text}</span>
+      {run ? <div className="bubble__emoji-run" data-count={run.length}>
+        {run.map((value, i) => <EmojiRenderer key={i} value={value} glyphClass="bubble__single-emoji" />)}
+      </div>
         : <Highlighted text={message.text} query={query} active={activeMatch} />}
       {(hasReaction || commentsOn) && (
         <div className="bubble__foot bubble__foot--text">

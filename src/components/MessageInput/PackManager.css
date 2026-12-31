@@ -42,6 +42,8 @@ dialog.pack-settings {
   padding: var(--header-content-gap) var(--page-gutter) var(--scroll-bottom);
 }
 
+.pack-motion { margin-top: var(--block-gap); }
+
 .pack-row {
   display: flex;
   align-items: center;
@@ -142,7 +144,7 @@ dialog.pack-sheet {
   color: var(--text-secondary);
   font: var(--type-label);
 }
-.pack-sheet__grid .sticker-art { aspect-ratio: 1; height: auto; }
+.pack-sheet__grid .emoji-art { aspect-ratio: 1; height: auto; }
 .pack-sheet__panel footer { padding-block: var(--space-2); box-shadow: 0 calc(-1 * var(--hairline)) var(--surface-edge); }
 .pack-sheet__panel footer button {
   width: 100%;

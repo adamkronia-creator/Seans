@@ -13,7 +13,7 @@ export function readProse(root: HTMLElement): string {
   };
   function visit(node: Node) {
     if (node.nodeType === Node.TEXT_NODE) line += node.textContent;
-    else if (node instanceof HTMLImageElement && node.classList.contains('composer__clovlet')) line += node.alt;
+    else if (node instanceof HTMLImageElement && node.classList.contains('composer__inline-emoji')) line += node.alt;
     else if (node.nodeName === 'BR') line += '\n';
     else if (/^(P|DIV)$/.test(node.nodeName)) {
       if (line) flush();
