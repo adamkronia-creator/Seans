@@ -1,8 +1,7 @@
 import { cbt } from './cbt';
 import { psychoanalysis } from './psychoanalysis';
-import { archived, clovlets } from './webpEmoji';
+import { clovlets } from './clovlets';
 import { emojiTopics } from './emojiTopics';
-import durations from './emojiDurations.json';
 
 // Сохраняем базовый знак и селектор варианта в одной графеме. В обычных
 // текстовых полях и за пределами приложения остаётся читаемый Unicode.
@@ -75,12 +74,11 @@ export interface Emoji {
   keywords: string[];
   unicode: string;
   value: string;
-  format: 'svg' | 'lottie' | 'webp';
+  format: 'lottie' | 'webp';
   animated: boolean;
   src: string;
   preview: string;
   duration: number; // миллисекунды
-  pixel?: boolean;
 }
 
 export type EmojiPackId = keyof typeof emojiTopics;
@@ -91,7 +89,7 @@ function pack(packId: EmojiPackId, title: string, selector: string, entries: str
   const items = entries.map(([unicode, key, name, tags = '']): Emoji => {
     const id = packId + '/' + key;
     const topic = topics.get(key)!;
-    const format = id === 'psychoanalysis/talk' ? 'lottie' : packId === 'clovlets' ? 'webp' : 'svg';
+    const format = packId === 'clovlets' ? 'webp' : 'lottie';
     const src = './packs/' + id + '.' + format;
     const animated = format !== 'webp';
     return {
@@ -111,28 +109,10 @@ export const emojiPacks = {
   cbt: pack('cbt', 'КПТ', '\u{E010D}', cbt),
 };
 
-const archive = archived.map((item): Emoji => {
-  const src = './packs/' + item.id + '.webp';
-  const duration = (durations as Record<string, number>)[item.id] ?? 0;
-  return {
-    ...item, packId: item.id.split('/')[0], categoryId: 'archive', keywords: [],
-    unicode: Array.from(item.value)[0], format: 'webp', animated: duration > 0, duration,
-    src, preview: 'preview' in item ? item.preview : src,
-  };
-});
+export const customEmoji = new Map(Object.values(emojiPacks)
+  .flatMap(group => group.items.map(item => [item.value, item] as const)));
 
-const catalog = [...Object.values(emojiPacks).flatMap(group => group.items), ...archive];
-export const emojiById = new Map(catalog.map(item => [item.id, item]));
-export const customEmoji = new Map(catalog.map(item => [item.value, item]));
-// Старые коды Clovlets ведут на тот же объект и не создают вторую плитку.
-for (const item of emojiPacks.clovlets.items) customEmoji.set(item.unicode + '\u{E0102}', item);
-
-export function emojiValue(value: string) {
-  return (customEmoji.get(value) ?? emojiById.get(value))?.value ?? value;
-}
-
-export const customEmojiPattern = /(\p{Extended_Pictographic}[\u{E0100}-\u{E010D}])/u;
-
+export const customEmojiPattern = /(\p{Extended_Pictographic}[\u{E0100}\u{E0101}\u{E010C}\u{E010D}])/u;
 
 // Одна последовательность, включая составные знаки, оттенки кожи, флаги и клавиши.
 const single = /^(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|🏴[\u{E0020}-\u{E007E}]+\u{E007F}|\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)$/u;
@@ -154,11 +134,9 @@ export function customEmojiNode(value: string) {
   if (!item) return;
   const image = document.createElement('img');
   image.className = 'composer__inline-emoji';
-  image.src = item.format === 'lottie' ? item.preview : item.src;
+  image.src = item.preview;
   image.alt = value;
   image.draggable = false;
   image.setAttribute('aria-label', item.title);
-  if (item.pixel) image.style.imageRendering = 'pixelated';
-  if (item.animated) image.style.setProperty('--still-art', 'url("' + new URL(item.preview, document.baseURI).href + '")');
   return image;
 }

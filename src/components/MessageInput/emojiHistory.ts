@@ -1,4 +1,4 @@
-import { emojiValue, isSingleEmoji } from '../../data/customEmoji';
+import { isSingleEmoji } from '../../data/customEmoji';
 import { baseEmoji } from '../../data/emojiVariants';
 
 const key = 'seans-emoji-recent';
@@ -10,12 +10,10 @@ export function readHistory(): Usage[] {
     const data = JSON.parse(localStorage.getItem(key) ?? '[]');
     if (!Array.isArray(data)) return [];
     const unique = new Map<string, Usage>();
-    for (const entry of data.slice(0, 256)) {
-      // Перенос старого списка без изменения порядка.
-      const item = typeof entry === 'string' ? { value: entry, count: 1, time: 0 } : entry;
+    for (const item of data.slice(0, 256)) {
       if (typeof item?.value !== 'string' || !isSingleEmoji(item.value) ||
           !Number.isFinite(item.count) || item.count <= 0 || !Number.isFinite(item.time)) continue;
-      const value = emojiValue(item.value);
+      const { value } = item;
       const old = unique.get(value);
       unique.set(value, { value, count: item.count + (old?.count ?? 0), time: Math.max(item.time, old?.time ?? 0) });
     }
@@ -29,7 +27,7 @@ function usageScore(item: Usage, now: number) {
 }
 
 export function remember(value: string) {
-  value = emojiValue(value);
+  if (!isSingleEmoji(value)) return;
   const history = readHistory();
   const previous = history.find(item => item.value === value);
   const time = Date.now();

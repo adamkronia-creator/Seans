@@ -148,7 +148,6 @@ def check_packs(browser, base, theme, width):
     screen.get_by_role('switch', name='Показывать Clovlets').tap()
     tap('Назад к панели')
     expect(panel.get_by_role('tab', name='Clovlets', exact=True)).to_have_count(0)
-    expect(panel.get_by_role('tab', name='Clovlets · стикеры')).to_have_count(0)
     screen = settings()
     screen.get_by_role('switch', name='Показывать Clovlets').tap()
     tap('Назад к панели')
@@ -240,7 +239,6 @@ def check_packs(browser, base, theme, width):
     expect(sent).to_have_count(3)
     page.wait_for_function("document.querySelectorAll('.bubble img.emoji-art')[1].currentSrc.endsWith('.webp')")
     page.locator('.composer__emoji').tap()
-    expect(panel.get_by_role('tab', name='Живые эмоции · стикеры')).to_have_count(0)
     expect(panel.get_by_role('tab', name='Избранное')).to_have_count(1)
     expect(panel.locator('[data-group="recent"] img[src*="/clovlets/"]')).to_have_count(3)
     assert panel.evaluate('el => el.scrollWidth === el.clientWidth')
@@ -269,22 +267,22 @@ def check_packs(browser, base, theme, width):
     icon = field.locator('.composer__inline-emoji')
     expect(icon).to_have_accessible_name('Я рядом')
     page.emulate_media(reduced_motion='reduce')
-    assert '/session/still/support.svg' in icon.evaluate('el => getComputedStyle(el).content')
+    expect(icon).to_have_attribute('src', './packs/session/still/support.svg')
     grid = panel.locator('[data-group="session"] .emoji-panel__grid')
     expect(grid.locator('img').first).to_have_attribute('src', './packs/session/still/support.svg')
     page.emulate_media(reduced_motion='no-preference')
-    assert '/session/still/support.svg' not in icon.evaluate('el => getComputedStyle(el).content')
+    expect(grid.locator('canvas[data-ready]').first).to_be_visible()
     page.reload()
     expect(field.locator('.composer__inline-emoji')).to_have_count(1)
     field.press('Control+Enter')
-    large = page.locator('.bubble--emoji img[src$="/session/support.svg"]')
+    large = page.locator('.bubble--emoji img[src$="/session/still/support.svg"]')
     expect(large).to_have_accessible_name('Я рядом')
     field.fill('Я вас слышу ')
     page.locator('.composer__emoji').tap()
     search.fill('на приеме наушники')
     tap('На приёме · Я слушаю')
     field.press('Control+Enter')
-    expect(page.locator('.bubble__inline-emoji[src$="/session/listen.svg"]')).to_have_count(1)
+    expect(page.locator('.bubble__inline-emoji img[src$="/session/still/listen.svg"]')).to_have_count(1)
     expect(large).to_have_count(1)
     # Закрытие поиска и панели снимает две записи из истории браузера.
     # Перезагрузка до окончания history.go прерывает навигацию в Chromium.
@@ -297,7 +295,7 @@ def check_packs(browser, base, theme, width):
     grid.get_by_role('button', name='На приёме · Вижу прогресс').tap()
     expect(icon).to_have_accessible_name('Вижу прогресс')
     page.get_by_role('button', name='Отправить', exact=True).tap()
-    expect(page.locator('.bubble--emoji img[src$="/session/progress.svg"]')).to_have_count(1)
+    expect(page.locator('.bubble--emoji img[src$="/session/still/progress.svg"]')).to_have_count(1)
     assert not errors, errors
     page.close()
 
@@ -376,9 +374,8 @@ def check_picker(browser, base):
     page.set_default_timeout(7000)
     page.add_init_script("""localStorage.setItem('seans-bg-color', 'white');
         localStorage.setItem('seans-theme', 'night');
-        // До объединения у Clovlets были включены только стикеры.
-        localStorage.setItem('seans-emoji-packs', JSON.stringify({emoji:['session'],
-          sticker:['clovlets','noto','bananamoji'], favorites:['bananamoji/fox_hello','noto/1f917']}));
+        localStorage.setItem('seans-emoji-packs', JSON.stringify({emoji:['session','clovlets','cbt'],
+          favorites:['🦊\\u{E0100}','💭\\u{E010D}']}));
         const vk = Object.assign(new EventTarget(), {overlaysContent:false, boundingRect:new DOMRect()});
         Object.defineProperty(navigator, 'virtualKeyboard', {value:vk});""")
     page.goto(base + 'chat/favorites')
@@ -397,8 +394,6 @@ def check_picker(browser, base):
         }""")
 
     expect(panel.get_by_role('tab', name='Clovlets')).to_have_count(1)
-    expect(panel.get_by_role('tab', name='Живые эмоции')).to_have_count(0)
-    expect(panel.get_by_role('tab', name='Пиксельные друзья')).to_have_count(0)
     panel.get_by_role('tab', name='Недавние').tap()
     expect(panel.get_by_text('Пока нет недавних эмодзи')).to_be_visible()
     search.fill('а')
@@ -426,8 +421,8 @@ def check_picker(browser, base):
     expect(panel.locator('[data-group="recent"] img')).to_have_count(0)
     search.fill('ужжж')
     expect(panel.get_by_role('status')).to_have_text('Ничего не найдено')
-    search.fill('привет лиса')
-    fox = button('Пиксельные друзья · Лиса · привет')
+    search.fill('лиса')
+    fox = button('Clovlets · Лиса')
     expect(fox).to_have_count(1)
     fox.focus()
     page.keyboard.press('Space')
@@ -439,14 +434,16 @@ def check_picker(browser, base):
     expect(button('Удалить символ')).to_be_disabled()
     panel.get_by_role('tab', name='Недавние').tap()
     recent = panel.locator('[data-group="recent"]')
-    expect(recent.get_by_role('button', name='Пиксельные друзья · Лиса · привет')).to_be_visible()
+    expect(recent.get_by_role('button', name='Clovlets · Лиса')).to_be_visible()
     button('Удалить символ').tap()
     expect(page.locator('.composer__inline-emoji')).to_have_count(1)
     panel.get_by_role('tab', name='Избранное').tap()
     page.emulate_media(reduced_motion='reduce')
-    expect(panel.locator('[data-group="favorites"] .emoji-panel__grid img[src*="/still/"]')).to_have_count(1)
+    favorites = panel.locator('[data-group="favorites"] .emoji-panel__grid')
+    expect(favorites.locator('img[src*="/still/"]')).to_have_count(1)
+    expect(favorites.locator('canvas')).to_have_count(0)
     page.emulate_media(reduced_motion='no-preference')
-    expect(panel.locator('[data-group="favorites"] .emoji-panel__grid img[src*="/still/"]')).to_have_count(0)
+    expect(favorites.locator('canvas[data-ready]')).to_have_count(1)
     page.set_viewport_size({'width': 568, 'height': 320})
     panel.get_by_role('tab', name='Избранное').tap()
     usable(panel.locator('[data-group="favorites"] .emoji-panel__grid button').first)

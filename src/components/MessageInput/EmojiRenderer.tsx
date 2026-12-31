@@ -28,7 +28,6 @@ function AnimatedEmoji({ item, label, className }: Props) {
   const enabled = animate && !limited && !paused;
   const ref = useRef<HTMLImageElement>(null);
   const [visible, setVisible] = useState(false);
-  const [failed, setFailed] = useState('');
   useEffect(() => {
     if (!enabled) return;
     if (typeof IntersectionObserver === 'undefined') return setVisible(true);
@@ -37,16 +36,10 @@ function AnimatedEmoji({ item, label, className }: Props) {
     return () => observer.disconnect();
   }, [enabled]);
 
-  const playing = enabled && visible && failed !== item.src;
-  const lottie = item.format === 'lottie';
-  const image = <img ref={ref} alt={label} draggable={false} loading="lazy" decoding="async"
-    className={lottie ? undefined : className}
-    src={playing && !lottie ? item.src : item.preview} onError={() => setFailed(item.src)} />;
-  if (!lottie) return image;
   return (
     <span className={className + ' emoji-vector'}>
-      {image}
-      {playing && <VectorCanvas key={item.src} src={item.src} />}
+      <img ref={ref} alt={label} draggable={false} loading="lazy" decoding="async" src={item.preview} />
+      {enabled && visible && <VectorCanvas key={item.src} src={item.src} />}
     </span>
   );
 }
@@ -78,5 +71,5 @@ export function EmojiRenderer(props: ({ value: string; glyphClass?: string } | {
   const { label = item.title, className = 'emoji-art' } = props;
   if (item.animated) return <AnimatedEmoji item={item} label={label} className={className} />;
   return <img alt={label} className={className} src={item.src} draggable={false} loading="lazy"
-    decoding="async" style={item.pixel ? { imageRendering: 'pixelated' } : undefined} />;
+    decoding="async" />;
 }

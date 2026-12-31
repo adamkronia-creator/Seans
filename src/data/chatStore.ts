@@ -6,7 +6,6 @@ import { firstNameOf, type Contact } from './contacts';
 import { journalDate } from './taskJournal';
 import { chatDayLabel } from './groupFormat';
 import { journalId, restoredJournal, saveJournalMessage } from './journalStorage';
-import { emojiById } from './customEmoji';
 import { hasVisibleText } from '../utils/messageText';
 
 // Для групп храним календарную дату. «Сегодня» и «Вчера» из прежних
@@ -33,12 +32,7 @@ for (const chat of restored) {
     messages[chat.id] = saved.map(group => ({
       label: absoluteDay(group.label, session?.date),
       messages: group.messages.map(m => {
-        const item = m.sticker && emojiById.get(m.sticker);
         const message = { ...m };
-        if (item) {
-          message.text = item.value;
-          delete message.sticker;
-        }
         if (message.status === 'sending') message.status = 'sent';
         return message;
       }),
@@ -451,15 +445,9 @@ const SIMULATE_TYPING = true;
  * Отправка сообщения: попадает в переписку и в превью чата; статус идёт «отправляется → отправлено → прочитано».
  * С `test` уходит карточка теста: текст в ней необязателен. Возвращает номер нового сообщения.
  */
-export function sendMessage(chatId: string, rawText: string, replyTo?: string, test?: Pick<Message, 'test' | 'testKind' | 'testOptions' | 'toSelf' | 'task' | 'taskOptions' | 'buttons' | 'forwarded' | 'image' | 'file' | 'sticker'>): string | undefined {
-  if (getChat(chatId)?.blocked || sendHooks?.canSend(chatId, Boolean(test?.sticker || test?.image || test?.file)) === false) return;
-  const sticker = test?.sticker && emojiById.get(test.sticker);
-  if (test?.sticker !== undefined && (!sticker || test.image || test.file || test.test || test.task)) return;
-  const text = sticker ? sticker.value : rawText.trim();
-  if (sticker) {
-    test = { ...test };
-    delete test.sticker;
-  }
+export function sendMessage(chatId: string, rawText: string, replyTo?: string, test?: Pick<Message, 'test' | 'testKind' | 'testOptions' | 'toSelf' | 'task' | 'taskOptions' | 'buttons' | 'forwarded' | 'image' | 'file'>): string | undefined {
+  if (getChat(chatId)?.blocked || sendHooks?.canSend(chatId, Boolean(test?.image || test?.file)) === false) return;
+  const text = rawText.trim();
   if (!hasVisibleText(text) && !test?.test && !test?.task && !test?.image && !test?.file && !test?.buttons?.length) return;
 
   const recurring = test?.taskOptions?.permanent;
@@ -517,10 +505,9 @@ export function setMessageReaction(chatId: string, id: string, emoji: string | n
 /** Переслать сообщение в другие чаты: уходит копия текста с пометкой «Переслано от …»; у карточки теста или задания текст — её название */
 export function forwardMessage(toIds: string[], message: Message, from: string, title?: string) {
   const text = message.text || title || '';
-  if (!text && !message.sticker && !message.image && !message.file) return;
+  if (!text && !message.image && !message.file) return;
   toIds.forEach((id) => sendMessage(id, text, undefined, {
     forwarded: from,
-    ...(message.sticker ? { sticker: message.sticker } : {}),
     ...(message.image ? { image: message.image } : {}),
     ...(message.file ? { file: message.file } : {}),
   }));

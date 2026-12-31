@@ -1015,15 +1015,15 @@ test('Даты из журнала отображаются как даты пе
   for (const label of ['Сегодня', 'Вчера', '9 октября, пт', '31.02.2026']) assert.equal(chatDayLabel(label), label);
 });
 
-test('Запрет медиа в группе действует на отправку и пересылку стикеров', async () => {
+test('Запрет медиа в группе действует на отправку и пересылку изображений', async () => {
   const L = await fresh();
   joinYoung(L);
   const id = 'pub-young';
   L.setPermissions(id, { sendMedia: false });
   const count = messagesOf(L, id).length;
-  const sticker = 'noto/1f917';
-  assert.equal(L.sendMessage(id, '', undefined, { sticker }), undefined);
-  L.forwardMessage([id], { sticker, text: 'Стикер · Объятие' }, 'Вы');
+  const image = 'blob:example';
+  assert.equal(L.sendMessage(id, '', undefined, { image }), undefined);
+  L.forwardMessage([id], { image, text: 'Фото' }, 'Вы');
   assert.equal(messagesOf(L, id).length, count);
   assert.ok(L.sendMessage(id, 'Текст доступен'));
 });

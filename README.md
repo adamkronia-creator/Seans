@@ -57,4 +57,4 @@ python scripts/test-result-storage.py
 
 ## Лицензии графики
 
-[Иконки Solar](src/assets/icons/solar/LICENSE.md), [Emojibase](public/emojibase-LICENSE.txt), [Unicode](public/packs/UNICODE-LICENSE.txt), [Clovlets](public/packs/clovlets/ASSET_LICENSES.md), [Noto](public/packs/noto/LICENSE.txt) и [Bananamoji](public/packs/bananamoji/LICENSE.txt).
+[Иконки Solar](src/assets/icons/solar/LICENSE.md), [Emojibase](public/emojibase-LICENSE.txt), [Unicode](public/packs/UNICODE-LICENSE.txt) и [Clovlets](public/packs/clovlets/ASSET_LICENSES.md).

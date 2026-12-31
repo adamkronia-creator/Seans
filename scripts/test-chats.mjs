@@ -1,5 +1,4 @@
 import { test } from 'node:test';
-import { emojiStills } from './emoji-stills.mjs';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { runInNewContext } from 'node:vm';
@@ -7,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 const bundle = await build({
   stdin: { contents: `
     export * from './src/data/chatStore';
-    export { emojiById, emojiRun, customEmoji, customEmojiPattern, isSingleEmoji, emojiPacks } from './src/data/customEmoji';
+    export { emojiRun, customEmoji, customEmojiPattern, isSingleEmoji, emojiPacks } from './src/data/customEmoji';
     export { logStep, readClientData } from './src/data/clientStore';
     export { testBlank } from './src/data/testBlank';
     export { testSettings } from './src/data/testSettings';
@@ -48,16 +47,17 @@ function fixture({ localStorage, writable = true, fail = () => false } = {}) {
   };
 }
 
-test('Эмодзи и старые коды Clovlets используют один каталог и сохраняют исходный рисунок', () => {
-  const { emojiById, customEmoji, customEmojiPattern, isSingleEmoji, emojiPacks } = fixture()();
+test('Один рисунок — одна графема и один код', () => {
+  const { customEmoji, customEmojiPattern, isSingleEmoji, emojiPacks } = fixture()();
   const emoji = new Set(Object.values(emojiPacks).flatMap(pack => pack.emojis));
+  assert.equal(emoji.size, 236);
+  assert.equal(customEmoji.size, emoji.size);
   const graphemes = new Intl.Segmenter('ru');
-  for (const item of emojiById.values()) {
+  for (const item of customEmoji.values()) {
     const { id, value } = item;
     assert.equal(customEmoji.get(value), item, id);
-    if (item.packId === 'clovlets') assert.equal(customEmoji.get(item.unicode + '\u{E0102}'), item, id);
-    assert.equal(customEmoji.get(value)?.src, item.src, id);
-    assert.equal(emoji.has(value), item.categoryId !== 'archive', id);
+    assert.equal(item.src, `./packs/${id}.${item.format}`);
+    assert.equal(emoji.has(value), true, id);
     assert.equal([...graphemes.segment(value)].length, 1, id);
     assert.deepEqual([...('До' + value + 'после').split(customEmojiPattern)], ['До', value, 'после'], id);
     assert.ok(isSingleEmoji(value), id);
@@ -527,51 +527,55 @@ test('После закрытия или удаления назначения �
   assert.equal(b.finishTaskRun('smer', '1', id).error, 'Назначение недоступно');
 });
 
-test('Стикер сохраняется, пересылается и не заменяет черновик. Произвольные ссылки не принимаются', () => {
+test('Эмодзи сохраняется и пересылается как текст и не заменяет черновик', () => {
   const load = fixture();
   const store = load();
-  const sticker = 'clovlets/cat';
+  const cat = store.emojiPacks.clovlets.emojis[1];
   store.saveDraft('vera', 'Черновик');
-  assert.equal(store.sendMessage('vera', '', undefined, { sticker: 'https://example.org/cat' }), undefined);
   const replyTo = store.sendMessage('vera', 'Привет');
-  const id = store.sendMessage('vera', '', replyTo, { sticker });
+  const id = store.sendMessage('vera', cat, replyTo);
   assert.ok(id);
   store.advance(1400);
   const next = load();
   const message = next.getMessages('vera').at(-1).messages.at(-1);
   assert.equal(message.id, id);
-  assert.equal(message.sticker, undefined);
   assert.equal(message.replyTo, replyTo);
-  assert.equal(message.text, next.emojiById.get(sticker).value);
+  assert.equal(message.text, cat);
   assert.equal(next.getChat('vera').lastMessage, message.text);
   assert.equal(next.getDraft('vera'), 'Черновик');
   next.forwardMessage(['favorites'], message, 'Вы');
   const copy = next.getMessages('favorites').at(-1).messages.at(-1);
-  assert.equal(copy.sticker, undefined);
   assert.equal(copy.text, message.text);
   assert.equal(copy.forwarded, 'Вы');
 });
 
 test('Единый каталог — уникальные коды, локальные файлы и лимиты веса', async () => {
-  const { readFile } = await import('node:fs/promises');
-  const stills = emojiStills();
-  const { emojiById, emojiPacks, customEmoji } = fixture()();
+  const { readFile, readdir } = await import('node:fs/promises');
+  const { emojiPacks, customEmoji } = fixture()();
   const active = Object.values(emojiPacks).flatMap(pack => pack.items);
   assert.equal(new Set(active.map(item => item.id)).size, active.length);
-  for (const item of emojiById.values()) {
+  assert.equal(active.length, customEmoji.size);
+  const files = await readdir('public/packs', { recursive: true });
+  const art = files.filter(path => /\.(webp|lottie|svg)$/.test(path)).map(path => './packs/' + path.replaceAll('\\', '/'));
+  const listed = new Set(active.flatMap(item => [item.src, item.preview]));
+  assert.deepEqual(new Set(art), listed);
+  for (const item of active) {
+    assert.equal(item.format, item.packId === 'clovlets' ? 'webp' : 'lottie');
     assert.equal(customEmoji.get(item.value), item);
     assert.ok(item.categoryId && item.packId && Array.isArray(item.keywords));
     assert.equal(item.animated, item.duration > 0);
     assert.ok(item.duration <= 3000);
+    if (item.animated) assert.equal(item.preview, './packs/' + item.id.replace('/', '/still/') + '.svg');
     for (const src of new Set([item.preview, item.src])) {
       assert.match(src, /^\.\/packs\/[\w-]+\/(still\/)?[\w-]+\.(svg|lottie|webp)$/);
-      const file = stills.get(src.slice(2)) ?? await readFile('public/' + src);
-      if (item.animated && src === item.preview && src.endsWith('.svg')) {
+      const file = await readFile('public/' + src);
+      if (src.endsWith('.lottie')) assert.equal(file.readUInt32LE(0), 0x04034b50, src);
+      if (src.endsWith('.svg')) {
+        assert.match(file.toString(), /viewBox="0 0 512 512"/);
         assert.doesNotMatch(file.toString(), /@keyframes|animation:|<animate/);
       }
-      const limit = src.endsWith('webp') ? (src === item.src && item.animated ? 256 : 32) : 64;
+      const limit = src.endsWith('.lottie') ? 64 : 32;
       assert.ok(file.length <= limit * 1024, src);
-      if (src.includes('.svg')) assert.match(file.toString(), /viewBox="0 0 512 512"/);
       if (src.endsWith('webp')) {
         assert.equal(file.toString('ascii', 8, 12), 'WEBP');
         const type = file.toString('ascii', 12, 16);
@@ -582,18 +586,4 @@ test('Единый каталог — уникальные коды, локал�
       }
     }
   }
-});
-
-test('История до объединения форматов восстанавливается без подмены рисунка и подписи в тексте', () => {
-  const load = fixture();
-  const old = load();
-  const chat = old.getChat('vera');
-  const message = { id: '98', from: 'me', time: '10:00', sticker: 'clovlets/cat', text: 'Стикер · Котик' };
-  old.persistDialogs([chat], { vera: [{ label: 'Сегодня', messages: [message] }] }, 100);
-  const next = load();
-  const restored = next.getMessages('vera')[0].messages[0];
-  assert.equal(restored.text, next.emojiById.get('clovlets/cat').value);
-  assert.equal(next.getChat('vera').lastMessage, restored.text);
-  assert.equal(restored.sticker, undefined);
-  assert.equal(restored.id, '98');
 });

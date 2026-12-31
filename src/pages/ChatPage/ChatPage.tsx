@@ -598,15 +598,15 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   const permsFor = (m: Message): MenuPerms => {
     const mine = m.from === 'me';
     // Править можно только свой обычный текст: карточки тестов и заданий, фото, файлы и пересланное остаются как есть
-    const editable = mine && !m.sticker && !m.image && !m.file && !m.test && !m.task && !m.forwarded && Boolean(m.text);
-    if (!info) return { ...FULL_PERMS, copy: !m.sticker && Boolean(m.text), edit: editable && writer, reply: writer };
+    const editable = mine && !m.image && !m.file && !m.test && !m.task && !m.forwarded && Boolean(m.text);
+    if (!info) return { ...FULL_PERMS, copy: Boolean(m.text), edit: editable && writer, reply: writer };
     const channel = info.kind === 'channel';
     return {
       reply: writer,
       edit: editable && (channel ? can(info, 'postMessages') : true),
       pin: canPin(info),
       forward: !info.protectContent,
-      copy: !m.sticker && !info.protectContent && Boolean(m.text),
+      copy: !info.protectContent && Boolean(m.text),
       remove: mine ? (channel ? can(info, 'postMessages') : true) : canDeleteOthers(info),
       reactions: info.reactions,
     };
@@ -1177,7 +1177,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
           onHistory={menu.message.versions?.length ? () => setVersions(menu.message) : undefined}
           targets={sections.flatMap(({ id, kind, label }) =>
             kind === 'notes' || kind === 'info' ? [{ id, kind, label }] : [])}
-          onSaveText={!kind && !chat.favorites && !menu.message.sticker && menu.message.text.trim() ? (target, tabId) => {
+          onSaveText={!kind && !chat.favorites && menu.message.text.trim() ? (target, tabId) => {
             const m = menu.message;
             const source = (m.from === 'me' ? 'Вы' : chat.name) + ', ' + m.time;
             const id = target === 'notes' ? addNote(chatId, source + '\n' + m.text, m.id, tabId) : addSection(chatId, source + '\n' + m.text, m.id, tabId);
@@ -1194,7 +1194,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       {forwarding && (
         <ForwardSheet
           messageCount={forwarding.length}
-          media={forwarding.some(m => Boolean(m.sticker || m.image || m.file))}
+          media={forwarding.some(m => Boolean(m.image || m.file))}
           onClose={() => setForwarding(null)}
           onSend={(ids) => {
             forwarding.forEach((m) => {

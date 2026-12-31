@@ -84,7 +84,7 @@ function entry(value: string, tags: string) {
 const system = Object.entries(keywords).map(([value, tags]) => entry(value, tags));
 const packs = new Map(Array.from(customEmoji.keys(), value => [value, entry(value, '')]));
 
-export function findEmoji(raw: string, installed: EmojiPackId[], extra: string[],
+export function findEmoji(raw: string, installed: EmojiPackId[],
   tone: string, boost: Map<string, number>) {
   const query = normalizeSearch(raw.trim());
   const words = searchTerms(query);
@@ -93,7 +93,7 @@ export function findEmoji(raw: string, installed: EmojiPackId[], extra: string[]
   const base = baseEmoji(query);
   const results: { value: string; score: number }[] = [];
   const suggestions: typeof results = [];
-  const values = [...installed.flatMap(id => emojiPacks[id].emojis), ...extra];
+  const values = installed.flatMap(id => emojiPacks[id].emojis);
   for (const row of [...values.map(value => packs.get(value)!), ...system]) {
     const { value, session, title, terms } = row;
     const exact = base === value;

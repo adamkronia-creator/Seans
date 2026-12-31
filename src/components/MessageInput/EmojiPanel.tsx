@@ -176,7 +176,7 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
   failed: boolean;
 }) {
   const { keyboardNavigation } = gridProps;
-  const { emoji, recent: used, favorites: starred, tone } = usePacks();
+  const { emoji, favorites: starred, tone } = usePacks();
   const uid = useId();
   const paused = useContext(PauseArt);
   // Снимок на открытие: повторные нажатия не сдвигают плитки.
@@ -186,15 +186,14 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
   }, [searching]);
   const [showEmpty, setShowEmpty] = useState(false);
   const boost = useMemo(() => searchBoost(history), [history]);
-  const extra = useMemo(() => starred.filter(value => customEmoji.get(value)?.categoryId === 'archive'), [starred]);
   const recent = useMemo(() => {
-    const values = new Set([...rankedHistory(history, starred), ...used]);
-    return [...values].filter(value => !customEmoji.has(value) || extra.includes(value) ||
+    const values = rankedHistory(history, starred);
+    return values.filter(value => !customEmoji.has(value) ||
       emoji.some(id => emojiPacks[id].emojis.includes(value))).slice(0, 24);
-  }, [history, starred, emoji, used, extra]);
+  }, [history, starred, emoji]);
   const matches = useMemo(() => query && index
-    ? index.findEmoji(query, emoji, extra, tone, boost) : [],
-    [query, index, emoji, extra, tone, boost]);
+    ? index.findEmoji(query, emoji, tone, boost) : [],
+    [query, index, emoji, tone, boost]);
   const hasRecent = !!recent.length;
   const first = hasRecent || showEmpty ? 'recent' : starred.length ? 'favorites' : 'smileys';
   const [current, setCurrent] = useState<GroupId>(first);

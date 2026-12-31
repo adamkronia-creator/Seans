@@ -13,14 +13,14 @@ const bundle = await build({
   `, resolveDir: process.cwd() },
   bundle: true, write: false, platform: 'node', format: 'cjs',
 });
-let data = JSON.stringify(['😀', '🙂']);
+let data = JSON.stringify(['😀', '🙂'].map(value => ({ value, time: Date.now(), count: 1 })));
 const module = {};
 runInNewContext(bundle.outputFiles[0].text, {
   module, localStorage: { getItem: () => data, setItem: (_, next) => { data = next; } },
 });
 const { emojiTitle, findEmoji, baseEmoji, supportsTone, withTone, EMOJI_GROUPS,
   rankedHistory, readHistory, remember, searchBoost } = module.exports;
-const search = (query, packs = Object.keys(module.exports.emojiPacks)) => findEmoji(query, packs, [], '', searchBoost());
+const search = (query, packs = Object.keys(module.exports.emojiPacks)) => findEmoji(query, packs, '', searchBoost());
 
 test('поиск по смыслу, словоформам, опечаткам и вставленным эмодзи', () => {
   for (const [query, expected] of Object.entries({
@@ -46,7 +46,7 @@ test('оттенки применяются только к подходящим
   assert.equal(withTone('👩‍❤️‍👩', '🏻'), '👩🏻‍❤️‍👩🏻');
 });
 
-test('сохраняются старые недавние, частота и приоритет избранного', () => {
+test('сохраняются недавние, частота и приоритет избранного', () => {
   assert.equal(readHistory()[0].value, '😀');
   for (let i = 0; i < 10; i++) remember('🙂');
   for (const emoji of EMOJI_GROUPS[0].emojis.slice(30, 65)) remember(emoji);
@@ -72,7 +72,7 @@ test('Недавний эмодзи из темы не вытесняет точ
   const { emojiPacks } = module.exports;
   const { items, emojis } = emojiPacks.session;
   const growth = emojis[items.findIndex(item => item.id === 'session/growth')];
-  const matches = findEmoji('поддержка', ['session'], [], '', new Map([[growth, 6]]));
+  const matches = findEmoji('поддержка', ['session'], '', new Map([[growth, 6]]));
   assert.equal(emojiTitle(matches[0]), 'Я рядом');
   assert.ok(matches.includes(growth));
 });

@@ -1,4 +1,4 @@
-import { customEmoji, customEmojiPattern, emojiById, emojiRun } from '../../data/customEmoji';
+import { customEmoji, customEmojiPattern, emojiRun } from '../../data/customEmoji';
 import { EmojiRenderer } from '../MessageInput/EmojiRenderer';
 import { materialCover } from '../../utils/materialArt';
 import { attachmentSource } from '../../data/chatSession';
@@ -338,9 +338,8 @@ export function MessageBubble({
   const post = chatKind === 'channel';
   const out = message.from === 'me' && !post;
   const counted = Boolean(chatKind);
-  const legacy = message.sticker && emojiById.get(message.sticker);
   const run = message.file || message.image || message.test || message.task ? undefined
-    : emojiRun(legacy ? legacy.value : message.text);
+    : emojiRun(message.text);
   const hasReaction = Boolean(run || message.reaction || message.theirReaction || message.file || (counted && message.counts && Object.keys(message.counts).length));
   // Автор входящего сообщения в группе
   const authored = chatKind === 'group' && !out && Boolean(message.author);

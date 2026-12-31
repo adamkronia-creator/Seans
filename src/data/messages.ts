@@ -39,8 +39,6 @@ export interface Message {
   theirReaction?: string;
   /** Картинка в сообщении (адрес в памяти): пересланное фото */
   image?: string;
-  /** Устаревший ключ рисунка. Новые эмодзи сохраняются в тексте. */
-  sticker?: string;
   /** Файл в сообщении: название, размер в байтах, адрес в памяти */
   file?: { audio?: boolean; name: string; size: number; url: string };
   /** Ваша реакция на сообщение (эмодзи) */

@@ -1,7 +1,0 @@
-Bananamoji
-Banana Juice LLC и Tim Swast
-https://github.com/bananajuicellc/bananamoji
-CC BY 4.0
-https://creativecommons.org/licenses/by/4.0/
-Изображения увеличены с сохранением пиксельной сетки и преобразованы в WebP с прозрачными полями. Выбраны примеры из исходного набора.
-Версия 1d0cef7910130b6d15c9be98a9956ad584dadebb

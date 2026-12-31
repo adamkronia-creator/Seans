@@ -728,10 +728,6 @@
   object-fit: contain;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .composer__input .composer__inline-emoji { content: var(--still-art, normal); }
-}
-
 /* Переписка и комментарии. Редактор заметок использует отдельное оформление. */
 .chat__feed ~ .composer-wrap > .composer {
   --text-icon: var(--m3-muted);
@@ -788,8 +784,4 @@
   .chat__feed ~ .composer-wrap:not(.composer-wrap--dock) .composer__round {
     transition: border-radius var(--dur-base) var(--ease-spring);
   }
-}
-
-[data-static-emoji] .composer__input .composer__inline-emoji {
-  content: var(--still-art, normal);
 }
