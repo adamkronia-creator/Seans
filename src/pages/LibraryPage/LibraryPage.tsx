@@ -57,7 +57,7 @@ import { useListMotion } from '../../utils/listMotion';
 import { followChips, placePill, type PositionVia } from '../../utils/followChips';
 import { switchTab, useChipsDrag, useTabSwipe } from '../../utils/tabNav';
 import { useTaskVariants } from '../../data/taskVariants';
-import { taskSettings } from '../../data/taskSettings';
+import { hasTaskSettings } from '../../data/taskValues';
 import { ChatsHeader } from '../MessagesPage/ChatsHeader';
 import { useLibrarySelection } from './LibrarySelection';
 import '../MessagesPage/MessagesPage.css';
@@ -459,7 +459,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     onSetFavorites,
     onSetPinned,
     say,
-    canSend: (item) => kind === 'test' || Boolean(taskSettings(item)),
+    canSend: (item) => kind === 'test' || hasTaskSettings(item.id),
   });
   useLayoutEffect(() => {
     if (searching) return;
