@@ -123,6 +123,8 @@ def controls(page, expanded=False):
       const rect = name => document.querySelector(name).getBoundingClientRect();
       const p = rect('.composer'), f = rect('.composer__input'), a = rect('.composer__attach');
       const e = rect('.composer__emoji'), s = rect('.composer__round--send, .composer__mic');
+      const icon = rect('.composer__emoji :is(svg, .composer__keyboard)');
+      if (Math.abs(s.left - icon.right - 16) > .5) throw new Error('От значка эмодзи до кнопки должно быть 16 px');
       if (f.top < rect('.chat__header').bottom || e.right > s.left || a.right > e.left)
         throw new Error('Элементы панели перекрываются');
       const clip = document.querySelector('.composer__attach svg path');
@@ -132,7 +134,7 @@ def controls(page, expanded=False):
         throw new Error('Изменились отступы или размер кнопок');
       if (expanded) {
         if (f.left - p.left !== 16 || f.right !== s.right || f.bottom > a.top ||
-            s.y !== a.y || s.width !== 48 || s.height !== 48)
+            s.y + s.height / 2 !== a.y + a.height / 2 || s.width !== 40 || s.height !== 40)
           throw new Error('Текст должен занять всю ширину над кнопками');
       } else if (p.height !== 72 || a.right > f.left || f.right > e.left || a.y !== f.y ||
                  s.width !== 56 || s.height !== 56 || s.top !== p.top) {
@@ -155,6 +157,12 @@ def check_wrap(page):
     # Текст не помещается между кнопками, но занимает одну широкую строку.
     field.fill('Проверка ширины строки')
     controls(page, True)
+    # У круга 40 px четыре точки у края зоны 48 px всё ещё нажимаются.
+    assert page.locator('.composer__round--send').evaluate("""button => {
+      const r = button.getBoundingClientRect();
+      return [[-23,0],[23,0],[0,-23],[0,23]].every(([dx,dy]) =>
+        button.contains(document.elementFromPoint(r.x + r.width / 2 + dx, r.y + r.height / 2 + dy)));
+    }""")
     assert field.evaluate('el => el.offsetHeight === 24')
     page.set_viewport_size({'width': 640, 'height': 750})
     controls(page)

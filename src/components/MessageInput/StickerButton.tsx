@@ -7,8 +7,9 @@ import { StickerArt } from './StickerArt';
 
 const PREVIEW_DELAY = 440;
 
-export function StickerButton({ item, tabIndex, onFocus, onPick, setPreview }: {
+export function StickerButton({ item, emojiLabel, tabIndex, onFocus, onPick, setPreview }: {
   item: InlineSticker;
+  emojiLabel?: string;
   tabIndex?: number;
   onFocus?: () => void;
   onPick: () => void;
@@ -29,7 +30,8 @@ export function StickerButton({ item, tabIndex, onFocus, onPick, setPreview }: {
   };
   useEffect(() => cancel, []);
   return (
-    <button ref={button} type="button" tabIndex={tabIndex} onFocus={onFocus} aria-label={'Вставить стикер · ' + item.title}
+    <button ref={button} type="button" tabIndex={tabIndex} onFocus={onFocus}
+      className={emojiLabel ? 'emoji-panel__item' : undefined} aria-label={emojiLabel ?? 'Вставить стикер · ' + item.title}
       title={item.title + ' · удерживайте для просмотра'}
       onPointerDown={event => {
         if (!event.isPrimary || event.button !== 0) return;

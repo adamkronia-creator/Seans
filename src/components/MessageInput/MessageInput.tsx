@@ -183,7 +183,8 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
     const field = inputRef.current;
     const chat = wrap?.closest<HTMLElement>('.chat');
     if (!docked || !top || !wrap || !field || !chat || active === false) return;
-    const viewport = watchComposerViewport(field, wrap, chat, () => setClosingEmoji(false));
+    const viewport = watchComposerViewport(field, wrap, chat,
+      () => setClosingEmoji(false), () => layoutRef.current?.());
     viewportRef.current = viewport;
     const picker = wrap.querySelector<HTMLElement>('.composer-picker');
     const observer = new ResizeObserver(() => {

@@ -1,27 +1,15 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { updatePacks, usePacks } from '../../data/emojiPacks';
-import { emojiPacks, isEmojiPack, type EmojiPackId } from '../../data/customEmoji';
-import { EMOJI_GROUPS } from '../../data/emojiSet';
-import { stickerPacks, type StickerPackId } from '../../data/stickers';
-import { plural } from '../../data/taskValues';
-import Up from '../../assets/icons/solar/alt-arrow-up.svg?react';
-import Remove from '../../assets/icons/solar/trash-bin-minimalistic.svg?react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { packOrder, updatePacks, usePacks } from '../../data/emojiPacks';
+import { emojiPacks, type EmojiPackId } from '../../data/customEmoji';
+import { Switch } from '../Switch/Switch';
 import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import Close from '../../assets/icons/solar/close.svg?react';
 import { StickerArt } from './StickerArt';
+import '../../pages/FolderPage/FolderPage.css';
 import './PackManager.css';
 
-type PackId = StickerPackId | EmojiPackId | 'system';
-const system = EMOJI_GROUPS.flatMap(group => group.emojis);
-const packs = { ...stickerPacks, ...emojiPacks };
-const title = (id: PackId) => id === 'system' ? 'Системные' : packs[id].title;
-
-function isStickerPack(id: PackId): id is StickerPackId {
-  return Object.prototype.hasOwnProperty.call(stickerPacks, id);
-}
-
-function toggle<T>(list: T[], id: T) {
-  return list.includes(id) ? list.filter(item => item !== id) : [...list, id];
+function count(id: EmojiPackId) {
+  return emojiPacks[id].items.length + ' эмодзи';
 }
 
 function useDialog() {
@@ -34,10 +22,8 @@ function useDialog() {
   return ref;
 }
 
-function PackSheet({ id, sticker, count, installed, change, back }: {
-  id: PackId;
-  sticker: boolean;
-  count: string;
+function PackSheet({ id, installed, change, back }: {
+  id: EmojiPackId;
   installed: boolean;
   change: () => void;
   back: () => void;
@@ -56,7 +42,7 @@ function PackSheet({ id, sticker, count, installed, change, back }: {
   }, [dialog]);
   const toggle = () => setExpanded(value => !value);
   return (
-    <dialog ref={dialog} className="pack-sheet" aria-label={title(id)} data-expanded={expanded || undefined}
+    <dialog ref={dialog} className="pack-sheet" aria-label={emojiPacks[id].title} data-expanded={expanded || undefined}
       onCancel={event => { event.preventDefault(); back(); }}
       onClick={event => { if (event.target === event.currentTarget && !moved.current) back(); }}
       onPointerDownCapture={() => { moved.current = false; }}>
@@ -99,105 +85,60 @@ function PackSheet({ id, sticker, count, installed, change, back }: {
           <button type="button" className="pack-sheet__handle" aria-expanded={expanded}
             aria-label={expanded ? 'Свернуть набор' : 'Развернуть набор'} onClick={() => { if (!moved.current) toggle(); }} />
           <button type="button" className="pack-icon" aria-label="Закрыть набор" onClick={back}><Close /></button>
-          <h2>{title(id)}</h2>
-          <p>{count}</p>
+          <h2>{emojiPacks[id].title}</h2>
+          <p>{count(id)}</p>
         </header>
-        <div className="pack-sheet__grid" data-stickers={sticker || undefined} tabIndex={0}>
-          {id === 'system' ? system.map(value => <span key={value}>{value}</span>)
-            : packs[id].items.map(item => <StickerArt key={item.id} item={item} label={item.title} />)}
+        <div className="pack-sheet__grid" tabIndex={0}>
+          {emojiPacks[id].items.map(item => <StickerArt key={item.id} item={item} label={item.title} />)}
         </div>
         <footer>
-          {id === 'system' ? <button type="button" onClick={back}>Готово</button> :
-            <button type="button" data-remove={installed || undefined} onClick={() => { change(); back(); }}>
-              {installed ? 'Удалить' : 'Добавить'} {count}
-            </button>}
+          <button type="button" onClick={() => { change(); back(); }}>
+            {installed ? 'Скрыть на панели' : 'Показать на панели'}
+          </button>
         </footer>
       </div>
     </dialog>
   );
 }
 
-export interface PackDetail {
-  id: PackId;
-  sticker: boolean;
-}
-
 interface ManagerProps {
+  withStickers?: boolean;
   back: () => void;
-  detail?: PackDetail;
-  open: (detail: PackDetail) => void;
+  detail?: EmojiPackId;
+  open: (detail: EmojiPackId) => void;
 }
 
-export function PackManager({ withStickers, ...props }: ManagerProps & { withStickers?: boolean }) {
+export function PackManager({ withStickers, back, detail, open }: ManagerProps) {
   const dialog = useDialog();
+  const { emoji } = usePacks();
+  const toggle = (id: EmojiPackId) => {
+    updatePacks({ emoji: packOrder.filter(key => key === id ? !emoji.includes(key) : emoji.includes(key)) });
+  };
   return (
     <dialog ref={dialog} className="pack-settings" data-pm aria-label={withStickers ? 'Эмодзи и стикеры' : 'Наборы эмодзи'}
-      onCancel={event => { event.preventDefault(); props.back(); }}>
+      onCancel={event => { event.preventDefault(); back(); }}>
       <header className="pack-settings__header">
-        <button type="button" className="pack-icon" aria-label="Назад к панели" onClick={props.back}><Back /></button>
+        <button type="button" className="pack-icon" aria-label="Назад к панели" onClick={back}><Back /></button>
         <h1>{withStickers ? 'Эмодзи и стикеры' : 'Эмодзи'}</h1>
       </header>
       <div className="pack-settings__scroll">
-        <PackRows {...props} sticker={false} />
-        {withStickers && <PackRows {...props} sticker />}
+        <section className="fp__card" aria-label="Мои наборы">
+          <h2 className="fp__heading fp__heading--pad">Мои наборы</h2>
+          {packOrder.map(id => {
+            const pack = emojiPacks[id];
+            return (
+              <div className="pack-row" key={id}>
+                <button type="button" className="pack-row__info" aria-haspopup="dialog" onClick={() => open(id)}>
+                  <span className="pack-row__cover" aria-hidden><StickerArt item={pack.items[0]} /></span>
+                  <span className="pack-row__label"><strong>{pack.title}</strong><span>{count(id)}</span></span>
+                </button>
+                <Switch checked={emoji.includes(id)} label={'Показывать ' + pack.title} onChange={() => toggle(id)} />
+              </div>
+            );
+          })}
+        </section>
       </div>
+      {detail && <PackSheet id={detail} installed={emoji.includes(detail)} change={() => toggle(detail)} back={back} />}
     </dialog>
-  );
-}
-
-function PackRows({ sticker, back, detail: selected, open }: ManagerProps & { sticker: boolean }) {
-  const detail = selected?.sticker === sticker ? selected.id : undefined;
-  const prefs = usePacks();
-  const mine: PackId[] = sticker ? prefs.sticker : ['system', ...prefs.emoji];
-  const options = Object.keys(sticker ? stickerPacks : emojiPacks) as (StickerPackId | EmojiPackId)[];
-  const available = options.filter(id => !mine.includes(id));
-  const kind = sticker ? 'стикеров' : 'эмодзи';
-  const count = (id: PackId) => {
-    const n = id === 'system' ? system.length : packs[id].items.length;
-    return n + ' ' + (sticker ? plural(n, ['стикер', 'стикера', 'стикеров']) : 'эмодзи');
-  };
-  const change = (id: PackId) => {
-    if (id === 'system') return;
-    if (sticker && isStickerPack(id)) {
-      updatePacks({ sticker: toggle(prefs.sticker, id) });
-    } else if (!sticker && isEmojiPack(id)) {
-      updatePacks({ emoji: toggle(prefs.emoji, id) });
-    }
-  };
-  const moveUp = (index: number) => {
-    const ids = prefs.sticker.slice();
-    [ids[index - 1], ids[index]] = [ids[index], ids[index - 1]];
-    updatePacks({ sticker: ids });
-  };
-  const row = (id: PackId, index: number): ReactNode => (
-    <div className="pack-row" key={id}>
-      <button type="button" className="pack-row__info" aria-haspopup="dialog" onClick={() => open({ id, sticker })}>
-        <span className="pack-row__cover" aria-hidden>{id === 'system' ? '😊' : <StickerArt item={packs[id].items[0]} />}</span>
-        <span className="pack-row__label"><strong>{title(id)}</strong><span>{count(id)}</span></span>
-      </button>
-      {id !== 'system' && (mine.includes(id) ? <>
-        {sticker && index > 0 && <button type="button" className="pack-icon" aria-label={'Выше · ' + title(id) + ' · стикеры'}
-          onClick={() => moveUp(index)}><Up /></button>}
-        <button type="button" className="pack-icon" aria-label={'Удалить · ' + title(id) + (sticker ? ' · стикеры' : '')}
-          onClick={() => change(id)}><Remove /></button>
-      </> : <button type="button" className="pack-action" aria-label={'Добавить · ' + title(id) + (sticker ? ' · стикеры' : '')}
-        onClick={() => change(id)}>Добавить</button>)}
-    </div>
-  );
-  return (
-    <>
-      <section className="pack-card">
-        <h2>Мои наборы {kind}</h2>
-        {mine.length ? mine.map(row) : <p>Добавьте набор из списка ниже, чтобы открыть его в панели.</p>}
-      </section>
-      {!!available.length && <section className="pack-card">
-        <h2>Доступные наборы {kind}</h2>
-        {available.map(row)}
-      </section>}
-      <p>{sticker ? 'В чате удерживайте стикер, чтобы рассмотреть его или добавить в избранное.'
-        : 'Отправьте один эмодзи или стикер, чтобы он отобразился крупно.'}</p>
-      {detail && <PackSheet id={detail} sticker={sticker} count={count(detail)} installed={mine.includes(detail)}
-        change={() => change(detail)} back={back} />}
-    </>
   );
 }

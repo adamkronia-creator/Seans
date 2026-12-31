@@ -13,7 +13,8 @@ const partialKeyboard = (height: number, expected: number) => height < Math.min(
 
 // Клавиатура и эмодзи делят одну область под редактором. В момент
 // переключения прежняя панель остаётся видимой, пока её не закроет новая.
-export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, chat: HTMLElement, onHidden: () => void) {
+export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, chat: HTMLElement,
+  onHidden: () => void, onLayoutChange: () => void) {
   const viewport = window.visualViewport;
   const touch = matchMedia('(pointer: coarse)').matches;
   const keyboard = window.top === window && touch
@@ -95,6 +96,10 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     const animation = wrap.animate(frames(from, to), timing);
     motionKind = kind;
     motion = animation;
+    // При снятии резерва клавиатуры браузер может ограничить scrollTop
+    // конечной высотой ещё до первого кадра. Вернём последнюю реплику
+    // на место до события scroll, если чат уже был прокручен до конца.
+    if (kind === 'switch' && to < from) onLayoutChange();
     animation.onfinish = () => {
       if (motion !== animation) return;
       motion = undefined;

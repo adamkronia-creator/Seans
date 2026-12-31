@@ -74,9 +74,10 @@ export const emojiPacks = {
   })),
 };
 export type EmojiPackId = keyof typeof emojiPacks;
-export function isEmojiPack(id: string): id is EmojiPackId {
-  return Object.prototype.hasOwnProperty.call(emojiPacks, id);
-}
+// Один рисунок Clovlets имеет два сохранённых кода — эмодзи и стикера.
+// В панели и истории оба соответствуют одной плитке.
+export const emojiByStickerId = new Map(emojiPacks.clovlets.items.map((item, index) =>
+  [item.id, emojiPacks.clovlets.emojis[index]]));
 
 export const customEmoji = new Map(Object.values(emojiPacks).flatMap(pack =>
   pack.emojis.map((value, i) => [value, { ...pack.items[i], pack: pack.title }] as const)));

@@ -192,7 +192,9 @@
 
 .composer-wrap--dock .composer__emoji {
   grid-column: 3;
-  justify-self: center;
+  justify-self: end;
+  /* 16 px от края значка до синей кнопки с учётом зоны касания. */
+  margin-inline-end: calc(var(--space-4) - (var(--size-touch) - var(--dock-icon-size)) / 2);
 }
 
 .composer-wrap--dock .composer > .composer__round:is(.composer__mic, .composer__round--send) {
@@ -202,14 +204,22 @@
 }
 
 .composer-wrap--dock .composer[data-expanded] > .composer__round:is(.composer__mic, .composer__round--send) {
+  width: var(--size-control);
+  height: var(--size-control);
+  translate: 0 0;
+  font-size: var(--space-5);
+}
+
+/* Уменьшается заливка, область нажатия остаётся 48 × 48. */
+.composer-wrap--dock .composer[data-expanded] > :is(.composer__mic, .composer__round--send)::after {
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
   width: var(--size-touch);
   height: var(--size-touch);
-  translate: 0 0;
-  font-size: var(--size-icon-lg);
 }
 
 .composer-wrap--dock [data-expanded] > .composer__emoji {
-  translate: calc(var(--dock-action-size) - var(--size-touch)) 0;
+  translate: calc(var(--dock-action-size) - var(--size-control)) 0;
 }
 
 .composer-wrap--dock :is(.composer__round, .composer__emoji)[data-pressed] {

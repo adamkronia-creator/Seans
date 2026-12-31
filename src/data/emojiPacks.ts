@@ -1,25 +1,25 @@
 import { useSyncExternalStore } from 'react';
-import { stickerPacks, stickers, type StickerPackId } from './stickers';
-import { emojiPacks, type EmojiPackId } from './customEmoji';
+import { stickers } from './stickers';
+import type { EmojiPackId } from './customEmoji';
+
+export const packOrder: readonly EmojiPackId[] = ['session', 'clovlets'];
 
 export interface PackSettings {
   emoji: EmojiPackId[];
-  sticker: StickerPackId[];
   recent: string[];
   favorites: string[];
 }
 
 const key = 'seans-emoji-packs';
 function read(): PackSettings {
-  let data: Partial<PackSettings> = {};
+  let data: Partial<PackSettings> & { sticker?: string[] } = {};
   try { data = JSON.parse(localStorage.getItem(key) || '{}') ?? {}; } catch { /* приватный режим */ }
-  function list<T extends string>(value: T[] | undefined, options: object, fallback: T[] = []): T[] {
-    return Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string' &&
-      Object.prototype.hasOwnProperty.call(options, id)))] : fallback;
-  }
+  // В старых настройках Clovlets можно было включить только как стикеры.
+  const enabled = Array.isArray(data.emoji) ? data.emoji : packOrder;
+  const legacyClovlets = Array.isArray(data.sticker) && data.sticker.includes('clovlets');
   const known = (ids?: string[]) => Array.isArray(ids) ? [...new Set(ids.filter(id => stickers.has(id)))] : [];
   return {
-    emoji: list(data.emoji, emojiPacks, ['clovlets', 'session']), sticker: list(data.sticker, stickerPacks, ['clovlets']),
+    emoji: packOrder.filter(id => enabled.includes(id) || (id === 'clovlets' && legacyClovlets)),
     recent: known(data.recent).slice(0, 16), favorites: known(data.favorites),
   };
 }
