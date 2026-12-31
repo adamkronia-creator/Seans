@@ -86,9 +86,13 @@ def check_cbt(browser, url):
     expect(sent).to_have_attribute('src', './packs/cbt/still/auto.svg')
     expect(page.locator('.bubble canvas')).to_have_count(0)
     sent.evaluate('image => image.decode()')
-    still = sent.screenshot()
+    # На узком экране плашка «Сегодня» исчезает поверх угла прозрачного эмодзи.
+    # Скрываем только её на время снимков, сохраняя геометрию и анимации.
+    hide_date = '.chat__day { visibility: hidden !important; }'
+    still = sent.screenshot(style=hide_date)
     page.wait_for_timeout(450)
-    assert sent.screenshot() == still
+    expect(page.locator('.bubble canvas')).to_have_count(0)
+    assert sent.screenshot(style=hide_date) == still
     panel.get_by_role('button', name='Настроить эмодзи').tap()
     page.get_by_role('switch', name='Показывать КПТ').tap()
     page.get_by_role('button', name='Назад к панели').tap()
