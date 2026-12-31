@@ -356,12 +356,10 @@ html:has([data-pm]) body {
   --glass-tab: color-mix(in srgb, var(--palette-white) 55%, transparent); /* выбранный раздел нижней панели */
   --body-bg: var(--palette-white); /* под приложением */
   --glass-thread: color-mix(in srgb, var(--palette-white) 60%, transparent); /* линия времени */
-  /* Пузыри чата: входящие — белое стекло, исходящие — синий градиент акцента (от action-primary к action-primary-pressed, белая подпись держит 3,6–5,5:1) */
+  /* Входящие сообщения на пользовательских обоях. */
   --glass-bubble-in: color-mix(in srgb, var(--palette-white) 78%, transparent);
   /* Карточки внутри вкладок чата (тесты, сведения, заметки, события): белое стекло плотнее панелей, без размытия — позади гладкий фон */
   --glass-card: color-mix(in srgb, var(--palette-white) 62%, transparent);
-  --glass-bubble-out-from: var(--accent-gradient-from);
-  --glass-bubble-out-to: var(--accent-gradient-to);
 }
 
 /* Своя картинка пользователя (data-bg='custom' ставит utils/appearance.ts) */

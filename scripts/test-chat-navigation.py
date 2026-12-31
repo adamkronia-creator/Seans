@@ -276,6 +276,38 @@ def check_client_activity(browser, base):
     page.close()
 
 
+def check_chat_themes(browser, url):
+    # Проверяем реальную заливку и текст, в том числе время на исходящих сообщениях.
+    for theme in ('light', 'night'):
+        page = browser.new_page(viewport={'width': 320, 'height': 670}, reduced_motion='reduce')
+        page.add_init_script(f"localStorage.setItem('seans-theme', '{theme}')")
+        page.add_init_script("localStorage.setItem('seans-settings-chats', JSON.stringify({size: 22}))")
+        page.goto(url)
+        feed = page.locator('.chat__messages')
+        expect(feed.locator('.bubble').last).to_have_css('font-size', '22px')
+        assert feed.evaluate('el => el.scrollWidth <= el.clientWidth')
+        for side in ('in', 'out'):
+            message = feed.locator('.bubble--' + side).last
+            expect(message).to_be_visible()
+            assert message.evaluate("""bubble => {
+                const ctx = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+                const luminance = color => {
+                    ctx.fillStyle = color;
+                    ctx.fillRect(0, 0, 1, 1);
+                    const rgb = Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3).map(n => n / 255);
+                    const [r,g,b] = rgb.map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+                    return .2126 * r + .7152 * g + .0722 * b;
+                };
+                const bg = luminance(getComputedStyle(bubble).backgroundColor);
+                const time = bubble.querySelector('.bubble__meta:not(.bubble__meta--ghost)');
+                return [bubble, time].every(el => {
+                    const fg = luminance(getComputedStyle(el).color);
+                    return (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05) >= 4.5;
+                });
+            }"""), (theme, side)
+        page.close()
+
+
 def check_midnight(browser, base):
     page = browser.new_page(viewport={'width': 390, 'height': 844}, timezone_id='UTC',
                             is_mobile=True, has_touch=True, reduced_motion='reduce')
@@ -304,6 +336,7 @@ if __name__ == '__main__':
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(f'http://127.0.0.1:{server.server_port}/#/chat/maxim')
+        check_chat_themes(browser, page.url)
         check_history(page)
         check_tall_history(browser, page.url)
         check_messages(page)

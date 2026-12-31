@@ -5,6 +5,8 @@
   --m3-on-primary: #0c2e5e;
   --m3-tint: #29466d;
   --m3-muted: var(--text-secondary);
+  --chat-surface: linear-gradient(135deg, #112333, var(--m3-page) 55%, #191f35);
+  --chat-pattern: rgb(160 209 255 / 7%);
 
   --surface-edge: var(--surface-edge-night);
   --night-canvas: #0e1622;
@@ -121,7 +123,6 @@
     border-color: #487bd6;
   }
 
-  .bubble--out .bubble__reaction--mine { color: var(--night-bar); }
   .composer-wrap--dock > .composer[data-dragging]::before { background: var(--action-secondary); }
 
   [data-pm] .sheet:is(.send-sheet--delivery, .folder-picker[data-with-tabs]),
