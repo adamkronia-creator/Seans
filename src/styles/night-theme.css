@@ -1,5 +1,11 @@
 /* Светлые чернила — ночная палитра. Выбор обоев и геометрия экрана от неё не зависят. */
 :root[data-ink='light'] {
+  --m3-page: var(--bg-canvas);
+  --m3-primary: #a9c7ff;
+  --m3-on-primary: #0c2e5e;
+  --m3-tint: #29466d;
+  --m3-muted: var(--text-secondary);
+
   --surface-edge: var(--surface-edge-night);
   --night-canvas: #0e1622;
   --night-card: #182537;
@@ -51,7 +57,6 @@
   --text-chip: var(--text-secondary);
   --text-icon: #a4b9d5;
   --icon-action: var(--text-primary);
-  --dock-icon-color: var(--text-icon);
   --action-primary: var(--night-blue);
   --color-accent: var(--night-blue);
   --text-link: var(--night-blue);
@@ -117,8 +122,6 @@
   }
 
   .bubble--out .bubble__reaction--mine { color: var(--night-bar); }
-  .tabbar__item[aria-current] .tabbar__glyph { background: var(--text-link); }
-  .tabbar__item[aria-current] .avatar { outline-color: var(--bg-bar); }
   .composer-wrap--dock > .composer[data-dragging]::before { background: var(--action-secondary); }
 
   [data-pm] .sheet:is(.send-sheet--delivery, .folder-picker[data-with-tabs]),

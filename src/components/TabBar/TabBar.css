@@ -7,9 +7,11 @@
   height: var(--bottom-dock-top);
   padding: var(--tabbar-rise) var(--space-2) var(--safe-bottom);
   display: grid;
-  grid-template-columns: 1fr 1fr calc(var(--dock-action-size) + var(--space-4)) 1fr 1fr;
+  container-type: inline-size;
+  /* Подпись «Диагностика» длиннее соседних. Сумма долей по обе стороны одинакова. */
+  grid-template-columns: 1fr 1.36fr var(--space-16) 1.18fr 1.18fr;
   align-items: center;
-  color: var(--dock-icon-color);
+  color: var(--m3-muted);
 }
 
 .tabbar::before {
@@ -33,18 +35,60 @@
   justify-self: center;
 }
 
+.tabbar .tabbar__create[data-action="plus"] {
+  border-radius: var(--space-5);
+  background: var(--m3-primary);
+  color: var(--m3-on-primary);
+  border: none;
+  box-shadow: 0 3px 8px rgb(15 40 85 / 18%);
+  font-size: var(--size-icon-lg);
+}
+
+.tabbar .tabbar__create[data-action="plus"][data-pressed] {
+  border-radius: var(--radius-md);
+}
+
 .tabbar__create:focus-visible { outline: 2px solid var(--palette-blue); outline-offset: 2px; }
 .tabbar__create[data-pressed] { filter: brightness(.94); }
 
 .tabbar__item {
   min-width: 0;
   height: var(--size-bar);
+  grid-template-rows: var(--space-8) var(--line-height-xs);
+  align-content: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-lg);
+}
+
+.tabbar__label {
+  font-size: clamp(10px, 3.35cqi, var(--font-size-xs));
+  line-height: var(--line-height-xs);
+  font-weight: 500;
+  letter-spacing: -.02em;
+}
+
+.tabbar__item[aria-current] {
+  color: var(--m3-primary);
+}
+.tabbar__item[aria-current] .tabbar__label {
+  font-weight: var(--font-weight-semibold);
+}
+
+.tabbar__item[aria-current] .tabbar__icon::before {
+  content: '';
+  position: absolute;
+  width: var(--size-avatar-lg);
+  height: var(--space-8);
+  background: var(--m3-tint);
+  border-radius: var(--radius-pill);
+  z-index: -1;
 }
 
 .tabbar__item[data-pressed] { opacity: .8; }
 
 .tabbar__icon {
   position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   width: var(--dock-icon-size);
@@ -59,29 +103,14 @@
   height: 100%;
 }
 
-.tabbar__item[aria-current] .tabbar__glyph {
-  background: var(--accent-gradient-circle);
-}
-
 .tabbar__icon:has(.avatar) {
   --avatar-size: var(--nav-avatar-size);
   width: var(--avatar-size);
   height: var(--avatar-size);
 }
 
-/* Белый зазор отделяет градиентное кольцо от фотографии. */
-.tabbar__item[aria-current] .avatar::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: calc(-1 * var(--space-1));
-  border-radius: inherit;
-  background: var(--accent-gradient-circle);
-}
-
 .tabbar__item[aria-current] .avatar {
-  isolation: isolate;
-  outline: 2px solid var(--palette-white);
+  outline: 2px solid var(--m3-primary);
 }
 
 .tabbar__badge {
@@ -98,9 +127,9 @@
   font-size: 10px;
   line-height: var(--line-height-xs);
   font-weight: var(--font-weight-semibold);
-  box-shadow: 0 0 0 1.5px var(--palette-white);
-  background: var(--accent-gradient-badge);
-  color: var(--palette-white);
+  box-shadow: 0 0 0 1.5px var(--bg-raised);
+  background: var(--m3-primary);
+  color: var(--m3-on-primary);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -148,5 +177,5 @@
 .tabbar__create[data-action="filter"] svg { width: var(--size-icon-lg); height: var(--size-icon-lg); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tabbar__create { transition: color .2s, box-shadow .2s, border-color .2s; }
+  .tabbar__create { transition: border-radius var(--dur-base) var(--ease-spring), color .2s, box-shadow .2s, border-color .2s; }
 }

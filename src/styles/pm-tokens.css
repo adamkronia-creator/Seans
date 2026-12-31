@@ -4,6 +4,12 @@
  */
 
 :root {
+  --m3-page: #eff3fb;
+  --m3-primary: #325fa6;
+  --m3-on-primary: var(--palette-white);
+  --m3-tint: #d7e5ff;
+  --m3-muted: #546176;
+
   --bg-canvas: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
   --bg-bar: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 5%, var(--palette-white)) 88%, transparent);
   --bg-field: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));
