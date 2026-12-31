@@ -1,6 +1,8 @@
 /* Одна лента с восемью эмодзи или четырьмя стикерами в ряду. */
 .emoji-panel {
   --picker-inset: var(--space-1);
+  --tab-gap: var(--space-1);
+  --tab-step: calc(var(--size-control) + var(--tab-gap));
   --picker-header: calc(var(--size-control) + 2 * var(--picker-inset));
   position: relative;
   color: var(--text-primary);
@@ -40,8 +42,13 @@
   pointer-events: none;
 }
 
-.emoji-panel__erase { grid-area: 1 / 3; place-self: center; margin-inline: var(--picker-inset); }
-.emoji-panel__settings { grid-area: 1 / 1; place-self: center; }
+/* Свободное место делим между краями, сохраняя один шаг всей строки. */
+.emoji-panel__content:has(> .emoji-panel__erase) {
+  grid-template-columns: minmax(var(--size-touch), 1fr) minmax(0, max-content) minmax(var(--size-touch), 1fr);
+  --tabs-room: calc(100cqw - 2 * var(--size-touch));
+}
+.emoji-panel__erase { grid-area: 1 / 3; place-self: center start; margin-inline-start: var(--tab-gap); }
+.emoji-panel__settings { grid-area: 1 / 1; place-self: center end; margin-inline-end: var(--tab-gap); }
 .emoji-panel__content > .pack-link { grid-area: 1 / 3; }
 .emoji-panel__search {
   margin-inline: calc(var(--space-1) * -1);
@@ -88,18 +95,19 @@
   grid-area: 1 / 2;
   min-width: 0;
   align-items: center;
-  justify-content: safe center;
-  gap: var(--space-1);
+  gap: var(--tab-gap);
 }
 
 .emoji-panel__categories {
   display: flex;
   flex: none;
-  /* Оставляем место для часов и обложек. В капсуле видны целые значки. */
-  --room: calc(100% - var(--other-tabs) * (var(--size-control) + var(--space-1)));
-  --limit: clamp(2 * var(--size-control), var(--room), 54cqw);
-  max-width: var(--limit);
-  max-width: round(down, var(--limit), var(--size-control));
+  gap: var(--tab-gap);
+  /* Округляем до целых кнопок с промежутками только между ними. */
+  --room: calc(var(--tabs-room, 100%) - var(--other-tabs) * var(--tab-step));
+  min-width: var(--size-control);
+  max-width: var(--room);
+  max-width: calc(round(down, var(--room) + var(--tab-gap), var(--tab-step)) - var(--tab-gap));
+  scroll-snap-type: x mandatory;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, currentColor 6%, transparent);
 }
@@ -123,6 +131,7 @@
 
 .emoji-panel__tab {
   --controls-outline: none;
+  scroll-snap-align: start;
   display: flex;
   flex: 0 0 var(--size-control);
   align-items: center;

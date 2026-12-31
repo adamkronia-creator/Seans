@@ -151,10 +151,25 @@ def check_packs(browser, base, theme, width):
     expect(capsule.locator('img')).to_have_count(0)
     expect(tabs.locator(':scope > button img')).to_have_count(2)
     expect(tabs.locator('.emoji-panel__sticker-tab')).to_have_count(0)
+    def check_tab_gaps():
+        tabs.evaluate("el => Promise.allSettled(el.getAnimations({subtree:true}).map(a => a.finished))")
+        gaps = panel.evaluate("""panel => {
+          const strip = panel.querySelector('.emoji-panel__categories');
+          const bounds = strip.getBoundingClientRect();
+          const boxes = [...panel.querySelectorAll('.emoji-panel__settings, .emoji-panel__tab, .emoji-panel__erase')]
+            .filter(el => el.parentNode !== strip || (el.getBoundingClientRect().left >= bounds.left &&
+                el.getBoundingClientRect().right <= bounds.right))
+            .map(el => el.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+          return boxes.slice(1).map((box, i) => box.left - boxes[i].right);
+        }""")
+        assert gaps and all(abs(gap - 4) < .1 for gap in gaps), gaps
+
+    check_tab_gaps()
     # Прокручиваем капсулу независимо от обложек наборов.
     capsule.evaluate("el => el.addEventListener('scrollend', () => window.tabsSettled = true, {once: true})")
     swipe(capsule, True)
     page.wait_for_function("window.tabsSettled && document.querySelector('.emoji-panel__categories').scrollLeft > 0")
+    check_tab_gaps()
     assert tabs.evaluate('el => el.scrollLeft') == 0
     # Обе обложки и часы помещаются целиком даже на ширине 320 px.
     assert tabs.evaluate("el => el.scrollWidth === el.clientWidth")
