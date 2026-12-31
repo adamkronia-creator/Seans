@@ -22,6 +22,10 @@ function SampleQuestion() {
   );
 }
 
+export function SampleWallpaper({ scope }: { scope: 'tests' | 'tasks' }) {
+  return <TestWallpaper testId={scope === 'tests' ? 'rses' : 'self-compassion'} />;
+}
+
 export function ReadingSample({ scope }: { scope: FolderScope }) {
   if (scope === 'chats') return (
     <div className="prefs-sample prefs-sample--chat">
@@ -32,7 +36,7 @@ export function ReadingSample({ scope }: { scope: FolderScope }) {
   const task = TASKS['self-compassion'];
   return (
     <div className={`prefs-sample test-document${scope === 'tasks' ? ' task-document' : ''}`}>
-      <TestWallpaper testId={scope === 'tests' ? 'rses' : 'self-compassion'} />
+      <SampleWallpaper scope={scope} />
       {scope === 'tests' ? <SampleQuestion /> : (
         <TaskForm data={task} form="" only="support" options={{ comment: false, state: false, examples: false }}
           values={exampleValues(task, '')} />

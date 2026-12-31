@@ -51,12 +51,13 @@ def check(page, base, night):
         assert prefs.locator('.prefs-card > h2').evaluate_all('''headings => headings.every(h =>
             h.nextElementSibling.getBoundingClientRect().top - h.getBoundingClientRect().bottom === 16
         )''')
-        assert prefs.locator('.prefs-sample, .prefs-catalog > ul').evaluate_all('''els => els.every(el => {
+        assert prefs.locator('.prefs-sample, .prefs-catalog').evaluate_all('''els => els.every(el => {
             const box = el.getBoundingClientRect(), card = el.closest('.prefs-card');
             const bounds = card.getBoundingClientRect();
             const controls = card.querySelector('.prefs-slider, .prefs-layout').getBoundingClientRect();
-            return [box.left - bounds.left, bounds.right - box.right, bounds.bottom - box.bottom,
-                    box.top - controls.bottom].every(gap => Math.abs(gap - 16) < 1);
+            const style = getComputedStyle(el);
+            return box.left === bounds.left && box.right === bounds.right && box.bottom === bounds.bottom &&
+                box.top - controls.bottom === 16 && style.padding === '16px';
         })''')
         if scope != 'chats':
             title = 'Формат отображения ' + ('практики' if scope == 'tasks' else 'диагностики')
@@ -65,6 +66,7 @@ def check(page, base, night):
                 'els => new Set(els.map(el => getComputedStyle(el).font)).size === 1')
             expect(prefs.get_by_role('combobox')).to_have_count(0)
             expect(prefs.locator('.prefs-sample .test-wallpaper svg')).to_be_visible()
+            expect(prefs.locator('.prefs-catalog .test-wallpaper svg')).to_be_visible()
         menu.click()
         expect(prefs.get_by_role('menuitem')).to_have_count(1)
         expect(reset).to_be_visible()
@@ -83,6 +85,8 @@ def check(page, base, night):
             choice = prefs.get_by_role('button', name=f'{diameter} px', exact=True)
             choice.click()
             expect(choice).to_have_attribute('aria-pressed', 'true')
+            expect(choice.locator('img')).to_have_css('width', f'{diameter}px')
+            expect(choice.locator('img')).to_have_css('height', f'{diameter}px')
             expect(sample.locator('.avatar')).to_have_css('width', f'{diameter}px')
             expect(sample.locator('.chat-item__button')).to_have_css('padding', '0px')
             expect(sample.locator('.chat-item__name')).to_have_css('font-size', f'{size + delta}px')
@@ -95,7 +99,13 @@ def check(page, base, night):
         page.evaluate('document.fonts.ready')
         badges = grid.locator('.test-tile__badge')
         expect(badges.first).to_be_visible()
-        assert badges.evaluate_all('els => els.every(el => el.scrollWidth <= el.clientWidth)')
+        # Область касания сердца выходит за капсулу. Измеряем текст и видимые края.
+        assert badges.evaluate_all('''els => els.every(badge => {
+            const label = badge.querySelector('.test-tile__label');
+            const tile = badge.closest('.lib-card').getBoundingClientRect();
+            const rect = badge.getBoundingClientRect();
+            return label.scrollWidth <= label.clientWidth && rect.left >= tile.left && rect.right <= tile.right;
+        })''')
 
     visit('tests/')
     # Устаревший выбор сортировки не должен менять порядок каталога.
@@ -115,6 +125,8 @@ def check(page, base, night):
     expect(prefs.get_by_role('radio').nth(1)).to_be_checked()
     expect(prefs.locator('.prefs-layout button')).to_have_text(['Список', 'Плитка', 'Лента'])
     expect(prefs.locator('.prefs-format .lib-card__cover')).to_be_visible()
+    expect(prefs.locator('.prefs-format .lib-card')).to_have_css('border-bottom-left-radius', '0px')
+    expect(prefs.locator('.prefs-format .lib-card__fact-list svg').first).to_be_visible()
     expect(prefs.locator('.prefs-format .lib-card__favorite')).to_have_count(0)
     expect(prefs.get_by_role('heading', name='Дополнительно')).to_be_visible()
     assert slider.bounding_box()['y'] == start

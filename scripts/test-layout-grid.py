@@ -121,17 +121,17 @@ def check_list_sizes(page, base, theme):
             expect(pin).to_be_visible()
             expect(favorite).to_have_attribute('aria-pressed', 'true')
             left, right = pin.bounding_box(), favorite.bounding_box()
-            assert left['x'] + left['width'] <= right['x']
             if mode == 'Плитка':
-                assert abs(left['y'] + left['height']/2 - right['y'] - right['height']/2) < 1
+                assert left['y'] + left['height'] <= right['y']
                 assert current.evaluate('''tile => {
                     const box = tile.getBoundingClientRect();
                     const pin = tile.querySelector('.task-pin').getBoundingClientRect();
                     const label = tile.querySelector('.test-tile__badge').getBoundingClientRect();
-                    const heart = tile.querySelector('.lib-card__favorite');
-                    const badge = parseFloat(getComputedStyle(heart, '::before').width);
-                    const right = box.right - heart.getBoundingClientRect().right + (heart.offsetWidth - badge)/2;
-                    return [pin.left - box.left, right, box.bottom - label.bottom].every(gap => Math.abs(gap - 8) < 1);
+                    const title = tile.querySelector('.test-tile__label').getBoundingClientRect();
+                    const heart = tile.querySelector('.test-tile__badge .lib-card__favorite').getBoundingClientRect();
+                    return [pin.left - box.left, box.bottom - label.bottom].every(gap => Math.abs(gap - 8) < 1)
+                        && Math.abs(heart.left - title.right - heart.width * .25) < 1
+                        && Math.abs(heart.top + heart.height / 2 - label.top - label.height / 2) < 1;
                 }''')
             else:
                 expect(current.locator('.lib-card__marks .lib-card__favorite')).to_be_visible()

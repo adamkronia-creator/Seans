@@ -110,8 +110,10 @@ def check_catalog(page, url):
     assert count >= 2
     assert listing.evaluate("""el => [...el.querySelectorAll('.lib-card[data-item]')].every(row => {
         const label = row.querySelector('.test-tile__badge').getBoundingClientRect();
-        const heart = row.querySelector('.lib-card__favorite').getBoundingClientRect();
-        return label.top >= heart.bottom - 1;
+        const title = row.querySelector('.test-tile__label');
+        const heart = row.querySelector('.test-tile__badge .lib-card__favorite').getBoundingClientRect();
+        return title.scrollWidth <= title.clientWidth && title.getBoundingClientRect().right < heart.left &&
+            heart.right < label.right && heart.top >= label.top && heart.bottom <= label.bottom;
     })""")
 
     # Отпускание после удержания не открывает материал, второе нажатие срабатывает сразу.

@@ -166,6 +166,9 @@
   --tile-badge: var(--space-8);
   --tile-icon: var(--space-5);
   --tile-inset: var(--space-2);
+  display: grid;
+  place-items: end center;
+  container-type: inline-size;
   aspect-ratio: 1;
   min-width: 0;
   border-radius: var(--radius-xs);
@@ -180,7 +183,6 @@
 .catalog-test-tiles [data-item="scl90"] { --cover-focus: 32%; }
 
 .test-tile {
-  container-type: inline-size;
   position: absolute;
   inset: 0;
   display: grid;
@@ -198,24 +200,37 @@
   object-position: var(--cover-focus, 50%) center;
 }
 
+/* Подпись пропускает нажатие к плитке. Сердце остаётся отдельной кнопкой. */
 .test-tile__badge {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: .25em;
+  max-width: 100%;
+  margin-bottom: var(--tile-inset);
   padding-inline: var(--space-2);
   border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--palette-white) 90%, transparent);
   color: #233346;
   font: var(--type-body);
   font-weight: var(--font-weight-medium);
-  line-height: var(--space-8);
+  line-height: var(--space-6);
+  font-size: min(var(--font-size-sm), var(--tile-font-limit, 12cqw));
+  pointer-events: none;
 }
 
-.test-tile__badge[data-task] {
-  font-size: min(var(--font-size-sm), 12cqw);
-  padding-inline: var(--space-2);
+.test-tile__badge[data-task]:has(.lib-card__favorite) {
+  --tile-font-limit: 11cqw;
+}
+
+.test-tile__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* У маленьких плиток три отметки помещаются в одной строке над подписью. */
+.test-tile__badge .lib-card__favorite:enabled { pointer-events: auto; }
+
 .catalog-test-tiles:not([data-columns="2"]) > .lib-card {
   --tile-badge: var(--space-6);
   --tile-icon: var(--space-4);
@@ -229,8 +244,7 @@
   gap: var(--space-1);
 }
 
-.test-tile__marks > span,
-.catalog-test-tiles .lib-card__favorite.is-plain::before {
+.test-tile__marks > span {
   display: grid;
   place-items: center;
   width: var(--tile-badge);
@@ -244,32 +258,6 @@
 .test-tile__marks .task-pin::before {
   width: var(--tile-icon);
   height: var(--tile-icon);
-}
-
-.catalog-test-tiles .lib-card__favorite.is-plain {
-  --favorite-badge-size: var(--tile-badge);
-  --favorite-icon-size: var(--tile-icon);
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  width: calc(var(--tile-inset) * 2 + var(--tile-badge));
-  height: calc(var(--tile-inset) * 2 + var(--tile-badge));
-}
-
-.catalog-test-tiles .lib-card__favorite.is-plain::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-}
-
-.catalog-test-tiles .lib-card__favorite::after {
-  content: '';
-  position: absolute;
-  inset: calc((100% - var(--size-touch)) / 2);
-}
-
-.catalog-test-tiles .lib-card__favorite:disabled {
-  pointer-events: none;
 }
 
 .test-tile:active .test-tile__image {
@@ -290,14 +278,6 @@
   border: 1px solid var(--text-link);
   border-radius: inherit;
   background: color-mix(in srgb, var(--text-link) 14%, transparent);
-}
-
-@media (max-width: 359px) {
-  .test-tile__badge {
-    padding-inline: var(--space-2);
-    font-size: var(--font-size-sm);
-    line-height: var(--space-6);
-  }
 }
 
 /* Лента и сетка используют одни и те же узлы. Оценочная высота вместо реальной
@@ -322,13 +302,6 @@
 
 :root[data-bg='white'] .catalog-library[data-searching] > :is(.library-send, .test-settings__toast) {
   display: none;
-}
-
-.catalog-library .test-tile__badge {
-  align-self: end;
-  margin-bottom: var(--tile-inset);
-  line-height: var(--space-6);
-  font-size: min(var(--font-size-sm), 12cqw);
 }
 
 @media (max-width: 352px) {

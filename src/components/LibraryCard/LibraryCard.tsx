@@ -127,14 +127,19 @@ export function LibraryCard({ test, kind, layout, hasVariant, descriptions, favo
   return (
     <li className={`lib-card${selected ? ' lib-card--selected' : ''}${newPin ? ' lib-card--pin-new' : ''}`} data-item={test.id} data-unpin={leavingPin || undefined}>
       {layout === 'tiles' ? (
-        <button style={{ '--tint': test.tint } as CSSProperties} className="test-tile" aria-label={test.abbr ? `${test.abbr} — ${test.title}` : test.title} {...openProps}>
-          <LoadingImage className="test-tile__image" src={materialTile(test)} alt="" loading="lazy" decoding="async" />
-          <span className="test-tile__badge" data-task={!test.abbr || undefined}>{materialLabel(test)}</span>
-          <span className="test-tile__marks">
-            {pin}
-            {hasVariant && <span className="test-tile__variant" role="img" aria-label="Есть свой вариант"><Variant aria-hidden="true" /></span>}
+        <>
+          <button style={{ '--tint': test.tint } as CSSProperties} className="test-tile" aria-label={test.abbr ? `${test.abbr} — ${test.title}` : test.title} {...openProps}>
+            <LoadingImage className="test-tile__image" src={materialTile(test)} alt="" loading="lazy" decoding="async" />
+            <span className="test-tile__marks">
+              {pin}
+              {hasVariant && <span className="test-tile__variant" role="img" aria-label="Есть свой вариант"><Variant aria-hidden="true" /></span>}
+            </span>
+          </button>
+          <span className="test-tile__badge" data-task={!test.abbr || undefined}>
+            <span className="test-tile__label">{materialLabel(test)}</span>
+            {heart && <span className="lib-card__marks">{heart}</span>}
           </span>
-        </button>
+        </>
       ) : (
         <div className="test-card">
           {open}
@@ -149,7 +154,6 @@ export function LibraryCard({ test, kind, layout, hasVariant, descriptions, favo
           </span>
         </div>
       )}
-      {layout === 'tiles' && heart}
     </li>
   );
 }

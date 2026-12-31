@@ -44,10 +44,8 @@
 /* Подпись помещается в выбранные две или три колонки даже при увеличенном тексте. */
 :root[data-size-tests] [data-catalog='tests'] .catalog-test-tiles .test-tile__badge,
 :root[data-size-tasks] [data-catalog='tasks'] .catalog-test-tiles .test-tile__badge {
-  max-width: 100%;
   line-height: max(var(--space-6), var(--line-height-sm));
-  font-size: min(var(--font-size-sm), 13cqw);
-  padding-inline: var(--space-2);
+  font-size: min(var(--font-size-sm), var(--tile-font-limit, 13cqw));
 }
 
 /* При недостатке места значение переносится под название целиком. */

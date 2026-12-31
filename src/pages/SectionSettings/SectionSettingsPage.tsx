@@ -14,7 +14,7 @@ import Folder from '../../assets/icons/solar/folder-move.svg?react';
 import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
 import More from '../../assets/icons/solar/menu-dots-vertical.svg?react';
 import Restart from '../../assets/icons/solar/restart.svg?react';
-import { ReadingSample } from './ReadingSample';
+import { ReadingSample, SampleWallpaper } from './ReadingSample';
 import type { FolderScope } from '../../data/folders';
 import { avatarSizes, type AvatarSize, type SectionSettings, defaults, maxSize, minSize, updateSectionSettings, useSectionSettings } from '../../data/sectionSettings';
 import { navigate } from '../../router';
@@ -52,6 +52,7 @@ function CatalogSample({ scope, prefs }: CatalogProps) {
   const feed = layout === 'feed';
   return (
     <div className="prefs-catalog catalog-library" data-catalog={scope} data-material-feed={feed || undefined}>
+      <SampleWallpaper scope={scope} />
       <ul ref={list => { if (list) list.inert = true; }}
         className={`library-page__list ${catalogClasses[layout]}${layout === 'list' ? ' prefs-list-sample' : ''}`}
         data-list-size={layout === 'list' ? avatarSize : undefined} data-columns={tiles ? tileColumns : undefined}>
@@ -81,10 +82,10 @@ function CatalogOptions({ scope, prefs }: CatalogProps) {
             </span>
           </button>
         )) : (Object.keys(avatarSizes) as AvatarSize[]).map(avatarSize => (
-          <button key={avatarSize} type="button" aria-pressed={prefs.avatarSize === avatarSize}
+          <button className="prefs-avatar-tile" key={avatarSize} type="button" aria-pressed={prefs.avatarSize === avatarSize}
             onClick={() => updateSectionSettings(scope, { avatarSize })}>
             <img src={materialAvatar(example)} width={avatarSizes[avatarSize]} height={avatarSizes[avatarSize]} alt="" />
-            {avatarSizes[avatarSize]} px
+            <span>{avatarSizes[avatarSize]} px</span>
           </button>
         ))}
       </div>

@@ -86,13 +86,17 @@
 .prefs-reading > h2 { gap: var(--space-2); }
 .prefs-reading output { flex-shrink: 0; }
 
-.prefs-sample {
+.prefs-sample,
+.prefs-catalog {
   position: relative;
   isolation: isolate;
   overflow: clip;
-  border-radius: var(--radius-md);
-  margin-block: var(--card-pad);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  margin: var(--card-pad) calc(-1 * var(--card-pad)) 0;
   padding: var(--card-pad);
+}
+
+.prefs-sample {
   --reading-delta: calc(var(--reading-size) - 16px);
   font-size: var(--reading-size);
   line-height: 1.5;
@@ -223,12 +227,19 @@
 }
 
 .prefs-catalog {
-  padding-block: var(--card-pad);
   --row-pad-x: 0px;
   --row-pad-y: 0px;
 }
 .prefs-catalog .library-page__list { margin: 0; }
 .prefs-catalog .lib-card { content-visibility: visible; }
+[data-pm] .prefs-catalog .catalog-cards > li {
+  background: none;
+  border-radius: 0;
+}
+[data-pm] .prefs-catalog .catalog-cards > li .test-card__avatar {
+  overflow: clip;
+  border-radius: var(--radius-md);
+}
 [data-pm] .prefs-catalog .catalog-cards .test-card__body {
   padding-inline: 0;
   padding-bottom: 0;
@@ -244,9 +255,7 @@
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-rows: var(--size-avatar-lg) auto;
   place-items: center;
-  gap: var(--space-2);
   padding-block: var(--card-pad);
   background: var(--bg-subtle);
   color: var(--text-secondary);
@@ -261,8 +270,26 @@
   box-shadow: inset 0 0 0 2px var(--text-link);
 }
 
-.prefs-options button:has(.prefs-grid) { grid-template-rows: var(--size-avatar-lg); }
-.prefs-options img { border-radius: var(--radius-full); }
+.prefs-options .prefs-avatar-tile {
+  aspect-ratio: 1;
+  max-height: calc(2 * var(--space-16));
+  grid-template-rows: minmax(var(--size-avatar-lg), 1fr) auto;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  border-radius: var(--radius-xs);
+}
+.prefs-avatar-tile img { border-radius: var(--radius-full); }
+.prefs-avatar-tile span {
+  padding-inline: var(--space-2);
+  line-height: var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--prefs-panel);
+}
+.prefs-avatar-tile[aria-pressed=true] span {
+  background: var(--accent-gradient-chip);
+  color: var(--action-primary-text);
+}
+
 .prefs-grid {
   display: grid;
   gap: var(--space-1);
