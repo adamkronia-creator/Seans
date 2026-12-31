@@ -20,7 +20,7 @@ export function usePickerGesture() {
     // следующее нажатие, пытаясь остановить инерцию прокрутки.
     const preventFling = (event: TouchEvent) => {
       const start = drag.current;
-      if (event.touches.length === 1 && event.cancelable && start && !start.strip && moved.current) {
+      if (event.touches.length === 1 && event.cancelable && (node.hasAttribute('data-holding') || start && !start.strip && moved.current)) {
         event.preventDefault();
       }
     };
@@ -36,7 +36,7 @@ export function usePickerGesture() {
       drag.current = undefined;
       const target = event.target as Element;
       if (event.button !== 0 || target.closest('.emoji-panel__search')) return;
-      const strip = target.closest<HTMLElement>('.emoji-panel__categories, .emoji-panel__tabs');
+      const strip = target.closest<HTMLElement>('.emoji-panel__tabs');
       if (strip && event.pointerType !== 'mouse') return;
       if (!strip && !target.closest('.emoji-panel__scroll')) return;
       drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, strip, scrollLeft: strip?.scrollLeft ?? 0 };
@@ -63,7 +63,7 @@ export function usePickerGesture() {
       if (moved.current && event.detail) event.stopPropagation();
     },
     onWheel(event: WheelEvent<HTMLDivElement>) {
-      const strip = (event.target as Element).closest<HTMLElement>('.emoji-panel__categories, .emoji-panel__tabs');
+      const strip = (event.target as Element).closest<HTMLElement>('.emoji-panel__tabs');
       if (strip && !event.deltaX && !event.shiftKey) strip.scrollLeft += event.deltaY;
     },
   };

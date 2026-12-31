@@ -1,5 +1,7 @@
-import { useSyncExternalStore, type CSSProperties, type ImgHTMLAttributes } from 'react';
+import { createContext, useContext, useSyncExternalStore, type CSSProperties, type ImgHTMLAttributes } from 'react';
 import { cssArt, type Sticker } from '../../data/stickers';
+
+export const PauseArt = createContext(false);
 
 const motion = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-reduced-motion: reduce)') : undefined;
 function subscribe(change: () => void) {
@@ -10,7 +12,8 @@ const reduced = () => motion?.matches ?? false;
 
 // Не загружаем тяжёлую анимацию, если нужен только неподвижный кадр.
 function AnimatedArt({ item, ...props }: ImgHTMLAttributes<HTMLImageElement> & { item: Sticker }) {
-  const still = useSyncExternalStore(subscribe, reduced, reduced);
+  const paused = useContext(PauseArt);
+  const still = useSyncExternalStore(subscribe, reduced, reduced) || paused;
   return <img {...props} src={still ? item.stillSrc : item.src} />;
 }
 

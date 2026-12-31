@@ -1,4 +1,4 @@
-/* Одна лента с восемью эмодзи или четырьмя стикерами в ряду. */
+/* Единая лента категорий и наборов. */
 .emoji-panel {
   --picker-inset: var(--space-1);
   --tab-gap: var(--space-1);
@@ -27,12 +27,13 @@
   overflow: clip;
   flex: 1;
   display: grid;
-  grid-template-columns: var(--size-touch) minmax(0, 1fr) auto;
-  grid-template-rows: var(--picker-header) minmax(0, 1fr);
+  grid-template-columns: var(--size-control) var(--size-control) minmax(0, 1fr) auto;
+  column-gap: var(--tab-gap);
+  padding-inline: var(--picker-inset);
+  grid-template-rows: var(--picker-header) auto minmax(0, 1fr);
   margin-top: calc(-1 * var(--picker-lift, 0px));
   user-select: none;
   --picker-bottom: var(--space-1);
-  --sticker-cell: calc((100cqw - 2 * var(--page-gutter)) / 4);
   --picker-cell: clamp(var(--size-control), 11cqw, var(--size-touch));
 }
 
@@ -42,17 +43,25 @@
   pointer-events: none;
 }
 
-/* Свободное место делим между краями, сохраняя один шаг всей строки. */
-.emoji-panel__content:has(> .emoji-panel__erase) {
-  grid-template-columns: minmax(var(--size-touch), 1fr) minmax(0, max-content) minmax(var(--size-touch), 1fr);
-  --tabs-room: calc(100cqw - 2 * var(--size-touch));
+@supports (width: round(down, 100%, 1px)) {
+  .emoji-panel__content:has(> .emoji-panel__erase) {
+    --room: calc(100cqw - 3 * var(--tab-step) - 2 * var(--picker-inset));
+    --strip-width: calc(round(down, var(--room) + var(--tab-gap), var(--tab-step)) - var(--tab-gap));
+    padding-inline: calc((100cqw - 3 * var(--tab-step) - var(--strip-width)) / 2);
+  }
+  .emoji-panel__content:has(> .emoji-panel__erase) :is(.emoji-panel__scroll, .emoji-panel__search) {
+    margin-inline: calc((3 * var(--tab-step) + var(--strip-width) - 100cqw) / 2);
+  }
 }
-.emoji-panel__erase { grid-area: 1 / 3; place-self: center start; margin-inline-start: var(--tab-gap); }
-.emoji-panel__settings { grid-area: 1 / 1; place-self: center end; margin-inline-end: var(--tab-gap); }
-.emoji-panel__content > .pack-link { grid-area: 1 / 3; }
+.emoji-panel__erase { grid-area: 1 / 4; place-self: center; touch-action: none; }
+.emoji-panel__settings { grid-area: 1 / 1; place-self: center; }
+.emoji-panel__find { grid-area: 1 / 2; place-self: center; }
+.emoji-panel__find[aria-expanded=true] { color: var(--text-link); }
+.emoji-panel .pack-icon:disabled { opacity: .4; }
+.emoji-panel__content > .pack-link { grid-area: 1 / 4; }
 .emoji-panel__search {
-  margin-inline: calc(var(--space-1) * -1);
-  padding-top: var(--controls-gap);
+  grid-area: 2 / 1 / 3 / -1;
+  padding: var(--space-1) var(--space-2);
 }
 :root [data-pm] .emoji-panel .emoji-panel__search .search-field {
   --search-placeholder: var(--text-secondary);
@@ -92,40 +101,20 @@
 
 .emoji-panel__tabs {
   display: flex;
-  grid-area: 1 / 2;
+  grid-area: 1 / 3;
+  position: relative;
   min-width: 0;
   align-items: center;
   gap: var(--tab-gap);
-}
-
-.emoji-panel__categories {
-  display: flex;
-  flex: none;
-  gap: var(--tab-gap);
-  /* Округляем до целых кнопок с промежутками только между ними. */
-  --room: calc(var(--tabs-room, 100%) - var(--other-tabs) * var(--tab-step));
-  min-width: var(--size-control);
-  max-width: var(--room);
-  max-width: calc(round(down, var(--room) + var(--tab-gap), var(--tab-step)) - var(--tab-gap));
+  mask-image: linear-gradient(to right, transparent, black var(--fade-left, 0%),
+    black calc(100% - var(--fade-right, 0%)), transparent);
   scroll-snap-type: x mandatory;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, currentColor 6%, transparent);
-}
-
-.emoji-panel__categories .emoji-panel__tab--on {
-  color: var(--text-primary);
-  background: transparent;
-}
-
-.emoji-panel__tabs,
-.emoji-panel__categories {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
-.emoji-panel__tabs::-webkit-scrollbar,
-.emoji-panel__categories::-webkit-scrollbar {
+.emoji-panel__tabs::-webkit-scrollbar {
   display: none;
 }
 
@@ -148,10 +137,20 @@
 
 .emoji-panel__tab--on {
   color: var(--text-link);
-  background: color-mix(in srgb, var(--text-link) 10%, transparent);
   opacity: 1;
 }
 
+.emoji-panel__tabs::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  transform: translateX(var(--tab-x, 0));
+  width: var(--size-control);
+  height: var(--size-control);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--text-link) 14%, transparent);
+  pointer-events: none;
+}
 .emoji-panel__tab:focus-visible {
   position: relative;
   outline: none;
@@ -167,7 +166,7 @@
 }
 
 .emoji-panel__scroll {
-  grid-area: 2 / 1 / 3 / -1;
+  grid-area: 3 / 1 / 4 / -1;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -219,28 +218,28 @@
   line-height: 1;
 }
 
-.sticker-grid {
-  display: grid;
-  grid-auto-rows: var(--sticker-cell);
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.emoji-panel__group { position: relative; }
+.emoji-panel__group select {
+  position: absolute;
+  top: var(--space-1);
+  right: 0;
+  max-width: 60%;
+  height: var(--space-8);
+  color: var(--text-link);
+  background: var(--bg-bar);
+  font: var(--type-label);
+  border: none;
+  border-radius: var(--radius-md);
 }
-.sticker-grid button {
-  display: grid;
-  place-items: center;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  min-width: 0;
-  -webkit-touch-callout: none;
-  touch-action: pan-y pinch-zoom;
-  --highlight-size: min(94%, 0.94 * var(--sticker-cell));
-}
-.sticker-grid .sticker-art { width: 84%; height: 84%; }
+.emoji-panel__group[data-group=session] .emoji-panel__title { min-height: var(--size-control); }
+.emoji-panel__item { -webkit-touch-callout: none; }
 
 /* Подсветка компактнее области нажатия и сохраняет форму на широком экране. */
-:is(.emoji-panel__item, .sticker-grid button) {
+.emoji-panel__item {
   position: relative;
   isolation: isolate;
 }
-:is(.emoji-panel__item, .sticker-grid button)::before {
+.emoji-panel__item::before {
   content: '';
   position: absolute;
   pointer-events: none;
@@ -253,14 +252,14 @@
   background: var(--glass);
   opacity: 0;
 }
-:is(.emoji-panel__item, .sticker-grid button):focus-visible { outline: none; }
-:is(.emoji-panel__item, .sticker-grid button):focus-visible::before {
+.emoji-panel__item:focus-visible { outline: none; }
+.emoji-panel__item:focus-visible::before {
   box-shadow: inset 0 0 0 2px var(--border-focus);
   opacity: 1;
 }
-:is(.emoji-panel__item, .sticker-grid button):active::before { opacity: 1; }
+.emoji-panel__item:active::before { opacity: 1; }
 @media (hover: hover) {
-  :is(.emoji-panel__item, .sticker-grid button):hover::before { opacity: 1; }
+  .emoji-panel__item:hover::before { opacity: 1; }
 }
 
 .pack-icon,
@@ -324,11 +323,33 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  overflow-y: auto;
   gap: var(--space-2);
 }
 .sticker-preview > .pack-icon { position: absolute; right: var(--space-2); top: var(--space-2); }
-.sticker-preview > .sticker-art { flex: 1; min-height: 0; }
-.sticker-preview > div { display: flex; align-items: center; gap: var(--space-4); }
+.sticker-preview > .sticker-art { flex: 1; min-height: var(--size-control); }
+.sticker-preview > div { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--space-1); }
+.sticker-preview > strong, .sticker-peek strong { font: var(--type-label); text-align: center; }
+.sticker-preview__glyph { font-size: min(28cqh, 88px); line-height: 1.2; margin-block: auto; }
+.sticker-preview [aria-label="Оттенок кожи"] button { font-size: var(--space-6); }
+.sticker-preview [aria-label="Оттенок кожи"] [aria-pressed=true] { background: var(--bg-field); }
+.sticker-peek {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  top: var(--space-1);
+  left: 50%;
+  translate: -50%;
+  width: min(70%, 192px);
+  display: grid;
+  justify-items: center;
+  background: var(--bg-raised);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 var(--space-1) var(--space-4) #0002;
+}
+.sticker-peek--below { top: auto; bottom: var(--space-1); }
+.sticker-peek .sticker-art { height: min(32cqh, 104px); }
 .sticker-preview [aria-pressed="true"] path { fill: currentColor; }
 .sticker-preview .pack-action { background: var(--action-primary); color: var(--action-primary-text); }
 
@@ -337,10 +358,13 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .emoji-panel__scroll, .sticker-preview { animation: pack-appear 180ms var(--ease-ios); }
-  :is(.emoji-panel__item, .sticker-grid button)::before { transition: opacity 100ms ease; }
-  .sticker-grid button { transition: scale 160ms ease; }
-  .sticker-grid button:active { scale: .9; }
+  .emoji-panel__item::before { transition: opacity 100ms ease; }
+  .emoji-panel__item { transition: scale 160ms ease; }
+  .emoji-panel__item:active { scale: .9; }
+  .emoji-panel__tabs::before { transition: transform 160ms var(--ease-ios); }
+  .sticker-preview .pack-link[aria-pressed=true] svg { animation: favorite-pop 220ms ease; }
 }
+@keyframes favorite-pop { 50% { scale: 1.25; } }
 @keyframes pack-appear {
   from { opacity: .45; }
 }
@@ -352,11 +376,10 @@
 @container (height < 180px) {
   .emoji-panel__content {
     --picker-cell: var(--size-control);
-    --sticker-cell: var(--size-touch);
-    grid-template-rows: var(--size-control) minmax(0, 1fr);
+    grid-template-rows: var(--size-control) auto minmax(0, 1fr);
   }
   .picker-wallpaper { top: calc(var(--size-control) - var(--picker-lift, 0px)); }
-  .emoji-panel__search { padding-top: 0; }
+  .emoji-panel__search { padding-block: 0; }
   :root [data-pm] .emoji-panel .emoji-panel__search .search-field {
     height: var(--size-control);
     padding-block: var(--space-2);
@@ -370,7 +393,6 @@
   }
 }
 @container (height < 128px) {
-  .emoji-panel__content { --sticker-cell: var(--size-control); }
   :root [data-pm] .emoji-panel .emoji-panel__search .search-field {
     height: var(--space-8);
     padding-block: var(--space-1);

@@ -84,7 +84,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     // Мягкий разгон нужен лишь когда не было промежуточных кадров.
     const timing = kind === 'keyboard'
       ? { duration: 250, easing: 'cubic-bezier(.2,0,0,1)' }
-      : { duration: kind === 'switch' ? 160 : 230, easing: 'cubic-bezier(.25,.8,.25,1)' };
+      : { duration: kind === 'switch' ? 160 : 180, easing: 'cubic-bezier(.25,.8,.25,1)' };
     if (kind === 'switch' && oldHeight > 0) {
       const height = editorHeight();
       if (height > 0 && height !== oldHeight) {

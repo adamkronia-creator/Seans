@@ -694,7 +694,7 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
           aria-hidden={closingEmoji || undefined}
           {...(closingEmoji ? { inert: '' } : {})}
         >
-          {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText} onErase={erase}
+          {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText} onErase={erase} canErase={!!text} hidden={closingEmoji}
             withStickers={!!onSticker && !edit && !noAttach} />}
         </div>
       )}

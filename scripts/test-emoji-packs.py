@@ -103,8 +103,8 @@ def check_packs(browser, base, theme, width):
     tap('Назад к панели')
     expect(panel.get_by_role('tab').first).to_have_accessible_name('Недавние')
     search = panel.get_by_role('searchbox', name='Поиск эмодзи')
-    expect(search).to_be_visible()
-    search.tap()
+    tap('Поиск эмодзи')
+    expect(search).to_be_focused()
     page.evaluate('keyboard(315)')
     page.wait_for_function("document.querySelector('.emoji-panel').getBoundingClientRect().bottom <= 436")
     panel.locator('input').fill('лиса')
@@ -112,7 +112,7 @@ def check_packs(browser, base, theme, width):
     expect(name).to_have_value('🦊 канал')
     page.evaluate('keyboard(0)')
     page.keyboard.press('Escape')
-    expect(search).to_have_value('')
+    expect(search).to_have_count(0)
     tap('Готово')
     expect(panel).to_have_count(0)
     name.fill('А' * 63)
@@ -130,33 +130,19 @@ def check_packs(browser, base, theme, width):
     page.locator('.composer__emoji').tap()
     expect(panel.locator('.pack-switch')).to_have_count(0)
     search = panel.get_by_role('searchbox', name='Поиск эмодзи и стикеров')
-    expect(search).to_be_visible()
-    layout = panel.evaluate('''el => {
-      const box = s => el.querySelector(s).getBoundingClientRect();
-      return [
-        box('.emoji-panel__categories').top - document.querySelector('.composer__input').getBoundingClientRect().bottom,
-        box('.picker-wallpaper').top - box('.emoji-panel__categories').bottom,
-        getComputedStyle(el.querySelector('.emoji-panel__scroll')).paddingBottom,
-        box('.search-field').top - box('.emoji-panel__tabs').bottom,
-        box('.search-field__icon svg').width, box('.search-field__icon svg').height,
-        box('.search-field__input').left - box('.search-field__icon svg').right,
-        getComputedStyle(el.querySelector('.search-field')).padding,
-        box('.emoji-panel__settings').right <= box('.emoji-panel__tabs').left,
-        box('.search-field').bottom <= box('.emoji-panel__title').top];
-    }''')
-    assert layout == [4, 4, '4px', 8, 20, 20, 12, '12px', True, True], layout
+    expect(button('Поиск эмодзи и стикеров')).to_be_in_viewport(ratio=1)
     tabs = panel.locator('.emoji-panel__tabs')
-    capsule = tabs.locator('.emoji-panel__categories')
-    expect(capsule.get_by_role('tab')).to_have_count(9)
-    expect(capsule.locator('img')).to_have_count(0)
+    expect(tabs.get_by_role('tab')).to_have_count(12)
     expect(tabs.locator(':scope > button img')).to_have_count(2)
-    expect(tabs.locator('.emoji-panel__sticker-tab')).to_have_count(0)
+    assert tabs.evaluate('el => el.clientWidth >= 172 && el.scrollWidth > el.clientWidth')
+    assert panel.locator('.emoji-panel__scroll').evaluate("el => getComputedStyle(el).paddingBottom") == '4px'
+
     def check_tab_gaps():
         tabs.evaluate("el => Promise.allSettled(el.getAnimations({subtree:true}).map(a => a.finished))")
         gaps = panel.evaluate("""panel => {
-          const strip = panel.querySelector('.emoji-panel__categories');
+          const strip = panel.querySelector('.emoji-panel__tabs');
           const bounds = strip.getBoundingClientRect();
-          const boxes = [...panel.querySelectorAll('.emoji-panel__settings, .emoji-panel__tab, .emoji-panel__erase')]
+          const boxes = [...panel.querySelectorAll('.emoji-panel__settings, .emoji-panel__find, .emoji-panel__tab, .emoji-panel__erase')]
             .filter(el => el.parentNode !== strip || (el.getBoundingClientRect().left >= bounds.left &&
                 el.getBoundingClientRect().right <= bounds.right))
             .map(el => el.getBoundingClientRect()).sort((a, b) => a.left - b.left);
@@ -165,17 +151,12 @@ def check_packs(browser, base, theme, width):
         assert gaps and all(abs(gap - 4) < .1 for gap in gaps), gaps
 
     check_tab_gaps()
-    # Прокручиваем капсулу независимо от обложек наборов.
-    capsule.evaluate("el => el.addEventListener('scrollend', () => window.tabsSettled = true, {once: true})")
-    swipe(capsule, True)
-    page.wait_for_function("window.tabsSettled && document.querySelector('.emoji-panel__categories').scrollLeft > 0")
+    tabs.evaluate("el => el.addEventListener('scrollend', () => window.tabsSettled = true, {once: true})")
+    swipe(tabs, True)
+    page.wait_for_function("window.tabsSettled && document.querySelector('.emoji-panel__tabs').scrollLeft > 0")
     check_tab_gaps()
-    assert tabs.evaluate('el => el.scrollLeft') == 0
-    # Обе обложки и часы помещаются целиком даже на ширине 320 px.
-    assert tabs.evaluate("el => el.scrollWidth === el.clientWidth")
-    for tab in tabs.locator(':scope > button').all():
-        expect(tab).to_be_in_viewport(ratio=1)
-    expect(button('Настроить эмодзи и стикеры')).to_be_in_viewport(ratio=1)
+    for label in ['Настроить эмодзи и стикеры', 'Поиск эмодзи и стикеров', 'Удалить символ']:
+        expect(button(label)).to_be_in_viewport(ratio=1)
     screen = settings()
     screen.get_by_role('switch', name='Показывать Clovlets').tap()
     tap('Назад к панели')
@@ -188,11 +169,16 @@ def check_packs(browser, base, theme, width):
     expect(cats).to_have_count(1)
     expect(panel.get_by_role('tab', name='На приёме')).to_be_visible()
     panel.get_by_role('tab', name='Флаги').tap()
-    expect(panel.locator('.search-field')).not_to_be_in_viewport()
+    tap('Поиск эмодзи и стикеров')
+    expect(search).to_be_focused()
+    search.fill('запись')
+    expect(panel.locator('.emoji-panel__results button').first).to_have_accessible_name('На приёме · Запись подтверждена')
+    tap('Закрыть поиск')
+    expect(panel.get_by_role('tab', name='Флаги')).to_have_attribute('aria-selected', 'true')
     panel.get_by_role('tab', name='Недавние').tap()
     expect(panel.get_by_role('tab', name='Недавние')).to_have_css('outline-style', 'none')
     panel.locator('.emoji-panel__scroll').evaluate('el => el.scrollTop = 0')
-    expect(panel.locator('.search-field')).to_be_in_viewport()
+    expect(button('Поиск эмодзи и стикеров')).to_be_in_viewport()
     swipe(panel.locator('.emoji-panel__scroll'), True)
     expect(field).to_have_text('Черновик')
     expect(page.locator('.bubble .sticker-art')).to_have_count(0)
@@ -235,9 +221,10 @@ def check_packs(browser, base, theme, width):
     page.emulate_media(reduced_motion='reduce')
     page.wait_for_function("document.querySelectorAll('.bubble img.sticker-art')[1].currentSrc.endsWith('.webp')")
     page.emulate_media(reduced_motion='no-preference')
-    panel.get_by_role('tab', name='Избранные стикеры').tap()
-    expect(panel.locator('[data-group="favorites"] button')).to_have_accessible_name('Вставить стикер · Любовь')
+    panel.get_by_role('tab', name='Избранное').tap()
+    expect(panel.locator('[data-group="favorites"] button')).to_have_accessible_name('Clovlets · Любовь')
     panel.get_by_role('tab', name='Недавние').tap()
+    panel.locator('.emoji-panel__find').tap()
     search.fill('лиса')
     expect(button('🦊')).to_be_visible()
     expect(panel.locator('.emoji-panel__results img[src$="/clovlets/fox.webp"]')).to_have_count(1)
@@ -252,7 +239,7 @@ def check_packs(browser, base, theme, width):
     page.wait_for_function("document.querySelectorAll('.bubble img.sticker-art')[1].currentSrc.endsWith('.webp')")
     page.locator('.composer__emoji').tap()
     expect(panel.get_by_role('tab', name='Живые эмоции · стикеры')).to_have_count(0)
-    expect(panel.get_by_role('tab', name='Избранные стикеры')).to_have_count(1)
+    expect(panel.get_by_role('tab', name='Избранное')).to_have_count(1)
     expect(panel.locator('[data-group="recent"] img[src*="/clovlets/"]')).to_have_count(3)
     assert panel.evaluate('el => el.scrollWidth === el.clientWidth')
     page.keyboard.press('Escape')
@@ -288,6 +275,7 @@ def check_packs(browser, base, theme, width):
     expect(large).to_have_accessible_name('Я рядом')
     field.fill('Я вас слышу ')
     page.locator('.composer__emoji').tap()
+    panel.locator('.emoji-panel__find').tap()
     search.fill('на приеме наушники')
     tap('На приёме · Я слушаю')
     field.press('Control+Enter')
@@ -408,6 +396,7 @@ def check_picker(browser, base):
     expect(panel.get_by_role('tab', name='Пиксельные друзья')).to_have_count(0)
     panel.get_by_role('tab', name='Недавние').tap()
     expect(panel.get_by_text('Пока нет недавних эмодзи и стикеров')).to_be_visible()
+    panel.locator('.emoji-panel__find').tap()
     search.fill('а')
     expect(panel.get_by_role('status')).to_have_text('Результаты поиска')
     assert 0 < panel.locator('.emoji-panel__item').count() <= 96
@@ -431,6 +420,7 @@ def check_picker(browser, base):
     panel.get_by_role('switch', name='Показывать На приёме').tap()
     button('Назад к панели').tap()
     expect(panel.locator('[data-group="recent"] img')).to_have_count(0)
+    panel.locator('.emoji-panel__find').tap()
     search.fill('ужжж')
     expect(panel.get_by_role('status')).to_have_text('Ничего не найдено')
     search.fill('привет лиса')
@@ -443,22 +433,25 @@ def check_picker(browser, base):
     expect(fox).to_be_focused()
     fox.tap()
     button('Очистить запрос').tap()
+    expect(button('Удалить символ')).to_be_disabled()
+    panel.get_by_role('tab', name='Недавние').tap()
     recent = panel.locator('[data-group="recent"]')
     expect(recent.get_by_role('button', name='Вставить стикер · Лиса · привет')).to_be_visible()
     button('Удалить символ').tap()
     expect(page.locator('.composer__clovlet')).to_have_count(1)
-    panel.get_by_role('tab', name='Избранные стикеры').tap()
+    panel.get_by_role('tab', name='Избранное').tap()
     page.emulate_media(reduced_motion='reduce')
-    expect(panel.locator('[data-group="favorites"] .sticker-grid img[src*="/still/"]')).to_have_count(1)
+    expect(panel.locator('[data-group="favorites"] .emoji-panel__grid img[src*="/still/"]')).to_have_count(1)
     page.emulate_media(reduced_motion='no-preference')
-    expect(panel.locator('[data-group="favorites"] .sticker-grid img[src*="/still/"]')).to_have_count(0)
+    expect(panel.locator('[data-group="favorites"] .emoji-panel__grid img[src*="/still/"]')).to_have_count(0)
     page.set_viewport_size({'width': 568, 'height': 320})
-    panel.get_by_role('tab', name='Избранные стикеры').tap()
-    usable(panel.locator('[data-group="favorites"] .sticker-grid button').first)
+    panel.get_by_role('tab', name='Избранное').tap()
+    usable(panel.locator('[data-group="favorites"] .emoji-panel__grid button').first)
     panel.get_by_role('tab', name='Смайлики и эмоции').tap()
     usable(panel.locator('[data-group="smileys"] button').first)
     panel.get_by_role('tab', name='Недавние').tap()
     page.set_viewport_size({'width': 844, 'height': 390})
+    panel.locator('.emoji-panel__find').tap()
     search.fill('лиса')
     page.evaluate("""() => {
         const vk = navigator.virtualKeyboard;
@@ -469,6 +462,97 @@ def check_picker(browser, base):
     usable(button('Настроить эмодзи и стикеры'))
     usable(items.first)
     assert items.first.evaluate('el => el.getBoundingClientRect().bottom <= 170')
+    page.close()
+
+
+def check_interactions(browser, base):
+    page = browser.new_page(viewport={'width': 320, 'height': 690}, has_touch=True, is_mobile=True)
+    page.add_init_script("localStorage.setItem('seans-bg-color','white')")
+    page.set_default_timeout(5000)
+    page.goto(base + 'chat/favorites')
+    panel = page.locator('.emoji-panel')
+    field = page.get_by_role('textbox', name='Сообщение')
+    toggle = page.locator('.composer__emoji')
+    toggle.tap()
+    erase = panel.locator('.emoji-panel__erase')
+    expect(erase).to_be_disabled()
+    panel.get_by_role('tab', name='На приёме').tap()
+    group = panel.locator('[data-group="session"]')
+    group.locator('select').select_option(label='Практики')
+    expect(group.get_by_role('button', name='На приёме · Дышим')).to_be_visible()
+    expect(group.get_by_role('button', name='На приёме · Я рядом')).to_have_count(0)
+    group.locator('select').select_option(label='Все темы')
+    group.evaluate("el => Promise.allSettled(el.getAnimations().map(a => a.finished))")
+    first = group.locator('button').first
+    session = page.context.new_cdp_session(page)
+    def drag(cancel):
+        box = first.bounding_box()
+        x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
+        def touch(kind, points):
+            session.send('Input.dispatchTouchEvent', {'type': 'touch' + kind, 'touchPoints': points})
+        touch('Start', [{'x': x, 'y': y}])
+        expect(panel.locator('.sticker-peek')).to_have_text('Я рядом')
+        touch('Move', [{'x': x + box['width'], 'y': y}])
+        expect(panel.locator('.sticker-peek')).to_have_text('Приглашаю')
+        if cancel:
+            touch('Move', [{'x': 2, 'y': y}])
+        touch('End', [])
+        expect(panel.locator('.sticker-peek')).to_have_count(0)
+        expect(field.locator('img')).to_have_count(0)
+    drag(True)
+    expect(panel.locator('.sticker-preview')).to_have_count(0)
+    drag(False)
+    preview = panel.locator('.sticker-preview')
+    expect(preview.locator('strong')).to_have_text('Приглашаю')
+    def tap(name):
+        panel.get_by_role('button', name=name, exact=True).tap()
+    tap('В избранное')
+    tap('Вставить')
+    expect(field.locator('img')).to_have_accessible_name('Приглашаю')
+    tap('Поиск эмодзи и стикеров')
+    query = panel.locator('input')
+    query.fill('поддержка')
+    query.press('Enter')
+    expect(field.locator('img')).to_have_count(2)
+    expect(field.locator('img').last).to_have_accessible_name('Я рядом')
+    expect(query).to_be_focused()
+    query.fill('кот👩🏿‍💻')
+    erase.tap()
+    expect(query).to_have_value('кот')
+    erase.hover()
+    page.mouse.down()
+    expect(erase).to_be_disabled()
+    page.mouse.up()
+    expect(query).to_have_value('')
+    expect(erase).to_be_disabled()
+    expect(field.locator('img')).to_have_count(2)
+    query.fill('👍')
+    panel.locator('.emoji-panel__results button').first.click(delay=550)
+    tap('Средний')
+    tap('В избранное')
+    tap('Переместить вправо')
+    tap('Вставить')
+    expect(field).to_contain_text('👍🏽')
+    page.keyboard.press('Escape')
+    panel.get_by_role('tab', name='Избранное').tap()
+    favorites = panel.locator('[data-group="favorites"] button')
+    expect(favorites.first).to_have_accessible_name('На приёме · Приглашаю')
+    expect(favorites.last).to_have_text('👍🏽')
+    favorites.first.click(delay=510)
+    tap('В избранном')
+    tap('Закрыть просмотр')
+    expect(favorites).to_have_count(1)
+    erase.hover()
+    page.mouse.down()
+    expect(erase).to_be_disabled()
+    page.mouse.up()
+    expect(erase).to_be_disabled()
+    expect(field.locator('img')).to_have_count(0)
+    page.reload()
+    toggle.tap()
+    panel.get_by_role('tab', name='Люди и жесты').tap()
+    expect(panel.locator('[data-group="people"] button').first).to_have_text('👋🏽')
+    session.detach()
     page.close()
 
 
@@ -484,6 +568,7 @@ if __name__ == '__main__':
         check_editing(browser, base, True)
         check_editing(browser, base, False)
         check_picker(browser, base)
+        check_interactions(browser, base)
         print('Проверены удаление, поиск, история, фокус и компактная панель', flush=True)
         browser.close()
         server.shutdown()

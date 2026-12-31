@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { stickers } from './stickers';
-import type { EmojiPackId } from './customEmoji';
+import { tones } from './emojiVariants';
+import { emojiByStickerId, isSingleEmoji, type EmojiPackId } from './customEmoji';
 
 export const packOrder: readonly EmojiPackId[] = ['session', 'clovlets'];
 
@@ -8,6 +9,7 @@ export interface PackSettings {
   emoji: EmojiPackId[];
   recent: string[];
   favorites: string[];
+  tone: string;
 }
 
 const key = 'seans-emoji-packs';
@@ -18,9 +20,16 @@ function read(): PackSettings {
   const enabled = Array.isArray(data.emoji) ? data.emoji : packOrder;
   const legacyClovlets = Array.isArray(data.sticker) && data.sticker.includes('clovlets');
   const known = (ids?: string[]) => Array.isArray(ids) ? [...new Set(ids.filter(id => stickers.has(id)))] : [];
+  // Прежние закладки хранили id стикера. Используем единое значение плитки.
+  const values = Array.isArray(data.favorites) ? data.favorites.flatMap(id => {
+    if (typeof id !== 'string') return [];
+    const value = emojiByStickerId.get(id) ?? stickers.get(id)?.value ?? id;
+    return isSingleEmoji(value) ? [value] : [];
+  }) : [];
   return {
+    tone: data.tone && tones.includes(data.tone) ? data.tone : '',
     emoji: packOrder.filter(id => enabled.includes(id) || (id === 'clovlets' && legacyClovlets)),
-    recent: known(data.recent).slice(0, 16), favorites: known(data.favorites),
+    recent: known(data.recent).slice(0, 16), favorites: [...new Set(values)],
   };
 }
 
