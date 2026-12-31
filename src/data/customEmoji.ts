@@ -2,13 +2,6 @@ import { stickerPacks, cssArt, type Sticker } from './stickers';
 
 // Сохраняем базовый знак и селектор варианта в одной графеме. В обычных
 // текстовых полях и за пределами приложения остаётся читаемый Unicode.
-const bases = [
-  '❤','🐱','🍵','🌱','😂','🐰','☀','🌙','🙏','👍','🎉','🤔',
-  '😮','😊','😢','😎','🔥','💯','🐻','🐸','🐼','🦊','🐶','🦆',
-  '👻','🐙','🦫','🐧','✅','👌','👎','🔎','💡','❓','❗','⏰',
-  '🎯','🚀','📈','🚩','☕','🍪','🥐','🍞','🥑','🍒','🍑','🧁',
-  '🍕','📖','😴','☁','🌈','✨','🌸','🍄','🪐','🦋','🌷','🍀',
-];
 const session = [
   ['❤', 'support', 'Я рядом', 'поддержка сердце забота рука'],
   ['🛋', 'chair', 'Приглашаю', 'кресло кабинет встреча консультация'],
@@ -74,7 +67,7 @@ function pack(title: string, selector: string, items: (Sticker & { sign: string;
 }
 
 export const emojiPacks = {
-  clovlets: pack('Clovlets', '\u{E0100}', stickerPacks.clovlets.items.map((item, i) => ({ ...item, sign: bases[i] }))),
+  clovlets: pack('Clovlets', '\u{E0100}', stickerPacks.clovlets.items.map(item => ({ ...item, sign: Array.from(item.value)[0] }))),
   session: pack('На приёме', '\u{E0101}', session.map(([sign, key, title, keywords]) => {
     const src = './packs/session/' + key + '.svg';
     return { sign, title, keywords, id: 'session/' + key, src, stillSrc: src + '?still#still' };
@@ -87,7 +80,15 @@ export function isEmojiPack(id: string): id is EmojiPackId {
 
 export const customEmoji = new Map(Object.values(emojiPacks).flatMap(pack =>
   pack.emojis.map((value, i) => [value, { ...pack.items[i], pack: pack.title }] as const)));
-export const customEmojiPattern = /(\p{Extended_Pictographic}[\u{E0100}\u{E0101}])/u;
+// Стикер в тексте тоже занимает одну графему. Селекторы сохраняют набор
+// и вариант при восстановлении черновика, в том числе для двух версий Clovlets.
+for (const pack of Object.values(stickerPacks)) {
+  for (const item of pack.items) {
+    customEmoji.set(item.value, { ...item, sign: Array.from(item.value)[0], pack: pack.title });
+  }
+}
+export const customEmojiPattern = /(\p{Extended_Pictographic}[\u{E0100}-\u{E010B}])/u;
+
 
 // Одна последовательность, включая составные знаки, оттенки кожи, флаги и клавиши.
 const single = /^(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|🏴[\u{E0020}-\u{E007E}]+\u{E007F}|\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?)*)$/u;
@@ -95,16 +96,18 @@ export function isSingleEmoji(text: string) {
   return customEmoji.has(text) || (single.test(text) && !/^[©®™]$/u.test(text));
 }
 
-/** В редакторе храним тот же текст, что в сообщении, для выделения и отмены. */
+/** Вставляем картинку как строчный элемент. При вставке закрытого для
+ * правки span Chromium выносит его за границу последнего абзаца. */
 export function customEmojiNode(value: string) {
   const item = customEmoji.get(value);
   if (!item) return;
-  const span = document.createElement('span');
-  span.contentEditable = 'false';
-  span.className = 'composer__clovlet';
-  span.textContent = value;
-  span.style.setProperty('--emoji-art', cssArt(item.src));
-  if (item.stillSrc) span.style.setProperty('--still-art', cssArt(item.stillSrc));
-  span.setAttribute('aria-label', item.title);
-  return span;
+  const image = document.createElement('img');
+  image.className = 'composer__clovlet';
+  image.src = item.src;
+  image.alt = value;
+  image.draggable = false;
+  image.setAttribute('aria-label', item.title);
+  if (item.pixel) image.style.imageRendering = 'pixelated';
+  if (item.stillSrc) image.style.setProperty('--still-art', cssArt(item.stillSrc));
+  return image;
 }

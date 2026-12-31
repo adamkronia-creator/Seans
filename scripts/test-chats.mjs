@@ -6,6 +6,8 @@ import { runInNewContext } from 'node:vm';
 const bundle = await build({
   stdin: { contents: `
     export * from './src/data/chatStore';
+    export { stickers, stickerByValue } from './src/data/stickers';
+    export { customEmoji, customEmojiPattern, isSingleEmoji, emojiPacks } from './src/data/customEmoji';
     export { logStep, readClientData } from './src/data/clientStore';
     export { testBlank } from './src/data/testBlank';
     export { testSettings } from './src/data/testSettings';
@@ -45,6 +47,22 @@ function fixture({ localStorage, writable = true, fail = () => false } = {}) {
     return { ...module.exports, advance: time => timers.filter(t => t.ms <= time).forEach(t => t.callback()) };
   };
 }
+
+test('Каждый стикер в тексте сохраняет исходный рисунок и отличается от эмодзи из того же набора', () => {
+  const { stickers, stickerByValue, customEmoji, customEmojiPattern, isSingleEmoji, emojiPacks } = fixture()();
+  const emoji = new Set(Object.values(emojiPacks).flatMap(pack => pack.emojis));
+  const graphemes = new Intl.Segmenter('ru');
+  for (const item of stickers.values()) {
+    const { id, value } = item;
+    assert.equal(stickerByValue.get(value), item, id);
+    assert.equal(customEmoji.get(value)?.src, item.src, id);
+    assert.equal(emoji.has(value), false, id);
+    assert.equal([...graphemes.segment(value)].length, 1, id);
+    assert.deepEqual([...('До' + value + 'после').split(customEmojiPattern)], ['До', value, 'после'], id);
+    assert.ok(isSingleEmoji(value), id);
+    assert.equal(isSingleEmoji(value + value), false, id);
+  }
+});
 
 test('Прочтение синхронизируется с превью, текст и черновик переживают обновление', () => {
   const load = fixture();

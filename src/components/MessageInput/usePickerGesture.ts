@@ -8,24 +8,21 @@ interface Drag {
   scrollLeft: number;
 }
 
-/** На ленте категорий жест прокручивает её, на сетке меняет режим.
- * Вертикальную прокрутку и инерцию на сенсорных экранах оставляем браузеру. */
-export function usePickerGesture(switchMode: (stickers: boolean) => void) {
+/** Перетаскивание и колесо мыши прокручивают ленту категорий. */
+export function usePickerGesture() {
   const content = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag>();
   const moved = useRef(false);
 
   useEffect(() => {
     const node = content.current!;
-    // Если браузер начнёт инерционную прокрутку при смене режима,
-    // первое касание после свайпа уйдёт на её остановку.
+    // После горизонтального жеста на сетке браузер может поглотить
+    // следующее нажатие, пытаясь остановить инерцию прокрутки.
     const preventFling = (event: TouchEvent) => {
-      if (event.touches.length !== 1) {
-        drag.current = undefined;
-        return;
-      }
       const start = drag.current;
-      if (event.cancelable && start && !start.strip && moved.current) event.preventDefault();
+      if (event.touches.length === 1 && event.cancelable && start && !start.strip && moved.current) {
+        event.preventDefault();
+      }
     };
     node.addEventListener('touchmove', preventFling, { passive: false });
     return () => node.removeEventListener('touchmove', preventFling);
@@ -38,10 +35,10 @@ export function usePickerGesture(switchMode: (stickers: boolean) => void) {
       moved.current = false;
       drag.current = undefined;
       const target = event.target as Element;
-      if (event.button !== 0 || target.closest('.emoji-panel__search, .sticker-preview')) return;
+      if (event.button !== 0 || target.closest('.emoji-panel__search')) return;
       const strip = target.closest<HTMLElement>('.emoji-panel__tabs');
       if (strip && event.pointerType !== 'mouse') return;
-      if (!strip && !target.closest('.emoji-panel__scroll, .pack-list')) return;
+      if (!strip && !target.closest('.emoji-panel__scroll')) return;
       drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, strip, scrollLeft: strip?.scrollLeft ?? 0 };
     },
     onPointerMoveCapture(event: PointerEvent<HTMLDivElement>) {
@@ -61,15 +58,7 @@ export function usePickerGesture(switchMode: (stickers: boolean) => void) {
       if (start.strip) start.strip.scrollLeft = start.scrollLeft - dx;
     },
     onPointerCancelCapture() { drag.current = undefined; },
-    onPointerUpCapture(event: PointerEvent<HTMLDivElement>) {
-      const start = drag.current;
-      if (!start || event.pointerId !== start.id) return;
-      drag.current = undefined;
-      const dx = event.clientX - start.x;
-      if (start.strip || Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(event.clientY - start.y) * 1.4) return;
-      moved.current = true;
-      switchMode(dx < 0);
-    },
+    onPointerUpCapture() { drag.current = undefined; },
     onClickCapture(event: MouseEvent<HTMLDivElement>) {
       if (moved.current && event.detail) event.stopPropagation();
     },

@@ -1,4 +1,5 @@
 import { customEmojiNode } from '../../data/customEmoji';
+import { stickerByValue } from '../../data/stickers';
 import IconContents from '../../assets/icons/solar/list.svg?react';
 import { endOfInput, ProseInput, readProse, writeProse } from '../Prose/ProseInput';
 import { MediaReview, Replies, VoiceCapture } from '../AttachSheet/ComposeTools';
@@ -329,7 +330,11 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
   };
   const submit = () => {
     if (!hasText || (docked && (composing.current || performance.now() < guardUntil.current))) return;
-    if (onSend(text.trim()) === false) return;
+    const value = text.trim();
+    const sticker = stickerByValue.get(value);
+    if (sticker && onSticker && !edit && !noAttach) {
+      if (!onSticker(sticker.id)) return;
+    } else if (onSend(value) === false) return;
     if (docked) guardUntil.current = performance.now() + 400;
     setText('');
     savedRange.current = null;
@@ -661,7 +666,7 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
           {...(closingEmoji ? { inert: '' } : {})}
         >
           {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText}
-            onSticker={edit || noAttach ? undefined : onSticker} />}
+            withStickers={!!onSticker && !edit && !noAttach} />}
         </div>
       )}
     </div>
