@@ -135,6 +135,13 @@ dialog.pack-sheet {
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
+.pack-sheet__grid h3 {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+  font: var(--type-label);
+}
 .pack-sheet__grid .sticker-art { aspect-ratio: 1; height: auto; }
 .pack-sheet__panel footer { padding-block: var(--space-2); box-shadow: 0 calc(-1 * var(--hairline)) var(--surface-edge); }
 .pack-sheet__panel footer button {

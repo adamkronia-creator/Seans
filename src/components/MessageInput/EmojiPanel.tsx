@@ -1,4 +1,4 @@
-import { memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { Fragment, memo, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { watchPickerSearch } from './pickerSearch';
 import { EMOJI_GROUPS, type EmojiGroupId } from '../../data/emojiSet';
 import { reducedMotion } from '../../utils/swipe';
@@ -10,86 +10,25 @@ import { SearchField } from '../SearchField/SearchField';
 import { usePickerGesture } from './usePickerGesture';
 import Settings from '../../assets/icons/solar/settings.svg?react';
 import { customEmoji, emojiByStickerId, emojiPacks, type EmojiPackId } from '../../data/customEmoji';
-import Smile from '../../assets/icons/solar/smile-circle.svg?react';
-import Flag from '../../assets/icons/solar/flag.svg?react';
 import Clock from '../../assets/icons/solar/clock-circle.svg?react';
 import { StickerArt, PauseArt } from './StickerArt';
 import { PackManager } from './PackManager';
 import Heart from '../../assets/icons/solar/heart.svg?react';
 import { StickerButton, StickerPreview, type Preview, type ShowPreview } from './StickerButton';
-import Calm from '../../assets/icons/solar/meditation-round.svg?react';
-import Support from '../../assets/icons/solar/shield-user.svg?react';
-import Journal from '../../assets/icons/solar/notebook.svg?react';
-import Calendar from '../../assets/icons/solar/calendar-date.svg?react';
-import Welcome from '../../assets/icons/solar/chat-round-dots.svg?react';
-import Pulse from '../../assets/icons/solar/pulse-2.svg?react';
+import { GROUPS, packCategories, type PackGroupId } from './emojiCategories';
 import { withTone } from '../../data/emojiVariants';
 import { readHistory, remember, rankedHistory, searchBoost } from './emojiHistory';
 import { EraseButton, eraseQuery } from './EraseButton';
 import './EmojiPanel.css';
 
-type GroupId = EmojiGroupId | EmojiPackId | `session-${string}` | 'recent' | 'favorites';
+type GroupId = EmojiGroupId | PackGroupId | 'recent' | 'favorites';
 interface Section {
   id: GroupId;
   title: string;
+  packTitle?: string;
   tab: ReactNode;
   emojis?: string[];
 }
-
-function CategoryIcon({ children }: { children: ReactNode }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
-      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
-  );
-}
-
-const GROUPS: Record<EmojiGroupId, { tab: ReactNode; title: string }> = {
-  smileys: { tab: <Smile />, title: 'Смайлики и эмоции' },
-  people: {
-    title: 'Люди и жесты',
-    tab: <CategoryIcon>
-      <path d="M7.5 13V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5.5a1.5 1.5 0 0 1 3 0V11 7a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-12.6 4.2L3 13.5c-1.3-2 1-3.8 2.5-2.4L7.5 13Z" />
-    </CategoryIcon>,
-  },
-  animals: {
-    title: 'Животные и природа',
-    tab: <CategoryIcon>
-      <path d="M4 10Q3 6 4 3l5 3q3-1 6 0l5-3q1 3 0 7c5 14-21 14-16 0ZM2 13h3m-3 4 3-1m14-3h3m-3 3 3 1M9 11v1m6-1v1m-4 3 1 1 1-1" />
-    </CategoryIcon>,
-  },
-  food: {
-    title: 'Еда и напитки',
-    tab: <CategoryIcon>
-      <path d="M12 8c-5-3-10 0-8 7 1.5 5 3.5 8 8 6 4.5 2 6.5-1 8-6 2-7-3-10-8-7ZM12 8c0-3-1-4-2-5m3 3q0-4 5-4-1 4-5 4Z" />
-    </CategoryIcon>,
-  },
-  travel: {
-    title: 'Путешествия и места',
-    tab: <CategoryIcon>
-      <path d="m3 11 2.5-6a2 2 0 0 1 2-1h9a2 2 0 0 1 2 1l2.5 6M2 9l2 1h16l2-1M3 17h18v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2H7v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8m18 0v6M6 13.5h2m8 0h2" />
-    </CategoryIcon>,
-  },
-  activities: {
-    title: 'Занятия и спорт',
-    tab: <CategoryIcon>
-      <circle cx="12" cy="12" r="9.5" /><path d="M6 5q6 7 0 14M18 5q-6 7 0 14" />
-    </CategoryIcon>,
-  },
-  objects: {
-    title: 'Предметы',
-    tab: <CategoryIcon>
-      <path d="M9 17c0-4-4-4-4-8a7 7 0 1 1 14 0c0 4-4 4-4 8H9Zm0 0v2a3 3 0 0 0 6 0v-2m-3 0v-6l-2-2m2 2 2-2" />
-    </CategoryIcon>,
-  },
-  symbols: {
-    title: 'Символы',
-    tab: <CategoryIcon>
-      <rect x="3" y="3" width="7" height="7" rx="2" /><circle cx="17.5" cy="6.5" r="3.5" />
-      <path d="M3 21h7l-3.5-7zM14 17.5h7M17.5 14v7" />
-    </CategoryIcon>,
-  },
-  flags: { tab: <Flag />, title: 'Флаги' },
-};
 
 const system = EMOJI_GROUPS.map(group => ({ ...group, ...GROUPS[group.id] }));
 
@@ -100,32 +39,6 @@ function reveal(strip: HTMLElement, item: HTMLElement) {
       behavior: reducedMotion() ? 'auto' : 'smooth' });
   }
 }
-
-// Как и в системном каталоге, у каждого эмодзи одно место в ленте.
-// Поиск по ассоциациям при этом может находить его по нескольким темам.
-const sessionGroups: Section[] = ([
-  { id: 'session', title: 'Поддержка', tab: <Support />,
-    keys: 'support growth anchor light rainbow summit progress' },
-  { id: 'session-calm', title: 'Спокойствие', tab: <Calm />,
-    keys: 'pause relief sleep water candle music charge home balance' },
-  { id: 'session-feelings', title: 'Эмоции', tab: <Pulse />,
-    keys: 'thoughts joy anger anxiety doubt shy tired proud release' },
-  { id: 'session-empathy', title: 'Сопереживание', tab: <Heart />,
-    keys: 'listen privacy tears tissue hug healing umbrella' },
-  { id: 'session-practice', title: 'Практики', tab: <Journal />,
-    keys: 'journal breath insight lotus stones shield stop key compass puzzle letter goal checklist explore mind change' },
-  { id: 'session-booking', title: 'Организация приёма', tab: <Calendar />,
-    keys: 'booking time bell hourglass' },
-  { id: 'session-greeting', title: 'Приветствие и завершение', tab: <Welcome />,
-    keys: 'chair talk video thanks' },
-] as const).map(({ keys, ...group }) => {
-  const members = new Set(keys.split(' ').map(key => 'session/' + key));
-  const { emojis, items } = emojiPacks.session;
-  return {
-    ...group,
-    emojis: emojis.filter((_, i) => members.has(items[i].id)),
-  };
-});
 
 interface EmojiPanelProps {
   onPick: (emoji: string) => boolean | void;
@@ -297,7 +210,7 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
   const scroller = useRef<HTMLDivElement>(null);
   const pending = useRef<GroupId>();
   const position = useRef<{ id: GroupId; offset: number }>();
-  const inSession = current.startsWith('session') && emoji.includes('session');
+  const activePack = emoji.find(id => packCategories[id].some(group => group.id === current));
   const focusTab = useRef(false);
   const [fast, setFast] = useState(false);
   const lastScroll = useRef({ y: 0, time: 0 });
@@ -349,18 +262,18 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
     { id: 'recent', title: 'Недавние', tab: <Clock />, emojis: recent },
     ...(starred.length ? [{ id: 'favorites' as const, title: 'Избранное', tab: <Heart />, emojis: starred }] : []),
   ];
-  const bundles: Section[] = emoji.map(id => ({
-    id, ...emojiPacks[id], tab: <StickerArt item={emojiPacks[id].items[0]} />,
+  const bundles = emoji.map(id => ({
+    id, title: emojiPacks[id].title, tab: <StickerArt item={emojiPacks[id].items[0]} />,
   }));
   const catalog = useMemo(() => tone ? system.map(group => ({
     ...group, emojis: group.emojis.map(value => withTone(value, tone)),
   })) : system, [tone]);
   const categories: Section[] = [...shortcuts, ...catalog,
-    ...bundles.flatMap(pack => pack.id === 'session' ? sessionGroups : [pack])];
+    ...emoji.flatMap(id => packCategories[id])];
   const sections = hasRecent || showEmpty ? categories : categories.slice(1);
   const ids = categories.map(section => section.id);
-  const visibleTabs = [...shortcuts, ...(inSession ? catalog.slice(0, 1) : catalog),
-    ...bundles.flatMap(pack => pack.id === 'session' && inSession ? sessionGroups : [pack])];
+  const visibleTabs = [...shortcuts, ...(activePack ? catalog.slice(0, 1) : catalog),
+    ...bundles.flatMap<Section>(pack => pack.id === activePack ? packCategories[pack.id] : [pack])];
 
   const section = (id: string) => scroller.current?.querySelector<HTMLElement>(`[data-group="${id}"]`) ?? null;
 
@@ -484,10 +397,11 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
     <>
       <div ref={tabs} className="emoji-panel__tabs" role="tablist" aria-label={withStickers ? 'Категории эмодзи и стикеров' : 'Категории эмодзи'}>
         {shortcuts.map(renderTab)}
-        {inSession ? renderTab(catalog[0]) : capsule(catalog, 'system')}
-        {bundles.map(pack => pack.id === 'session' && inSession
-          ? capsule(sessionGroups, 'session') : renderTab(pack))}
+        {activePack ? renderTab(catalog[0]) : capsule(catalog, 'system')}
+        {bundles.map(pack => pack.id === activePack
+          ? capsule(packCategories[pack.id], pack.id) : renderTab(pack))}
       </div>
+      {activePack && !query && <h2 className="emoji-panel__pack-title">{emojiPacks[activePack].title}</h2>}
       <div ref={scroller} className="emoji-panel__scroll" onScroll={onScroll}>
         {children}
         <PauseArt.Provider value={fast || paused}>
@@ -498,15 +412,18 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
               {index && !matches.length && <p className="emoji-panel__empty">Попробуйте другое слово или вставьте эмодзи</p>}
               {!!matches.length && <EmojiGrid search={query} emojis={matches} active {...gridProps} />}
             </div>
-          ) : sections.map(({ id, title, emojis }) => (
-            <section key={id} className="emoji-panel__group" data-group={id} aria-label={title}
-              id={keyboardNavigation ? `${uid}-panel-${id}` : undefined}
-              role={keyboardNavigation ? 'tabpanel' : undefined}
-              aria-labelledby={keyboardNavigation && visibleTabs.some(tab => tab.id === id) ? `${uid}-tab-${id}` : undefined}>
-              <h3 className="emoji-panel__title">{title}</h3>
-              {id === 'recent' && !hasRecent && <p className="emoji-panel__empty" role="status">Пока нет недавних эмодзи{withStickers && ' и стикеров'}</p>}
-              {!!emojis?.length && <EmojiGrid emojis={emojis} active={current === id} {...gridProps} />}
-            </section>
+          ) : sections.map(({ id, title, emojis, packTitle }) => (
+            <Fragment key={id}>
+              {packTitle && <h2 className="emoji-panel__pack-title" aria-hidden={activePack === id}>{packTitle}</h2>}
+              <section className="emoji-panel__group" data-group={id} aria-label={title}
+                id={keyboardNavigation ? `${uid}-panel-${id}` : undefined}
+                role={keyboardNavigation ? 'tabpanel' : undefined}
+                aria-labelledby={keyboardNavigation && visibleTabs.some(tab => tab.id === id) ? `${uid}-tab-${id}` : undefined}>
+                <h3 className="emoji-panel__title">{title}</h3>
+                {id === 'recent' && !hasRecent && <p className="emoji-panel__empty" role="status">Пока нет недавних эмодзи{withStickers && ' и стикеров'}</p>}
+                {!!emojis?.length && <EmojiGrid emojis={emojis} active={current === id} {...gridProps} />}
+              </section>
+            </Fragment>
           ))}
         </PauseArt.Provider>
       </div>

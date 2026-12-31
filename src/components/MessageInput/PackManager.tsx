@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { packOrder, updatePacks, usePacks } from '../../data/emojiPacks';
-import { emojiPacks, type EmojiPackId } from '../../data/customEmoji';
+import { packCategories } from './emojiCategories';
+import { customEmoji, emojiPacks, type EmojiPackId } from '../../data/customEmoji';
 import { Switch } from '../Switch/Switch';
 import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import Close from '../../assets/icons/solar/close.svg?react';
@@ -89,7 +90,15 @@ function PackSheet({ id, installed, change, back }: {
           <p>{count(id)}</p>
         </header>
         <div className="pack-sheet__grid" tabIndex={0}>
-          {emojiPacks[id].items.map(item => <StickerArt key={item.id} item={item} label={item.title} />)}
+          {packCategories[id].map(group => (
+            <Fragment key={group.id}>
+              <h3>{group.title}</h3>
+              {group.emojis.map(value => {
+                const item = customEmoji.get(value)!;
+                return <StickerArt key={item.id} item={item} label={item.title} />;
+              })}
+            </Fragment>
+          ))}
         </div>
         <footer>
           <button type="button" onClick={() => { change(); back(); }}>

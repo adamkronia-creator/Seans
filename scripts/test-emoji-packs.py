@@ -63,6 +63,7 @@ def check_packs(browser, base, theme, width):
     screen = settings('эмодзи')
     screen.get_by_text('На приёме', exact=True).tap()
     art = panel.locator('.pack-sheet__grid img')
+    expect(panel.locator('.pack-sheet__grid h3')).to_have_count(7)
     expect(art).to_have_count(56)
     page.wait_for_function("Array.from(document.querySelectorAll('.pack-sheet__grid img')).every(i => i.naturalWidth)")
     tap('Скрыть на панели')
@@ -183,10 +184,12 @@ def check_packs(browser, base, theme, width):
     expect(field).to_have_text('Черновик')
     expect(page.locator('.bubble .sticker-art')).to_have_count(0)
     cats.tap()
-    expect(cats).to_have_attribute('aria-selected', 'true')
-    expect(cats).to_have_css('outline-style', 'none')
-    grid = panel.locator('[data-group="clovlets"] .emoji-panel__grid')
-    expect(grid.locator('button')).to_have_count(60)
+    reactions = panel.get_by_role('tab', name='Реакции')
+    expect(reactions).to_have_attribute('aria-selected', 'true')
+    expect(reactions).to_have_css('outline-style', 'none')
+    panel.get_by_role('tab', name='Зверята и персонажи').tap()
+    grid = panel.locator('[data-group="clovlets-animals"] .emoji-panel__grid')
+    expect(grid.locator('button')).to_have_count(13)
     assert grid.evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 8
     cat = grid.get_by_role('button', name='Clovlets · Котик')
     cat.tap()
@@ -206,8 +209,8 @@ def check_packs(browser, base, theme, width):
     screen = settings()
     page.go_back()
     expect(screen).to_have_count(0)
-    cats.tap()
-    item = grid.get_by_role('button', name='Clovlets · Любовь')
+    reactions.tap()
+    item = panel.locator('[data-group="clovlets"]').get_by_role('button', name='Clovlets · Любовь')
     item.click(delay=580)
     expect(panel.locator('.sticker-preview')).to_be_visible()
     expect(sent).to_have_count(1)
@@ -250,7 +253,8 @@ def check_packs(browser, base, theme, width):
     field.fill('Котик ')
     page.locator('.composer__emoji').tap()
     panel.get_by_role('tab', name='Clovlets', exact=True).tap()
-    panel.locator('[data-group="clovlets"] button').nth(1).tap()
+    panel.get_by_role('tab', name='Зверята и персонажи').tap()
+    grid.get_by_role('button', name='Clovlets · Котик').tap()
     expect(field.locator('.composer__clovlet')).to_have_count(1)
     page.reload()
     expect(field.locator('.composer__clovlet')).to_have_count(1)
@@ -477,22 +481,27 @@ def check_interactions(browser, base):
     toggle.tap()
     erase = panel.locator('.emoji-panel__erase')
     expect(erase).to_be_disabled()
-    panel.get_by_role('tab', name='На приёме').tap()
     group = panel.locator('[data-group="session"]')
     capsule = panel.locator('.emoji-panel__categories')
-    expect(capsule).to_have_attribute('data-pack', 'session')
-    expect(capsule.get_by_role('tab')).to_have_count(7)
     expect(panel.locator('select')).to_have_count(0)
-    # В ленте одновременно смонтированы только ближайшие разделы.
-    values = []
-    for tab in capsule.get_by_role('tab').all():
-        tab.tap()
-        expect(tab).to_have_attribute('aria-selected', 'true')
-        section = panel.locator('[data-group^=session]').filter(
-            has=page.get_by_role('heading', name=tab.get_attribute('aria-label'), exact=True))
-        expect(section.locator('button').first).to_be_in_viewport()
-        values.extend(section.locator('button').evaluate_all('buttons => buttons.map(el => el.dataset.emoji)'))
-    assert len(values) == len(set(values)) == 56
+    # Проверяем все темы по очереди, так как в ленте смонтированы только ближайшие строки.
+    for pack, title, count, total in [('session', 'На приёме', 7, 56), ('clovlets', 'Clovlets', 5, 60),
+                                      ('psychoanalysis', 'Psychoanalysis Collection', 6, 60)]:
+        panel.get_by_role('tab', name=title, exact=True).tap()
+        expect(capsule).to_have_attribute('data-pack', pack)
+        expect(capsule.get_by_role('tab')).to_have_count(count)
+        values = []
+        for tab in capsule.get_by_role('tab').all():
+            tab.tap()
+            expect(tab).to_have_attribute('aria-selected', 'true')
+            expect(panel.get_by_role('heading', name=title, exact=True)).to_be_in_viewport(ratio=1)
+            section = panel.locator(f'[data-group^="{pack}"]').filter(
+                has=page.get_by_role('heading', name=tab.get_attribute('aria-label'), exact=True))
+            expect(section.locator('button').first).to_be_in_viewport()
+            values.extend(section.locator('button').evaluate_all('buttons => buttons.map(el => el.dataset.emoji)'))
+        assert len(values) == len(set(values)) == total
+        if pack == 'session':
+            expect(panel.get_by_role('heading', name='Clovlets', exact=True)).to_be_in_viewport()
     panel.get_by_role('tab', name='Смайлики и эмоции').tap()
     expect(capsule).to_have_attribute('data-pack', 'system')
     panel.get_by_role('tab', name='На приёме').tap()
