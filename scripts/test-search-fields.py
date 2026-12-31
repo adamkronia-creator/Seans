@@ -1,16 +1,9 @@
 """После npm run build запустить python scripts/test-search-fields.py с Playwright и Chromium."""
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from shutil import which
-from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-
-class StaticFiles(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from browser_server import serve_dist
 
 
 def appearance(field):
@@ -207,10 +200,7 @@ def check_page(page, url):
 
 
 if __name__ == '__main__':
-    dist = Path(__file__).resolve().parents[1] / 'dist'
-    handler = partial(StaticFiles, directory=str(dist))
-    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         for width, motion in [(320, 'reduce'), (390, 'no-preference')]:
             page = browser.new_page(viewport={'width': width, 'height': 740}, has_touch=True,
@@ -220,5 +210,4 @@ if __name__ == '__main__':
             check_page(page, f'http://127.0.0.1:{server.server_port}/#/')
             page.close()
         browser.close()
-        server.shutdown()
         print('Строки поиска проверены с анимациями и без них')

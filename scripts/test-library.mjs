@@ -1,53 +1,30 @@
 // Проверка поиска, фильтров и отметок («Избранное», «Недавние») в библиотеке тестов и заданий: npm run test:library
 // Движок не зависит от React, поэтому собирается esbuild и запускается в Node как есть.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test } from 'node:test';
+import { loadTestModule, root } from './load-test-module.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const require = createRequire(path.join(root, 'package.json'));
-const esbuild = require('esbuild');
-
-const built = esbuild.buildSync({
-  stdin: {
-    contents: `
-      export * from './src/utils/ruText';
-      export * from './src/utils/typography';
-      export * from './src/utils/paragraphs';
-      export { parseBlocks, serializeBlocks, textToHtml } from './src/utils/richText';
-      export { paragraphsToText, textToParagraphs } from './src/data/case';
-      export { DEFAULT_TEST_MESSAGE } from './src/data/testMessage';
-      export { DEFAULT_TASK_MESSAGE } from './src/data/taskMessage';
-      export * from './src/utils/searchIndex';
-      export * from './src/data/library';
-      export * from './src/data/libraryMeta';
-      export * from './src/data/libraryQuery';
-      export { TASKS } from './src/data/taskContent';
-      export { completedSteps, taskFill } from './src/data/taskProgress';
-      export { hasTaskSettings, fullValues } from './src/data/taskValues';
-      export { findClientResult } from './src/data/clientResults';
-      export { findClientPass } from './src/data/clientRuns';
-      export { readClientData, itemsWithStatus, historyEvents } from './src/data/clientStore';
-    `,
-    resolveDir: root,
-    loader: 'ts',
-  },
-  bundle: true,
-  write: false,
-  format: 'esm',
-  platform: 'node',
-  loader: { '.png': 'dataurl', '.webp': 'dataurl', '.jpg': 'dataurl', '.svg': 'dataurl', '.css': 'empty' },
-  logLevel: 'error',
-});
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seans-library-'));
-const file = path.join(dir, 'bundle.mjs');
-fs.writeFileSync(file, built.outputFiles[0].text);
-const lib = await import(pathToFileURL(file).href);
-fs.rmSync(dir, { recursive: true, force: true });
+const lib = await loadTestModule(`
+  export * from './src/utils/ruText';
+  export * from './src/utils/typography';
+  export * from './src/utils/paragraphs';
+  export { parseBlocks, serializeBlocks, textToHtml } from './src/utils/richText';
+  export { paragraphsToText, textToParagraphs } from './src/data/case';
+  export { DEFAULT_TEST_MESSAGE } from './src/data/testMessage';
+  export { DEFAULT_TASK_MESSAGE } from './src/data/taskMessage';
+  export * from './src/utils/searchIndex';
+  export * from './src/data/library';
+  export * from './src/data/libraryMeta';
+  export * from './src/data/libraryQuery';
+  export { TASKS } from './src/data/taskContent';
+  export { completedSteps, taskFill } from './src/data/taskProgress';
+  export { hasTaskSettings, fullValues } from './src/data/taskValues';
+  export { findClientResult } from './src/data/clientResults';
+  export { findClientPass } from './src/data/clientRuns';
+  export { readClientData, itemsWithStatus, historyEvents } from './src/data/clientStore';
+`);
 
 const { stem, normalize, indexWords, editDistance, swapLayout } = lib;
 const { LIBRARY, TASK_LIBRARY, TASKS, TASK_META, parseAge, describe, catalogOf, listIds, markedScope, NO_MARKS, facetCounts, relaxations, EMPTY_FILTERS, NONE, countFilters, createIndex, FIELDS } = lib;

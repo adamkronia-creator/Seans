@@ -3,3 +3,12 @@ dist
 *.tsbuildinfo
 # оригинал фото не публикуем, в проекте используется кадр 200x200
 src/assets/avatars/user-avatar.jpg
+
+# Локальные проверки и временные файлы
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example

@@ -1,16 +1,9 @@
 """После npm run build запустить python scripts/test-chat-case.py."""
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from shutil import which
-from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-
-class StaticFiles(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from browser_server import serve_dist
 
 
 def check(page, base, theme):
@@ -261,10 +254,7 @@ def check(page, base, theme):
 
 
 if __name__ == '__main__':
-    root = Path(__file__).resolve().parents[1] / 'dist'
-    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(StaticFiles, directory=str(root)))
-    Thread(target=server.serve_forever, daemon=True).start()
-    with sync_playwright() as pw:
+    with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         for theme, width in [('light', 390), ('night', 320)]:
             p = browser.new_page(viewport={'width': width, 'height': 780}, reduced_motion='reduce', is_mobile=True, has_touch=True)
@@ -274,4 +264,3 @@ if __name__ == '__main__':
             p.close()
             print(theme, 'OK')
         browser.close()
-    server.shutdown()

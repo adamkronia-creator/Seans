@@ -2,47 +2,22 @@
 // «Историю» и «События»: npm run test:permanent
 // Журнал и тексты не зависят от React-компонентов, поэтому собираются esbuild и запускаются в Node как есть.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test } from 'node:test';
+import { loadTestModule } from './load-test-module.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const require = createRequire(path.join(root, 'package.json'));
-const esbuild = require('esbuild');
-
-const built = esbuild.buildSync({
-  stdin: {
-    contents: `
-      export * from './src/data/taskValues';
-      export * from './src/data/activityTime';
-      export { currentTaskDraft, variantSection } from './src/data/taskSettings';
-      export * from './src/data/taskJournal';
-      export { TASKS } from './src/data/taskContent';
-      export * from './src/data/resultLinks';
-      export * from './src/data/clientStore';
-      export { findClientTaskResult } from './src/data/clientTaskResults';
-      export * from './src/data/resultMode';
-      export { conclusionFromAnswers } from './src/data/testScoring';
-      export { conclusionFor, levelsOf } from './src/data/conclusions';
-    `,
-    resolveDir: root,
-    loader: 'ts',
-  },
-  bundle: true,
-  write: false,
-  format: 'esm',
-  platform: 'node',
-  loader: { '.png': 'dataurl', '.webp': 'dataurl', '.jpg': 'dataurl', '.svg': 'dataurl', '.jpg': 'dataurl', '.webp': 'dataurl', '.css': 'empty' },
-  logLevel: 'error',
-});
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seans-permanent-'));
-const file = path.join(dir, 'bundle.mjs');
-fs.writeFileSync(file, built.outputFiles[0].text);
-const lib = await import(pathToFileURL(file).href);
-fs.rmSync(dir, { recursive: true, force: true });
+const lib = await loadTestModule(`
+  export * from './src/data/taskValues';
+  export * from './src/data/activityTime';
+  export { currentTaskDraft, variantSection } from './src/data/taskSettings';
+  export * from './src/data/taskJournal';
+  export { TASKS } from './src/data/taskContent';
+  export * from './src/data/resultLinks';
+  export * from './src/data/clientStore';
+  export { findClientTaskResult } from './src/data/clientTaskResults';
+  export * from './src/data/resultMode';
+  export { conclusionFromAnswers } from './src/data/testScoring';
+  export { conclusionFor, levelsOf } from './src/data/conclusions';
+`);
 
 const { limitText, recordsText, permanentNote, PERMANENT_LIMITS, recordRef, clientResultId, clientResultPath } = lib;
 const { itemsWithStatus, readClientData, logStep, historyEvents, appEvents, findClientTaskResult } = lib;

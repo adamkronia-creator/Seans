@@ -1,41 +1,15 @@
 // Проверка папок чипсов: начальный состав, названия, создание и отмена пустой папки, порядок, уведомления: npm run test:folders
 // Хранилище папок не зависит от экранов, поэтому собирается esbuild и запускается в Node как есть.
 import assert from 'node:assert/strict';
-import { createRequire } from 'node:module';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test } from 'node:test';
+import { loadTestModule } from './load-test-module.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const require = createRequire(path.join(root, 'package.json'));
-const esbuild = require('esbuild');
-
-const built = esbuild.buildSync({
-  stdin: {
-    contents: `
-      export * from './src/data/folders';
-      export { collectionPaint, chipBlue, chipGreen } from './src/components/Chip/collectionPaint';
-      export { CHATS } from './src/data/chats';
-      export { LIBRARY, TASK_LIBRARY } from './src/data/library';
-    `,
-    resolveDir: root,
-    loader: 'ts',
-  },
-  bundle: true,
-  write: false,
-  format: 'esm',
-  platform: 'node',
-  define: { 'process.env.NODE_ENV': '"production"' },
-  loader: { '.png': 'dataurl', '.webp': 'dataurl', '.jpg': 'dataurl', '.svg': 'dataurl', '.jpg': 'dataurl', '.webp': 'dataurl', '.css': 'empty' },
-  logLevel: 'error',
-});
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'seans-folders-'));
-const file = path.join(dir, 'bundle.mjs');
-fs.writeFileSync(file, built.outputFiles[0].text);
-const lib = await import(pathToFileURL(file).href);
-fs.rmSync(dir, { recursive: true, force: true });
+const lib = await loadTestModule(`
+  export * from './src/data/folders';
+  export { collectionPaint, chipBlue, chipGreen } from './src/components/Chip/collectionPaint';
+  export { CHATS } from './src/data/chats';
+  export { LIBRARY, TASK_LIBRARY } from './src/data/library';
+`, { 'process.env.NODE_ENV': '"production"' });
 
 const { FOLDER_NAME_MAX, NEW_FOLDER_NAME, cleanFolderName, getFolder, getFolders, createFolder, isFreshFolder, discardUntouchedFolder } = lib;
 const { renameFolder, setFolderItems, removeFromFolder, toggleFolderMuted, moveFolderSection, deleteFolder } = lib;

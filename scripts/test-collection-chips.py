@@ -1,18 +1,12 @@
 """После npm run build: pip install playwright && playwright install chromium
 Запуск: python scripts/test-collection-chips.py. Использует только локальную сборку.
 """
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from shutil import which
-from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-
-class StaticFiles(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from browser_server import serve_dist
 
 
 def check_reorder_exit(page):
@@ -456,12 +450,7 @@ def check_media_tabs(page, base):
 
 
 if __name__ == '__main__':
-    dist = Path(__file__).resolve().parents[1] / 'dist'
-    if not (dist / 'index.html').exists():
-        raise SystemExit('Сначала выполните npm run build')
-    handler = partial(StaticFiles, directory=str(dist))
-    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True,
                                 reduced_motion='no-preference')
@@ -501,5 +490,4 @@ if __name__ == '__main__':
         check_media_tabs(page, f'http://127.0.0.1:{server.server_port}/#/')
         page.close()
         browser.close()
-        server.shutdown()
         print('Чипсы, настройки и выбор содержимого проверены в заданиях, тестах и чатах')

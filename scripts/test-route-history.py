@@ -1,16 +1,9 @@
 """Переходы по истории. Запуск после npm run build с Playwright и Chromium."""
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from shutil import which
-from threading import Thread
 
 from playwright.sync_api import sync_playwright, expect
 
-
-class Files(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from browser_server import serve_dist
 
 
 def check(page, base, reduced):
@@ -226,9 +219,7 @@ def check_tabbar(page, base, reduced):
 
 
 if __name__ == '__main__':
-    files = partial(Files, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
-    with ThreadingHTTPServer(('127.0.0.1', 0), files) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         for reduced in (True, False):
             page = browser.new_page(viewport={'width': 390, 'height': 844},
@@ -238,4 +229,3 @@ if __name__ == '__main__':
             print('OK', 'reduced' if reduced else 'motion')
             page.close()
         browser.close()
-        server.shutdown()

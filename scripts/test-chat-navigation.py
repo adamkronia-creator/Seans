@@ -1,18 +1,12 @@
 """После npm run build запустить python scripts/test-chat-navigation.py [путь к dist]."""
 from datetime import datetime
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from shutil import which
 import sys
-from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-
-class StaticFiles(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from browser_server import serve_dist
 
 
 HISTORY = """
@@ -289,8 +283,7 @@ def check_midnight(browser, base):
 
 if __name__ == '__main__':
     dist = sys.argv[1] if len(sys.argv) > 1 else str(Path(__file__).resolve().parents[1] / 'dist')
-    with ThreadingHTTPServer(('127.0.0.1', 0), partial(StaticFiles, directory=dist)) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve_dist(dist) as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         page = browser.new_page(viewport={'width': 1024, 'height': 1366}, reduced_motion='reduce')
         page.add_init_script(HISTORY)
@@ -307,5 +300,4 @@ if __name__ == '__main__':
         check_midnight(browser, f'http://127.0.0.1:{server.server_port}/#/')
         assert not errors, errors
         browser.close()
-        server.shutdown()
         print('Подгрузка истории, навигация с клавиатуры и карточка собеседника проверены')

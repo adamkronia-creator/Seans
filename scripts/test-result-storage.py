@@ -1,17 +1,10 @@
 """После npm run build запустить python3 scripts/test-result-storage.py с Playwright и Chromium."""
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from os import getenv
-from pathlib import Path
 from shutil import which
-from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-
-class StaticFiles(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from browser_server import serve_dist
 
 
 def action(page, label):
@@ -130,9 +123,7 @@ def check_tabs(context, base):
 
 
 if __name__ == '__main__':
-    files = partial(StaticFiles, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
-    with ThreadingHTTPServer(('127.0.0.1', 0), files) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=None if getenv('GITHUB_ACTIONS') else which('chromium'))
         context = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True,
                                       has_touch=True, reduced_motion='reduce')
@@ -141,5 +132,4 @@ if __name__ == '__main__':
         check_tabs(context, base)
         check_delivery(context, base)
         browser.close()
-        server.shutdown()
         print('OK — повтор после отказа записи, назначения из двух вкладок и отмена отправки')

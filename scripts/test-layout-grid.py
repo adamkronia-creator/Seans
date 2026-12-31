@@ -1,16 +1,9 @@
 """Размеры и безопасные зоны в обеих темах. Запуск после npm run build."""
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from shutil import which
-from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-
-class StaticFiles(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from browser_server import serve_dist
 
 
 def check_reading_sizes(page, base):
@@ -371,9 +364,7 @@ def check(page, base, theme):
 
 
 if __name__ == '__main__':
-    handler = partial(StaticFiles, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
-    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         for theme in ['light', 'night']:
             context = browser.new_context(reduced_motion='reduce', is_mobile=True, has_touch=True)
@@ -388,4 +379,3 @@ if __name__ == '__main__':
             check_list_sizes(lists.new_page(), base, theme)
             lists.close()
         browser.close()
-        server.shutdown()

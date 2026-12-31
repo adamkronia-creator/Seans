@@ -1,16 +1,9 @@
 """После npm run build запустить с Python Playwright и Chromium."""
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from shutil import which
-from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-
-class StaticFiles(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from browser_server import serve_dist
 
 
 def check_panorama(image):
@@ -288,9 +281,7 @@ def check_delivery(page, base, task):
 
 
 if __name__ == '__main__':
-    handler = partial(StaticFiles, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
-    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         for reduced in (False, True):
             for task in (False, True):
@@ -312,4 +303,3 @@ if __name__ == '__main__':
                 print('OK', 'task' if task else 'test', 'reduced' if reduced else 'motion')
         check_results(browser.new_page(viewport={'width': 320, 'height': 640}, reduced_motion='reduce'), base)
         browser.close()
-        server.shutdown()

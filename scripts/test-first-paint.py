@@ -1,18 +1,12 @@
 """После npm run build запустить python scripts/test-first-paint.py с Playwright и Chromium."""
 import asyncio
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from shutil import which
-from threading import Thread
 from urllib.parse import urlparse
 
 from playwright.async_api import async_playwright, expect
 
-
-class StaticFiles(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from browser_server import serve_dist
 
 
 async def hold(page, pattern):
@@ -157,9 +151,5 @@ async def main(url):
 
 
 if __name__ == '__main__':
-    dist = Path(__file__).resolve().parents[1] / 'dist'
-    handler = partial(StaticFiles, directory=str(dist))
-    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve_dist() as server:
         asyncio.run(main(f'http://127.0.0.1:{server.server_port}/#/'))
-        server.shutdown()

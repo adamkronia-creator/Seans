@@ -1,16 +1,9 @@
 """После npm run build запустить python scripts/test-emoji-packs.py с Playwright и Chromium."""
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from shutil import which
-from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-
-class StaticFiles(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from browser_server import serve_dist
 
 
 def check_packs(browser, base, theme, width):
@@ -583,9 +576,7 @@ def check_interactions(browser, base):
 
 
 if __name__ == '__main__':
-    handler = partial(StaticFiles, directory=Path(__file__).resolve().parents[1] / 'dist')
-    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         for theme, width in [('light', 390), ('night', 320)]:
             check_packs(browser, f'http://127.0.0.1:{server.server_port}/#/', theme, width)
@@ -597,4 +588,3 @@ if __name__ == '__main__':
         check_interactions(browser, base)
         print('Проверены удаление, поиск, история, фокус и компактная панель', flush=True)
         browser.close()
-        server.shutdown()

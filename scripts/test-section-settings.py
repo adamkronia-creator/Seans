@@ -1,16 +1,9 @@
 """Настройки трёх разделов. Запуск после npm run build с Python Playwright и Chromium."""
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from shutil import which
-from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-
-class StaticFiles(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from browser_server import serve_dist
 
 
 def check(page, base, night):
@@ -246,9 +239,7 @@ def check(page, base, night):
 
 
 if __name__ == '__main__':
-    handler = partial(StaticFiles, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
-    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         for width, night in ((320, True), (390, False)):
             context = browser.new_context(viewport={'width': width, 'height': 720}, reduced_motion='reduce')
@@ -257,5 +248,4 @@ if __name__ == '__main__':
             check(page, f'http://127.0.0.1:{server.server_port}/#/', night)
             context.close()
         browser.close()
-        server.shutdown()
         print('OK — вид каталогов, размер текста, приватность чатов и независимый сброс настроек')

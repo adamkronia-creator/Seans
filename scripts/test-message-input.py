@@ -1,16 +1,9 @@
 """После npm run build запустить python scripts/test-message-input.py с Playwright и Chromium."""
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from shutil import which
-from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-
-class StaticFiles(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from browser_server import serve_dist
 
 
 # Два способа показа клавиатуры на телефоне. Высоты задаются в CSS-пикселях.
@@ -904,9 +897,7 @@ def check_send_and_storage(browser, url):
 
 
 if __name__ == '__main__':
-    handler = partial(StaticFiles, directory=str(Path(__file__).resolve().parents[1] / 'dist'))
-    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         page = browser.new_page(viewport={'width': 360, 'height': 750}, has_touch=True, is_mobile=True)
         page.set_default_timeout(7000)
@@ -933,5 +924,4 @@ if __name__ == '__main__':
         check_send_and_storage(browser, page.url)
         assert not errors, errors
         browser.close()
-        server.shutdown()
         print('Ввод, клавиатура, эмодзи и вложения проверены')

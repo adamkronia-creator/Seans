@@ -1,17 +1,10 @@
 """Проверка светлого поиска на локальной сборке. Запуск после npm run build с Python Playwright и Chromium."""
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from itertools import product
-from pathlib import Path
 from shutil import which
-from threading import Thread
 
 from playwright.sync_api import expect, sync_playwright
 
-
-class StaticFiles(SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
+from browser_server import serve_dist
 
 
 def keyboard(page, height=None):
@@ -321,10 +314,7 @@ def check_search(page, url, reduced, kind):
 
 
 if __name__ == '__main__':
-    dist = Path(__file__).resolve().parents[1] / 'dist'
-    handler = partial(StaticFiles, directory=str(dist))
-    with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
-        Thread(target=server.serve_forever, daemon=True).start()
+    with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         devices = [(320, 480, True), (390, 844, False)]
         for kind, (width, height, reduced) in product(('task', 'test'), devices):
@@ -343,5 +333,4 @@ if __name__ == '__main__':
                 check_sticky_tabs(page, dialogs, dialogs.locator('.messages__rows'))
             page.close()
         browser.close()
-        server.shutdown()
         print('Библиотеки заданий и тестов и поиск проверены с анимациями и без них')
