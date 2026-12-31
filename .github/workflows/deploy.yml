@@ -35,6 +35,10 @@ jobs:
           python -m pip install playwright==1.56.0
           python -m playwright install --only-shell chromium
           python scripts/test-result-storage.py
+      - name: Check media, offline mode and download budgets
+        run: |
+          python scripts/test-optimized.py
+          python scripts/test-emoji-motion.py
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
