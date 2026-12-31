@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { stickerByValue } from '../../data/stickers';
 import { customEmoji } from '../../data/customEmoji';
 import { baseEmoji, supportsTone, tones, withTone } from '../../data/emojiVariants';
@@ -11,7 +11,6 @@ const PREVIEW_DELAY = 430;
 export interface Preview {
   value: string;
   holding: boolean;
-  below?: boolean;
 }
 export type ShowPreview = (preview?: Preview, origin?: HTMLButtonElement) => void;
 
@@ -38,9 +37,7 @@ export function StickerButton({ value, tabIndex, onFocus, onPick, setPreview }: 
   };
   useEffect(() => cancel, []);
   const peek = (tile: HTMLButtonElement) => {
-    const panel = tile.closest('.emoji-panel')!.getBoundingClientRect();
-    const below = tile.getBoundingClientRect().top < panel.top + panel.height / 2;
-    setPreview({ value: tile.dataset.emoji!, holding: true, below }, tile);
+    setPreview({ value: tile.dataset.emoji!, holding: true }, tile);
   };
   const show = (button: HTMLButtonElement) => {
     cancel();
@@ -101,12 +98,68 @@ export function StickerButton({ value, tabIndex, onFocus, onPick, setPreview }: 
   );
 }
 
+// Верхний слой не обрезается контейнером клавиатуры или прокруткой чата.
+// Пока палец на сетке, оставляем её доступной для elementFromPoint.
+function usePreviewPosition(holding: boolean) {
+  const peek = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const node = holding ? peek.current! : sheet.current!;
+    const panel = node.closest<HTMLElement>('.emoji-panel')!;
+    const composer = panel.closest('.composer-wrap')?.querySelector<HTMLElement>('.composer') ?? panel;
+    const dialog = sheet.current;
+    if (dialog) dialog.showModal();
+    else node.showPopover?.();
+
+    const viewport = window.visualViewport;
+    let frame = 0;
+    const place = () => {
+      const field = composer.getBoundingClientRect();
+      const bounds = panel.getBoundingClientRect();
+      const top = viewport?.offsetTop ?? 0;
+      // В альбомном режиме поле сообщения может уйти за край экрана.
+      // Тогда показываем миниатюру над строкой поиска.
+      const edge = holding && field.top - top < 96
+        ? panel.querySelector('.emoji-panel__tabs')!.getBoundingClientRect().bottom
+        : field.top;
+      node.style.setProperty('--anchor-y', edge + 'px');
+      node.style.setProperty('--anchor-x', (bounds.left + bounds.width / 2) + 'px');
+      node.style.setProperty('--room-above', Math.max(0, edge - top) + 'px');
+      node.style.setProperty('--panel-width', bounds.width + 'px');
+      node.toggleAttribute('data-compact', edge - top < 260);
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(place);
+    };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(composer);
+    observer.observe(panel);
+    viewport?.addEventListener('resize', schedule);
+    viewport?.addEventListener('scroll', schedule);
+    window.addEventListener('resize', schedule);
+    place();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      viewport?.removeEventListener('resize', schedule);
+      viewport?.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      dialog?.close();
+      if (holding && node.isConnected) node.hidePopover?.();
+    };
+  }, [holding]);
+  return { peek, sheet };
+}
+
 export function StickerPreview({ preview, title, close, pick }: {
   preview: Preview;
   title: string;
   close: () => void;
   pick: (value: string) => void;
 }) {
+  const { peek, sheet } = usePreviewPosition(preview.holding);
+  const drag = useRef<number>();
   const { favorites } = usePacks();
   const [value, setValue] = useState(preview.value);
   const item = customEmoji.get(value);
@@ -120,9 +173,34 @@ export function StickerPreview({ preview, title, close, pick }: {
     updatePacks({ favorites: next });
   };
   const art = item ? <StickerArt item={item} /> : <span className="sticker-preview__glyph">{value}</span>;
-  if (preview.holding) return <div className={preview.below ? 'sticker-peek sticker-peek--below' : 'sticker-peek'}>{art}<strong>{title}</strong></div>;
+  if (preview.holding) return (
+    <div ref={peek} {...{ popover: 'manual' }} className="sticker-peek">{art}<strong>{title}</strong></div>
+  );
   return (
-    <div className="sticker-preview" role="group" aria-label="Просмотр эмодзи">
+    <dialog ref={sheet} className="sticker-preview" aria-label="Просмотр эмодзи"
+      onCancel={e => { e.preventDefault(); close(); }}
+      onClick={e => {
+        if (e.target !== e.currentTarget) return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        if (e.clientY < rect.top || e.clientY > rect.bottom || e.clientX < rect.left || e.clientX > rect.right) close();
+      }}>
+      <div className="sticker-preview__handle" aria-hidden
+        onPointerDown={e => {
+          if (!e.isPrimary || e.button !== 0) return;
+          drag.current = e.clientY;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={e => {
+          if (drag.current === undefined || !e.isPrimary) return;
+          sheet.current!.style.translate = '0 ' + Math.max(0, e.clientY - drag.current) + 'px';
+        }}
+        onPointerUp={e => {
+          if (drag.current !== undefined && e.clientY - drag.current > 40) close();
+        }}
+        onLostPointerCapture={() => {
+          drag.current = undefined;
+          sheet.current?.style.removeProperty('translate');
+        }} />
       <button type="button" className="pack-icon" autoFocus aria-label="Закрыть просмотр" onClick={close}><Close /></button>
       {art}
       <strong>{title}</strong>
@@ -142,8 +220,13 @@ export function StickerPreview({ preview, title, close, pick }: {
         }}><Heart /> {saved ? 'В избранном' : 'В избранное'}</button>
         {saved && favorites.length > 1 && <button className="pack-icon" type="button" disabled={index === favorites.length - 1}
           aria-label="Переместить вправо" onClick={() => move(1)}>→</button>}
-        <button type="button" className="pack-action" onClick={() => pick(value)}>Вставить</button>
+        <button type="button" className="pack-action" onClick={() => {
+          // Перед вставкой редактор должен снова получить фокус.
+          sheet.current?.close();
+          close();
+          pick(value);
+        }}>Вставить</button>
       </div>
-    </div>
+    </dialog>
   );
 }

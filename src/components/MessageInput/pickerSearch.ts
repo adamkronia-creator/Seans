@@ -4,6 +4,7 @@ export function watchPickerSearch(input: HTMLInputElement) {
   const panel = input.closest<HTMLElement>('.emoji-panel')!;
   const host = panel.closest<HTMLElement>('.composer-wrap, .fp__emoji-panel, .tf-diary-emoji-picker')!;
   const header = host.closest('.chat')?.querySelector<HTMLElement>('.chat__header');
+  const composer = host.querySelector<HTMLElement>('.composer');
   const viewport = window.visualViewport;
   const keyboard = (navigator as Navigator & {
     virtualKeyboard?: EventTarget & { boundingRect: DOMRectReadOnly };
@@ -14,8 +15,13 @@ export function watchPickerSearch(input: HTMLInputElement) {
     const top = viewport?.offsetTop ?? 0;
     const rect = keyboard?.boundingRect;
     const bottom = Math.min(top + (viewport?.height ?? innerHeight), rect?.height ? rect.top : Infinity);
-    const ceiling = Math.max(top, header?.getBoundingClientRect().bottom ?? top);
-    // При поднятой клавиатуре сама панель может начинаться сразу под шапкой.
+    let ceiling = Math.max(top, header?.getBoundingClientRect().bottom ?? top);
+    if (composer) {
+      // Резервируем место для предпросмотра сразу при открытии поиска,
+      // чтобы при удержании плитка не смещалась из-под пальца.
+      const offset = panel.getBoundingClientRect().top - composer.getBoundingClientRect().top;
+      ceiling = Math.max(ceiling, Math.min(top + 128 + offset, bottom - 168));
+    }
     panel.style.setProperty('--picker-lift', '0px');
     panel.style.maxHeight = Math.max(0, bottom - ceiling) + 'px';
     const edge = panel.getBoundingClientRect().bottom + lift;
@@ -29,6 +35,7 @@ export function watchPickerSearch(input: HTMLInputElement) {
   const observer = new ResizeObserver(schedule);
   observer.observe(panel);
   if (header) observer.observe(header);
+  if (composer) observer.observe(composer);
   viewport?.addEventListener('resize', schedule);
   viewport?.addEventListener('scroll', schedule);
   keyboard?.addEventListener('geometrychange', schedule);

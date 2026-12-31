@@ -17,13 +17,18 @@ import { StickerArt, PauseArt } from './StickerArt';
 import { PackManager } from './PackManager';
 import Heart from '../../assets/icons/solar/heart.svg?react';
 import { StickerButton, StickerPreview, type Preview, type ShowPreview } from './StickerButton';
-import { IconSearch } from '../icons';
+import Calm from '../../assets/icons/solar/meditation-round.svg?react';
+import Support from '../../assets/icons/solar/shield-user.svg?react';
+import Journal from '../../assets/icons/solar/notebook.svg?react';
+import Calendar from '../../assets/icons/solar/calendar-date.svg?react';
+import Welcome from '../../assets/icons/solar/chat-round-dots.svg?react';
+import Pulse from '../../assets/icons/solar/pulse-2.svg?react';
 import { withTone } from '../../data/emojiVariants';
 import { readHistory, remember, rankedHistory, searchBoost } from './emojiHistory';
 import { EraseButton, eraseQuery } from './EraseButton';
 import './EmojiPanel.css';
 
-type GroupId = EmojiGroupId | EmojiPackId | 'recent' | 'favorites';
+type GroupId = EmojiGroupId | EmojiPackId | `session-${string}` | 'recent' | 'favorites';
 interface Section {
   id: GroupId;
   title: string;
@@ -96,15 +101,31 @@ function reveal(strip: HTMLElement, item: HTMLElement) {
   }
 }
 
-const themes = [
-  ['Поддержка', 'support growth proud anchor light healing rainbow summit umbrella progress'],
-  ['Спокойствие', 'pause relief sleep water candle music charge home balance'],
-  ['Эмоции', 'tears thoughts joy anger anxiety doubt shy tired relief proud release'],
-  ['Сопереживание', 'support listen privacy tears tissue hug umbrella'],
-  ['Практики', 'journal breath insight lotus stones shield stop key compass puzzle letter goal checklist explore mind change'],
-  ['Организация приёма', 'chair booking time video bell hourglass'],
-  ['Приветствие и завершение', 'chair talk video release thanks'],
-] as const;
+// Как и в системном каталоге, у каждого эмодзи одно место в ленте.
+// Поиск по ассоциациям при этом может находить его по нескольким темам.
+const sessionGroups: Section[] = ([
+  { id: 'session', title: 'Поддержка', tab: <Support />,
+    keys: 'support growth anchor light rainbow summit progress' },
+  { id: 'session-calm', title: 'Спокойствие', tab: <Calm />,
+    keys: 'pause relief sleep water candle music charge home balance' },
+  { id: 'session-feelings', title: 'Эмоции', tab: <Pulse />,
+    keys: 'thoughts joy anger anxiety doubt shy tired proud release' },
+  { id: 'session-empathy', title: 'Сопереживание', tab: <Heart />,
+    keys: 'listen privacy tears tissue hug healing umbrella' },
+  { id: 'session-practice', title: 'Практики', tab: <Journal />,
+    keys: 'journal breath insight lotus stones shield stop key compass puzzle letter goal checklist explore mind change' },
+  { id: 'session-booking', title: 'Организация приёма', tab: <Calendar />,
+    keys: 'booking time bell hourglass' },
+  { id: 'session-greeting', title: 'Приветствие и завершение', tab: <Welcome />,
+    keys: 'chair talk video thanks' },
+] as const).map(({ keys, ...group }) => {
+  const members = new Set(keys.split(' ').map(key => 'session/' + key));
+  const { emojis, items } = emojiPacks.session;
+  return {
+    ...group,
+    emojis: emojis.filter((_, i) => members.has(items[i].id)),
+  };
+});
 
 interface EmojiPanelProps {
   onPick: (emoji: string) => boolean | void;
@@ -235,7 +256,8 @@ const EmojiGrid = memo(function EmojiGrid({ emojis, active, onPick, setPreview, 
 
 type SearchIndex = typeof import('./emojiSearch');
 
-function EmojiList({ query, clear, searching, index, failed, ...gridProps }: GridProps & {
+function EmojiList({ query, clear, searching, index, failed, children, ...gridProps }: GridProps & {
+  children: ReactNode;
   query: string;
   clear: () => void;
   searching: boolean;
@@ -252,11 +274,6 @@ function EmojiList({ query, clear, searching, index, failed, ...gridProps }: Gri
     if (searching) setHistory(readHistory());
   }, [searching]);
   const [showEmpty, setShowEmpty] = useState(false);
-  const [theme, setTheme] = useState('');
-  const filtered = useMemo(() => {
-    const keys = new Set(theme.split(' '));
-    return emojiPacks.session.emojis.filter(value => keys.has(customEmoji.get(value)!.id.slice(8)));
-  }, [theme]);
   const boost = useMemo(() => searchBoost(history), [history]);
   const starred = useMemo(() => favorites.filter(value => withStickers || !stickerByValue.has(value)), [favorites, withStickers]);
   const extra = useMemo(() => starred.filter(value => stickerByValue.has(value)), [starred]);
@@ -279,7 +296,9 @@ function EmojiList({ query, clear, searching, index, failed, ...gridProps }: Gri
   const [current, setCurrent] = useState<GroupId>(first);
   const scroller = useRef<HTMLDivElement>(null);
   const pending = useRef<GroupId>();
-  const position = useRef({ id: current, offset: 0 });
+  const position = useRef<{ id: GroupId; offset: number }>();
+  const inSession = current.startsWith('session') && emoji.includes('session');
+  const focusTab = useRef(false);
   const [fast, setFast] = useState(false);
   const lastScroll = useRef({ y: 0, time: 0 });
   const settle = useRef<number>();
@@ -296,23 +315,27 @@ function EmojiList({ query, clear, searching, index, failed, ...gridProps }: Gri
 
   useLayoutEffect(() => {
     const strip = tabs.current;
-    const tab = strip?.querySelector<HTMLElement>('[aria-selected="true"]');
-    if (!strip || !tab) return;
-    strip.style.setProperty('--tab-x', tab.offsetLeft + 'px');
-    reveal(strip, tab);
+    const tab = strip?.querySelector<HTMLButtonElement>('[aria-selected="true"]');
+    const capsule = strip?.querySelector<HTMLElement>('.emoji-panel__categories');
+    if (!strip || !tab || !capsule) return;
+    if (focusTab.current) {
+      focusTab.current = false;
+      tab.focus({ preventScroll: true });
+    }
     const fade = () => {
-      strip.style.setProperty('--fade-left', strip.scrollLeft > 1 ? 'var(--space-4)' : '0%');
-      strip.style.setProperty('--fade-right', strip.scrollLeft + strip.clientWidth < strip.scrollWidth - 1 ? 'var(--space-4)' : '0%');
+      capsule.toggleAttribute('data-more', capsule.scrollLeft + capsule.clientWidth < capsule.scrollWidth - 1);
     };
-    strip.addEventListener('scroll', fade);
-    const resize = new ResizeObserver(() => {
+    const align = () => {
+      if (capsule.contains(tab)) reveal(capsule, tab);
+      reveal(strip, capsule.contains(tab) ? capsule : tab);
       fade();
-      strip.style.setProperty('--tab-x', tab.offsetLeft + 'px');
-      reveal(strip, tab);
-    });
-    resize.observe(strip);
+    };
+    align();
+    capsule.addEventListener('scroll', fade);
+    const resize = new ResizeObserver(align);
+    resize.observe(capsule);
     return () => {
-      strip.removeEventListener('scroll', fade);
+      capsule.removeEventListener('scroll', fade);
       resize.disconnect();
     };
   }, [current, emoji, favorites]);
@@ -332,9 +355,12 @@ function EmojiList({ query, clear, searching, index, failed, ...gridProps }: Gri
   const catalog = useMemo(() => tone ? system.map(group => ({
     ...group, emojis: group.emojis.map(value => withTone(value, tone)),
   })) : system, [tone]);
-  const categories: Section[] = [...shortcuts, ...catalog, ...bundles];
+  const categories: Section[] = [...shortcuts, ...catalog,
+    ...bundles.flatMap(pack => pack.id === 'session' ? sessionGroups : [pack])];
   const sections = hasRecent || showEmpty ? categories : categories.slice(1);
   const ids = categories.map(section => section.id);
+  const visibleTabs = [...shortcuts, ...(inSession ? catalog.slice(0, 1) : catalog),
+    ...bundles.flatMap(pack => pack.id === 'session' && inSession ? sessionGroups : [pack])];
 
   const section = (id: string) => scroller.current?.querySelector<HTMLElement>(`[data-group="${id}"]`) ?? null;
 
@@ -357,8 +383,8 @@ function EmojiList({ query, clear, searching, index, failed, ...gridProps }: Gri
     slide.current?.cancel();
     box.scrollTo({ top: id === 'recent' ? 0 : target.offsetTop, behavior: 'instant' });
     pending.current = undefined;
-    const previous = position.current.id;
-    position.current = { id, offset: 0 };
+    const previous = position.current?.id ?? first;
+    position.current = id === 'recent' ? undefined : { id, offset: 0 };
     lastScroll.current.time = 0;
     if (id !== previous && !reducedMotion()) {
       const dx = ids.indexOf(id) > ids.indexOf(previous) ? 24 : -24;
@@ -372,36 +398,38 @@ function EmojiList({ query, clear, searching, index, failed, ...gridProps }: Gri
   useLayoutEffect(() => {
     const box = scroller.current!;
     if (query) {
+      position.current = undefined;
       box.scrollTop = 0;
       return;
     }
     if (pending.current) return jump(pending.current);
-    const { id, offset } = position.current;
+    const { id, offset } = position.current ?? { id: first, offset: 0 };
     const target = section(id);
-    box.scrollTop = target ? target.offsetTop + offset : 0;
+    box.scrollTop = position.current && target ? target.offsetTop + offset : 0;
     setCurrent(target ? id : first);
-  }, [query, recent, emoji, searching, theme]);
+  }, [query, recent, emoji, searching]);
 
   useLayoutEffect(() => {
     if (!query && pending.current) jump(pending.current);
   }, [current]);
 
   const navigateTab = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const tabs = visibleTabs.map(tab => tab.id);
     let next: number;
     switch (event.key) {
-      case 'ArrowLeft': next = (index + ids.length - 1) % ids.length; break;
-      case 'ArrowRight': next = (index + 1) % ids.length; break;
+      case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+      case 'ArrowRight': next = (index + 1) % tabs.length; break;
       case 'Home': next = 0; break;
-      case 'End': next = ids.length - 1; break;
+      case 'End': next = tabs.length - 1; break;
       case 'ArrowDown':
         event.preventDefault();
-        section(ids[index])?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus();
+        section(tabs[index])?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus();
         return;
       default: return;
     }
     event.preventDefault();
-    go(ids[next]);
-    tabs.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus({ preventScroll: true });
+    focusTab.current = tabs[next] !== current;
+    go(tabs[next]);
   };
 
   // Подсветка вкладки: последняя категория, чей заголовок уже дошёл до верха прокрутки
@@ -422,7 +450,8 @@ function EmojiList({ query, clear, searching, index, failed, ...gridProps }: Gri
       if (el.offsetTop > top) break;
       found = el.dataset.group as GroupId;
     }
-    position.current = { id: found, offset: box.scrollTop - (section(found)?.offsetTop ?? 0) };
+    position.current = box.scrollTop > 0
+      ? { id: found, offset: box.scrollTop - (section(found)?.offsetTop ?? 0) } : undefined;
     if (found !== current) setCurrent(found);
   };
 
@@ -434,7 +463,7 @@ function EmojiList({ query, clear, searching, index, failed, ...gridProps }: Gri
       id={keyboardNavigation ? `${uid}-tab-${id}` : undefined}
       aria-controls={keyboardNavigation && !query && (id !== 'recent' || hasRecent || showEmpty) ? `${uid}-panel-${id}` : undefined}
       tabIndex={keyboardNavigation ? (current === id ? 0 : -1) : undefined}
-      onKeyDown={keyboardNavigation ? e => navigateTab(e, ids.indexOf(id)) : undefined}
+      onKeyDown={keyboardNavigation ? e => navigateTab(e, visibleTabs.findIndex(tab => tab.id === id)) : undefined}
       aria-selected={current === id}
       aria-label={title}
       title={title}
@@ -445,12 +474,22 @@ function EmojiList({ query, clear, searching, index, failed, ...gridProps }: Gri
     </button>
   );
 
+  const capsule = (items: Section[], name: string) => (
+    <div key={name} className="emoji-panel__categories" role="presentation" data-pack={name}>
+      {items.map(renderTab)}
+    </div>
+  );
+
   return (
     <>
       <div ref={tabs} className="emoji-panel__tabs" role="tablist" aria-label={withStickers ? 'Категории эмодзи и стикеров' : 'Категории эмодзи'}>
-        {categories.map(renderTab)}
+        {shortcuts.map(renderTab)}
+        {inSession ? renderTab(catalog[0]) : capsule(catalog, 'system')}
+        {bundles.map(pack => pack.id === 'session' && inSession
+          ? capsule(sessionGroups, 'session') : renderTab(pack))}
       </div>
       <div ref={scroller} className="emoji-panel__scroll" onScroll={onScroll}>
+        {children}
         <PauseArt.Provider value={fast || paused}>
           {query ? (
             <div className="emoji-panel__results">
@@ -463,19 +502,10 @@ function EmojiList({ query, clear, searching, index, failed, ...gridProps }: Gri
             <section key={id} className="emoji-panel__group" data-group={id} aria-label={title}
               id={keyboardNavigation ? `${uid}-panel-${id}` : undefined}
               role={keyboardNavigation ? 'tabpanel' : undefined}
-              aria-labelledby={keyboardNavigation ? `${uid}-tab-${id}` : undefined}>
+              aria-labelledby={keyboardNavigation && visibleTabs.some(tab => tab.id === id) ? `${uid}-tab-${id}` : undefined}>
               <h3 className="emoji-panel__title">{title}</h3>
-              {id === 'session' && <select aria-label="Тема набора" value={theme} onChange={event => {
-                setTheme(event.target.value);
-                go('session');
-              }}>
-                <option value="">Все темы</option>
-                {themes.map(([label, ids]) => <option key={label} value={ids}>{label}</option>)}
-              </select>}
               {id === 'recent' && !hasRecent && <p className="emoji-panel__empty" role="status">Пока нет недавних эмодзи{withStickers && ' и стикеров'}</p>}
-              {!!emojis?.length && <EmojiGrid emojis={id === 'session' && theme
-                ? filtered
-                : emojis} active={current === id} {...gridProps} />}
+              {!!emojis?.length && <EmojiGrid emojis={emojis} active={current === id} {...gridProps} />}
             </section>
           ))}
         </PauseArt.Provider>
@@ -486,7 +516,6 @@ function EmojiList({ query, clear, searching, index, failed, ...gridProps }: Gri
 
 export function EmojiPanel({ onPick, keyboardNavigation = true, withStickers, onErase, onClose, hidden, canErase }: EmojiPanelProps) {
   const gestures = usePickerGesture();
-  const [searching, setSearching] = useState(false);
   const [index, setIndex] = useState<SearchIndex>();
   const [failed, setFailed] = useState(false);
   const [background, setBackground] = useState(document.hidden);
@@ -512,6 +541,7 @@ export function EmojiPanel({ onPick, keyboardNavigation = true, withStickers, on
     target?.focus({ preventScroll: true });
   }, [preview]);
   const query = search.trim();
+  const searching = focused || !!search;
 
   const nested = !!preview && !preview.holding || manager || searching;
   useLayoutEffect(() => focused && input.current ? watchPickerSearch(input.current) : undefined, [focused]);
@@ -520,8 +550,6 @@ export function EmojiPanel({ onPick, keyboardNavigation = true, withStickers, on
     input.current?.blur();
     setSearch('');
     setFocused(false);
-    setSearching(false);
-    gestures.ref.current?.querySelector<HTMLButtonElement>('.emoji-panel__find')?.focus({ preventScroll: true });
   };
   const back = () => {
     if (preview) setPreview(undefined);
@@ -589,7 +617,7 @@ export function EmojiPanel({ onPick, keyboardNavigation = true, withStickers, on
   const placeholder = withStickers ? 'Поиск эмодзи и стикеров' : 'Поиск эмодзи';
   const searchRow = (
     <div className="emoji-panel__search">
-      <SearchField inline autoFocus inputRef={input} value={search} onChange={setSearch} placeholder={placeholder}
+      <SearchField inline inputRef={input} value={search} onChange={setSearch} placeholder={placeholder}
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
         onDismiss={searching ? clear : undefined}
         onKeyDown={e => {
@@ -615,12 +643,9 @@ export function EmojiPanel({ onPick, keyboardNavigation = true, withStickers, on
         }}>
         <button type="button" className="pack-icon emoji-panel__settings" aria-haspopup="dialog"
           aria-label={withStickers ? 'Настроить эмодзи и стикеры' : 'Настроить эмодзи'} onClick={manage}><Settings /></button>
-        <button type="button" className="pack-icon emoji-panel__find" aria-label={placeholder}
-          aria-expanded={searching} onClick={() => searching ? clear() : setSearching(true)}><IconSearch /></button>
-        {searching && searchRow}
         <PauseArt.Provider value={background || !!hidden || manager || !!preview && !preview.holding}>
           <EmojiList query={query} clear={clear} searching={searching} index={index} failed={failed}
-            onPick={pick} keyboardNavigation={keyboardNavigation} withStickers={withStickers} setPreview={show} />
+            onPick={pick} keyboardNavigation={keyboardNavigation} withStickers={withStickers} setPreview={show}>{searchRow}</EmojiList>
         </PauseArt.Provider>
         {(onErase || searching) && <EraseButton key={String(searching)} disabled={searching ? !search : !canErase}
           erase={() => searching ? input.current && eraseQuery(input.current, setSearch) : onErase?.()} />}
