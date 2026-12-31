@@ -7,7 +7,7 @@ import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { useToast } from '../../components/Toast/useToast';
 import { nameOf } from '../../data/contacts';
 import { LINK_LIMITS, LINK_TERMS, dayText, leftText, linkNote, linkTitle, whenText } from '../../data/groupFormat';
-import { createLink, deleteLink, editLink, isLinkAlive, resetPrimaryLink, revokeLink, shortUrl, useGroup, type InviteLink } from '../../data/groups';
+import { createLink, deleteLink, editLink, isLinkAlive, revokeLink, shortUrl, useGroup, type InviteLink } from '../../data/groups';
 import { goBack, navigate, navigateOver } from '../../router';
 import { gPath } from './shared';
 
@@ -38,16 +38,14 @@ export function GroupLinksPage({ chatId }: { chatId: string }) {
   const info = useGroup(chatId);
   const [toast, say] = useToast();
   const tools = useLinkTools(info, say);
-  const [resetting, setResetting] = useState(false);
   const back = () => goBack(gPath(chatId, 'edit'));
   if (!info) return <SubPage title="Ссылки" onBack={back}>{null}</SubPage>;
-  const channel = info.kind === 'channel';
   const primary = info.links.find((l) => l.primary && !l.revoked);
   const extra = info.links.filter((l) => !l.primary && isLinkAlive(l));
   const spent = info.links.filter((l) => !l.primary && !isLinkAlive(l));
   const open = (l: InviteLink) => navigate(gPath(chatId, `link/${l.id}`));
   return (
-    <SubPage title="Ссылки-приглашения" subtitle={info.name} onBack={back} toast={toast} swipe={!tools.open && !resetting}>
+    <SubPage title="Ссылки-приглашения" subtitle={info.name} onBack={back} toast={toast} swipe={!tools.open}>
       {info.isPublic && (
         <Card heading="Публичный адрес" hint="Адрес не меняется: по нему канал или общий чат находит поиск.">
           <Row icon={<IconGlobal />} title={`@${info.username}`} note={shortUrl(targetOfPublic(info).url)} end={<CopyIcon />} onClick={() => tools.copy(targetOfPublic(info).url)} />
@@ -58,7 +56,7 @@ export function GroupLinksPage({ chatId }: { chatId: string }) {
         <Card heading="Основная ссылка">
           <Row icon={<IconLinkRound />} title={shortUrl(targetOfLink(primary).url)} note={linkNote(primary)} onClick={() => tools.copy(targetOfLink(primary).url)} />
           <LinkActions target={targetOfLink(primary)} title={info.name} tools={tools} />
-          <Row tone="danger" icon={<IconRestart />} title="Сбросить" onClick={() => setResetting(true)} />
+          <Row tone="danger" icon={<IconRestart />} title="Сбросить" onClick={tools.requestReset} />
         </Card>
       )}
       <Card heading="Дополнительные ссылки" hint="Можно делать отдельные ссылки со сроком, лимитом или заявками на вход.">
@@ -73,19 +71,6 @@ export function GroupLinksPage({ chatId }: { chatId: string }) {
             <Row key={l.id} tall icon={<IconCloseCircle />} title={linkTitle(l)} note={l.revoked ? 'Отозвана' : l.expiresAt && l.expiresAt <= Date.now() ? 'Срок истёк' : 'Лимит исчерпан'} chevron onClick={() => open(l)} />
           ))}
         </Card>
-      )}
-      {resetting && (
-        <RemoveSheet
-          title="Сбросить ссылку?"
-          text={`Прежняя ссылка перестанет работать, а вместо неё появится новая. Те, кто уже ${channel ? 'подписан' : 'в общем чате'}, останутся.`}
-          confirm="Сбросить"
-          onClose={() => setResetting(false)}
-          onConfirm={() => {
-            setResetting(false);
-            resetPrimaryLink(chatId);
-            say('Ссылка сброшена, создана новая');
-          }}
-        />
       )}
       {tools.node}
     </SubPage>

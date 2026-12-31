@@ -1,9 +1,10 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import qrcode from 'qrcode-generator';
 import { sendMessage } from '../../data/chatStore';
-import { inviteUrl, publicUrl, shortUrl, type GroupInfo, type InviteLink } from '../../data/groups';
+import { resetPrimaryLink, inviteUrl, publicUrl, shortUrl, type GroupInfo, type InviteLink } from '../../data/groups';
 import { copyText } from '../../utils/clipboard';
 import { ForwardSheet } from '../ForwardSheet/ForwardSheet';
+import { RemoveSheet } from '../Profile/ProfileSheets';
 import { Frame } from '../Frame/Frame';
 
 /*
@@ -65,6 +66,7 @@ export const targetOfPublic = (g: GroupInfo): LinkTarget => ({ url: publicUrl(g.
 
 /** Действия над ссылкой для страницы: копировать, отправить в чат (окно выбора чатов), показать QR-код */
 export function useLinkTools(group: GroupInfo | undefined, say: (text: string) => void) {
+  const [resetting, setResetting] = useState(false);
   const [sharing, setSharing] = useState<LinkTarget | null>(null);
   const [qr, setQr] = useState<{ title: string; url: string } | null>(null);
   const channel = group?.kind === 'channel';
@@ -73,6 +75,19 @@ export function useLinkTools(group: GroupInfo | undefined, say: (text: string) =
 
   const node: ReactNode = (
     <>
+      {resetting && group && (
+        <RemoveSheet
+          title="Сбросить ссылку?"
+          text={`Прежняя ссылка перестанет работать, а вместо неё появится новая. Те, кто уже ${channel ? 'подписан' : 'в общем чате'}, останутся.`}
+          confirm="Сбросить"
+          onClose={() => setResetting(false)}
+          onConfirm={() => {
+            setResetting(false);
+            resetPrimaryLink(group.chatId);
+            say('Ссылка сброшена, создана новая');
+          }}
+        />
+      )}
       {sharing && group && (
         <ForwardSheet
           onClose={() => setSharing(null)}
@@ -90,10 +105,11 @@ export function useLinkTools(group: GroupInfo | undefined, say: (text: string) =
 
   return {
     copy,
+    requestReset: () => setResetting(true),
     share: (target: LinkTarget) => setSharing(target),
     showQr: (url: string, title: string) => setQr({ url, title }),
     /** Окно открыто: свайп «назад» на странице в это время выключен */
-    open: sharing !== null || qr !== null,
+    open: resetting || sharing !== null || qr !== null,
     node,
   };
 }

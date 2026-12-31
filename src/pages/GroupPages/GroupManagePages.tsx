@@ -20,7 +20,6 @@ import {
 } from '../../components/GroupUi/GroupIcons';
 import IconComment from '../../assets/icons/solar/chat-round-dots.svg?react';
 import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
-import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { LeaveSheet } from '../../components/GroupUi/GroupSheets';
 import { targetOfLink, useLinkTools } from '../../components/GroupUi/LinkTools';
 import { Badge } from '../../components/Badge/Badge';
@@ -43,7 +42,6 @@ import {
   leaveGroup,
   myRole,
   newCode,
-  resetPrimaryLink,
   shortUrl,
   setPermissions,
   setSetting,
@@ -236,7 +234,6 @@ export function GroupTypePage({ chatId }: { chatId: string }) {
   const [isPublic, setPublic] = useState(info?.isPublic ?? false);
   const [username, setUsername] = useState(info?.username ?? '');
   const [approval, setApproval] = useState(info?.joinApproval ?? false);
-  const [resetting, setResetting] = useState(false);
   const tools = useLinkTools(info, say);
   if (!info) return <SubPage title="Тип" onBack={() => goBack(gPath(chatId, 'edit'))}>{null}</SubPage>;
 
@@ -257,7 +254,7 @@ export function GroupTypePage({ chatId }: { chatId: string }) {
       subtitle="Выбор формата"
       onBack={() => goBack(gPath(chatId, 'edit'))}
       toast={toast}
-      swipe={!tools.open && !resetting}
+      swipe={!tools.open}
       footer={{ label: 'Сохранить', disabled: !dirty || !valid, onClick: save }}
     >
       <Card heading={channel ? 'Тип канала' : 'Формат общего чата'}>
@@ -309,7 +306,7 @@ export function GroupTypePage({ chatId }: { chatId: string }) {
             <div className="gu-invite">
               <div className="gu-invite__box">
                 <span className="gu-invite__url">{shortUrl(targetOfLink(primary).url)}</span>
-                <button type="button" className="gu-invite__more" aria-label="Сбросить ссылку" onClick={() => setResetting(true)}>
+                <button type="button" className="gu-invite__more" aria-label="Сбросить ссылку" onClick={tools.requestReset}>
                   <IconDotsV />
                 </button>
               </div>
@@ -326,19 +323,6 @@ export function GroupTypePage({ chatId }: { chatId: string }) {
             </div>
           </Card>
         )
-      )}
-      {resetting && (
-        <RemoveSheet
-          title="Сбросить ссылку?"
-          text={`Прежняя ссылка перестанет работать, а вместо неё появится новая. Те, кто уже ${channel ? 'подписан' : 'в общем чате'}, останутся.`}
-          confirm="Сбросить"
-          onClose={() => setResetting(false)}
-          onConfirm={() => {
-            setResetting(false);
-            resetPrimaryLink(chatId);
-            say('Ссылка сброшена, создана новая');
-          }}
-        />
       )}
       {tools.node}
     </SubPage>
