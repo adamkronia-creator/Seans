@@ -24,7 +24,7 @@ export function relativeLuminance(r: number, g: number, b: number): number {
   return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 }
 
-export const prefersDarkInk = (luminance: number): boolean => luminance >= Math.sqrt(0.05 * 1.05) - 0.05;
+const prefersDarkInk = (luminance: number): boolean => luminance >= Math.sqrt(0.05 * 1.05) - 0.05;
 
 const contrastInk = new Map<string, string>();
 

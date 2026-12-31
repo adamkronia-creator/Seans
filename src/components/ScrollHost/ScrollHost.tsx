@@ -4,7 +4,7 @@ import { reducedMotion } from '../../utils/swipe';
 import './ScrollHost.css';
 
 /** Кнопка появляется, когда до конца страницы больше этого числа пикселей (как «к последним сообщениям» в чате) */
-export const SHOW_FROM = 240;
+const SHOW_FROM = 240;
 
 /**
  * Прокручиваемый блок с кнопкой «вниз», как в переписке: если страница объемная и конец далеко, внизу справа
@@ -69,7 +69,7 @@ export function ScrollHost({ className, children, anchorEnd = false, resetKey }:
   );
 }
 
-export function ScrollDownButton({ far, onClick, label = 'В конец страницы' }: {
+function ScrollDownButton({ far, onClick, label = 'В конец страницы' }: {
   far: boolean;
   onClick: () => void;
   label?: string;

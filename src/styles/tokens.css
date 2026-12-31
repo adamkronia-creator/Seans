@@ -76,7 +76,6 @@
   --color-darkred: color-mix(in srgb, var(--palette-red) 61%, var(--palette-black));     /* пятый уровень шкал: тяжёлая степень (тёмный производный от красного) */       /* Кофе с молоком */
 
   /* Те же цвета для текста на бумаге (≥ 5:1): пастель годится для заливок и точек, но не для букв */
-  --color-green-text: color-mix(in srgb, var(--palette-green) 63%, var(--palette-black));
   --color-orange-text: color-mix(in srgb, var(--palette-red) 73%, var(--palette-black));
   --color-red-text: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
 
@@ -193,10 +192,8 @@
   --size-badge: var(--space-6);           /* кружок со счётчиком непрочитанных */
   --size-icon: 24px;
   --size-icon-sm: var(--space-4);
-  --size-tab: 56px;             /* высота нижней панели разделов без безопасной зоны */
   --size-search-h: var(--space-12);
   --size-chip-h: 32px;
-  --size-bar-h: 48px;           /* строка заголовка экрана */
 }
 
 @media (min-resolution: 2dppx) {

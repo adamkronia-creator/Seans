@@ -15,7 +15,6 @@ export { default as IconQr } from '../../assets/icons/solar/qr-code.svg?react';
 export { default as IconRestart } from '../../assets/icons/solar/restart.svg?react';
 export { default as IconShieldKey } from '../../assets/icons/solar/shield-keyhole.svg?react';
 export { default as IconShieldUser } from '../../assets/icons/solar/shield-user.svg?react';
-export { default as IconStation } from '../../assets/icons/solar/station.svg?react';
 export { default as IconUserBlock } from '../../assets/icons/solar/user-block-rounded.svg?react';
 export { default as IconUserCheck } from '../../assets/icons/solar/user-check-rounded.svg?react';
 export { default as IconUserCross } from '../../assets/icons/solar/user-cross-rounded.svg?react';
@@ -32,8 +31,6 @@ export { default as IconHistory } from '../../assets/icons/solar/history.svg?rea
 export { default as IconSmile } from '../../assets/icons/solar/smile-circle.svg?react';
 export { default as IconBellLine } from '../../assets/icons/solar/bell.svg?react';
 export { default as IconBellOffLine } from '../../assets/icons/solar/bell-off.svg?react';
-export { default as IconPlusLine } from '../../assets/icons/solar/add.svg?react';
-export { default as IconClockLine } from '../../assets/icons/solar/clock-circle.svg?react';
 export { default as IconDotsV } from '../../assets/icons/solar/menu-dots-vertical.svg?react';
 export { default as IconChat } from '../../assets/icons/solar/chat-round-dots.svg?react';
 export { default as IconCloseLine } from '../../assets/icons/solar/close.svg?react';

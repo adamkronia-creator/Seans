@@ -5,7 +5,7 @@ import { emojiByStickerId, isSingleEmoji, type EmojiPackId } from './customEmoji
 
 export const packOrder: readonly EmojiPackId[] = ['session', 'clovlets'];
 
-export interface PackSettings {
+interface PackSettings {
   emoji: EmojiPackId[];
   recent: string[];
   favorites: string[];

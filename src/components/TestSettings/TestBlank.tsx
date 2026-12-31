@@ -42,7 +42,7 @@ function ruleText(rule: string, task: boolean) {
 }
 
 /** Инструкция бланка: обычные абзацы без номеров и лишних отступов */
-export function BlankRules({ rules, task = false }: { rules: string[]; task?: boolean }) {
+function BlankRules({ rules, task = false }: { rules: string[]; task?: boolean }) {
   return (
     <div className={task ? 'blank-rules task-prose' : 'blank-rules'}>
       {rules.map((rule, index) => (

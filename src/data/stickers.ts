@@ -14,7 +14,7 @@ export function cssArt(src: string) {
 
 // Текстовое представление стикера — один знак с постоянным селектором
 // варианта. Идентификатор и значение не зависят от порядка в наборе.
-export type InlineSticker = Sticker & { value: string };
+type InlineSticker = Sticker & { value: string };
 
 const clovlets: InlineSticker[] = [
   ['love', 'Любовь', '❤'], ['cat', 'Котик', '🐱'], ['tea', 'Чай', '🍵'], ['sprout', 'Росток', '🌱'],
@@ -65,6 +65,5 @@ export const stickerPacks = {
   noto: { title: 'Живые эмоции', items: noto },
   bananamoji: { title: 'Пиксельные друзья', items: bananamoji },
 };
-export type StickerPackId = keyof typeof stickerPacks;
 export const stickers = new Map(Object.values(stickerPacks).flatMap(pack => pack.items.map(item => [item.id, item])));
 export const stickerByValue = new Map(Array.from(stickers.values(), item => [item.value, item]));

@@ -102,10 +102,6 @@
   white-space: nowrap;
 }
 
-.task-pass-header__back + .task-pass-header__heading {
-  grid-column: span 2;
-}
-
 .test-feed__bar .test-pass__bar {
   position: absolute;
   inset: auto 0 0;

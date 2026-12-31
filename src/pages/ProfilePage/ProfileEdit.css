@@ -9,17 +9,6 @@
 }
 
 /* Верхняя панель вложенного экрана: «назад» слева, заголовок, справа «Готово» */
-.pe__header {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: calc(var(--size-bar) + var(--safe-top));
-  padding: calc(var(--space-2) + var(--safe-top)) var(--space-2) var(--space-2);
-  border-bottom: var(--hairline) solid var(--color-divider);
-  background: var(--color-bg-panel);
-}
-
 .pe__back {
   display: flex;
   flex-shrink: 0;
@@ -30,36 +19,7 @@
   font-size: var(--size-icon);
 }
 
-.pe__title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-lg);
-  letter-spacing: var(--letter-spacing-title);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* Полосы во всю ширину, между ними щель фона 8; подписи и пояснения между полосами держат поля 16 */
-.pe__scroll {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--band-gap);
-  min-height: 0;
-  padding: var(--band-gap) 0 calc(var(--space-6) + var(--safe-bottom));
-  overflow-y: auto;
-}
-
-.pe__card {
-  flex-shrink: 0;
-  overflow: hidden;
-  border-top: var(--hairline) solid var(--color-border);
-  background: var(--color-bg-panel);
-}
-
 .pe__scroll > :first-child {
   border-top: 0;
 }

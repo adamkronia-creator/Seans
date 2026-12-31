@@ -60,7 +60,7 @@ export function currentAssignment(chat: string, fallback: Message) {
   return change ? change.message : fallback;
 }
 
-export const journalConflict = 'Запись изменена в другой вкладке. Скопируйте свои правки и обновите страницу.';
+const journalConflict = 'Запись изменена в другой вкладке. Скопируйте свои правки и обновите страницу.';
 export const journalFailure = 'Не удалось сохранить запись. Проверьте свободное место и повторите попытку.';
 
 // Пока запись редактируется, слот содержит черновик. Завершение заменяет

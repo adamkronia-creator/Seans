@@ -45,7 +45,7 @@ interface EditSheetProps {
 }
 
 /** Плавно сворачиваемый блок: высота анимируется от 0 до содержимого */
-export function Collapse({ open, children }: { open: boolean; children: React.ReactNode }) {
+function Collapse({ open, children }: { open: boolean; children: React.ReactNode }) {
   return (
     <div className={`sheet__collapse${open ? ' sheet__collapse--open' : ''}`} aria-hidden={!open}>
       <div className="sheet__collapse-inner">{children}</div>

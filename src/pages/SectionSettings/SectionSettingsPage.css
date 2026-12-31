@@ -1,7 +1,6 @@
 .prefs {
   --prefs-page: color-mix(in srgb, var(--text-link) 3%, var(--bg-subtle));
   --prefs-panel: var(--bg-raised);
-  --prefs-line: var(--border-subtle);
   --prefs-tint: color-mix(in srgb, var(--text-link) 9%, var(--prefs-panel));
   --controls-outline: none;
   flex: 1;

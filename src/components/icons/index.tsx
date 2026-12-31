@@ -28,9 +28,6 @@ export { default as IconCaseEdit } from '../../assets/icons/solar/pen.svg?react'
 // История взаимодействия
 export { default as IconChevron } from '../../assets/icons/solar/alt-arrow-right.svg?react';
 
-// Раздел «Психологические тесты»
-export { default as IconHeartRed } from '../../assets/icons/library/heart-red.svg?react';
-
 // Настройки теста
 export { default as IconTestMic } from '../../assets/icons/solar/microphone.svg?react';
 export { default as IconTestChevron } from '../../assets/icons/solar/alt-arrow-right.svg?react';

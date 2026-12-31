@@ -23,7 +23,7 @@ import { normalize } from '../../utils/ruText';
 import { SELF_ID } from '../../data/chats';
 
 /** Сколько заполняется обводка кнопки: пока она идёт, отправку можно отменить */
-export const SEND_MS = 3000;
+const SEND_MS = 3000;
 
 type State = 'idle' | 'sending' | 'sent';
 

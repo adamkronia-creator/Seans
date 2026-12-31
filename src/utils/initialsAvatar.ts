@@ -15,7 +15,7 @@ export const AVATAR_GRADIENTS: Array<[string, string]> = [
 ];
 
 /** Число 0…6 из строки: устойчиво, без зависимости от порядка создания */
-export function colorIndex(seed: string): number {
+function colorIndex(seed: string): number {
   let hash = 0;
   for (let i = 0; i < seed.length; i += 1) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
   return hash % AVATAR_GRADIENTS.length;

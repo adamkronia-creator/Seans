@@ -12,7 +12,7 @@ import { Frame } from '../Frame/Frame';
  */
 
 /** QR-код ссылки: чёрные модули на белом, поле в два модуля (по стандарту — четыре, но на телефоне и два читаются) */
-export function QrCode({ text }: { text: string }) {
+function QrCode({ text }: { text: string }) {
   const { size, path } = useMemo(() => {
     const qr = qrcode(0, 'M');
     qr.addData(text);

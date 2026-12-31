@@ -483,7 +483,7 @@ export function sortedMembers(g: GroupInfo): Member[] {
 
 // ---------------------------------------------------------------- адрес (@имя)
 
-export type UsernameStatus = 'empty' | 'short' | 'long' | 'invalid' | 'taken' | 'free';
+type UsernameStatus = 'empty' | 'short' | 'long' | 'invalid' | 'taken' | 'free';
 const USERNAME = /^[a-z][a-z0-9_]*$/i;
 
 /** Можно ли занять адрес: 5–32 знака, латиница, цифры и «_», первая буква; не занят другой группой, каналом или человеком */
@@ -696,7 +696,7 @@ export function setAdmin(chatId: string, id: string, rights: AdminRights | null,
 
 // ---------------------------------------------------------------- ссылки-приглашения
 
-export interface LinkOptions {
+interface LinkOptions {
   name: string;
   expiresAt?: number;
   limit?: number;
@@ -740,7 +740,7 @@ export const isLinkAlive = (l: InviteLink): boolean => !l.revoked && !(l.expires
 // ---------------------------------------------------------------- вступление
 
 export type JoinStatus = 'ok' | 'invalid' | 'expired' | 'full' | 'banned';
-export interface JoinTarget {
+interface JoinTarget {
   status: JoinStatus;
   group?: GroupInfo;
   link?: InviteLink;

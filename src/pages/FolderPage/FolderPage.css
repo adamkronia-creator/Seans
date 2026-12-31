@@ -8,17 +8,6 @@
 }
 
 /* Верхняя панель: «назад», название папки, справа «Готово» */
-.fp__header {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: calc(var(--size-bar) + var(--safe-top));
-  padding: calc(var(--space-2) + var(--safe-top)) var(--space-2) var(--space-2);
-  border-bottom: var(--hairline) solid var(--color-divider);
-  background: var(--color-bg-panel);
-}
-
 .fp__back {
   display: flex;
   flex-shrink: 0;
@@ -27,18 +16,6 @@
   width: var(--size-control);
   height: var(--size-control);
   font-size: var(--size-icon);
-}
-
-.fp__title {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-lg);
-  letter-spacing: var(--letter-spacing-title);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .fp__done {
@@ -51,24 +28,7 @@
   line-height: var(--line-height-md);
 }
 
-.fp__scroll {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--band-gap);
-  min-height: 0;
-  padding: var(--band-gap) 0 calc(var(--space-6) + var(--safe-bottom));
-  overflow-y: auto;
-}
-
 /* Раздел во всю ширину: с тонкой линией сверху (у первого её нет: над ним линия шапки) */
-.fp__card {
-  flex-shrink: 0;
-  overflow: hidden;
-  border-top: var(--hairline) solid var(--color-border);
-  background: var(--color-bg-panel);
-}
-
 .fp__scroll > :first-child:where(:not([data-search-empty])) {
   border-top: 0;
 }

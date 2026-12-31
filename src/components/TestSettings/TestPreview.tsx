@@ -44,7 +44,7 @@ interface TestPreviewProps extends Completion {
  * Ответы здесь никуда не сохраняются. При слепом тестировании название и значок теста скрыты.
  */
 /** Сколько первых вопросов показывает предпросмотр в окне: остальные устроены так же */
-export const PREVIEW_QUESTIONS = 5;
+const PREVIEW_QUESTIONS = 5;
 
 export function TestPreview({ test, blank: fullBlank, blind, result, completionText, duration, message = '', screen, onClose }: TestPreviewProps) {
   const blank = screen ? { ...fullBlank, questions: fullBlank.questions.slice(0, PREVIEW_QUESTIONS) } : fullBlank;

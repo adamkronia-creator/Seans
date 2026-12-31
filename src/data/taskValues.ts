@@ -33,7 +33,7 @@ export const TASK_SCALE_LOW = 'Совсем нет';
 export const TASK_SCALE_HIGH = 'Максимальная оценка';
 
 export type ChoiceField = Extract<TaskField, { kind: 'choice' }>;
-export type TextField = Extract<TaskField, { kind: 'text' }>;
+type TextField = Extract<TaskField, { kind: 'text' }>;
 export type ListField = Extract<TaskField, { kind: 'list' }>;
 export type EntriesField = Extract<TaskField, { kind: 'entries' }>;
 

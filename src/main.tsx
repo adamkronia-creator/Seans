@@ -9,6 +9,7 @@ import './styles/global.css';
 import './styles/motion.css';
 import './styles/micro.css';
 import './styles/press.css';
+import './styles/settings-page.css';
 import App from './App';
 import './styles/theme.css';
 import './styles/typography.css';

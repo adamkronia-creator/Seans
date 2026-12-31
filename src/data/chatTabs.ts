@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 export type CaseKind = 'notes' | 'info';
 export type StandardTab = 'messages' | 'tests' | 'tasks' | CaseKind | 'library';
 export type SectionId = StandardTab | `extra-${string}`;
-export const DEFAULT_TABS: StandardTab[] = ['messages', 'tests', 'tasks', 'notes', 'info', 'library'];
+const DEFAULT_TABS: StandardTab[] = ['messages', 'tests', 'tasks', 'notes', 'info', 'library'];
 export const ALWAYS_SHOWN = 'messages';
 export const NOTE_LINES = [1, 2, 3, 5, 'full'] as const;
 export interface TabOptions {
@@ -55,7 +55,7 @@ function load(chatId: string): TabsState {
   } catch { return { order: DEFAULT_TABS, hidden: [], options: {} }; }
 }
 
-export function readChatTabs(chatId: string) {
+function readChatTabs(chatId: string) {
   if (!cache.has(chatId)) cache.set(chatId, load(chatId));
   return cache.get(chatId)!;
 }

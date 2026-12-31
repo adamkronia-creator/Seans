@@ -3,7 +3,7 @@ import { SettingsSwitch } from './SettingsPanels';
 import { JOURNAL_PERIODS, journalDays, limitText, PERMANENT_LIMITS } from '../../data/taskValues';
 import { SettingChoice } from './SettingChoice';
 
-export interface TaskSchedule {
+interface TaskSchedule {
   permanent: boolean;
   limit: number;
   days: number;

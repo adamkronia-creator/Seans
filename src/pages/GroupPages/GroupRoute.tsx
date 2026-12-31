@@ -31,7 +31,7 @@ export function groupParentOf(chatId: string, sub: string): string {
 }
 
 /** Есть ли у человека право открыть этот раздел */
-export function groupAllowed(sub: string, g: GroupInfo): boolean {
+function groupAllowed(sub: string, g: GroupInfo): boolean {
   const role = myRole(g);
   if (!role) return false;
   const staff = role !== 'member';

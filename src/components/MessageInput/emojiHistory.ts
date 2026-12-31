@@ -18,7 +18,7 @@ export function readHistory(): Usage[] {
   } catch { return fallback; }
 }
 
-export function usageScore(item: Usage, now: number) {
+function usageScore(item: Usage, now: number) {
   const ageDays = Math.max(0, now - item.time) / 86400000;
   return (1 + Math.log2(item.count)) / (1 + ageDays / 7);
 }

@@ -20,7 +20,7 @@ export interface ProfileField {
   value: string;
 }
 
-export interface PhotoComment {
+interface PhotoComment {
   id: string;
   text: string;
   at: number;
