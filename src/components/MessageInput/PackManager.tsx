@@ -137,7 +137,7 @@ export function PackManager({ back, detail, open }: ManagerProps) {
             return (
               <div className="pack-row" key={id}>
                 <button type="button" className="pack-row__info" aria-haspopup="dialog" onClick={() => open(id)}>
-                  <span className="pack-row__cover" aria-hidden><EmojiRenderer item={pack.items[0]} /></span>
+                  <span className="pack-row__cover" aria-hidden><EmojiRenderer item={pack.items[0]} still /></span>
                   <span className="pack-row__label"><strong>{pack.title}</strong><span>{count(id)}</span></span>
                 </button>
                 <Switch checked={emoji.includes(id)} label={'Показывать ' + pack.title} onChange={() => toggle(id)} />

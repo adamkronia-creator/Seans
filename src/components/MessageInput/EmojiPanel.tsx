@@ -253,7 +253,7 @@ function EmojiList({ query, clear, searching, index, failed, children, ...gridPr
     ...(starred.length ? [{ id: 'favorites' as const, title: 'Избранное', tab: <Heart />, emojis: starred }] : []),
   ];
   const bundles = emoji.map(id => ({
-    id, title: emojiPacks[id].title, tab: <EmojiRenderer item={emojiPacks[id].items[0]} />,
+    id, title: emojiPacks[id].title, tab: <EmojiRenderer item={emojiPacks[id].items[0]} still />,
   }));
   const catalog = useMemo(() => tone ? system.map(group => ({
     ...group, emojis: group.emojis.map(value => withTone(value, tone)),

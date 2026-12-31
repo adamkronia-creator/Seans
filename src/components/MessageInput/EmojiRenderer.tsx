@@ -64,12 +64,13 @@ function VectorCanvas({ src }: { src: string }) {
 export function EmojiRenderer(props: ({ value: string; glyphClass?: string } | { item: Emoji }) & {
   className?: string;
   label?: string;
+  still?: boolean;
 }) {
   const item = 'item' in props ? props.item : customEmoji.get(props.value);
   if (!item) return 'value' in props && (props.glyphClass
     ? <span className={props.glyphClass}>{props.value}</span> : props.value);
   const { label = item.title, className = 'emoji-art' } = props;
-  if (item.animated) return <AnimatedEmoji item={item} label={label} className={className} />;
-  return <img alt={label} className={className} src={item.src} draggable={false} loading="lazy"
+  if (item.animated && !props.still) return <AnimatedEmoji item={item} label={label} className={className} />;
+  return <img alt={label} className={className} src={item.preview} draggable={false} loading="lazy"
     decoding="async" />;
 }
