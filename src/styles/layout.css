@@ -23,7 +23,6 @@
 }
 
 /* Мягкая тень повторяет цвет значка. */
-:root[data-bg='white'] :is(.ct__action-icon, .profile-portrait__row .profile__side-btn, .profile-portrait__camera),
 .task-pin,
 :is(.library-page, .library-match) .task-heart.is-filled,
 .material-icon {
@@ -140,6 +139,10 @@
   gap: var(--header-gap);
   min-height: 0;
   padding: var(--header-top) var(--page-gutter) var(--header-bottom);
+}
+
+[data-pm] .ct--contact .ct__bar {
+  height: var(--header-h);
 }
 
 [data-pm] :is(.fp__header:not(.ct__bar), .pe__header) {

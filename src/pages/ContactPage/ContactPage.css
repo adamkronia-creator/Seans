@@ -1,5 +1,5 @@
 /* Профиль собеседника: на каркасе экрана «Настроить папку» (.fp).
-   Для групп и пользовательского фона фото на всю ширину; снизу оно растворяется в фоне: светлая дымка при тёмном тексте и тёмная при белом (data-ink), на ней имя и статус. */
+   Для групп фото на всю ширину; снизу оно растворяется в фоне: светлая дымка при тёмном тексте и тёмная при белом (data-ink), на ней имя и статус. */
 [data-pm] .ct--contact {
   --ct-scroll-bottom: var(--scroll-bottom-tabbar);
   --toast-bottom: calc(var(--scroll-bottom-tabbar) + var(--space-4));
@@ -420,21 +420,54 @@
   border-radius: 0;
 }
 
-[data-pm] .ct--contact :is(.ct__action, .ct__card, .ct__personal, .ct__list) {
+[data-pm] .ct--contact :is(.ct__card, .ct__personal, .ct__list) {
   border: 0;
-  box-shadow: var(--surface-inset), var(--glass-shadow-panel);
+  border-radius: var(--radius-sheet);
+  background: var(--profile-surface);
+  box-shadow: none;
+  overflow: hidden;
 }
 
 [data-pm] .ct--contact .ct__personal > .profile__card {
-  border: 0;
+  background: transparent;
   box-shadow: none;
+}
+
+.ct--contact :is(.ct__label, .ct__status) { color: var(--m3-muted); }
+.ct--contact .ct__row-icon { color: var(--m3-primary); }
+
+/* «Чат» — основное действие. Отступ между соседними кнопками остаётся видимым при нажатии. */
+[data-pm] .ct--contact .ct__actions {
+  gap: var(--space-1);
+}
+
+[data-pm] .ct--contact .ct__action {
+  height: auto;
+  min-height: calc(var(--size-touch) + var(--space-4));
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+  background: var(--m3-tint);
+  color: var(--m3-primary);
+  font: var(--type-meta);
+  font-weight: var(--font-weight-medium);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  transition: none;
+
+  &:first-child { border-radius: var(--radius-sheet) var(--radius-sm) var(--radius-sm) var(--radius-sheet); }
+  &:last-child { border-radius: var(--radius-sm) var(--radius-sheet) var(--radius-sheet) var(--radius-sm); }
+  &[data-tile='chat'] { background: var(--m3-primary); color: var(--m3-on-primary); }
+  &[aria-pressed='false'] { background: var(--bg-subtle); color: var(--m3-muted); }
+  &[data-pressed] { border-radius: var(--radius-sheet); }
+  &:focus-visible { outline-offset: calc(-1 * var(--space-1)); outline-color: currentColor; }
 }
 
 .ct--contact .ct__list {
   margin: 0 var(--space-4) var(--space-2);
 }
 
-/* Светлая карточка собеседника. Геометрия колонки и фон как на экране создания. */
+/* Карточка собеседника без обоев. Геометрия колонки и фон как на экране создания. */
 :root[data-bg='white'] [data-pm] .ct--contact {
   &::before { content: none; }
   .test-wallpaper:empty::after { opacity: .07; }
@@ -475,6 +508,19 @@
     }
   }
 
+  .ct__scroll {
+    width: min(100%, var(--document-width));
+    align-self: center;
+  }
+}
+
+/* При прокрутке портрет и имя сворачиваются в шапку на любом фоне. */
+[data-pm] .ct--contact {
+  .ct__bar[data-compact] {
+    background: var(--bg-raised);
+    box-shadow: inset 0 calc(-1 * var(--hairline)) var(--surface-edge);
+  }
+
   .ct__controls:not([data-compact]) .ct__compact { visibility: hidden; }
 
   .ct__compact {
@@ -493,8 +539,6 @@
   .ct__scroll {
     --portrait-size: calc(2 * var(--size-avatar));
     --portrait-top: calc(var(--safe-top) + var(--size-control));
-    width: min(100%, var(--document-width));
-    align-self: center;
     scroll-padding-top: var(--header-h);
     scrollbar-width: none;
     container-type: inline-size;
@@ -511,8 +555,8 @@
       position: absolute;
       z-index: -1;
       inset: 0;
-      border-radius: var(--radius-lg);
-      background: var(--bg-raised);
+      border-radius: var(--radius-sheet);
+      background: var(--profile-surface);
       transition: inset var(--portrait-motion);
     }
   }
@@ -528,6 +572,7 @@
     width: 100%;
     height: min(100cqw, max(46svh, var(--portrait-top) + var(--size-bar) + var(--portrait-size) + var(--space-12)));
     overflow: hidden;
+    border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
     background: var(--bg-subtle);
     transition: width var(--portrait-motion), height var(--portrait-motion),
       border-radius var(--portrait-motion), box-shadow var(--portrait-motion);
@@ -590,45 +635,17 @@
     &:has([data-tile='history']) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 
-  .ct__action {
-    gap: var(--space-1);
-    height: auto;
-    font: var(--type-help);
-    font-weight: var(--font-weight-medium);
-    color: var(--text-primary);
-    background: none;
-    box-shadow: none;
-
-    &:not(:focus-visible) { outline: none; }
-
-    &[data-tile='chat'] { --icon-from: #50c8ff; --icon-to: #1762ef; }
-    &[data-tile='profile'] { --icon-from: #36dca8; --icon-to: #008d91; }
-    &[data-tile='history'] { --icon-from: #ff9a76; --icon-to: #fa3561; }
-    &[data-tile='mute'] {
-      --bell-from: #cd83ff;
-      --bell-to: #6542e8;
-      --icon-from: var(--bell-from);
-      --icon-to: var(--bell-to);
-    }
-    &[aria-pressed='false'] {
-      --icon-from: var(--text-icon);
-      --icon-to: var(--text-secondary);
-      color: var(--text-secondary);
-    }
-  }
-
-  .ct__action-icon svg {
-    color: var(--palette-white);
-    font-size: var(--size-icon-lg);
-  }
-
   .ct__body {
     min-height: calc(100% - var(--portrait-top) - var(--portrait-size) - var(--details-height, 0px));
     padding-inline: var(--page-gutter);
   }
 
-  :is(.ct__card, .ct__personal, .ct__list) { box-shadow: var(--surface-inset); }
+  @container (width < 360px) {
+    .ct__actions { width: calc(100% - 2 * var(--page-gutter)); }
+  }
+}
 
+:root[data-bg='white'] [data-pm] .ct--contact {
   .ct__item {
     padding: var(--row-pad-y) var(--prose-inset);
     --icon-from: #50c8ff;
@@ -658,7 +675,6 @@
   .ct__text { gap: var(--list-copy-gap); }
   .ct__label { font: var(--type-list-preview); }
   .ct__value { font-weight: var(--font-weight-medium); }
-  .ct__row-icon { color: var(--text-icon); }
 
   .ct__personal .profile__card { padding-top: var(--prose-inset); }
 
@@ -681,8 +697,6 @@
 
   @container (width < 360px) {
     .ptabs--compact > .chip { padding-inline: var(--space-1); }
-    .ct__actions { width: calc(100% - 2 * var(--page-gutter)); }
-    .ct__action { gap: var(--space-2); font: var(--type-meta); }
   }
 
   /* Как в каталоге заданий — три квадратные плитки от края до края. */
@@ -732,7 +746,7 @@
 
   :is(.ct__list, .empty-state) {
     margin-inline: var(--page-gutter);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-sheet);
     background: var(--bg-raised);
   }
 }

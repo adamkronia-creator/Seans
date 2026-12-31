@@ -255,6 +255,47 @@ def check_contact(browser, url):
     page.close()
 
 
+def check_profile_actions(browser, base):
+    for theme in ['light', 'night']:
+        page = browser.new_page(viewport={'width': 320, 'height': 720}, is_mobile=True,
+                                has_touch=True, reduced_motion='reduce')
+        page.add_init_script(f"localStorage.setItem('seans-theme', '{theme}')")
+        page.goto(base + 'profile/')
+        top = page.locator('.screen[data-layer=top]')
+        expect(top.get_by_role('button', name='Добавить поле «Телефон»')).to_be_visible()
+        top.get_by_role('button', name='Добавить обложку').tap()
+        sheet = page.get_by_role('dialog', name='Обложка')
+        expect(sheet.get_by_role('button', name='Загрузить фото')).to_be_visible()
+        sheet.get_by_role('button', name='Закрыть', exact=True).tap()
+        expect(sheet).to_be_hidden()
+
+        page.goto(base + 'chat/maxim/contact')
+        scroll = top.locator('.ct__scroll')
+        photo = top.locator('.ct__avatar')
+        compact = top.locator('.ct__compact')
+        expect(photo).to_have_css('width', '320px')
+        expect(top.locator('.ct__controls')).to_have_css('height', '56px')
+        sound = top.get_by_role('button', name='Звук', exact=True)
+        sound.tap()
+        expect(sound).to_have_attribute('aria-pressed', 'false')
+        expect(sound).to_have_text('Без звука')
+        assert scroll.evaluate('el => el.scrollWidth === el.clientWidth')
+        sound.tap()
+        expect(sound).to_have_attribute('aria-pressed', 'true')
+
+        scroll.evaluate('el => el.scrollTop = 64')
+        expect(photo).to_have_css('width', '96px')
+        scroll.evaluate('el => el.scrollTop = el.scrollHeight')
+        expect(compact).to_be_visible()
+        expect(compact.locator('strong')).to_have_text(top.locator('.ct__name').text_content())
+        scroll.evaluate('el => el.scrollTop = 0')
+        expect(compact).to_be_hidden()
+        expect(photo).to_have_css('width', '320px')
+        photo.tap()
+        expect(top.locator('.person .profile__name')).to_be_visible()
+        page.close()
+
+
 def check_client_activity(browser, base):
     page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
                             reduced_motion='reduce')
@@ -342,6 +383,7 @@ if __name__ == '__main__':
         check_messages(page)
         check_emoji(page)
         check_contact(browser, f'http://127.0.0.1:{server.server_port}/#/chat/maxim')
+        check_profile_actions(browser, f'http://127.0.0.1:{server.server_port}/#/')
         check_client_activity(browser, f'http://127.0.0.1:{server.server_port}/#/')
         check_midnight(browser, f'http://127.0.0.1:{server.server_port}/#/')
         assert not errors, errors

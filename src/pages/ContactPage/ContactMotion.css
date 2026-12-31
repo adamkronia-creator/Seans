@@ -74,36 +74,18 @@ html[data-transition='contact-close']::view-transition-image-pair(contact-photo)
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-bg='white'] [data-pm] .ct--contact {
+  [data-pm] .ct--contact .ct__action {
+    transition: color var(--dur-quick) ease, background-color var(--dur-quick) ease,
+      border-radius var(--dur-quick) ease;
+  }
+
+  [data-pm] .ct--contact {
     .ct__controls {
       transition: box-shadow var(--dur-quick) ease-out;
       &[data-compact] { transition-property: background-color, box-shadow; }
     }
 
     .ct__summary { --portrait-motion: 250ms var(--collapse-ease); }
-
-    .ct__action {
-      transition: color var(--dur-quick) ease;
-    }
-
-    /* Два слоя позволяют плавно сменить градиент, в том числе при повторном нажатии. */
-    .ct__action[data-tile='mute'] .ct__action-icon {
-      position: relative;
-      background: linear-gradient(135deg, var(--text-icon), var(--text-secondary));
-      transition: filter var(--dur-base) ease;
-
-      &::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        background: linear-gradient(135deg, var(--bell-from), var(--bell-to));
-        transition: opacity var(--dur-base) ease;
-      }
-      svg { position: relative; }
-    }
-
-    .ct__action[aria-pressed='false'] .ct__action-icon::before { opacity: 0; }
 
     .ct__row--tap {
       transition: background-color var(--dur-quick) ease;

@@ -88,7 +88,7 @@
   backdrop-filter: var(--controls-blur);
 }
 
-[data-pm] :is(.ct .ct__bar .fp__back, .profile :is(.profile__qr-btn, .profile__menu-btn, .profile__side-btn, .profile__card-button)):not(:focus-visible),
+[data-pm] .ct:not(.ct--contact) .ct__bar .fp__back:not(:focus-visible),
 [data-pm] .chip-menu.chip-menu--chat {
   border: 0;
   outline: var(--controls-outline);

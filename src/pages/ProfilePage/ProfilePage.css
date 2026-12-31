@@ -36,61 +36,10 @@
   background: linear-gradient(var(--color-accent-soft), var(--color-accent-soft)) var(--color-bg-panel);
 }
 
-.profile__cover-hit {
-  position: absolute;
-  inset: 0;
-  --press-scale: 1;
-}
-
 .profile__cover-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-/* Обложки нет: спокойная подсказка по центру, вся область нажимается */
-.profile__cover-empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  height: 100%;
-  padding-top: var(--safe-top);
-  color: var(--color-accent);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  line-height: var(--line-height-sm);
-}
-
-.profile__cover-empty svg {
-  font-size: var(--size-icon);
-}
-
-/* Кружки с камерой: менять фото — отдельное действие от просмотра */
-.profile__badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-full);
-  color: var(--color-accent-on);
-}
-
-/* Область нажатия 48 при видимом круге 32 */
-.profile__badge--avatar::after {
-  content: '';
-  position: absolute;
-  inset: calc(var(--space-2) * -1);
-}
-
-.profile__badge--avatar {
-  position: absolute;
-  right: calc(var(--space-1) * -1); /* вровень с внешним краем кольца аватара 4 */
-  bottom: calc(var(--space-1) * -1);
-  width: var(--space-8);
-  height: var(--space-8);
-  border: 2px solid var(--color-bg-panel);
-  background: var(--accent-gradient-badge);
-  font-size: 16px;
 }
 
 /* ---------- Шапка: аватар, имя, сводка ---------- */
@@ -158,33 +107,36 @@
   font-size: 16px;
 }
 
-/* Сводка: три равные ячейки, между ними тонкие линии */
+/* Три части сводки образуют одну группу. */
 .profile__stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-divider);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin-top: var(--block-gap);
+  border-radius: var(--radius-sheet);
+  overflow: hidden;
 }
 
 .profile__stat {
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--m3-tint);
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 .profile__stat strong {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-xl);
-  letter-spacing: var(--letter-spacing-display);
+  color: var(--m3-primary);
+  font: var(--type-title);
   font-variant-numeric: tabular-nums;
 }
 
 .profile__stat span {
-  color: var(--color-text-caption);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-xs);
+  color: var(--text-primary);
+  font: var(--type-meta);
 }
 
 /* ---------- Полосы ---------- */
@@ -363,8 +315,21 @@
   line-height: var(--line-height-sm);
 }
 
-/* ——— Профиль в стиле «Диалогов» (data-pm): фон-сцена, обложка, стеклянные карточки, Inter, закруглённые плитки ———
-   Блоки — отдельные карточки с полями 16 (как карточки вкладок чата); конец страницы оставляет место под плавающую нижнюю капсулу. */
+/* Сохраняем выбранные обои. У стандартного фона цвет соответствует ленте диалогов. */
+:root[data-bg='1'] [data-pm] :is(.profile, .ct--contact)::before {
+  background: var(--m3-page);
+  filter: none;
+  inset: 0;
+}
+
+[data-pm] :is(.profile, .ct--contact) {
+  --profile-surface: var(--bg-raised);
+}
+
+:root[data-bg='custom'] [data-pm] :is(.profile, .ct--contact) {
+  --profile-surface: color-mix(in srgb, var(--bg-raised) 92%, transparent);
+}
+
 [data-pm] .profile {
   --toast-bottom: var(--scroll-bottom-tabbar);
 }
@@ -378,23 +343,25 @@
 }
 
 [data-pm] .profile__top {
-  background: none;
+  position: relative;
+  background: transparent;
 }
 
-[data-pm] .profile__cover {
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: var(--glass-fill-panel);
+[data-pm] .profile__top .profile-portrait {
+  background: transparent;
+  container-type: inline-size;
 }
 
-[data-pm] .profile__cover-empty {
-  color: var(--text-link);
-  font: var(--type-label);
+[data-pm] :is(.profile__cover, .profile__top .profile-portrait__cover) {
+  overflow: hidden;
+  border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
+  background: var(--m3-tint);
 }
 
-[data-pm] .profile__badge--avatar {
-  border: 2px solid var(--glass-solid);
-  background: var(--accent-gradient-badge);
-  color: var(--action-primary-text);
+[data-pm] :is(.profile__top, .ct--contact .ct__bar) .fp__back {
+  border: 0;
+  background: var(--bg-raised);
+  color: var(--text-primary);
 }
 
 [data-pm] .profile__avatar {
@@ -418,33 +385,14 @@
   font: var(--type-body);
 }
 
-/* Сводка: стеклянная карточка из трёх ячеек */
-[data-pm] .profile__stats {
-  margin-top: var(--space-4);
-  padding: 0;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--glass-card);
-}
-
-[data-pm] .profile__stat {
-  padding: var(--space-2) 0;
-}
-
-/* Зазор до «Личной информации» тот же, что между блоками ниже: 16 */
 [data-pm] .profile__head {
   padding-bottom: 0;
+  text-align: center;
 }
 
-[data-pm] .profile__stat strong {
-  color: var(--text-primary);
-  font: var(--type-title);
-  letter-spacing: 0;
-}
-
-[data-pm] .profile__stat span {
-  color: var(--text-secondary);
-  font: var(--type-meta);
+.profile__city {
+  justify-content: center;
+  overflow-wrap: anywhere;
 }
 
 [data-pm] .profile__card {
@@ -452,6 +400,12 @@
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   background: var(--glass-card);
+}
+
+[data-pm] .profile :is(.profile__card:not(.profile__card--joined), .profile__photos) {
+  border: 0;
+  border-radius: var(--radius-sheet);
+  background: var(--profile-surface);
 }
 
 [data-pm] .profile__card-head {
@@ -466,7 +420,6 @@
 }
 
 [data-pm] .profile__count,
-[data-pm] .profile__card-button,
 [data-pm] .profile__field-label {
   color: var(--text-secondary);
 }
@@ -504,8 +457,14 @@
 }
 
 [data-pm] .profile__card-head > .profile__card-button {
-  margin-block: calc(-1 * var(--space-2));
+  margin-block: calc((var(--line-height-name) - var(--size-touch)) / 2);
   flex: none;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  color: var(--m3-primary);
+  font-size: var(--size-icon-lg);
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle closest-side, var(--m3-tint) 80%, transparent 85%);
 }
 
 .profile__card > .profile__fields {
@@ -652,6 +611,25 @@
   touch-action: pan-y;
 }
 
+.profile__missing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--controls-gap);
+  flex: 1;
+  color: var(--m3-muted);
+  font: var(--type-body);
+  overflow-wrap: anywhere;
+
+  svg { flex: none; font-size: var(--size-icon-lg); color: var(--m3-primary); }
+}
+
+[data-pm] :is(.profile, .ct--contact) .profile-symbol {
+  color: var(--m3-primary);
+}
+
+[data-pm] .profile__field--icon { min-height: var(--size-touch); }
+
 /* Строки «Контактной» и «Общей информации» со значком слева, как в редактировании: значок по центру строки, подпись и значение рядом */
 .profile__field--icon {
   flex-direction: row;
@@ -709,26 +687,21 @@
 }
 
 
-/* По бокам от аватара: обложка слева, фон приложения справа; круги прозрачные, как панели, отступ от аватара 16, от обложки 8 */
-[data-pm] .profile__row {
-  gap: var(--space-4);
-}
-
 [data-pm] .profile__side-btn {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-control);
-  height: var(--size-control);
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-touch);
+  height: var(--size-touch);
   margin-top: var(--space-2);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-full);
-  background: var(--glass-card);
-  color: var(--text-primary);
+  border-radius: var(--radius-lg);
+  background: var(--m3-tint);
+  color: var(--m3-primary);
   font-size: var(--size-icon-lg);
 }
 
-[data-pm] .profile__side-btn:active {
-  background: var(--glass);
+[data-pm] .profile__side-btn[data-pressed] { border-radius: var(--radius-sheet); }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-pm] .profile__side-btn { transition: border-radius var(--dur-quick) ease; }
 }
