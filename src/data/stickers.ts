@@ -42,7 +42,7 @@ const noto: InlineSticker[] = [
   ['1f60c', 'Облегчение'], ['1f31e', 'Солнце'], ['1f64f', 'Спасибо'], ['2728', 'Искры'],
 ].map(([key, title]) => ({
   value: String.fromCodePoint(parseInt(key, 16), 0xE0103),
-  id: 'noto/' + key, title, src: './packs/noto/' + key + '.webp',
+  id: 'noto/' + key, title, src: './packs/noto/' + key + '.webp', stillSrc: './packs/noto/still/' + key + '.webp',
 }));
 
 const bananamoji: InlineSticker[] = [

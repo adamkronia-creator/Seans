@@ -421,8 +421,12 @@ def check_smaller_browser_window(page, update_keyboard):
     page.evaluate('keyboard(0)')
     assert controls(page) == resized
     page.get_by_role('tab', name='Флаги').tap()
-    last = page.locator('[data-group="flags"] .emoji-panel__item').last
-    last.scroll_into_view_if_needed()
+    # При прокрутке список заменяет строки за краем экрана.
+    # Прокручиваем весь раздел, затем выбираем последний флаг.
+    flags = page.locator('[data-group="flags"]')
+    flags.evaluate("el => el.scrollIntoView({block:'end'})")
+    last = flags.locator('.emoji-panel__item').last
+    expect(last).to_have_text('🏴󠁧󠁢󠁷󠁬󠁳󠁿')
     expect(last).to_be_in_viewport(ratio=1)
     emoji = last.inner_text()
     last.tap()

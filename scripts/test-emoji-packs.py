@@ -286,6 +286,164 @@ def check_packs(browser, base, theme, width):
     page.close()
 
 
+def check_editing(browser, base, white):
+    page = browser.new_page(viewport={'width': 390, 'height': 750}, has_touch=True, is_mobile=True)
+    page.set_default_timeout(7000)
+    if white:
+        page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
+    page.goto(base + 'chat/favorites')
+    field = page.get_by_role('textbox', name='Сообщение', exact=True)
+    panel = page.locator('.emoji-panel')
+    toggle = page.locator('.composer-wrap').filter(has=field).locator('.composer__emoji')
+    field.fill('АБ')
+    field.press('Home')
+    field.press('ArrowRight')
+    toggle.tap()
+    panel.get_by_role('tab', name='На приёме').tap()
+    items = panel.locator('[data-group="session"] button')
+    items.nth(0).tap()
+    items.nth(1).tap()
+    icons = field.locator('.composer__clovlet')
+    expect(icons).to_have_count(2)
+    expect(icons.nth(0)).to_have_accessible_name('Я рядом')
+    expect(icons.nth(1)).to_have_accessible_name('Приглашаю')
+    expect(panel).to_be_visible()
+    page.keyboard.press('Backspace')
+    expect(icons).to_have_count(1)
+    expect(icons).to_have_accessible_name('Я рядом')
+    panel.get_by_role('button', name='Удалить символ').tap()
+    expect(icons).to_have_count(0)
+    expect(field).to_have_text('АБ')
+    items.nth(1).tap()
+    page.get_by_role('button', name='Показать клавиатуру').tap()
+    expect(field).to_be_focused()
+    field.press('Backspace')
+    expect(icons).to_have_count(0)
+    expect(field).to_have_text('АБ')
+    field.press('Control+z')
+    expect(icons).to_have_count(1)
+    field.press('Home')
+    field.press('ArrowRight')
+    field.press('Delete')
+    expect(icons).to_have_count(0)
+    expect(field).to_have_text('АБ')
+    field.fill('')
+    toggle.tap()
+    panel.get_by_role('tab', name='На приёме').tap()
+    items.nth(0).tap()
+    page.get_by_role('button', name='Показать клавиатуру').tap()
+    # Экранная клавиатура без события keydown.
+    field.evaluate("""el => el.dispatchEvent(new InputEvent('beforeinput',
+        {bubbles: true, cancelable: true, inputType: 'deleteContentBackward'}))""")
+    expect(icons).to_have_count(0)
+    expect(field).to_have_text('')
+    toggle.tap()
+    panel.get_by_role('tab', name='На приёме').tap()
+    # Нажимаем по координатам, чтобы автопрокрутка Playwright во время
+    # анимации вкладки не сдвинула ленту к предыдущему набору.
+    first = items.first
+    first.evaluate('el => Promise.all(el.closest("section").getAnimations().map(a => a.finished))')
+    expect(first).to_be_in_viewport(ratio=1)
+    box = first.bounding_box()
+    page.touchscreen.tap(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2)
+    expect(icons).to_have_count(1)
+    page.get_by_role('button', name='Отправить', exact=True).tap()
+    expect(icons).to_have_count(0)
+    expect(field).to_have_text('')
+    expect(panel).to_be_visible()
+    expect(panel.get_by_role('tab', name='На приёме')).to_have_attribute('aria-selected', 'true')
+    page.close()
+
+
+def check_picker(browser, base):
+    page = browser.new_page(viewport={'width': 320, 'height': 568}, has_touch=True, is_mobile=True)
+    page.set_default_timeout(7000)
+    page.add_init_script("""localStorage.setItem('seans-bg-color', 'white');
+        localStorage.setItem('seans-theme', 'night');
+        localStorage.setItem('seans-emoji-packs', JSON.stringify({sticker:['clovlets','noto','bananamoji']}));
+        const vk = Object.assign(new EventTarget(), {overlaysContent:false, boundingRect:new DOMRect()});
+        Object.defineProperty(navigator, 'virtualKeyboard', {value:vk});""")
+    page.goto(base + 'chat/favorites')
+    page.locator('.composer__emoji').tap()
+    panel = page.locator('.emoji-panel')
+    search = panel.locator('input')
+
+    def button(name):
+        return panel.get_by_role('button', name=name, exact=True)
+
+    def usable(target):
+        expect(target).to_be_in_viewport(ratio=1)
+        assert target.evaluate("""el => {
+            const r = el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        }""")
+
+    panel.get_by_role('tab', name='Недавние').tap()
+    expect(panel.get_by_text('Пока нет недавних эмодзи и стикеров')).to_be_visible()
+    search.fill('а')
+    expect(panel.get_by_role('status')).to_have_text('Результаты поиска')
+    assert 0 < panel.locator('.emoji-panel__item').count() <= 96
+    assert panel.evaluate("""el => [...el.querySelectorAll('[aria-controls]')].every(
+        t => document.getElementById(t.getAttribute('aria-controls')))""")
+    search.press('ArrowDown')
+    items = panel.locator('.emoji-panel__item')
+    expect(items.first).to_be_focused()
+    page.keyboard.press('End')
+    expect(items.last).to_be_focused()
+    page.keyboard.press('Home')
+    expect(items.first).to_be_focused()
+    page.keyboard.press('ArrowUp')
+    expect(search).to_be_focused()
+    search.fill('поддержка')
+    button('На приёме · Я рядом').tap()
+    expect(panel).to_be_visible()
+    panel.get_by_role('tab', name='Недавние').tap()
+    expect(panel.locator('[data-group="recent"] img')).to_have_count(1)
+    button('Настроить эмодзи и стикеры').tap()
+    button('Удалить · На приёме').tap()
+    button('Назад к панели').tap()
+    expect(panel.locator('[data-group="recent"] img')).to_have_count(0)
+    search.fill('ужжж')
+    expect(panel.get_by_role('status')).to_have_text('Ничего не найдено')
+    search.fill('привет лиса')
+    fox = button('Вставить стикер · Лиса · привет')
+    expect(fox).to_have_count(1)
+    fox.focus()
+    page.keyboard.press('Space')
+    expect(button('Закрыть просмотр')).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(fox).to_be_focused()
+    fox.tap()
+    button('Очистить запрос').tap()
+    recent = panel.locator('[data-group="recent"]')
+    expect(recent.get_by_role('button', name='Вставить стикер · Лиса · привет')).to_be_visible()
+    button('Удалить символ').tap()
+    expect(page.locator('.composer__clovlet')).to_have_count(1)
+    panel.get_by_role('tab', name='Живые эмоции · стикеры').tap()
+    page.emulate_media(reduced_motion='reduce')
+    expect(panel.locator('[data-group="sticker-noto"] .sticker-grid img[src*="/still/"]')).to_have_count(12)
+    page.emulate_media(reduced_motion='no-preference')
+    expect(panel.locator('[data-group="sticker-noto"] .sticker-grid img[src*="/still/"]')).to_have_count(0)
+    page.set_viewport_size({'width': 568, 'height': 320})
+    panel.get_by_role('tab', name='Живые эмоции · стикеры').tap()
+    usable(panel.locator('[data-group="sticker-noto"] .sticker-grid button').first)
+    panel.get_by_role('tab', name='Смайлики и эмоции').tap()
+    usable(panel.locator('[data-group="smileys"] button').first)
+    panel.get_by_role('tab', name='Недавние').tap()
+    page.set_viewport_size({'width': 844, 'height': 390})
+    search.fill('лиса')
+    page.evaluate("""() => {
+        const vk = navigator.virtualKeyboard;
+        vk.boundingRect = new DOMRect(0, 170, innerWidth, 220);
+        vk.dispatchEvent(new Event('geometrychange'));
+    }""")
+    page.wait_for_function("document.querySelector('.emoji-panel').getBoundingClientRect().bottom <= 170")
+    usable(button('Настроить эмодзи и стикеры'))
+    usable(items.first)
+    assert items.first.evaluate('el => el.getBoundingClientRect().bottom <= 170')
+    page.close()
+
+
 if __name__ == '__main__':
     handler = partial(StaticFiles, directory=Path(__file__).resolve().parents[1] / 'dist')
     with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server, sync_playwright() as pw:
@@ -294,5 +452,10 @@ if __name__ == '__main__':
         for theme, width in [('light', 390), ('night', 320)]:
             check_packs(browser, f'http://127.0.0.1:{server.server_port}/#/', theme, width)
             print('Проверены эмодзи и стикеры', theme, width, flush=True)
+        base = f'http://127.0.0.1:{server.server_port}/#/'
+        check_editing(browser, base, True)
+        check_editing(browser, base, False)
+        check_picker(browser, base)
+        print('Проверены удаление, поиск, история, фокус и компактная панель', flush=True)
         browser.close()
         server.shutdown()

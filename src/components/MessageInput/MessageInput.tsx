@@ -1,3 +1,4 @@
+import { editorRange, selectAdjacentEmoji } from './emojiEditing';
 import { customEmojiNode } from '../../data/customEmoji';
 import { stickerByValue } from '../../data/stickers';
 import IconContents from '../../assets/icons/solar/list.svg?react';
@@ -240,7 +241,7 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
 
   // Изменение статуса доставки тоже перерисовывает чат. Фокус нужен
   // только при выборе другого сообщения, иначе он закроет эмодзи.
-  const replyKey = docked ? reply?.id : reply;
+  const replyKey = reply?.id;
   useLayoutEffect(() => {
     if (!reply || (docked && reply.edit)) return;
     inputRef.current?.focus({ preventScroll: docked });
@@ -290,9 +291,8 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
   const saveRange = () => {
     const sel = window.getSelection();
     const el = inputRef.current;
-    if (sel && sel.rangeCount > 0 && el?.contains(sel.anchorNode)) {
-      savedRange.current = sel.getRangeAt(0).cloneRange();
-    }
+    const range = sel && el && editorRange(sel, el);
+    if (range) savedRange.current = range;
   };
 
   const resumeTyping = () => {
@@ -340,10 +340,7 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
     savedRange.current = null;
     // После отправки сохраняем выбранный способ ввода. Принудительный
     // focus снова открывает клавиатуру, даже если пользователь её скрыл.
-    if (!docked) {
-      inputRef.current?.focus();
-      if (emojiOpen) setPanel(false);
-    }
+    if (!docked && !emojiOpen) inputRef.current?.focus();
   };
 
   // Обычный Enter создаёт абзац и в чате, и в заметках.
@@ -354,54 +351,85 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
     }
   };
 
-  // Эмодзи вставляется в место курсора (в конец, если курсора ещё не было)
-  const insertText = useCallback((fragment: string) => {
+  // Возвращаем курсор в редактор только на время нативной операции.
+  // Сохранённое выделение используется и для ввода, и для удаления с панели.
+  const editAtCaret = useCallback((action: 'insert' | 'delete' | 'forwardDelete', fragment = '') => {
     const el = inputRef.current;
-    if (!el) return;
-    const icon = customEmojiNode(fragment);
-    // После отправки курсор может оказаться перед пустым абзацем. Вставляем внутрь него, чтобы панель не выросла на строку.
-    const saved = docked && !readText() ? null : savedRange.current;
-    const range = saved && el.contains(saved.commonAncestorContainer) ? saved : endOfInput(el);
-    // Нативная операция объединяет края выделенных абзацев и попадает
-    // в историю отмены. Во время выбора эмодзи не вызываем клавиатуру.
-    if (docked || fragment.includes('\n')) {
-      const selection = window.getSelection();
-      if (!selection) return;
-      const previous = document.activeElement;
-      const silent = docked && previous !== el;
-      const mode = el.inputMode;
-      if (silent) el.inputMode = 'none';
-      try {
-        el.focus({ preventScroll: true });
-        selection.removeAllRanges();
-        selection.addRange(range);
+    const selection = window.getSelection();
+    if (!el || !selection || composing.current) return false;
+    const saved = readText() ? savedRange.current : null;
+    const range = saved && el.contains(saved.commonAncestorContainer) ? saved.cloneRange() : endOfInput(el);
+    const previous = document.activeElement;
+    const mode = el.inputMode;
+    if (previous !== el) el.inputMode = 'none';
+    try {
+      el.focus({ preventScroll: true });
+      const selectedIcon = action !== 'insert' && selectAdjacentEmoji(range, action === 'forwardDelete');
+      selection.removeAllRanges();
+      selection.addRange(range);
+      if (action === 'insert') {
         // HTML создаётся только для известных изображений из локального каталога.
+        const icon = customEmojiNode(fragment);
+        // В середине строки движок иногда оставляет курсор перед
+        // вставленным узлом. Находим именно новый знак, даже при повторе.
+        if (icon) icon.dataset.inserting = '';
         const inserted = icon ? document.execCommand('insertHTML', false, icon.outerHTML)
           : document.execCommand('insertText', false, fragment);
+        const added = icon && el.querySelector<HTMLElement>('[data-inserting]');
+        if (added) {
+          delete added.dataset.inserting;
+          const after = document.createRange();
+          after.setStartAfter(added);
+          after.collapse(true);
+          selection.removeAllRanges();
+          selection.addRange(after);
+        }
         if (!inserted) {
           setNotice('Не удалось вставить текст');
-          return;
+          return false;
         }
-        const caret = selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
-        savedRange.current = caret;
-        if (docked) requestAnimationFrame(() => revealCaret(el, caret));
-      } finally {
-        if (silent) {
-          el.blur();
-          el.inputMode = mode;
-          if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
-        }
+      } else {
+        document.execCommand(selectedIcon ? 'delete' : action);
       }
-      return;
+      const caret = editorRange(selection, el);
+      if (caret) {
+        selection.removeAllRanges();
+        selection.addRange(caret);
+        savedRange.current = caret.cloneRange();
+        requestAnimationFrame(() => revealCaret(el, caret));
+      }
+      return true;
+    } finally {
+      if (previous !== el) {
+        el.blur();
+        el.inputMode = mode;
+        if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
+      }
     }
-    range.deleteContents();
-    const node = icon ?? document.createTextNode(fragment);
-    range.insertNode(node);
-    range.setStartAfter(node);
-    range.collapse(true);
-    savedRange.current = range;
-    setText(readText());
-  }, [docked, readText]);
+  }, [readText]);
+
+  const insertText = useCallback((fragment: string) => { editAtCaret('insert', fragment); }, [editAtCaret]);
+  const erase = useCallback((forward = false) => editAtCaret(forward ? 'forwardDelete' : 'delete'), [editAtCaret]);
+
+  // Экранная клавиатура может прислать только beforeinput, без keydown.
+  useLayoutEffect(() => {
+    const field = inputRef.current;
+    if (!field) return;
+    const beforeDelete = (event: InputEvent) => {
+      if (!event.cancelable || event.isComposing || event.defaultPrevented ||
+          !['deleteContentBackward', 'deleteContentForward'].includes(event.inputType)) return;
+      const selection = window.getSelection();
+      if (!selection) return;
+      const range = editorRange(selection, field);
+      if (!range || !selectAdjacentEmoji(range, event.inputType === 'deleteContentForward')) return;
+      event.preventDefault();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      document.execCommand('delete');
+    };
+    field.addEventListener('beforeinput', beforeDelete);
+    return () => field.removeEventListener('beforeinput', beforeDelete);
+  }, [!!bar]);
 
   const { listening, notice, setNotice, toggleMic } = useDictation((spoken) => {
     if (spoken && !readText().trim()) insertText(spoken);
@@ -443,8 +471,8 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
   const toggleEmoji = () => {
     const field = inputRef.current;
     if (!emojiOpen) {
+      saveRange();
       if (docked) {
-        saveRange();
         // Браузер может синхронно обнулить высоту клавиатуры на blur.
         // Сначала передаём это место эмодзи, чтобы не прокрутить ленту.
         viewportRef.current?.setPicker(true);
@@ -665,7 +693,7 @@ export function MessageInput({ draftId, onSend, onSticker, greetingRef, onLayout
           aria-hidden={closingEmoji || undefined}
           {...(closingEmoji ? { inert: '' } : {})}
         >
-          {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText}
+          {(emojiOpen || closingEmoji) && <ComposerEmojiPanel onPick={insertText} onErase={erase}
             withStickers={!!onSticker && !edit && !noAttach} />}
         </div>
       )}

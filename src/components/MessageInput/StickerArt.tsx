@@ -1,5 +1,18 @@
-import type { CSSProperties } from 'react';
+import { useSyncExternalStore, type CSSProperties, type ImgHTMLAttributes } from 'react';
 import { cssArt, type Sticker } from '../../data/stickers';
+
+const motion = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-reduced-motion: reduce)') : undefined;
+function subscribe(change: () => void) {
+  motion?.addEventListener('change', change);
+  return () => motion?.removeEventListener('change', change);
+}
+const reduced = () => motion?.matches ?? false;
+
+// Не загружаем тяжёлую анимацию, если нужен только неподвижный кадр.
+function AnimatedArt({ item, ...props }: ImgHTMLAttributes<HTMLImageElement> & { item: Sticker }) {
+  const still = useSyncExternalStore(subscribe, reduced, reduced);
+  return <img {...props} src={still ? item.stillSrc : item.src} />;
+}
 
 export function StickerArt({ item, label = '', className = 'sticker-art' }: {
   item: Sticker;
@@ -9,7 +22,6 @@ export function StickerArt({ item, label = '', className = 'sticker-art' }: {
   const style: CSSProperties & { '--still-art'?: string } = {};
   if (item.pixel) style.imageRendering = 'pixelated';
   if (item.stillSrc) style['--still-art'] = cssArt(item.stillSrc);
-  return (
-    <img className={className} src={item.src} alt={label} loading="lazy" decoding="async" draggable={false} style={style} />
-  );
+  const props = { className, alt: label, loading: 'lazy', decoding: 'async', draggable: false, style } as const;
+  return item.stillSrc ? <AnimatedArt {...props} item={item} /> : <img {...props} src={item.src} />;
 }

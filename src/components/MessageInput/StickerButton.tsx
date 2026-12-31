@@ -12,8 +12,9 @@ export function StickerButton({ item, tabIndex, onFocus, onPick, setPreview }: {
   tabIndex?: number;
   onFocus?: () => void;
   onPick: () => void;
-  setPreview: (item: InlineSticker) => void;
+  setPreview: (item: InlineSticker, origin: HTMLButtonElement) => void;
 }) {
+  const button = useRef<HTMLButtonElement>(null);
   const hold = useRef<number>();
   const start = useRef<{ x: number; y: number; time: number }>();
   const suppress = useRef(false);
@@ -24,11 +25,11 @@ export function StickerButton({ item, tabIndex, onFocus, onPick, setPreview }: {
   const show = (item: InlineSticker) => {
     cancel();
     suppress.current = true;
-    setPreview(item);
+    if (button.current) setPreview(item, button.current);
   };
   useEffect(() => cancel, []);
   return (
-    <button type="button" tabIndex={tabIndex} onFocus={onFocus} aria-label={'Вставить стикер · ' + item.title}
+    <button ref={button} type="button" tabIndex={tabIndex} onFocus={onFocus} aria-label={'Вставить стикер · ' + item.title}
       title={item.title + ' · удерживайте для просмотра'}
       onPointerDown={event => {
         if (!event.isPrimary || event.button !== 0) return;

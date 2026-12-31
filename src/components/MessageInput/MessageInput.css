@@ -276,7 +276,9 @@
 
 .composer-wrap--dock .emoji-panel {
   overflow: visible;
-  height: 100%;
+  /* При выезде снизу сразу раскладываем строки по конечной высоте.
+     Иначе панель успевает сменить две компактные раскладки. */
+  height: max(100%, var(--picker-height));
   border: none;
   border-radius: 0;
   background: var(--bg-bar);
