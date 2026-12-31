@@ -1,0 +1,24 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+<title>Преувеличение</title>
+<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#e0ffff"/><stop offset=".52" stop-color="#60e3ff"/><stop offset="1" stop-color="#149cfc"/></linearGradient>
+<linearGradient id="r" x2="0" y2="1"><stop stop-color="#ffb48c"/><stop offset=".52" stop-color="#ff434b"/><stop offset="1" stop-color="#e60343"/></linearGradient>
+<linearGradient id="v" x2="0" y2="1"><stop stop-color="#f0ceff"/><stop offset=".52" stop-color="#b27aff"/><stop offset="1" stop-color="#7234ec"/></linearGradient>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffcb6"/><stop offset=".52" stop-color="#ffdd25"/><stop offset="1" stop-color="#ff9307"/></linearGradient>
+</defs>
+<style>@keyframes a0{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}12%{transform:translate(0px,1px) rotate(0deg) scale(0.9,0.9)}24%{transform:translate(0px,-2px) rotate(0deg) scale(1.4,1.4)}35%{transform:translate(0px,0px) rotate(0deg) scale(0.96,0.96)}43%{transform:translate(0px,0px) rotate(0deg) scale(1.04,1.04)}56%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a1{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}35%{transform:translate(3px,-4px) rotate(-8deg) scale(1,1)}67%{transform:translate(-4px,4px) rotate(5deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a2{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}18%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}37%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}55%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}85%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+svg:target g{animation:none!important}@media(prefers-reduced-motion:reduce){g{animation:none!important}}</style>
+<g transform="scale(5.12)">
+<g transform="translate(47.35 47.59) rotate(0) scale(0.964) translate(-50 -50)"><g style="transform-origin:58px 54px;animation:a1 3s ease-in-out infinite"><g transform="translate(74 74) rotate(-44) scale(1) translate(-70 -72)"><path fill="url(#v)" stroke="#4918ac" stroke-width="2.65" d="M70 57H71Q78 57 78 64V87Q78 94 71 94H70Q63 94 63 87V64Q63 57 70 57Z"/>
+<path fill="none" stroke="#fff" stroke-width="2.5" d="M68 67V80"/>
+</g><path fill="url(#y)" stroke="#bd5200" stroke-width="2.65" d="M41 8C58.673 8 73 22.327 73 40 73 57.673 58.673 72 41 72 23.327 72 9 57.673 9 40 9 22.327 23.327 8 41 8 Z"/>
+<path fill="url(#a)" stroke="#0764b3" stroke-width="2.65" d="M41 15C54.807 15 66 26.193 66 40 66 53.807 54.807 65 41 65 27.193 65 16 53.807 16 40 16 26.193 27.193 15 41 15 Z"/>
+<path fill="none" stroke="#fff" stroke-width="4" d="M22 39Q24 26 37 22"/>
+<g transform="translate(41 40) rotate(0) scale(0.41) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a0 3s ease-in-out infinite"><path fill="url(#r)" stroke="#a20036" stroke-width="4" d="M16 38H84Q92 38 92 46V54Q92 62 84 62H16Q8 62 8 54V46Q8 38 16 38Z"/>
+<path fill="url(#r)" stroke="#a20036" stroke-width="4" d="M46 8H54Q62 8 62 16V84Q62 92 54 92H46Q38 92 38 84V16Q38 8 46 8Z"/>
+<path fill="#ff434b" d="M35 40H65Q66 40 66 41V59Q66 60 65 60H35Q34 60 34 59V41Q34 40 35 40Z"/>
+<path fill="none" stroke="#fff" stroke-width="4" d="M46 18V29"/>
+</g></g></g><g transform="translate(74 17) rotate(0) scale(0.205) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a2 3s ease-in-out infinite"><path fill="url(#y)" stroke="#bd5200" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g></g></g>
+</svg>

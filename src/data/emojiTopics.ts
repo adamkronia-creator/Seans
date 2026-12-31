@@ -41,4 +41,18 @@ export const emojiTopics = {
     { id: 'psychoanalysis-bonds', title: 'Отношения и привязанность',
       keys: 'attraction counter talk listen regression child bond balance letter healing' },
   ],
+  cbt: [
+    { id: 'cbt', title: 'Мысли и убеждения',
+      keys: 'auto idea iceberg diary kind triangle schema rule belief why' },
+    { id: 'cbt-traps', title: 'Ловушки мышления',
+      keys: 'polar fortune reading disaster label magnet bigger erase personal always' },
+    { id: 'cbt-feelings', title: 'Эмоции и тело',
+      keys: 'pulse worry anger tears blush joy butterflies intensity energy wave' },
+    { id: 'cbt-evidence', title: 'Проверка мыслей',
+      keys: 'balance evidence question odds lens alternatives hypothesis facts perspective compass' },
+    { id: 'cbt-actions', title: 'Действия и эксперименты',
+      keys: 'steps step start plan timer victory progress experiment call parts' },
+    { id: 'cbt-skills', title: 'Навыки самопомощи',
+      keys: 'breathe ground pause focus help compassion kit sleep umbrella reward' },
+  ],
 };

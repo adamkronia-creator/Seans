@@ -1,0 +1,20 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+<title>Сократический вопрос</title>
+<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#e0ffff"/><stop offset=".52" stop-color="#60e3ff"/><stop offset="1" stop-color="#149cfc"/></linearGradient>
+<linearGradient id="p" x2="0" y2="1"><stop stop-color="#ffd8fc"/><stop offset=".52" stop-color="#ff6cce"/><stop offset="1" stop-color="#e92785"/></linearGradient>
+<linearGradient id="v" x2="0" y2="1"><stop stop-color="#f0ceff"/><stop offset=".52" stop-color="#b27aff"/><stop offset="1" stop-color="#7234ec"/></linearGradient>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffcb6"/><stop offset=".52" stop-color="#ffdd25"/><stop offset="1" stop-color="#ff9307"/></linearGradient>
+</defs>
+<style>@keyframes a0{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}18%{transform:translate(0px,0px) rotate(-12deg) scale(1,1)}36%{transform:translate(0px,0px) rotate(7.2deg) scale(1,1)}52%{transform:translate(0px,0px) rotate(-3.84deg) scale(1,1)}68%{transform:translate(0px,0px) rotate(1.44deg) scale(1,1)}82%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a1{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}18%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}37%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}55%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}85%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a2{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}30%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}49%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}67%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}97%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+svg:target g{animation:none!important}@media(prefers-reduced-motion:reduce){g{animation:none!important}}</style>
+<g transform="scale(5.12)">
+<g transform="translate(49.74 51.05) rotate(0) scale(1.05) translate(-50 -50)"><g transform="translate(46 70) rotate(6) scale(1) translate(-46 -70)"><g style="transform-origin:46px 70px;animation:a0 3s ease-in-out infinite"><path fill="url(#v)" stroke="#4918ac" stroke-width="2.65" d="M21 31C24 0 78 -1 77 32C77 55 56 50 56 63Q56 68 48 68Q39 68 39 61C37 41 59 43 59 31C59 20 41 19 39 32Q39 40 29 38Q21 37 21 31Z"/>
+<path fill="none" stroke="#fff" stroke-width="4" d="M30 28Q34 18 47 15"/>
+<path fill="url(#p)" stroke="#a80065" stroke-width="2.5" d="M48 73C52.971 73 57 77.029 57 82 57 86.971 52.971 91 48 91 43.029 91 39 86.971 39 82 39 77.029 43.029 73 48 73 Z"/>
+<g transform="translate(44.49 77.59) rotate(-35) scale(1) translate(-44.49 -77.59)"><path fill="#fff" d="M44.49 76.24C46.081 76.24 47.37 76.844 47.37 77.59 47.37 78.336 46.081 78.94 44.49 78.94 42.899 78.94 41.61 78.336 41.61 77.59 41.61 76.844 42.899 76.24 44.49 76.24 Z"/>
+</g></g></g><g transform="translate(81 65) rotate(0) scale(0.227) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a1 3s ease-in-out infinite"><path fill="url(#y)" stroke="#bd5200" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g><g transform="translate(16 54) rotate(0) scale(0.159) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a2 3s ease-in-out infinite"><path fill="url(#a)" stroke="#0764b3" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g></g></g>
+</svg>

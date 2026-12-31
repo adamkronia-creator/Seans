@@ -76,7 +76,8 @@ function entry(value: string, tags: string) {
   const item = customEmoji.get(value);
   const session = item?.id.startsWith('session/') ? item.id.slice(8) : '';
   const title = normalizeSearch(emojiTitle(value));
-  const terms = [...new Set(searchTerms(normalizeSearch([title, tags, item?.pack, item?.keywords.join(' '), associations[session]].join(' '))))];
+  const aliases = item?.packId === 'cbt' ? 'cbt когнитивно поведенческая терапия' : '';
+  const terms = [...new Set(searchTerms(normalizeSearch([title, tags, item?.pack, aliases, item?.keywords.join(' '), associations[session]].join(' '))))];
   const topic = item?.categoryTitle ? searchTerms(normalizeSearch(item.categoryTitle)) : [];
   return { value, session, title, terms, topic, roots: terms.map(stem) };
 }

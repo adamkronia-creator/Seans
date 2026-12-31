@@ -1,0 +1,18 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+<title>Всё или ничего</title>
+<defs><linearGradient id="k" x2="0" y2="1"><stop stop-color="#9982da"/><stop offset=".52" stop-color="#584c98"/><stop offset="1" stop-color="#332459"/></linearGradient>
+<linearGradient id="w" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".52" stop-color="#f8f4ff"/><stop offset="1" stop-color="#b4d5ff"/></linearGradient>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffcb6"/><stop offset=".52" stop-color="#ffdd25"/><stop offset="1" stop-color="#ff9307"/></linearGradient>
+</defs>
+<style>@keyframes a0{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}12%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}78%{transform:translate(0px,0px) rotate(360deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(360deg) scale(1,1)}}
+@keyframes a1{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}18%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}37%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}55%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}85%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+svg:target g{animation:none!important}@media(prefers-reduced-motion:reduce){g{animation:none!important}}</style>
+<g transform="scale(5.12)">
+<g transform="translate(47.64 50) rotate(0) scale(1.05) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a0 3s ease-in-out infinite"><path fill="url(#w)" stroke="#20143f" stroke-width="2.65" d="M50 10C72.091 10 90 27.909 90 50 90 72.091 72.091 90 50 90 27.909 90 10 72.091 10 50 10 27.909 27.909 10 50 10 Z"/>
+<path fill="url(#k)" stroke="#20143f" stroke-width="2.65" d="M50 10C80 10 78 50 50 50C22 50 22 90 50 90C103 90 103 10 50 10Z"/>
+<path fill="url(#k)" stroke="#20143f" stroke-width="2.65" d="M50 23C53.866 23 57 26.134 57 30 57 33.866 53.866 37 50 37 46.134 37 43 33.866 43 30 43 26.134 46.134 23 50 23 Z"/>
+<path fill="#fff" d="M50 63C53.866 63 57 66.134 57 70 57 73.866 53.866 77 50 77 46.134 77 43 73.866 43 70 43 66.134 46.134 63 50 63 Z"/>
+<path fill="none" stroke="#fff" stroke-width="4" d="M19 45Q20 30 33 23"/>
+</g><g transform="translate(85 23) rotate(0) scale(0.205) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a1 3s ease-in-out infinite"><path fill="url(#y)" stroke="#bd5200" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g></g></g>
+</svg>

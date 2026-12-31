@@ -1,0 +1,23 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+<title>Предсказание будущего</title>
+<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#e0ffff"/><stop offset=".52" stop-color="#60e3ff"/><stop offset="1" stop-color="#149cfc"/></linearGradient>
+<linearGradient id="p" x2="0" y2="1"><stop stop-color="#ffd8fc"/><stop offset=".52" stop-color="#ff6cce"/><stop offset="1" stop-color="#e92785"/></linearGradient>
+<linearGradient id="v" x2="0" y2="1"><stop stop-color="#f0ceff"/><stop offset=".52" stop-color="#b27aff"/><stop offset="1" stop-color="#7234ec"/></linearGradient>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffcb6"/><stop offset=".52" stop-color="#ffdd25"/><stop offset="1" stop-color="#ff9307"/></linearGradient>
+</defs>
+<style>@keyframes a0{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}25%{transform:translate(7px,-9px) rotate(45deg) scale(0.8,0.8)}52%{transform:translate(-4px,2px) rotate(70deg) scale(1,1)}80%{transform:translate(0px,2px) rotate(14deg) scale(1.1,1.1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a1{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}18%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}37%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}55%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}85%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a2{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}26%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}45%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}63%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}93%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+svg:target g{animation:none!important}@media(prefers-reduced-motion:reduce){g{animation:none!important}}</style>
+<g transform="scale(5.12)">
+<g transform="translate(51.05 51.58) rotate(0) scale(1.05) translate(-50 -50)"><path fill="url(#v)" stroke="#4918ac" stroke-width="2.65" d="M30 74H70Q77 74 77 81V82Q77 89 70 89H30Q23 89 23 82V81Q23 74 30 74Z"/>
+<path fill="url(#y)" stroke="#bd5200" stroke-width="2.65" d="M36 68H64Q70 68 70 74V74Q70 80 64 80H36Q30 80 30 74V74Q30 68 36 68Z"/>
+<path fill="url(#v)" stroke="#4918ac" stroke-width="2.65" d="M50 8C68.778 8 84 23.222 84 42 84 60.778 68.778 76 50 76 31.222 76 16 60.778 16 42 16 23.222 31.222 8 50 8 Z"/>
+<path fill="url(#a)" d="M20 46Q39 34 52 52T80 45Q72 72 50 72Q28 72 20 46Z"/>
+<path fill="none" stroke="#fff" stroke-width="5" d="M25 36Q27 24 42 17"/>
+<g transform="translate(54 42) rotate(8) scale(0.35) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a0 3s ease-in-out infinite"><path fill="url(#y)" stroke="#bd5200" stroke-width="3.5" d="M44 12 Q50 1 56 12 L66 32 88 35 Q99 37 91 45 L75 62 79 84 Q81 94 71 89 L50 78 29 89 Q19 94 21 84 L25 62 9 45 Q1 36 12 35 L34 32Z"/>
+<path fill="none" stroke="#fff" stroke-width="5" d="M40 36L49 18"/>
+</g></g><g transform="translate(15 70) rotate(0) scale(0.182) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a1 3s ease-in-out infinite"><path fill="url(#y)" stroke="#bd5200" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g><g transform="translate(83 18) rotate(0) scale(0.182) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a2 3s ease-in-out infinite"><path fill="url(#p)" stroke="#a80065" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g></g></g>
+</svg>

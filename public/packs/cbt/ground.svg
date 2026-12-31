@@ -1,0 +1,19 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+<title>Заземление</title>
+<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#e0ffff"/><stop offset=".52" stop-color="#60e3ff"/><stop offset="1" stop-color="#149cfc"/></linearGradient>
+<linearGradient id="b" x2="0" y2="1"><stop stop-color="#c2eeff"/><stop offset=".52" stop-color="#509aff"/><stop offset="1" stop-color="#2951ed"/></linearGradient>
+<linearGradient id="w" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".52" stop-color="#f8f4ff"/><stop offset="1" stop-color="#b4d5ff"/></linearGradient>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffcb6"/><stop offset=".52" stop-color="#ffdd25"/><stop offset="1" stop-color="#ff9307"/></linearGradient>
+</defs>
+<style>@keyframes a0{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}26%{transform:translate(0px,-1px) rotate(9deg) scale(1,1)}72%{transform:translate(0px,1px) rotate(-9deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a1{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}18%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}37%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}55%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}85%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+svg:target g{animation:none!important}@media(prefers-reduced-motion:reduce){g{animation:none!important}}</style>
+<g transform="scale(5.12)">
+<g transform="translate(50 50.23) rotate(0) scale(0.939) translate(-50 -50)"><g style="transform-origin:50px 34px;animation:a0 3s ease-in-out infinite"><path fill="url(#a)" stroke="#0764b3" stroke-width="2.65" d="M50 7C57.732 7 64 13.268 64 21 64 28.732 57.732 35 50 35 42.268 35 36 28.732 36 21 36 13.268 42.268 7 50 7 Z"/>
+<path fill="url(#w)" stroke="#0764b3" stroke-width="2.65" d="M50 15C53.314 15 56 17.686 56 21 56 24.314 53.314 27 50 27 46.686 27 44 24.314 44 21 44 17.686 46.686 15 50 15 Z"/>
+<path fill="url(#b)" stroke="#1838ac" stroke-width="2.65" d="M44 34H56V75Q71 71 77 58L69 56 90 42 93 68 85 64Q78 81 50 93Q22 81 15 64L7 68 10 42 31 56 23 58Q29 71 44 75Z"/>
+<path fill="url(#y)" stroke="#bd5200" stroke-width="2.65" d="M28 36H72Q77 36 77 41V42Q77 47 72 47H28Q23 47 23 42V41Q23 36 28 36Z"/>
+<path fill="none" stroke="#fff" stroke-width="3" d="M48 53V69M31 41H48"/>
+</g><g transform="translate(78 20) rotate(0) scale(0.182) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a1 3s ease-in-out infinite"><path fill="url(#y)" stroke="#bd5200" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g></g></g>
+</svg>

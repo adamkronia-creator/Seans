@@ -46,10 +46,10 @@ def check_packs(browser, base, theme, width):
         screen = page.get_by_role('dialog', name='Наборы эмодзи')
         expect(screen).to_be_visible()
         assert screen.bounding_box()['height'] == 750
-        expect(screen.get_by_role('switch')).to_have_count(4)
+        expect(screen.get_by_role('switch')).to_have_count(5)
         expect(screen.locator('section h2')).to_have_text(['Мои наборы'])
-        expect(screen.locator('.pack-row strong')).to_have_text(['На приёме', 'Clovlets', 'Psychoanalysis Collection'])
-        expect(screen.locator('.pack-row__label > span')).to_have_text(['56 эмодзи', '60 эмодзи', '60 эмодзи'])
+        expect(screen.locator('.pack-row strong')).to_have_text(['На приёме', 'Clovlets', 'Psychoanalysis Collection', 'КПТ'])
+        expect(screen.locator('.pack-row__label > span')).to_have_text(['56 эмодзи', '60 эмодзи', '60 эмодзи', '60 эмодзи'])
         assert screen.evaluate('el => el.scrollWidth === el.clientWidth')
         expect(screen.get_by_role('switch', name='Анимация эмодзи')).to_be_checked()
         return screen
@@ -126,8 +126,8 @@ def check_packs(browser, base, theme, width):
     search = panel.get_by_role('searchbox', name='Поиск эмодзи')
     expect(search).to_be_in_viewport(ratio=1)
     tabs = panel.locator('.emoji-panel__tabs')
-    expect(tabs.get_by_role('tab')).to_have_count(13)
-    expect(tabs.locator(':scope > button img')).to_have_count(3)
+    expect(tabs.get_by_role('tab')).to_have_count(14)
+    expect(tabs.locator(':scope > button img')).to_have_count(4)
     capsule = tabs.locator('.emoji-panel__categories')
     expect(capsule).to_have_attribute('data-pack', 'system')
     expect(capsule.get_by_role('tab')).to_have_count(9)
@@ -269,11 +269,11 @@ def check_packs(browser, base, theme, width):
     icon = field.locator('.composer__inline-emoji')
     expect(icon).to_have_accessible_name('Я рядом')
     page.emulate_media(reduced_motion='reduce')
-    assert '#still' in icon.evaluate('el => getComputedStyle(el).content')
+    assert '/session/still/support.svg' in icon.evaluate('el => getComputedStyle(el).content')
     grid = panel.locator('[data-group="session"] .emoji-panel__grid')
-    expect(grid.locator('img').first).to_have_attribute('src', './packs/session/support.svg?still#still')
+    expect(grid.locator('img').first).to_have_attribute('src', './packs/session/still/support.svg')
     page.emulate_media(reduced_motion='no-preference')
-    assert '#still' not in icon.evaluate('el => getComputedStyle(el).content')
+    assert '/session/still/support.svg' not in icon.evaluate('el => getComputedStyle(el).content')
     page.reload()
     expect(field.locator('.composer__inline-emoji')).to_have_count(1)
     field.press('Control+Enter')
@@ -489,7 +489,8 @@ def check_interactions(browser, base):
     expect(panel.locator('select')).to_have_count(0)
     # Проверяем все темы по очереди, так как в ленте смонтированы только ближайшие строки.
     for pack, title, count, total in [('session', 'На приёме', 7, 56), ('clovlets', 'Clovlets', 5, 60),
-                                      ('psychoanalysis', 'Psychoanalysis Collection', 6, 60)]:
+                                      ('psychoanalysis', 'Psychoanalysis Collection', 6, 60),
+                                      ('cbt', 'КПТ', 6, 60)]:
         panel.get_by_role('tab', name=title, exact=True).tap()
         expect(capsule).to_have_attribute('data-pack', pack)
         expect(capsule.get_by_role('tab')).to_have_count(count)

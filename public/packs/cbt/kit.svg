@@ -1,0 +1,27 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+<title>Копинг-карточки</title>
+<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#e0ffff"/><stop offset=".52" stop-color="#60e3ff"/><stop offset="1" stop-color="#149cfc"/></linearGradient>
+<linearGradient id="b" x2="0" y2="1"><stop stop-color="#c2eeff"/><stop offset=".52" stop-color="#509aff"/><stop offset="1" stop-color="#2951ed"/></linearGradient>
+<linearGradient id="p" x2="0" y2="1"><stop stop-color="#ffd8fc"/><stop offset=".52" stop-color="#ff6cce"/><stop offset="1" stop-color="#e92785"/></linearGradient>
+<linearGradient id="v" x2="0" y2="1"><stop stop-color="#f0ceff"/><stop offset=".52" stop-color="#b27aff"/><stop offset="1" stop-color="#7234ec"/></linearGradient>
+<linearGradient id="w" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".52" stop-color="#f8f4ff"/><stop offset="1" stop-color="#b4d5ff"/></linearGradient>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffcb6"/><stop offset=".52" stop-color="#ffdd25"/><stop offset="1" stop-color="#ff9307"/></linearGradient>
+</defs>
+<style>@keyframes a0{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}26%{transform:translate(0px,-1px) rotate(7deg) scale(1,1)}72%{transform:translate(0px,1px) rotate(-7deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a1{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}27%{transform:translate(0px,-5px) rotate(3deg) scale(1,1)}54%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}77%{transform:translate(0px,-2.25px) rotate(-3deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a2{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}18%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}37%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}55%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}85%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+svg:target g{animation:none!important}@media(prefers-reduced-motion:reduce){g{animation:none!important}}</style>
+<g transform="scale(5.12)">
+<g transform="translate(48.2 51.8) rotate(0) scale(1.028) translate(-50 -50)"><g transform="translate(50 50) rotate(-4) scale(1) translate(-50 -50)"><path fill="url(#v)" stroke="#4918ac" stroke-width="2.65" d="M18 32H82Q91 32 91 41V78Q91 87 82 87H18Q9 87 9 78V41Q9 32 18 32Z"/>
+<g transform="translate(50 50) rotate(-15) scale(1) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a0 3s ease-in-out infinite"><path fill="url(#a)" stroke="#0764b3" stroke-width="2.65" d="M25 16H69Q75 16 75 22V56Q75 62 69 62H25Q19 62 19 56V22Q19 16 25 16Z"/>
+</g></g><g transform="translate(55 42) rotate(8) scale(1) translate(-55 -42)"><g style="transform-origin:55px 42px;animation:a1 3s ease-in-out infinite"><path fill="url(#w)" stroke="#5670b2" stroke-width="2.65" d="M43 13H75Q81 13 81 19V62Q81 68 75 68H43Q37 68 37 62V19Q37 13 43 13Z"/>
+<g transform="translate(58 32) rotate(0) scale(0.35) translate(-50 -50)"><path fill="url(#p)" stroke="#a80065" stroke-width="3.8" d="M50 88 C41 82 8 62 8 36 C8 11 36 4 50 26 C64 4 92 11 92 36 C92 62 59 82 50 88Z"/>
+<path fill="none" stroke="#fff" stroke-width="5" d="M17 36 Q18 23 30 22"/>
+<path fill="#fff" d="M37 20.6C38.325 20.6 39.4 21.675 39.4 23 39.4 24.325 38.325 25.4 37 25.4 35.675 25.4 34.6 24.325 34.6 23 34.6 21.675 35.675 20.6 37 20.6 Z"/>
+</g></g></g><path fill="url(#b)" stroke="#1838ac" stroke-width="2.65" d="M18 45H82Q91 45 91 54V79Q91 88 82 88H18Q9 88 9 79V54Q9 45 18 45Z"/>
+<path fill="url(#a)" stroke="#0764b3" stroke-width="2.65" d="M14 44H86Q92 44 92 50V54Q92 60 86 60H14Q8 60 8 54V50Q8 44 14 44Z"/>
+<path fill="url(#y)" stroke="#bd5200" stroke-width="2.65" d="M46 54H54Q59 54 59 59V65Q59 70 54 70H46Q41 70 41 65V59Q41 54 46 54Z"/>
+<path fill="none" stroke="#fff" stroke-width="3" d="M17 50H34"/>
+</g><g transform="translate(87 27) rotate(0) scale(0.182) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a2 3s ease-in-out infinite"><path fill="url(#y)" stroke="#bd5200" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g></g></g>
+</svg>

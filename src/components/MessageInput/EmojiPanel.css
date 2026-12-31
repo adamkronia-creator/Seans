@@ -102,6 +102,10 @@
   grid-area: 1 / 3;
   justify-content: safe center;
 }
+/* С четырьмя наборами оставляем место для свайпа даже рядом с избранным. */
+@container (width < 392px) {
+  .emoji-panel__tabs { --tab-size: var(--size-control-sm); }
+}
 .emoji-panel__categories {
   flex: 0 1 auto;
   min-width: var(--tab-size);
@@ -110,7 +114,7 @@
   scroll-snap-type: x mandatory;
 }
 .emoji-panel__categories[data-more] {
-  mask-image: linear-gradient(to right, black calc(100% - var(--space-6)), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - min(30%, var(--space-6))), transparent);
 }
 .emoji-panel__tabs::-webkit-scrollbar,
 .emoji-panel__categories::-webkit-scrollbar { display: none; }

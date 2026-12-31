@@ -1,0 +1,19 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+<title>Ярлыки</title>
+<defs><linearGradient id="i" x2="0" y2="1"><stop stop-color="#fffef2"/><stop offset=".52" stop-color="#fff5d9"/><stop offset="1" stop-color="#ffbf73"/></linearGradient>
+<linearGradient id="o" x2="0" y2="1"><stop stop-color="#ffed97"/><stop offset=".52" stop-color="#ff9533"/><stop offset="1" stop-color="#f83e15"/></linearGradient>
+<linearGradient id="v" x2="0" y2="1"><stop stop-color="#f0ceff"/><stop offset=".52" stop-color="#b27aff"/><stop offset="1" stop-color="#7234ec"/></linearGradient>
+</defs>
+<style>@keyframes a0{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}26%{transform:translate(0px,-1px) rotate(8deg) scale(1,1)}72%{transform:translate(0px,1px) rotate(-8deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a1{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}18%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}37%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}55%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}85%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+svg:target g{animation:none!important}@media(prefers-reduced-motion:reduce){g{animation:none!important}}</style>
+<g transform="scale(5.12)">
+<g transform="translate(52.06 47.17) rotate(0) scale(1.028) translate(-50 -50)"><g style="transform-origin:70px 27px;animation:a0 3s ease-in-out infinite"><path fill="none" stroke="#8b3820" stroke-width="5" d="M69 30C72 4 88 8 84 18Q82 30 70 30"/>
+<path fill="url(#o)" stroke="#b32a06" stroke-width="2.65" d="M11 53L47 17Q51 13 58 15L78 20Q82 21 83 26L87 50Q88 54 84 58L51 91Q47 95 43 91L11 62Q7 57 11 53Z"/>
+<path fill="url(#i)" stroke="#8b3820" stroke-width="2.65" d="M68 26C71.866 26 75 29.134 75 33 75 36.866 71.866 40 68 40 64.134 40 61 36.866 61 33 61 29.134 64.134 26 68 26 Z"/>
+<path fill="none" stroke="#fff" stroke-width="3.5" d="M18 56L48 26"/>
+<path fill="none" stroke="#a20036" stroke-width="8" d="M35 48L51 64"/>
+<path fill="#a20036" d="M58 67C60.209 67 62 68.791 62 71 62 73.209 60.209 75 58 75 55.791 75 54 73.209 54 71 54 68.791 55.791 67 58 67 Z"/>
+</g><g transform="translate(79 75) rotate(0) scale(0.205) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a1 3s ease-in-out infinite"><path fill="url(#v)" stroke="#4918ac" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g></g></g>
+</svg>

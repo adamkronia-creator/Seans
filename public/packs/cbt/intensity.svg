@@ -1,0 +1,20 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+<title>Сила эмоции</title>
+<defs><linearGradient id="l" x2="0" y2="1"><stop stop-color="#fff4fe"/><stop offset=".52" stop-color="#d8caff"/><stop offset="1" stop-color="#999bff"/></linearGradient>
+<linearGradient id="r" x2="0" y2="1"><stop stop-color="#ffb48c"/><stop offset=".52" stop-color="#ff434b"/><stop offset="1" stop-color="#e60343"/></linearGradient>
+<linearGradient id="w" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".52" stop-color="#f8f4ff"/><stop offset="1" stop-color="#b4d5ff"/></linearGradient>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffcb6"/><stop offset=".52" stop-color="#ffdd25"/><stop offset="1" stop-color="#ff9307"/></linearGradient>
+</defs>
+<style>@keyframes a0{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}28%{transform:translate(0px,0px) rotate(0deg) scale(1,1.19)}60%{transform:translate(0px,0px) rotate(0deg) scale(1,0.46)}82%{transform:translate(0px,0px) rotate(0deg) scale(1,0.75)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a1{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}18%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}37%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}55%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}85%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+svg:target g{animation:none!important}@media(prefers-reduced-motion:reduce){g{animation:none!important}}</style>
+<g transform="scale(5.12)">
+<g transform="translate(50.53 50.53) rotate(0) scale(1.05) translate(-50 -50)"><g transform="translate(50 50) rotate(15) scale(1) translate(-50 -50)"><path fill="url(#w)" stroke="#5670b2" stroke-width="2.65" d="M33 59V21C33 5 56 5 56 21V59C77 76 56 95 43 92C23 92 16 72 33 59Z"/>
+<path fill="url(#l)" d="M44 20H45Q50 20 50 25V69Q50 74 45 74H44Q39 74 39 69V25Q39 20 44 20Z"/>
+<g style="transform-origin:44px 71px;animation:a0 3s ease-in-out infinite"><path fill="url(#r)" d="M44 29H45Q50 29 50 34V72Q50 77 45 77H44Q39 77 39 72V34Q39 29 44 29Z"/>
+</g><path fill="url(#r)" stroke="#a20036" stroke-width="2.5" d="M44 60C51.18 60 57 65.82 57 73 57 80.18 51.18 86 44 86 36.82 86 31 80.18 31 73 31 65.82 36.82 60 44 60 Z"/>
+<g transform="translate(38.93 66.63) rotate(-35) scale(1) translate(-38.93 -66.63)"><path fill="#fff" d="M38.93 64.68C41.228 64.68 43.09 65.553 43.09 66.63 43.09 67.707 41.228 68.58 38.93 68.58 36.632 68.58 34.77 67.707 34.77 66.63 34.77 65.553 36.632 64.68 38.93 64.68 Z"/>
+</g><path fill="none" stroke="#4918ac" stroke-width="5" d="M65 25H76M65 36H71M65 47H76"/>
+</g><g transform="translate(26 29) rotate(0) scale(0.205) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a1 3s ease-in-out infinite"><path fill="url(#y)" stroke="#bd5200" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g></g></g>
+</svg>

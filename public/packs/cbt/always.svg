@@ -1,0 +1,18 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+<title>Сверхобобщение</title>
+<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#e0ffff"/><stop offset=".52" stop-color="#60e3ff"/><stop offset="1" stop-color="#149cfc"/></linearGradient>
+<linearGradient id="v" x2="0" y2="1"><stop stop-color="#f0ceff"/><stop offset=".52" stop-color="#b27aff"/><stop offset="1" stop-color="#7234ec"/></linearGradient>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffcb6"/><stop offset=".52" stop-color="#ffdd25"/><stop offset="1" stop-color="#ff9307"/></linearGradient>
+</defs>
+<style>@keyframes a0{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}12%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}78%{transform:translate(0px,0px) rotate(360deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(360deg) scale(1,1)}}
+@keyframes a1{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}12%{transform:translate(0px,0px) rotate(0deg) scale(1.11,1.11)}23%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}32%{transform:translate(0px,0px) rotate(0deg) scale(1.07,1.07)}48%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+svg:target g{animation:none!important}@media(prefers-reduced-motion:reduce){g{animation:none!important}}</style>
+<g transform="scale(5.12)">
+<g style="transform-origin:50px 50px;animation:a0 3s ease-in-out infinite"><path fill="url(#a)" stroke="#0764b3" stroke-width="2.65" d="M13 47Q19 11 60 16V6L85 26 60 44V33Q35 29 26 49Z"/>
+<path fill="none" stroke="#fff" stroke-width="3" d="M25 33Q34 22 50 23"/>
+<g transform="translate(50 50) rotate(180) scale(1) translate(-50 -50)"><path fill="url(#v)" stroke="#4918ac" stroke-width="2.65" d="M13 47Q19 11 60 16V6L85 26 60 44V33Q35 29 26 49Z"/>
+<path fill="none" stroke="#fff" stroke-width="3" d="M25 33Q34 22 50 23"/>
+</g></g><g transform="translate(50 50) rotate(0) scale(0.27) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a1 3s ease-in-out infinite"><path fill="url(#y)" stroke="#bd5200" stroke-width="3.5" d="M44 12 Q50 1 56 12 L66 32 88 35 Q99 37 91 45 L75 62 79 84 Q81 94 71 89 L50 78 29 89 Q19 94 21 84 L25 62 9 45 Q1 36 12 35 L34 32Z"/>
+<path fill="none" stroke="#fff" stroke-width="5" d="M40 36L49 18"/>
+</g></g></g>
+</svg>

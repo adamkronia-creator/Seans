@@ -1,0 +1,23 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+<title>Чтение мыслей</title>
+<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#e0ffff"/><stop offset=".52" stop-color="#60e3ff"/><stop offset="1" stop-color="#149cfc"/></linearGradient>
+<linearGradient id="p" x2="0" y2="1"><stop stop-color="#ffd8fc"/><stop offset=".52" stop-color="#ff6cce"/><stop offset="1" stop-color="#e92785"/></linearGradient>
+<linearGradient id="w" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".52" stop-color="#f8f4ff"/><stop offset="1" stop-color="#b4d5ff"/></linearGradient>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffcb6"/><stop offset=".52" stop-color="#ffdd25"/><stop offset="1" stop-color="#ff9307"/></linearGradient>
+</defs>
+<style>@keyframes a0{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}27%{transform:translate(0px,-3px) rotate(3deg) scale(1,1)}54%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}77%{transform:translate(0px,-1.35px) rotate(-3deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a1{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}26%{transform:translate(5px,-1px) rotate(5deg) scale(1,1)}72%{transform:translate(-5px,1px) rotate(-5deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a2{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}20%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}25%{transform:translate(0px,0px) rotate(0deg) scale(1,0.05)}30%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}70%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}76%{transform:translate(0px,0px) rotate(0deg) scale(1,0.05)}83%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a3{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}18%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}37%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}55%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}85%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+svg:target g{animation:none!important}@media(prefers-reduced-motion:reduce){g{animation:none!important}}</style>
+<g transform="scale(5.12)">
+<g transform="translate(49.74 53.15) rotate(0) scale(1.05) translate(-50 -50)"><g transform="translate(50 48) rotate(0) scale(0.94) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a0 3s ease-in-out infinite"><path fill="url(#p)" stroke="#a80065" stroke-width="2.65" d="M50 21C42 5 24 13 24 24C9 24 6 40 14 46C1 52 7 70 18 71C18 86 38 93 50 80C63 93 82 86 82 71C96 70 98 50 86 46C95 34 84 23 76 24C77 11 57 6 50 21Z"/>
+<path fill="none" stroke="#bb1978" stroke-width="3" d="M50 21V80M15 46Q29 53 30 37M18 71Q18 59 33 61M24 24Q35 23 36 32M76 24Q69 23 64 33M86 46Q70 52 69 39M82 71Q80 57 65 60"/>
+<path fill="none" stroke="#fff" stroke-width="3.8" d="M30 20L37 17M16 37L20 32"/>
+</g></g><g style="transform-origin:60px 55px;animation:a2 3s ease-in-out infinite"><path fill="url(#w)" stroke="#4918ac" stroke-width="2.65" d="M35 55Q59 27 89 55Q61 83 35 55Z"/>
+<g style="transform-origin:50px 50px;animation:a1 3s ease-in-out infinite"><path fill="url(#a)" stroke="#0764b3" stroke-width="2.65" d="M62 44C68.075 44 73 48.925 73 55 73 61.075 68.075 66 62 66 55.925 66 51 61.075 51 55 51 48.925 55.925 44 62 44 Z"/>
+<path fill="#47204e" d="M62 49C65.314 49 68 51.686 68 55 68 58.314 65.314 61 62 61 58.686 61 56 58.314 56 55 56 51.686 58.686 49 62 49 Z"/>
+<path fill="#fff" d="M59 48C60.657 48 62 49.343 62 51 62 52.657 60.657 54 59 54 57.343 54 56 52.657 56 51 56 49.343 57.343 48 59 48 Z"/>
+</g></g><g transform="translate(19 77) rotate(0) scale(0.182) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a3 3s ease-in-out infinite"><path fill="url(#y)" stroke="#bd5200" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g></g></g>
+</svg>

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import svgr from 'vite-plugin-svgr';
+import { emojiStills } from './scripts/emoji-stills.mjs';
 
 // Цвета иконок из Figma заменяются на currentColor,
 // чтобы цвет задавался через CSS (активная/неактивная вкладка и т.д.)
@@ -11,6 +12,23 @@ export default defineConfig({
   base: './',
   plugins: [
     react(),
+    {
+      name: 'emoji-stills',
+      configureServer(server) {
+        const files = emojiStills();
+        server.middlewares.use((req, res, next) => {
+          const image = files.get(req.url?.slice(1).split('?')[0]);
+          if (!image) return next();
+          res.setHeader('Content-Type', 'image/svg+xml');
+          res.end(image);
+        });
+      },
+      generateBundle() {
+        for (const [fileName, source] of emojiStills()) {
+          this.emitFile({ type: 'asset', fileName, source });
+        }
+      },
+    },
     svgr({
       svgrOptions: {
         replaceAttrValues: Object.fromEntries(

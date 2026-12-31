@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { emojiStills } from './emoji-stills.mjs';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { runInNewContext } from 'node:vm';
@@ -553,6 +554,7 @@ test('Стикер сохраняется, пересылается и не за
 
 test('Единый каталог — уникальные коды, локальные файлы и лимиты веса', async () => {
   const { readFile } = await import('node:fs/promises');
+  const stills = emojiStills();
   const { emojiById, emojiPacks, customEmoji } = fixture()();
   const active = Object.values(emojiPacks).flatMap(pack => pack.items);
   assert.equal(new Set(active.map(item => item.id)).size, active.length);
@@ -562,8 +564,11 @@ test('Единый каталог — уникальные коды, локал�
     assert.equal(item.animated, item.duration > 0);
     assert.ok(item.duration <= 3000);
     for (const src of new Set([item.preview, item.src])) {
-      assert.match(src, /^\.\/packs\/[\w-]+\/(still\/)?[\w-]+\.(svg|lottie|webp)(\?still#still)?$/);
-      const file = await readFile('public/' + src.split('?')[0]);
+      assert.match(src, /^\.\/packs\/[\w-]+\/(still\/)?[\w-]+\.(svg|lottie|webp)$/);
+      const file = stills.get(src.slice(2)) ?? await readFile('public/' + src);
+      if (item.animated && src === item.preview && src.endsWith('.svg')) {
+        assert.doesNotMatch(file.toString(), /@keyframes|animation:|<animate/);
+      }
       const limit = src.endsWith('webp') ? (src === item.src && item.animated ? 256 : 32) : 64;
       assert.ok(file.length <= limit * 1024, src);
       if (src.includes('.svg')) assert.match(file.toString(), /viewBox="0 0 512 512"/);

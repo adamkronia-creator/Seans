@@ -1,0 +1,21 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+<title>Прошу помощи</title>
+<defs><linearGradient id="r" x2="0" y2="1"><stop stop-color="#ffb48c"/><stop offset=".52" stop-color="#ff434b"/><stop offset="1" stop-color="#e60343"/></linearGradient>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffcb6"/><stop offset=".52" stop-color="#ffdd25"/><stop offset="1" stop-color="#ff9307"/></linearGradient>
+</defs>
+<style>@keyframes a0{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}26%{transform:translate(0px,-1px) rotate(19deg) scale(1,1)}72%{transform:translate(0px,1px) rotate(-19deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a1{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}18%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}37%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}55%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}85%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+svg:target g{animation:none!important}@media(prefers-reduced-motion:reduce){g{animation:none!important}}</style>
+<g transform="scale(5.12)">
+<g transform="translate(48.69 50) rotate(0) scale(1.05) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a0 3s ease-in-out infinite"><path fill="none" stroke="#b45b18" stroke-width="8" d="M50 12C-1 12 -1 88 50 88C101 88 101 12 50 12Z"/>
+<path fill="none" stroke="#ffca41" stroke-width="4" d="M50 12C-1 12 -1 88 50 88C101 88 101 12 50 12Z"/>
+<path fill="none" stroke="#1838ac" stroke-width="24" d="M50 21C66.016 21 79 33.984 79 50 79 66.016 66.016 79 50 79 33.984 79 21 66.016 21 50 21 33.984 33.984 21 50 21 Z"/>
+<path fill="none" stroke="#e4f3ff" stroke-width="19" d="M50 21C66.016 21 79 33.984 79 50 79 66.016 66.016 79 50 79 33.984 79 21 66.016 21 50 21 33.984 33.984 21 50 21 Z"/>
+<path fill="url(#r)" stroke="#a20036" stroke-width="1.8" d="M35 14Q50 7 65 14L58 32Q50 29 42 32Z"/>
+<g transform="translate(50 50) rotate(90) scale(1) translate(-50 -50)"><path fill="url(#r)" stroke="#a20036" stroke-width="1.8" d="M35 14Q50 7 65 14L58 32Q50 29 42 32Z"/>
+</g><g transform="translate(50 50) rotate(180) scale(1) translate(-50 -50)"><path fill="url(#r)" stroke="#a20036" stroke-width="1.8" d="M35 14Q50 7 65 14L58 32Q50 29 42 32Z"/>
+</g><g transform="translate(50 50) rotate(270) scale(1) translate(-50 -50)"><path fill="url(#r)" stroke="#a20036" stroke-width="1.8" d="M35 14Q50 7 65 14L58 32Q50 29 42 32Z"/>
+</g><path fill="none" stroke="#fff" stroke-width="4" d="M20 36Q24 28 31 24M72 74L77 68"/>
+</g><g transform="translate(86 25) rotate(0) scale(0.159) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a1 3s ease-in-out infinite"><path fill="url(#y)" stroke="#bd5200" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g></g></g>
+</svg>

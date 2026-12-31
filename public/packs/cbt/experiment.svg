@@ -1,0 +1,23 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+<title>Поведенческий эксперимент</title>
+<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#e0ffff"/><stop offset=".52" stop-color="#60e3ff"/><stop offset="1" stop-color="#149cfc"/></linearGradient>
+<linearGradient id="b" x2="0" y2="1"><stop stop-color="#c2eeff"/><stop offset=".52" stop-color="#509aff"/><stop offset="1" stop-color="#2951ed"/></linearGradient>
+<linearGradient id="g" x2="0" y2="1"><stop stop-color="#e1ff99"/><stop offset=".52" stop-color="#86e839"/><stop offset="1" stop-color="#15ba5e"/></linearGradient>
+<linearGradient id="v" x2="0" y2="1"><stop stop-color="#f0ceff"/><stop offset=".52" stop-color="#b27aff"/><stop offset="1" stop-color="#7234ec"/></linearGradient>
+<linearGradient id="w" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".52" stop-color="#f8f4ff"/><stop offset="1" stop-color="#b4d5ff"/></linearGradient>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffcb6"/><stop offset=".52" stop-color="#ffdd25"/><stop offset="1" stop-color="#ff9307"/></linearGradient>
+</defs>
+<style>@keyframes a0{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}24%{transform:translate(0px,-9px) rotate(4deg) scale(1,1)}58%{transform:translate(0px,12px) rotate(-5deg) scale(1,1)}79%{transform:translate(0px,0px) rotate(4deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a1{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}18%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}37%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}55%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}85%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+svg:target g{animation:none!important}@media(prefers-reduced-motion:reduce){g{animation:none!important}}</style>
+<g transform="scale(5.12)">
+<g transform="translate(48.95 50.26) rotate(0) scale(1.05) translate(-50 -50)"><g transform="translate(50 50) rotate(-6) scale(1) translate(-50 -50)"><path fill="url(#a)" stroke="#0764b3" stroke-width="2.65" d="M18 34H82Q90 34 90 42V80Q90 88 82 88H18Q10 88 10 80V42Q10 34 18 34Z"/>
+<path fill="url(#v)" stroke="#4918ac" stroke-width="2.65" d="M10 40L46 13Q50 9 54 13L90 40 50 74Z"/>
+<g style="transform-origin:50px 50px;animation:a0 3s ease-in-out infinite"><path fill="url(#w)" stroke="#5670b2" stroke-width="2.65" d="M27 20H73Q79 20 79 26V64Q79 70 73 70H27Q21 70 21 64V26Q21 20 27 20Z"/>
+<g transform="translate(49 39) rotate(0) scale(0.36) translate(-50 -50)"><path fill="url(#g)" stroke="#078130" stroke-width="3.8" d="M10 50Q5 43 12 37Q18 32 26 38L41 52 75 17Q83 10 91 17Q98 25 90 33L48 81Q40 90 32 81Z"/>
+<path fill="none" stroke="#fff" stroke-width="5" d="M49 58L80 25"/>
+</g></g><path fill="url(#a)" stroke="#0764b3" stroke-width="2.65" d="M10 39L52 67 90 39V80Q90 88 82 88H18Q10 88 10 80Z"/>
+<path fill="url(#b)" stroke="#1838ac" stroke-width="2.65" d="M13 84L43 59Q50 55 56 59L86 84Q85 88 79 88H21Q14 88 13 84Z"/>
+</g><g transform="translate(82 18) rotate(0) scale(0.205) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a1 3s ease-in-out infinite"><path fill="url(#y)" stroke="#bd5200" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g></g></g>
+</svg>

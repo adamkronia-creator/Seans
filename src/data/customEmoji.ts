@@ -1,3 +1,4 @@
+import { cbt } from './cbt';
 import { psychoanalysis } from './psychoanalysis';
 import { archived, clovlets } from './webpEmoji';
 import { emojiTopics } from './emojiTopics';
@@ -97,7 +98,7 @@ function pack(packId: EmojiPackId, title: string, selector: string, entries: str
       id, packId, pack: title, categoryId: topic.id, title: name,
       categoryTitle: topic.title, keywords: tags.split(' ').filter(Boolean), unicode, value: unicode + selector,
       format, animated, src, duration: animated ? 3000 : 0,
-      preview: animated ? './packs/' + id + '.svg?still#still' : src,
+      preview: animated ? './packs/' + packId + '/still/' + key + '.svg' : src,
     };
   });
   return { title, items, emojis: items.map(item => item.value) };
@@ -107,6 +108,7 @@ export const emojiPacks = {
   clovlets: pack('clovlets', 'Clovlets', '\u{E0100}', clovlets),
   session: pack('session', 'На приёме', '\u{E0101}', session),
   psychoanalysis: pack('psychoanalysis', 'Psychoanalysis Collection', '\u{E010C}', psychoanalysis),
+  cbt: pack('cbt', 'КПТ', '\u{E010D}', cbt),
 };
 
 const archive = archived.map((item): Emoji => {
@@ -129,7 +131,7 @@ export function emojiValue(value: string) {
   return (customEmoji.get(value) ?? emojiById.get(value))?.value ?? value;
 }
 
-export const customEmojiPattern = /(\p{Extended_Pictographic}[\u{E0100}-\u{E010C}])/u;
+export const customEmojiPattern = /(\p{Extended_Pictographic}[\u{E0100}-\u{E010D}])/u;
 
 
 // Одна последовательность, включая составные знаки, оттенки кожи, флаги и клавиши.

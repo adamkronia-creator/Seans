@@ -38,10 +38,48 @@ def check_motion(browser, url, theme, width):
     page.close()
 
 
+def check_cbt(browser, url):
+    page = browser.new_page(viewport={'width': 320, 'height': 650}, has_touch=True, is_mobile=True)
+    page.set_default_timeout(12000)
+    # Настройки до появления КПТ. Собственный выбор для старых паков сохраняется.
+    page.add_init_script("""if (!localStorage.getItem('seans-emoji-packs'))
+        localStorage.setItem('seans-emoji-packs', JSON.stringify({
+          emoji:['session','psychoanalysis'], favorites:['😊']}))""")
+    page.goto(url)
+    panel = page.locator('.emoji-panel')
+    toggle = page.locator('.composer__emoji')
+    toggle.tap()
+    tab = panel.get_by_role('tab', name='КПТ', exact=True)
+    expect(panel.get_by_role('tab', name='Clovlets')).to_have_count(0)
+    tab.tap()
+    tile = panel.get_by_role('button', name='КПТ · Автоматическая мысль')
+    expect(tile.locator('img')).to_have_attribute('src', './packs/cbt/auto.svg')
+    tile.tap()
+    page.get_by_role('button', name='Отправить', exact=True).tap()
+    sent = page.locator('.bubble img[src*="/cbt/"][src$="/auto.svg"]')
+    expect(sent).to_have_attribute('src', './packs/cbt/auto.svg')
+    page.emulate_media(reduced_motion='reduce')
+    expect(sent).to_have_attribute('src', './packs/cbt/still/auto.svg')
+    sent.evaluate('image => image.decode()')
+    still = sent.screenshot()
+    page.wait_for_timeout(450)
+    assert sent.screenshot() == still
+    panel.get_by_role('button', name='Настроить эмодзи').tap()
+    page.get_by_role('switch', name='Показывать КПТ').tap()
+    page.get_by_role('button', name='Назад к панели').tap()
+    page.reload()
+    expect(sent).to_be_visible()
+    toggle.tap()
+    expect(panel.get_by_role('tab', name='На приёме')).to_be_visible()
+    expect(tab).to_have_count(0)
+    page.close()
+
+
 if __name__ == '__main__':
     with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         for theme, width in [('light', 390), ('night', 320)]:
             check_motion(browser, f'http://127.0.0.1:{server.server_port}/#/chat/favorites', theme, width)
             print('Проверено воспроизведение и отключение анимации', theme, width, flush=True)
+        check_cbt(browser, f'http://127.0.0.1:{server.server_port}/#/chat/favorites')
         browser.close()

@@ -1,0 +1,20 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" stroke-linecap="round" stroke-linejoin="round">
+<title>Оценка вероятности</title>
+<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#e0ffff"/><stop offset=".52" stop-color="#60e3ff"/><stop offset="1" stop-color="#149cfc"/></linearGradient>
+<linearGradient id="p" x2="0" y2="1"><stop stop-color="#ffd8fc"/><stop offset=".52" stop-color="#ff6cce"/><stop offset="1" stop-color="#e92785"/></linearGradient>
+<linearGradient id="v" x2="0" y2="1"><stop stop-color="#f0ceff"/><stop offset=".52" stop-color="#b27aff"/><stop offset="1" stop-color="#7234ec"/></linearGradient>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffcb6"/><stop offset=".52" stop-color="#ffdd25"/><stop offset="1" stop-color="#ff9307"/></linearGradient>
+</defs>
+<style>@keyframes a0{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}25%{transform:translate(-7px,7px) rotate(-4deg) scale(1,1)}56%{transform:translate(1px,-3px) rotate(6deg) scale(1,1)}84%{transform:translate(-4px,4px) rotate(0deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a1{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}26%{transform:translate(0px,-1px) rotate(4deg) scale(1,1)}72%{transform:translate(0px,1px) rotate(-4deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+@keyframes a2{0%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}18%{transform:translate(0px,0px) rotate(38deg) scale(0.06,0.06)}37%{transform:translate(0px,0px) rotate(90deg) scale(1.14,1.14)}55%{transform:translate(0px,0px) rotate(142deg) scale(0.05,0.05)}85%{transform:translate(0px,0px) rotate(180deg) scale(1,1)}100%{transform:translate(0px,0px) rotate(0deg) scale(1,1)}}
+svg:target g{animation:none!important}@media(prefers-reduced-motion:reduce){g{animation:none!important}}</style>
+<g transform="scale(5.12)">
+<g transform="translate(49.21 53.15) rotate(0) scale(1.05) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a1 3s ease-in-out infinite"><path fill="url(#a)" stroke="#0764b3" stroke-width="2.65" d="M46 15C-2 15 -2 88 46 88C66 88 82 71 82 51H46Z"/>
+<path fill="url(#v)" stroke="#4918ac" stroke-width="2.65" d="M46 51H82Q81 78 58 86Z"/>
+<path fill="none" stroke="#fff" stroke-width="4" d="M18 45Q21 30 35 25"/>
+<g style="transform-origin:56px 42px;animation:a0 3s ease-in-out infinite"><path fill="url(#y)" stroke="#bd5200" stroke-width="2.65" d="M56 7V42H91Q90 9 56 7Z"/>
+<path fill="none" stroke="#fff" stroke-width="3" d="M63 15Q74 18 79 26"/>
+</g></g><g transform="translate(80 77) rotate(0) scale(0.205) translate(-50 -50)"><g style="transform-origin:50px 50px;animation:a2 3s ease-in-out infinite"><path fill="url(#p)" stroke="#a80065" stroke-width="7" d="M50 6Q55 45 93 50Q55 54 50 94Q44 55 6 50Q44 44 50 6Z"/>
+</g></g></g></g>
+</svg>

@@ -14,6 +14,8 @@ import Journal from '../../assets/icons/solar/notebook.svg?react';
 import Calendar from '../../assets/icons/solar/calendar-date.svg?react';
 import Welcome from '../../assets/icons/solar/chat-round-dots.svg?react';
 import Pulse from '../../assets/icons/solar/pulse-2.svg?react';
+import Search from '../../assets/icons/solar/magnifier.svg?react';
+import Tasks from '../../assets/icons/solar/checklist-minimalistic.svg?react';
 import Flag from '../../assets/icons/solar/flag.svg?react';
 import type { EmojiGroupId } from '../../data/emojiSet';
 
@@ -93,6 +95,12 @@ const icons: Record<string, ReactNode> = {
   'psychoanalysis-defense': <Shield />,
   'psychoanalysis-feelings': <Heart />,
   'psychoanalysis-bonds': <People />,
+  'cbt': <Welcome />,
+  'cbt-traps': GROUPS.objects.tab,
+  'cbt-feelings': <Pulse />,
+  'cbt-evidence': <Search />,
+  'cbt-actions': <Tasks />,
+  'cbt-skills': <Calm />,
 };
 
 // Первая тема и свёрнутая вкладка используют один адрес в ленте.
@@ -111,4 +119,5 @@ export const packCategories = {
   session: categories('session'),
   clovlets: categories('clovlets'),
   psychoanalysis: categories('psychoanalysis'),
+  cbt: categories('cbt'),
 };

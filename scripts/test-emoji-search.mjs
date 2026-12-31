@@ -8,7 +8,7 @@ const bundle = await build({
     export * from './src/components/MessageInput/emojiSearch';
     export * from './src/components/MessageInput/emojiHistory';
     export * from './src/data/emojiVariants';
-    export { emojiPacks, customEmoji, customEmojiPattern } from './src/data/customEmoji';
+    export { emojiPacks, customEmoji, customEmojiPattern, emojiRun } from './src/data/customEmoji';
     export { EMOJI_GROUPS } from './src/data/emojiSet';
   `, resolveDir: process.cwd() },
   bundle: true, write: false, platform: 'node', format: 'cjs',
@@ -20,7 +20,7 @@ runInNewContext(bundle.outputFiles[0].text, {
 });
 const { emojiTitle, findEmoji, baseEmoji, supportsTone, withTone, EMOJI_GROUPS,
   rankedHistory, readHistory, remember, searchBoost } = module.exports;
-const search = (query, packs = ['session', 'clovlets', 'psychoanalysis']) => findEmoji(query, packs, [], '', searchBoost());
+const search = (query, packs = Object.keys(module.exports.emojiPacks)) => findEmoji(query, packs, [], '', searchBoost());
 
 test('поиск по смыслу, словоформам, опечаткам и вставленным эмодзи', () => {
   for (const [query, expected] of Object.entries({
@@ -75,4 +75,26 @@ test('Недавний эмодзи из темы не вытесняет точ
   const matches = findEmoji('поддержка', ['session'], [], '', new Map([[growth, 6]]));
   assert.equal(emojiTitle(matches[0]), 'Я рядом');
   assert.ok(matches.includes(growth));
+});
+
+test('КПТ — шесть тем, стабильные графемы, поиск на русском и английском', () => {
+  const { emojiPacks, customEmoji, customEmojiPattern, emojiRun } = module.exports;
+  const { emojis, items } = emojiPacks.cbt;
+  assert.equal(new Set(emojis).size, 60);
+  const topics = new Set(items.map(item => item.categoryId));
+  assert.equal(topics.size, 6);
+  for (const id of topics) assert.equal(items.filter(item => item.categoryId === id).length, 10);
+  for (const [i, value] of emojis.entries()) {
+    assert.equal(value.match(customEmojiPattern)?.[0], value);
+    assert.equal(customEmoji.get(value), items[i]);
+    assert.equal(emojiRun(value + '😊')?.length, 2);
+    assert.ok(items[i].categoryTitle);
+  }
+  for (const query of ['кпт', 'cbt', 'когнитивно-поведенческая терапия']) {
+    assert.equal(search(query).filter(value => emojis.includes(value)).length, 60);
+  }
+  assert.equal(emojiTitle(search('катастрофизация')[0]), 'Катастрофизация');
+  assert.equal(emojiTitle(search('кпт дневник')[0]), 'Дневник мыслей');
+  assert.equal(emojiTitle(search('экспозиция')[0]), 'Лестница экспозиции');
+  assert.ok(!search('кпт', ['session']).some(value => emojis.includes(value)));
 });
