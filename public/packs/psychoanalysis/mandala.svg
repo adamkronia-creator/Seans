@@ -1,0 +1,49 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+<title>Мандала</title>
+<defs>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffdb0"/><stop offset=".48" stop-color="#ffd92e"/><stop offset="1" stop-color="#ff9104"/></linearGradient>
+<linearGradient id="r" x2="0" y2="1"><stop stop-color="#ffa590"/><stop offset=".48" stop-color="#ff4546"/><stop offset="1" stop-color="#db0331"/></linearGradient>
+<linearGradient id="p" x2="0" y2="1"><stop stop-color="#ffc5ec"/><stop offset=".48" stop-color="#ff69c5"/><stop offset="1" stop-color="#eb1486"/></linearGradient>
+<linearGradient id="v" x2="0" y2="1"><stop stop-color="#eedfff"/><stop offset=".48" stop-color="#b183ff"/><stop offset="1" stop-color="#7c36e2"/></linearGradient>
+</defs>
+<style>
+@keyframes m0{42%{transform:rotate(90deg)}}
+@keyframes m1{42%{transform:scale(1.04,.96) translateY(2px)}}
+svg:target g {animation:none!important}
+@media (prefers-reduced-motion:reduce) {g {animation:none!important}}
+</style>
+<g style="transform-origin:50px 60px;animation:m1 3s ease-in-out infinite">
+<g style="transform-origin:50px 50px;animation:m0 3s ease-in-out infinite">
+<g transform="translate(50 50) rotate(0) scale(1) translate(-50 -50)">
+<path d="M50 5Q79 29 50 51Q21 29 50 5Z" fill="url(#v)" stroke="#52149e" stroke-width="3"/>
+</g>
+<g transform="translate(50 50) rotate(45) scale(1) translate(-50 -50)">
+<path d="M50 5Q79 29 50 51Q21 29 50 5Z" fill="url(#p)" stroke="#a51164" stroke-width="3"/>
+</g>
+<g transform="translate(50 50) rotate(90) scale(1) translate(-50 -50)">
+<path d="M50 5Q79 29 50 51Q21 29 50 5Z" fill="url(#v)" stroke="#52149e" stroke-width="3"/>
+</g>
+<g transform="translate(50 50) rotate(135) scale(1) translate(-50 -50)">
+<path d="M50 5Q79 29 50 51Q21 29 50 5Z" fill="url(#p)" stroke="#a51164" stroke-width="3"/>
+</g>
+<g transform="translate(50 50) rotate(180) scale(1) translate(-50 -50)">
+<path d="M50 5Q79 29 50 51Q21 29 50 5Z" fill="url(#v)" stroke="#52149e" stroke-width="3"/>
+</g>
+<g transform="translate(50 50) rotate(225) scale(1) translate(-50 -50)">
+<path d="M50 5Q79 29 50 51Q21 29 50 5Z" fill="url(#p)" stroke="#a51164" stroke-width="3"/>
+</g>
+<g transform="translate(50 50) rotate(270) scale(1) translate(-50 -50)">
+<path d="M50 5Q79 29 50 51Q21 29 50 5Z" fill="url(#v)" stroke="#52149e" stroke-width="3"/>
+</g>
+<g transform="translate(50 50) rotate(315) scale(1) translate(-50 -50)">
+<path d="M50 5Q79 29 50 51Q21 29 50 5Z" fill="url(#p)" stroke="#a51164" stroke-width="3"/>
+</g>
+<ellipse cx="50" cy="50" rx="22" ry="22" fill="url(#y)" stroke="#b55408" stroke-width="3"/>
+<g transform="translate(50 50) rotate(0) scale(0.4) translate(-50 -50)">
+<path d="M44 16Q50 4 56 16L66 34L85 37Q97 39 88 49L74 62L77 82Q78 92 68 87L50 78L32 87Q22 92 23 82L26 62L12 49Q3 39 15 37L34 34Z" fill="url(#r)" stroke="#99032c" stroke-width="3"/>
+<path d="M43 27q2 -5 8 -6" fill="none" stroke="#fff" stroke-width="4"/>
+<ellipse cx="41" cy="34" rx="2" ry="2" fill="white" stroke="none" stroke-width="0"/>
+</g>
+</g>
+</g>
+</svg>

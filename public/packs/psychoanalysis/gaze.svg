@@ -1,0 +1,30 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+<title>Взгляд</title>
+<defs>
+<linearGradient id="t" x2="0" y2="1"><stop stop-color="#befff1"/><stop offset=".48" stop-color="#24e9d1"/><stop offset="1" stop-color="#00abb8"/></linearGradient>
+<linearGradient id="w" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#fffef9"/><stop offset="1" stop-color="#d8deff"/></linearGradient>
+<linearGradient id="n" x2="0" y2="1"><stop stop-color="#8180ae"/><stop offset=".48" stop-color="#454076"/><stop offset="1" stop-color="#201638"/></linearGradient>
+</defs>
+<style>
+@keyframes m0{42%{transform:translateX(10px)}}
+@keyframes m1{42%{transform:scale(.35) rotate(60deg)}}
+@keyframes m2{42%{transform:scale(1.04,.96) translateY(2px)}}
+svg:target g {animation:none!important}
+@media (prefers-reduced-motion:reduce) {g {animation:none!important}}
+</style>
+<g style="transform-origin:50px 60px;animation:m2 3s ease-in-out infinite">
+<path d="M6 51Q49 -13 94 51Q52 114 6 51Z" fill="url(#w)" stroke="#180d35" stroke-width="4"/>
+<g style="transform-origin:50px 50px;animation:m0 3s ease-in-out infinite">
+<ellipse cx="50" cy="51" rx="24" ry="24" fill="url(#t)" stroke="#006486" stroke-width="3"/>
+<ellipse cx="50" cy="51" rx="15" ry="15" fill="url(#n)" stroke="#180d35" stroke-width="3"/>
+<ellipse cx="44" cy="43" rx="6" ry="6" fill="white" stroke="none" stroke-width="0"/>
+<ellipse cx="57" cy="57" rx="3" ry="3" fill="white" stroke="none" stroke-width="0"/>
+</g>
+<path d="M26 29L21 19M50 21V10M74 29L79 19" fill="none" stroke="#180d35" stroke-width="5"/>
+<g style="transform-origin:84px 66px;animation:m1 1.5s ease-in-out infinite">
+<g transform="translate(84 66) rotate(0) scale(0.7) translate(-50 -50)">
+<path d="M50 35Q52 48 62 50Q52 52 50 65Q48 52 38 50Q48 48 50 35" fill="white" stroke="#ffbc21" stroke-width="2"/>
+</g>
+</g>
+</g>
+</svg>

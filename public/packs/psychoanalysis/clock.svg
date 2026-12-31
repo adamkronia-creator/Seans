@@ -1,0 +1,31 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+<title>Время сеанса</title>
+<defs>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffdb0"/><stop offset=".48" stop-color="#ffd92e"/><stop offset="1" stop-color="#ff9104"/></linearGradient>
+<linearGradient id="r" x2="0" y2="1"><stop stop-color="#ffa590"/><stop offset=".48" stop-color="#ff4546"/><stop offset="1" stop-color="#db0331"/></linearGradient>
+<linearGradient id="w" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#fffef9"/><stop offset="1" stop-color="#d8deff"/></linearGradient>
+</defs>
+<style>
+@keyframes m0{42%{transform:rotate(94deg)}}
+@keyframes m1{42%{transform:scale(.35) rotate(60deg)}}
+@keyframes m2{42%{transform:translateY(-4px)}}
+svg:target g {animation:none!important}
+@media (prefers-reduced-motion:reduce) {g {animation:none!important}}
+</style>
+<g style="transform-origin:50px 60px;animation:m2 3s ease-in-out infinite">
+<rect x="40" y="6" width="20" height="12" rx="4" fill="url(#y)" stroke="#b55408" stroke-width="3"/>
+<ellipse cx="50" cy="54" rx="40" ry="40" fill="url(#y)" stroke="#b55408" stroke-width="3"/>
+<ellipse cx="50" cy="54" rx="32" ry="32" fill="url(#w)" stroke="#655299" stroke-width="3"/>
+<path d="M50 27v4M50 77v4M23 54h4M73 54h4" fill="none" stroke="#180d35" stroke-width="4"/>
+<path d="M50 54L37 43" fill="none" stroke="#180d35" stroke-width="6"/>
+<g style="transform-origin:50px 54px;animation:m0 3s ease-in-out infinite">
+<path d="M50 54L58 34" fill="none" stroke="#99032c" stroke-width="5"/>
+</g>
+<ellipse cx="50" cy="54" rx="5" ry="5" fill="url(#r)" stroke="#99032c" stroke-width="3"/>
+<g style="transform-origin:20px 24px;animation:m1 1.5s ease-in-out infinite">
+<g transform="translate(20 24) rotate(0) scale(1) translate(-50 -50)">
+<path d="M50 35Q52 48 62 50Q52 52 50 65Q48 52 38 50Q48 48 50 35" fill="white" stroke="#ffbc21" stroke-width="2"/>
+</g>
+</g>
+</g>
+</svg>

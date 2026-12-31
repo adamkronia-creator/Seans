@@ -1,3 +1,4 @@
+import { psychoanalysis } from './psychoanalysis';
 import { stickerPacks, cssArt, type Sticker } from './stickers';
 
 // Сохраняем базовый знак и селектор варианта в одной графеме. В обычных
@@ -66,12 +67,18 @@ function pack(title: string, selector: string, items: (Sticker & { sign: string;
   return { title, items, emojis, tab: items[0].sign };
 }
 
+function svgItems(folder: string, entries: string[][]) {
+  return entries.map(([sign, key, title, keywords]) => {
+    const id = folder + '/' + key;
+    const src = './packs/' + id + '.svg';
+    return { sign, title, keywords, id, src, stillSrc: src + '?still#still' };
+  });
+}
+
 export const emojiPacks = {
   clovlets: pack('Clovlets', '\u{E0100}', stickerPacks.clovlets.items.map(item => ({ ...item, sign: Array.from(item.value)[0] }))),
-  session: pack('На приёме', '\u{E0101}', session.map(([sign, key, title, keywords]) => {
-    const src = './packs/session/' + key + '.svg';
-    return { sign, title, keywords, id: 'session/' + key, src, stillSrc: src + '?still#still' };
-  })),
+  session: pack('На приёме', '\u{E0101}', svgItems('session', session)),
+  psychoanalysis: pack('Psychoanalysis Collection', '\u{E010C}', svgItems('psychoanalysis', psychoanalysis)),
 };
 export type EmojiPackId = keyof typeof emojiPacks;
 // Один рисунок Clovlets имеет два сохранённых кода — эмодзи и стикера.
@@ -88,7 +95,7 @@ for (const pack of Object.values(stickerPacks)) {
     customEmoji.set(item.value, { ...item, sign: Array.from(item.value)[0], pack: pack.title });
   }
 }
-export const customEmojiPattern = /(\p{Extended_Pictographic}[\u{E0100}-\u{E010B}])/u;
+export const customEmojiPattern = /(\p{Extended_Pictographic}[\u{E0100}-\u{E010C}])/u;
 
 
 // Одна последовательность, включая составные знаки, оттенки кожи, флаги и клавиши.

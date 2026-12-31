@@ -1,0 +1,40 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+<title>Преображение</title>
+<defs>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffdb0"/><stop offset=".48" stop-color="#ffd92e"/><stop offset="1" stop-color="#ff9104"/></linearGradient>
+<linearGradient id="p" x2="0" y2="1"><stop stop-color="#ffc5ec"/><stop offset=".48" stop-color="#ff69c5"/><stop offset="1" stop-color="#eb1486"/></linearGradient>
+<linearGradient id="v" x2="0" y2="1"><stop stop-color="#eedfff"/><stop offset=".48" stop-color="#b183ff"/><stop offset="1" stop-color="#7c36e2"/></linearGradient>
+<linearGradient id="b" x2="0" y2="1"><stop stop-color="#bfffff"/><stop offset=".48" stop-color="#47cdff"/><stop offset="1" stop-color="#2583fe"/></linearGradient>
+<linearGradient id="n" x2="0" y2="1"><stop stop-color="#8180ae"/><stop offset=".48" stop-color="#454076"/><stop offset="1" stop-color="#201638"/></linearGradient>
+</defs>
+<style>
+@keyframes m0{42%{transform:scaleX(.55)}}
+@keyframes m1{42%{transform:scaleX(.55)}}
+@keyframes m2{42%{transform:rotate(-5deg)}}
+svg:target g {animation:none!important}
+@media (prefers-reduced-motion:reduce) {g {animation:none!important}}
+</style>
+<g style="transform-origin:50px 60px;animation:m2 3s ease-in-out infinite">
+<g transform="translate(0 0) scale(1 1)">
+<g style="transform-origin:50px 50px;animation:m0 1s ease-in-out infinite">
+<path d="M50 52C-8 -31 -3 56 24 55C-8 84 39 105 50 58Z" fill="url(#v)" stroke="#52149e" stroke-width="3"/>
+<path d="M40 48Q13 46 15 26Q26 23 40 48Z" fill="url(#p)" stroke="#a51164" stroke-width="3"/>
+<ellipse cx="28" cy="69" rx="9" ry="9" fill="url(#b)" stroke="#1648aa" stroke-width="3"/>
+<path d="M14 24q2 -5 8 -6" fill="none" stroke="#fff" stroke-width="4"/>
+<ellipse cx="12" cy="31" rx="2" ry="2" fill="white" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g transform="translate(100 0) scale(-1 1)">
+<g style="transform-origin:50px 50px;animation:m1 1s ease-in-out infinite">
+<path d="M50 52C-8 -31 -3 56 24 55C-8 84 39 105 50 58Z" fill="url(#v)" stroke="#52149e" stroke-width="3"/>
+<path d="M40 48Q13 46 15 26Q26 23 40 48Z" fill="url(#p)" stroke="#a51164" stroke-width="3"/>
+<ellipse cx="28" cy="69" rx="9" ry="9" fill="url(#b)" stroke="#1648aa" stroke-width="3"/>
+<path d="M14 24q2 -5 8 -6" fill="none" stroke="#fff" stroke-width="4"/>
+<ellipse cx="12" cy="31" rx="2" ry="2" fill="white" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<path d="M50 44Q46 25 39 24M50 44Q54 25 61 24" fill="none" stroke="#180d35" stroke-width="3"/>
+<rect x="44" y="39" width="12" height="35" rx="6" fill="url(#n)" stroke="#180d35" stroke-width="3"/>
+<ellipse cx="50" cy="42" rx="8" ry="8" fill="url(#y)" stroke="#b55408" stroke-width="3"/>
+</g>
+</svg>

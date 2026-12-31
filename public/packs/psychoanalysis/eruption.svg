@@ -1,0 +1,24 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+<title>Катарсис</title>
+<defs>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffdb0"/><stop offset=".48" stop-color="#ffd92e"/><stop offset="1" stop-color="#ff9104"/></linearGradient>
+<linearGradient id="r" x2="0" y2="1"><stop stop-color="#ffa590"/><stop offset=".48" stop-color="#ff4546"/><stop offset="1" stop-color="#db0331"/></linearGradient>
+<linearGradient id="v" x2="0" y2="1"><stop stop-color="#eedfff"/><stop offset=".48" stop-color="#b183ff"/><stop offset="1" stop-color="#7c36e2"/></linearGradient>
+</defs>
+<style>
+@keyframes m0{42%{transform:scaleY(.5)}}
+@keyframes m1{42%{transform:translateY(-3px) rotate(4deg)}}
+svg:target g {animation:none!important}
+@media (prefers-reduced-motion:reduce) {g {animation:none!important}}
+</style>
+<g style="transform-origin:50px 60px;animation:m1 3s ease-in-out infinite">
+<path d="M8 87L36 39H64L92 87Z" fill="url(#v)" stroke="#52149e" stroke-width="3"/>
+<path d="M17 72L36 39H64L82 69L64 57Q67 83 54 73L46 54L39 65Q30 72 32 61Z" fill="url(#r)" stroke="#99032c" stroke-width="3"/>
+<g style="transform-origin:50px 43px;animation:m0 1.5s ease-in-out infinite">
+<path d="M38 43Q38 32 21 23Q34 16 43 28Q38 16 51 6Q61 17 56 29Q68 16 81 24Q64 31 62 43Z" fill="url(#y)" stroke="#b55408" stroke-width="3"/>
+<ellipse cx="24" cy="41" rx="5" ry="5" fill="url(#r)" stroke="#99032c" stroke-width="3"/>
+<ellipse cx="77" cy="13" rx="5" ry="5" fill="url(#r)" stroke="#99032c" stroke-width="3"/>
+</g>
+<path d="M16 83H82" fill="none" stroke="#52149e" stroke-width="4"/>
+</g>
+</svg>

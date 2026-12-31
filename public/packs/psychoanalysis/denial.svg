@@ -1,0 +1,35 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+<title>Отрицание</title>
+<defs>
+<linearGradient id="p" x2="0" y2="1"><stop stop-color="#ffc5ec"/><stop offset=".48" stop-color="#ff69c5"/><stop offset="1" stop-color="#eb1486"/></linearGradient>
+<linearGradient id="v" x2="0" y2="1"><stop stop-color="#eedfff"/><stop offset=".48" stop-color="#b183ff"/><stop offset="1" stop-color="#7c36e2"/></linearGradient>
+<linearGradient id="t" x2="0" y2="1"><stop stop-color="#befff1"/><stop offset=".48" stop-color="#24e9d1"/><stop offset="1" stop-color="#00abb8"/></linearGradient>
+</defs>
+<style>
+@keyframes m0{42%{transform:scale(.86)}}
+@keyframes m1{42%{transform:translateY(-6px)}}
+@keyframes m2{42%{transform:scale(.35) rotate(60deg)}}
+@keyframes m3{42%{transform:scale(1.04,.96) translateY(2px)}}
+svg:target g {animation:none!important}
+@media (prefers-reduced-motion:reduce) {g {animation:none!important}}
+</style>
+<g style="transform-origin:50px 60px;animation:m3 3s ease-in-out infinite">
+<g style="transform-origin:40px 56px;animation:m0 3s ease-in-out infinite">
+<ellipse cx="40" cy="56" rx="32" ry="32" fill="url(#t)" stroke="#006486" stroke-width="3"/>
+<path d="M21 42q2 -5 8 -6" fill="none" stroke="#fff" stroke-width="4"/>
+<ellipse cx="19" cy="49" rx="2" ry="2" fill="white" stroke="none" stroke-width="0"/>
+<path d="M28 45L52 68M52 45L28 68" fill="none" stroke="white" stroke-width="7"/>
+</g>
+<g style="transform-origin:74px 24px;animation:m1 3s ease-in-out infinite">
+<ellipse cx="74" cy="24" rx="16" ry="16" fill="url(#p)" stroke="#a51164" stroke-width="3"/>
+<path d="M65 23q2 -5 8 -6" fill="none" stroke="#fff" stroke-width="4"/>
+<ellipse cx="63" cy="30" rx="2" ry="2" fill="white" stroke="none" stroke-width="0"/>
+</g>
+<ellipse cx="82" cy="68" rx="9" ry="9" fill="url(#v)" stroke="#52149e" stroke-width="3"/>
+<g style="transform-origin:64px 78px;animation:m2 1.5s ease-in-out infinite">
+<g transform="translate(64 78) rotate(0) scale(0.75) translate(-50 -50)">
+<path d="M50 35Q52 48 62 50Q52 52 50 65Q48 52 38 50Q48 48 50 35" fill="white" stroke="#ffbc21" stroke-width="2"/>
+</g>
+</g>
+</g>
+</svg>

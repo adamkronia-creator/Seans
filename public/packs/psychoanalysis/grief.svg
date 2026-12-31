@@ -1,0 +1,25 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+<title>Печаль</title>
+<defs>
+<linearGradient id="b" x2="0" y2="1"><stop stop-color="#bfffff"/><stop offset=".48" stop-color="#47cdff"/><stop offset="1" stop-color="#2583fe"/></linearGradient>
+</defs>
+<style>
+@keyframes m0{42%{transform:translateY(8px)}}
+@keyframes m1{42%{transform:rotate(-5deg)}}
+svg:target g {animation:none!important}
+@media (prefers-reduced-motion:reduce) {g {animation:none!important}}
+</style>
+<g style="transform-origin:50px 60px;animation:m1 3s ease-in-out infinite">
+<path d="M50 7Q82 44 82 61A32 31 0 0 1 18 61Q18 44 50 7Z" fill="url(#b)" stroke="#1648aa" stroke-width="3"/>
+<path d="M28 55q2 -5 8 -6" fill="none" stroke="#fff" stroke-width="4"/>
+<ellipse cx="26" cy="62" rx="2" ry="2" fill="white" stroke="none" stroke-width="0"/>
+<path d="M34 59q5 6 10 0M56 59q5 6 10 0M45 75q5 -7 10 0" fill="none" stroke="#180d35" stroke-width="4"/>
+<g style="transform-origin:77px 74px;animation:m0 3s ease-in-out infinite">
+<g transform="translate(77 74) rotate(0) scale(0.32) translate(-50 -50)">
+<path d="M50 7Q82 44 82 61A32 31 0 0 1 18 61Q18 44 50 7Z" fill="url(#b)" stroke="#1648aa" stroke-width="3"/>
+<path d="M28 55q2 -5 8 -6" fill="none" stroke="#fff" stroke-width="4"/>
+<ellipse cx="26" cy="62" rx="2" ry="2" fill="white" stroke="none" stroke-width="0"/>
+</g>
+</g>
+</g>
+</svg>

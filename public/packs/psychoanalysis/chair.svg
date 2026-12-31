@@ -1,0 +1,34 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+<title>Кресло аналитика</title>
+<defs>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffdb0"/><stop offset=".48" stop-color="#ffd92e"/><stop offset="1" stop-color="#ff9104"/></linearGradient>
+<linearGradient id="t" x2="0" y2="1"><stop stop-color="#befff1"/><stop offset=".48" stop-color="#24e9d1"/><stop offset="1" stop-color="#00abb8"/></linearGradient>
+<linearGradient id="o" x2="0" y2="1"><stop stop-color="#ffe1a3"/><stop offset=".48" stop-color="#e59450"/><stop offset="1" stop-color="#a94724"/></linearGradient>
+</defs>
+<style>
+@keyframes m0{42%{transform:scaleY(.7)}}
+@keyframes m1{42%{transform:scale(.35) rotate(60deg)}}
+@keyframes m2{42%{transform:rotate(-5deg)}}
+svg:target g {animation:none!important}
+@media (prefers-reduced-motion:reduce) {g {animation:none!important}}
+</style>
+<g style="transform-origin:50px 60px;animation:m2 3s ease-in-out infinite">
+<rect x="18" y="72" width="11" height="18" rx="4" fill="url(#o)" stroke="#742334" stroke-width="3"/>
+<rect x="71" y="72" width="11" height="18" rx="4" fill="url(#o)" stroke="#742334" stroke-width="3"/>
+<rect x="16" y="11" width="68" height="61" rx="19" fill="url(#t)" stroke="#006486" stroke-width="3"/>
+<path d="M24 26q2 -5 8 -6" fill="none" stroke="#fff" stroke-width="4"/>
+<ellipse cx="22" cy="33" rx="2" ry="2" fill="white" stroke="none" stroke-width="0"/>
+<ellipse cx="50" cy="33" rx="5" ry="5" fill="url(#t)" stroke="#006486" stroke-width="3"/>
+<rect x="14" y="55" width="72" height="25" rx="11" fill="url(#t)" stroke="#006486" stroke-width="3"/>
+<g style="transform-origin:50px 69px;animation:m0 3s ease-in-out infinite">
+<rect x="22" y="49" width="56" height="20" rx="9" fill="url(#y)" stroke="#b55408" stroke-width="3"/>
+</g>
+<rect x="7" y="42" width="19" height="34" rx="9" fill="url(#t)" stroke="#006486" stroke-width="3"/>
+<rect x="74" y="42" width="19" height="34" rx="9" fill="url(#t)" stroke="#006486" stroke-width="3"/>
+<g style="transform-origin:75px 21px;animation:m1 1.5s ease-in-out infinite">
+<g transform="translate(75 21) rotate(0) scale(0.75) translate(-50 -50)">
+<path d="M50 35Q52 48 62 50Q52 52 50 65Q48 52 38 50Q48 48 50 35" fill="white" stroke="#ffbc21" stroke-width="2"/>
+</g>
+</g>
+</g>
+</svg>

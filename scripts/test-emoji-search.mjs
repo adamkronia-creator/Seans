@@ -8,6 +8,7 @@ const bundle = await build({
     export * from './src/components/MessageInput/emojiSearch';
     export * from './src/components/MessageInput/emojiHistory';
     export * from './src/data/emojiVariants';
+    export { emojiPacks, customEmoji, customEmojiPattern } from './src/data/customEmoji';
     export { EMOJI_GROUPS } from './src/data/emojiSet';
   `, resolveDir: process.cwd() },
   bundle: true, write: false, platform: 'node', format: 'cjs',
@@ -19,7 +20,7 @@ runInNewContext(bundle.outputFiles[0].text, {
 });
 const { emojiTitle, findEmoji, baseEmoji, supportsTone, withTone, EMOJI_GROUPS,
   rankedHistory, readHistory, remember, searchBoost } = module.exports;
-const search = (query, packs = ['session', 'clovlets']) => findEmoji(query, packs, [], true, '', searchBoost());
+const search = (query, packs = ['session', 'clovlets', 'psychoanalysis']) => findEmoji(query, packs, [], true, '', searchBoost());
 
 test('поиск по смыслу, словоформам, опечаткам и вставленным эмодзи', () => {
   for (const [query, expected] of Object.entries({
@@ -52,4 +53,17 @@ test('сохраняются старые недавние, частота и п
   assert.equal(rankedHistory(readHistory(), [])[0], '🙂');
   assert.equal(rankedHistory(readHistory(), ['😀'])[1], '😀');
   assert.ok(searchBoost().get('🙂') > searchBoost().get('😀'));
+});
+
+test('Psychoanalysis Collection — 60 уникальных кодов и поиск по авторам', () => {
+  const { emojiPacks, customEmoji, customEmojiPattern } = module.exports;
+  const { emojis, items } = emojiPacks.psychoanalysis;
+  assert.equal(new Set(emojis).size, 60);
+  for (const [i, value] of emojis.entries()) {
+    assert.equal(value.match(customEmojiPattern)?.[0], value);
+    assert.equal(customEmoji.get(value).id, items[i].id);
+  }
+  assert.equal(emojiTitle(search('очки фрейда')[0]), 'Очки Фрейда');
+  assert.equal(emojiTitle(search('винникотт')[0]), 'Переходный объект');
+  assert.ok(!search('винникотт', ['session']).includes(search('винникотт')[0]));
 });

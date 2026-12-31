@@ -3,7 +3,7 @@ import { stickers } from './stickers';
 import { tones } from './emojiVariants';
 import { emojiByStickerId, isSingleEmoji, type EmojiPackId } from './customEmoji';
 
-export const packOrder: readonly EmojiPackId[] = ['session', 'clovlets'];
+export const packOrder: readonly EmojiPackId[] = ['session', 'clovlets', 'psychoanalysis'];
 
 interface PackSettings {
   emoji: EmojiPackId[];

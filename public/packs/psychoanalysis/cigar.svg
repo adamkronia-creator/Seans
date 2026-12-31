@@ -1,0 +1,27 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+<title>Иногда это просто сигара</title>
+<defs>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffdb0"/><stop offset=".48" stop-color="#ffd92e"/><stop offset="1" stop-color="#ff9104"/></linearGradient>
+<linearGradient id="r" x2="0" y2="1"><stop stop-color="#ffa590"/><stop offset=".48" stop-color="#ff4546"/><stop offset="1" stop-color="#db0331"/></linearGradient>
+<linearGradient id="o" x2="0" y2="1"><stop stop-color="#ffe1a3"/><stop offset=".48" stop-color="#e59450"/><stop offset="1" stop-color="#a94724"/></linearGradient>
+</defs>
+<style>
+@keyframes m0{42%{transform:skewX(18deg) translateY(-6px)}}
+@keyframes m1{42%{transform:translateY(-4px)}}
+svg:target g {animation:none!important}
+@media (prefers-reduced-motion:reduce) {g {animation:none!important}}
+</style>
+<g style="transform-origin:50px 60px;animation:m1 3s ease-in-out infinite">
+<g style="transform-origin:20px 50px;animation:m0 3s ease-in-out infinite">
+<path d="M21 53C2 34 40 31 22 15" fill="none" stroke="#655299" stroke-width="9"/>
+<path d="M21 53C2 34 40 31 22 15" fill="none" stroke="white" stroke-width="6"/>
+</g>
+<g transform="translate(50 65) rotate(16) scale(1) translate(-50 -50)">
+<rect x="9" y="39" width="83" height="22" rx="10" fill="url(#o)" stroke="#742334" stroke-width="3"/>
+<ellipse cx="15" cy="50" rx="7" ry="11" fill="url(#r)" stroke="#99032c" stroke-width="3"/>
+<rect x="53" y="38" width="19" height="24" rx="3" fill="url(#y)" stroke="#b55408" stroke-width="3"/>
+<ellipse cx="62" cy="50" rx="6" ry="6" fill="url(#r)" stroke="#99032c" stroke-width="3"/>
+<path d="M27 45H44" fill="none" stroke="#ffe8ab" stroke-width="4"/>
+</g>
+</g>
+</svg>

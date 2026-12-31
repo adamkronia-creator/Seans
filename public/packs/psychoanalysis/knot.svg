@@ -1,0 +1,34 @@
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round">
+<title>Борромеев узел</title>
+<defs>
+<linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffdb0"/><stop offset=".48" stop-color="#ffd92e"/><stop offset="1" stop-color="#ff9104"/></linearGradient>
+<linearGradient id="r" x2="0" y2="1"><stop stop-color="#ffa590"/><stop offset=".48" stop-color="#ff4546"/><stop offset="1" stop-color="#db0331"/></linearGradient>
+<linearGradient id="b" x2="0" y2="1"><stop stop-color="#bfffff"/><stop offset=".48" stop-color="#47cdff"/><stop offset="1" stop-color="#2583fe"/></linearGradient>
+</defs>
+<style>
+@keyframes m0{42%{transform:rotate(120deg)}}
+@keyframes m1{42%{transform:scale(.35) rotate(60deg)}}
+@keyframes m2{42%{transform:rotate(-5deg)}}
+svg:target g {animation:none!important}
+@media (prefers-reduced-motion:reduce) {g {animation:none!important}}
+</style>
+<g style="transform-origin:50px 60px;animation:m2 3s ease-in-out infinite">
+<g style="transform-origin:50px 50px;animation:m0 3s ease-in-out infinite">
+<ellipse cx="50" cy="34" rx="22" ry="22" fill="none" stroke="#99032c" stroke-width="13"/>
+<ellipse cx="50" cy="34" rx="22" ry="22" fill="none" stroke="url(#r)" stroke-width="8"/>
+<ellipse cx="36" cy="61" rx="22" ry="22" fill="none" stroke="#1648aa" stroke-width="13"/>
+<ellipse cx="36" cy="61" rx="22" ry="22" fill="none" stroke="url(#b)" stroke-width="8"/>
+<ellipse cx="64" cy="61" rx="22" ry="22" fill="none" stroke="#b55408" stroke-width="13"/>
+<ellipse cx="64" cy="61" rx="22" ry="22" fill="none" stroke="url(#y)" stroke-width="8"/>
+<path d="M29 28Q24 49 45 56" fill="none" stroke="#99032c" stroke-width="13"/>
+<path d="M29 28Q24 49 45 56" fill="none" stroke="#ff4546" stroke-width="8"/>
+<path d="M49 43Q60 51 58 64" fill="none" stroke="#1648aa" stroke-width="13"/>
+<path d="M49 43Q60 51 58 64" fill="none" stroke="#47cdff" stroke-width="8"/>
+</g>
+<g style="transform-origin:76px 28px;animation:m1 1.5s ease-in-out infinite">
+<g transform="translate(76 28) rotate(0) scale(0.76) translate(-50 -50)">
+<path d="M50 35Q52 48 62 50Q52 52 50 65Q48 52 38 50Q48 48 50 35" fill="white" stroke="#ffbc21" stroke-width="2"/>
+</g>
+</g>
+</g>
+</svg>
