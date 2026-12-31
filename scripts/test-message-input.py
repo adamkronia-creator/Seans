@@ -421,8 +421,8 @@ def check_smaller_browser_window(page, update_keyboard):
     page.evaluate('keyboard(0)')
     assert controls(page) == resized
     page.get_by_role('tab', name='Флаги').tap()
-    page.locator('.emoji-panel__scroll').evaluate('el => el.scrollTop = el.scrollHeight')
     last = page.locator('[data-group="flags"] .emoji-panel__item').last
+    last.scroll_into_view_if_needed()
     expect(last).to_be_in_viewport(ratio=1)
     emoji = last.inner_text()
     last.tap()

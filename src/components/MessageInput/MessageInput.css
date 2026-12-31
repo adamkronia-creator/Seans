@@ -262,13 +262,20 @@
 }
 
 .composer-wrap--dock .composer-picker {
+  /* Строка кнопок выше самого поля. Используем свободное место под ним,
+     сохраняя высоту клавиатуры и положение редактора при переключении. */
+  --picker-lift: calc((var(--tabbar-height) - var(--size-touch)) / 2);
   height: var(--panel-height);
   margin: 0;
-  overflow: clip;
   background: var(--bg-bar);
 }
 
+.composer-wrap--dock .composer-picker[inert] {
+  overflow: clip;
+}
+
 .composer-wrap--dock .emoji-panel {
+  overflow: visible;
   height: 100%;
   border: none;
   border-radius: 0;

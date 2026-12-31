@@ -10,6 +10,8 @@ import { SearchField } from '../SearchField/SearchField';
 import { usePickerGesture } from './usePickerGesture';
 import Settings from '../../assets/icons/solar/settings.svg?react';
 import { customEmoji, emojiPacks, type EmojiPackId } from '../../data/customEmoji';
+import Smile from '../../assets/icons/solar/smile-circle.svg?react';
+import Flag from '../../assets/icons/solar/flag.svg?react';
 import Clock from '../../assets/icons/solar/clock-circle.svg?react';
 import { StickerArt } from './StickerArt';
 import { PackManager, type PackDetail } from './PackManager';
@@ -26,18 +28,70 @@ interface Section {
   large?: InlineSticker[];
 }
 
-/** Категории панели: знак на вкладке и название (для подписи раздела и экранных программ) */
-const GROUPS: Record<EmojiGroupId, { tab: string; title: string }> = {
-  smileys: { tab: '😀', title: 'Смайлики и эмоции' },
-  people: { tab: '👋', title: 'Люди и жесты' },
-  animals: { tab: '🐱', title: 'Животные и природа' },
-  food: { tab: '🍎', title: 'Еда и напитки' },
-  travel: { tab: '🚗', title: 'Путешествия и места' },
-  activities: { tab: '⚽', title: 'Занятия и спорт' },
-  objects: { tab: '💡', title: 'Предметы' },
-  symbols: { tab: '❤️', title: 'Символы' },
-  flags: { tab: '🏳️', title: 'Флаги' },
+function CategoryIcon({ children }: { children: ReactNode }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+  );
+}
+
+const GROUPS: Record<EmojiGroupId, { tab: ReactNode; title: string }> = {
+  smileys: { tab: <Smile />, title: 'Смайлики и эмоции' },
+  people: {
+    title: 'Люди и жесты',
+    tab: <CategoryIcon>
+      <path d="M7.5 13V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5.5a1.5 1.5 0 0 1 3 0V11 7a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-12.6 4.2L3 13.5c-1.3-2 1-3.8 2.5-2.4L7.5 13Z" />
+    </CategoryIcon>,
+  },
+  animals: {
+    title: 'Животные и природа',
+    tab: <CategoryIcon>
+      <path d="M4 10Q3 6 4 3l5 3q3-1 6 0l5-3q1 3 0 7c5 14-21 14-16 0ZM2 13h3m-3 4 3-1m14-3h3m-3 3 3 1M9 11v1m6-1v1m-4 3 1 1 1-1" />
+    </CategoryIcon>,
+  },
+  food: {
+    title: 'Еда и напитки',
+    tab: <CategoryIcon>
+      <path d="M12 8c-5-3-10 0-8 7 1.5 5 3.5 8 8 6 4.5 2 6.5-1 8-6 2-7-3-10-8-7ZM12 8c0-3-1-4-2-5m3 3q0-4 5-4-1 4-5 4Z" />
+    </CategoryIcon>,
+  },
+  travel: {
+    title: 'Путешествия и места',
+    tab: <CategoryIcon>
+      <path d="m3 11 2.5-6a2 2 0 0 1 2-1h9a2 2 0 0 1 2 1l2.5 6M2 9l2 1h16l2-1M3 17h18v2a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-2H7v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-8m18 0v6M6 13.5h2m8 0h2" />
+    </CategoryIcon>,
+  },
+  activities: {
+    title: 'Занятия и спорт',
+    tab: <CategoryIcon>
+      <circle cx="12" cy="12" r="9.5" /><path d="M6 5q6 7 0 14M18 5q-6 7 0 14" />
+    </CategoryIcon>,
+  },
+  objects: {
+    title: 'Предметы',
+    tab: <CategoryIcon>
+      <path d="M9 17c0-4-4-4-4-8a7 7 0 1 1 14 0c0 4-4 4-4 8H9Zm0 0v2a3 3 0 0 0 6 0v-2m-3 0v-6l-2-2m2 2 2-2" />
+    </CategoryIcon>,
+  },
+  symbols: {
+    title: 'Символы',
+    tab: <CategoryIcon>
+      <rect x="3" y="3" width="7" height="7" rx="2" /><circle cx="17.5" cy="6.5" r="3.5" />
+      <path d="M3 21h7l-3.5-7zM14 17.5h7M17.5 14v7" />
+    </CategoryIcon>,
+  },
+  flags: { tab: <Flag />, title: 'Флаги' },
 };
+
+const system = EMOJI_GROUPS.map(group => ({ ...group, ...GROUPS[group.id] }));
+
+function reveal(strip: HTMLElement, item: HTMLElement) {
+  const offset = item.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+  if (offset < 0 || offset + item.offsetWidth > strip.clientWidth) {
+    strip.scrollBy({ left: offset - (strip.clientWidth - item.offsetWidth) / 2,
+      behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }
+}
 
 const RECENT_KEY = 'seans-emoji-recent';
 const RECENT_MAX = 24;
@@ -174,27 +228,25 @@ function EmojiList({ query, clear, children, ...gridProps }: GridProps & {
     const strip = tabs.current;
     const tab = strip?.querySelector<HTMLElement>('[aria-selected="true"]');
     if (!strip || !tab) return;
-    const offset = tab.getBoundingClientRect().left - strip.getBoundingClientRect().left;
-    if (offset < 0 || offset + tab.offsetWidth > strip.clientWidth) {
-      strip.scrollBy({ left: offset - (strip.clientWidth - tab.offsetWidth) / 2,
-        behavior: reducedMotion() ? 'auto' : 'smooth' });
-    }
-  }, [current, emoji]);
+    const capsule = tab.closest<HTMLElement>('.emoji-panel__categories');
+    if (capsule) reveal(capsule, tab);
+    reveal(strip, capsule ?? tab);
+  }, [current, emoji, sticker, favorites]);
 
   useEffect(() => () => slide.current?.cancel(), []);
 
-  const system = EMOJI_GROUPS.map(group => ({ ...group, ...GROUPS[group.id] }));
-  const categories: Section[] = [
+  const shortcuts: Section[] = [
     { id: 'recent', title: 'Недавние', tab: <Clock />, emojis: recent, large: recentStickers },
     ...(starred.length ? [{ id: 'favorites' as const, title: 'Избранные стикеры', tab: <Heart />, large: starred }] : []),
-    ...system.slice(0, 2),
+  ];
+  const bundles: Section[] = [
     ...emoji.map(id => ({ id, ...emojiPacks[id], tab: <StickerArt item={emojiPacks[id].items[0]} /> })),
     ...packs.map(pack => ({
       id: `sticker-${pack.id}` as const, title: pack.title + ' · стикеры', large: pack.items,
-      tab: <span className="emoji-panel__sticker-tab"><StickerArt item={pack.items[0]} /></span>,
+      tab: <StickerArt item={pack.items[0]} />,
     })),
-    ...system.slice(2),
   ];
+  const categories: Section[] = [...shortcuts, ...system, ...bundles];
   const sections = hasRecent ? categories : categories.slice(1);
   const ids = categories.map(section => section.id);
 
@@ -256,7 +308,7 @@ function EmojiList({ query, clear, children, ...gridProps }: GridProps & {
     event.preventDefault();
     if (next === 0 && !hasRecent) next = event.key === 'ArrowLeft' ? ids.length - 1 : 1;
     go(ids[next]);
-    (tabs.current?.children[next] as HTMLButtonElement)?.focus({ preventScroll: true });
+    tabs.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus({ preventScroll: true });
   };
 
   // Подсветка вкладки: последняя категория, чей заголовок уже дошёл до верха прокрутки
@@ -276,26 +328,33 @@ function EmojiList({ query, clear, children, ...gridProps }: GridProps & {
     setCurrent(first);
   }, [emoji, sticker, recent, history, withStickers]);
 
+  const renderTab = ({ id, title, tab }: Section) => (
+    <button
+      key={id}
+      type="button"
+      role="tab"
+      id={keyboardNavigation ? `${uid}-tab-${id}` : undefined}
+      aria-controls={keyboardNavigation ? `${uid}-panel-${id}` : undefined}
+      tabIndex={keyboardNavigation ? (current === id ? 0 : -1) : undefined}
+      onKeyDown={keyboardNavigation ? e => navigateTab(e, ids.indexOf(id)) : undefined}
+      aria-selected={current === id}
+      aria-label={title}
+      title={title}
+      className={`emoji-panel__tab${current === id ? ' emoji-panel__tab--on' : ''}`}
+      onClick={() => go(id)}
+    >
+      {tab}
+    </button>
+  );
+
   return (
     <>
       <div ref={tabs} className="emoji-panel__tabs" role="tablist" aria-label={withStickers ? 'Категории эмодзи и стикеров' : 'Категории эмодзи'}>
-        {categories.map(({ id, title, tab }, index) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={keyboardNavigation ? `${uid}-tab-${id}` : undefined}
-            aria-controls={keyboardNavigation ? `${uid}-panel-${id}` : undefined}
-            tabIndex={keyboardNavigation ? (current === id ? 0 : -1) : undefined}
-            onKeyDown={keyboardNavigation ? e => navigateTab(e, index) : undefined}
-            aria-selected={current === id}
-            aria-label={title}
-            className={`emoji-panel__tab${current === id ? ' emoji-panel__tab--on' : ''}`}
-            onClick={() => go(id)}
-          >
-            {tab}
-          </button>
-        ))}
+        {shortcuts.map(renderTab)}
+        <div className="emoji-panel__categories" role="presentation">
+          {system.map(renderTab)}
+        </div>
+        {bundles.map(renderTab)}
       </div>
       <div ref={scroller} className="emoji-panel__scroll" onScroll={onScroll}>
         {query ? <EmojiSearch query={query} available={[...new Set([...starred, ...installed])]} {...gridProps} /> :

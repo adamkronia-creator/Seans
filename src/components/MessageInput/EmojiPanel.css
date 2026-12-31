@@ -1,7 +1,7 @@
 /* Одна лента с восемью эмодзи или четырьмя стикерами в ряду. */
 .emoji-panel {
-  --picker-inset: var(--space-2);
-  --picker-header: var(--size-touch);
+  --picker-inset: var(--space-1);
+  --picker-header: calc(var(--size-control) + 2 * var(--picker-inset));
   position: relative;
   color: var(--text-primary);
   container-type: size;
@@ -27,15 +27,15 @@
   display: grid;
   grid-template-columns: var(--size-touch) minmax(0, 1fr) auto;
   grid-template-rows: var(--picker-header) minmax(0, 1fr);
-  padding-top: var(--picker-inset);
+  margin-top: calc(-1 * var(--picker-lift, 0px));
   user-select: none;
-  --picker-bottom: var(--space-4);
+  --picker-bottom: var(--space-1);
   --picker-cell: clamp(var(--size-control), 11cqw, var(--size-touch));
 }
 
 .picker-wallpaper {
   position: absolute;
-  inset: calc(var(--picker-inset) + var(--picker-header)) 0 0;
+  inset: calc(var(--picker-header) - var(--picker-lift, 0px)) 0 0;
   pointer-events: none;
 }
 
@@ -88,13 +88,32 @@
   min-width: 0;
   align-items: center;
   gap: var(--space-1);
-  padding: 0 var(--space-2) 0 0;
+  padding-right: var(--picker-inset);
+}
+
+.emoji-panel__categories {
+  display: flex;
+  flex: none;
+  max-width: 54cqw;
+  max-width: round(down, 54cqw, var(--size-control));
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.emoji-panel__categories .emoji-panel__tab--on {
+  color: var(--text-primary);
+  background: transparent;
+}
+
+.emoji-panel__tabs,
+.emoji-panel__categories {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
-.emoji-panel__tabs::-webkit-scrollbar {
+.emoji-panel__tabs::-webkit-scrollbar,
+.emoji-panel__categories::-webkit-scrollbar {
   display: none;
 }
 
@@ -119,19 +138,6 @@
   opacity: 1;
 }
 
-.emoji-panel__sticker-tab { position: relative; }
-.emoji-panel__sticker-tab::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: var(--space-3); /* grid:ok — значок набора */
-  height: var(--space-3); /* grid:ok — значок набора */
-  background: linear-gradient(135deg, var(--text-link) 55%, var(--bg-raised) 56%);
-  border-radius: var(--space-1);
-  box-shadow: 0 0 0 1px var(--bg-raised);
-}
-
 .emoji-panel__tab:focus-visible {
   outline: none;
   box-shadow: inset 0 0 0 2px var(--border-focus);
@@ -154,6 +160,7 @@
 }
 
 .emoji-panel__scroll > * { flex: none; }
+.emoji-panel__group:last-of-type { min-height: 100%; }
 .emoji-panel__scroll::-webkit-scrollbar {
   display: none;
 }
@@ -306,6 +313,4 @@
 }
 @container (height < 232px) {
   .emoji-panel__title { padding-block: 0; }
-  .emoji-panel__content { --picker-inset: 0px; }
-  .picker-wallpaper { top: var(--picker-header); }
 }

@@ -127,7 +127,9 @@ def check_packs(browser, base, theme, width):
     layout = panel.evaluate('''el => {
       const box = s => el.querySelector(s).getBoundingClientRect();
       return [
-        box('.emoji-panel__tabs').top - document.querySelector('.composer').getBoundingClientRect().bottom,
+        box('.emoji-panel__categories').top - document.querySelector('.composer__input').getBoundingClientRect().bottom,
+        box('.picker-wallpaper').top - box('.emoji-panel__categories').bottom,
+        getComputedStyle(el.querySelector('.emoji-panel__scroll')).paddingBottom,
         box('.search-field').top - box('.emoji-panel__tabs').bottom,
         box('.search-field__icon svg').width, box('.search-field__icon svg').height,
         box('.search-field__input').left - box('.search-field__icon svg').right,
@@ -135,12 +137,21 @@ def check_packs(browser, base, theme, width):
         box('.emoji-panel__settings').right <= box('.emoji-panel__tabs').left,
         box('.search-field').bottom <= box('.emoji-panel__title').top];
     }''')
-    assert layout == [8, 8, 20, 20, 12, '12px', True, True], layout
+    assert layout == [4, 4, '4px', 8, 20, 20, 12, '12px', True, True], layout
     tabs = panel.locator('.emoji-panel__tabs')
-    # Первое касание во время инерционной прокрутки останавливает её.
-    tabs.evaluate("el => el.addEventListener('scrollend', () => window.tabsSettled = true, {once: true})")
+    capsule = tabs.locator('.emoji-panel__categories')
+    expect(capsule.get_by_role('tab')).to_have_count(9)
+    expect(capsule.locator('img')).to_have_count(0)
+    expect(tabs.locator(':scope > button img')).to_have_count(3)
+    expect(tabs.locator('.emoji-panel__sticker-tab')).to_have_count(0)
+    # Прокручиваем капсулу независимо от обложек наборов.
+    capsule.evaluate("el => el.addEventListener('scrollend', () => window.tabsSettled = true, {once: true})")
+    swipe(capsule, True)
+    page.wait_for_function("window.tabsSettled && document.querySelector('.emoji-panel__categories').scrollLeft > 0")
+    assert tabs.evaluate('el => el.scrollLeft') == 0
+    tabs.evaluate("el => el.addEventListener('scrollend', () => window.packsSettled = true, {once: true})")
     swipe(tabs, True)
-    page.wait_for_function("window.tabsSettled && document.querySelector('.emoji-panel__tabs').scrollLeft > 0")
+    page.wait_for_function("window.packsSettled && document.querySelector('.emoji-panel__tabs').scrollLeft > 0")
     expect(button('Настроить эмодзи и стикеры')).to_be_in_viewport(ratio=1)
     screen = settings()
     expect(screen.get_by_text('Мои наборы стикеров')).to_be_visible()
