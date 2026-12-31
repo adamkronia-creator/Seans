@@ -204,7 +204,7 @@
 
   /* Название, описание и адрес канала. */
   .gu-photo__button {
-    border: var(--hairline) solid var(--surface-edge);
+    border: var(--hairline) solid transparent;
     box-shadow: var(--glass-shadow-panel);
   }
 
@@ -232,7 +232,7 @@
   .gu-row[role='radio'] {
     gap: var(--row-gap);
     padding: var(--space-2) var(--space-4);
-    border: var(--hairline) solid var(--surface-edge);
+    border: var(--hairline) solid transparent;
     border-radius: var(--radius-md);
 
     .gu-row__title { font: var(--type-body); }

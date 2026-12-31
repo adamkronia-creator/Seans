@@ -18,17 +18,6 @@
   align-items: center;
   column-gap: var(--space-2);
   --cap: var(--chip-capsule-fill);
-  /* Три части кромки привязаны к маске, поэтому не уезжают вместе с чипсами. */
-  --cap-r: calc(var(--cap) / 2);
-  --cap-edge: transparent calc(var(--cap-r) - 1.5 * var(--hairline)), var(--surface-edge) calc(var(--cap-r) - var(--hairline));
-  background-image:
-    radial-gradient(circle at right center, var(--cap-edge)),
-    radial-gradient(circle at left center, var(--cap-edge)),
-    linear-gradient(var(--surface-edge) var(--hairline), transparent var(--hairline) calc(100% - var(--hairline)), var(--surface-edge) 0);
-  background-origin: border-box;
-  background-position: left center, right center, center;
-  background-size: var(--cap-r) var(--cap), var(--cap-r) var(--cap), calc(100% - var(--cap)) var(--cap);
-  background-repeat: no-repeat;
   --cap-end: radial-gradient(closest-side, black calc(100% - var(--hairline)), transparent);
   mask:
     var(--cap-end) left center / var(--cap) var(--cap) no-repeat,
@@ -257,7 +246,6 @@
   padding: var(--space-1);
   border-radius: var(--space-4);
   background: var(--section-pale);
-  box-shadow: inset 0 0 0 var(--hairline) var(--surface-edge);
 }
 
 .screen .section-chips > button[aria-pressed] {

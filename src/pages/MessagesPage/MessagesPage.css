@@ -268,3 +268,28 @@
   font-weight: 600;
   text-decoration: underline;
 }
+
+/* Список образует одну карточку, область нажатия строк остаётся прежней. */
+.messages--dialogs .messages__rows > .chat-item {
+  position: relative;
+  isolation: isolate;
+}
+
+.messages--dialogs .messages__rows > .chat-item::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--space-1) / 2) var(--space-2);
+  z-index: -1;
+  background: var(--glass-card);
+  border-radius: var(--radius-xs);
+}
+
+.messages--dialogs .messages__rows > .chat-item:first-child::before {
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+}
+
+.messages--dialogs .messages__rows > .chat-item:last-child::before {
+  border-end-start-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
+}

@@ -813,7 +813,7 @@
 }
 
 :is(.tf-entry-panel--state, .assessment-question)[data-diary] .blank-answer {
-  border: var(--hairline) solid var(--surface-edge);
+  border: var(--hairline) solid transparent;
   background: var(--palette-white);
   background-clip: padding-box;
   color: var(--palette-black);

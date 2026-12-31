@@ -1,13 +1,13 @@
 /*
  * Пузыри чата на системе мессенджера: входящие — на светлой или тёмной подложке, исходящие — синий градиент акцента с белым текстом.
- * Текст — body 16/24, время — meta 12/16; поля 8 / 12, углы radius-lg, «хвостик» со стороны автора radius-xs. Геометрия кратна 8, отступы текста кратны 4.
+ * Текст — body 16/24, время — meta 12/16; поля 8 / 12, углы bubble-radius, «хвостик» со стороны автора radius-xs. Геометрия кратна 8, отступы текста кратны 4.
  */
 .bubble {
   position: relative;
   max-width: 85%;
   padding: var(--prose-small-inset);
   border: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--bubble-radius);
   font: var(--type-body);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -207,7 +207,7 @@
   margin: calc(-1 * var(--prose-inset)) calc(-1 * var(--prose-inset)) calc(var(--prose-inset) - var(--material-gap, var(--prose-gap)));
   aspect-ratio: 2.8;
   overflow: hidden;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--bubble-radius) var(--bubble-radius) 0 0;
 }
 
 .tcard__cover img {
@@ -318,7 +318,7 @@
 }
 
 /* Кнопка под пузырём: белое стекло с акцентной подписью, высота 48: отдельное действие, а не ещё один синий пузырь.
-   Углы разные: стык с пузырём и между кнопками 4, нижние у последней кнопки как у пузыря (radius-lg, у «хвостика» 4) */
+   Углы разные: стык с пузырём и между кнопками 4, нижние у последней кнопки как у пузыря (bubble-radius, у «хвостика» 4) */
 .bubble-button {
   display: flex;
   align-items: center;
@@ -351,8 +351,8 @@
 }
 
 .bubble-buttons li:last-child .bubble-button {
-  border-bottom-right-radius: var(--radius-lg);
-  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--bubble-radius);
+  border-bottom-left-radius: var(--bubble-radius);
 }
 
 .bubble-group--in .bubble-buttons li:last-child .bubble-button {
@@ -473,7 +473,7 @@
   max-width: 90%;
   padding: var(--space-1) var(--space-4);
   box-shadow: inset 0 0 0 var(--hairline) var(--glass-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--bubble-radius);
   background: var(--glass-fill-panel);
   color: var(--text-secondary);
   font: var(--type-caption);
@@ -526,7 +526,7 @@ button.bubble__avatar {
   margin: var(--space-2) calc(var(--space-3) * -1) calc(var(--space-2) * -1);
   padding: 0 var(--space-3);
   border: 0;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  border-radius: 0 0 var(--bubble-radius) var(--bubble-radius);
   background: transparent;
   color: var(--text-link, var(--color-accent));
   font: var(--type-body);

@@ -812,15 +812,15 @@
 
 /* Фото в серии: верхний угол у стыка скруглён как у фото, а не острый */
 .bubble--photo.bubble--joined-prev {
-  border-top-left-radius: var(--radius-lg);
-  border-top-right-radius: var(--radius-lg);
+  border-top-left-radius: var(--bubble-radius);
+  border-top-right-radius: var(--bubble-radius);
 }
 
 .bubble__img {
   display: block;
   width: 100%;
   max-height: 360px; /* grid:ok */
-  border-radius: calc(var(--radius-lg) - var(--space-1));
+  border-radius: calc(var(--bubble-radius) - var(--space-1));
   object-fit: cover;
 }
 

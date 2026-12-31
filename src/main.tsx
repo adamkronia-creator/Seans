@@ -6,6 +6,7 @@ import '@fontsource-variable/inter/opsz-italic.css';
 import './styles/tokens.css';
 import { initPacks } from './data/emojiPacks';
 import './styles/global.css';
+import './components/ScreenHeader/ScreenHeader.css';
 import './styles/motion.css';
 import './styles/micro.css';
 import './styles/press.css';

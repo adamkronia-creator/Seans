@@ -17,7 +17,6 @@ import { ResultsBar, type FilterToken } from '../../components/LibraryFilters/Re
 import { LibraryCard, catalogClasses } from '../../components/LibraryCard/LibraryCard';
 import { useSearchTransition } from '../../components/SearchField/useSearchTransition';
 import { SearchField } from '../../components/SearchField/SearchField';
-import '../../components/ScreenHeader/ScreenHeader.css';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
 import { SwipePager } from '../../components/SwipePager/SwipePager';

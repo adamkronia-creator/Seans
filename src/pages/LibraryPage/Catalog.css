@@ -116,20 +116,13 @@
   color: var(--text-link);
 }
 
-/* Иллюстрированная лента. Обложка следующего материала разделяет записи. */
-[data-pm] .catalog-library.messages .library-page__page[data-material-feed] {
-  background: var(--glass-card);
-}
-
+/* В ленте сохраняем полную ширину обложки и общий стиль карточек. */
 [data-pm] .catalog-library.messages [data-material-feed] > .catalog-cards {
   margin-inline: calc(-1 * var(--page-gutter));
-  gap: 0;
+  gap: var(--block-gap);
 }
 
 [data-pm] .catalog-library [data-material-feed] .catalog-cards > li {
-  background: none;
-  border-radius: 0;
-  outline: none;
   contain-intrinsic-size: auto 304px;
 }
 
@@ -171,7 +164,7 @@
   container-type: inline-size;
   aspect-ratio: 1;
   min-width: 0;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-lg);
   overflow: clip;
   content-visibility: visible;
   contain-intrinsic-size: none;

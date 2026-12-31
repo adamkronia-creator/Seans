@@ -8,7 +8,7 @@
   --bg-raised: var(--palette-white);
   --bg-field: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));
   --controls-fill: color-mix(in srgb, var(--bg-field) 80%, transparent);
-  --controls-outline: var(--hairline) solid var(--surface-edge);
+  --controls-outline: var(--hairline) solid transparent;
   --controls-outline-offset: calc(var(--hairline) * -1);
   --controls-blur: blur(var(--space-2));
   --bg-subtle: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
@@ -327,12 +327,12 @@ html:has([data-pm]) body {
   --glass-icon-disc: color-mix(in srgb, var(--palette-white) 70%, transparent); /* круг под значком строки на карточке: светлее карточки, как стеклянные кнопки */
   --glass-fill-panel: color-mix(in srgb, var(--palette-white) 42%, transparent);
   --glass-solid: color-mix(in srgb, var(--palette-white) 92%, transparent);
-  --glass-border: var(--surface-edge);
+  --glass-border: transparent;
   --glass-filter: blur(var(--space-4)) saturate(1.8);
   --glass-filter-panel: blur(var(--space-6)) saturate(2);
   /* синее стекло: выбранный чипс и круги «Избранное» и «Архивы» */
   --glass-chip-active: var(--accent-gradient-chip);
-  --glass-border-blue: var(--surface-edge);
+  --glass-border-blue: transparent;
   /* Фон по умолчанию — картинка рассвета; своя картинка пользователя — :root[data-bg='custom'] ниже */
   --scene: url('../assets/bg-default.webp') center / cover no-repeat, color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
   --glass-fill-header: color-mix(in srgb, var(--palette-white) 62%, transparent);
@@ -340,7 +340,7 @@ html:has([data-pm]) body {
      линии тонкие. Размеры — layout.css, правила — sheet.css */
   --sheet-fill: color-mix(in srgb, var(--palette-white) 58%, transparent);
   --sheet-sheen: color-mix(in srgb, var(--palette-white) 34%, transparent); /* верх листа светлее: свет падает сверху */
-  --sheet-rim: var(--surface-edge);
+  --sheet-rim: transparent;
   --sheet-scrim: color-mix(in srgb, var(--palette-black) 20%, transparent);
   --sheet-tile: color-mix(in srgb, var(--palette-white) 60%, transparent);
   --sheet-tile-press: color-mix(in srgb, var(--palette-white) 90%, transparent);

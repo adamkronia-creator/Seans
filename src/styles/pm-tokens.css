@@ -1,6 +1,6 @@
 /*
  * Цветовые роли мессенджера «Сеанс» используют общую палитру из tokens.css.
- * Скругления --radius-lg и --radius-full задаются внутри [data-pm].
+ * Скругление --radius-full задаётся внутри [data-pm].
  */
 
 :root {
@@ -65,6 +65,5 @@
 }
 
 [data-pm] {
-  --radius-lg: var(--space-4);
   --radius-full: 999px;
 }
