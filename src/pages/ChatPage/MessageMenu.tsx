@@ -5,12 +5,11 @@ import { type SectionId, type CaseKind } from '../../data/chatTabs';
 import { SECTION_ICON, SECTION_LABEL } from './chatSections';
 import { IconChevronDown, IconCopy, IconForward, IconReply, IconTrash } from '../../components/ChatParts/ChatIcons';
 import { EMOJI_GROUPS } from '../../data/emojiSet';
+import { REACTION_CHOICES } from '../../data/groups';
 import type { Message } from '../../data/messages';
 import { IconPinned } from '../../components/FolderMenu/FolderIcons';
 import { reducedMotion } from '../../utils/swipe';
 
-/** Быстрые реакции над меню сообщения; остальные — по стрелке «ещё» */
-const QUICK_REACTIONS = ['❤️', '👍', '👎', '🔥', '🥰', '👏', '😁'];
 const MORE_REACTIONS = [
   ...(EMOJI_GROUPS.find(g => g.id === 'smileys')?.emojis ?? []),
   ...(EMOJI_GROUPS.find(g => g.id === 'people')?.emojis ?? []).slice(0, 40),
@@ -143,7 +142,7 @@ export function MessageMenu({
   ].filter((g) => g.length > 0);
   const items = groups.flat();
   // Панель реакций: в группе и канале только те, что разрешил владелец, и без стрелки «ещё»; если реакции выключены, панели нет
-  const quick = perms.reactions ?? QUICK_REACTIONS;
+  const quick = perms.reactions ?? REACTION_CHOICES;
   const reactable = quick.length > 0;
   const expandable = perms.reactions === null;
   const barH = reactable ? REACT_BAR_H + 8 : 0;
