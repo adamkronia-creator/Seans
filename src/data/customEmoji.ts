@@ -69,6 +69,7 @@ export interface Emoji {
   packId: string;
   pack: string;
   categoryId: string;
+  categoryTitle?: string;
   title: string;
   keywords: string[];
   unicode: string;
@@ -94,7 +95,7 @@ function pack(packId: EmojiPackId, title: string, selector: string, entries: str
     const animated = format !== 'webp';
     return {
       id, packId, pack: title, categoryId: topic.id, title: name,
-      keywords: [...tags.split(' '), topic.title], unicode, value: unicode + selector,
+      categoryTitle: topic.title, keywords: tags.split(' ').filter(Boolean), unicode, value: unicode + selector,
       format, animated, src, duration: animated ? 3000 : 0,
       preview: animated ? './packs/' + id + '.svg?still#still' : src,
     };

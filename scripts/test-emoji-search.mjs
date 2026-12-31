@@ -67,3 +67,12 @@ test('Psychoanalysis Collection — 60 уникальных кодов и пои
   assert.equal(emojiTitle(search('винникотт')[0]), 'Переходный объект');
   assert.ok(!search('винникотт', ['session']).includes(search('винникотт')[0]));
 });
+
+test('Недавний эмодзи из темы не вытесняет точное совпадение по ключевому слову', () => {
+  const { emojiPacks } = module.exports;
+  const { items, emojis } = emojiPacks.session;
+  const growth = emojis[items.findIndex(item => item.id === 'session/growth')];
+  const matches = findEmoji('поддержка', ['session'], [], '', new Map([[growth, 6]]));
+  assert.equal(emojiTitle(matches[0]), 'Я рядом');
+  assert.ok(matches.includes(growth));
+});

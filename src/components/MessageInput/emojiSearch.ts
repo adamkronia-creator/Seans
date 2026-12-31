@@ -77,7 +77,8 @@ function entry(value: string, tags: string) {
   const session = item?.id.startsWith('session/') ? item.id.slice(8) : '';
   const title = normalizeSearch(emojiTitle(value));
   const terms = [...new Set(searchTerms(normalizeSearch([title, tags, item?.pack, item?.keywords.join(' '), associations[session]].join(' '))))];
-  return { value, session, title, terms, roots: terms.map(stem) };
+  const topic = item?.categoryTitle ? searchTerms(normalizeSearch(item.categoryTitle)) : [];
+  return { value, session, title, terms, topic, roots: terms.map(stem) };
 }
 const system = Object.entries(keywords).map(([value, tags]) => entry(value, tags));
 const packs = new Map(Array.from(customEmoji.keys(), value => [value, entry(value, '')]));
@@ -106,6 +107,8 @@ export function findEmoji(raw: string, installed: EmojiPackId[], extra: string[]
         if (terms.includes(word)) total += 80;
         else if (row.roots.includes(roots[i])) total += 70;
         else if (terms.some(t => t.startsWith(word))) total += 60;
+        // Совпадение с общей темой слабее собственного ключевого слова даже у недавнего эмодзи.
+        else if (row.topic.some(t => t.startsWith(word))) total += 45;
         else if (terms.some(t => typo(word, t))) { total += 40; fuzzy = true; }
         else if (terms.some(t => t.includes(word))) total += 25;
         else { total = 0; break; }
