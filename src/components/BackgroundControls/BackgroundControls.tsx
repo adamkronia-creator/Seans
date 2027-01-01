@@ -65,8 +65,8 @@ export function BackgroundControls() {
                 className={`at-photo${bg.id === selected ? ' at-photo--on' : ''}`}
                 aria-label={`Мой фон ${i + 1}`}
                 aria-pressed={bg.id === selected}
-                onClick={async () => {
-                  await selectBackground(bg.id);
+                onClick={() => {
+                  selectBackground(bg.id);
                   refresh();
                 }}
               >

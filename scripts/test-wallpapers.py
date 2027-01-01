@@ -51,6 +51,9 @@ def check(browser, base, theme, width):
     expect(top.get_by_text('Запись после смены фона', exact=True).first).to_be_visible()
     backgrounds(0)
     expect(panel.locator('#bg-blur')).to_have_value('12')
+    chrome = page.locator('meta[name=theme-color]')
+    bar = chrome.get_attribute('content')
+    assert bar
     panel.locator('input[type=file]').set_input_files(Path(__file__).resolve().parents[1] / 'src/assets/avatars/vera.jpg')
     expect(panel.get_by_role('button', name='Мой фон 1')).to_have_attribute('aria-pressed', 'true')
     close_panel()
@@ -59,6 +62,7 @@ def check(browser, base, theme, width):
         page.evaluate("localStorage.removeItem('seans-bg-list')")
     page.reload()
     expect(root).to_have_attribute('data-bg', 'custom')
+    expect(chrome).to_have_attribute('content', bar)
     expect(top.locator('.profile__status-edit')).to_contain_text('Приём открыт')
     assert top.locator('.profile').evaluate("e => getComputedStyle(e, '::before').backgroundImage.includes('data:image/')")
     articles = top.get_by_role('tab', name='Статьи')

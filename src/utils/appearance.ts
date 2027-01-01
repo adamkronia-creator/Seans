@@ -1,6 +1,3 @@
-import { colorPixels } from './color';
-import dawn from '../assets/bg-default.webp';
-
 const K_THEME = 'seans-theme';
 const K_IMAGE = 'seans-bg-image';
 const K_BLUR = 'seans-blur';
@@ -32,52 +29,6 @@ export const getBlur = () => {
   const v = get(K_BLUR);
   return v !== null && /^\d{1,2}$/.test(v) ? Math.min(60, Number(v)) : DEFAULT_BLUR;
 };
-async function imageTopRGB() {
-  const img = new Image();
-  img.src = get(K_IMAGE) ?? dawn;
-  await img.decode();
-  const canvas = document.createElement('canvas');
-  canvas.width = 1;
-  canvas.height = 1;
-  const ctx = canvas.getContext('2d')!;
-  // Средний цвет верхних 6% картинки: сжатие в один пиксель усредняет
-  ctx.drawImage(img, 0, 0, img.naturalWidth, Math.max(1, img.naturalHeight * 0.06), 0, 0, 1, 1);
-  return ctx.getImageData(0, 0, 1, 1).data;
-}
-
-/** Цвет верха приложения: полоса фона у верхнего края (среднее), поверх неё стекло шапки. Нужен, чтобы строка браузера слилась с приложением */
-async function topColor(): Promise<string | null> {
-  const [r, g, b] = await imageTopRGB();
-  // Стекло шапки (rgb(... / альфа)) ложится поверх фона
-  // Слой экрана появляется чуть позже запуска: ждём его (до двух секунд)
-  let layer = document.querySelector('[data-pm]');
-  for (let i = 0; !layer && i < 10; i++) {
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    layer = document.querySelector('[data-pm]');
-  }
-  if (!layer) return null;
-  const [red, green, blue, opacity] = colorPixels('var(--glass-fill-header)', layer);
-  const alpha = opacity / 255;
-  const mix = (back: number, front: number) => Math.round((back * 0.4 + 255 * 0.6) * (1 - alpha) + front * alpha);
-  return '#' + [mix(r, red), mix(g, green), mix(b, blue)].map((v) => v.toString(16).padStart(2, '0')).join('');
-}
-
-async function syncChrome(revision: number) {
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (root().dataset.ink === 'light') {
-    meta?.setAttribute('content', '#182537');
-    return;
-  }
-  meta?.setAttribute('content', '#FFFFFF');
-  try {
-    const color = await topColor();
-    if (color && revision === backgroundRevision) meta?.setAttribute('content', color);
-  } catch {
-    // Картинку не прочитать: остаётся цвет по умолчанию
-  }
-}
-
-let backgroundRevision = 0;
 
 export type Theme = 'light' | 'night' | 'system';
 let theme: Theme = 'light';
@@ -94,7 +45,9 @@ function applyTheme(mode: string | null) {
   // data-ink обозначает цвет текста. При смене темы сохраняем обои и вариант вёрстки.
   root().dataset.ink = night ? 'light' : 'dark';
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', night ? 'only dark' : 'only light');
-  void syncChrome(++backgroundRevision);
+  // Верхняя полоса браузера следует палитре приложения при любых обоях.
+  const bar = getComputedStyle(root()).getPropertyValue('--bg-raised').trim();
+  if (bar) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
   listeners.forEach(listener => listener());
 }
 
@@ -160,12 +113,11 @@ export function currentBackgroundId(): string | null {
 }
 
 /** Выбрать загруженный фон по id */
-export async function selectBackground(id: string) {
+export function selectBackground(id: string) {
   const found = getBackgrounds().find((b) => b.id === id);
   if (!found) return;
   set(K_IMAGE, found.data);
   show(found.data);
-  void syncChrome(++backgroundRevision);
 }
 
 /** Удалить загруженный фон; если он был выбран, возвращается фон по умолчанию */
@@ -190,7 +142,6 @@ export async function setBackgroundFromFile(file: File): Promise<boolean> {
     saveList([{ id: `b${Date.now()}`, data }, ...getBackgrounds()]);
     set(K_IMAGE, data);
     show(data);
-    void syncChrome(++backgroundRevision);
     return true;
   } catch {
     return false;
@@ -202,7 +153,6 @@ export function resetBackground() {
   set(K_IMAGE, null);
   root().style.removeProperty('--user-bg');
   root().dataset.bg = '1';
-  void syncChrome(++backgroundRevision);
 }
 
 /** Запуск: применяет сохранённые настройки темы и фона */
