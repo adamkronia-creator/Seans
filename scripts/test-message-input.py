@@ -106,13 +106,7 @@ def check_motion(page, native):
     assert max(point[3] for point in frames) - min(point[3] for point in frames) <= 1, frames
 
 
-def controls(page, expanded=False):
-    # Ждём только перемещения поля и кнопок. Значки могут ещё меняться,
-    # когда клавиатура уже должна занять место панели эмодзи.
-    page.wait_for_function("""() => !document.querySelector('.composer-wrap')
-      .getAnimations({subtree: true}).some(a => a.playState === 'running' &&
-        a.effect.target.matches('.composer-wrap, .composer, .composer__field, button'))""")
-    return page.evaluate("""expanded => {
+MEASURE_CONTROLS = """expanded => {
       const rect = name => document.querySelector(name).getBoundingClientRect();
       const p = rect('.composer'), f = rect('.composer__input'), a = rect('.composer__attach');
       const e = rect('.composer__emoji'), s = rect('.composer__round--send, .composer__mic');
@@ -134,7 +128,16 @@ def controls(page, expanded=False):
         throw new Error('Размеры не совпадают с нижней панелью');
       }
       return [f.left, f.right, f.bottom, ...[a,e,s].flatMap(b => [b.x,b.y,b.width,b.height])];
-    }""", expanded)
+    }"""
+
+
+def controls(page, expanded=False):
+    # Ждём только перемещения поля и кнопок. Значки могут ещё меняться,
+    # когда клавиатура уже должна занять место панели эмодзи.
+    page.wait_for_function("""() => !document.querySelector('.composer-wrap')
+      .getAnimations({subtree: true}).some(a => a.playState === 'running' &&
+        a.effect.target.matches('.composer-wrap, .composer, .composer__field, button'))""")
+    return page.evaluate(MEASURE_CONTROLS, expanded)
 
 
 def check_wrap(page):
@@ -568,10 +571,19 @@ def check_input(page):
     expect(page.locator('.emoji-panel')).to_have_count(1)
     expect(field).not_to_be_focused()
     assert controls(page) == compact
+    # Измеряем первый кадр при возврате фокуса. Если ждать ответа от tap()
+    # и нескольких вызовов Playwright, может истечь таймаут внешней клавиатуры.
+    field.evaluate('''field => {
+      const measure = ''' + MEASURE_CONTROLS + ''';
+      window.keyboardFrame = null;
+      field.addEventListener('focus', () => requestAnimationFrame(() => {
+        window.keyboardFrame = measure(false);
+        keyboard(344);
+      }), { once: true });
+    }''')
     page.get_by_role('button', name='Показать клавиатуру').tap()
     expect(field).to_be_focused()
-    assert controls(page) == compact
-    page.evaluate('keyboard(344)')
+    assert page.wait_for_function('() => window.keyboardFrame').json_value() == compact
     assert controls(page) == compact
     page.get_by_role('button', name='Эмодзи', exact=True).tap()
     page.evaluate('keyboard(0)')

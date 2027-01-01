@@ -16,6 +16,11 @@ class ReleaseServer(StaticFiles):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def do_GET(self):
+        # В Playwright 1.56 фоновый загрузчик может обращаться к серверу
+        # даже при navigator.onLine === false. Обрываем и эти соединения.
+        if self.server.offline:
+            self.close_connection = True
+            return
         if self.path.startswith('/assets/ProfilePage-') and self.path.endswith('.js'):
             self.server.gate.wait(12)
             if self.server.missing:
@@ -64,13 +69,16 @@ def check(browser, server):
     page = browser.new_page(viewport={'width': 320, 'height': 700}, reduced_motion='reduce')
     page.goto(url)
     page.wait_for_function('!!navigator.serviceWorker.controller')
+    server.offline = True
     page.context.set_offline(True)
     page.locator(TOP + 'button[aria-label="Профиль"]').click()
     expect(page.locator(TOP + '.screen-error')).to_contain_text('нужен интернет')
+    server.offline = False
     page.context.set_offline(False)
     with page.expect_navigation():
         page.get_by_role('button', name='Обновить').click()
     expect(page.locator(TOP + '.profile__scroll')).to_be_visible()
+    server.offline = True
     page.context.set_offline(True)
     page.reload()
     expect(page.locator(TOP + '.profile__scroll')).to_be_visible()
@@ -81,6 +89,7 @@ if __name__ == '__main__':
     with ThreadingHTTPServer(('127.0.0.1', 0), ReleaseServer) as server, sync_playwright() as pw:
         server.gate = Event()
         server.missing = True
+        server.offline = False
         server.updated = False
         Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(executable_path=which('chromium'))
