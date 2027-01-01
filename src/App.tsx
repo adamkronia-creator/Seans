@@ -1,6 +1,6 @@
-import { ScreenBoundary } from './app/ScreenBoundary';
+import { ScreenBoundary, TabLoading } from './app/ScreenBoundary';
 import { ActivityReminder } from './components/TestSettings/ActivitySchedule';
-import { lazy, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TabBar, type TabId } from './components/TabBar/TabBar';
 import { reducedMotion } from './utils/swipe';
 import { registerTabSwitch } from './utils/tabNav';
@@ -37,9 +37,20 @@ const ProfileEditPage = lazy(() => import('./pages/ProfilePage/ProfileEdit').the
 const PhotoGallery = lazy(() => import('./pages/PhotosPage/PhotoGallery').then(m => ({ default: m.PhotoGallery })));
 const PhotosPage = lazy(() => import('./pages/PhotosPage/PhotosPage').then(m => ({ default: m.PhotosPage })));
 const StoryArchive = lazy(() => import('./pages/PhotosPage/StoryArchive').then(m => ({ default: m.StoryArchive })));
-const ProfilePage = lazy(() => import('./pages/ProfilePage/ProfilePage').then(m => ({ default: m.ProfilePage })));
-const TasksPage = lazy(() => import('./pages/TasksPage/TasksPage').then(m => ({ default: m.TasksPage })));
-const TestsPage = lazy(() => import('./pages/TestsPage/TestsPage').then(m => ({ default: m.TestsPage })));
+// Раздел и его стили должны быть готовы вместе. При быстром переходе
+// React.lazy ждёт тот же запрос, который начал обработчик нажатия.
+function tabModule<T>(load: () => Promise<T>) {
+  let pending: Promise<T> | undefined;
+  return () => pending ??= load();
+}
+const tabModules = {
+  profile: tabModule(() => import('./pages/ProfilePage/ProfilePage').then(m => ({ default: m.ProfilePage }))),
+  tasks: tabModule(() => import('./pages/TasksPage/TasksPage').then(m => ({ default: m.TasksPage }))),
+  tests: tabModule(() => import('./pages/TestsPage/TestsPage').then(m => ({ default: m.TestsPage }))),
+};
+const ProfilePage = lazy(tabModules.profile);
+const TasksPage = lazy(tabModules.tasks);
+const TestsPage = lazy(tabModules.tests);
 const SharedTaskVariantScreen = lazy(() => import('./components/TestSettings/SharedTaskVariantScreen').then(m => ({ default: m.SharedTaskVariantScreen })));
 const ArchivePage = lazy(() => import('./pages/ArchivePage/ArchivePage').then(m => ({ default: m.ArchivePage })));
 const NewChatPage = lazy(() => import('./pages/NewChatPage/NewChatPage').then(m => ({ default: m.NewChatPage })));
@@ -181,6 +192,9 @@ export default function App() {
       goBack('/');
       return;
     }
+    // Начинаем загрузку при выборе раздела, пока браузер снимает старый экран.
+    // Ошибку импорта при рендере покажет ScreenBoundary.
+    if (dest === '/' && id !== 'messages') void tabModules[id]().catch(() => {});
     keepTabbarOnNextShow();
     navigate(dest, id === active ? 'back' : kind ?? 'fade', id);
   }, []);
@@ -203,7 +217,9 @@ export default function App() {
     pm,
     build: () => (
       <>
-        <main className="app__content">{node}</main>
+        <Suspense fallback={<TabLoading tab={at} />}>
+          <main className="app__content">{node}</main>
+        </Suspense>
         <TabBar active={at} onChange={handleTabChange} />
       </>
     ),

@@ -1,5 +1,6 @@
 import { Component, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { leaveUnavailableScreen } from '../router';
+import type { TabId } from '../components/TabBar/TabBar';
 import { registerOffline } from './offline';
 
 function Ready() {
@@ -15,6 +16,23 @@ function Loading({ profile }: { profile: boolean }) {
         {profile ? 'Загрузка профиля…' : 'Загрузка раздела…'}
       </div>
       <button type="button" onClick={leaveUnavailableScreen}>Назад</button>
+    </main>
+  );
+}
+
+// Нижняя панель остаётся смонтированной и доступной даже при долгом ожидании.
+// Каталоги используют ту же геометрию, что и при первом запуске приложения.
+export function TabLoading({ tab }: { tab: TabId }) {
+  if (tab !== 'tasks' && tab !== 'tests') return <Loading profile={tab === 'profile'} />;
+  return (
+    <main className="app__content screen-loading screen-loading--catalog" data-start-tab={tab}>
+      <div className="startup__bar">
+        <button type="button" onClick={leaveUnavailableScreen}>Назад</button>
+        <span role="status">{tab === 'tests' ? 'Диагностика' : 'Практика'}</span>
+      </div>
+      <div className="startup__search" />
+      <div className="startup__tabs" />
+      {[0, 1, 2].map(key => <div key={key} className="startup__row" aria-hidden="true"><i /><i /><i /></div>)}
     </main>
   );
 }

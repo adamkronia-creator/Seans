@@ -67,6 +67,8 @@
         const tab = document.documentElement.dataset.startTab;
         if (!tab) return;
         const content = document.getElementById('startup').content;
+        content.querySelector('.startup').dataset.startTab = tab;
+        delete document.documentElement.dataset.startTab;
         const row = content.querySelector('.startup__row');
         if (tab === 'messages') content.querySelector('.startup__bar').append(document.createElement('i'));
         const count = tab === 'messages' ? 12 : 4;
