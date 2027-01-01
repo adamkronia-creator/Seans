@@ -360,6 +360,15 @@ export function replace(path: string, kind: TransitionKind = 'none') {
   });
 }
 
+// У прямой ссылки нет предыдущей записи. Обычный goBack сохранил бы вкладку
+// профиля и снова показал тот же недоступный модуль по адресу #/.
+export function leaveUnavailableScreen() {
+  if (step > 0) return goBack();
+  const state: Entry = { i: 0, rootTab: 'messages' };
+  window.history.replaceState(state, '', '#/');
+  show('/', 'back', state);
+}
+
 /**
  * Назад по истории; если экран открыт по прямой ссылке, ведёт на запасной путь.
  * `kind` — как показать переход: жест «назад» уже сам увёл экран за край, и второй анимации не нужно ('none').

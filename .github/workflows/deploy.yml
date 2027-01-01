@@ -39,6 +39,7 @@ jobs:
         run: |
           python scripts/test-optimized.py
           python scripts/test-profile-start.py
+          python scripts/test-screen-recovery.py
           python scripts/test-emoji-motion.py
       - uses: actions/upload-pages-artifact@v5
         with:

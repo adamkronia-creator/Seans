@@ -8,6 +8,8 @@ import { initPacks } from './data/emojiPacks';
 import './styles/global.css';
 import './components/ScreenHeader/ScreenHeader.css';
 import './styles/motion.css';
+// Имя фото нужно браузеру до первого снимка, пока карточка контакта ещё не загружена.
+import './pages/ContactPage/ContactTransition.css';
 import './styles/micro.css';
 import './styles/press.css';
 import './styles/settings-page.css';

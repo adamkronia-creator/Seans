@@ -1,6 +1,6 @@
 import { ScreenBoundary } from './app/ScreenBoundary';
 import { ActivityReminder } from './components/TestSettings/ActivitySchedule';
-import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TabBar, type TabId } from './components/TabBar/TabBar';
 import { reducedMotion } from './utils/swipe';
 import { registerTabSwitch } from './utils/tabNav';
@@ -215,11 +215,7 @@ export default function App() {
     if (section) return {
       key: path,
       pm: true,
-      build: () => (
-        <Suspense fallback={<main className="app__content" aria-busy="true" />}>
-          <SectionSettingsPage scope={section} onBack={() => goBack(parentOf(path) ?? '/')} />
-        </Suspense>
-      ),
+      build: () => <SectionSettingsPage scope={section} onBack={() => goBack(parentOf(path) ?? '/')} />,
     };
     // Страницы группы или канала (/chat/<чат>/g…) раньше самого чата: его адрес устроен как начало этого
     const groupRoute = at === 'messages' ? groupSubOf(path) : null;
@@ -489,7 +485,7 @@ export default function App() {
       <ActivityReminder />
       {layers.map(({ screen, top: onTop }) => (
         <Layer key={screen.key} top={onTop} pm={screen.pm} panel={onTop ? panel : prevPanel}>
-          <ScreenBoundary>{screen.node}</ScreenBoundary>
+          <ScreenBoundary profile={screen.key === 'profile' || screen.key === 'profile/edit'}>{screen.node}</ScreenBoundary>
         </Layer>
       ))}
     </div>

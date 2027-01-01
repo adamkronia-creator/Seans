@@ -11,7 +11,7 @@ async function load(url, installing = false) {
   const cache = await caches.open(name);
   const found = await cache.match(key);
   if (found) return found;
-  const response = await fetch(url, { cache: url.startsWith(scope + 'assets/') ? 'force-cache' : 'no-cache', credentials: 'omit' });
+  const response = await fetch(url, { cache: url.startsWith(scope + 'assets/') ? 'default' : 'no-cache', credentials: 'omit' });
   if (response.ok && !response.redirected) {
     await cache.put(key, response.clone()).catch(error => { if (installing) throw error; });
   } else if (installing) throw new Error('Не удалось получить ' + url);
@@ -30,12 +30,34 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
   })());
 });
+// При ручном обновлении запрашиваем актуальные имена модулей. Ответ новой
+// сборки не записываем под старой ревизией. У остальных вкладок остаётся
+// рабочий кэш, пока они сами не закроются.
+async function refreshDocument(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  try {
+    const response = await fetch(url, { cache: 'no-cache', credentials: 'omit', signal: controller.signal });
+    if (response.ok && !response.redirected && response.headers.get('content-type')?.includes('text/html')) {
+      return response;
+    }
+  } catch {
+    // Без сети продолжаем работать на сохранённой сборке.
+  } finally {
+    clearTimeout(timer);
+  }
+  return load(url);
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || request.headers.has('range') || request.headers.has('authorization')) return;
   const target = request.url.split('#', 1)[0];
   const url = target === scope ? scope + 'index.html' : target;
-  if (entries.has(url)) event.respondWith(load(url).catch(() => fetch(request)));
+  if (!entries.has(url)) return;
+  const refresh = request.mode === 'navigate' && url === scope + 'index.html'
+    && (request.cache !== 'default' || request.headers.has('cache-control') || self.registration.waiting);
+  event.respondWith((refresh ? refreshDocument(url) : load(url)).catch(() => fetch(request)));
 });
 // Ресурсы, показанные до первой активации, доступны после перезагрузки без сети.
 self.addEventListener('message', event => {

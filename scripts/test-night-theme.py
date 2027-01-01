@@ -96,7 +96,8 @@ def check(page, base):
 if __name__ == '__main__':
     with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
-        context = browser.new_context(viewport={'width': 360, 'height': 740}, color_scheme='dark', reduced_motion='reduce')
+        # Для имитации обрыва через page.route исключаем ответ из офлайн-кэша.
+        context = browser.new_context(service_workers='block', viewport={'width': 360, 'height': 740}, color_scheme='dark', reduced_motion='reduce')
         check(context.new_page(), f'http://127.0.0.1:{server.server_port}/#/')
         browser.close()
         print('OK — светлая, ночная и системная темы')

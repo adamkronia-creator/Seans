@@ -1,5 +1,5 @@
-import { Component, Suspense, useEffect, type ReactNode } from 'react';
-import { goBack } from '../router';
+import { Component, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { leaveUnavailableScreen } from '../router';
 import { registerOffline } from './offline';
 
 function Ready() {
@@ -7,18 +7,51 @@ function Ready() {
   return null;
 }
 
-// Если раздел ещё не был открыт онлайн, предыдущий экран и черновик остаются смонтированы.
-export class ScreenBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+function Loading({ profile }: { profile: boolean }) {
+  return (
+    <main className="app__content screen-loading">
+      <div role="status" aria-busy="true">
+        {profile && <div className="screen-loading__portrait" aria-hidden="true"><i /><i /><i /></div>}
+        {profile ? 'Загрузка профиля…' : 'Загрузка раздела…'}
+      </div>
+      <button type="button" onClick={leaveUnavailableScreen}>Назад</button>
+    </main>
+  );
+}
+
+function Failed() {
+  const [online, setOnline] = useState(navigator.onLine);
+  useEffect(() => {
+    // При ошибке первого раздела Ready ещё не монтировался.
+    registerOffline();
+    const update = () => setOnline(navigator.onLine);
+    window.addEventListener('online', update);
+    window.addEventListener('offline', update);
+    return () => {
+      window.removeEventListener('online', update);
+      window.removeEventListener('offline', update);
+    };
+  }, []);
+  return (
+    <main className="app__content screen-error">
+      <p role="alert">{online ? 'Не удалось открыть раздел' : 'Для первого открытия раздела нужен интернет'}</p>
+      <button type="button" onClick={leaveUnavailableScreen}>Назад</button>
+      {online && <button type="button" onClick={() => location.reload()}>Обновить</button>}
+    </main>
+  );
+}
+
+// Ошибка одного слоя не должна размонтировать предыдущий экран и его черновик.
+export class ScreenBoundary extends Component<{ children: ReactNode; profile: boolean }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
   render() {
-    if (this.state.failed) return (
-      <main className="app__content screen-error" role="alert">
-        <p>{navigator.onLine ? 'Не удалось открыть раздел' : 'Для первого открытия раздела нужен интернет'}</p>
-        <button type="button" onClick={() => goBack()}>Назад</button>
-        <button type="button" onClick={() => location.reload()}>Обновить</button>
-      </main>
+    if (this.state.failed) return <Failed />;
+    return (
+      <Suspense fallback={<Loading profile={this.props.profile} />}>
+        {this.props.children}
+        <Ready />
+      </Suspense>
     );
-    return <Suspense fallback={<main className="app__content" aria-busy="true" />}>{this.props.children}<Ready /></Suspense>;
   }
 }
