@@ -12,6 +12,13 @@
 }
 
 /* ——— Шапка ——— */
+/* Цифра в круге 24 px с полем 4 px. Область касания остаётся высотой 48 px. */
+[data-pm] .messages--dialogs[data-collections] .screen-header__chips .chip[data-paint-color] > .badge {
+  width: var(--size-badge);
+  height: var(--size-badge);
+  margin-inline-start: var(--space-1);
+}
+
 .chats-header {
   position: absolute;
   top: 0;

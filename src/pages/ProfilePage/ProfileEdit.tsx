@@ -30,6 +30,7 @@ import { isWhiteBackground } from '../../utils/appearance';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import { basicFields, type BasicField } from './basicFields';
 import { ProfilePortrait } from './ProfilePortrait';
+import '../../components/TestSettings/FormPanel.css';
 import './ProfileEdit.css';
 import { plainText } from '../../utils/plainText';
 import { flip } from '../../utils/flip';

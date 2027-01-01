@@ -2,6 +2,8 @@ import { Avatar } from '../../components/Avatar/Avatar';
 import { IconCamera, IconCover, IconWallpaper } from '../../components/Profile/ProfileIcons';
 import { avatarSrcOf, coverSrcOf, useProfile } from '../../data/profile';
 import landscape from '../../assets/profile-landscape.svg';
+// Профиль и редактор используют .test-document и обои даже при первом открытии.
+import '../../components/TestSettings/TestDocument.css';
 import './ProfileLight.css';
 
 interface PortraitProps {

@@ -5,7 +5,7 @@
 
   :is(.profile__scroll, .pe__scroll) {
     --page-gutter: var(--space-4);
-    width: min(100%, var(--document-width));
+    width: min(100%, var(--document-width, 680px));
     align-self: center;
     container-type: inline-size;
   }

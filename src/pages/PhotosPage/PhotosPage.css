@@ -26,7 +26,7 @@
 }
 
 /* Галерея задаёт рамки своих плиток отдельно. */
-[data-pm] .fp__scroll.ph__scroll > :first-child {
+[data-pm] .fp__scroll.ph__scroll > :first-child:where(:not(.ptabs)) {
   border: 0;
 }
 
