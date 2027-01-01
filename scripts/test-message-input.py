@@ -201,17 +201,20 @@ def check_keyboard_return(page):
       sample();
       window.finishTracking = () => { observer.disconnect(); sample(); return points; };
     }""")
-    assert page.evaluate("""async () => {
-      // Начинаем замеры в том же событии, не включая задержку Playwright.
+    # Отсчитываем события от одного касания. Если добавлять интервалы после
+    # каждого чтения offsetHeight, время раскладки попадает в длительность жеста.
+    sizes = page.evaluate("""() => {
       document.querySelector('.composer__emoji').click();
-      for (const [delay, height] of [[0, 16], [170, 410], [175, 0], [40, 368]]) {
-        await new Promise(done => setTimeout(done, delay));
-        keyboard(height);
-        const picker = document.querySelector('.composer-picker[inert] .emoji-panel');
-        if (picker?.offsetHeight !== (height === 16 ? 315 : 410)) return false;
-      }
-      return true;
+      const steps = [[0, 16], [170, 410], [345, 0], [385, 368]];
+      return Promise.all(steps.map(([time, height]) =>
+        new Promise(resolve => setTimeout(() => {
+          keyboard(height);
+          const picker = document.querySelector('.composer-picker[inert] .emoji-panel');
+          resolve(picker?.offsetHeight);
+        }, time))
+      ));
     }""")
+    assert sizes == [315, 410, 410, 410], sizes
     expect(field).to_be_focused()
     expect(emojis).to_have_count(0)
     controls(page, True)
@@ -571,19 +574,34 @@ def check_input(page):
     expect(page.locator('.emoji-panel')).to_have_count(1)
     expect(field).not_to_be_focused()
     assert controls(page) == compact
-    # Измеряем первый кадр при возврате фокуса. Если ждать ответа от tap()
-    # и нескольких вызовов Playwright, может истечь таймаут внешней клавиатуры.
-    field.evaluate('''field => {
-      const measure = ''' + MEASURE_CONTROLS + ''';
+    # Отслеживаем поле с первого кадра. Значок при нажатии уменьшается
+    # до 88%, поэтому проверяем его отступ только после отпускания кнопки.
+    field.evaluate("""field => {
+      const measure = """ + MEASURE_CONTROLS + """;
+      const button = document.querySelector('.composer__emoji');
       window.keyboardFrame = null;
-      field.addEventListener('focus', () => requestAnimationFrame(() => {
-        window.keyboardFrame = measure(false);
+      const edges = [];
+      function sample() {
+        edges.push(field.getBoundingClientRect().bottom);
+        if (button.hasAttribute('data-pressed') || button.getAnimations({subtree: true})
+            .some(a => a.playState === 'running')) {
+          requestAnimationFrame(sample);
+          return;
+        }
+        try {
+          window.keyboardFrame = {edges, layout: measure(false)};
+        } catch (error) {
+          window.keyboardFrame = {error: error.message};
+        }
         keyboard(344);
-      }), { once: true });
-    }''')
+      }
+      field.addEventListener('focus', () => requestAnimationFrame(sample), { once: true });
+    }""")
     page.get_by_role('button', name='Показать клавиатуру').tap()
     expect(field).to_be_focused()
-    assert page.wait_for_function('() => window.keyboardFrame').json_value() == compact
+    frame = page.wait_for_function('() => window.keyboardFrame').json_value()
+    assert frame.get('layout') == compact, frame
+    assert all(edge == compact[2] for edge in frame['edges']), frame
     assert controls(page) == compact
     page.get_by_role('button', name='Эмодзи', exact=True).tap()
     page.evaluate('keyboard(0)')
