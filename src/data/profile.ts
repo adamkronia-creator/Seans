@@ -68,6 +68,7 @@ interface Stored {
 }
 
 interface ProfileState extends Stored {
+  saveState: 'idle' | 'saving' | 'saved' | 'error' | 'conflict';
   /** Маленькие копии фото для сетки и аватара: id → адрес в памяти. Пока читаются из хранилища, их нет */
   thumbs: Record<string, string>;
   /** Снимки целиком для просмотра и обложки: подгружаются, когда нужны */
@@ -163,38 +164,77 @@ function sanitize(raw: unknown): Stored {
   };
 }
 
+// Исходная строка служит версией и для профилей, созданных до этой проверки.
+let baseline: string | null = null;
+let dirty = false;
+let saveTimer: number | undefined;
+const pendingDeletes = new Set<string>();
+
 function readStored(): Stored {
   try {
-    const raw = window.localStorage.getItem(KEY);
-    if (raw) return sanitize(JSON.parse(raw));
-  } catch {
-    // Хранилище закрыто или запись повреждена: начинаем с примера
-  }
+    baseline = window.localStorage.getItem(KEY);
+    if (baseline) return sanitize(JSON.parse(baseline));
+  } catch { /* Нет доступа или запись повреждена. */ }
   return SEED;
 }
-
-let saveTimer: number | undefined;
 
 function flush() {
   window.clearTimeout(saveTimer);
   saveTimer = undefined;
+  if (!dirty) return;
   const { name, headline, status, city, username, phone, birthday, family, gender, fields, photos, albums, avatarId, coverId } = state;
   try {
-    window.localStorage.setItem(KEY, JSON.stringify({ name, headline, status, city, username, phone, birthday, family, gender, fields, photos, albums, avatarId, coverId } satisfies Stored));
+    const raw = JSON.stringify({ name, headline, status, city, username, phone, birthday, family, gender, fields, photos, albums, avatarId, coverId } satisfies Stored);
+    const current = window.localStorage.getItem(KEY);
+    if (current !== baseline && current !== raw) {
+      set({ saveState: 'conflict' }, false);
+      return;
+    }
+    if (current !== raw) window.localStorage.setItem(KEY, raw);
+    baseline = raw;
   } catch {
-    // Нет места или хранилище закрыто: профиль остаётся в памяти до закрытия страницы
+    set({ saveState: 'error' }, false);
+    return;
   }
+  dirty = false;
+  if (pendingDeletes.size) {
+    void removePhotos([...pendingDeletes]).catch(() => undefined);
+    pendingDeletes.clear();
+  }
+  set({ saveState: 'saved' }, false);
 }
 
-/** Печатают по букве: пишем не на каждую, а когда набор затих */
+export function retryProfileSave() {
+  flush();
+}
+
 function scheduleSave() {
+  dirty = true;
   window.clearTimeout(saveTimer);
+  if (state.saveState === 'conflict') return;
+  state.saveState = 'saving';
   saveTimer = window.setTimeout(flush, 400);
+}
+
+function syncProfile() {
+  try {
+    const current = window.localStorage.getItem(KEY);
+    if (current === baseline) return;
+    if (dirty || state.uploading) {
+      set({ saveState: 'conflict' }, false);
+      return;
+    }
+    const next = current ? sanitize(JSON.parse(current)) : SEED;
+    baseline = current;
+    set({ ...next, saveState: 'idle' }, false);
+    if (next.photos.some(photo => !state.thumbs[photo.id])) void loadThumbs();
+    else if (next.coverId) void ensureFull(next.coverId);
+  } catch { /* Не заменяем текущий профиль непрочитанной копией. */ }
 }
 
 // ---------------------------------------------------------------- состояние
 
-let state: ProfileState = { ...readStored(), thumbs: {}, fulls: {}, uploading: 0, ready: false };
+let state: ProfileState = { ...readStored(), saveState: 'idle', thumbs: {}, fulls: {}, uploading: 0, ready: false };
 const listeners = new Set<() => void>();
 
 const subscribe = (listener: () => void) => {
@@ -211,6 +251,10 @@ function set(patch: Partial<ProfileState>, persist = true) {
 const uid = (prefix: string) => `${prefix}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
 if (typeof window !== 'undefined') {
+  window.addEventListener('storage', event => {
+    if (event.key === KEY || event.key === null) syncProfile();
+  });
+  window.addEventListener('pageshow', syncProfile);
   window.addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveTimer !== undefined && flush());
 }
@@ -276,27 +320,18 @@ export function pruneEmptyFields() {
 
 const loadingFull = new Set<string>();
 
-/** Прочитать маленькие копии при запуске: пока их нет, в сетке заготовки; записи без снимка в хранилище убираются */
-void (async () => {
-  let blobs: Map<string, Blob> | null = null;
-  try {
-    blobs = await readThumbs();
-  } catch {
-    blobs = null;
-  }
+// Чтение миниатюр не должно записывать профиль при запуске или при отказе базы.
+async function loadThumbs() {
+  const blobs = await readThumbs().catch(() => null);
   const thumbs = { ...state.thumbs };
-  blobs?.forEach((blob, id) => {
-    if (!thumbs[id]) thumbs[id] = URL.createObjectURL(blob);
-  });
-  const photos = state.photos.filter((p) => thumbs[p.id]);
-  const has = (id: string | null) => (id && photos.some((p) => p.id === id) ? id : null);
-  const albums = state.albums.map((a) => ({ ...a, photoIds: a.photoIds.filter((id) => photos.some((p) => p.id === id)) }));
-  set({ thumbs, photos, albums, avatarId: has(state.avatarId), coverId: has(state.coverId), ready: true });
+  for (const { id } of state.photos) {
+    const blob = blobs?.get(id);
+    if (blob && !thumbs[id]) thumbs[id] = URL.createObjectURL(blob);
+  }
+  set({ thumbs, ready: true }, false);
   if (state.coverId) void ensureFull(state.coverId);
-  // Уже выбранные аватарка и обложка тоже попадают в свои альбомы
-  if (state.avatarId) inNamedAlbum('Фото профиля', state.avatarId);
-  if (state.coverId) inNamedAlbum('Обложки', state.coverId);
-})();
+}
+void loadThumbs();
 
 /** Адрес снимка целиком (или его маленькой копии, пока целый не подгружен) без подписки на изменения */
 export const getFullSrc = (id: string): string | undefined => state.fulls[id] ?? state.thumbs[id];
@@ -436,7 +471,7 @@ export function removePhoto(id: string) {
     if (thumb) URL.revokeObjectURL(thumb);
     if (full) URL.revokeObjectURL(full);
   }, 1000);
-  removePhotos([id]).catch(() => undefined);
+  pendingDeletes.add(id);
 }
 
 // ---------------------------------------------------------------- альбомы

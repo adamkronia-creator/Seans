@@ -500,3 +500,19 @@
   box-sizing: border-box;
   padding-block: var(--space-3);
 }
+
+.pe__save-error {
+  position: relative;
+  padding: var(--space-2) var(--space-4);
+  background: var(--bg-raised);
+  color: var(--error-text);
+  font: var(--type-meta);
+  overflow: auto;
+  max-height: 28dvh;
+}
+
+.pe__save-error button {
+  min-height: var(--size-control);
+  color: var(--text-primary);
+  font: var(--type-button);
+}
