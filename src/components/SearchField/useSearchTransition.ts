@@ -1,5 +1,4 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion } from '../../utils/swipe';
 
 function fieldTop(root: HTMLElement) {
@@ -14,7 +13,7 @@ export function useSearchTransition(root: RefObject<HTMLElement>, initial: boole
   const from = useRef<number>();
   const change = useCallback((next: boolean) => {
     const page = root.current;
-    if (page && isWhiteBackground() && !reducedMotion()) from.current = fieldTop(page);
+    if (page && !reducedMotion()) from.current = fieldTop(page);
     setSearching(next);
   }, [root]);
 

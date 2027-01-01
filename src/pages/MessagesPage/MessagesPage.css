@@ -184,14 +184,6 @@
   background: var(--divider);
 }
 
-/* Заголовок найденных публичных групп и каналов под своими чатами */
-.messages__found {
-  margin: var(--space-2) 0 0;
-  padding: var(--space-2) var(--row-pad-x);
-  color: var(--text-secondary);
-  font: var(--type-meta);
-}
-
 /* Пустой раздел: пустое состояние стоит по центру места между шапкой и нижней панелью */
 .messages__empty {
   display: flex;
@@ -199,20 +191,6 @@
   flex-direction: column;
   padding: var(--pm-top) 0 var(--pm-bottom);
   overflow-y: auto;
-}
-
-.messages__empty-action {
-  min-height: var(--size-touch);
-  margin-block-start: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--glass-card);
-  color: var(--text-link);
-  font: var(--type-label);
-}
-
-.messages__empty-action[data-pressed] {
-  background: var(--glass-strong);
 }
 
 .messages:is([data-selecting], [data-searching]) {
@@ -257,11 +235,6 @@
 /* При удалении строк или скрытии историй в режиме выбора сохраняем позицию прокрутки. */
 .messages__list {
   overflow-anchor: none;
-}
-
-:root[data-bg='white'] .messages--dialogs:not(.archive) .messages__list,
-:root[data-bg='white'] .catalog-library .library-page__page:has(.catalog-test-tiles) {
-  background: var(--bg-raised);
 }
 
 .messages--dialogs .messages__list .chat-item--unread .chat-item__time {

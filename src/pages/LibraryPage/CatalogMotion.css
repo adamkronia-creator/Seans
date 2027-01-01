@@ -1,5 +1,5 @@
-:root[data-bg='white'] .library-page__body .swipe-pager__page,
-:root[data-bg='white'] .catalog-test-tiles {
+:root .library-page__body .swipe-pager__page,
+:root .catalog-test-tiles {
   position: relative;
 }
 
@@ -30,7 +30,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-bg='white'] .catalog-library {
+  :root .catalog-library {
     /* У списка и плиток разные размеры, но одинаковый отклик на касание. */
     .test-card__avatar { overflow: clip; }
     :is(.lib-card__cover, .test-tile__image, .hub-topic img) {
@@ -132,16 +132,16 @@
     .library-match .hub-row[data-pressed] { background: var(--glass); }
   }
 
-  :root[data-bg='white'] :is([data-library-filters], .library-filter-options) .chip .badge {
+  :root :is([data-library-filters], .library-filter-options) .chip .badge {
     transition: color var(--dur-quick) ease, background-color var(--dur-quick) ease;
   }
 
-  :root[data-bg='white'] [data-library-filters] .filter-group:nth-child(2) { animation-delay: 30ms; }
-  :root[data-bg='white'] [data-library-filters] .filter-group:nth-child(n + 3) { animation-delay: 60ms; }
+  :root [data-library-filters] .filter-group:nth-child(2) { animation-delay: 30ms; }
+  :root [data-library-filters] .filter-group:nth-child(n + 3) { animation-delay: 60ms; }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :root[data-bg='white'] .catalog-library :is(.test-tile:hover:not([data-pressed]), .catalog-row__open:hover:not([data-pressed]) ~ .test-card__avatar) img {
+  :root .catalog-library :is(.test-tile:hover:not([data-pressed]), .catalog-row__open:hover:not([data-pressed]) ~ .test-card__avatar) img {
     scale: 1.02;
   }
 }

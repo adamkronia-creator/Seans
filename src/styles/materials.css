@@ -1,0 +1,81 @@
+:root {
+  --material-cover-ratio: 16 / 9;
+  --material-gap: var(--space-2);
+}
+
+/* Действия с материалами и создание чатов, каналов и историй. */
+[data-pm] .test-feed__materials,
+[data-pm] .gu-rows.nc-actions,
+:root [data-pm] .nc-actions {
+  gap: var(--space-4);
+
+  :is(.gu-row, .blank-answer) {
+    gap: var(--prose-inset);
+    min-height: var(--size-touch);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    text-align: start;
+  }
+}
+
+.material-icon,
+:root :is(.ct__action-icon, .profile-portrait__row .profile__side-btn) {
+  --icon-glow: color-mix(in srgb, var(--icon-from), var(--icon-to));
+}
+
+[data-pm] .material-icon,
+:root [data-pm] :is(.ct__action-icon, .profile-portrait__row .profile__side-btn, .ct--contact .ct__item-icon) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--icon-from), var(--icon-to));
+}
+
+.material-icon::before {
+  content: '';
+  display: block;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  background: var(--palette-white);
+  mask: var(--row-icon) center / contain no-repeat;
+}
+
+[data-pm] {
+  .material-label {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .material-chevron {
+    flex: none;
+    font-size: var(--size-icon-sm);
+    color: var(--text-icon);
+  }
+
+  .material-icon[data-kind='blank'] {
+    --row-icon: url('../assets/icons/solar/clipboard-list.svg');
+    --icon-from: #50c8ff; --icon-to: #1762ef;
+  }
+
+  .material-icon[data-kind='example'] {
+    --row-icon: url('../assets/icons/solar/document-text.svg');
+    --icon-from: #36dca8; --icon-to: #008d91;
+  }
+
+  .material-icon[data-kind='variant'] {
+    --row-icon: url('../assets/icons/solar/documents.svg');
+    --hue: calc(32deg + var(--variant-index, 0) * 137.5deg);
+    --icon-from: hsl(calc(var(--hue) + 10deg) 90% 64%);
+    --icon-to: hsl(calc(var(--hue) - 12deg) 84% 41%);
+  }
+
+  .material-icon[data-kind='create'] {
+    --row-icon: url('../assets/icons/solar/clipboard-add.svg');
+    --icon-from: #cd83ff; --icon-to: #6542e8;
+  }
+}

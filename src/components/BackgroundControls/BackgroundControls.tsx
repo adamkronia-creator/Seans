@@ -5,18 +5,15 @@ import '../AttachSheet/AttachSheet.css';
 import { addToNamedAlbum } from '../../data/profile';
 import { uploadPhotos } from '../Profile/upload';
 import dawn from '../../assets/bg-default.webp';
-import { IconSheetPalette } from '../icons';
 import IconBlur from '../../assets/icons/solar/radial-blur.svg?react';
 import { IconCamera, IconCheck } from '../Profile/ProfileIcons';
 import {
   currentBackgroundId,
   getBackgrounds,
   getBlur,
-  isWhiteBackground,
   removeBackground,
   resetBackground,
   selectBackground,
-  selectWhiteBackground,
   setBackgroundFromFile,
   setBlur,
 } from '../../utils/appearance';
@@ -30,8 +27,7 @@ export function BackgroundControls() {
   const refresh = () => setTick((n) => n + 1);
   const list = getBackgrounds();
   const selected = currentBackgroundId();
-  const white = isWhiteBackground();
-  const defaultSelected = selected === null && !white;
+  const defaultSelected = selected === null;
   return (
     <>
       <ThemePicker />
@@ -118,45 +114,27 @@ export function BackgroundControls() {
         </button>
       )}
 
-      <section className="sheet__card bg-sheet__card" aria-labelledby="bg-color-label">
-        <div className="bg-sheet__label" id="bg-color-label">
-          <IconSheetPalette className="sheet__toggle-icon" aria-hidden="true" />
-          <span>Цвет фона</span>
-        </div>
-        <button type="button" className="bg-sheet__white" aria-pressed={white} onClick={() => {
-          selectWhiteBackground();
-          refresh();
-        }}>
-          <span className="bg-sheet__swatch" aria-hidden="true" />
-          Без обоев
-          {white && <IconCheck aria-hidden="true" />}
-        </button>
+      <section className="sheet__card bg-sheet__card">
+        <label className="bg-sheet__label" htmlFor="bg-blur">
+          <IconBlur className="sheet__toggle-icon" aria-hidden="true" />
+          <span>Размытие</span>
+          <output className="bg-sheet__value">{blur}</output>
+        </label>
+        <input
+          id="bg-blur"
+          className="bg-sheet__range"
+          type="range"
+          min={0}
+          max={60}
+          step={1}
+          value={blur}
+          onChange={(e) => {
+            const v = Number(e.target.value);
+            setBlurState(v);
+            setBlur(v);
+          }}
+        />
       </section>
-
-      {!white && <>
-        <section className="sheet__card bg-sheet__card">
-          <label className="bg-sheet__label" htmlFor="bg-blur">
-            <IconBlur className="sheet__toggle-icon" aria-hidden="true" />
-            <span>Размытие</span>
-            <output className="bg-sheet__value">{blur}</output>
-          </label>
-          <input
-            id="bg-blur"
-            className="bg-sheet__range"
-            type="range"
-            min={0}
-            max={60}
-            step={1}
-            value={blur}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              setBlurState(v);
-              setBlur(v);
-            }}
-          />
-        </section>
-
-      </>}
     </>
   );
 }

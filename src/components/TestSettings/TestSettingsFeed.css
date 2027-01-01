@@ -168,7 +168,7 @@
 }
 
 /* Маска на внутреннем слое оставляет цветную тень за контуром значка. */
-:root[data-bg='white'] .ts-row__icon[data-icon] {
+:root .ts-row__icon[data-icon] {
   --icon-glow: color-mix(in srgb, var(--row-start), var(--row-end));
   mask: none;
   background: none;
@@ -338,7 +338,6 @@
 .test-document :is(.tf-entry-panel--state, .assessment-question) .blank-answer:has(.blank-answer__input:checked) {
   background: color-mix(in srgb, var(--action-primary) 12%, var(--palette-white));
 }
-
 
 .test-feed .blank-answer:has(:disabled) {
   cursor: default;

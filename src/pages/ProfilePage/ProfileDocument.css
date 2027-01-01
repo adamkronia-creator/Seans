@@ -1,7 +1,5 @@
 /* Своя страница и редактор используют те же обои и колонку, что и карточка контакта. */
-:root[data-bg='white'] [data-pm] .profile-light {
-  &::before { content: none; }
-  .test-wallpaper:empty::after { opacity: .07; }
+:root [data-pm] .profile-document {
 
   :is(.profile__scroll, .pe__scroll) {
     --page-gutter: var(--space-4);
@@ -182,7 +180,7 @@
     font: var(--type-label);
   }
 
-  :is(.profile__card, .pe__card):where(:not(.ct__personal > .profile__card, .profile__card--joined)) {
+  :is(.profile__card, .pe__card):where(:not(.ct__personal > .profile__card)) {
     border: 0;
     box-shadow: var(--surface-inset);
   }

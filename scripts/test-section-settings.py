@@ -16,8 +16,6 @@ def check(page, base, night):
     menu = prefs.get_by_role('button', name='Меню настроек')
     reset = prefs.get_by_role('menuitem', name='Сбросить')
     headings = {'tests': 'Настройка диагностики', 'tasks': 'Настройка практики', 'chats': 'Настройка чатов'}
-    if night:
-        page.add_init_script("if (location.protocol === 'http:') localStorage.setItem('seans-bg-color', 'white')")
 
     def visit(path):
         page.goto('about:blank')

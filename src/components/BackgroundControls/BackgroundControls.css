@@ -14,34 +14,6 @@
   font: var(--type-body);
 }
 
-.bg-sheet__white {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--size-touch);
-  padding-inline: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--sheet-tile-strong);
-  color: var(--text-primary);
-  font: var(--type-body);
-  text-align: start;
-}
-
-.bg-sheet__white svg {
-  width: var(--size-icon);
-  height: var(--size-icon);
-  color: var(--text-link);
-}
-
-.bg-sheet__swatch {
-  width: var(--space-6);
-  height: var(--space-6);
-  border: var(--hairline) solid color-mix(in srgb, var(--palette-black) 18%, transparent);
-  border-radius: var(--radius-full);
-  background: var(--bg-bar);
-}
-
 .bg-sheet__value {
   margin-inline-start: auto;
   color: var(--text-secondary);

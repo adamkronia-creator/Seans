@@ -107,7 +107,6 @@ if __name__ == '__main__':
             page.set_default_timeout(12000)
             page.add_init_script(f"""if (location.protocol === 'http:') {{
                 localStorage.setItem('seans-theme', '{theme}');
-                localStorage.setItem('seans-bg-color', 'white');
             }}""")
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))

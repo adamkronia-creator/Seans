@@ -1,4 +1,3 @@
-import { isWhiteBackground } from '../../utils/appearance';
 import { LIBRARY, setFavorites, setPinned, useFavorites, usePinned } from '../../data/library';
 import { navigate } from '../../router';
 import { LibraryPage } from '../LibraryPage/LibraryPage';
@@ -16,7 +15,7 @@ export function TestsPage() {
       onSetFavorites={setFavorites}
       onSetPinned={setPinned}
       onOpen={(t, origin) => navigate(`/tests/${t.id}`, 'forward', undefined,
-        isWhiteBackground() && origin.matches('.lib-card') ? origin : undefined)}
+        origin.matches('.lib-card') ? origin : undefined)}
       labels={{ all: 'Все тесты', noun: ['тест', 'теста', 'тестов'], everywhere: 'Искать во всех тестах' }}
     />
   );

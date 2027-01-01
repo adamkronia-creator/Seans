@@ -47,10 +47,10 @@
   margin-top: calc(var(--floating-search-row) + var(--header-content-gap) - var(--row-pad-y));
 }
 .cf-browser .cf-tools { padding-inline: var(--row-pad-x); }
-:root[data-bg="white"] .chat:has(.cf[data-searching]) > .chat__header {
+:root .chat:has(.cf[data-searching]) > .chat__header {
   visibility: hidden;
 }
-:root[data-bg="white"] .cf[data-searching] {
+:root .cf[data-searching] {
   padding-top: var(--safe-top);
 }
 .cf[data-searching] .cf-browser > .list-search {
@@ -67,7 +67,7 @@
   margin-top: calc(var(--header-content-gap) - var(--row-pad-y));
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-bg="white"] .cf { transition: padding-top 240ms var(--ease-ios); }
+  :root .cf { transition: padding-top 240ms var(--ease-ios); }
 }
 .cf-contents .search-field {
   width: 100%;

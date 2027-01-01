@@ -5,34 +5,25 @@ import { RowIcon } from '../RowIcon/RowIcon';
 const CHOICE_CONFIRM_MS = 420;
 type ChoiceIcon = 'limit' | 'period' | 'form';
 
-function Row({ Icon, choice, label, hint, children }: {
+function Row({ Icon, choice, label, children }: {
   Icon: ChoiceIcon;
   choice: string;
   label: string;
-  hint?: string;
   children: ReactNode;
 }) {
   return (
     <li className="ts-row">
       <RowIcon name={Icon} className="ts-row__icon" value={choice} />
-      {hint ? (
-        <span className="ts-row__text">
-          <span className="ts-row__label">{label}</span>
-          <span className="ts-row__hint">{hint}</span>
-        </span>
-      ) : (
-        <span className="ts-row__label">{label}</span>
-      )}
+      <span className="ts-row__label">{label}</span>
       {children}
     </li>
   );
 }
 
-export function SettingChoice<T extends string>({ Icon, label, hint, value, options, disabled, active, onChange, checkmark }: {
+export function SettingChoice<T extends string>({ Icon, label, value, options, disabled, active, onChange, checkmark }: {
   checkmark?: boolean;
   Icon: ChoiceIcon;
   label: string;
-  hint?: string;
   value: T;
   options: { value: T; label: string }[];
   disabled: boolean;
@@ -111,12 +102,12 @@ export function SettingChoice<T extends string>({ Icon, label, hint, value, opti
   }, [active]);
 
   if (options.length < 2) {
-    return <Row Icon={Icon} choice={value} label={label} hint={hint}><span className="ts-row__value">{selected}</span></Row>;
+    return <Row Icon={Icon} choice={value} label={label}><span className="ts-row__value">{selected}</span></Row>;
   }
 
   if (typeof HTMLElement.prototype.showPopover !== 'function') {
     return (
-      <Row Icon={Icon} choice={value} label={label} hint={hint}>
+      <Row Icon={Icon} choice={value} label={label}>
         <select className="ts-select ts-select--settings" aria-label={label} disabled={disabled} value={value} onChange={(event) => {
           const option = options.find((option) => option.value === event.currentTarget.value);
           if (option) onChange(option.value);
@@ -128,7 +119,7 @@ export function SettingChoice<T extends string>({ Icon, label, hint, value, opti
   }
 
   return (
-    <Row Icon={Icon} choice={value} label={label} hint={hint}>
+    <Row Icon={Icon} choice={value} label={label}>
       <button
         ref={trigger}
         type="button"

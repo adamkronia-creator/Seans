@@ -21,7 +21,7 @@ import './styles/text-blocks.css';
 import './styles/pm-chats.css';
 import './styles/layout.css';
 import './styles/sheet.css';
-import './styles/white-theme.css';
+import './styles/materials.css';
 import './styles/navigation.css';
 import './styles/chips.css';
 import './styles/startup.css';
@@ -29,7 +29,7 @@ import './styles/night-theme.css';
 import './styles/reading-size.css';
 import './styles/list-rows.css';
 import { initSectionSettings } from './data/sectionSettings';
-import { initAppearance, isWhiteBackground } from './utils/appearance';
+import { initAppearance } from './utils/appearance';
 import { installHoverTitles } from './utils/hoverTitles';
 import { installInertiaScroll } from './utils/inertiaScroll';
 import { installNoAutofill } from './utils/noAutofill';
@@ -56,7 +56,7 @@ function mount() {
 
 // Предзагрузка скачивает файлы, а FontFaceSet дожидается готовности глифов.
 // Не задерживаем запуск при недоступном шрифте или медленной сети.
-if (isWhiteBackground() && document.fonts) {
+if (document.fonts) {
   const font = document.fonts.load('16px "Inter Variable"', 'Я0');
   const timeout = new Promise<void>(resolve => window.setTimeout(resolve, 350));
   void Promise.race([font, timeout]).then(mount, mount);

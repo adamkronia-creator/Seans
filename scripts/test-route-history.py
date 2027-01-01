@@ -10,7 +10,6 @@ def check(page, base, reduced):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.add_init_script("""if (location.protocol==='http:') {
-        localStorage.setItem('seans-bg-color', 'white');
         window.transitions = [];
         // Фиксируем запуск через Web Animations, даже если анимация уже
         // завершилась к моменту следующего обращения из Playwright.

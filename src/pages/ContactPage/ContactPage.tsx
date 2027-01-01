@@ -18,10 +18,8 @@ import { PERSON_PROFILES } from '../../data/contactProfiles';
 import { LoadingImage } from '../../components/Skeleton/LoadingImage';
 import { useContactPortrait } from './useContactPortrait';
 import { usePanelMotion } from '../../components/TestSettings/DocumentMotion';
-import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
-import { isWhiteBackground } from '../../utils/appearance';
 import { goBack, navigate, useRoute } from '../../router';
-import { heroAvatar, initialsAvatar } from '../../utils/initialsAvatar';
+import { initialsAvatar } from '../../utils/initialsAvatar';
 import { copyText } from '../../utils/clipboard';
 import { useChangePulse } from '../../utils/pulse';
 import { useSwipeBack } from '../../utils/swipeBack';
@@ -55,7 +53,6 @@ export type ContactSheet = 'edit' | 'gift' | 'report' | 'delete' | 'clear' | 'bl
 /** Карточка собеседника в личном чате или по нажатию на автора сообщения в группе. */
 export function ContactPage({ chatId }: { chatId: string }) {
   const chat = useChat(chatId);
-  const white = isWhiteBackground();
   const { prev } = useRoute();
   const [toast, say] = useToast();
   const [menu, setMenu] = useState<{ rect: DOMRect; opener: HTMLElement } | null>(null);
@@ -64,8 +61,8 @@ export function ContactPage({ chatId }: { chatId: string }) {
   const moreInfoId = useId();
   // Экран профиля: на нём лежит просмотр историй
   const [screen, setScreen] = useState<HTMLElement | null>(null);
-  useContactPortrait(white ? screen : null);
-  const panels = usePanelMotion<HTMLDivElement>(white, { scroller: '.ct__scroll', items: ':scope > *' });
+  useContactPortrait(screen);
+  const panels = usePanelMotion<HTMLDivElement>(true, { scroller: '.ct__scroll', items: ':scope > *' });
   const groups = useMessages(chatId);
   const stories = useStoryAuthors().find((a) => a.id === chatId)?.stories ?? [];
   const links = useMemo(() => [...linksIn(groups), ...(SHARED_LINKS[chatId] ?? [])], [groups, chatId]);
@@ -153,18 +150,16 @@ export function ContactPage({ chatId }: { chatId: string }) {
   ].filter((r): r is NonNullable<typeof r> => r !== null);
 
   return (
-    <section ref={setScreen} className={`fp ct ct--contact${white ? ' test-document' : ''}`}>
-      {white && <TestWallpaper />}
-      <header className={white ? 'nav-row ct__controls' : 'fp__header ct__bar'}>
+    <section ref={setScreen} className={`fp ct ct--contact${' test-document'}`}>
+
+      <header className="nav-row ct__controls">
         <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
           <IconBackMk />
         </button>
-        {white && (
-          <div className="ct__compact" aria-hidden="true">
-            <strong>{chat.name}</strong>
-            <span>{status}</span>
-          </div>
-        )}
+        <div className="ct__compact" aria-hidden="true">
+          <strong>{chat.name}</strong>
+          <span>{status}</span>
+        </div>
         <button
           type="button"
           className="fp__back"
@@ -180,17 +175,11 @@ export function ContactPage({ chatId }: { chatId: string }) {
       <div className="fp__scroll ct__scroll">
         <div className="ct__summary">
           <div className="ct__hero">
-            {white ? (
-              <div className="ct__portrait">
-                <button type="button" className="ct__avatar" aria-label={`Открыть профиль: ${chat.name}`} onClick={openProfile}>
-                  <LoadingImage src={chat.avatar || initialsAvatar(chat.name, chat.id)} alt="" />
-                </button>
-              </div>
-            ) : (
-              <div className="ct__photo">
-                {chat.avatar ? <img src={heroAvatar(chat.avatar)} alt="" /> : <span className="ct__photo-empty" />}
-              </div>
-            )}
+            <div className="ct__portrait">
+              <button type="button" className="ct__avatar" aria-label={`Открыть профиль: ${chat.name}`} onClick={openProfile}>
+                <LoadingImage src={chat.avatar || initialsAvatar(chat.name, chat.id)} alt="" />
+              </button>
+            </div>
             <div className="ct__id">
               <h1 className="ct__name">{chat.name}</h1>
               <p className="ct__status">{status}</p>
@@ -209,7 +198,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
               <span className="ct__action-icon" aria-hidden="true">{chat.muted ? <IconBellOff /> : <IconBellOn />}</span>
               {chat.muted ? 'Без звука' : 'Звук'}
             </button>
-            {white && !chat.favorites && (
+            {!chat.favorites && (
               <button type="button" className="ct__action" data-tile="history" onClick={() => navigate(`${chatPath}/history`)}>
                 <span className="ct__action-icon" aria-hidden="true"><IconTabLibrary /></span>
                 История
@@ -252,7 +241,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
           {personal.length > 0 && (
             <div className="ts-desc-unit ct__personal">
               <section className="profile__card" aria-labelledby="contact-info">
-                <header className={white ? 'visually-hidden' : 'profile__card-head'}>
+                <header className="visually-hidden">
                   <h2 id="contact-info" className="profile__card-title">Личная информация</h2>
                 </header>
                 <ul className="profile__fields">
@@ -297,7 +286,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
                   }}
                 >
                   <span key={String(readMore)}>{readMore ? 'Скрыть' : 'Читать далее'}</span>
-                  {white && <IconDown aria-hidden="true" />}
+                  <IconDown aria-hidden="true" />
                 </button>
               )}
             </div>

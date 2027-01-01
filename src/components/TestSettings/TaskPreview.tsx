@@ -1,5 +1,4 @@
 import { MaterialCover } from './MaterialCover';
-import { isWhiteBackground } from '../../utils/appearance';
 import { useTaskProgress } from './useTaskProgress';
 import { baseExercise, Exercise, ExerciseFinish, useExerciseMotion } from './TaskMotion';
 import { TestWallpaper } from './TestWallpaper';
@@ -8,9 +7,8 @@ import { useRef, useState } from 'react';
 import type { LibraryTask } from '../../data/library';
 import { JOURNAL_FORM, emptyValues, progressOf, type PermanentRule, type TaskFormOptions, type TaskSettingsData, type TaskValues } from '../../data/taskValues';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
-import { FillMeter, PassStrip, TaskPassButtons, TaskPassHeader, TaskStepMenu, entryStep, taskSteps } from './PassParts';
+import { FillMeter, TaskPassButtons, TaskPassHeader, TaskStepMenu, entryStep, taskSteps } from './PassParts';
 import { TaskForm } from './TaskForm';
-import { TestHeader } from './TestHeader';
 import { feedback, usePassSwipe } from './usePassSwipe';
 import './TestPreview.css';
 
@@ -42,7 +40,7 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
   const last = at === steps.length - 1;
   const compact = data.blank.layout === 'outlined';
   const progress = !compact && last && !finished ? progressOf(sections, values) : null;
-  const swipe = usePassSwipe(scroll, finished && isWhiteBackground() ? -2 : at, !choosing, (direction) => {
+  const swipe = usePassSwipe(scroll, finished ? -2 : at, !choosing, (direction) => {
     if (finished && direction < 0) setFinished(false);
     else if (!finished && direction < 0 && at > 0) setStep(steps[at - 1]);
     else if (!finished && direction > 0 && !last) advance();
@@ -54,16 +52,9 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
     <div id="preview" className="tp tp--inline">
       <div className="tp__phone test-document task-document" data-hscroll>
         <TestWallpaper testId={task.variantBaseId ?? task.id} />
-        {compact || isWhiteBackground() ? (
-          <TaskPassHeader task={task} subtitle={finished ? 'Завершение' : 'Прохождение'} onBack={onClose} progress={finished ? undefined : stepProgress} />
-        ) : (
-          <>
-            <TestHeader test={task} kind="task" client={{}} status="Просмотр задания" />
-            {!finished && <PassStrip {...stepProgress} />}
-          </>
-        )}
+        <TaskPassHeader task={task} subtitle={finished ? 'Завершение' : 'Прохождение'} onBack={onClose} progress={finished ? undefined : stepProgress} />
         <div ref={scroll} className="test-settings__scroll task-form-page tp__screen exercise-stage" key={finished ? 'thanks' : step} {...swipe}>
-          {!finished && step === 'rules' && <MaterialCover intro item={task} />}
+          {!finished && step === 'rules' && <MaterialCover item={task} />}
           {finished ? (
             <TaskDone art={<ExerciseFinish id={task.id} values={values} />} text={options.completionText} record={permanent ? 1 : undefined} limit={permanent?.limit} />
           ) : step === 'rules' ? (

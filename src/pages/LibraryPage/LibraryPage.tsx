@@ -9,7 +9,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { FilterDock, SearchTopics } from '../../components/LibraryFilters/SearchFilters';
 import { Chip } from '../../components/Chip/Chip';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
-import { IconFavorites, IconTabTests } from '../../components/icons';
 import { useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
 import { EmptyResults, type EmptyAction } from '../../components/LibraryFilters/EmptyResults';
 import { FilterSheet } from '../../components/LibraryFilters/FilterSheet';
@@ -60,7 +59,6 @@ import { hasTaskSettings } from '../../data/taskValues';
 import { ChatsHeader } from '../MessagesPage/ChatsHeader';
 import { useLibrarySelection } from './LibrarySelection';
 import '../MessagesPage/MessagesPage.css';
-import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion } from '../../utils/swipe';
 import { normalize } from '../../utils/ruText';
 import './LibraryPage.css';
@@ -184,7 +182,7 @@ function LibraryList(p: ListProps) {
 
   const feed = p.catalogLayout === 'feed';
   const tiles = p.catalogLayout === 'tiles';
-  const grid = tiles && isWhiteBackground();
+  const grid = tiles;
   useListMotion(rows, {
     attr: 'data-item', view: p.catalogLayout + p.resetKey, enter: grid,
     leave: feed || grid, grid,
@@ -231,7 +229,7 @@ function LibraryList(p: ListProps) {
 
   let empty;
   if (total === 0 && ctx.scope.length === 0 && !marked) {
-    empty = <EmptyState scene={ctx.marks.favorites ? 'favorites' : catalog.kind} icon={ctx.marks.favorites ? <IconFavorites /> : <IconTabTests />} title={p.empty.title} text={p.empty.text} />;
+    empty = <EmptyState scene={ctx.marks.favorites ? 'favorites' : catalog.kind} title={p.empty.title} text={p.empty.text} />;
   } else if (total === 0) {
     const label = (r: Relaxation) =>
       r.type === 'option'
@@ -343,12 +341,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const input = useRef<HTMLInputElement>(null);
   const wasSearching = useRef(searching);
   useLayoutEffect(() => {
-    if (isWhiteBackground() && searching && !wasSearching.current) input.current?.focus({ preventScroll: true });
-    const leaving = wasSearching.current && !searching;
+    if (searching && !wasSearching.current) input.current?.focus({ preventScroll: true });
     wasSearching.current = searching;
-    if (!leaving || isWhiteBackground() || reducedMotion()) return;
-    root.current?.querySelectorAll(':scope > .library-page__body, :scope > .chats-header > .screen-header__chips')
-      .forEach(el => el.animate({ opacity: [0, 1] }, { duration: 180, easing: 'ease-out' }));
   }, [searching]);
   const catalogChips = useRef<HTMLDivElement>(null);
 
@@ -412,9 +406,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const resetKey = `${query}|${JSON.stringify(filters)}`;
 
   const index = Math.max(0, sections.indexOf(section));
-  const inList = isWhiteBackground();
-  const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll, follow: followSearch, chipsHost } =
-    useFloatingSearch(root, inList && (searching ? 'shared-field' : true));
+  const { search: catalogSearch, sync: syncCatalogScroll, follow: followSearch, chipsHost } =
+    useFloatingSearch(root, searching);
 
   const onCatalogScroll = (event: UIEvent<HTMLDivElement>) => {
     const page = event.target;
@@ -496,7 +489,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
         key: id,
         node: (
           <LibraryList
-            searchRow={inList && <>
+            searchRow={<>
               {!searching && (
                 <div className={i === index ? 'list-search catalog-search' : 'list-search'}>
                   <SearchField value="" placeholder={searchPlaceholder} onFocus={openSearch}
@@ -532,7 +525,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           />
         ),
       })),
-    [inList, searching, index, searchPlaceholder, openSearch, sections, catalog, bases, everything, listings, q, query, labels, favorites, recent, tokens, resetKey, tap, relax, kind, pinned, sel.ids, sel.toggle, sel.selecting, layout, descriptions, avatarSize, tileColumns, onSetFavorites],
+    [searching, index, searchPlaceholder, openSearch, sections, catalog, bases, everything, listings, q, query, labels, favorites, recent, tokens, resetKey, tap, relax, kind, pinned, sel.ids, sel.toggle, sel.selecting, layout, descriptions, avatarSize, tileColumns, onSetFavorites],
   );
 
   const onDrag = useCallback(
@@ -574,13 +567,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     if (e.key === 'Escape' && expanded) {
       e.preventDefault();
       setExpanded(null);
-    } else if (!inList) {
-      if (e.key === 'Enter') input.current?.blur();
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        if (view.query) setQuery(kind, '');
-        else closeSearch();
-      }
     }
   };
 
@@ -687,8 +673,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
         chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
         chipsRef={catalogChips}
         inlineSearch={
-          <div ref={catalogSearch} className={inList && !searching ? 'floating-search' : 'catalog-search floating-search'} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
-            {(!inList || searching) && <SearchField
+          <div ref={catalogSearch} className={!searching ? 'floating-search' : 'catalog-search floating-search'}>
+            {searching && <SearchField
               value={view.query}
               onChange={(value) => {
                 setExpanded(null);
@@ -696,15 +682,10 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
                 setQuery(kind, value);
               }}
               placeholder={searchPlaceholder}
-              hints={searching && !activeCount ? SEARCH_HINTS[kind] : undefined}
+              hints={!activeCount ? SEARCH_HINTS[kind] : undefined}
               onClear={() => setQuery(kind, '')}
               inputRef={input}
-              onFocus={() => {
-                // Повторное касание поля только открывает клавиатуру.
-                if (searching) return;
-                openSearch();
-              }}
-              onDismiss={searching ? closeSearch : undefined}
+              onDismiss={closeSearch}
               onKeyDown={onKeyDown}
             />}
           </div>

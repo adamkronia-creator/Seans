@@ -141,68 +141,6 @@
   color: var(--color-text-primary);
 }
 
-/* ——— Задание: полоса шагов под шапкой ———
-   «Шаг 2 из 5» слева, справа переход к списку шагов, под ними по сегменту на шаг:
-   пройденные бледнее, текущий яркий. Поля 16, подпись и сегменты через 8, снизу 8: под шапкой та же стеклянная подложка, одним куском с ней */
-.pass-strip {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: 0 var(--page-gutter) var(--space-2);
-}
-
-.pass-strip__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-height: var(--space-6);
-  padding-inline-start: var(--space-2);
-}
-
-.pass-strip__step {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-md);
-}
-
-.pass-strip__count {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
-}
-
-/* «Все шаги» — отдельная кнопка в шапке бланка. */
-.pass-strip__steps {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-md);
-  color: var(--text-link);
-  font: var(--type-label);
-  line-height: var(--line-height-xs);
-  white-space: nowrap;
-  background: transparent;
-}
-
-.pass-strip__steps::after {
-  content: '';
-  position: absolute;
-  inset: calc((var(--space-6) - var(--size-touch)) / 2) 0;
-}
-
-.pass-strip__steps:active {
-  opacity: 0.75;
-}
-
-.pass-strip__steps svg {
-  font-size: var(--size-icon-sm);
-}
-
 .task-pass__buttons button {
   display: flex;
   align-items: center;
@@ -262,40 +200,7 @@
   background: transparent;
 }
 
-.task-pass-header .pass-strip__bar {
-  margin-inline: var(--space-1);
-  margin-bottom: var(--space-1);
-}
-
-.task-pass-header .pass-strip__seg {
-  height: 2px; /* grid:ok — тонкая полоса шагов */
-}
-
-.pass-strip__bar {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.pass-strip__seg {
-  flex: 1;
-  height: var(--space-1); /* grid:ok — толщина полосы прогресса */
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-text-primary) 18%, transparent);
-  transition: background-color 0.2s ease;
-}
-
-.pass-strip__seg--done {
-  background: color-mix(in srgb, var(--color-accent) 55%, transparent);
-}
-
-.pass-strip__seg--now {
-  background: var(--accent-gradient);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .pass-strip__seg {
-    transition: none;
-  }
 
   .test-pass__bar > span {
     transition: none;

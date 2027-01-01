@@ -45,14 +45,15 @@ def check(page, base):
     expect(gear).to_be_visible()
     verify(True)
 
-    # Однотонный фон, сохранённый из профиля, не меняет тему.
+    # В окне обоев сохраняется выбранная тема.
     page.goto(base + 'profile/')
     page.get_by_role('button', name='Настройки профиля').click()
     page.get_by_text('Тема и фон', exact=True).click()
-    page.get_by_role('button', name='Без обоев').click()
-    expect(root).to_have_attribute('data-bg', 'white')
+    expect(page.get_by_role('button', name='Фон по умолчанию')).to_have_attribute('aria-pressed', 'true')
+    expect(page.get_by_role('slider', name='Размытие')).to_be_visible()
+    expect(root).to_have_attribute('data-bg', '1')
     verify(True)
-    # На однотонном фоне цвет панели следует теме, расположение действий остаётся прежним.
+    # Цвет панели следует теме, расположение действий остаётся прежним.
     sheet = page.get_by_role('dialog', name='Тема и фон')
     close = sheet.get_by_role('button', name='Закрыть', exact=True)
     expect(close).to_have_css('height', '48px')
@@ -64,7 +65,7 @@ def check(page, base):
     page.emulate_media(color_scheme='dark')
     verify(True)
     expect(close).to_have_css('background-color', night_fill)
-    expect(root).to_have_attribute('data-bg', 'white')
+    expect(root).to_have_attribute('data-bg', '1')
 
     # Прямая ссылка при медленной загрузке приложения. Стили и HTML уже пришли.
     tab = page.context.new_page()

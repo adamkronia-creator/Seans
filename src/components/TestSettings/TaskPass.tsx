@@ -9,13 +9,12 @@ import { ActivityClock, useActivityClock } from './ActivitySchedule';
 import { activityTime, activityTimes } from '../../data/activityTime';
 import type { LibraryTask } from '../../data/library';
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { assignmentRunKey, editTaskRun, finishTaskRun, resetTaskRun, setTaskRunStep, taskDraftError, useTaskRun } from '../../data/selfTask';
 import { valuesFilled, JOURNAL_FORM, progressOf, TASK_DEADLINES, type PermanentRule, type TaskValues, type TaskFormOptions, type TaskSettingsData } from '../../data/taskValues';
 import { Toast } from '../Toast/Toast';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
 import { ConfirmSheet } from '../Frame/Frame';
-import { FillMeter, PassStrip, TaskPassHeader, TaskStepMenu, entryStep, taskSteps, unfilledText, type TaskStep } from './PassParts';
+import { TaskPassHeader, TaskStepMenu, entryStep, taskSteps, unfilledText, type TaskStep } from './PassParts';
 import { TaskForm } from './TaskForm';
 import { REGULATION_TITLE } from './FormPanel';
 import { feedback, usePassSwipe } from './usePassSwipe';
@@ -47,9 +46,7 @@ interface TaskPassProps {
   /** Задание выполнено и сохранено: номер результата (у клиента не вызывается: он остаётся на экране «Спасибо») */
   onDone?: (resultId: string) => void;
   client?: TaskClient;
-  /** Куда класть полосу шагов: место в шапке (null — шапка ещё не готова). Без значения полоса стоит под шапкой сама */
-  stripHost?: HTMLElement | null;
-  header?: { task: LibraryTask; onBack: () => void };
+  header: { task: LibraryTask; onBack: () => void };
 }
 
 /**
@@ -57,7 +54,7 @@ interface TaskPassProps {
  * Внизу счётчик заполненных полей и кнопки; пустые поля можно пропустить, но не все сразу.
  * У клиента тот же экран: на первом шаге добавляются сообщение специалиста и сведения, после завершения — «Спасибо».
  */
-export function TaskPass({ taskId, data, message, form, options, onDone, client, stripHost, header }: TaskPassProps) {
+export function TaskPass({ taskId, data, message, form, options, onDone, client, header }: TaskPassProps) {
   const runKey = client?.assignment ? assignmentRunKey(client.assignment) : client?.draftKey ?? taskId;
   const run = useTaskRun(runKey);
   const blankForm = client?.assignment && data.formCount ? JOURNAL_FORM : form;
@@ -161,17 +158,15 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
   const rules = data.blank.rules(blankForm);
   const progress = { at, total: steps.length - 1, answered: doneSteps.size, onSteps: () => setSheet('steps') };
   const fill = step === 'rules' ? undefined : taskFill(steps, doneSteps, done, total, lastStep);
-  const stripEl = <PassStrip {...progress} />;
   const continueLabel = client?.assignment ? 'Сохранить запись' : 'Завершить задание';
   const nextLabel = step === 'rules' ? (started ? 'Продолжить' : 'Начать') : lastStep ? continueLabel : 'Далее';
   const subtitle = client?.assignment
     ? `Запись ${journalDate(new Date(run.startedAt ?? Date.now()))}`
     : finished ? 'Завершение' : 'Прохождение';
-  const strip = stripHost === undefined ? stripEl : stripHost ? createPortal(stripEl, stripHost) : null;
 
   return (
     <>
-      {header ? <TaskPassHeader {...header} subtitle={subtitle} progress={finished ? undefined : progress} /> : !finished && strip}
+      <TaskPassHeader {...header} subtitle={subtitle} progress={finished ? undefined : progress} />
       <div
         className="test-settings__scroll task-form-page task-pass__content exercise-stage"
         key={finished ? 'thanks' : step}
@@ -180,7 +175,7 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
         aria-label={finished ? 'Завершение задания' : step === 'rules' ? REGULATION_TITLE : `Шаг ${at} из ${steps.length - 1}`}
         {...swipe}
       >
-        {!finished && step === 'rules' && header && <MaterialCover intro item={header.task} />}
+        {!finished && step === 'rules' && <MaterialCover item={header.task} />}
         {finished ? (
           <TaskDone art={completed && <ExerciseFinish id={taskId} values={completed} />} text={options.completionText} record={record} limit={client?.permanent?.limit} />
         ) : step === 'rules' ? (
@@ -201,7 +196,6 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
       </div>
 
       <div className="test-settings__cta test-pass__cta">
-        {!header && !finished && lastStep && <FillMeter done={done} total={total} />}
         {finished && client ? (
           <PassActions label={client.assignment ? 'К журналу' : 'Завершить'} progress={1} last onNext={client.onExit} />
         ) : (

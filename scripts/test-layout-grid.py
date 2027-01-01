@@ -43,7 +43,6 @@ def check_row_alignment(rows):
 def check_list_sizes(page, base, theme):
     page.set_viewport_size(dict(width=320, height=720))
     page.add_init_script(f"""
-        localStorage.setItem('seans-bg-color', 'white');
         localStorage.setItem('seans-theme', '{theme}');
         for (const section of ['tests', 'tasks'])
             localStorage.setItem('seans-settings-' + section, JSON.stringify({{layout: 'list'}}));
@@ -67,10 +66,22 @@ def check_list_sizes(page, base, theme):
     first = screen.locator('.messages__rows .chat-item').first
     reference = check_row(first, 56, 16, 14)
     assert screen.evaluate("""screen => {
-        const color = (selector, pseudo) => getComputedStyle(screen.querySelector(selector), pseudo).backgroundColor;
-        const background = color('.messages__list');
-        return color('.chats-header', '::before') === background &&
-            color('.tabbar', '::before') === background;
+        // Обои видны между строками. Шапка и панель используют цвета своей темы.
+        const layer = (selector, pseudo) => getComputedStyle(screen.querySelector(selector), pseudo);
+        const probe = document.createElement('span');
+        screen.append(probe);
+        const color = token => {
+            probe.style.backgroundColor = 'var(--' + token + ')';
+            return getComputedStyle(probe).backgroundColor;
+        };
+        const header = layer('.chats-header__top', '::before');
+        const panel = layer('.tabbar', '::before');
+        const valid = layer('.messages__list').backgroundColor === 'rgba(0, 0, 0, 0)' &&
+            layer('.messages', '::before').backgroundImage.includes('url(') &&
+            header.display !== 'none' && header.backgroundColor === color('glass-fill-header') &&
+            panel.display !== 'none' && panel.backgroundColor === color('bg-bar');
+        probe.remove();
+        return valid;
     }""")
     page.set_viewport_size(dict(width=390, height=720))
     page.evaluate('document.fonts.ready')
@@ -170,7 +181,7 @@ def check_capsule(filters):
         const fill = parseFloat(style.maskSize);
         const dialogs = row.closest('.messages--dialogs');
         if (dialogs) {
-            const frame = getComputedStyle(row.closest('.chats-header'), '::after');
+            const frame = getComputedStyle(row.closest('.section-tabs'), '::before');
             if (frame.boxShadow !== 'none' || frame.height !== '40px' || fill !== 32) return false;
         } else if (fill !== 40) return false;
         return box.height === 48 && chip.height === 32 && chip.left - box.left === 4 &&
@@ -205,7 +216,7 @@ def check_wallpaper(page, base, theme):
     page.set_viewport_size(dict(width=375, height=800))
     for route in ['', 'tests/']:
         page.goto(base + route)
-        expect(page.locator('html')).not_to_have_attribute('data-bg', 'white')
+        expect(page.locator('html')).to_have_attribute('data-bg', '1')
         check_capsule(page.locator('.screen[data-layer=top] .screen-header__chips').first)
     screen = page.locator('.screen[data-layer=top]')
     page.goto(base + 'new/group/info')
@@ -219,7 +230,6 @@ def check_wallpaper(page, base, theme):
 
 def check(page, base, theme):
     page.add_init_script(f"""
-        localStorage.setItem('seans-bg-color', 'white');
         localStorage.setItem('seans-theme', '{theme}');
     """)
     page.goto(base)

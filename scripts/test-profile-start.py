@@ -9,7 +9,6 @@ def check(browser, base, theme, width):
     page = browser.new_page(viewport={'width': width, 'height': 750}, reduced_motion='reduce', has_touch=True)
     page.set_default_timeout(12000)
     page.add_init_script(f"""if (location.protocol === 'http:') {{
-        localStorage.setItem('seans-bg-color', 'white');
         localStorage.setItem('seans-theme', '{theme}');
     }}""")
     top = page.locator('.screen[data-layer=top]')

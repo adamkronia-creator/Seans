@@ -203,12 +203,6 @@
   }
 }
 
-[data-pm] .sheet .sheet__hint {
-  margin: 0;
-  color: var(--text-secondary);
-  font: var(--type-help);
-}
-
 /* Обои и палитра меняются независимо. Размеры остаются одинаковыми. */
 .sheet-overlay[data-pm] {
   --sheet-title: var(--type-title);
@@ -221,9 +215,9 @@
   overscroll-behavior: contain;
 }
 
-/* Ночная палитра задаёт свои цвета в night-theme.css, в том числе для режима «Без обоев». */
+/* Ночная палитра задаёт свои цвета в night-theme.css, независимо от обоев. */
 :root[data-ink='dark'] .sheet-overlay[data-pm] {
-  --sheet-scrim: color-mix(in srgb, var(--white-theme-ink, var(--palette-black)) 32%, transparent);
+  --sheet-scrim: color-mix(in srgb, var(--palette-black) 32%, transparent);
   --sheet-secondary-text: var(--palette-blue-pressed);
   --sheet-primary: linear-gradient(112deg, var(--palette-action-blue), var(--palette-blue-pressed));
   --sheet-danger: color-mix(in srgb, var(--palette-red) 11%, var(--palette-white));

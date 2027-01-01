@@ -1,12 +1,10 @@
 import Eye from '../../assets/icons/solar/eye.svg?react';
 import Notebook from '../../assets/icons/solar/notebook.svg?react';
 import Server from '../../assets/icons/solar/server.svg?react';
-import { isWhiteBackground } from '../../utils/appearance';
 import { useRef } from 'react';
 import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
 import { EmptyState } from '../EmptyState/EmptyState';
-import { IconSearch } from '../icons';
 import { ActivityHeader } from './ActivityHeader';
 import { findClientTaskResult } from '../../data/clientTaskResults';
 import { findLibraryTask, type LibraryTask } from '../../data/library';
@@ -41,7 +39,7 @@ export function TaskResult({ resultId, onBack }: TaskResultProps) {
     return (
       <section className="test-settings">
         <ActivityHeader subtitle="Практика" onBack={onBack} />
-        <EmptyState scene="search" icon={<IconSearch />} title="Результат не найден" text="Запись недоступна на этом устройстве." />
+        <EmptyState scene="search" title="Результат не найден" text="Запись недоступна на этом устройстве." />
       </section>
     );
   }
@@ -99,9 +97,8 @@ export function TaskReport({ task, data, form, values, options, info, record, on
       </ul>
     </SettingsPanel>
   );
-  const white = isWhiteBackground();
   const answers = (
-    <Exercise.Provider value={white ? { id: task.variantBaseId ?? task.id, values } : null}>
+    <Exercise.Provider value={{ id: task.variantBaseId ?? task.id, values }}>
       <TaskForm data={data} form={form} options={display} values={values} />
     </Exercise.Provider>
   );

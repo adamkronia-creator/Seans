@@ -2,10 +2,9 @@ import IconUp from '../../assets/icons/solar/alt-arrow-up.svg?react';
 import IconDown from '../../assets/icons/solar/alt-arrow-down.svg?react';
 import IconRead from '../../assets/icons/solar/chat-round-dots.svg?react';
 import { createPortal } from 'react-dom';
-import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { IconArchiveMk, IconBellMk } from '../../components/ChatItem/ChatIcons';
-import { Badge } from '../../components/Badge/Badge';
+import { SelectionHeader } from '../../components/ScreenHeader/SelectionHeader';
 import { IconTrash } from '../../components/ChatParts/ChatIcons';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { IconBellOff, IconFolderPlus, IconPinned } from '../../components/FolderMenu/FolderIcons';
@@ -135,12 +134,7 @@ export function useChatSelection(say: (text: string) => void, onArchive: (ids: s
     }));
     return (
       <>
-        <button type="button" className="chats-header__action" aria-label="Отменить выбор" onClick={clear}>
-          <IconBack />
-        </button>
-        <span className="chats-header__count" aria-live="polite" aria-label={`Выбрано: ${n}`}>
-          <span className="library-selection__title">Выбрано<Badge count={n} /></span>
-        </span>
+        <SelectionHeader count={n} onCancel={clear} />
         <button
           type="button"
           className="chats-header__action"

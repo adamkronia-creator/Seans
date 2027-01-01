@@ -169,47 +169,6 @@
   }
 }
 
-.chat__search-field {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  height: var(--size-control);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--controls-fill);
-  outline: var(--controls-outline);
-  outline-offset: var(--controls-outline-offset);
-  color: var(--text-secondary);
-  font-size: var(--size-icon);
-}
-
-.chat__search-field:focus-within {
-  outline-color: var(--border-focus);
-}
-
-.chat__search-field > svg {
-  flex-shrink: 0;
-}
-
-.chat__search-input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: none;
-  color: var(--text-primary);
-  font: var(--type-body);
-}
-
-.chat__search-input::placeholder {
-  color: var(--text-secondary);
-  opacity: 1;
-}
-
 .chat__search-count {
   flex: none;
   color: var(--text-secondary);
@@ -366,10 +325,6 @@
 
 .chat__day + * {
   margin-top: var(--space-2); /* подпись дня: от сообщений снизу 8 + зазор группы 8 = 16, сверху 16 даёт отступ групп */
-}
-
-.chat__group--typing {
-  margin-top: 0 !important;
 }
 
 .chat__day {
@@ -1061,9 +1016,6 @@
 }
 
 @media (max-width: 360px) {
-  .chat__search-field:has(.chat__search-input:not(:placeholder-shown)) > svg {
-    display: none;
-  }
 
   .chat__select-title { font: var(--type-label); }
 }
@@ -1099,7 +1051,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .chat__group--typing, .chat__status--typing, .chat__unread {
+  .chat__status--typing, .chat__unread {
     animation: dialog-copy-in 180ms ease-out;
   }
   .chat__messages .bubble__ticks { animation: fade-in 160ms ease-out; }
@@ -1127,7 +1079,6 @@
   overflow-wrap: anywhere;
   font: var(--type-body);
 }
-
 
 .chat__save-error {
   display: flex;

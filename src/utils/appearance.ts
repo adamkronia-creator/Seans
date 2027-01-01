@@ -2,11 +2,8 @@ import { colorPixels } from './color';
 import dawn from '../assets/bg-default.webp';
 
 const K_THEME = 'seans-theme';
-const K_COLOR = 'seans-bg-color';
 const K_IMAGE = 'seans-bg-image';
 const K_BLUR = 'seans-blur';
-/** Отметка: настройки фона сброшены под новый фон по умолчанию */
-const K_RESET = 'seans-bg-default-2';
 /** Список загруженных фонов (JSON: [{id, data}]) и id выбранного */
 const K_LIST = 'seans-bg-list';
 const MAX_SAVED = 8;
@@ -15,7 +12,6 @@ const MAX_SIDE = 1600;
 const DEFAULT_BLUR = 60;
 
 const root = () => document.documentElement;
-export const isWhiteBackground = () => root().dataset.bg === 'white';
 const get = (k: string) => {
   try {
     return localStorage.getItem(k);
@@ -36,19 +32,6 @@ export const getBlur = () => {
   const v = get(K_BLUR);
   return v !== null && /^\d{1,2}$/.test(v) ? Math.min(60, Number(v)) : DEFAULT_BLUR;
 };
-function applyPlainBackground() {
-  if (get(K_IMAGE)) saveList(getBackgrounds());
-  set(K_COLOR, 'white');
-  set(K_IMAGE, null);
-  root().style.removeProperty('--user-bg');
-  root().dataset.bg = 'white';
-}
-
-export function selectWhiteBackground() {
-  applyPlainBackground();
-  void syncChrome(++backgroundRevision);
-}
-
 async function imageTopRGB() {
   const img = new Image();
   img.src = get(K_IMAGE) ?? dawn;
@@ -86,7 +69,6 @@ async function syncChrome(revision: number) {
     return;
   }
   meta?.setAttribute('content', '#FFFFFF');
-  if (isWhiteBackground()) return;
   try {
     const color = await topColor();
     if (color && revision === backgroundRevision) meta?.setAttribute('content', color);
@@ -128,7 +110,6 @@ export function setBlur(px: number) {
 }
 
 function show(dataUrl: string) {
-  set(K_COLOR, null);
   root().style.setProperty('--user-bg', `url("${dataUrl}")`);
   root().dataset.bg = 'custom';
 }
@@ -139,7 +120,7 @@ interface SavedBackground {
 }
 
 /** Загруженные фоны: новые первыми. Прежний одиночный фон (seans-bg-image) входит в список при первом чтении */
-export function getBackgrounds(): SavedBackground[] {
+function savedBackgrounds(): SavedBackground[] {
   let list: SavedBackground[] = [];
   try {
     const parsed = JSON.parse(get(K_LIST) ?? '[]');
@@ -147,9 +128,15 @@ export function getBackgrounds(): SavedBackground[] {
   } catch {
     list = [];
   }
-  const current = get(K_IMAGE);
-  if (current && !list.some((b) => b.data === current)) list = [{ id: `b${Date.now()}`, data: current }, ...list];
   return list;
+}
+
+export function getBackgrounds(): SavedBackground[] {
+  const list = savedBackgrounds();
+  const current = get(K_IMAGE);
+  return current && !list.some(b => b.data === current)
+    ? [{ id: 'legacy', data: current }, ...list]
+    : list;
 }
 
 function saveList(list: SavedBackground[]) {
@@ -212,7 +199,6 @@ export async function setBackgroundFromFile(file: File): Promise<boolean> {
 
 /** Возвращает фон приложения по умолчанию (картинка рассвета); загруженные фоны остаются в списке */
 export function resetBackground() {
-  set(K_COLOR, null);
   set(K_IMAGE, null);
   root().style.removeProperty('--user-bg');
   root().dataset.bg = '1';
@@ -227,19 +213,16 @@ export function initAppearance() {
   window.addEventListener('storage', event => {
     if (event.key === K_THEME || event.key === null) applyTheme(get(K_THEME));
   });
-  // Фон по умолчанию сменился (портрет, размытие 60): один раз сбрасываем прежние локальные настройки; список своих фонов остаётся
-  if (get(K_RESET) !== '1') {
-    set(K_IMAGE, null);
-    set(K_BLUR, null);
-    set(K_RESET, '1');
-  }
   root().dataset.bg = '1';
   root().style.setProperty('--bg-blur', `${getBlur()}px`);
-  if (get(K_COLOR)) {
-    applyPlainBackground();
-  } else {
-    const image = get(K_IMAGE);
-    if (image) show(image);
+  // Старый выбор фона больше не влияет на запуск. Сохранённые изображения остаются в галерее.
+  set('seans-bg-color', null);
+  set('seans-bg-default-2', null);
+  const image = get(K_IMAGE);
+  if (image) {
+    // Переносим одиночный фон в галерею до первой смены обоев.
+    if (!savedBackgrounds().some(b => b.data === image)) saveList(getBackgrounds());
+    show(image);
   }
   applyTheme(get(K_THEME));
 }

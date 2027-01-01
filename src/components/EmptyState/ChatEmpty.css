@@ -66,3 +66,17 @@
   color: var(--text-secondary);
   text-wrap: balance;
 }
+
+.chat-empty__action {
+  min-height: var(--size-touch);
+  margin-block-start: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--glass-card);
+  color: var(--text-link);
+  font: var(--type-label);
+}
+
+.chat-empty__action[data-pressed] {
+  background: var(--glass-strong);
+}

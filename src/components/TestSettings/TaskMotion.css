@@ -133,8 +133,7 @@
   .task-document:has(> .exercise-stage) > .test-wallpaper:empty::after {
     transform: translateY(var(--drift, 0px));
   }
-  .task-document .pass-strip__seg { transition: background-color 260ms, opacity 260ms; }
-  :root:not([data-bg='white']) :is(
+  :root :is(
     .exercise-stage .tf-entry-panel__head,
     .exercise-stage .tf-entry-panel__description > .tf-hint,
     .exercise-stage .tf-entry-panel__example,

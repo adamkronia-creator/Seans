@@ -8,7 +8,7 @@
     transition: max-height var(--dur-base) var(--ease-ios);
   }
 
-  :root:not([data-bg='white']) .sheet-overlay:not(.is-leaving) :is(.send-row__note--sent, .send-row__open-label) {
+  :root .sheet-overlay:not(.is-leaving) :is(.send-row__note--sent, .send-row__open-label) {
     animation: send-label-in var(--dur-base) var(--ease-ios) both;
   }
 }
@@ -199,7 +199,7 @@
   font-size: var(--size-icon-lg);
 }
 
-[data-pm] .send-tools__disc:not(.send-tools__disc--accent) {
+[data-pm] .send-tools__disc {
   outline: var(--controls-outline);
   outline-offset: var(--controls-outline-offset);
 }
@@ -311,7 +311,7 @@
 
 /* Как в библиотеках, поле находится внутри каждой страницы. Для перехода
    между страницами оставляем над ними место той же высоты под общую капсулу. */
-:root[data-bg='white'] /* Поле поиска движется со списком. Капсула папок остаётся над активной страницей. */
+:root /* Поле поиска движется со списком. Капсула папок остаётся над активной страницей. */
 [data-pm] .sheet.send-sheet[data-with-tabs] {
   --floating-gap: var(--space-4);
   --floating-tabs-gap: calc(var(--floating-gap) - var(--chip-mask-inset));

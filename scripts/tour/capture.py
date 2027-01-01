@@ -119,7 +119,6 @@ with sync_playwright() as pw:
             continue
         page = browser.new_page(viewport={"width": 390, "height": 816}, device_scale_factor=2,
                                 reduced_motion="reduce", locale="ru-RU", color_scheme="light")
-        page.add_init_script("localStorage.setItem('seans-bg-color','white')")
         page.set_default_timeout(15000)
         capture()
         page.context.close()

@@ -26,7 +26,6 @@ import { Toast } from '../Toast/Toast';
 import { useBackHandler } from '../../utils/backHandler';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { useLayer } from '../../utils/layer';
-import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
 import { FormChoice, ResultChoice } from './ResultChoice';
 import './TestSettings.css';
 import './TestSettings.pm.css';
@@ -264,7 +263,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         materials={
           <>
             <MaterialLinks onBlank={blank ? openBlank : undefined} onExample={conclusion ? openConclusion : undefined} />
-            {!blank && !conclusion && <EmptyState scene="test" icon={<IconRowForm />} title="Материалы пока недоступны" />}
+            {!blank && !conclusion && <EmptyState scene="test" title="Материалы пока недоступны" />}
           </>
         }
       />

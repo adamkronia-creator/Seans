@@ -4,7 +4,7 @@ import { avatarSrcOf, coverSrcOf, useProfile } from '../../data/profile';
 import landscape from '../../assets/profile-landscape.svg';
 // Профиль и редактор используют .test-document и обои даже при первом открытии.
 import '../../components/TestSettings/TestDocument.css';
-import './ProfileLight.css';
+import './ProfileDocument.css';
 
 interface PortraitProps {
   onPick: (kind: 'avatar' | 'cover') => void;

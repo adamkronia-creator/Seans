@@ -1,6 +1,5 @@
 import { useLayoutEffect } from 'react';
 import { useLayer } from '../../utils/layer';
-import { isWhiteBackground } from '../../utils/appearance';
 import { TestWallpaper } from '../TestSettings/TestWallpaper';
 import './Skeleton.css';
 
@@ -60,7 +59,7 @@ export function ScreenSkeleton({ settings = false, material }: { settings?: bool
     return () => setAction?.(undefined);
   }, [setAction, settings]);
 
-  if (settings && material && isWhiteBackground()) return <SettingsSkeleton material={material} />;
+  if (settings && material) return <SettingsSkeleton material={material} />;
 
   return (
     <div className={settings ? 'skeleton-screen skeleton-screen--settings' : 'skeleton-screen'} role="status" aria-label="Загрузка">

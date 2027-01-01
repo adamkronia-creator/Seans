@@ -1,4 +1,3 @@
-import { isWhiteBackground } from '../../utils/appearance';
 import { ripple } from './TestMotion';
 import { usePanelMotion } from './DocumentMotion';
 import { RollingValue } from './RollingValue';
@@ -8,21 +7,13 @@ import { taskProse, typo } from '../../utils/typography';
 import { FormPanel, REGULATION_TITLE } from './FormPanel';
 import './TestBlank.css';
 
-/** Карточка бланка, настройки или заключения: заголовок и содержимое; сворачивать её не нужно, всё всегда раскрыто */
-export function CollapseCard({ title, badge, id, children }: { title: string; badge?: ReactNode; id?: string; children: ReactNode }) {
+export function BlankCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="blank-card" id={id}>
+    <section className="blank-card">
       <div className="blank-card__head">
-        <span className="blank-card__title">
-          {title}
-        </span>
-        {badge}
+        <span className="blank-card__title">{title}</span>
       </div>
-      <div className="blank-card__collapse blank-card__collapse--open">
-        <div className="blank-card__inner">
-          <div className="blank-card__body">{children}</div>
-        </div>
-      </div>
+      <div className="blank-card__body">{children}</div>
     </section>
   );
 }
@@ -52,9 +43,9 @@ function BlankRules({ rules, task = false }: { rules: string[]; task?: boolean }
   );
 }
 
-export function RegulationPanel({ rules, action, task, title = REGULATION_TITLE }: { rules: string[]; action?: ReactNode; task?: boolean; title?: string }) {
+export function RegulationPanel({ rules, task, title = REGULATION_TITLE }: { rules: string[]; task?: boolean; title?: string }) {
   return (
-    <FormPanel title={title} id="blank-rules" className="regulation-panel" diary action={action}>
+    <FormPanel title={title} id="blank-rules" className="regulation-panel" diary>
       {() => <BlankRules rules={rules} task={task} />}
     </FormPanel>
   );
@@ -193,7 +184,7 @@ function BlankItem({ data, index, fill }: { data: TestBlankData; index: number; 
         {heading && <p className="blank-heading">{heading}</p>}
         <div className={`blank-question${fill?.missing === index ? ' blank-question--missing' : ''}`}
           onPointerDown={locked ? undefined : e => {
-            if (isWhiteBackground()) ripple(e.target as HTMLElement, e.clientX, e.clientY);
+            ripple(e.target as HTMLElement, e.clientX, e.clientY);
           }}>
           <BlankQuestionBody data={data} index={index} answer={fill ? fill.answers[index] : picked}
             locked={locked} onChoose={answer => fill ? fill.onAnswer?.(index, answer) : setPicked(answer)} />

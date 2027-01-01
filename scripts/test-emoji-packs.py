@@ -9,7 +9,7 @@ from browser_server import serve_dist
 def check_packs(browser, base, theme, width):
     page = browser.new_page(viewport={'width': width, 'height': 750}, has_touch=True, is_mobile=True)
     page.set_default_timeout(15000)
-    page.add_init_script(f"localStorage.setItem('seans-theme', '{theme}'); localStorage.setItem('seans-bg-color', 'white');")
+    page.add_init_script(f"localStorage.setItem('seans-theme', '{theme}'); ")
     page.add_init_script("""
         const vk = Object.assign(new EventTarget(), { overlaysContent: false, boundingRect: new DOMRect() });
         Object.defineProperty(navigator, 'virtualKeyboard', {value: vk});
@@ -300,11 +300,11 @@ def check_packs(browser, base, theme, width):
     page.close()
 
 
-def check_editing(browser, base, white):
+def check_editing(browser, base, night):
     page = browser.new_page(viewport={'width': 390, 'height': 750}, has_touch=True, is_mobile=True)
     page.set_default_timeout(7000)
-    if white:
-        page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
+    if night:
+        page.add_init_script("localStorage.setItem('seans-theme', 'night')")
     page.goto(base + 'chat/favorites')
     field = page.get_by_role('textbox', name='Сообщение', exact=True)
     panel = page.locator('.emoji-panel')
@@ -372,8 +372,7 @@ def check_editing(browser, base, white):
 def check_picker(browser, base):
     page = browser.new_page(viewport={'width': 320, 'height': 568}, has_touch=True, is_mobile=True)
     page.set_default_timeout(7000)
-    page.add_init_script("""localStorage.setItem('seans-bg-color', 'white');
-        localStorage.setItem('seans-theme', 'night');
+    page.add_init_script("""localStorage.setItem('seans-theme', 'night');
         localStorage.setItem('seans-emoji-packs', JSON.stringify({emoji:['session','clovlets','cbt'],
           favorites:['🦊\\u{E0100}','💭\\u{E010D}']}));
         const vk = Object.assign(new EventTarget(), {overlaysContent:false, boundingRect:new DOMRect()});
@@ -472,7 +471,6 @@ def check_picker(browser, base):
 
 def check_interactions(browser, base):
     page = browser.new_page(viewport={'width': 320, 'height': 690}, has_touch=True, is_mobile=True)
-    page.add_init_script("localStorage.setItem('seans-bg-color','white')")
     page.set_default_timeout(5000)
     page.goto(base + 'chat/favorites')
     panel = page.locator('.emoji-panel')

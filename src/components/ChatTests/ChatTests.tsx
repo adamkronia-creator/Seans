@@ -6,7 +6,6 @@ import { Chip } from '../Chip/Chip';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { SwipePager } from '../SwipePager/SwipePager';
 import { ChatActivityCard } from './ChatActivityCard';
-import { StatusRow } from './StatusRow';
 import { findClientResult } from '../../data/clientResults';
 import { findClientTaskResult } from '../../data/clientTaskResults';
 import { CLIENT_CHAT, itemsWithStatus, useClientData } from '../../data/clientStore';
@@ -18,7 +17,6 @@ import { useMessages } from '../../data/chatStore';
 import { assignmentMessages, journalDate, journalProgress, journalStatus, taskAssignments } from '../../data/taskJournal';
 import { navigate } from '../../router';
 import { useSelfResults } from '../../data/selfTest';
-import { isWhiteBackground } from '../../utils/appearance';
 import type { PsyTest, TestStatus } from '../../data/tests';
 import { centerChips } from '../../utils/centerChips';
 import { followChips, type PositionVia } from '../../utils/followChips';
@@ -49,25 +47,15 @@ const TASK_SECTIONS: SectionConfig[] = [
 ];
 
 /** Выполненное задание: дата берётся из результата (у записи постоянного задания добавлен её номер) */
-function DoneTaskRow({ item, onOpen, catalog = isWhiteBackground() }: { item: PsyTest; onOpen: (id: string) => void; catalog?: boolean }) {
+function DoneTaskRow({ item, onOpen }: { item: PsyTest; onOpen: (id: string) => void }) {
   const resultId = item.id;
   const own = useTaskResult(resultId);
   const result = own ?? findClientTaskResult(resultId);
   const date = result?.info.date ?? item.date;
   const task = findLibraryTask(result?.taskId, own?.variant);
-  if (catalog) {
-    return <ChatActivityCard item={item} kind="task" cover={materialCover(task)} date={date}
-      badge={task && taskApproachLabel(task.id)} description={task?.catalogDescription ?? task?.description}
-      details={result?.record ? `Запись № ${result.record}` : undefined} onOpen={() => onOpen(resultId)} />;
-  }
-  return (
-    <StatusRow
-      item={item}
-      description={task?.description}
-      facts={result?.record ? `Запись № ${result.record}` : 'Выполнено'} time={date}
-      onOpen={() => onOpen(resultId)}
-    />
-  );
+  return <ChatActivityCard item={item} kind="task" cover={materialCover(task)} date={date}
+    badge={task && taskApproachLabel(task.id)} description={task?.catalogDescription ?? task?.description}
+    details={result?.record ? `Запись № ${result.record}` : undefined} onOpen={() => onOpen(resultId)} />;
 }
 
 /** Собственные результаты в чате «Избранное». */
@@ -86,8 +74,7 @@ function CompletedList({ items, empty, renderCard }: {
           <h2 className="chat-tests__title">Завершённые</h2>
           <Badge count={items.length} variant="neutral" />
         </div>
-        <ul className={isWhiteBackground() ? 'chat-tests__catalog catalog-cards' : 'chat-tests__list'}
-          data-list-size={isWhiteBackground() ? undefined : 'medium'}>{items.map(renderCard)}</ul>
+        <ul className="chat-tests__catalog catalog-cards">{items.map(renderCard)}</ul>
       </section>
     </div>
   );
@@ -146,7 +133,7 @@ function ChatActivityList({ empty, items, renderCard }: {
       <div ref={statuses} className="screen-header__chips chat-tests__filters" role="group" aria-label={isTest ? 'Статусы опросников' : 'Статусы заданий'} data-hscroll>
         <span className="chips-pill" aria-hidden="true" />
         {sections.map(({ status, items, title }, position) => (
-          <Chip key={status} follow paint={isWhiteBackground() ? chipGreen : undefined} active={index === position} count={items.length} onClick={() => setFilter(status)}>{title}</Chip>
+          <Chip key={status} follow paint={chipGreen} active={index === position} count={items.length} onClick={() => setFilter(status)}>{title}</Chip>
         ))}
       </div>
       <SwipePager nested index={index} pages={pages} onIndexChange={(next) => setFilter(sections[next].status)} onPosition={moveStatusPill} />
@@ -225,10 +212,8 @@ export function SelfTests({ onOpen }: { onOpen: (resultId: string) => void }) {
         const result = results.find((r) => r.id === item.id);
         const date = result?.data?.info.date ?? item.date;
         const test = LIBRARY.find((entry) => entry.id === result?.testId);
-        return isWhiteBackground()
-          ? <ChatActivityCard key={item.id} item={item} kind="test" cover={materialCover(test)} badge={test?.abbr}
-              description={test?.catalogDescription} date={date} dateLabel="Пройден" onOpen={() => onOpen(item.id)} />
-          : <StatusRow key={item.id} item={item} facts="Пройден" time={date} badgeLabel="Пройден" onOpen={(t) => onOpen(t.id)} />;
+        return <ChatActivityCard key={item.id} item={item} kind="test" cover={materialCover(test)} badge={test?.abbr}
+              description={test?.catalogDescription} date={date} dateLabel="Пройден" onOpen={() => onOpen(item.id)} />;
       }}
     />
   );
@@ -338,7 +323,7 @@ export function SelfTasks({ chatId, onOpen }: { chatId: string; onOpen: (resultI
         renderCard={(item) => {
           const assignment = assignments.find((entry) => entry.item.id === item.id);
           if (assignment) return <AssignmentCard key={item.id} entry={assignment} chatId={chatId} />;
-          return <DoneTaskRow catalog key={item.id} item={item} onOpen={onOpen} />;
+          return <DoneTaskRow key={item.id} item={item} onOpen={onOpen} />;
         }} />
     );
   }

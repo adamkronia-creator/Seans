@@ -2,7 +2,6 @@ import Eye from '../../assets/icons/solar/eye.svg?react';
 import Chart from '../../assets/icons/solar/chart-2.svg?react';
 import Conclusion from '../../assets/icons/solar/clipboard-text.svg?react';
 import { moveToPanel } from './DocumentMotion';
-import { isWhiteBackground } from '../../utils/appearance';
 import { MaterialLinks } from './SettingsPanels';
 import { useAnimatedScore, ScoreCount } from './TestOutcome';
 import { reducedMotion } from '../../utils/swipe';
@@ -469,7 +468,7 @@ export function TestConclusion({ data, form, previous, onOpenBlank, clientView, 
       ? reportRoot.current.querySelector<HTMLElement>('#' + CSS.escape(id))
       : document.getElementById(id);
     const page = target?.closest<HTMLElement>('.test-settings__scroll');
-    if (page && target && isWhiteBackground()) moveToPanel(page, target, block);
+    if (page && target) moveToPanel(page, target, block);
     else target?.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block });
   };
 

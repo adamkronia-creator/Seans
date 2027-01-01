@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { TabId } from './components/TabBar/TabBar';
 import { transition, type TransitionKind } from './utils/transition';
-import { isWhiteBackground } from './utils/appearance';
 
 /*
  * Мини-роутер на hash (#/events): работает на GitHub Pages без настройки сервера
@@ -31,6 +30,7 @@ interface Located {
 }
 
 export function tabForPath(path: string): TabId | undefined {
+  if (path.startsWith('/@')) return 'profile';
   if (path === '/settings/chats') return 'messages';
   if (path === '/settings/tests') return 'tests';
   if (path === '/settings/tasks') return 'tasks';
@@ -78,7 +78,7 @@ const subscribe = (callback: () => void) => {
 /** Экраны, где нижней панели нет (папка, архив, правка профиля, создание группы, страницы группы и канала, вступление по ссылке) или она своя на каждой странице (сам чат): в переходе панель
  * нельзя выделять отдельным слоем — слой, который есть только «до» или «после», рисуется прямоугольником */
 const isChatRoot = (path: string) => {
-  if (isWhiteBackground() && /^\/(?:new|folder|profile\/edit)(?:\/|$)/.test(path)) return false;
+  if (/^\/(?:new|folder|profile\/edit)(?:\/|$)/.test(path)) return false;
   return /^\/(chat\/[^/]+(?:\/history|\/g(?:\/[^/]+)*)?|folder\/[^/]+|archive|new(?:\/[^/]+)*|join\/[^/]+|profile\/edit|profile\/photos(?:\/albums|\/stories(?:\/folder\/[^/]+)?|\/album\/[^/]+)?)\/?$/.test(path);
 };
 
@@ -108,7 +108,7 @@ function show(path: string, kind: TransitionKind, state: Entry, origin?: HTMLEle
   const chatFlag = tabbarStays !== undefined ? !tabbarStays : (isChatRoot(target) || isChatRoot(path)) && !sameChat(target, path);
   tabbarStays = undefined;
   document.documentElement.toggleAttribute('data-vt-chat', chatFlag);
-  if (kind === 'back' && path !== target && path === shown.prev && contactAvatar?.isConnected && isWhiteBackground()) {
+  if (kind === 'back' && path !== target && path === shown.prev && contactAvatar?.isConnected) {
     // Если портрет ушёл за край, возвращаемся обычным движением экрана.
     const photo = document.querySelector('.screen[data-layer="top"] .ct--contact .ct__avatar');
     if (photo && photo.getBoundingClientRect().top >= 0) {
@@ -116,12 +116,12 @@ function show(path: string, kind: TransitionKind, state: Entry, origin?: HTMLEle
       origin = contactAvatar;
     }
   }
-  if (kind === 'back' && path !== target && path === shown.prev && visibleCard(card) && isWhiteBackground()) {
+  if (kind === 'back' && path !== target && path === shown.prev && visibleCard(card)) {
     kind = 'collapse';
     origin = card;
   }
   // При возврате вперёд через браузер исходного события клика нет.
-  if (kind === 'forward' && !origin && path !== target && state.prev === target && isWhiteBackground()) {
+  if (kind === 'forward' && !origin && path !== target && state.prev === target) {
     const item = /^\/(?:tests|tasks)\/([^/]+)$/.exec(path)?.[1];
     if (item) {
       const cards = document.querySelectorAll<HTMLElement>('.screen[data-layer=top] .swipe-pager__page:not([inert]) .lib-card');

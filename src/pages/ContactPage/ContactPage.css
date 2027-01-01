@@ -57,8 +57,7 @@
   pointer-events: none;
 }
 
-.ct__photo img,
-.ct__photo-empty {
+.ct__photo img {
   display: block;
   width: 100%;
   height: 100%;
@@ -435,9 +434,7 @@
 }
 
 /* Светлая карточка собеседника. Геометрия колонки и фон как на экране создания. */
-:root[data-bg='white'] [data-pm] .ct--contact {
-  &::before { content: none; }
-  .test-wallpaper:empty::after { opacity: .07; }
+:root [data-pm] .ct--contact {
 
   /* Геометрия шапки и иконок общая с библиотекой тестов (.nav-row). */
   .ct__controls {

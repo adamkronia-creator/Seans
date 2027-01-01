@@ -85,7 +85,6 @@
 
 /* ——— Окно фильтров ——— */
 
-
 [data-pm] .sheet.filter-sheet:has(> .sheet__close) {
   --sheet-top: calc(var(--safe-top) + var(--size-touch) + 2 * var(--controls-gap));
   --sheet-max-h: calc(100% - var(--sheet-top));
@@ -143,18 +142,6 @@
   gap: var(--space-2);
   padding: var(--space-6) var(--space-2) var(--space-2);
   text-align: center;
-}
-
-.empty-results__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-full);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-size: var(--size-icon);
 }
 
 .empty-results__title {

@@ -2,7 +2,6 @@ import { materialAvatar } from '../../utils/materialArt';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import IconVoice from '../../assets/icons/solar/microphone.svg?react';
 import IconReplies from '../../assets/icons/solar/chat-round-dots.svg?react';
-import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion } from '../../utils/swipe';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { SheetFooter, SheetHeader } from '../Frame/Frame';
@@ -67,7 +66,7 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
       (tile ?? node).focus({ preventScroll: true });
     }
     const from = fromHeight.current;
-    if (!node || !from || !isWhiteBackground() || reducedMotion()) return;
+    if (!node || !from || reducedMotion()) return;
     const to = node.offsetHeight;
     if (from === to) return;
     const animation = node.animate([{ blockSize: `${from}px` }, { blockSize: `${to}px` }],
@@ -147,7 +146,7 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
           {shown.map((item) => (
             <li key={item.id}>
               <button type="button" className="at-row" onClick={() => pick(item.id)}>
-                <img className="at-row__avatar" src={isWhiteBackground() ? materialAvatar(item) : item.catalogCover ?? item.icon} alt="" loading="lazy" decoding="async" />
+                <img className="at-row__avatar" src={materialAvatar(item)} alt="" loading="lazy" decoding="async" />
                 <span className="at-row__text">
                   <span className="at-row__title">{item.title}</span>
                   <span className="at-row__note">{item.catalogDescription ?? item.description}</span>

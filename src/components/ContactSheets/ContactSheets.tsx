@@ -57,7 +57,7 @@ export function GiftSheet({ onSend, onClose }: { onSend: (text: string) => void;
 const REASONS = ['Спам', 'Оскорбления', 'Мошенничество', 'Нарушение границ', 'Другое'];
 
 /** Жалоба: причина чипсами и необязательный комментарий */
-export function ReportSheet({ name, onSend, onClose }: { name: string; onSend: () => void; onClose: () => void }) {
+export function ReportSheet({ name, onClose }: { name: string; onClose: () => void }) {
   const [reason, setReason] = useState<string | null>(null);
   const [text, setText] = useState('');
   return (
@@ -65,9 +65,10 @@ export function ReportSheet({ name, onSend, onClose }: { name: string; onSend: (
       title="Пожаловаться"
       subtitle={name}
       onClose={onClose}
-      action={{ label: 'Отправить', danger: true, disabled: !reason, run: onSend }}
+      cancel="Закрыть"
     >
       <section className="sheet__card frame-card">
+        <p className="pf-note">Демоверсия. Жалоба не отправляется. При закрытии формы данные будут удалены.</p>
         <span className="frame-label">Причина</span>
         <div className="ct-chips" role="group" aria-label="Причина жалобы">
           {REASONS.map((r) => (

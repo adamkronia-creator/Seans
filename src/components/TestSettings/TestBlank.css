@@ -25,37 +25,9 @@
   letter-spacing: var(--letter-spacing-title);
 }
 
-/* Сворачивание: строка 0fr → 1fr даёт плавную высоту */
-.blank-card__collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition:
-    grid-template-rows var(--collapse-time) var(--collapse-ease),
-    visibility 0s linear var(--collapse-time);
-}
-
-.blank-card__collapse--open {
-  grid-template-rows: 1fr;
-  visibility: visible;
-  transition: grid-template-rows var(--collapse-time) var(--collapse-ease);
-}
-
-.blank-card__inner {
-  min-height: 0;
-  overflow: hidden;
-}
-
 /* Содержимое отделено от заголовка линией 1 */
 .blank-card__body {
   border-top: 1px solid var(--color-divider);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .blank-card__collapse,
-  .blank-card__collapse--open {
-    transition: none;
-  }
 }
 
 .blank-rules {

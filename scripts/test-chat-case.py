@@ -258,8 +258,6 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(executable_path=which('chromium'))
         for theme, width in [('light', 390), ('night', 320)]:
             p = browser.new_page(viewport={'width': width, 'height': 780}, reduced_motion='reduce', is_mobile=True, has_touch=True)
-            if theme == 'night':
-                p.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
             check(p, f'http://127.0.0.1:{server.server_port}/#/chat/', theme)
             p.close()
             print(theme, 'OK')

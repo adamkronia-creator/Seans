@@ -19,7 +19,7 @@ export function ContactSheetsHost({ chat, sheet, onClose, say }: { chat: Chat; s
     case 'gift':
       return <GiftSheet onClose={onClose} onSend={(text) => done('Подарок отправлен', () => sendMessage(chat.id, text))()} />;
     case 'report':
-      return <ReportSheet name={chat.name} onClose={onClose} onSend={done('Жалоба отправлена', () => undefined)} />;
+      return <ReportSheet name={chat.name} onClose={onClose} />;
     case 'clear':
       return (
         <RemoveSheet

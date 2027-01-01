@@ -181,7 +181,7 @@ export function TestPass({ message, duration, header, testId, runKey, material, 
       {header(finished ? undefined : { at: step + 1, total, answered, onOpen: openAll })}
       <div className="test-settings__scroll test-run" data-finished={!!finished} key={finished ? 'thanks' : step} ref={scrollRef}
         onKeyDownCapture={() => window.clearTimeout(advance.current)} {...swipe}>
-        {!finished && step < 0 && material && <MaterialCover intro item={material} />}
+        {!finished && step < 0 && material && <MaterialCover item={material} />}
         {finished && client ? (
           <TestDone material={material} data={finished.data} previous={finished.previous} result={client.result} completionText={client.completionText} />
         ) : step < 0 ? (

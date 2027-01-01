@@ -1,16 +1,15 @@
-import { isWhiteBackground } from '../../utils/appearance';
 import { Switch } from '../Switch/Switch';
 import { useAnswerMotion, ripple } from './TestMotion';
 import { DeferredThought, Exercise, PredictionReview, SmerTrail } from './TaskMotion';
 import { ActivityClock, ActivitySchedule } from './ActivitySchedule';
 import { activityTime } from '../../data/activityTime';
-import { useContext, useId, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useId, type ReactNode } from 'react';
 import { IconTestChevronDown } from '../icons';
 import { Collapse } from '../Collapse/Collapse';
 import { DiaryAnswer } from './DiaryAnswer';
 import { IconTaskState } from './TaskIcons';
 import { taskProse } from '../../utils/typography';
-import { CollapseCard, RegulationPanel } from './TestBlank';
+import { BlankCard, RegulationPanel } from './TestBlank';
 import { TaskVariantMotionList } from './TaskVariantMotionList';
 import { FormPanel, type PanelTextEditor } from './FormPanel';
 import {
@@ -137,7 +136,7 @@ function List({ field, rows, onChange, scope, ratings }: { field: ListField; row
   if (!onChange) {
     const filled = rows.map((line, index) => ({ line: line.trim(), score: ratings?.[index], number: index + 1 }))
       .filter(({ line, score }) => line || score != null);
-    if (field.rating && filled.length && isWhiteBackground()) return (
+    if (field.rating && filled.length) return (
       <ul className="tf-rating-list">
         {filled.map(({ line, score, number }) => (
           <li className="tf-diary-rating" key={number}>
@@ -465,7 +464,7 @@ interface FieldProps {
 function FieldBody({ field, number, values, onChange, scope, outlined, panel, descriptionId }: FieldProps) {
   const inputId = useId();
   const exercise = useContext(Exercise);
-  const showSlider = (value?: number) => onChange || (isWhiteBackground() && value !== undefined);
+  const showSlider = (value?: number) => onChange || value !== undefined;
   const text = field.kind === 'text' ? textAnswerOf(field, values) : values.text[field.id] ?? '';
   const setText = (value: string) => onChange?.(field.kind === 'text'
     ? withTextAnswer(field, values, value)
@@ -618,17 +617,11 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
           {!panel && (!onChange || field.item || rows.length > 1) && <Ask label={field.label} hint={field.hint} />}
           <List field={field} rows={rows} scope={scope} ratings={values.listRatings?.[field.id]}
             onChange={onChange && ((next) => onChange({ ...values, list: { ...values.list, [field.id]: next } }))} />
-          {!onChange && legacyRating !== undefined && (isWhiteBackground() ? (
+          {!onChange && legacyRating !== undefined && (
             <div className="tf-diary-rating">
               <PercentSlider value={legacyRating} label="Сила эмоции" />
             </div>
-          ) : (
-            <div className="task-answer tf-intensity">
-              Сила эмоции: {legacyRating}%
-              <span role="meter" aria-label="Сила эмоции" aria-valuenow={legacyRating} aria-valuetext={`${legacyRating}%`}
-                aria-valuemin={0} aria-valuemax={100} style={{ '--pos': `${legacyRating}%` } as CSSProperties} />
-            </div>
-          ))}
+          )}
         </div>
       );
     }
@@ -673,12 +666,12 @@ function TaskSectionCard({ section, values, onChange, outlined, showExamples, de
   }
   const tiles = section.fields.some((f) => f.kind === 'entries');
   return (
-    <CollapseCard title={section.title}>
+    <BlankCard title={section.title}>
       <div className={`tf-body${tiles ? ' tf-body--tiles' : ''}`}>
         {section.hint && <p className="tf-hint tf-intro">{taskProse(section.hint)}</p>}
         {fields}
       </div>
-    </CollapseCard>
+    </BlankCard>
   );
 }
 
@@ -883,7 +876,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           ) : <Answer text={values.comment} />}
         </FormPanel>
       ) : (
-        <CollapseCard title="Комментарий">
+        <BlankCard title="Комментарий">
           <div className="tf-body">
             {onChange ? (
               <AnswerField value={values.comment} onChange={(comment) => onChange({ ...values, comment })} label="Ваш комментарий"
@@ -892,18 +885,18 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
               <Answer text={values.comment} />
             )}
           </div>
-        </CollapseCard>
+        </BlankCard>
       ))}
       {!data.blank.variantLayout && options.state && (!only || wholePage || ids.includes('state')) && (panelLayout ? (
         <FormPanel className="tf-entry-panel--state tf-completion" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} diary={outlined}
           instructions={[data.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.']}>{stateScale}</FormPanel>
       ) : (
-        <CollapseCard title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'}>
+        <BlankCard title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'}>
           <div className="tf-body">
             {data.blank.stateHint && <p className="tf-hint">{taskProse(data.blank.stateHint)}</p>}
             {stateScale()}
           </div>
-        </CollapseCard>
+        </BlankCard>
       ))}
     </>
   );

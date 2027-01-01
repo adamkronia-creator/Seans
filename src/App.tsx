@@ -101,6 +101,7 @@ const FOLDER_ROUTE = /^\/folder\/([^/]+)/;
 
 /** Куда вёл бы «назад» с этого адреса, если истории нет (открыли по прямой ссылке) */
 function parentOf(path: string): string | null {
+  if (path.startsWith('/@')) return null;
   const scope = settingsSection(path);
   if (scope) return scope === 'chats' ? '/' : `/${scope}/`;
   // Мастер нового чата: шаг ведёт на предыдущий, первый — в список
@@ -170,9 +171,9 @@ export default function App() {
     const { route: current, tab: active } = latest.current;
     const inChat = current.startsWith('/chat/') || current === '/events';
     // У мастера создания своя цепочка шагов. Вкладка чатов всегда открывает список.
-    const deep = current !== '/' && current !== `/${active}/` && !inChat && !newStepOf(current);
+    const deep = current !== '/' && current !== `/${active}/` && !inChat && !current.startsWith('/@') && !newStepOf(current);
     // Нажатие на «Сообщения» ведёт на список чатов; открытая настройка теста закрывается
-    const toRoot = current !== '/' && (id === 'messages' || current === foldersPath || current === '/profile/edit' || current.startsWith('/folder/') || current.startsWith('/tests/') || current.startsWith('/tasks/')
+    const toRoot = current !== '/' && (id === 'messages' || current.startsWith('/@') || current === foldersPath || current === '/profile/edit' || current.startsWith('/folder/') || current.startsWith('/tests/') || current.startsWith('/tasks/')
       || Boolean(appRef.current?.querySelector('.screen[data-layer=top][data-dock-open]')));
     if (id === active && (!toRoot || current === `/${active}/`)) {
       if ((current === '/' || current === `/${active}/`) && !kind) {
@@ -452,6 +453,7 @@ export default function App() {
       };
     }
     if (path === '/profile/edit') return page('profile/edit', <ProfileEditPage />, at, true);
+    if (path.startsWith('/@')) return page(path, <ProfilePage handle={path.slice(2)} />, at, true);
     return page('profile', <ProfilePage />, at, true);
   };
 
@@ -501,7 +503,7 @@ export default function App() {
       <ActivityReminder />
       {layers.map(({ screen, top: onTop }) => (
         <Layer key={screen.key} top={onTop} pm={screen.pm} panel={onTop ? panel : prevPanel}>
-          <ScreenBoundary profile={screen.key === 'profile' || screen.key === 'profile/edit'}>{screen.node}</ScreenBoundary>
+          <ScreenBoundary profile={screen.key.startsWith('/@') || screen.key === 'profile' || screen.key === 'profile/edit'}>{screen.node}</ScreenBoundary>
         </Layer>
       ))}
     </div>

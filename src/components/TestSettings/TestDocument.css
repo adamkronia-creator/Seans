@@ -110,7 +110,7 @@
   gap: var(--document-gap);
 }
 
-:root[data-bg='white'] [data-pm] .test-document .client-intro .tf-entry-panel__title,
+:root [data-pm] .test-document .client-intro .tf-entry-panel__title,
 [data-pm] .test-document :is(.assessment-question, .regulation-panel) .tf-entry-panel__title {
   color: var(--text-link);
   letter-spacing: normal;
@@ -129,7 +129,6 @@
 .test-document .blank-question {
   gap: var(--document-control);
 }
-
 
 .test-document .assessment-question :is(.blank-question__prompt, .blank-answer, .blank-heading, .blank-scale__value) {
   font: var(--type-body);

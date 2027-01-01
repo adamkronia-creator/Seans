@@ -1,11 +1,11 @@
-/* Общая геометрия белой темы. Обе боковые колонки резервируют место
+/* Общая геометрия шапки. Обе боковые колонки резервируют место
    для более широкой стороны, даже когда второй кнопки нет. */
-:root[data-bg='white'] [data-pm] {
+:root [data-pm] {
   --header-h: calc(var(--safe-top) + var(--size-bar));
   --search-inset: var(--space-4);
 }
 
-:root[data-bg='white'] [data-pm] .nav-row {
+:root [data-pm] .nav-row {
   --side: var(--size-touch);
   /* Как в библиотеке, центр крайней кнопки в 28 px от края. */
   --nav-padding: var(--space-6);
@@ -19,7 +19,7 @@
   padding: 0 var(--nav-padding);
 }
 
-:root[data-bg='white'] [data-pm] .nav-row:is(.fp__header, .pe__header, .test-feed__bar) {
+:root [data-pm] .nav-row:is(.fp__header, .pe__header, .test-feed__bar) {
   height: calc(var(--safe-top) + var(--size-bar));
   padding-top: var(--safe-top);
   border: 0;
@@ -29,17 +29,17 @@
   backdrop-filter: none;
 }
 
-:root[data-bg='white'] [data-pm] .nav-row.test-feed__bar::after {
+:root [data-pm] .nav-row.test-feed__bar::after {
   content: none;
 }
 
-:root[data-bg='white'] [data-pm] .nav-row > :first-child { justify-self: start; }
-:root[data-bg='white'] [data-pm] .nav-row > :nth-child(3):not(.test-pass__bar) {
+:root [data-pm] .nav-row > :first-child { justify-self: start; }
+:root [data-pm] .nav-row > :nth-child(3):not(.test-pass__bar) {
   grid-column: 3;
   justify-self: end;
 }
 
-:root[data-bg='white'] [data-pm] .nav-row > :is(.fp__back, .pe__back, .chat__action, .test-feed__back, .chats-header__action) {
+:root [data-pm] .nav-row > :is(.fp__back, .pe__back, .chat__action, .test-feed__back, .chats-header__action) {
   width: var(--size-touch);
   height: var(--size-touch);
   border: 0;
@@ -48,30 +48,30 @@
   font-size: var(--size-icon-lg);
 }
 
-:root[data-bg='white'] [data-pm] .nav-row > :is(.fp__back, .pe__back, .chat__action, .chats-header__action) svg {
+:root [data-pm] .nav-row > :is(.fp__back, .pe__back, .chat__action, .chats-header__action) svg {
   width: var(--size-icon-lg);
   height: var(--size-icon-lg);
 }
 
-:root[data-bg='white'] [data-pm] .nav-row .task-header-disc--start {
+:root [data-pm] .nav-row .task-header-disc--start {
   inset-inline-start: 0;
   color: var(--text-primary);
 }
 
 /* Защита контраста нужна только поверх фотографии или обложки. */
-:root[data-bg='white'] [data-pm] .nav-row[data-compact] > .fp__back::before,
-:root[data-bg='white'] [data-pm] .nav-row .task-header-disc::before,
-:root[data-bg='white'] [data-pm] .nav-row.test-feed__bar:not([data-cover]) > button::after {
+:root [data-pm] .nav-row[data-compact] > .fp__back::before,
+:root [data-pm] .nav-row .task-header-disc::before,
+:root [data-pm] .nav-row.test-feed__bar:not([data-cover]) > button::after {
   display: none;
 }
 
-:root[data-bg='white'] [data-pm] .nav-row :is(.nav-caption, .fp__who, .pe__who, .chats-header__task-heading, .chat__who, h1) {
+:root [data-pm] .nav-row :is(.nav-caption, .fp__who, .pe__who, .chats-header__task-heading, .chat__who, h1) {
   min-width: 0;
   max-width: 100%;
   text-align: center;
 }
 
-:root[data-bg='white'] [data-pm] .nav-row :where(h1, .nav-caption, .chat__name, .fp__subtitle, .pe__subtitle, .chats-header__status, .chat__status) {
+:root [data-pm] .nav-row :where(h1, .nav-caption, .chat__name, .fp__subtitle, .pe__subtitle, .chats-header__status, .chat__status) {
   display: block;
   margin: 0;
   overflow: hidden;
@@ -82,27 +82,27 @@
   letter-spacing: 0;
 }
 
-:root[data-bg='white'] [data-pm] .nav-row :is(h1, .nav-caption, .chat__name) {
+:root [data-pm] .nav-row :is(h1, .nav-caption, .chat__name) {
   font: var(--type-title);
   color: var(--text-primary);
 }
 
-:root[data-bg='white'] [data-pm] .nav-row:has(.task-settings__variant-actions) {
+:root [data-pm] .nav-row:has(.task-settings__variant-actions) {
   --side: calc(2 * var(--size-control) + var(--space-2));
 }
 
-:root[data-bg='white'] [data-pm] .nav-row:has(.ph__cancel) {
+:root [data-pm] .nav-row:has(.ph__cancel) {
   --side: var(--space-16);
 }
 
-:root[data-bg='white'] [data-pm] .nav-row:is(.chat__top, :has(> .material-heading)) {
+:root [data-pm] .nav-row:is(.chat__top, :has(> .material-heading)) {
   grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: var(--space-2);
 }
 
 /* Одни размеры фото и текста у собеседника и материала. Ширину справа
    задаёт реальное действие — меню, избранное, счётчик или кнопки редактора. */
-:root[data-bg='white'] [data-pm] .nav-row {
+:root [data-pm] .nav-row {
   :is(.chat__peer, .material-heading) {
     display: flex;
     align-items: center;
@@ -137,47 +137,47 @@
   }
 }
 
-:root[data-bg='white'] [data-pm] .nav-row > :is(.fp__back, .chat__action, .pe__back):not(:focus-visible) {
+:root [data-pm] .nav-row > :is(.fp__back, .chat__action, .pe__back):not(:focus-visible) {
   outline: none;
   box-shadow: none;
 }
 
-:root[data-bg='white'] [data-pm] .ct:not(.ct--contact) .ct__scroll {
+:root [data-pm] .ct:not(.ct--contact) .ct__scroll {
   padding-top: var(--header-h);
 }
 
-:root[data-bg='white'] [data-pm] .person .nav-row {
+:root [data-pm] .person .nav-row {
   position: relative;
   flex: none;
 }
 
-:root[data-bg='white'] [data-pm] .nav-row:not([data-section-header]) > button:first-child:not(.ph__cancel) {
+:root [data-pm] .nav-row:not([data-section-header]) > button:first-child:not(.ph__cancel) {
   margin-inline-start: var(--action-inset);
 }
 
-:root[data-bg='white'] [data-pm] .nav-row > :is(.fp__back, .chat__action, .lib-card__favorite, .task-pass-header__steps):nth-child(3) {
+:root [data-pm] .nav-row > :is(.fp__back, .chat__action, .lib-card__favorite, .task-pass-header__steps):nth-child(3) {
   margin-inline-end: var(--action-inset);
 }
 
-:root[data-bg='white'] [data-pm] .nav-row > .task-settings__variant-actions {
+:root [data-pm] .nav-row > .task-settings__variant-actions {
   margin-inline-end: calc(var(--action-inset) + (var(--size-touch) - var(--size-control)) / 2);
 }
 
-:root[data-bg='white'] [data-pm] .nav-row > .task-pass-header__steps {
+:root [data-pm] .nav-row > .task-pass-header__steps {
   padding-inline: var(--space-3);
 }
 
 /* Общие заголовки основных разделов. */
-:root[data-bg='white'] [data-pm] [data-section-header] .chats-header__task-heading {
+:root [data-pm] [data-section-header] .chats-header__task-heading {
   justify-self: start;
 }
 
-:root[data-bg='white'] [data-pm] [data-section-header] h1.task-pass-header__title {
+:root [data-pm] [data-section-header] h1.task-pass-header__title {
   text-align: start;
 }
 
 /* Капсула с лупой. При переходе в поиск на месте лупы появляется кнопка возврата. */
-:root[data-bg='white'] [data-pm] .search-field {
+:root [data-pm] .search-field {
   --search-placeholder: var(--text-secondary);
   height: var(--size-touch);
   gap: var(--search-inset);
@@ -193,11 +193,11 @@
   animation: none;
 }
 
-:root[data-bg='white'] [data-pm] .search-field:not([data-search-active]) .search-field__clear:disabled {
+:root [data-pm] .search-field:not([data-search-active]) .search-field__clear:disabled {
   display: none;
 }
 
-:root[data-bg='white'] [data-pm] .search-field[data-search-active] {
+:root [data-pm] .search-field[data-search-active] {
   gap: var(--space-2);
   padding-inline: 0 var(--space-2);
   background: var(--bg-raised);
@@ -206,46 +206,46 @@
 }
 
 /* В обоих состояниях начало текста в 56 px от края (16 + 24 + 16 или 48 + 8). */
-:root[data-bg='white'] [data-pm] .search-field__back {
+:root [data-pm] .search-field__back {
   width: var(--size-touch);
   height: var(--size-touch);
 }
 
-:root[data-bg='white'] [data-pm] .search-field[data-search-active]:focus-within {
+:root [data-pm] .search-field[data-search-active]:focus-within {
   outline-color: color-mix(in srgb, var(--text-secondary) 28%, transparent);
 }
 
-:root[data-bg='white'] [data-pm] .search-field__input {
+:root [data-pm] .search-field__input {
   font: var(--type-body);
   color: var(--text-primary);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-bg='white'] [data-pm] .search-field {
+  :root [data-pm] .search-field {
     transition: outline-color var(--dur-quick) ease, background-color var(--dur-quick) ease;
   }
 
-  :root[data-bg='white'] [data-pm] .search-field__back {
+  :root [data-pm] .search-field__back {
     animation: fade-in var(--dur-quick) ease;
   }
 }
 
-:root[data-bg='white'] [data-pm] .gu-search {
+:root [data-pm] .gu-search {
   margin-inline: calc(var(--chip-capsule-inset) - var(--page-gutter));
 }
 
-:root[data-bg='white'] [data-pm] .search-field__icon {
+:root [data-pm] .search-field__icon {
   color: var(--text-secondary);
   font-size: var(--size-icon);
 }
 
 /* На узком экране оставляем место для даты записи и счётчика прохождения. */
 @media (max-width: 359px) {
-  :root[data-bg='white'] [data-pm] .result-document .nav-row.test-feed__bar {
+  :root [data-pm] .result-document .nav-row.test-feed__bar {
     --nav-padding: var(--space-4);
   }
 
-  :root[data-bg='white'] [data-pm] .nav-row.test-feed__bar[data-cover]:has(.task-pass-header__steps) h1 {
+  :root [data-pm] .nav-row.test-feed__bar[data-cover]:has(.task-pass-header__steps) h1 {
     font-size: var(--font-size-md);
   }
 }
