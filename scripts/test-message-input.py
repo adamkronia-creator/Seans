@@ -278,7 +278,7 @@ def check_repeated_switch(page, expanded=False):
       record();
       window.endCycles = () => { cancelAnimationFrame(frame); return jumps; };
     }""")
-    for mode in ('normal', 'pan', 'peak', 'late', 'field', 'dip', 'zero', 'normal'):
+    for mode in ('normal', 'pan', 'peak', 'late', 'field', 'dip', 'slow-dip', 'zero', 'normal'):
         toggle.tap()
         page.evaluate('keyboard(0)')
         expect(emojis).to_be_visible()
@@ -306,18 +306,18 @@ def check_repeated_switch(page, expanded=False):
             }""")
             expect(emojis).to_be_visible()
             toggle.tap()
-        if mode in ('dip', 'zero'):
+        if mode in ('dip', 'slow-dip', 'zero'):
             # Одиночный промежуточный размер и запоздалый ноль после
             # возврата. Проверяем каждый кадр, включая длинный черновик.
-            page.evaluate("""async ([delay, height]) => {
+            page.evaluate("""async ([delay, height, hold]) => {
               const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
               keyboard(344);
               await wait(delay);
               keyboard(height);
-              await wait(70);
+              await wait(hold);
               keyboard(344);
               await wait(150);
-            }""", [330, 90] if mode == 'dip' else [850, 0])
+            }""", [850, 0, 70] if mode == 'zero' else [330, 90, 150 if mode == 'slow-dip' else 70])
         else:
             page.evaluate('keyboard(344)')
         expect(field).to_be_focused()
@@ -332,6 +332,33 @@ def check_repeated_switch(page, expanded=False):
         assert controls(page, expanded) == initial
     jumps = page.evaluate('endCycles()')
     assert not jumps, jumps[:5]
+
+    # Дождаться полного закрытия панели до первого события от клавиатуры.
+    # После позднего подъёма одиночная полоса подсказок не сдвигает редактор.
+    toggle.tap()
+    page.evaluate('keyboard(0)')
+    expect(emojis).to_be_visible()
+    toggle.tap()
+    expect(emojis).to_have_count(0)
+    page.evaluate('keyboard(344)')
+    assert controls(page, expanded) == initial
+    edges = page.evaluate('''async () => {
+        const panel = document.querySelector('.composer');
+        const edges = [];
+        let frame;
+        function sample() {
+            edges.push(panel.getBoundingClientRect().bottom);
+            frame = requestAnimationFrame(sample);
+        }
+        sample();
+        keyboard(90);
+        await new Promise(resolve => setTimeout(resolve, 150));
+        keyboard(344);
+        await new Promise(resolve => setTimeout(resolve, 300));
+        cancelAnimationFrame(frame);
+        return edges;
+    }''')
+    assert len(edges) > 1 and max(edges) - min(edges) <= 1, edges
 
 
 def check_growing_draft(page):
