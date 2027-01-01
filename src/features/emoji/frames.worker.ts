@@ -5,7 +5,7 @@ interface FrameGroup {
   player: DotLottie;
   outputs: Map<number, OffscreenCanvasRenderingContext2D>;
 }
-type Start = { id: number; src: string; wasm: string; canvas: OffscreenCanvas; data: ArrayBuffer };
+type Start = { id: number; src: string; canvas: OffscreenCanvas; data: ArrayBuffer };
 const groups = new Map<string, FrameGroup>();
 const keys = new Map<number, string>();
 
@@ -21,13 +21,12 @@ function remove(id: number) {
   }
 }
 
-function add({ id, src, wasm, canvas, data }: Start) {
+function add({ id, src, canvas, data }: Start) {
   const context = canvas.getContext('2d');
   if (!context) return;
   const key = src + ':' + canvas.width;
   let group = groups.get(key);
   if (!group) {
-    DotLottie.setWasmUrl(wasm);
     const frame = new OffscreenCanvas(canvas.width, canvas.height);
     const player = new DotLottie({
       canvas: frame, data, autoplay: true, loop: true, useFrameInterpolation: false,
@@ -52,7 +51,12 @@ function add({ id, src, wasm, canvas, data }: Start) {
   keys.set(id, key);
 }
 
-self.onmessage = ({ data }: MessageEvent<Start | number>) => {
-  if (typeof data === 'number') remove(data);
+self.onmessage = ({ data }: MessageEvent<Start | number | string>) => {
+  if (typeof data === 'string') {
+    // Первое сообщение содержит адрес локального WASM. Компилируем параллельно
+    // с загрузкой файлов, не дожидаясь первого холста.
+    DotLottie.setWasmUrl(data);
+    void DotLottie.preload().catch(() => { /* Останутся статичные миниатюры. */ });
+  } else if (typeof data === 'number') remove(data);
   else add(data);
 };

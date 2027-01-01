@@ -18,8 +18,11 @@ export interface GridProps extends EmojiPanelProps {
 
 // Высота каждой категории остаётся постоянной. В длинных разделах и в
 // результатах поиска держим только видимые строки и запас до/после них.
-const WINDOW_ROWS = 12;
-const BUFFER_ROWS = 2;
+// В обычной ленте браузер может прокрутить несколько экранов до следующего
+// события scroll. В поиске оставляем компактное окно при каждом новом запросе.
+const MARGIN = 720;
+const SEARCH_ROWS = 12;
+const CATALOG_ROWS = 48;
 
 export const EmojiGrid = memo(function EmojiGrid({ emojis, active, onPick, setPreview, keyboardNavigation, search }: GridProps & {
   emojis: string[];
@@ -34,9 +37,11 @@ export const EmojiGrid = memo(function EmojiGrid({ emojis, active, onPick, setPr
   const columns = 8;
   const count = emojis.length;
   const rows = Math.ceil(count / columns);
-  const maxRow = Math.max(0, rows - WINDOW_ROWS);
+  const windowRows = search ? SEARCH_ROWS : CATALOG_ROWS;
+  const buffer = search ? 2 : 20;
+  const maxRow = Math.max(0, rows - windowRows);
   const first = Math.min(maxRow, firstRow) * columns;
-  const last = Math.min(first + WINDOW_ROWS * columns, count);
+  const last = Math.min(first + windowRows * columns, count);
   const visible = active || near;
   useEffect(() => {
     const node = grid.current;
@@ -47,7 +52,7 @@ export const EmojiGrid = memo(function EmojiGrid({ emojis, active, onPick, setPr
     }
     const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), {
       root: node.closest('.emoji-panel__scroll'),
-      rootMargin: '120px 0px',
+      rootMargin: `${MARGIN}px 0px`,
     });
     observer.observe(node);
     return () => observer.disconnect();
@@ -67,7 +72,11 @@ export const EmojiGrid = memo(function EmojiGrid({ emojis, active, onPick, setPr
       const rowHeight = node.offsetHeight / rows;
       if (!rowHeight) return;
       const offset = scroller.getBoundingClientRect().top - node.getBoundingClientRect().top;
-      setFirstRow(Math.min(maxRow, Math.max(0, Math.floor(offset / rowHeight) - BUFFER_ROWS)));
+      const row = Math.floor(offset / rowHeight);
+      // Сдвигаем окно блоками, не перемонтируя по восемь кнопок на каждый ряд.
+      const stride = search ? 1 : 4;
+      const start = Math.floor((row - buffer) / stride) * stride;
+      setFirstRow(Math.min(maxRow, Math.max(0, start)));
     };
     update();
     const observer = new ResizeObserver(update);
@@ -77,7 +86,7 @@ export const EmojiGrid = memo(function EmojiGrid({ emojis, active, onPick, setPr
       observer.disconnect();
       scroller.removeEventListener('scroll', update);
     };
-  }, [visible, maxRow, rows]);
+  }, [visible, maxRow, rows, buffer, search]);
 
   useLayoutEffect(() => {
     if (nextFocus.current === undefined) return;
@@ -108,7 +117,7 @@ export const EmojiGrid = memo(function EmojiGrid({ emojis, active, onPick, setPr
         search ? '.search-field__input' : '[aria-selected="true"]')?.focus();
     } else if (next < first || next >= last) {
       nextFocus.current = next;
-      setFirstRow(Math.min(maxRow, Math.max(0, Math.floor(next / columns) - BUFFER_ROWS)));
+      setFirstRow(Math.min(maxRow, Math.max(0, Math.floor(next / columns) - buffer)));
     } else {
       (buttons[next - first] as HTMLButtonElement).focus();
     }
@@ -117,11 +126,14 @@ export const EmojiGrid = memo(function EmojiGrid({ emojis, active, onPick, setPr
   const cell = 'var(--picker-cell)';
   return (
     <div ref={grid} className="emoji-panel__grid" onKeyDown={keyboardNavigation ? navigate : undefined}
+      onFocus={keyboardNavigation ? event => {
+        const offset = Array.prototype.indexOf.call(event.currentTarget.children, event.target);
+        if (offset >= 0) setCursor(first + offset);
+      } : undefined}
       style={{ height: `calc(${rows} * ${cell})`, paddingTop: `calc(${first / columns} * ${cell})` }}>
       {visible && emojis.slice(first, last).map((value, offset) => (
-        <EmojiButton key={value} value={value} setPreview={setPreview} onPick={() => onPick(value)}
-          tabIndex={keyboardNavigation ? (active && first + offset === entry ? 0 : -1) : undefined}
-          onFocus={keyboardNavigation ? () => setCursor(first + offset) : undefined} />
+        <EmojiButton key={value} value={value} setPreview={setPreview} onPick={onPick}
+          tabIndex={keyboardNavigation ? (active && first + offset === entry ? 0 : -1) : undefined} />
       ))}
     </div>
   );

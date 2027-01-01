@@ -122,13 +122,17 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     const panel = measure?.parentElement;
     if (!measure || !field || !panel || !measure.clientWidth) return;
     const expanded = measure.scrollHeight > measure.clientHeight || /[\n\u2028]/.test(measure.textContent ?? '');
-    panel.toggleAttribute('data-expanded', expanded);
+    if (expanded !== panel.hasAttribute('data-expanded')) panel.toggleAttribute('data-expanded', expanded);
     // Высота текста до ограничения клавиатурой. Если взять offsetHeight,
     // каждое движение клавиатуры заново запустит анимацию роста поля.
-    const style = getComputedStyle(field);
-    const max = parseFloat(style.lineHeight) * Number(style.getPropertyValue('--composer-lines'));
-    const height = expanded ? Math.min(field.scrollHeight, max) : 0;
-    panel.style.setProperty('--composer-extra', `${height}px`);
+    let height = 0;
+    if (expanded) {
+      const style = getComputedStyle(field);
+      const max = parseFloat(style.lineHeight) * Number(style.getPropertyValue('--composer-lines'));
+      height = Math.min(field.scrollHeight, max);
+    }
+    const extra = `${height}px`;
+    if (panel.style.getPropertyValue('--composer-extra') !== extra) panel.style.setProperty('--composer-extra', extra);
   }, []);
 
   useLayoutEffect(() => {

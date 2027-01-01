@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { customEmoji } from '../../data/customEmoji';
 import { baseEmoji, supportsTone, tones, withTone } from '../../data/emojiVariants';
 import { updatePacks, usePacks } from '../../data/emojiPacks';
@@ -18,11 +18,10 @@ function tileAt(origin: HTMLElement, x: number, y: number) {
   if (tile && origin.closest('.emoji-panel')?.contains(tile)) return tile;
 }
 
-export function EmojiButton({ value, tabIndex, onFocus, onPick, setPreview }: {
+export const EmojiButton = memo(function EmojiButton({ value, tabIndex, onPick, setPreview }: {
   value: string;
   tabIndex?: number;
-  onFocus?: () => void;
-  onPick: () => void;
+  onPick: (emoji: string) => void;
   setPreview: ShowPreview;
 }) {
   const item = customEmoji.get(value);
@@ -45,7 +44,7 @@ export function EmojiButton({ value, tabIndex, onFocus, onPick, setPreview }: {
   };
   return (
     <button type="button" className="emoji-panel__item" data-emoji={value}
-      tabIndex={tabIndex} onFocus={onFocus} aria-label={label}
+      tabIndex={tabIndex} aria-label={label}
       title={(item?.title ?? value) + ' · удерживайте для просмотра'}
       onPointerDown={event => {
         if (!event.isPrimary || event.button !== 0) return;
@@ -91,11 +90,11 @@ export function EmojiButton({ value, tabIndex, onFocus, onPick, setPreview }: {
         if (!start.current) show(event.currentTarget);
       }}
       onKeyDown={e => { if (e.key === ' ') { e.preventDefault(); show(e.currentTarget); } }}
-      onClick={event => { if (!event.detail || !suppress.current) onPick(); }}>
+      onClick={event => { if (!event.detail || !suppress.current) onPick(value); }}>
       <EmojiRenderer value={value} label="" />
     </button>
   );
-}
+});
 
 // Верхний слой не обрезается контейнером клавиатуры или прокруткой чата.
 // Пока палец на сетке, оставляем её доступной для elementFromPoint.

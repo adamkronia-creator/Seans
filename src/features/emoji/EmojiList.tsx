@@ -40,7 +40,7 @@ export function EmojiList({ query, clear, searching, resultsReady, children, ...
   resultsReady: (button: HTMLButtonElement | null) => void;
 }) {
   const { keyboardNavigation } = gridProps;
-  const { emoji, favorites: starred, tone } = usePacks();
+  const { emoji, favorites: starred, tone, animate } = usePacks();
   const uid = useId();
   const paused = useContext(PauseArt);
   const savePower = useSavePower();
@@ -134,6 +134,13 @@ export function EmojiList({ query, clear, searching, resultsReady, children, ...
   const section = (id: string) => scroller.current?.querySelector<HTMLElement>(`[data-group="${id}"]`) ?? null;
 
   const go = (id: GroupId) => {
+    // Только явный выбор анимированного набора. Прокрутка вкладок и показ
+    // миниатюр не должны загружать проигрыватель.
+    const pack = emoji.find(packId => packId === id);
+    const firstItem = pack && emojiPacks[pack].items[0];
+    if (firstItem?.animated && animate && !paused && !savePower && !reducedMotion()) {
+      void import('./vectorPlayer').then(m => m.prepare(firstItem.src)).catch(() => {});
+    }
     if (id === 'recent') {
       setHistory(readHistory());
       setShowEmpty(true);
