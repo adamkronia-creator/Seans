@@ -115,6 +115,11 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   const composing = useRef(false);
   const guardUntil = useRef(0);
 
+  // Очень длинные черновики и явные переносы сразу открываем в несколько строк.
+  // Их полный текст нужен только редактору. Дублирование в скрытой колонке
+  // заставляло браузер ещё раз верстать весь черновик на узкой ширине.
+  const multiline = docked && (text.length > 512 || /[\n\u2028]/.test(text));
+
   // Колонка замера всегда имеет ширину короткого поля, даже когда
   // редактор занял всю строку. Поэтому перенос не отменяет сам себя.
   const fitComposer = useCallback(() => {
@@ -122,7 +127,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     const field = inputRef.current;
     const panel = measure?.parentElement;
     if (!measure || !field || !panel || !measure.clientWidth) return;
-    const expanded = measure.scrollHeight > measure.clientHeight || /[\n\u2028]/.test(measure.textContent ?? '');
+    const expanded = multiline || measure.scrollHeight > measure.clientHeight;
     if (expanded !== panel.hasAttribute('data-expanded')) panel.toggleAttribute('data-expanded', expanded);
     // Высота текста до ограничения клавиатурой. Если взять offsetHeight,
     // каждое движение клавиатуры заново запустит анимацию роста поля.
@@ -134,7 +139,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     }
     const extra = `${height}px`;
     if (panel.style.getPropertyValue('--composer-extra') !== extra) panel.style.setProperty('--composer-extra', extra);
-  }, []);
+  }, [multiline]);
 
   useLayoutEffect(() => {
     if (docked) fitComposer();
@@ -552,7 +557,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       )}
       {notice && <div role="status" className="composer-notice">{notice}</div>}
       {/* Не <form> и не <input>: иначе телефон предлагает пароли, карты и адреса */}
-      <div className="composer"
+      <div className="composer" data-expanded={multiline ? '' : undefined}
         onDragOver={allowFiles ? e => {
           if (!e.dataTransfer.types.includes('Files')) return;
           e.preventDefault();
@@ -571,7 +576,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       >
         {lead}
         {docked ? attachButton : emojiButton}
-        {docked && <span ref={measureRef} className="composer__measure" aria-hidden="true">{text}</span>}
+        {docked && <span ref={measureRef} className="composer__measure" aria-hidden="true">{multiline ? null : text}</span>}
         <div className="composer__field" onClick={docked ? e => {
           if (e.target === e.currentTarget) inputRef.current?.focus({ preventScroll: true });
         } : undefined}>

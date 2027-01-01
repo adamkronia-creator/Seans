@@ -119,10 +119,16 @@ def check_storage(browser, url):
     page.wait_for_function("sessionStorage.getItem('seans-dialog-v1:draft:vera')?.startsWith('@idb:')")
     page.reload()
     expect(field).to_have_text(draft)
+    composer = page.locator('.composer').filter(has=page.get_by_role('textbox', name='Сообщение', exact=True)).first
+    expect(composer.locator('.composer__measure')).to_have_text('')
+    assert composer.evaluate("el => el.hasAttribute('data-expanded')")
     other = context.new_page()
     other.goto(page.url)
     expect(other.get_by_role('textbox', name='Сообщение', exact=True).first).to_have_text('')
     other.close()
+    field.fill('Короткий')
+    expect(composer.locator('.composer__measure')).to_have_text('Короткий')
+    assert not composer.evaluate("el => el.hasAttribute('data-expanded')")
     field.fill('')
     data = b'attachment' * 480000
     page.locator('.composer input[type=file]').first.set_input_files(
