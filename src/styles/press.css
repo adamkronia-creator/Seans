@@ -34,7 +34,6 @@
 :where(
     .chat-item__button,
     .lib-card .test-card,
-    .chat .chat-tests__list .test-card,
     .blank-card__head,
     .ts-row--link,
     .msg-menu__item,
@@ -43,7 +42,6 @@
     .gu-list > *,
     .fp__add,
     .fp-pick__row,
-    .pe__row,
     .profile__field,
     .profile__add,
     .sheet__close,
@@ -72,7 +70,6 @@ summary {
 :root {
   --active-ring-width: var(--hairline);
   --active-ring-color: color-mix(in srgb, var(--palette-black) 32%, transparent);
-  --active-ring: inset 0 0 0 var(--active-ring-width) var(--active-ring-color);
 }
 
 :root[data-ink='light'] {

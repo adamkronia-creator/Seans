@@ -236,8 +236,23 @@ export function savedResults<T extends { id: string }>(chatId: string, kind: 'te
 }
 
 const removedResults = new Set<(id: string) => void>();
-export function onResultRemoved(listener: (id: string) => void) {
-  removedResults.add(listener);
+
+/** У тестов и заданий независимые подписчики, но общий источник удаления карточек. */
+export function resultEvents<T extends { id: string }>(readResults: () => T[], replace: (items: T[]) => void) {
+  const listeners = new Set<() => void>();
+  const emit = () => listeners.forEach(listener => listener());
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  };
+  removedResults.add(id => {
+    const current = readResults();
+    const next = current.filter(item => item.id !== id);
+    if (next.length === current.length) return;
+    replace(next);
+    emit();
+  });
+  return { emit, subscribe };
 }
 
 export function forgetDialogResult(chatId: string, href?: string) {

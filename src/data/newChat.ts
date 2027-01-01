@@ -17,7 +17,6 @@ const subscribe = (cb: () => void) => {
 const emit = () => listeners.forEach((cb) => cb());
 
 export const useDraft = (): GroupDraft => useSyncExternalStore(subscribe, () => draft);
-export const getDraft = (): GroupDraft => draft;
 
 export function startDraft(kind: GroupKind) {
   draft = empty(kind);

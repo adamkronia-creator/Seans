@@ -1,5 +1,5 @@
 import type { SentTestOptions } from './messages';
-import { onResultRemoved, passDrafts, savedResults, storePassDraft } from './chatSession';
+import { resultEvents, passDrafts, savedResults, storePassDraft } from './chatSession';
 import { useSyncExternalStore } from 'react';
 import { receiveResult } from './chatStore';
 import type { ConclusionData } from './conclusions';
@@ -49,19 +49,7 @@ function saveRun(key: string, run: SelfRun) {
 /** Завершённые прохождения, новые сверху */
 let results = savedResults<SelfResult>(FAVORITES_CHAT, 'test');
 let nextResultId = Math.max(Date.now(), ...results.map(({ id }) => Number(id.slice(1)) || 0)) + 1;
-const listeners = new Set<() => void>();
-
-const emit = () => listeners.forEach((listener) => listener());
-onResultRemoved(id => {
-  const next = results.filter(item => item.id !== id);
-  if (next.length === results.length) return;
-  results = next;
-  emit();
-});
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
+const { emit, subscribe } = resultEvents(() => results, next => { results = next; });
 
 export const getRun = (testId: string): SelfRun => runs.get(testId) ?? EMPTY;
 

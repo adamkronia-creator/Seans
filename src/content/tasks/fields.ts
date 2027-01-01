@@ -3,7 +3,7 @@ import { JOURNAL_FORM, type TaskField, type TaskValues } from '../../data/taskVa
 export const MALE = 'Мужская';
 export const FEMALE = 'Женская';
 
-export const STATE = ['Очень плохо', 'Скорее плохо', 'Нейтрально', 'Скорее хорошо', 'Очень хорошо'];
+const STATE = ['Очень плохо', 'Скорее плохо', 'Нейтрально', 'Скорее хорошо', 'Очень хорошо'];
 export const COMPLETION = {
   state: STATE,
   stateTitle: 'Оценка состояния',

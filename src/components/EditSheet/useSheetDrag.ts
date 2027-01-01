@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { reducedMotion, runSpring, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
+import { listenTouchGesture, reducedMotion, runSpring, SWIPE_DOMINANCE, swipeDelta, swipeCommits, VelocityTracker } from '../../utils/swipe';
 
 /*
  * Нижнее окно закрывается свайпом вниз, как на телефоне: окно идёт за пальцем, затемнение светлеет (--sheet-dim от 1 до 0 в styles/sheet.css). Отпустили ниже порога
@@ -127,11 +127,9 @@ export function useSheetDrag(overlay: RefObject<HTMLElement>, onClose: () => voi
       const touch = e.touches[0];
 
       if (d.phase === 'armed') {
-        const dx = touch.clientX - d.startX;
-        const dy = touch.clientY - d.startY;
-        const ax = Math.abs(dx);
-        const ay = Math.abs(dy);
-        if (ax <= SWIPE_SLOP && ay <= SWIPE_SLOP) return;
+        const delta = swipeDelta(touch, d);
+        if (!delta) return;
+        const { dy, ax, ay } = delta;
         // Вверх, вбок или внутри окна, которое ещё можно прокрутить вверх: это не закрытие
         if (dy <= 0 || ay < ax * DOMINANCE || !scrolledToTop(d.target, d.sheet)) {
           d.phase = 'ignore';
@@ -159,15 +157,9 @@ export function useSheetDrag(overlay: RefObject<HTMLElement>, onClose: () => voi
       if (d && d.phase === 'drag') finish(d, e.timeStamp, e.type === 'touchcancel');
     };
 
-    root.addEventListener('touchstart', onStart, { passive: true });
-    root.addEventListener('touchmove', onMove, { passive: false });
-    root.addEventListener('touchend', onEnd);
-    root.addEventListener('touchcancel', onEnd);
+    const unsubscribe = listenTouchGesture(root, onStart, onMove, onEnd);
     return () => {
-      root.removeEventListener('touchstart', onStart);
-      root.removeEventListener('touchmove', onMove);
-      root.removeEventListener('touchend', onEnd);
-      root.removeEventListener('touchcancel', onEnd);
+      unsubscribe();
       stopSpring?.();
     };
   }, [overlay]);

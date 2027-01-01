@@ -1,5 +1,5 @@
 import { activityTimes } from './activityTime';
-import { onResultRemoved, passDrafts, savedResults, storePassDraft } from './chatSession';
+import { resultEvents, passDrafts, savedResults, storePassDraft } from './chatSession';
 import { useSyncExternalStore } from 'react';
 import { getMessages, receiveResult } from './chatStore';
 import { findClientTaskResult } from './clientTaskResults';
@@ -65,19 +65,7 @@ let results = [...restoredJournal.results, ...savedResults<TaskResult>(FAVORITES
 let nextResultId = Math.max(Date.now(), ...results.map(({ id }) => Number(id.slice(1)) || 0)) + 1;
 export const assignmentRunKey = (id: string) => `assignment:${id}`;
 
-const listeners = new Set<() => void>();
-
-const emit = () => listeners.forEach((listener) => listener());
-onResultRemoved(id => {
-  const next = results.filter(item => item.id !== id);
-  if (next.length === results.length) return;
-  results = next;
-  emit();
-});
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
+const { emit, subscribe } = resultEvents(() => results, next => { results = next; });
 
 // Снимок меняется только при переносе, добавлении или удалении запланированного дела.
 const plannedTimes = () => [...runs.values()].flatMap(run => activityTimes(run.values)).sort((a, b) => a - b).join(',');

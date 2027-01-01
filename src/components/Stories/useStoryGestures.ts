@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { elastic, guardClick, reducedMotion, runSpring, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
+import { elastic, guardClick, listenTouchGesture, reducedMotion, runSpring, SWIPE_DOMINANCE, swipeDelta, swipeCommits, VelocityTracker } from '../../utils/swipe';
 
 /*
  * Жесты просмотра историй (общие пороги и пружина из utils/swipe.ts, как у нижних окон и боковой панели):
@@ -128,11 +128,9 @@ export function useStoryGestures(stage: RefObject<HTMLElement>, card: RefObject<
       const touch = e.touches[0];
 
       if (d.phase === 'armed') {
-        const dx = touch.clientX - d.startX;
-        const dy = touch.clientY - d.startY;
-        const ax = Math.abs(dx);
-        const ay = Math.abs(dy);
-        if (ax <= SWIPE_SLOP && ay <= SWIPE_SLOP) return;
+        const delta = swipeDelta(touch, d);
+        if (!delta) return;
+        const { dy, ax, ay } = delta;
         if (dy > 0 && ay >= ax * SWIPE_DOMINANCE) d.phase = 'y';
         else if (ax >= ay * SWIPE_DOMINANCE) d.phase = 'x';
         else {
@@ -175,15 +173,9 @@ export function useStoryGestures(stage: RefObject<HTMLElement>, card: RefObject<
       if (d && (d.phase === 'x' || d.phase === 'y')) finish(d, e.timeStamp, e.type === 'touchcancel');
     };
 
-    root.addEventListener('touchstart', onStart, { passive: true });
-    root.addEventListener('touchmove', onMove, { passive: false });
-    root.addEventListener('touchend', onEnd);
-    root.addEventListener('touchcancel', onEnd);
+    const unsubscribe = listenTouchGesture(root, onStart, onMove, onEnd);
     return () => {
-      root.removeEventListener('touchstart', onStart);
-      root.removeEventListener('touchmove', onMove);
-      root.removeEventListener('touchend', onEnd);
-      root.removeEventListener('touchcancel', onEnd);
+      unsubscribe();
       stopSpring?.();
     };
   }, [stage, card]);

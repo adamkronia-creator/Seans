@@ -218,3 +218,30 @@ export function flingScroll(el: HTMLElement, velocity: number, axis: 'x' | 'y' =
   if (Math.abs(v) > 0.05) frame = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(frame);
 }
+
+/** Пока палец в пределах допуска, касание остаётся нажатием. */
+export function swipeDelta(touch: Touch, origin: { startX: number; startY: number }) {
+  const ax = Math.abs(touch.clientX - origin.startX);
+  const dy = touch.clientY - origin.startY;
+  const ay = Math.abs(dy);
+  return ax <= SWIPE_SLOP && ay <= SWIPE_SLOP ? null : { dy, ax, ay };
+}
+
+/** Прокрутку можно перехватить после определения направления жеста. */
+export function listenTouchGesture(
+  root: HTMLElement,
+  onStart: (event: TouchEvent) => void,
+  onMove: (event: TouchEvent) => void,
+  onEnd: (event: TouchEvent) => void,
+) {
+  root.addEventListener('touchstart', onStart, { passive: true });
+  root.addEventListener('touchmove', onMove, { passive: false });
+  root.addEventListener('touchend', onEnd);
+  root.addEventListener('touchcancel', onEnd);
+  return () => {
+    root.removeEventListener('touchstart', onStart);
+    root.removeEventListener('touchmove', onMove);
+    root.removeEventListener('touchend', onEnd);
+    root.removeEventListener('touchcancel', onEnd);
+  };
+}
