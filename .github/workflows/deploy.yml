@@ -39,6 +39,8 @@ jobs:
         run: |
           python scripts/test-optimized.py
           python scripts/test-profile-start.py
+          python scripts/test-wallpapers.py
+          python scripts/export-design.py --check
           python scripts/test-screen-recovery.py
           python scripts/test-emoji-motion.py
       - name: Check composer, scrolling and tab loading

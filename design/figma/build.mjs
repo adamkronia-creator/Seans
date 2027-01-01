@@ -34,7 +34,7 @@ for (const [key, path] of Object.entries({
   alisa: 'avatars/alisa.jpg',
   gad: 'tests/covers/gad7.webp',
   task: 'tasks/covers/activation.webp',
-  bg: 'bg-dawn.webp',
+  bg: 'bg-default.webp',
 })) {
   images[key] = (
     await sharp(fileURLToPath(new URL(path, root)))
@@ -43,10 +43,11 @@ for (const [key, path] of Object.entries({
       .toBuffer()
   ).toString('base64');
 }
+const tokens = JSON.parse(await readFile(new URL('tokens.json', import.meta.url), 'utf8'));
 const program = await readFile(new URL('system.js', import.meta.url), 'utf8');
 const source =
   'async function main(){const assets=' +
-  JSON.stringify({ svgs, images }) +
+  JSON.stringify({ svgs, images, tokens }) +
   ';\n' +
   program +
   '\nreturn buildSystem(figma,assets)\n}\nmain().then(()=>figma.closePlugin("Библиотека Сеанса готова")).catch(e=>{console.error(e);figma.closePlugin(String(e))})';

@@ -20,8 +20,9 @@
 
 ## Цвет и типографика
 
+- Для [плагина Figma](design/figma/README.md) обновляй цвета, размеры и типографику командой `python scripts/export-design.py` после `npm run build`. Проверка `--check` сравнивает значения с обеими темами в Chromium.
 - Базовые цвета и размеры определены в [tokens.css](src/styles/tokens.css). Роли цветов и текста — в [pm-tokens.css](src/styles/pm-tokens.css). Для фона подходят `--bg-canvas`, `--bg-raised`, `--bg-field`. Для текста — `--text-primary`, `--text-secondary`, `--text-link`.
-- Проверь [светлую](src/styles/white-theme.css) и [ночную](src/styles/night-theme.css) темы. Для нового состояния задай общую роль цвета, чтобы его можно было менять в одном месте.
+- Проверь [светлую](src/styles/pm-chats.css) и [ночную](src/styles/night-theme.css) темы. Для нового состояния задай общую роль цвета, чтобы его можно было менять в одном месте.
 - Используй `font: var(--type-body)` для основного текста, `--type-title` для шапки, `--type-list-title` для названия строки, `--type-button` для действия и `--type-meta` для времени. Проверь длинный текст и увеличение шрифта в [reading-size.css](src/styles/reading-size.css).
 
 ## Повторное использование

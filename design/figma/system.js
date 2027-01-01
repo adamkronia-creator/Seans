@@ -1,73 +1,6 @@
 // Плагин работает только на пустой странице. Ресурсы передаёт build.mjs.
 async function buildSystem(figma, assets) {
-  const data = {
-    colors: {
-      'bg-canvas': ['F5F6F8', '0E1622'],
-      'bg-raised': ['FFFFFF', '182537'],
-      'bg-subtle': ['F0F2F4', '233348'],
-      'bg-field': ['FFFFFF', '233348'],
-      'text-primary': ['1F1F1F', 'EDF3FD'],
-      'text-secondary': ['597288', 'B2C2DA'],
-      'text-icon': ['788C9E', 'A4B9D5'],
-      'text-link': ['0088FF', '79BAFF'],
-      'action-primary': ['0088FF', '79BAFF'],
-      'action-primary-text': ['FFFFFF', 'FFFFFF'],
-      'picked-ink': ['05734D', '83F1CC'],
-      'picked-fill': ['E0F8ED', '144E47'],
-      'accent-gradient-from': ['0095E5', '2073CF'],
-      'accent-gradient-to': ['0077DB', '3561D9'],
-      'border-focus': ['0088FF', '79BAFF'],
-      'color-bg-fill-strong': ['0027451A', '485C77'],
-    },
-    ty: {
-      display: [28, 36, 'Semi Bold'],
-      title: [20, 28, 'Semi Bold'],
-      headline: [18, 24, 'Semi Bold'],
-      'list-title': [16, 20, 'Semi Bold'],
-      body: [16, 24, 'Regular'],
-      button: [16, 24, 'Medium'],
-      label: [14, 20, 'Medium'],
-      help: [14, 20, 'Regular'],
-      meta: [12, 16, 'Medium'],
-    },
-    sizes: {
-      'radius-xs': 4,
-      'radius-sm': 8,
-      'radius-md': 12,
-      'bubble-radius': 20,
-      'radius-lg': 24,
-      'radius-sheet': 24,
-      'radius-pill': 999,
-      'size-control-sm': 32,
-      'size-control': 40,
-      'size-touch': 48,
-      'size-bar': 56,
-      'size-avatar-sm': 40,
-      'size-avatar-md': 48,
-      'size-avatar-lg': 56,
-      'size-icon-lg': 24,
-      'page-gutter': 16,
-      'block-gap': 16,
-      'controls-gap': 8,
-      'avatar-text-gap': 12,
-      'space-1': 4,
-      'space-2': 8,
-      'space-3': 12,
-      'space-4': 16,
-      'space-5': 20,
-      'space-6': 24,
-      'space-7': 28,
-      'space-8': 32,
-      'space-9': 36,
-      'space-10': 40,
-      'space-11': 44,
-      'space-12': 48,
-      'space-13': 52,
-      'space-14': 56,
-      'space-15': 60,
-      'space-16': 64,
-    },
-  };
+  const data = assets.tokens;
   const rgb = (h) => ({
     r: parseInt(h.slice(0, 2), 16) / 255,
     g: parseInt(h.slice(2, 4), 16) / 255,
@@ -834,13 +767,13 @@ async function buildSystem(figma, assets) {
     const n = await txt(p, 'Раздел', b, 900, 1584, 'label', muted);
     n.x = 1200 - n.width;
   }
-  await foot(start, 'Сеанс    /    React + TypeScript    /    6b13861d', '01     Обзор');
+  await foot(start, 'Сеанс    /    React + TypeScript    /    CSS', '01     Обзор');
   await txt(guide, 'Рубрика', 'СЕАНС     /     02', 48, 44, 'label', blue);
   await txt(guide, 'Заголовок', 'Основы интерфейса', 46, 84, 54, ink);
   await txt(
     guide,
     'Описание',
-    'Цвета однотонного фона, типографика Inter и размеры в CSS-пикселях.',
+    'Цвета интерфейса, типографика Inter и размеры в CSS-пикселях.',
     48,
     172,
     'body',
