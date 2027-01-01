@@ -41,6 +41,8 @@ jobs:
           python scripts/test-profile-start.py
           python scripts/test-screen-recovery.py
           python scripts/test-emoji-motion.py
+      - name: Check composer, scrolling and tab loading
+        run: python scripts/test-interface-motion.py
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
