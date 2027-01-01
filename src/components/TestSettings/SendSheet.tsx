@@ -49,7 +49,7 @@ interface DeliveryProps {
 
 /**
  * «Отправить»: получатели в виде строк «выбранных чатов» (фото, имя, роль), справа кнопка «Отправить». Нажатие запускает обводку кнопки,
- * надпись меняется на «Отменить»; когда обводка заполнилась, отправка идёт, под именем «Отправлено», а кнопка становится «Открыть чат».
+ * надпись меняется на «Отменить»; когда обводка заполнилась, отправка идёт, под именем «В демочате», а кнопка становится «Открыть чат».
  * Пока идёт отсчёт, перед выходом уточняем, отменять ли отправку. Нижние действия остаются за пределами прокрутки списка.
  */
 export function SendSheet(delivery: DeliveryProps) {
@@ -160,7 +160,7 @@ export function SendSheet(delivery: DeliveryProps) {
       if (deliver.current(id)) set(id, 'sent');
       else {
         set(id, 'idle');
-        notify('Не удалось отправить. Проверьте свободное место и повторите попытку.');
+        notify('Не удалось добавить в демочат. Проверьте доступ к истории и свободное место.');
       }
     }, SEND_MS);
   };
@@ -239,7 +239,7 @@ export function SendSheet(delivery: DeliveryProps) {
                   <Avatar src={r.avatar} alt="" />
                   <span className="send-row__text">
                     <span className="send-row__name">{r.name}</span>
-                    <span className={`send-row__note${sent ? ' send-row__note--sent' : ''}`}>{sent ? 'Отправлено' : r.note}</span>
+                    <span className={`send-row__note${sent ? ' send-row__note--sent' : ''}`}>{sent ? 'В демочате' : r.note}</span>
                   </span>
                 </>
               );
@@ -253,7 +253,7 @@ export function SendSheet(delivery: DeliveryProps) {
   });
 
   const note = linkError ? 'Не удалось подготовить ссылку на вариант'
-    : !fromLibrary && !delivery.shareVariant ? 'Ссылка откроет материал без настроек. Для назначения выберите чат.' : '';
+    : !fromLibrary && !delivery.shareVariant ? 'По ссылке материал откроется без настроек.' : '';
   const recipient = paused?.ids.length === 1 ? rows.find(row => row.id === paused.ids[0]) : undefined;
   return (
     <>
@@ -264,7 +264,7 @@ export function SendSheet(delivery: DeliveryProps) {
         dock={{ id: dockId, node: <SendDock id={dockId} delivery={delivery} deferLeave={deferLeave} copy={copy} share={share} notice={notice} /> }}>
         <RecipientPager label="Сборники чатов" placeholder={isWhiteBackground() ? 'Поиск диалогов' : 'Поиск чатов'} query={query} onQuery={setQuery}
           pages={pages} index={index} onIndexChange={tab => setFolder(sections[tab].id)}
-          intro={note && <p className="send-tools__note" role="status">{note}</p>}>
+          intro={<p className="send-tools__note" role="status">Демо · Собеседники ничего не получат.{note && ' ' + note}</p>}>
           {sections.map(({ id, name, color, ink }, tab) => (
             <Chip key={id} follow tone="chat" active={tab === index}
               paint={{ color, ink }} onClick={() => setFolder(id)}>{name}</Chip>

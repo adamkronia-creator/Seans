@@ -187,7 +187,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
           onDone={(id) => {
             // Заключение открывается сразу; его копия лежит в «Избранное» → «Тесты», в чате — сообщение с кнопкой
             openPanel({ resultId: id }, true);
-            notify('Заключение сохранено в избранном');
+            notify('Результат в «Избранном» до закрытия вкладки');
           }}
         />
       ) : view === 'conclusion' && conclusion ? (

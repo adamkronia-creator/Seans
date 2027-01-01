@@ -328,7 +328,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           onDone={(id) => {
             // Результат открывается сразу; его копия лежит в «Избранное» → «Задания», в чате — сообщение с кнопкой
             openPanel({ resultId: id }, true);
-            notify('Заключение сохранено в избранном');
+            notify(client?.assignment ? 'Запись сохранена в браузере' : 'Результат в «Избранном» до закрытия вкладки');
           }}
         />
       ) : view === 'example' ? (

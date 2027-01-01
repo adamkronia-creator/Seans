@@ -1,0 +1,47 @@
+/* Сохраняем общую линию шапок, включая первый кадр и прямые ссылки. */
+:root {
+  --demo-height: 32px;
+  --safe-top: calc(env(safe-area-inset-top, 0px) + var(--demo-height));
+}
+
+:root[data-recovery] { --demo-height: 56px; }
+
+.demo-notice {
+  position: absolute;
+  z-index: 8;
+  inset: 0 0 auto;
+  width: 100%;
+  height: var(--safe-top);
+  padding-top: env(safe-area-inset-top, 0px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: var(--space-2);
+  background: var(--bg-field);
+  color: var(--text-primary);
+  font: var(--type-meta);
+}
+
+.demo-notice__error {
+  width: 100%;
+  color: var(--error-text);
+  font-weight: 600;
+}
+
+.demo-details {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  font: var(--type-body);
+  color: var(--text-primary);
+}
+
+.demo-details button {
+  min-height: var(--size-touch);
+  border-radius: var(--radius-md);
+  background: var(--bg-field);
+  color: var(--text-primary);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

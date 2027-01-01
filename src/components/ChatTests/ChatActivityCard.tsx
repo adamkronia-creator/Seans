@@ -29,8 +29,8 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
   const done = item.status === 'done';
   const assigned = item.status === 'permanent' || item.status === 'assigned';
   const label = kind === 'test'
-    ? (done ? 'Завершён' : 'Отправлен')
-    : (done ? 'Завершено' : assigned ? 'Назначено' : 'Отправлено');
+    ? (done ? 'Завершён' : 'В демочате')
+    : (done ? 'Завершено' : assigned ? 'Назначено' : 'В демочате');
 
   return (
     <li className="chat-activity-card" data-kind={kind} data-selecting={selecting || undefined} data-selected={selected || undefined} {...pick}>
@@ -49,7 +49,7 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
           <span className="test-card__top"><span className="test-card__title">{item.title}</span></span>
           <span className="test-card__description">{description || item.description}</span>
           <span className="chat-activity-card__facts lib-card__fact-list">
-            {done && item.sentDate && <><span><IconCalendar aria-hidden="true" />Отправлен {item.sentDate}</span>{' '}</>}
+            {done && item.sentDate && <><span><IconCalendar aria-hidden="true" />В демочате {item.sentDate}</span>{' '}</>}
             {date && <span><IconCalendar aria-hidden="true" />{dateLabel ?? label} {date}</span>}
             {details && <>{' '}<span>{details}</span></>}
           </span>

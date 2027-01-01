@@ -1,4 +1,4 @@
-import { readText, writeText, storedFile, saveFile } from '../shared/storage/sessionVault';
+import { readText, writeText, storedFile, saveFile, unreadableHistory } from '../shared/storage/sessionVault';
 import { useEffect, useSyncExternalStore } from 'react';
 import { linkedResultId } from './resultLinks';
 import type { Chat } from './chats';
@@ -17,7 +17,7 @@ function write(key: string, value: unknown, keepPrevious = false) {
   } catch {
     // У бланков не восстанавливаем старые ответы. Для переписки оставляем
     // последнюю успешную запись до тех пор, пока новая не поместится.
-    if (!keepPrevious) {
+    if (!keepPrevious && key.startsWith('pass:')) {
       try { sessionStorage.removeItem(prefix + key); } catch { /* приватный режим */ }
     }
     return false;
@@ -165,9 +165,8 @@ function subscribeSave(fn: () => void) {
   saveListeners.add(fn);
   return () => saveListeners.delete(fn);
 }
-// Для локального диалога не подтверждаем доставку раньше успешной записи.
-// Когда хранилище снова доступно, продолжаем с того же сообщения.
-export function afterHistorySaved(id: string, done: () => void) {
+// Удаляем результат только после сохранения истории без его карточки.
+function afterHistorySaved(id: string, done: () => void) {
   const key = 'history:' + id;
   if (!pending.has(key)) return done();
   const unsubscribe = subscribeSave(() => {
@@ -215,6 +214,7 @@ export function useDraft(id: string) {
 type Session = { chats: Chat[]; nextId: number; date: string };
 export const session = read<Session | null>('index', null);
 export function savedHistory(id: string) {
+  if (unreadableHistory(id)) return [];
   const history = read<MessageGroup[] | null>('history:' + id, null);
   if (history && !attachments.has(id)) trackAttachments(id, history);
   return history;
@@ -276,7 +276,7 @@ export function persistDialogs(chats: Chat[], histories: Record<string, MessageG
   }
   for (const chat of chats) {
     const groups = histories[chat.id];
-    if (chat.kind || !groups || previous.get(chat.id) === groups) continue;
+    if (chat.kind || !groups || unreadableHistory(chat.id) || previous.get(chat.id) === groups) continue;
     previous.set(chat.id, groups);
     writeDialog('history:' + chat.id, groups);
     trackAttachments(chat.id, groups);

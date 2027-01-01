@@ -71,7 +71,7 @@ export function TestHeader({ test, kind = 'test', status, shortName, onBack, cli
     <FavoriteButton title={title} favorite={favorite} onToggle={() => toggle(test.id)} />
   ));
 
-  const label = hidden ? title : test.variantBaseId ? 'Модификация' : status;
+  const label = hidden ? title : shortName && !client ? shortName : test.variantBaseId ? 'Модификация' : status;
   return (
     <header ref={barRef} className="nav-row test-feed__bar" aria-label={title}>
       <button type="button" className="test-feed__back task-pass-header__back" aria-label="Назад" disabled={!onBack} onClick={onBack}>

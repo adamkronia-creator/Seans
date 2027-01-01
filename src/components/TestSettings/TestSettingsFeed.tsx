@@ -43,7 +43,7 @@ interface FeedProps extends FeedNavigation {
 export type FeedSection = [label: string, icon: typeof Tune, content: ReactNode];
 
 export function TestSettingsFeed({ setup, description, materials, locked, ...navigation }: FeedProps) {
-  const sentTitle = navigation.kind === 'task' ? 'Отправленное задание' : 'Отправленный тест';
+  const sentTitle = navigation.kind === 'task' ? 'Задание в демочате' : 'Тест в демочате';
   return <TestFeed {...navigation} phase={locked ? sentTitle : 'Настройка'} settings sections={[
     ['Настройки', Tune, setup], ['Описание', Description, description], ['Материалы', Documents, materials],
   ]} />;

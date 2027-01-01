@@ -331,7 +331,7 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
               }
               leave();
               if (sent && chatIds.length === 1) openChat(chatIds[0], navigate);
-              else note(sent ? (sent === 1 ? 'Фото отправлено' : `Отправлено фото: ${sent}`) : 'Не удалось переслать');
+              else note(sent ? (sent === 1 ? 'Фото в демочате' : `Фото в демочатах: ${sent}`) : 'Не удалось переслать');
             })();
           }}
         />

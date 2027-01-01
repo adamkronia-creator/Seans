@@ -26,7 +26,7 @@ export function testFacts(total: number, duration: string | undefined): ClientFa
   facts.push(
     { icon: 'clipboard-list', text: 'Количество вопросов', value: String(total) },
     { icon: 'edit-answers', text: 'Можно менять ответы' },
-    { icon: 'privacy', text: 'Ответы видит только специалист' },
+    { icon: 'privacy', text: 'Демо · Ответы останутся в браузере' },
   );
   return facts;
 }
@@ -39,7 +39,7 @@ export function taskFacts(data: TaskSettingsData, deadline: string, permanent?: 
   } else if (deadline !== TASK_DEADLINES[0]) {
     facts.push({ icon: 'calendar', text: 'Срок выполнения', value: deadline });
   }
-  facts.push({ icon: 'privacy', text: 'Ответы видит только специалист' });
+  facts.push({ icon: 'privacy', text: 'Демо · Ответы останутся в браузере' });
   return facts;
 }
 
@@ -82,7 +82,7 @@ export function ClientDone({
 }: {
   title: string;
   art?: ReactNode;
-  /** Строка «Ответы переданы вашему специалисту» под названием */
+  /** Строка «Специалист не получит ответы в демоверсии» под названием */
   handover?: boolean;
   /** По центру свободного места, как пустое состояние («Архивы», «Избранное»); без него блок стоит под шапкой */
   centered?: boolean;
@@ -92,7 +92,7 @@ export function ClientDone({
     <section className={`tp__done${centered ? ' blank-card tp__done--center' : ''}`}>
       {art}
       <h2 className="tp__done-title">{title}</h2>
-      {handover && <p className="tp__done-text">Ответы переданы вашему специалисту</p>}
+      {handover && <p className="tp__done-text">Специалист не получит ответы в демоверсии</p>}
       {children}
     </section>
   );
@@ -116,7 +116,7 @@ export function TaskDone({ record, limit, text, art }: { art?: ReactNode; record
   }
   return (
     <ClientDone art={art} title="Спасибо, задание выполнено" centered>
-      <p className="tp__done-text">Вы обсудите их на ближайшей встрече</p>
+      <p className="tp__done-text">Результат доступен в этой вкладке</p>
     </ClientDone>
   );
 }

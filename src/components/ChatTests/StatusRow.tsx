@@ -6,7 +6,7 @@ import '../TestSettings/TestSettings.css';
 /** Значок состояния на углу аватарки вместо сердечка «в избранном»: часы — отправлено, ждёт ответа; петля — постоянное задание; галочка — выполнено */
 const BADGE: Record<'sent' | 'permanent' | 'done', { label: string; icon: JSX.Element }> = {
   sent: {
-    label: 'Отправлено, ждёт ответа',
+    label: 'Добавлено в демочат',
     icon: (
       <>
         <circle cx="12" cy="12" r="8.5" />
