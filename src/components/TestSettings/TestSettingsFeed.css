@@ -1,6 +1,5 @@
 .test-feed {
   --feed-bar: calc(var(--safe-top) + var(--size-bar));
-  --feed-index: calc(var(--controls-gap) + var(--size-touch));
   position: relative;
   min-height: 0;
   display: flex;
@@ -12,8 +11,8 @@
   --feed-bottom: var(--scroll-bottom-actions);
   position: relative;
   gap: 0;
-  padding: 0 0 var(--feed-bottom);
-  scroll-padding-block: calc(var(--feed-bar) + var(--feed-index)) var(--feed-bottom);
+  padding: var(--feed-bar) 0 var(--feed-bottom);
+  scroll-padding-block: var(--feed-bar) var(--feed-bottom);
 }
 
 [data-pm] :is(.test-settings--sent, .result-document) .test-feed__page {
@@ -25,9 +24,9 @@
   z-index: 3;
   flex: none;
   height: calc(var(--safe-top) + var(--size-bar));
-  padding: var(--safe-top) var(--space-2) 0;
+  padding: var(--safe-top) var(--space-1) 0;
   display: grid;
-  grid-template-columns: minmax(var(--size-touch), 1fr) minmax(0, auto) minmax(var(--size-touch), 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   justify-items: center;
   gap: var(--space-2);
@@ -72,43 +71,11 @@
   height: var(--size-icon-lg);
 }
 
-.test-feed__bar > button::after {
-  content: '';
-  position: absolute;
-  inset: var(--space-1);
-  border-radius: 50%;
-  z-index: -1;
-  background: color-mix(in srgb, var(--bg-raised) 94%, transparent);
-}
-
-.test-feed__intro, .test-feed [data-feed-part] {
+.test-feed [data-feed-part] {
   flex: none;
   width: min(100%, var(--document-width));
   margin-inline: auto;
   padding-inline: var(--page-gutter);
-}
-
-.test-feed__intro {
-  padding-top: var(--feed-bar);
-  padding-bottom: calc(var(--space-4) - var(--controls-gap));
-}
-
-.test-feed[data-single] {
-  --feed-index: 0px;
-}
-
-.test-feed[data-single] .test-feed__intro {
-  padding-bottom: 0;
-}
-
-.test-feed__links {
-  position: sticky;
-  top: var(--feed-bar);
-  z-index: 2;
-  flex: none;
-  width: min(100%, var(--document-width));
-  margin-inline: auto;
-  padding: var(--controls-gap) var(--chip-capsule-inset) 0;
 }
 
 /* Метки и указатели внутри отчёта всегда остаются под закреплённой навигацией. */
@@ -120,12 +87,12 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--document-gap);
-  padding-top: var(--prose-section);
+  padding-top: var(--document-gap);
 }
 
-/* Даже короткий последний раздел можно прокрутить до строки чипсов. */
+/* Даже короткий последний раздел можно прокрутить до шапки. */
 .test-feed [data-feed-part]:last-child {
-  min-height: calc(100% - var(--feed-bar) - var(--feed-index) - var(--feed-lead, 0px));
+  min-height: calc(100% - var(--feed-lead, 0px));
   align-content: start;
 }
 
@@ -134,29 +101,10 @@
   overflow: visible;
 }
 
-[data-pm] .test-feed .task-settings__panel .ts-rows {
-  row-gap: calc(var(--task-option-divider-gap) * 2);
-}
-
-.test-feed .ts-rows > li {
-  position: relative;
-}
-
-[data-pm] .test-feed .task-settings__panel .ts-rows > li + li::before {
-  content: '';
-  position: absolute;
-  display: block;
-  inset: auto 0 auto calc(-1 * var(--page-gutter));
-  top: calc(-1 * (var(--task-option-divider-gap) + var(--hairline)));
-  height: var(--hairline);
-  background: var(--divider);
-}
-
 [data-pm] .test-document .task-settings__panel .ts-rows .settings-switch {
-  min-height: 0;
+  min-height: var(--space-8);
   gap: var(--document-control);
-  padding: var(--space-2) 0;
-  margin-block: calc(-1 * var(--space-2));
+  padding: 0;
   cursor: pointer;
 }
 
@@ -405,14 +353,17 @@
   --row-end: #008672;
 }
 
+.ts-row__icon[data-icon="state"],
 .ts-row__icon[data-icon="comment"] {
   --row-icon: url('../../assets/icons/solar/chat-round.svg');
   --row-start: #ff93ce;
   --row-end: #db2789;
 }
 
-.ts-row__icon[data-icon="state"] {
-  --row-icon: url('../../assets/icons/solar/smile-circle.svg');
-  --row-start: #ffc443;
-  --row-end: #f35b1b;
+:root[data-ink='light'] [data-pm] .test-document .task-settings__panel .ts-row__icon[data-icon] {
+  --glow-strength: 0%;
+}
+
+:root[data-ink='light'] [data-pm] .test-document .switch--on {
+  box-shadow: none;
 }

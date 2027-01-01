@@ -129,7 +129,7 @@
   [data-pm] .catalog-library[data-library-search] .catalog-search .search-field,
   &:not([data-bg='white']) [data-pm] .catalog-library[data-library-search] .hub-tabs { background: var(--bg-field); }
 
-  :is(.material-cover__image, .lib-card__cover, .test-tile__image) { filter: brightness(.82); }
+  :is(.lib-card__cover, .test-tile__image) { filter: brightness(.82); }
   .tf-entry-panel__letter, :not([data-missing]) > .step-status { color: var(--night-bar); }
 
   .settings-actions > button {

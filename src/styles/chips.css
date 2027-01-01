@@ -158,10 +158,6 @@
     scroll-padding-top: var(--results-inset);
   }
 
-  .test-feed__links ~ [data-feed-part] {
-    padding-top: var(--chip-content-gap);
-  }
-
   :is(.ct__tabs-block, .ph-gallery__scroll, .tp:has(> .tp__tabs)) {
     gap: var(--chip-content-gap);
   }
@@ -221,7 +217,7 @@
 }
 
 /* Общая панель разделов. В галерее тему переключают независимо от приложения. */
-.hg, .test-feed__links {
+.hg {
   --surface-edge: var(--surface-edge-light);
   --section-paper: #fff;
   --section-pale: #eef2f8;
@@ -229,7 +225,7 @@
   --section-accent: #1866d9;
 }
 
-.hg[data-dark], :root[data-ink='light'] .test-feed__links {
+.hg[data-dark] {
   --surface-edge: var(--surface-edge-night);
   --section-paper: #19273b;
   --section-pale: #25364d;

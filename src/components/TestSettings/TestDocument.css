@@ -4,6 +4,7 @@
   /* Одна колонка для чтения. Для текста шаг 4, для разделов — 8. */
   position: relative;
   --document-width: 680px;
+  --panel-accent: var(--palette-blue-pressed);
   --document-item: var(--space-2);
   --document-copy: var(--prose-gap);
   --document-control: var(--space-4);
@@ -75,14 +76,15 @@
   align-self: center;
 }
 
-[data-pm] .test-document .tf-entry-panel__title {
-  font: var(--type-headline);
+[data-pm] .test-document :is(.tf-entry-panel__title, .blank-card__title, .tf-entry__title, .tf-group__title) {
+  font: 600 var(--font-size-sm)/var(--line-height-sm) var(--font-sans);
+  color: var(--panel-accent);
   letter-spacing: normal;
   text-wrap: pretty;
 }
 
 [data-pm] .test-document .task-settings__panel[data-diary] > .tf-entry-panel__body:has(> .ts-rows) {
-  padding: var(--document-item) var(--diary-pad) var(--diary-pad);
+  padding: var(--space-3) var(--diary-pad);
 }
 
 [data-pm] .test-document .test-settings__scroll .ts-card.task-settings__materials {
@@ -110,13 +112,6 @@
   gap: var(--document-gap);
 }
 
-:root[data-bg='white'] [data-pm] .test-document .client-intro .tf-entry-panel__title,
-[data-pm] .test-document :is(.assessment-question, .regulation-panel) .tf-entry-panel__title {
-  color: var(--text-link);
-  letter-spacing: normal;
-}
-
-/* Номер относится к вопросу. Перед группой ответов оставляем больше места. */
 [data-pm] .test-document .assessment-question[data-diary] > .tf-entry-panel__body {
   padding-top: var(--document-copy);
   gap: var(--document-item);
@@ -314,10 +309,6 @@
   overflow-wrap: anywhere;
 }
 
-[data-pm] .task-document:is([data-reading], .result-document, .tp__phone) .tf-entry-panel:not(.task-settings__panel) .tf-entry-panel__title {
-  color: var(--text-link);
-}
-
 [data-pm] .task-document .ts-materials.task-settings__materials[data-diary] {
   padding: var(--space-1) var(--diary-pad);
   gap: var(--hairline);
@@ -328,4 +319,18 @@
 .task-document:is([data-reading], .result-document, .tp__phone) .tf-slider__ends {
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
+}
+
+:root[data-ink='light'] [data-pm] .test-document,
+:root[data-ink='light'] [data-pm] .sheet--bare .tp__phone.test-document {
+  --panel-accent: #7fc3ff;
+  --panel-divider: var(--night-canvas);
+}
+
+[data-pm] .test-document .completion[data-diary] > .tf-entry-panel__body {
+  padding-top: var(--space-4);
+}
+
+[data-pm] .test-document .blank-answers:not(.ts-choice-menu) {
+  gap: var(--space-2);
 }

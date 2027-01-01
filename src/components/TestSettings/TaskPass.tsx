@@ -1,4 +1,3 @@
-import { MaterialCover } from './MaterialCover';
 import { PassActions } from './SettingsActions';
 import { journalFailure } from '../../data/journalStorage';
 import { journalDate } from '../../data/taskJournal';
@@ -180,7 +179,6 @@ export function TaskPass({ taskId, data, message, form, options, onDone, client,
         aria-label={finished ? 'Завершение задания' : step === 'rules' ? REGULATION_TITLE : `Шаг ${at} из ${steps.length - 1}`}
         {...swipe}
       >
-        {!finished && step === 'rules' && header && <MaterialCover intro item={header.task} />}
         {finished ? (
           <TaskDone art={completed && <ExerciseFinish id={taskId} values={completed} />} text={options.completionText} record={record} limit={client?.permanent?.limit} />
         ) : step === 'rules' ? (

@@ -2,8 +2,10 @@
 [data-pm] .test-document .task-settings__panel .ts-rows:has(
   > li > .ts-row__icon[data-icon], > li > .settings-switch > .ts-row__icon[data-icon]
 ) {
-  --panel-line-start: calc(-1 * var(--diary-pad));
-  row-gap: calc(2 * var(--task-option-divider-gap));
+  --panel-line-start: calc(var(--task-option-icon) + var(--document-control));
+  --task-option-divider-gap: var(--space-3);
+  --panel-gap: calc(2 * var(--task-option-divider-gap) + var(--hairline));
+  row-gap: var(--panel-gap);
 
   > li {
     position: relative;
@@ -15,19 +17,23 @@
     display: block;
     position: absolute;
     inset: auto;
-    inset-inline: var(--panel-line-start) 0;
+    inset-inline: var(--panel-line-start) calc(-1 * var(--diary-pad));
     inset-block-start: calc(-1 * (var(--task-option-divider-gap) + var(--hairline)));
     height: var(--hairline);
-    background: var(--divider);
+    background: var(--panel-divider, var(--divider));
     pointer-events: none;
   }
 
-  > .task-schedule-options .collapse__inner {
-    margin-inline-start: var(--panel-line-start);
-    padding-inline-start: var(--diary-pad);
+  > .task-schedule-options {
+    --schedule-gap: var(--panel-gap);
   }
 
-  &.ts-info-rows :is(.ts-row__label, .ts-row__value) {
+  > .task-schedule-options .collapse__inner {
+    margin-inline-end: calc(-1 * var(--diary-pad));
+    padding-inline-end: var(--diary-pad);
+  }
+
+  &.ts-info-rows .ts-row__label {
     color: var(--text-primary);
     font: var(--type-body);
     overflow-wrap: anywhere;
@@ -35,7 +41,26 @@
 }
 
 /* Как в «Прохождении», строка занимает не меньше высоты переключателя. */
-[data-pm] .test-document .task-settings__panel .ts-info-rows > .ts-row {
+[data-pm] .test-document .task-settings__panel .ts-rows > .ts-row {
   min-height: var(--space-8);
   gap: var(--document-control);
 }
+
+[data-pm] .test-document .task-settings__panel .ts-rows .ts-row :is(.ts-row__value, .ts-select--settings) {
+  color: var(--panel-accent);
+  font: var(--type-label);
+  overflow-wrap: anywhere;
+}
+
+[data-pm] .test-document .task-settings__panel .ts-select--settings {
+  background: none;
+  padding-inline: 0;
+}
+
+[data-pm] .test-document .ts-select--settings::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-2)) 0;
+}
+
+[data-pm] .test-document .ts-select--settings .ts-select__chevron { display: none; }

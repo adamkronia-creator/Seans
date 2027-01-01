@@ -1,4 +1,3 @@
-import { MaterialCover } from './MaterialCover';
 import { openPanel } from '../../router';
 import { SettingsActions } from './SettingsActions';
 import { TaskDownloadSheet } from './TaskDownloadSheet';
@@ -194,7 +193,6 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         <TestConclusion data={conclusion} form={form} report={{ test, onBack: stepBack, position: reportPosition }} />
       ) : view === 'blank' && blank ? (
         <div className="test-settings__scroll ts-material-page" data-blank-actions={showActions || undefined} key="blank">
-          <MaterialCover item={test} />
           <TestBlank data={blank} />
         </div>
       ) : (
@@ -207,7 +205,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         setup={
           <>
             <FormChoice forms={data.forms} value={form} onChange={setForm} locked={locked} />
-            <SettingsPanel title="Прохождение">
+            <SettingsPanel title="Параметры прохождения">
               <ul className="ts-rows">
                 <SettingsSwitch icon="eye" label="Слепое тестирование" checked={blind} onChange={setBlind} disabled={locked} />
                 <SettingsSwitch icon="shuffle" label="Перемешать вопросы" checked={shuffle} onChange={setShuffle} disabled={locked} />

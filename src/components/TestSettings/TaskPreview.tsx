@@ -1,4 +1,3 @@
-import { MaterialCover } from './MaterialCover';
 import { isWhiteBackground } from '../../utils/appearance';
 import { useTaskProgress } from './useTaskProgress';
 import { baseExercise, Exercise, ExerciseFinish, useExerciseMotion } from './TaskMotion';
@@ -63,7 +62,6 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
           </>
         )}
         <div ref={scroll} className="test-settings__scroll task-form-page tp__screen exercise-stage" key={finished ? 'thanks' : step} {...swipe}>
-          {!finished && step === 'rules' && <MaterialCover intro item={task} />}
           {finished ? (
             <TaskDone art={<ExerciseFinish id={task.id} values={values} />} text={options.completionText} record={permanent ? 1 : undefined} limit={permanent?.limit} />
           ) : step === 'rules' ? (

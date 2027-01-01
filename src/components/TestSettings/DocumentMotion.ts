@@ -73,7 +73,7 @@ export function moveToPanel(page: HTMLElement, target: HTMLElement, align: Scrol
     page.scrollTop = to;
     return;
   }
-  // Чипс можно нажать, пока раскрываются параметры дневника или поле сообщения.
+  // Перейти к разделу можно, пока раскрываются параметры дневника или поле сообщения.
   // Их высота ещё меняется, поэтому следим за положением раздела до конца раскрытия.
   const section = target.hasAttribute('data-feed-part');
   const resizing = section && !anchor ? Array.from(page.querySelectorAll('.collapse')).flatMap(el => el.getAnimations()) : [];

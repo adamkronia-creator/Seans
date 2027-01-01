@@ -35,7 +35,7 @@ export function taskFacts(data: TaskSettingsData, deadline: string, permanent?: 
   const facts: ClientFact[] = [{ icon: 'history', text: 'Время выполнения', value: data.duration }];
   if (permanent) {
     facts.push({ icon: 'repeat', text: 'Постоянное задание', value: permanent.limit ? 'Записей — ' + permanent.limit : 'Без лимита' });
-    if (permanent.days) facts.push({ icon: 'period', text: 'Период ведения', value: journalDays(permanent.days) });
+    if (permanent.days) facts.push({ icon: 'period', text: 'Длительность', value: journalDays(permanent.days) });
   } else if (deadline !== TASK_DEADLINES[0]) {
     facts.push({ icon: 'calendar', text: 'Срок выполнения', value: deadline });
   }

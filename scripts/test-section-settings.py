@@ -137,8 +137,8 @@ def check(page, base, night):
     expect(listing.locator('.lib-card').first).to_have_attribute('data-item', 'smol')
     visit('tests/gad7')
     expect(top.locator('[data-feed-part] p').first).to_have_css('font-size', '22px')
-    expect(top.locator('.test-feed__links')).to_be_visible()
-    assert top.locator('.test-feed__links').evaluate('el => el.scrollWidth <= el.clientWidth')
+    expect(top.locator('.test-feed__links')).to_have_count(0)
+    assert top.locator('.test-feed__page').evaluate('el => el.scrollWidth <= el.clientWidth')
 
     visit('tasks/')
     expect(active.locator('.catalog-cards').first).to_be_visible()
