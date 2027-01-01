@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { useState } from 'react';
 import Close from '../../assets/icons/solar/close.svg?react';
 import Trash from '../../assets/icons/solar/trash-bin-trash.svg?react';
@@ -25,8 +26,8 @@ export function RemovalDock({ onConfirm, onClose }: Omit<RemovalProps, 'name'>) 
   return (
     <div ref={setHost} className="action-dock filter-dock removal-dock" data-no-swipe="">
       <div className="settings-actions">
-        <button type="button" onClick={onConfirm}><Trash aria-hidden="true" />Удалить</button>
-        <button type="button" onClick={onClose}><Close aria-hidden="true" />Отмена</button>
+        <Button onClick={onConfirm}><Trash aria-hidden="true" />Удалить</Button>
+        <Button onClick={onClose}><Close aria-hidden="true" />Отмена</Button>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { BackButton, Button } from '../Controls/Button';
 import { ProseText } from '../Prose/ProseText';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -12,7 +13,6 @@ import { ChipMenu, type ChipMenuItem } from '../FolderMenu/ChipMenu';
 import { useExitAnimation } from '../../utils/exitAnimation';
 import { reducedMotion } from '../../utils/swipe';
 import { IconTrash } from '../ChatParts/ChatIcons';
-import { IconBack } from '../icons';
 import { Toast } from '../Toast/Toast';
 import { useToast } from '../Toast/useToast';
 import { CommentsSheet } from './CommentsSheet';
@@ -214,20 +214,17 @@ export function PhotoViewer({ startId, ids, onClose }: PhotoViewerProps) {
   return createPortal(
     <div ref={root} className="viewer" data-pm role="dialog" aria-modal="true" aria-label="Просмотр фото">
       <header className="viewer__bar">
-        <button type="button" className="viewer__button" aria-label="Закрыть" onClick={onClose} autoFocus>
-          <IconBack />
-        </button>
+        <BackButton className="viewer__button" aria-label="Закрыть" onClick={onClose} autoFocus />
         <p className="viewer__count" aria-live="polite">
           {at + 1} из {count}
         </p>
-        <button
-          type="button"
+        <Button
           className="viewer__button viewer__button--end"
           aria-label="Ещё"
           onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
         >
           <IconDots />
-        </button>
+        </Button>
       </header>
 
       <div
@@ -251,14 +248,10 @@ export function PhotoViewer({ startId, ids, onClose }: PhotoViewerProps) {
       </div>
 
       {at > 0 && (
-        <button type="button" className="viewer__nav viewer__nav--prev" aria-label="Предыдущее фото" onClick={() => go(-1)}>
-          <IconBack />
-        </button>
+        <BackButton className="viewer__nav viewer__nav--prev" aria-label="Предыдущее фото" onClick={() => go(-1)} />
       )}
       {at < count - 1 && (
-        <button type="button" className="viewer__nav viewer__nav--next" aria-label="Следующее фото" onClick={() => go(1)}>
-          <IconBack />
-        </button>
+        <BackButton className="viewer__nav viewer__nav--next" aria-label="Следующее фото" onClick={() => go(1)} />
       )}
 
       <footer className="viewer__foot">
@@ -270,17 +263,17 @@ export function PhotoViewer({ startId, ids, onClose }: PhotoViewerProps) {
         )}
         {photo.caption && <p className="viewer__caption"><ProseText text={photo.caption} /></p>}
         <div className="viewer__actions" role="group" aria-label="Действия с фото">
-          <button type="button" className={`viewer__action${photo.liked ? ' viewer__action--like' : ''}`} aria-pressed={photo.liked} aria-label="Нравится" onClick={() => toggleLike(photo.id)}>
+          <Button className={`viewer__action${photo.liked ? ' viewer__action--like' : ''}`} aria-pressed={photo.liked} aria-label="Нравится" onClick={() => toggleLike(photo.id)}>
             {photo.liked ? <IconHeartFill /> : <IconHeartLine />}
             {photo.liked && <span>1</span>}
-          </button>
-          <button type="button" className="viewer__action" aria-label="Комментарии" onClick={() => setSheet('comments')}>
+          </Button>
+          <Button variant="icon" className="viewer__action" aria-label="Комментарии" onClick={() => setSheet('comments')}>
             <IconComment />
             {photo.comments.length > 0 && <span>{photo.comments.length}</span>}
-          </button>
-          <button type="button" className="viewer__action" aria-label="Переслать в чат" onClick={() => setSheet('forward')}>
+          </Button>
+          <Button variant="icon" className="viewer__action" aria-label="Переслать в чат" onClick={() => setSheet('forward')}>
             <IconForward />
-          </button>
+          </Button>
         </div>
       </footer>
 

@@ -1,23 +1,33 @@
 import type { ReactNode } from 'react';
-import { Illustration, type Scene } from './ChatEmpty';
-import './EmptyState.css';
+import { Button } from '../Controls/Button';
+import { Illustration, type Scene } from './Illustration';
 
 interface EmptyStateProps {
+  variant?: 'page' | 'chat' | 'results';
   scene: Scene;
-  /** Что именно пусто или не найдено */
   title: string;
-  /** Что с этим делать или почему так */
   text?: string;
-  /** Кнопки под текстом (например, ослабить условие поиска) */
+  onGreet?: () => void;
   children?: ReactNode;
 }
 
-export function EmptyState({ scene, title, text, children }: EmptyStateProps) {
+const styles = { page: 'empty-state', chat: 'chat-empty', results: 'empty-results' };
+
+export function EmptyState({ scene, title, text, children, onGreet, variant = 'page' }: EmptyStateProps) {
+  const name = styles[variant];
+  const Heading = variant === 'results' ? 'h3' : 'h2';
+  const chat = variant === 'chat';
+  const art = <Illustration scene={scene} />;
   return (
-    <div className="empty-state" role="status">
-      <Illustration scene={scene} />
-      <h2 className="empty-state__title">{title}</h2>
-      {text && <p className="empty-state__text">{text}</p>}
+    <div className={name} data-search-empty={(chat && scene === 'search') || undefined} role="status">
+      {!chat && art}
+      <Heading className={`${name}__title`}>{title}</Heading>
+      {text && <p className={`${name}__text`}>{text}</p>}
+      {chat && (onGreet ? (
+        <Button className="chat-empty__greet" aria-label="Вставить приветствие в поле сообщения" onClick={onGreet}>
+          {art}
+        </Button>
+      ) : art)}
       {children}
     </div>
   );

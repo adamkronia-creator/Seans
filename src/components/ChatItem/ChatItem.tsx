@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { useSectionSettings } from '../../data/sectionSettings';
 import { useDraft } from '../../data/chatSession';
 import { useTyping } from '../../data/chatStore';
@@ -57,7 +58,7 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, disable
   if (pinned) {
     return (
       <li className={`${cls} chat-item--compact`}>
-        <button type="button" className="chat-item__button" onClick={() => onClick?.(chat)}>
+        <Button className="chat-item__button" onClick={() => onClick?.(chat)}>
           <span className="visually-hidden">Закреплённый чат. </span>
           <Avatar icon={<IconBookmarkMk />} />
           <ChatItemCheck />
@@ -70,13 +71,13 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, disable
               <span key={draft ? 'draft' : typing ? 'typing' : chat.lastMessage} className="chat-item__preview">{alternate ?? chat.lastMessage}</span>
             </span>}
           </span>
-        </button>
+        </Button>
       </li>
     );
   }
   const avatar = <Avatar src={chat.avatar} alt="" />;
   const chatButton = (
-    <button type="button" className="chat-item__button" disabled={!!disabledReason} onClick={(e) => !swallow(e) && onClick?.(chat)} {...handlers}>
+    <Button className="chat-item__button" disabled={!!disabledReason} onClick={(e) => !swallow(e) && onClick?.(chat)} {...handlers}>
       {!story && avatar}
       <ChatItemCheck />
 
@@ -115,17 +116,17 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, disable
           <Badge key={chat.unread} count={chat.unread} ariaLabel={`Непрочитанных: ${chat.unread}`} />
         </span>}
       </span>
-    </button>
+    </Button>
   );
   return (
     <li className={cls} data-chat={chat.id}>
       {story ? (
         <div className="chat-item__actions">
-          <button type="button" className={`chat-item__story story-ring${story.unseen ? '' : ' story-ring--seen'}`}
+          <Button className={`chat-item__story story-ring${story.unseen ? '' : ' story-ring--seen'}`}
             aria-label={`Истории: ${chat.name}, непросмотренных ${story.unseen}`}
             onClick={(e) => !swallow(e) && story.onOpen(e.currentTarget)} {...handlers}>
             {avatar}
-          </button>
+          </Button>
           {chatButton}
         </div>
       ) : chatButton}

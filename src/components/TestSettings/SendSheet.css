@@ -59,7 +59,7 @@
 }
 
 [data-pm] .sheet:is(.send-sheet--delivery, .folder-picker[data-with-tabs]) {
-  background: var(--palette-white);
+  background: var(--bg-canvas);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }

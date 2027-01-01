@@ -1,3 +1,4 @@
+import { Radio } from '../Controls/Radio';
 import { useEffect, useId, useRef, useState } from 'react';
 import { RESULT_MODES, type ResultMode } from '../../data/resultMode';
 import { MESSAGE_LIMIT } from '../../data/testSettings';
@@ -44,10 +45,9 @@ export function ResultChoice({ value, text, onChange, onText, locked, canScore, 
           <div className="blank-answers" role="radiogroup" aria-label="Завершение">
             {RESULT_MODES.filter(({ id }) => !task || id === 'thanks' || id === 'custom').map(({ id, title }) => (
               <label className="blank-answer" key={id}>
-                <input className="blank-answer__input" type="radio" name={name} value={id} checked={value === id}
+                <Radio name={name} value={id} checked={value === id}
                   disabled={locked || (!canScore && (id === 'score' || id === 'full'))}
                   onChange={() => onChange(id)} />
-                <span className="blank-answer__radio" aria-hidden="true" />
                 {title}
               </label>
             ))}
@@ -96,9 +96,8 @@ export function FormChoice({ forms, value, locked, onChange }: {
         <div className="blank-answers" role="radiogroup" aria-label="Форма бланка">
           {forms.map(form => (
             <label key={form} className="blank-answer">
-              <input className="blank-answer__input" type="radio" name={name} value={form} checked={value === form}
+              <Radio name={name} value={form} checked={value === form}
                 disabled={locked} onChange={() => onChange(form)} />
-              <span className="blank-answer__radio" aria-hidden="true" />
               {TEST_FORM_LABELS[form] ?? form}
             </label>
           ))}

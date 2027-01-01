@@ -5,26 +5,27 @@ import './OptionRow.css';
 
 interface OptionProps {
   name: string;
-  icon: ReactNode;
+  icon?: ReactNode;
   label: string;
   note?: string;
   checked?: boolean;
+  variant?: 'settings';
 }
 
-export function OptionTitle({ name, icon, label, note, checked }: OptionProps) {
+export function OptionTitle({ name, icon, label, note, checked, variant }: OptionProps) {
   return (
     <>
-      <RowIcon className="option-icon" name={name} value={checked}>{icon}</RowIcon>
-      <span className="option-title">{label}{note && <small>{note}</small>}</span>
+      <RowIcon className={variant === 'settings' ? 'ts-row__icon' : 'option-icon'} name={name} value={checked}>{icon}</RowIcon>
+      <span className={variant === 'settings' ? 'ts-row__label' : 'option-title'}>{label}{note && <small>{note}</small>}</span>
     </>
   );
 }
 
-export function OptionSwitch(props: OptionProps & { checked: boolean; onChange: (value: boolean) => void }) {
+export function OptionSwitch(props: OptionProps & { checked: boolean; disabled?: boolean; onChange: (value: boolean) => void }) {
   return (
-    <label className="option-row" data-option={props.name}>
+    <label className={props.variant === 'settings' ? 'ts-row settings-switch' : 'option-row'} data-option={props.name}>
       <OptionTitle {...props} />
-      <Switch label={props.label} checked={props.checked} onChange={props.onChange} />
+      <Switch disabled={props.disabled} label={props.label} checked={props.checked} onChange={props.onChange} />
     </label>
   );
 }

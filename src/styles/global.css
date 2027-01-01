@@ -18,16 +18,6 @@ body {
   overscroll-behavior: none;
 }
 
-/* Явная схема защищает от автоматического перекрашивания браузером. */
-html {
-  color-scheme: only light;
-}
-
-/* Светлый текст приложения — тёмная тема системных элементов. */
-html[data-ink='light'] {
-  color-scheme: only dark;
-}
-
 body {
   margin: 0;
   background: var(--color-bg-desk);
@@ -60,13 +50,6 @@ input {
   border: 0;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-button {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
 }
 
 ul {
@@ -232,4 +215,27 @@ textarea {
   resize: none;
   overflow: hidden;
   white-space: pre;
+}
+
+/* ——— Выделение, курсор и системные элементы в цвет приложения ——— */
+:root {
+  accent-color: var(--color-accent);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
+
+input,
+textarea,
+[contenteditable] {
+  caret-color: var(--color-accent);
+}
+
+
+/* Время, даты, счётчики и числа в таблицах: цифры одной ширины, колонки не «дышат» */
+.chat-item__time,
+.bubble__meta,
+.badge {
+  font-variant-numeric: tabular-nums;
 }

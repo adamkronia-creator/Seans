@@ -111,7 +111,7 @@
   height: var(--space-2);
   overflow: hidden;
   border-radius: var(--radius-xs);
-  background: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 18%, transparent);
+  background: var(--history-track);
 }
 
 .hist-scale__fill {

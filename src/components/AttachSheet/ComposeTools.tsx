@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { ProseText } from '../Prose/ProseText';
 import { useEffect, useRef, useState } from 'react';
 import { Frame } from '../Frame/Frame';
@@ -28,7 +29,7 @@ export function MediaReview({ files, onSend, onClose }: Close & {
       {error && <span role="alert">{error}</span>}
       {items.map((file, i) => <div key={i} className="chat-tools__row">
         <Preview file={file} />
-        {items.length > 1 && <button aria-label={'Убрать ' + file.name} onClick={() => { setError(''); setItems(items.filter((_, n) => n !== i)); }}>×</button>}
+        {items.length > 1 && <Button aria-label={'Убрать ' + file.name} onClick={() => { setError(''); setItems(items.filter((_, n) => n !== i)); }}>×</Button>}
       </div>)}
       <ProseInput className="frame-textarea" aria-label="Подпись" placeholder={items.length > 1 ? 'Подпись к первому вложению' : 'Добавить подпись'} value={caption} onChange={setCaption} />
     </div>
@@ -61,8 +62,8 @@ export function Replies({ onClose, insert }: Close & { insert: (text: string) =>
     cancel={false} action={{ label: 'Добавить шаблон', disabled: !text.trim(), run: add }}>
     {items.length > 0 && <div className="sheet__card chat-tools">
       {items.map(item => <div key={item} className="chat-tools__row">
-        <button onClick={() => insert(item)}><ProseText text={item} /></button>
-        <button aria-label="Удалить шаблон" onClick={() => save(items.filter(t => t !== item))}>×</button>
+        <Button onClick={() => insert(item)}><ProseText text={item} /></Button>
+        <Button aria-label="Удалить шаблон" onClick={() => save(items.filter(t => t !== item))}>×</Button>
       </div>)}
     </div>}
     <div className="sheet__card frame-card chat-tools">

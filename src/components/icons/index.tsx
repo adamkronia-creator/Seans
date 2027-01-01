@@ -3,7 +3,6 @@
 export { default as IconMessages } from '../../assets/icons/solar/chat-round-dots.svg?react';
 export { default as IconSearch } from '../../assets/icons/solar/magnifier.svg?react';
 export { default as IconFavorites } from '../../assets/icons/solar/bookmark.svg?react';
-export { default as IconBack } from '../../assets/icons/solar/alt-arrow-left.svg?react';
 
 export { default as IconPlus } from '../../assets/icons/solar/add.svg?react';
 

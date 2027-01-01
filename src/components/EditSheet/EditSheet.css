@@ -174,37 +174,8 @@
   line-height: var(--line-height-md);
 }
 
-/* Сворачивание сеток: строка 0fr → 1fr даёт плавную высоту без измерений в скрипте */
-.sheet__collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition:
-    grid-template-rows var(--collapse-time) var(--collapse-ease),
-    visibility 0s linear var(--collapse-time);
-}
-
-.sheet__collapse--open {
-  grid-template-rows: 1fr;
-  visibility: visible;
-  transition: grid-template-rows var(--collapse-time) var(--collapse-ease);
-}
-
-.sheet__collapse-inner {
-  min-height: 0;
-  overflow: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet__collapse,
-  .sheet__collapse--open {
-    transition: none;
-  }
-}
-
 /* Сетки иконок и цветов: по горизонтали распределяем кнопки по ширине, между рядами оставляем 8. */
-.sheet__icons,
-.sheet__tones {
+.sheet__icons {
   --cols: 8;
   display: grid;
   grid-template-columns: repeat(var(--cols), var(--size-control-sm));
@@ -215,8 +186,7 @@
 }
 
 @container (max-width: 331px) {
-  .sheet__icons,
-  .sheet__tones {
+  .sheet__icons {
     --cols: 7;
   }
 }
@@ -240,20 +210,6 @@
 }
 
 /* Цвет: ячейка 36, как у иконки; кружок 28, выбранный обведён кольцом до границ ячейки */
-.sheet__tone {
-  width: var(--size-control-sm);
-  height: var(--size-control-sm);
-  padding: 2px; /* grid:ok — зазор между кружком и кольцом */
-  border: 2px solid transparent;
-  border-radius: var(--radius-full);
-  background: var(--head-swatch, var(--head-fg));
-  background-clip: content-box;
-}
-
-.sheet__tone--active {
-  border-color: var(--head-fg);
-}
-
 /* Строки «Общей информации»: подпись слева, значение справа, как в карточке */
 .sheet__row {
   position: relative;
@@ -293,26 +249,6 @@
   padding: var(--space-2) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
   border-top: var(--hairline) solid var(--color-divider);
   background: var(--color-bg-panel);
-}
-
-.sheet__button {
-  flex: 1;
-  height: var(--size-touch);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-fill);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-md);
-  line-height: var(--line-height-md);
-  font-weight: var(--font-weight-semibold);
-}
-
-.sheet__button--primary {
-  background: var(--accent-gradient);
-  color: var(--color-accent-on);
-}
-
-.sheet__button:disabled {
-  opacity: 0.4;
 }
 
 /*
@@ -358,7 +294,7 @@
 
 [data-pm] .sheet__appearance .sheet__toggle-row,
 [data-pm] .sheet__icon-picker,
-[data-pm] .sheet__appearance .sheet__tones {
+[data-pm] .sheet__appearance .tone-palette {
   background: var(--sheet-tile);
 }
 
@@ -371,7 +307,7 @@
   padding: var(--card-pad);
 }
 
-[data-pm] .sheet__appearance .sheet__collapse--open {
+[data-pm] .sheet__appearance .collapse--open {
   margin-block-start: 1px; /* grid:ok — просвет как в профиле */
 }
 
@@ -397,8 +333,7 @@
   font: var(--type-meta);
 }
 
-[data-pm] .sheet__icon-picker .sheet__icons,
-[data-pm] .sheet__appearance .sheet__tones {
+[data-pm] .sheet__icon-picker .sheet__icons {
   grid-template-columns: repeat(auto-fill, minmax(var(--size-control-sm), 1fr));
   gap: var(--space-2);
   justify-items: center;
@@ -410,10 +345,6 @@
   margin-inline-start: calc((var(--space-6) - var(--size-control-sm)) / 2);
   padding: 0;
   justify-items: start;
-}
-
-[data-pm] .sheet__appearance .sheet__tones {
-  padding: var(--card-pad);
 }
 
 /* Строки «название — значение» («Общая информация»): поля по бокам даёт плитка (12, как у «Иконки» и «Цвета»), строка своих не добавляет,
@@ -503,21 +434,4 @@
 .sheet__preview-icon svg,
 .sheet__icon svg {
   filter: var(--head-icon-filter, none);
-}
-
-.sheet__tone[data-monochrome] {
-  position: relative;
-}
-
-.sheet__tone[data-monochrome]::after {
-  position: absolute;
-  inset: 2px; /* grid:ok — граница плашки внутри кольца выбора */
-  border: 1px solid var(--divider);
-  border-radius: inherit;
-  content: '';
-  pointer-events: none;
-}
-
-.sheet__tone--active[data-monochrome] {
-  border-color: var(--border-focus);
 }

@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import { useState, type ReactNode } from 'react';
 import { MediaTabs, PHOTO_PATHS, useMediaChips, type PhotoView } from '../../components/Profile/PhotoTabs';
 import { IconCaption, IconImage, IconPencil, IconPlusLine, IconUser } from '../../components/Profile/ProfileIcons';
@@ -41,13 +42,13 @@ function Gallery({ collections }: { collections: readonly Collection[] }) {
             <h2 className="profile__card-title">{label}</h2>
             {count > 0 && (
               <>
-                <button type="button" className="profile-gallery-all" onClick={() => navigate(PHOTO_PATHS[key])}>
+                <Button className="profile-gallery-all" onClick={() => navigate(PHOTO_PATHS[key])}>
                   Все ({count})
-                </button>
-                <button type="button" className="profile__card-button" onClick={add}
+                </Button>
+                <Button variant="icon" className="profile__card-button" onClick={add}
                   aria-label={key === 'albums' ? 'Новый альбом' : key === 'stories' ? 'Добавить историю' : 'Добавить фото'}>
                   <IconPlusLine />
-                </button>
+                </Button>
               </>
             )}
           </header>

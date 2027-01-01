@@ -1,6 +1,6 @@
+import { BackButton, Button } from '../Controls/Button';
 import { useEffect, useId, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { IconClose } from '../ChatParts/ChatIcons';
-import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import { IconSearch } from '../icons';
 import './SearchField.css';
 
@@ -89,10 +89,8 @@ export function SearchField({
       }}
     >
       {active ? (
-        <button className="search-field__back" aria-label="Закрыть поиск" type="button"
-          onMouseDown={(e) => e.preventDefault()} onClick={dismiss}>
-          <Back aria-hidden="true" />
-        </button>
+        <BackButton className="search-field__back" aria-label="Закрыть поиск"
+          onMouseDown={(e) => e.preventDefault()} onClick={dismiss} />
       ) : <label htmlFor={id} className="search-field__icon">
         <IconSearch aria-hidden="true" />
         <span className="visually-hidden">{placeholder ?? 'Поиск'}</span>
@@ -120,8 +118,7 @@ export function SearchField({
       />
       {onClear && (
         // mousedown не отдаёт фокус кнопке: после очистки можно сразу печатать
-        <button
-          type="button"
+        <Button
           className="search-field__clear"
           disabled={!clearable}
           aria-hidden={!clearable}
@@ -133,7 +130,7 @@ export function SearchField({
           }}
         >
           <IconClose />
-        </button>
+        </Button>
       )}
       {trailing}
     </div>

@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import EyeClosed from '../../assets/icons/solar/eye-closed.svg?react';
 import { Badge } from '../../components/Badge/Badge';
 import { useStoryAuthors } from '../../data/stories';
@@ -27,7 +28,7 @@ export function PullArchive() {
   const unread = archived.filter(chat => chat.unread > 0).length;
 
   return (
-    <button type="button" className="pull-archive chat-list" data-list-size="large" data-no-page-swipe onClick={() => navigate('/archive')}>
+    <Button className="pull-archive chat-list" data-list-size="large" data-no-page-swipe onClick={() => navigate('/archive')}>
       <span className="chat-item chat-item__button">
         <ArchiveIcon />
         <span className="chat-item__body">
@@ -46,6 +47,6 @@ export function PullArchive() {
         </span>
       </span>
       <span className="pull-archive__hide" aria-hidden="true"><EyeClosed />Скрыть</span>
-    </button>
+    </Button>
   );
 }

@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import { useSavePower } from './useSavePower';
 import { useEmojiMatches } from './useEmojiMatches';
 import { Fragment, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
@@ -232,9 +233,8 @@ export function EmojiList({ query, clear, searching, resultsReady, children, ...
   };
 
   const renderTab = ({ id, title, tab }: Section) => (
-    <button
+    <Button
       key={id}
-      type="button"
       role="tab"
       id={keyboardNavigation ? `${uid}-tab-${id}` : undefined}
       aria-controls={keyboardNavigation && !query && (id !== 'recent' || hasRecent || showEmpty) ? `${uid}-panel-${id}` : undefined}
@@ -247,7 +247,7 @@ export function EmojiList({ query, clear, searching, resultsReady, children, ...
       onClick={() => go(id)}
     >
       {tab}
-    </button>
+    </Button>
   );
 
   const capsule = (items: Section[], name: string) => (

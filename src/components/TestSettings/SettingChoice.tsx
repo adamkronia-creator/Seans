@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { IconTestChevronDown } from '../icons';
 import { RowIcon } from '../RowIcon/RowIcon';
@@ -120,9 +121,8 @@ export function SettingChoice<T extends string>({ Icon, label, value, options, d
 
   return (
     <Row Icon={Icon} choice={value} label={label}>
-      <button
+      <Button
         ref={trigger}
-        type="button"
         className="ts-select ts-select--settings"
         aria-label={`${label}: ${selected}`}
         aria-controls={menuId}
@@ -132,12 +132,11 @@ export function SettingChoice<T extends string>({ Icon, label, value, options, d
       >
         <span className="ts-select__value">{selected}</span>
         <IconTestChevronDown className="ts-select__chevron" aria-hidden="true" />
-      </button>
+      </Button>
       <div ref={menuRef} id={menuId} className="blank-answers ts-choice-menu" data-checkmark={checkmark || undefined} role="group" aria-label={label} {...{ popover: 'auto' }}>
         {options.map((option) => (
-          <button
+          <Button
             key={option.value}
-            type="button"
             className="blank-answer"
             aria-pressed={option.value === value}
             onClick={() => {
@@ -150,7 +149,7 @@ export function SettingChoice<T extends string>({ Icon, label, value, options, d
             }}
           >
             {option.label}
-          </button>
+          </Button>
         ))}
       </div>
     </Row>

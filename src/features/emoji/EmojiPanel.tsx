@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import { Component, type ComponentProps } from 'react';
 import { EmojiPanel as Picker } from './Picker';
 
@@ -13,10 +14,10 @@ export class EmojiPanel extends Component<ComponentProps<typeof Picker>, { faile
     return (
       <div className="emoji-panel emoji-panel--error">
         <span role="alert">Не удалось открыть эмодзи</span>
-        <button type="button" className="pack-link" onClick={() => this.setState({ failed: false })}>
+        <Button className="pack-link" onClick={() => this.setState({ failed: false })}>
           Повторить
-        </button>
-        {this.props.onClose && <button type="button" className="pack-link" onClick={this.props.onClose}>Закрыть</button>}
+        </Button>
+        {this.props.onClose && <Button className="pack-link" onClick={this.props.onClose}>Закрыть</Button>}
       </div>
     );
   }

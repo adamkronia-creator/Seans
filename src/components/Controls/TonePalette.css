@@ -1,0 +1,38 @@
+.tone-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-control-sm), 1fr));
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--card-pad);
+}
+
+.tone-swatch {
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  padding: 2px; /* grid:ok — зазор между кружком и кольцом */
+  border: 2px solid transparent;
+  border-radius: var(--radius-full);
+  background: var(--swatch);
+  background-clip: content-box;
+}
+
+.tone-swatch[data-outline] {
+  position: relative;
+}
+
+.tone-swatch[data-outline]::after {
+  position: absolute;
+  inset: 2px; /* grid:ok — граница кружка внутри кольца */
+  border: var(--hairline) solid var(--divider);
+  border-radius: inherit;
+  content: '';
+  pointer-events: none;
+}
+
+.tone-swatch[aria-checked='true'] {
+  border-color: var(--swatch);
+}
+
+.tone-swatch[aria-checked='true'][data-outline] {
+  border-color: var(--border-focus);
+}

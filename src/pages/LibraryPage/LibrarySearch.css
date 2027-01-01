@@ -1,6 +1,6 @@
 /* Белая бумага с лёгким контурным рисунком из экранов заданий. */
 [data-pm] .catalog-library[data-library-search]::before {
-  background: var(--palette-white);
+  background: var(--bg-canvas);
   filter: none;
   inset: 0;
 }
@@ -14,7 +14,7 @@
 }
 
 [data-pm] .catalog-library[data-library-search] .catalog-search .search-field {
-  background: color-mix(in srgb, var(--palette-white) 90%, transparent);
+  background: var(--search-fill);
   outline: var(--hairline) solid transparent;
   box-shadow: none;
   --search-placeholder: var(--text-secondary);

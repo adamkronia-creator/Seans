@@ -1,10 +1,11 @@
+import { BackButton, Button } from '../../components/Controls/Button';
+import { NavigationRow } from '../../components/ScreenHeader/ScreenHeader';
 import { TabBarAction } from '../../components/TabBar/useTabAction';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { ProfileFieldIcon } from '../../components/Profile/FieldIcons';
 import { IconChevronDown, IconChevronUp, IconTrash } from '../../components/ChatParts/ChatIcons';
 import { ProseInput } from '../../components/Prose/ProseInput';
-import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { IconPlusLine } from '../../components/Profile/ProfileIcons';
 import { PhotoPickSheet, RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { Toast } from '../../components/Toast/Toast';
@@ -277,22 +278,20 @@ export function ProfileEditPage() {
   return (
     <section ref={root} className="pe profile-document test-document">
 
-      <header className="nav-row pe__header">
-        <button type="button" className="pe__back" aria-label="Назад" onClick={() => goBack('/')}>
-          <IconBack />
-        </button>
+      <NavigationRow className="pe__header">
+        <BackButton className="pe__back" onClick={() => goBack('/')} />
         <div className="pe__who">
           <h1 className="pe__title" aria-label="Редактирование профиля">
             Редактирование
           </h1>
           <p className="pe__subtitle">{'Автосохранение'}</p>
         </div>
-      </header>
+      </NavigationRow>
 
       <div ref={scroller} className="pe__scroll">
         <section className="pe__card pe__portrait" aria-label="Фото профиля и обложка">
           <ProfilePortrait onPick={setPicking} />
-          <button type="button" className="pe__photo-action" onClick={() => setPicking('avatar')}>Изменить фото</button>
+          <Button className="pe__photo-action" onClick={() => setPicking('avatar')}>Изменить фото</Button>
         </section>
 
         <InfoGroup section="contacts" title="Контактная информация">
@@ -324,27 +323,25 @@ export function ProfileEditPage() {
                     {...plainText}
                     maxLength={60}
                   />
-                  <button
-                    type="button"
+                  <Button
                     className="pe__tool"
                     aria-label={`Поднять поле «${titleOf(field)}» выше`}
                     disabled={i === 0}
                     onClick={() => move(field.id, -1)}
                   >
                     <IconChevronUp />
-                  </button>
-                  <button
-                    type="button"
+                  </Button>
+                  <Button
                     className="pe__tool"
                     aria-label={`Опустить поле «${titleOf(field)}» ниже`}
                     disabled={i === fields.length - 1}
                     onClick={() => move(field.id, 1)}
                   >
                     <IconChevronDown />
-                  </button>
-                  <button type="button" className="pe__tool pe__tool--danger" aria-label={`Удалить поле «${titleOf(field)}»`} onClick={() => askRemove(field)}>
+                  </Button>
+                  <Button className="pe__tool pe__tool--danger" aria-label={`Удалить поле «${titleOf(field)}»`} onClick={() => askRemove(field)}>
                     <IconTrash />
-                  </button>
+                  </Button>
                 </div>
                 <ProseInput
                   className="pe__field-text"
@@ -368,13 +365,13 @@ export function ProfileEditPage() {
             </h2>
           </div>
           <div className="pe__chips">
-            <button type="button" className="pe__chip pe__chip--own" onClick={() => add('')}>
+            <Button className="pe__chip pe__chip--own" onClick={() => add('')}>
               <IconPlusLine />Создать
-            </button>
+            </Button>
             {suggestions.map((label) => (
-              <button key={label} type="button" className="pe__chip" onClick={() => add(label)}>
+              <Button key={label} className="pe__chip" onClick={() => add(label)}>
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
         </section>

@@ -1,8 +1,11 @@
-import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
+import { FileInput } from '../../components/Controls/FileInput';
+import { Button } from '../../components/Controls/Button';
+import { NavigationRow } from '../../components/ScreenHeader/ScreenHeader';
+import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { ProseText } from '../../components/Prose/ProseText';
 import { useOwnStories } from '../../data/stories';
 import { StoryTile, useOwnStoryMedia } from '../../components/Profile/StoryMedia';
-import { useRef, useState, useLayoutEffect, type ChangeEvent, type MouseEvent } from 'react';
+import { useRef, useState, useLayoutEffect, type MouseEvent } from 'react';
 import { ProfileFieldIcon } from '../../components/Profile/FieldIcons';
 import { PhotoViewer } from '../../components/Profile/PhotoViewer';
 import { CollectionCaption } from '../../components/Profile/CollectionCaption';
@@ -11,7 +14,7 @@ import { AlbumNameSheet } from '../../components/Profile/AlbumSheets';
 import { PHOTO_PATHS } from '../../components/Profile/PhotoTabs';
 import { IconAlbum, IconPlusLine, IconImage, IconPencil, IconStories, IconWallpaper } from '../../components/Profile/ProfileIcons';
 import { BackgroundSheet, PhotoPickSheet } from '../../components/Profile/ProfileSheets';
-import { filesOf, uploadPhotos } from '../../components/Profile/upload';
+import { uploadPhotos } from '../../components/Profile/upload';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { IconArchive } from '../../components/FolderMenu/FolderIcons';
 import { IconCopyLine, IconDotsV, IconShare, IconUser } from '../ContactPage/ContactIcons';
@@ -51,9 +54,9 @@ function InfoCard({ id, title, rows, onEdit }: {
         <h2 id={id} className="profile__card-title">
           {title}
         </h2>
-        <button type="button" className="profile__card-button" aria-label={`Редактировать: ${title.toLowerCase()}`} onClick={onEdit}>
+        <Button variant="icon" className="profile__card-button" aria-label={`Редактировать: ${title.toLowerCase()}`} onClick={onEdit}>
           <IconPencil />
-        </button>
+        </Button>
       </header>
       <ul className="profile__fields">
         {rows.map((field) => {
@@ -61,7 +64,7 @@ function InfoCard({ id, title, rows, onEdit }: {
           const value = values[field].trim();
           return (
             <li key={field}>
-              <button type="button" className="profile__field profile__field--icon"
+              <Button className="profile__field profile__field--icon"
                 aria-label={!value ? `Добавить поле «${label}»` : undefined}
                 onClick={(event) => onEdit(event, field)}>
                 <ProfileFieldIcon icon={icon} />
@@ -75,7 +78,7 @@ function InfoCard({ id, title, rows, onEdit }: {
                     </span>
                   </span>
                 )}
-              </button>
+              </Button>
             </li>
           );
         })}
@@ -128,9 +131,9 @@ export function ProfilePage({ handle }: { handle?: string }) {
     if (!requested || requested.toLowerCase() !== nickname(username).toLowerCase()) {
       return (
         <section className="profile">
-          <ChatEmpty scene="search" title="Профиль не найден" text="В демоверсии доступны только данные этого браузера.">
-            <button type="button" className="chat-empty__action" onClick={() => navigate('/profile/')}>Мой профиль</button>
-          </ChatEmpty>
+          <EmptyState variant="chat" scene="search" title="Профиль не найден" text="В демоверсии доступны только данные этого браузера.">
+            <Button variant="link" onClick={() => navigate('/profile/')}>Мой профиль</Button>
+          </EmptyState>
         </section>
       );
     }
@@ -177,8 +180,8 @@ function OwnProfile() {
     navigate('/profile/edit', 'forward', undefined, trigger?.closest<HTMLElement>('.profile__card') ?? trigger);
   };
 
-  const onFiles = async (event: ChangeEvent<HTMLInputElement>) => {
-    await uploadPhotos(filesOf(event), show);
+  const onFiles = async (files: File[]) => {
+    await uploadPhotos(files, show);
   };
 
   const link = () => {
@@ -207,17 +210,15 @@ function OwnProfile() {
 
   const headerButtons = (
     <>
-      <button
-        type="button"
+      <Button variant="icon"
         className="fp__back profile__qr-btn"
         aria-label="QR-код профиля"
         onClick={() => (link() ? setQr(true) : show('Укажите никнейм в профиле'))}
       >
         <IconQr />
-      </button>
+      </Button>
       <div className="profile-bar__name" aria-hidden="true"><strong>{name.trim() || 'Ваше имя'}</strong><span>{headline.trim() || 'В сети'}</span></div>
-      <button
-        type="button"
+      <Button variant="icon"
         className="fp__back profile__menu-btn"
         aria-label="Настройки профиля"
         aria-haspopup="menu"
@@ -225,18 +226,18 @@ function OwnProfile() {
         onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
       >
         <IconDotsV />
-      </button>
+      </Button>
     </>
   );
 
   const personalRow = (field: typeof fields[number]) => (
     <li key={field.id}>
-      <button type="button" className="profile__field" onClick={(e) => edit(field.id, e.currentTarget)}>
+      <Button className="profile__field" onClick={(e) => edit(field.id, e.currentTarget)}>
         <span className="profile__field-label">{field.label.trim() || 'Без названия'}</span>
         <span className={`profile__field-value${field.value.trim() ? '' : ' profile__field-value--empty'}`}>
           <ProseText text={field.value.trim() || 'Не заполнено'} />
         </span>
-      </button>
+      </Button>
     </li>
   );
 
@@ -260,9 +261,9 @@ function OwnProfile() {
           <h2 id="profile-info" className="profile__card-title">
             Личная информация
           </h2>
-          <button type="button" className="profile__card-button" aria-label="Редактировать личную информацию" onClick={(e) => edit(fields[0]?.id ?? 'add', e.currentTarget)}>
+          <Button variant="icon" className="profile__card-button" aria-label="Редактировать личную информацию" onClick={(e) => edit(fields[0]?.id ?? 'add', e.currentTarget)}>
             <IconPencil />
-          </button>
+          </Button>
         </header>
         {fields.length > 0 ? (
           <ul className="profile__fields">
@@ -287,9 +288,9 @@ function OwnProfile() {
           {shown.slice(0, Math.max(0, PHOTOS_SHOWN - uploading)).map((photo, i) => (
             <li key={photo.id}>
               {thumbs[photo.id] ? (
-                <button type="button" className="profile__tile" aria-label={`Фото ${i + 1} из ${photos.length}`} onClick={() => setViewing(photo.id)}>
+                <Button className="profile__tile" aria-label={`Фото ${i + 1} из ${photos.length}`} onClick={() => setViewing(photo.id)}>
                   <LoadingImage src={thumbs[photo.id]} alt="" loading="lazy" decoding="async" />
-                </button>
+                </Button>
               ) : (
                 <Skeleton className="profile__wait" width="100%" height="auto" radius="0" />
               )}
@@ -297,29 +298,29 @@ function OwnProfile() {
           ))}
         </ul>
       ) : (
-        <button type="button" className="profile__drop" onClick={() => input.current?.click()}>
+        <Button className="profile__drop" onClick={() => input.current?.click()}>
           <IconImage />
           <span>Добавьте первое фото</span>
-        </button>
+        </Button>
     ) },
     albums: { key: 'albums', label: 'Альбомы', count: albums.length, add: () => setNewAlbum(true), node: albums.length > 0 ? (
         <ul className="profile__albums">
           {albums.slice(0, ALBUMS_SHOWN).map((album) => (
             <li key={album.id}>
-              <button type="button" className="profile__album" onClick={() => navigate(`/profile/photos/album/${album.id}`)}>
+              <Button className="profile__album" onClick={() => navigate(`/profile/photos/album/${album.id}`)}>
                 <span className="profile__album-cover">
                   <AlbumCover album={album} />
                 </span>
                 <CollectionCaption name={album.name} count={album.photoIds.length} />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
       ) : (
-        <button type="button" className="profile__drop" onClick={() => setNewAlbum(true)}>
+        <Button className="profile__drop" onClick={() => setNewAlbum(true)}>
           <IconAlbum />
           <span>Создайте первый альбом</span>
-        </button>
+        </Button>
     ) },
     stories: { key: 'stories', label: 'Истории', count: stories.length, add: storyMedia.compose, node: recentStories.length > 0 ? (
         <ul className="profile__grid">
@@ -330,17 +331,17 @@ function OwnProfile() {
           ))}
         </ul>
       ) : (
-        <button type="button" className="profile__drop" onClick={storyMedia.compose}>
+        <Button className="profile__drop" onClick={storyMedia.compose}>
           <IconStories />
           <span>Добавьте первую историю</span>
-        </button>
+        </Button>
     ) },
   } as const;
 
   return (
     <section ref={root} className="profile profile-document test-document">
 
-      <header ref={controls} className="nav-row profile-bar">{headerButtons}</header>
+      <NavigationRow ref={controls} className="profile-bar">{headerButtons}</NavigationRow>
       <div className="profile__scroll">
         <div className="profile__top">
           <ProfilePortrait onPick={setPicking} onView={setViewing} onBackground={() => setPickingBackground(true)} />
@@ -351,10 +352,10 @@ function OwnProfile() {
               {name.trim() || 'Ваше имя'}<SpecialistBadge />
             </h1>
             <p className="profile__status">{headline.trim()}</p>
-            <button type="button" className="profile__status-edit" onClick={() => edit('basic-status')}>
+            <Button className="profile__status-edit" onClick={() => edit('basic-status')}>
               <span>{profile.status.trim() || 'Добавить статус'}</span>
               <IconPencil aria-hidden="true" />
-            </button>
+            </Button>
             <ProfileStats photos={photos.length} />
           </div>
         </div>
@@ -363,7 +364,7 @@ function OwnProfile() {
           gallery={[gallery.albums, gallery.photos, gallery.stories]} />
       </div>
 
-      <input ref={input} type="file" accept="image/*" multiple hidden onChange={onFiles} />
+      <FileInput ref={input} accept="image/*" multiple onFiles={onFiles} />
       {toast && <Toast text={toast} />}
       {pickingBackground && <BackgroundSheet onClose={() => setPickingBackground(false)} />}
       {picking && <PhotoPickSheet kind={picking} onClose={() => setPicking(null)} onNote={show} />}

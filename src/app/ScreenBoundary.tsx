@@ -1,3 +1,4 @@
+import { Button } from '../components/Controls/Button';
 import { Component, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { leaveUnavailableScreen } from '../router';
 import type { TabId } from '../components/TabBar/TabBar';
@@ -15,7 +16,7 @@ function Loading({ profile }: { profile: boolean }) {
         {profile && <div className="screen-loading__portrait" aria-hidden="true"><i /><i /><i /></div>}
         {profile ? 'Загрузка профиля…' : 'Загрузка раздела…'}
       </div>
-      <button type="button" onClick={leaveUnavailableScreen}>Назад</button>
+      <Button onClick={leaveUnavailableScreen}>Назад</Button>
     </main>
   );
 }
@@ -27,7 +28,7 @@ export function TabLoading({ tab }: { tab: TabId }) {
   return (
     <main className="app__content screen-loading screen-loading--catalog" data-start-tab={tab}>
       <div className="startup__bar">
-        <button type="button" onClick={leaveUnavailableScreen}>Назад</button>
+        <Button onClick={leaveUnavailableScreen}>Назад</Button>
         <span role="status">{tab === 'tests' ? 'Диагностика' : 'Практика'}</span>
       </div>
       <div className="startup__search" />
@@ -53,8 +54,8 @@ function Failed() {
   return (
     <main className="app__content screen-error">
       <p role="alert">{online ? 'Не удалось открыть раздел' : 'Для первого открытия раздела нужен интернет'}</p>
-      <button type="button" onClick={leaveUnavailableScreen}>Назад</button>
-      {online && <button type="button" onClick={() => location.reload()}>Обновить</button>}
+      <Button onClick={leaveUnavailableScreen}>Назад</Button>
+      {online && <Button onClick={() => location.reload()}>Обновить</Button>}
     </main>
   );
 }

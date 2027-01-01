@@ -39,7 +39,7 @@
   justify-self: end;
 }
 
-:root [data-pm] .nav-row > :is(.fp__back, .pe__back, .chat__action, .test-feed__back, .chats-header__action) {
+:root [data-pm] .nav-row > [data-button='icon'] {
   width: var(--size-touch);
   height: var(--size-touch);
   border: 0;
@@ -48,7 +48,7 @@
   font-size: var(--size-icon-lg);
 }
 
-:root [data-pm] .nav-row > :is(.fp__back, .pe__back, .chat__action, .chats-header__action) svg {
+:root [data-pm] .nav-row > [data-button='icon'] svg {
   width: var(--size-icon-lg);
   height: var(--size-icon-lg);
 }

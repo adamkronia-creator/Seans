@@ -1,8 +1,9 @@
+import { BackButton, Button } from '../../components/Controls/Button';
+import { NavigationRow } from '../../components/ScreenHeader/ScreenHeader';
 import { createPortal } from 'react-dom';
 import { useRef, useState } from 'react';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { Frame } from '../../components/Frame/Frame';
-import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { CollectionNameSheet } from '../../components/Profile/AlbumSheets';
 import { CollectionCaption } from '../../components/Profile/CollectionCaption';
 import { PHOTO_PATHS } from '../../components/Profile/PhotoTabs';
@@ -59,22 +60,21 @@ export function StoryArchive({ folderId, gallery }: { folderId?: string; gallery
   const close = () => setSheet(null);
 
   const header = (
-    <header className="nav-row fp__header">
-      <button type="button" className="fp__back" aria-label="Назад" onClick={back}><IconBack /></button>
+    <NavigationRow className="fp__header">
+      <BackButton className="fp__back" onClick={back} />
       <h1 className="fp__title">{folder?.name ?? (folderId ? 'Папка историй' : 'Фото и альбомы')}</h1>
-      {folder && <button type="button" className="fp__back" aria-label="Настроить папку историй" onClick={() => setSheet('name')}><IconPencil /></button>}
-    </header>
+      {folder && <Button variant="icon" className="fp__back" aria-label="Настроить папку историй" onClick={() => setSheet('name')}><IconPencil /></Button>}
+    </NavigationRow>
   );
 
   const fab = (!folderId || folder) && (
-    <button
-      type="button"
+    <Button
       className="ph__fab"
       aria-label={folder ? 'Истории в папке' : 'Добавить историю'}
       onClick={folder ? () => setSheet('pick') : media.compose}
     >
       <IconPlusLine />
-    </button>
+    </Button>
   );
 
   return (
@@ -84,21 +84,21 @@ export function StoryArchive({ folderId, gallery }: { folderId?: string; gallery
         {!folderId && (
           <ul className="ph__albums" aria-label="Папки историй">
             <li>
-              <button type="button" className="ph__album ph__collection-add" onClick={() => setSheet('new')}>
+              <Button className="ph__album ph__collection-add" onClick={() => setSheet('new')}>
                 <span className="ph__album-cover"><IconPlusLine /></span>
                 <span className="ph__collection-caption">Новая папка</span>
-              </button>
+              </Button>
             </li>
             {folders.map((item) => {
               const cover = stories.find(({ id }) => item.storyIds.includes(id));
               return (
                 <li key={item.id}>
-                  <button type="button" className="ph__album" onClick={() => navigate(folderPath(item.id))}>
+                  <Button className="ph__album" onClick={() => navigate(folderPath(item.id))}>
                     <span className="ph__album-cover" style={cover ? { background: STORY_BACKGROUNDS[cover.bg], color: 'var(--story-ink)' } : undefined}>
                       <IconAlbum />
                     </span>
                     <CollectionCaption name={item.name} count={item.storyIds.length} />
-                  </button>
+                  </Button>
                 </li>
               );
             })}
@@ -112,9 +112,9 @@ export function StoryArchive({ folderId, gallery }: { folderId?: string; gallery
               ))}
             </ul>
           ) : (
-            <button type="button" className="ph__empty" onClick={folder ? () => setSheet('pick') : media.compose}>
+            <Button className="ph__empty" onClick={folder ? () => setSheet('pick') : media.compose}>
               <IconStories /><span>{folder ? 'Добавьте истории в папку' : 'Добавьте первую историю'}</span>
-            </button>
+            </Button>
           )
         )}
       </div>

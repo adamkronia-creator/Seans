@@ -1,5 +1,5 @@
+import { ScreenHeader } from '../../components/ScreenHeader/ScreenHeader';
 import { ProseText } from '../../components/Prose/ProseText';
-import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { IconPin } from '../../components/icons';
 import { useChat } from '../../data/chatStore';
@@ -27,12 +27,7 @@ export function PersonProfilePage({ chatId }: { chatId: string }) {
 
   return (
     <section className="profile person">
-      <header className="nav-row fp__header">
-        <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
-          <IconBackMk />
-        </button>
-        <span className="nav-caption">Профиль</span>
-      </header>
+      <ScreenHeader title="Профиль" onBack={back} />
       <div className="profile__scroll">
         <div className="profile__top">
           <div className="profile__cover">

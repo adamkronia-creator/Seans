@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { materialCover } from '../../utils/materialArt';
 import { useState } from 'react';
 import { Badge } from '../Badge/Badge';
@@ -30,12 +31,12 @@ export function FilterDock({ id, total, noun, canReset, onReset, onShow, onFilte
   return (
     <div id={id} ref={setHost} className="action-dock filter-dock" data-no-swipe="">
       <div className="settings-actions">
-        <button type="button" disabled={!canReset} onClick={onReset}>
+        <Button disabled={!canReset} onClick={onReset}>
           <Restart aria-hidden="true" />Сбросить
-        </button>
-        <button type="button" aria-label={`Показать ${total} ${plural(total, noun)}`} disabled={!total} onClick={onShow}>
+        </Button>
+        <Button aria-label={`Показать ${total} ${plural(total, noun)}`} disabled={!total} onClick={onShow}>
           Показать <Badge count={total} showZero />
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -59,11 +60,11 @@ export function SearchTopics({ catalog, taskCovers }: { catalog: Catalog; taskCo
           const item = (taskCovers && catalog.byId.get(topicCovers[option.id])?.item) || (group.find((entry) => entry.d.facets.domain.length === 1) ?? group[0])?.item;
           if (!item) return null;
           return (
-            <button type="button" className="hub-topic" key={option.id}
+            <Button className="hub-topic" key={option.id}
               onClick={() => toggleOption(catalog.kind, 'domain', option.id)}>
               <img src={materialCover(item) ?? item.icon} alt="" />
               <span>{option.label}</span>
-            </button>
+            </Button>
           );
         })}
       </div>

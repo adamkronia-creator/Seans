@@ -1,9 +1,9 @@
+import { BackButton, Button } from '../../components/Controls/Button';
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { packOrder, updatePacks, usePacks } from '../../data/emojiPacks';
 import { packCategories } from './emojiCategories';
 import { customEmoji, emojiPacks, type EmojiPackId } from '../../data/customEmoji';
 import { Switch } from '../../components/Switch/Switch';
-import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import Close from '../../assets/icons/solar/close.svg?react';
 import { EmojiRenderer } from './EmojiRenderer';
 import '../../pages/FolderPage/FolderPage.css';
@@ -83,9 +83,9 @@ function PackSheet({ id, installed, change, back }: {
           }
         }}>
         <header>
-          <button type="button" className="pack-sheet__handle" aria-expanded={expanded}
+          <Button className="pack-sheet__handle" aria-expanded={expanded}
             aria-label={expanded ? 'Свернуть набор' : 'Развернуть набор'} onClick={() => { if (!moved.current) toggle(); }} />
-          <button type="button" className="pack-icon" aria-label="Закрыть набор" onClick={back}><Close /></button>
+          <Button className="pack-icon" aria-label="Закрыть набор" onClick={back}><Close /></Button>
           <h2>{emojiPacks[id].title}</h2>
           <p>{count(id)}</p>
         </header>
@@ -101,9 +101,9 @@ function PackSheet({ id, installed, change, back }: {
           ))}
         </div>
         <footer>
-          <button type="button" onClick={() => { change(); back(); }}>
+          <Button onClick={() => { change(); back(); }}>
             {installed ? 'Скрыть на панели' : 'Показать на панели'}
-          </button>
+          </Button>
         </footer>
       </div>
     </dialog>
@@ -126,7 +126,7 @@ export function PackManager({ back, detail, open }: ManagerProps) {
     <dialog ref={dialog} className="pack-settings" data-pm aria-label="Наборы эмодзи"
       onCancel={event => { event.preventDefault(); back(); }}>
       <header className="pack-settings__header">
-        <button type="button" className="pack-icon" aria-label="Назад к панели" onClick={back}><Back /></button>
+        <BackButton className="pack-icon" aria-label="Назад к панели" onClick={back} />
         <h1>Эмодзи</h1>
       </header>
       <div className="pack-settings__scroll">
@@ -136,10 +136,10 @@ export function PackManager({ back, detail, open }: ManagerProps) {
             const pack = emojiPacks[id];
             return (
               <div className="pack-row" key={id}>
-                <button type="button" className="pack-row__info" aria-haspopup="dialog" onClick={() => open(id)}>
+                <Button className="pack-row__info" aria-haspopup="dialog" onClick={() => open(id)}>
                   <span className="pack-row__cover" aria-hidden><EmojiRenderer item={pack.items[0]} still /></span>
                   <span className="pack-row__label"><strong>{pack.title}</strong><span>{count(id)}</span></span>
-                </button>
+                </Button>
                 <Switch checked={emoji.includes(id)} label={'Показывать ' + pack.title} onChange={() => toggle(id)} />
               </div>
             );

@@ -220,7 +220,7 @@
   width: var(--space-4);
   height: var(--space-4);
   border-radius: 50%;
-  color: var(--action-primary-text);
+  color: var(--on-accent);
   background: var(--action-primary);
   font: var(--type-meta);
   pointer-events: none;

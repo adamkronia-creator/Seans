@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import { usePreviewTitle } from './useEmojiMatches';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { watchPickerSearch } from './pickerSearch';
@@ -150,15 +151,15 @@ export function EmojiPanel({ onPick, keyboardNavigation = true, onErase, onClose
           // Иначе blur опустит панель под клавиатуру между mousedown и click.
           if (focused && (event.target as Element).closest('button')) event.preventDefault();
         }}>
-        <button type="button" className="pack-icon emoji-panel__settings" aria-haspopup="dialog"
-          aria-label="Настроить эмодзи" onClick={manage}><Settings /></button>
+        <Button className="pack-icon emoji-panel__settings" aria-haspopup="dialog"
+          aria-label="Настроить эмодзи" onClick={manage}><Settings /></Button>
         <PauseArt.Provider value={background || !!hidden || manager || !!preview && !preview.holding}>
           <EmojiList query={query} clear={clear} searching={searching} resultsReady={resultsReady}
             onPick={pick} keyboardNavigation={keyboardNavigation} setPreview={show}>{searchRow}</EmojiList>
         </PauseArt.Provider>
         {(onErase || searching) && <EraseButton key={String(searching)} disabled={searching ? !search : !canErase}
           erase={() => searching ? input.current && eraseQuery(input.current, setSearch) : onErase?.()} />}
-        {onClose && !searching && <button type="button" className="pack-link" onClick={onClose}>Готово</button>}
+        {onClose && !searching && <Button className="pack-link" onClick={onClose}>Готово</Button>}
         {notice && <span className="pack-notice" role="status">Недостаточно места в названии</span>}
       </div>
       {preview && <EmojiPreview key={preview.value} preview={preview} close={back} pick={pick}

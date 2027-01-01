@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { customEmoji, customEmojiPattern, emojiRun } from '../../data/customEmoji';
 import { EmojiRenderer } from '../../features/emoji/EmojiRenderer';
 import { materialCover } from '../../utils/materialArt';
@@ -141,9 +142,9 @@ function FileBlock({ file }: { file: NonNullable<Message['file']> }) {
   };
   return (
     <span className="bubble__file">
-      <button type="button" className="bubble__file-icon" aria-label={`Скачать ${file.name}`} onClick={download}>
+      <Button className="bubble__file-icon" aria-label={`Скачать ${file.name}`} onClick={download}>
         <IconDownloadFile />
-      </button>
+      </Button>
       <span className="bubble__file-text">
         <span className="bubble__file-name">{file.name}</span>
         <span className="bubble__file-size">{fileSize(file.size)}</span>
@@ -170,9 +171,8 @@ function CountReaction({ emoji, n, mine, onToggle }: { emoji: string; n: number;
     digits.current.animate([{ opacity: 0, transform: `translateY(${grew ? 8 : -8}px)` }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)' });
   }, [n]);
   return (
-    <button
+    <Button
       ref={chip}
-      type="button"
       className={`bubble__reaction bubble__reaction--count${mine ? ' bubble__reaction--mine' : ''}`}
       aria-pressed={mine}
       aria-label={`Реакция ${emoji}: ${n}`}
@@ -182,7 +182,7 @@ function CountReaction({ emoji, n, mine, onToggle }: { emoji: string; n: number;
       <span ref={digits} className="bubble__reaction-count">
         {countText(n)}
       </span>
-    </button>
+    </Button>
   );
 }
 
@@ -215,16 +215,15 @@ function Reaction({ message, peerAvatar, onReact, counted }: { message: Message;
       </>
     );
     return (
-      <button
+      <Button
         key={emoji}
-        type="button"
         className={`bubble__reaction${own ? ' bubble__reaction--mine' : ''}`}
         aria-pressed={own}
         aria-label={own ? `Ваша реакция ${emoji}: снять` : `Добавить реакцию ${emoji}`}
         onClick={() => onReact?.(message, own ? null : emoji)}
       >
         {body}
-      </button>
+      </Button>
     );
   };
   return (
@@ -360,8 +359,7 @@ export function MessageBubble({
   );
   const commentsOn = commentCount !== undefined && Boolean(onOpenComments);
   const commentsButton = commentsOn && (
-    <button
-      type="button"
+    <Button
       className="bubble__comments"
       onClick={(e) => {
         e.stopPropagation();
@@ -379,11 +377,10 @@ export function MessageBubble({
       )}
       <span className="bubble__comments-text">{commentCount ? commentsWord(commentCount) : 'Прокомментировать'}</span>
       <IconTestChevron className="bubble__comments-chevron" aria-hidden="true" />
-    </button>
+    </Button>
   );
   const authorFace = authored && showAvatar && (
-    <button
-      type="button"
+    <Button
       className="bubble__avatar"
       aria-label={`Профиль: ${nameOf(message.author!)}`}
       onClick={(e) => {
@@ -392,7 +389,7 @@ export function MessageBubble({
       }}
     >
       <Avatar src={avatarOf(message.author!)} />
-    </button>
+    </Button>
   );
   // Постоянное задание: клиенту ушло правило (сколько записей всего), а у отправленного себе считаются сделанные записи
   const permanent = message.task ? message.taskOptions?.permanent : undefined;
@@ -593,8 +590,7 @@ export function MessageBubble({
         </div>
         <ul className="bubble-buttons">
           <li>
-            <button
-              type="button"
+            <Button
               className="bubble-button"
               onClick={() => {
                 if (permanent && onOpenJournal) return onOpenJournal(message.id);
@@ -610,7 +606,7 @@ export function MessageBubble({
               }}
             >
               {permanent && onOpenJournal ? 'Открыть журнал' : settings ? (isTask ? 'Настройки задания' : 'Настройки теста') : passed ? (message.record ? 'Открыть запись' : 'Посмотреть результат') : 'Пройти'}
-            </button>
+            </Button>
           </li>
         </ul>
       </li>
@@ -636,9 +632,9 @@ export function MessageBubble({
         <ul className="bubble-buttons">
           {message.buttons.map((button) => (
             <li key={button.href}>
-              <button type="button" className="bubble-button" onClick={() => onOpenLink(button.href)}>
+              <Button className="bubble-button" onClick={() => onOpenLink(button.href)}>
                 {button.label}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -682,10 +678,10 @@ export function MessageBubble({
       {authorFace}
       {authorLine}
       {message.replyTo && (
-        <button type="button" className="bubble__quote" onClick={() => replyTarget && onQuoteClick(replyTarget.id)}>
+        <Button className="bubble__quote" onClick={() => replyTarget && onQuoteClick(replyTarget.id)}>
           <span className="bubble__quote-name">{replyTarget ? (replyTarget.from === 'me' ? 'Вы' : chatKind === 'group' && replyTarget.author ? firstNameOf(replyTarget.author) : peerName) : 'Сообщение'}</span>
           <span className="bubble__quote-text">{replyTarget ? replyTarget.text.replace(/\s*\n\s*/g, ' ') || replyTarget.file?.name || (replyTarget.image ? 'Фото' : replyTarget.task ? 'Задание' : 'Тест') : 'Сообщение удалено'}</span>
-        </button>
+        </Button>
       )}
       {message.forwarded && <span className="bubble__fwd">Переслано от {message.forwarded}</span>}
       {message.file && <FileBlock file={message.file} />}

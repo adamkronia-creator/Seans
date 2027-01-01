@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { useId, useSyncExternalStore } from 'react';
 import { getTheme, selectTheme, subscribeTheme, type Theme } from '../../utils/appearance';
 import { IconCheck } from '../Profile/ProfileIcons';
@@ -58,13 +59,13 @@ export function ThemePicker() {
   return (
     <div role="group" aria-label="Тема приложения" className="theme-picker">
       {modes.map(([mode, label]) => (
-        <button key={mode} type="button" aria-pressed={mode === current} onClick={() => selectTheme(mode)}>
+        <Button key={mode} aria-pressed={mode === current} onClick={() => selectTheme(mode)}>
           <span>
             <Landscape mode={mode} />
             {mode === current && <i aria-hidden="true"><IconCheck /></i>}
           </span>
           {label}
-        </button>
+        </Button>
       ))}
     </div>
   );

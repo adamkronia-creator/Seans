@@ -1,3 +1,4 @@
+import { Slider } from '../Controls/Slider';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Frame } from '../Frame/Frame';
 import './CropSheet.css';
@@ -165,7 +166,7 @@ export function CropSheet({ file, title = 'Кадрирование', initial, o
       </div>
       <label className="crop__zoom">
         <span className="crop__zoom-label">Масштаб</span>
-        <input type="range" min={1} max={MAX_ZOOM} step={0.01} value={zoom} aria-label="Масштаб" onChange={(event) => changeZoom(Number(event.target.value))} />
+        <Slider min={1} max={MAX_ZOOM} step={0.01} value={zoom} aria-label="Масштаб" onChange={(event) => changeZoom(Number(event.target.value))} />
       </label>
     </Frame>
   );

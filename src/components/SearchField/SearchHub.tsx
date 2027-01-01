@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { createPortal } from 'react-dom';
 import { useTabVisibility } from '../../utils/floatingRow';
 import { useListMotion } from '../../utils/listMotion';
@@ -12,7 +13,7 @@ import { IconBookmarkMk } from '../ChatItem/ChatIcons';
 import { Badge } from '../Badge/Badge';
 import { chipGreen } from '../Chip/collectionPaint';
 import { Chip } from '../Chip/Chip';
-import { ChatEmpty } from '../EmptyState/ChatEmpty';
+import { EmptyState } from '../EmptyState/EmptyState';
 import './SearchHub.css';
 
 type Scope = 'chats' | 'test' | 'task';
@@ -187,7 +188,7 @@ export function SearchHub({
     setRecent(ids);
   };
   const button = (entry: Entry, shortcut: boolean) => (
-    <button type="button" className={shortcut ? 'hub-shortcut' : 'hub-row'} key={entry.id} data-row={shortcut ? undefined : entry.id}
+    <Button className={shortcut ? 'hub-shortcut' : 'hub-row'} key={entry.id} data-row={shortcut ? undefined : entry.id}
       aria-label={entry.name} aria-description={shortcut && entry.unread ? `Непрочитанных сообщений: ${entry.unread}` : entry.note}
       onClick={(event) => onOpen(entry.id, event.currentTarget)}>
       {shortcut ? (
@@ -204,7 +205,7 @@ export function SearchHub({
           <span className="hub-caption"><strong>{entry.name}</strong>{entry.note && <span>{entry.note}</span>}</span>
         </>
       )}
-    </button>
+    </Button>
   );
 
   const results = (id = 'all', page?: SearchPage) => {
@@ -245,7 +246,7 @@ export function SearchHub({
                 {recentMode ? 'Недавние' : resultsLabel}
                 {!recentMode && <Badge count={rows.length} variant="neutral" showZero />}
               </h2>
-              {recentMode && !selected && visits.length > 0 && <button type="button" className="hub-clear" onClick={() => updateRecent([])}>Очистить</button>}
+              {recentMode && !selected && visits.length > 0 && <Button className="hub-clear" onClick={() => updateRecent([])}>Очистить</Button>}
             </div>
           )}
           {!recentMode && !emptySearch && notice}
@@ -259,7 +260,7 @@ export function SearchHub({
                 select: () => selectRecent(entry.id),
               } : undefined)
             : button(entry, false))}</ResultRows> : (
-            <ChatEmpty scene="search" title={recentMode ? emptyRecent?.title ?? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
+            <EmptyState variant="chat" scene="search" title={recentMode ? emptyRecent?.title ?? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
               text={hint} />
           )}
         </div>

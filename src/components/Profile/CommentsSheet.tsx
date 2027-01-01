@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { ProseText } from '../Prose/ProseText';
 import { useState } from 'react';
 import { addComment, removeComment, useProfile } from '../../data/profile';
@@ -31,9 +32,9 @@ export function CommentsSheet({ photoId, onClose }: { photoId: string; onClose: 
                   <p className="pf-comment__text"><ProseText text={c.text} /></p>
                   <p className="pf-comment__time">{timeOf(c.at)}</p>
                 </div>
-                <button type="button" className="pf-comment__remove" aria-label="Удалить комментарий" onClick={() => removeComment(photoId, c.id)}>
+                <Button className="pf-comment__remove" aria-label="Удалить комментарий" onClick={() => removeComment(photoId, c.id)}>
                   <IconClose />
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

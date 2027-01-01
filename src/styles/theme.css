@@ -1,28 +1,349 @@
+/* Явная схема защищает от автоматического перекрашивания браузером. */
+html {
+  color-scheme: only light;
+}
+
 /*
- * Слой оформления поверх компонентов («тихий кабинет»): подключается после них, поэтому здесь можно менять облик
- * сразу у многих экранов, не трогая каждый файл. Здесь же — всё, что общее для приложения целиком.
+ * Цветовые роли мессенджера «Сеанс» используют общую палитру из tokens.css.
+ * Скругление --radius-full задаётся внутри [data-pm].
  */
 
-/* ——— Выделение, курсор и системные элементы в цвет приложения ——— */
 :root {
-  accent-color: var(--color-accent);
+  --bg-canvas: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
+  --bg-bar: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 5%, var(--palette-white)) 88%, transparent);
+  --bg-field: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));
+  --bg-raised: var(--palette-white);
+  --loading-placeholder: color-mix(in srgb, var(--text-secondary) 13%, var(--palette-white));
+  --bg-subtle: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));
+  --bg-scrim: color-mix(in srgb, var(--palette-black) 40%, transparent);
+  --text-primary: var(--palette-black);
+  --story-ink: #10233b;
+  --icon-action: var(--palette-black); /* значки кнопок шапок (поиск, назад, меню): чёрные, не --text-primary */
+  --text-secondary: color-mix(in srgb, var(--palette-black) 71%, var(--palette-white));
+  --text-link: var(--palette-blue);
+  --text-inverse: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
+  --border-subtle: color-mix(in srgb, var(--palette-black) 10%, var(--palette-white));
+  --border-focus: var(--palette-blue);
+  --action-primary: var(--palette-action-blue);
+  --action-primary-text: var(--palette-white);
+  --action-secondary: color-mix(in srgb, var(--palette-blue) 10%, var(--palette-white));
+  --action-secondary-text: var(--palette-blue-pressed);
+  /* Выбранные фильтры, сборники и папки. */
+  --picked-fill: #e0f8ed;
+  --picked-ink: #05734d;
+  --picked-badge: linear-gradient(155deg, #22d577, #00ae70 90%);
+  --error-text: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
+  --chat-unread-text: var(--palette-white);
+  --shadow-lg: 0 2px 6px color-mix(in srgb, var(--palette-black) 8%, transparent), 0 12px 32px -4px color-mix(in srgb, var(--palette-black) 16%, transparent);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--palette-black) 5%, var(--palette-white)), 0 0 0 4px var(--palette-action-blue);
 }
 
-::selection {
-  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+[data-pm] {
+  --bg-canvas: var(--palette-white);
+  --bg-bar: var(--palette-white);
+  --controls-fill: color-mix(in srgb, var(--bg-field) 80%, transparent);
+  --controls-outline: var(--hairline) solid transparent;
+  --controls-outline-offset: calc(var(--hairline) * -1);
+  --controls-blur: blur(var(--space-2));
+  --bg-subtle: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
+  /* Разделители следуют цвету текста: тёмный текст — тёмные линии, белый — белые */
+  --divider: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 30%, transparent);
+  --text-icon: color-mix(in srgb, var(--palette-black) 61%, var(--palette-white)); /* значки поиска и уведомлений, неактивные значки нижней панели, плашка дня (темнее макета: на стекле над цветным фоном #99a2ad не читается) */
+  --text-chip: color-mix(in srgb, var(--palette-black) 61%, var(--palette-white)); /* подпись невыбранного чипса (по той же причине темнее #a0a9b3) */
+  /* Для мелких ссылок на светлом стекле используется более тёмный оттенок синего. */
+  --text-link: var(--palette-blue-pressed);
+  --focus-ring: 0 0 0 2px var(--palette-white), 0 0 0 4px var(--palette-blue);
+  /* Градиент для «Архивов», «Избранного» и выбранного чипса */
+  --grad-circle: var(--accent-gradient-circle);
+  --grad-chip-active: var(--accent-gradient-chip);
 }
 
-input,
-textarea,
-[contenteditable] {
-  caret-color: var(--color-accent);
+[data-pm] {
+  --glass: color-mix(in srgb, var(--palette-white) 55%, transparent); /* нажатая строка */
+  --glass-fill: color-mix(in srgb, var(--palette-white) 34%, transparent);
+  --glass-icon-disc: color-mix(in srgb, var(--palette-white) 70%, transparent); /* круг под значком строки на карточке: светлее карточки, как стеклянные кнопки */
+  --glass-fill-panel: color-mix(in srgb, var(--palette-white) 42%, transparent);
+  --glass-solid: color-mix(in srgb, var(--palette-white) 92%, transparent);
+  --glass-border: transparent;
+  --glass-filter: blur(var(--space-4)) saturate(1.8);
+  --glass-filter-panel: blur(var(--space-6)) saturate(2);
+  /* синее стекло: выбранный чипс и круги «Избранное» и «Архивы» */
+  --glass-chip-active: var(--accent-gradient-chip);
+  --glass-border-blue: transparent;
+  /* Фон по умолчанию — картинка рассвета; своя картинка пользователя — :root[data-bg='custom'] ниже */
+  --scene: url('../assets/bg-default.webp') center / cover no-repeat, color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
+  --glass-fill-header: color-mix(in srgb, var(--palette-white) 62%, transparent);
+  /* Нижние окна: лёгкое стекло плотнее капсул (0,42), но заметно прозрачнее прежних 0,66; слой выше — светлее (плитки), кромка света сверху,
+     линии тонкие. Размеры — layout.css, правила — sheet.css */
+  --sheet-fill: color-mix(in srgb, var(--palette-white) 58%, transparent);
+  --sheet-sheen: color-mix(in srgb, var(--palette-white) 34%, transparent); /* верх листа светлее: свет падает сверху */
+  --sheet-rim: transparent;
+  --sheet-scrim: color-mix(in srgb, var(--palette-black) 20%, transparent);
+  --sheet-tile: color-mix(in srgb, var(--palette-white) 60%, transparent);
+  --sheet-tile-press: color-mix(in srgb, var(--palette-white) 90%, transparent);
+  --sheet-tile-strong: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 8%, transparent);
+  --sheet-line: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 14%, transparent);
+  --sheet-outline: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 30%, transparent); /* контур поля ввода: заметнее разделителя, но мягче контура на странице */
+  --sheet-danger: color-mix(in srgb, var(--palette-red) 12%, transparent);
+  --sheet-danger-text: var(--error-text);
+  --sheet-off: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 6%, transparent);
+  --sheet-off-text: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 32%, transparent);
+  --glass-strong: color-mix(in srgb, var(--palette-white) 78%, transparent); /* плотное стекло: плашка дня, меню сообщения */
+  --glass-menu: color-mix(in srgb, var(--palette-white) 72%, transparent); /* панель эмодзи */
+  --glass-tab: color-mix(in srgb, var(--palette-white) 55%, transparent); /* выбранный раздел нижней панели */
+  --body-bg: var(--palette-white); /* под приложением */
+  --glass-thread: color-mix(in srgb, var(--palette-white) 60%, transparent); /* линия времени */
+  /* Пузыри чата: входящие — белое стекло, исходящие — синий градиент акцента (от action-primary к action-primary-pressed, белая подпись держит 3,6–5,5:1) */
+  --glass-bubble-in: color-mix(in srgb, var(--palette-white) 78%, transparent);
+  /* Карточки внутри вкладок чата (тесты, сведения, заметки, события): белое стекло плотнее панелей, без размытия — позади гладкий фон */
+  --glass-card: color-mix(in srgb, var(--palette-white) 62%, transparent);
+  --glass-bubble-out-from: var(--accent-gradient-from);
+  --glass-bubble-out-to: var(--accent-gradient-to);
 }
 
-
-/* Время, даты, счётчики и числа в таблицах: цифры одной ширины, колонки не «дышат» */
-.chat-item__time,
-.bubble__meta,
-.badge {
-  font-variant-numeric: tabular-nums;
+[data-pm] {
+  --dock-action-edge: var(--palette-white);
+  --drop-fill: color-mix(in srgb, var(--action-primary) 8%, var(--palette-white));
+  --tab-active: var(--accent-gradient-circle);
+  --reaction-ink: var(--color-accent);
+  --search-fill: color-mix(in srgb, var(--palette-white) 90%, transparent);
+  --on-accent: var(--action-primary-text);
+  --action-fill: var(--palette-white);
+  --action-ink: color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
+  --action-icon: var(--palette-blue);
+  --action-disabled: color-mix(in srgb, var(--palette-black) 45%, var(--palette-white));
+  --answer-fill: var(--palette-white);
+  --answer-checked: var(--answer-fill);
+  --history-track: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 18%, transparent);
+  --cover-filter: none;
+  --wave-mix: 30%;
+  --wave-paper: var(--palette-white);
+  --veil: linear-gradient(rgb(255 255 255 / 60%), rgb(255 255 255 / 60%));
+  --chat-pattern: rgb(57 116 163 / 10%);
+  --chat-surface:
+    radial-gradient(ellipse at 0% 40%, #d7f3ef, transparent 70%),
+    radial-gradient(ellipse at 100% 100%, #e8e3fc, transparent 70%),
+    #dcedff;
 }
 
+:root :is(.chat-wallpaper, .picker-wallpaper) {
+  --glass-bubble-in: #fff;
+}
+
+.test-wallpaper {
+  --paper-pattern-ink: var(--line);
+  --paper-pattern-opacity: .10;
+  --paper-wash:
+    radial-gradient(ellipse at 0% 38%, var(--wash-a), transparent 72%),
+    radial-gradient(ellipse at 100% 95%, var(--wash-b), transparent 72%),
+    var(--wash-c);
+}
+
+/* Общая панель разделов. */
+.test-feed__links {
+  --surface-edge: var(--surface-edge-light);
+  --section-paper: #fff;
+  --section-pale: #eef2f8;
+  --section-muted: #52657e;
+  --section-accent: #1866d9;
+}
+
+[data-pm] {
+  --author-0: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
+  --author-1: color-mix(in srgb, var(--palette-orange) 61%, var(--palette-black));
+  --author-2: color-mix(in srgb, var(--palette-slate) 82%, var(--palette-black));
+  --author-3: color-mix(in srgb, var(--palette-green) 63%, var(--palette-black));
+  --author-4: color-mix(in srgb, var(--palette-teal) 66%, var(--palette-black));
+  --author-5: color-mix(in srgb, var(--palette-blue) 75%, var(--palette-black));
+  --author-6: color-mix(in srgb, var(--palette-magenta) 71%, var(--palette-black));
+}
+
+:root[data-ink='dark'] .sheet-overlay[data-pm] {
+  --sheet-scrim: color-mix(in srgb, var(--palette-black) 32%, transparent);
+  --sheet-secondary-text: var(--palette-blue-pressed);
+  --sheet-primary: linear-gradient(112deg, var(--palette-action-blue), var(--palette-blue-pressed));
+  --sheet-danger: color-mix(in srgb, var(--palette-red) 11%, var(--palette-white));
+  --sheet-danger-text: color-mix(in srgb, var(--palette-red) 68%, var(--palette-black));
+  --sheet-off: var(--bg-subtle);
+  --sheet-off-text: var(--text-icon);
+}
+
+/* Светлые чернила — ночная палитра. Выбор обоев и геометрия экрана от неё не зависят. */
+:root[data-ink='light'] {
+  --surface-edge: var(--surface-edge-night);
+  --night-canvas: #0e1622;
+  --night-card: #182537;
+  --night-bar: var(--night-card);
+  --night-field: #233348;
+  --loading-placeholder: var(--night-field);
+  --night-line: rgb(191 214 245 / 16%);
+  --night-text: #edf3fd;
+  --night-secondary: #b2c2da;
+  --night-blue: #79baff;
+  --body-bg: #080e17;
+  --color-bg-desk: var(--body-bg);
+  --color-bg-app: var(--night-canvas);
+  --color-bg-panel: var(--night-bar);
+  --color-bg-row: var(--night-card);
+  --color-bg-fill: var(--night-field);
+  --color-bg-row-pressed: #2b3d56;
+  --color-text-primary: var(--night-text);
+  --color-text-secondary: var(--night-secondary);
+  --color-text-caption: var(--night-secondary);
+  --color-text-placeholder: #a4b7cf;
+  --color-border: var(--night-line);
+  --color-stroke: var(--night-line);
+  --color-divider: var(--night-line);
+  --color-orange-text: #ffbe77;
+  --color-red-text: #ff9299;
+  --palette-blue-pressed: #91c9ff;
+  --action-secondary: #203d60;
+  --action-secondary-text: var(--night-blue);
+  --picked-fill: #144e47;
+  --picked-ink: #83f1cc;
+  --accent-gradient-from: #2073cf;
+  --accent-gradient-to: #3561d9;
+  --active-ring-color: var(--night-line);
+  --shadow-lg: 0 4px 24px #02091652;
+  --shadow-floating-action: 0 1px 4px #02091652, 0 4px 20px #02091666;
+}
+
+:root[data-ink='light'],
+:root[data-ink='light'] [data-pm] {
+  --bg-canvas: var(--night-canvas);
+  --bg-bar: var(--night-bar);
+  --bg-raised: var(--night-card);
+  --bg-subtle: var(--night-field);
+  --bg-field: var(--night-field);
+  --border-subtle: var(--night-line);
+  --divider: var(--night-line);
+  --text-primary: var(--night-text);
+  --text-secondary: var(--night-secondary);
+  --text-chip: var(--text-secondary);
+  --text-icon: #a4b9d5;
+  --icon-action: var(--text-primary);
+  --dock-icon-color: var(--text-icon);
+  --action-primary: var(--night-blue);
+  --color-accent: var(--night-blue);
+  --text-link: var(--night-blue);
+  --error-text: #ff9299;
+  --border-focus: var(--night-blue);
+  --focus-ring: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--night-blue);
+}
+
+:root[data-ink='light'] [data-pm] {
+  --controls-fill: rgb(32 47 67 / 94%);
+  --color-bg-fill-strong: #485c77;
+  --color-bg-panel: var(--bg-raised);
+  --glass: rgb(159 199 255 / 13%);
+  --glass-fill: var(--bg-subtle);
+  --glass-fill-panel: var(--bg-bar);
+  --glass-fill-header: var(--bg-bar);
+  --glass-solid: var(--bg-raised);
+  --glass-icon-disc: var(--bg-subtle);
+  --glass-card: var(--bg-raised);
+  --glass-bubble-in: var(--bg-raised);
+  --glass-strong: #24354c;
+  --glass-menu: #1d2b40;
+  --glass-thread: #465e7d;
+  --glass-tab: var(--action-secondary);
+  --glass-shadow-panel: 0 2px 12px #02091630;
+
+  --sheet-fill: #111d2d;
+  --sheet-sheen: rgb(180 204 255 / 4%);
+  --sheet-scrim: rgb(0 5 13 / 56%);
+  --sheet-tile: #1c2b40;
+  --sheet-tile-strong: #293d57;
+  --sheet-tile-press: #314863;
+  --sheet-line: var(--night-line);
+  --sheet-outline: #58708e;
+  --sheet-danger: #502738;
+  --sheet-danger-text: var(--error-text);
+  --sheet-off: #213044;
+  --sheet-off-text: #8193ae;
+}
+
+/* Фото остаётся под вуалью, даже если пользователь выбрал очень светлый фон. */
+:root[data-ink='light'] [data-pm] {
+  --veil: linear-gradient(rgb(10 20 36 / 83%), rgb(9 17 31 / 88%));
+}
+
+:root[data-ink='light'] [data-pm] {
+  --dock-action-edge: #487bd6;
+  --drop-fill: var(--action-secondary);
+  --tab-active: var(--text-link);
+  --reaction-ink: var(--night-bar);
+  --search-fill: var(--bg-field);
+  --on-accent: var(--night-canvas);
+  --action-fill: var(--bg-field);
+  --action-ink: var(--text-primary);
+  --action-icon: var(--text-link);
+  --action-disabled: var(--sheet-off-text);
+  --answer-fill: var(--bg-subtle);
+  --answer-checked: var(--action-secondary);
+  --history-track: var(--bg-subtle);
+  --cover-filter: brightness(.82);
+  --wave-mix: 23%;
+  --wave-paper: var(--bg-field);
+  --chat-pattern: rgb(160 209 255 / 7%);
+  --chat-surface:
+    radial-gradient(ellipse at 0% 40%, #123941, transparent 70%),
+    radial-gradient(ellipse at 100% 100%, #262448, transparent 70%),
+    #102138;
+}
+
+:root[data-ink='light'] :is(.chat-wallpaper, .picker-wallpaper) {
+  --glass-bubble-in: #2a4057;
+  --glass-card: var(--glass-bubble-in);
+  --glass-strong: #263b51;
+}
+
+:root[data-ink='light'] .chat:has(.chat-wallpaper) {
+  --bg-bar: var(--night-field);
+}
+
+:root[data-ink='light'] .test-wallpaper {
+  --paper-pattern-ink: var(--wash-a);
+  --paper-pattern-opacity: .06;
+  --paper-wash:
+    radial-gradient(ellipse at 0% 38%, color-mix(in srgb, var(--line) 42%, #101a28), transparent 72%),
+    radial-gradient(ellipse at 100% 95%, color-mix(in srgb, var(--wash-b) 16%, #121528), transparent 72%),
+    #111f2e;
+}
+
+:root[data-ink='light'] [data-pm] {
+  --author-0: var(--palette-mix-salmon);
+  --author-1: var(--palette-mix-apricot);
+  --author-2: var(--palette-mix-lilac-mist);
+  --author-3: var(--palette-mix-pistachio);
+  --author-4: var(--palette-mix-sea-glass);
+  --author-5: var(--palette-mix-ice);
+  --author-6: var(--palette-mix-blossom);
+}
+
+:root[data-ink='light'] [data-pm] .ct .ct__scroll {
+  --ct-haze: color-mix(in srgb, var(--palette-black) 92%, transparent);
+}
+
+:root[data-ink='light'] .prefs {
+  --prefs-page: var(--bg-canvas);
+}
+
+:root[data-ink='light'] .test-feed__links {
+  --surface-edge: var(--surface-edge-night);
+  --section-paper: #19273b;
+  --section-pale: #25364d;
+  --section-muted: #b1c2db;
+  --section-accent: #8bc4ff;
+}
+
+html[data-ink='light'] {
+  color-scheme: only dark;
+}
+
+/* Своя картинка пользователя (data-bg='custom' ставит utils/appearance.ts) */
+:root[data-bg='custom'] [data-pm] {
+  --scene: var(--user-bg) center / cover no-repeat, color-mix(in srgb, var(--palette-blue) 10%, var(--palette-white));
+  --chat-surface: transparent;
+  --chat-pattern: transparent;
+}

@@ -1,10 +1,13 @@
+import { FileInput } from '../Controls/FileInput';
+import { Button } from '../Controls/Button';
+import { ScreenHeader } from '../ScreenHeader/ScreenHeader';
 import { guardBack } from '../../router';
 import { useBackHandler } from '../../utils/backHandler';
 import { insertEmojiAtCursor } from '../../utils/insertEmoji';
 import { RowIcon } from '../RowIcon/RowIcon';
-import { ChatEmpty } from '../EmptyState/ChatEmpty';
+import { EmptyState } from '../EmptyState/EmptyState';
 import { DockHandle } from '../TabBar/DockHandle';
-import { Children, useEffect, useRef, useState, type ChangeEvent, type ComponentType, type ReactNode, type RefObject, type SVGProps } from 'react';
+import { Children, useEffect, useRef, useState, type ComponentType, type ReactNode, type RefObject, type SVGProps } from 'react';
 import { LineInput } from '../LineInput/LineInput';
 import { createPortal } from 'react-dom';
 import { CATEGORIES } from '../../data/chats';
@@ -16,14 +19,13 @@ import { CropSheet } from '../CropSheet/CropSheet';
 import { plainText } from '../../utils/plainText';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { Avatar } from '../Avatar/Avatar';
-import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
 import { ProseInput } from '../Prose/ProseInput';
 import { Frame } from '../Frame/Frame';
 import { IconEmoji } from '../icons';
 import { EmojiPanel } from '../../features/emoji/EmojiPanel';
 import { IconCamera, IconCheck } from '../Profile/ProfileIcons';
 import { SearchField } from '../SearchField/SearchField';
-import '../Switch/Switch.css';
+import { Switch } from '../Switch/Switch';
 import { Toast } from '../Toast/Toast';
 import { IconCameraAdd, IconChevron, IconCloseLine, IconGalleryAdd } from './GroupIcons';
 import '../../pages/FolderPage/FolderPage.css';
@@ -59,23 +61,14 @@ export function SubPage({ backdrop, title, subtitle, onBack, action, footer, swi
   return (
     <section className={`fp gu-page${footer ? '' : ' gu-page--bare'}${className ? ` ${className}` : ''}`}>
       {backdrop}
-      <header className="nav-row fp__header">
-        <button type="button" className="fp__back" aria-label="Назад" onClick={onBack}>
-          <IconBackMk />
-        </button>
-        <div className="fp__who">
-          <h1 className="fp__title">{title}</h1>
-          {subtitle && <p className="fp__subtitle">{subtitle}</p>}
-        </div>
-        {action}
-      </header>
+      <ScreenHeader title={title} subtitle={subtitle} onBack={onBack} action={action} />
       <div className="fp__scroll">{children}</div>
       {footer && (
         <div className="fp__footer">
           <DockHandle standalone="messages" />
-          <button type="button" className="fp__done gu-done" disabled={footer.disabled} onClick={footer.onClick}>
+          <Button className="fp__done gu-done" disabled={footer.disabled} onClick={footer.onClick}>
             {footer.label}
-          </button>
+          </Button>
         </div>
       )}
       {toast && <Toast text={toast} />}
@@ -86,9 +79,9 @@ export function SubPage({ backdrop, title, subtitle, onBack, action, footer, swi
 /** Кнопка справа в шапке */
 export function HeaderButton({ label, onClick, children, expanded }: { label: string; onClick: (e: React.MouseEvent<HTMLButtonElement>) => void; children: ReactNode; expanded?: boolean }) {
   return (
-    <button type="button" className="fp__back" aria-label={label} aria-haspopup={expanded === undefined ? undefined : 'menu'} aria-expanded={expanded} onClick={onClick}>
+    <Button variant="icon" className="fp__back" aria-label={label} aria-haspopup={expanded === undefined ? undefined : 'menu'} aria-expanded={expanded} onClick={onClick}>
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -177,9 +170,9 @@ export function Row({ icon, lead, avatarSize, title, note, value, end, chevron, 
     </>
   );
   return onClick ? (
-    <button type="button" className={cls} data-row={rowId} data-list-size={avatarSize} role={role} aria-checked={role ? Boolean(checked) : undefined} aria-label={ariaLabel} disabled={disabled} onClick={onClick}>
+    <Button className={cls} data-row={rowId} data-list-size={avatarSize} role={role} aria-checked={role ? Boolean(checked) : undefined} aria-label={ariaLabel} disabled={disabled} onClick={onClick}>
       {body}
-    </button>
+    </Button>
   ) : (
     <div className={cls} data-row={rowId} data-list-size={avatarSize}>
       {body}
@@ -200,14 +193,13 @@ interface SwitchRowProps {
 /** Строка с переключателем: нажатие на любую её часть меняет значение */
 export function SwitchRow({ icon, symbol, title, note, checked, onChange, disabled }: SwitchRowProps) {
   return (
-    <button type="button" role="switch" aria-checked={checked} disabled={disabled} className={`gu-row gu-row--tall gu-row--switch${icon ? '' : ' gu-row--switch-plain'}`} onClick={() => onChange(!checked)}>
+    <Switch checked={checked} disabled={disabled} onChange={onChange} className={`gu-row gu-row--tall gu-row--switch${icon ? '' : ' gu-row--switch-plain'}`}>
       {icon && <RowIcon name={symbol ?? 'user'} className="gu-row__icon" value={checked}>{icon}</RowIcon>}
       <span className="gu-row__text">
         <span className="gu-row__title">{title}</span>
         {note && <span className="gu-row__note">{note}</span>}
       </span>
-      <span className={`switch${checked ? ' switch--on' : ''}`} aria-hidden="true" />
-    </button>
+    </Switch>
   );
 }
 
@@ -303,10 +295,10 @@ export function ChosenChips({ ids, onRemove, none = 'Выберите людей
     <div ref={listRef} className="gu-chosen">
       {ids.length === 0 && <p className="gu-chosen__none">{none}</p>}
       {ids.map((id) => (
-        <button key={id} data-row={listRef ? id : undefined} type="button" className="gu-chosen__chip" aria-label={`Убрать: ${nameOf(id)}`} onClick={() => onRemove(id)}>
+        <Button key={id} data-row={listRef ? id : undefined} className="gu-chosen__chip" aria-label={`Убрать: ${nameOf(id)}`} onClick={() => onRemove(id)}>
           <PersonAvatar id={id} size={32} />
           <span className="gu-chosen__name">{firstNameOf(id)}</span>
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -344,7 +336,7 @@ interface ContactListProps {
 /** Контакты карточками по папкам записной книжки */
 export function ContactList({ contacts, chosen, onPick, none = 'Контактов пока нет.', query }: ContactListProps) {
   const shown = matchContacts(contacts, query);
-  if (!shown.length && query.trim()) return <ChatEmpty scene="search" title="Никого не нашли" />;
+  if (!shown.length && query.trim()) return <EmptyState variant="chat" scene="search" title="Никого не нашли" />;
   if (shown.length === 0) {
     return (
       <section className="fp__card" aria-label="Контакты">
@@ -477,8 +469,7 @@ export function Field({ label, value, onChange, placeholder, max, multiline, aut
               </span>
             )}
             {emoji && !multiline && (
-              <button
-                type="button"
+              <Button
                 className="fp__emoji"
                 aria-label="Эмодзи"
                 aria-expanded={emojiOpen}
@@ -489,7 +480,7 @@ export function Field({ label, value, onChange, placeholder, max, multiline, aut
                 }}
               >
                 <IconEmoji />
-              </button>
+              </Button>
             )}
           </span>
         </label>
@@ -521,10 +512,7 @@ export function PhotoField({ value, name, seed, onChange, say }: PhotoFieldProps
   const [choosing, setChoosing] = useState(false);
   const [cropping, setCropping] = useState<File | null>(null);
   const profile = useProfile();
-  const pick = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
+  const pick = ([file]: File[]) => {
     setChoosing(false);
     setCropping(file);
   };
@@ -540,7 +528,7 @@ export function PhotoField({ value, name, seed, onChange, say }: PhotoFieldProps
   return (
     <div className="gu-photo">
       <div className="gu-photo__frame">
-        <button type="button" className="gu-photo__button" aria-label={value ? 'Изменить фото' : 'Добавить фото'} onClick={() => (value ? setAsking(true) : setChoosing(true))}>
+        <Button className="gu-photo__button" aria-label={value ? 'Изменить фото' : 'Добавить фото'} onClick={() => (value ? setAsking(true) : setChoosing(true))}>
           {preview ? (
             <img className="gu-photo__img" src={preview} alt="" />
           ) : (
@@ -548,7 +536,7 @@ export function PhotoField({ value, name, seed, onChange, say }: PhotoFieldProps
               <IconCameraAdd />
             </span>
           )}
-        </button>
+        </Button>
         {/* У готовой картинки камера — значок в углу: по центру она закрывала бы инициалы */}
         {preview && (
           <span className="gu-photo__badge" aria-hidden="true">
@@ -556,28 +544,27 @@ export function PhotoField({ value, name, seed, onChange, say }: PhotoFieldProps
           </span>
         )}
       </div>
-      <input ref={input} type="file" accept="image/*" hidden onChange={pick} />
-      <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={pick} />
+      <FileInput ref={input} accept="image/*" onFiles={pick} />
+      <FileInput ref={camera} accept="image/*" capture="environment" onFiles={pick} />
       {cropping && <CropSheet file={cropping} onCancel={() => setCropping(null)} onError={() => { setCropping(null); say('Не удалось открыть файл: выберите фото в формате JPG, PNG или WebP'); }} onDone={(file) => void cropped(file)} />}
       {choosing && (
         <Frame title="Выберите фотографию" onClose={() => setChoosing(false)}>
           <ul className="gu-gallery">
             <li>
-              <button type="button" className="gu-gallery__tile gu-gallery__tile--camera" aria-label="Сделать снимок" onClick={() => camera.current?.click()}>
+              <Button className="gu-gallery__tile gu-gallery__tile--camera" aria-label="Сделать снимок" onClick={() => camera.current?.click()}>
                 <IconCamera />
-              </button>
+              </Button>
             </li>
             <li>
-              <button type="button" className="gu-gallery__tile gu-gallery__tile--files" onClick={() => input.current?.click()}>
+              <Button className="gu-gallery__tile gu-gallery__tile--files" onClick={() => input.current?.click()}>
                 <IconGalleryAdd />
                 <span>Из файлов</span>
-              </button>
+              </Button>
             </li>
             {profile.photos.map((photo, i) =>
               profile.thumbs[photo.id] ? (
                 <li key={photo.id}>
-                  <button
-                    type="button"
+                  <Button
                     className="gu-gallery__tile"
                     aria-label={`Фото ${i + 1}`}
                     onClick={() => {
@@ -586,7 +573,7 @@ export function PhotoField({ value, name, seed, onChange, say }: PhotoFieldProps
                     }}
                   >
                     <img src={profile.thumbs[photo.id]} alt="" />
-                  </button>
+                  </Button>
                 </li>
               ) : null,
             )}
@@ -631,9 +618,8 @@ export function ActionSheet({ title, subtitle, actions, onClose, cancel = 'От�
     >
       <div className="gu-list">
         {actions.map(({ key, label, note, Icon, danger, run, checked }) => (
-          <button
+          <Button
             key={key}
-            type="button"
             className={`gu-row${danger ? ' gu-row--danger' : ''}${note ? ' gu-row--tall' : ''}`}
             role={checked === undefined ? undefined : 'radio'}
             aria-checked={checked}
@@ -652,7 +638,7 @@ export function ActionSheet({ title, subtitle, actions, onClose, cancel = 'От�
               {note && <span className="gu-row__note">{note}</span>}
             </span>
             {checked !== undefined && <RadioDot on={checked} />}
-          </button>
+          </Button>
         ))}
       </div>
     </Frame>

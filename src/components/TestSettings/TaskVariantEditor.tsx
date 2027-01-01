@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type FormEvent, type MouseEvent } from 'react';
 import { richParagraphs, syncParagraphStart } from '../../utils/paragraphs';
 import { readProse } from '../Prose/ProseInput';
@@ -161,8 +162,8 @@ export function TaskVariantEditor({ title, fields, onSave, onClose, renderPanel,
   const action = (
     <div className="task-variant__controls" style={{ '--variant-control-count': 2 } as React.CSSProperties}>
       <div className="task-variant__control-layer task-variant__control-layer--visible">
-        <button type="button" disabled={Boolean(closing)} className="composer__emoji" aria-label="Отменить правку блока" onClick={() => close(initial.example)}><IconClose aria-hidden="true" /></button>
-        <button type="submit" disabled={Boolean(closing)} className="composer__emoji task-variant__save" aria-label="Сохранить блок"><IconCheck aria-hidden="true" /></button>
+        <Button disabled={Boolean(closing)} className="composer__emoji" aria-label="Отменить правку блока" onClick={() => close(initial.example)}><IconClose aria-hidden="true" /></Button>
+        <Button type="submit" disabled={Boolean(closing)} className="composer__emoji task-variant__save" aria-label="Сохранить блок"><IconCheck aria-hidden="true" /></Button>
       </div>
     </div>
   );

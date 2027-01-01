@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import { useState } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Frame, FrameTextField } from '../../components/Frame/Frame';
@@ -78,9 +79,9 @@ export function ProfileFeed({ kind, active }: { kind: Feed; active: boolean }) {
               <strong>{profile.name.trim() || 'Ваше имя'}</strong>
               {entry.id === 'example' ? 'Пример' : 'На этом устройстве'}
             </div>
-            <button type="button" className="profile__card-button" aria-label={edit} onClick={() => setDraft(entry)}>
+            <Button variant="icon" className="profile__card-button" aria-label={edit} onClick={() => setDraft(entry)}>
               <IconPencil />
-            </button>
+            </Button>
           </header>
           {!article && entry.id === 'example' && <img src={dawn} alt="" />}
           {article && <h2>{entry.title}</h2>}
@@ -106,7 +107,7 @@ export function ProfileFeed({ kind, active }: { kind: Feed; active: boolean }) {
           <FrameTextField label="Текст" value={draft.text} rows={5} maxLength={article ? 20000 : 4000}
             onChange={text => setDraft({ ...draft, text })} placeholder={article ? 'Текст статьи' : 'Что нового?'} />
           <p className="sheet__message">{error ? 'Не удалось сохранить изменения. Проверьте свободное место.' : 'Запись сохранится только в этом браузере.'}</p>
-          {draft.id && <button type="button" className="sheet__card pf-remove" onClick={() => setDeleting(true)}>{remove}</button>}
+          {draft.id && <Button className="sheet__card pf-remove" onClick={() => setDeleting(true)}>{remove}</Button>}
         </Frame>
       ))}
     </>

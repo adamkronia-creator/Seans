@@ -1,4 +1,5 @@
-import { ChatEmpty } from '../EmptyState/ChatEmpty';
+import { Button } from '../Controls/Button';
+import { EmptyState } from '../EmptyState/EmptyState';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useChats } from '../../data/chatStore';
@@ -58,7 +59,7 @@ export function ForwardSheet({ onSend, onClose, messageCount = 1, media = false 
           <h1 className="visually-hidden">Переслать</h1>
           <div className="chats-header__top">
             <SearchField inline inputRef={search} value={query} onChange={setQuery} placeholder="Кому переслать" />
-            <button type="button" className="chats-header__cancel" onClick={onClose}>Отмена</button>
+            <Button className="chats-header__cancel" onClick={onClose}>Отмена</Button>
           </div>
         </header>
         <div className="messages__list">
@@ -71,14 +72,14 @@ export function ForwardSheet({ onSend, onClose, messageCount = 1, media = false 
               <ChatItem key={chat.id} chat={chat} onClick={() => toggle(chat.id)} selected={recipients.includes(chat.id)} />
             ))}
           </ul>
-          {chats.length === 0 && <ChatEmpty scene="search" title="Ничего не найдено" />}
+          {chats.length === 0 && <EmptyState variant="chat" scene="search" title="Ничего не найдено" />}
         </div>
         {recipients.length > 0 && (
           <div className="fwd-page__bar">
-            <button type="button" className="fwd-page__send" onClick={() => onSend(recipients)}>
+            <Button className="fwd-page__send" onClick={() => onSend(recipients)}>
               Отправить
               <Badge count={recipients.length} variant="inverse" />
-            </button>
+            </Button>
           </div>
         )}
       </section>

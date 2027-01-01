@@ -3,7 +3,7 @@ import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from '
 import { Badge } from '../Badge/Badge';
 import { chipGreen } from '../Chip/collectionPaint';
 import { Chip } from '../Chip/Chip';
-import { ChatEmpty } from '../EmptyState/ChatEmpty';
+import { EmptyState } from '../EmptyState/EmptyState';
 import { SwipePager } from '../SwipePager/SwipePager';
 import { ChatActivityCard } from './ChatActivityCard';
 import { findClientResult } from '../../data/clientResults';
@@ -65,7 +65,7 @@ function CompletedList({ items, empty, renderCard }: {
   renderCard: (item: PsyTest) => ReactNode;
 }) {
   if (items.length === 0) {
-    return <div className="chat-empty-scroll"><ChatEmpty scene={empty.kind} title={empty.title} text={empty.text} /></div>;
+    return <div className="chat-empty-scroll"><EmptyState variant="chat" scene={empty.kind} title={empty.title} text={empty.text} /></div>;
   }
   return (
     <div className="chat-tests">
@@ -114,14 +114,14 @@ function ChatActivityList({ empty, items, renderCard }: {
   }, [hasItems, moveStatusPill]);
 
   if (!hasItems) {
-    return <div className="chat-empty-scroll"><ChatEmpty scene={empty.kind} title={empty.title} text={empty.text} /></div>;
+    return <div className="chat-empty-scroll"><EmptyState variant="chat" scene={empty.kind} title={empty.title} text={empty.text} /></div>;
   }
 
   const pages = sections.map(({ status, items, empty }) => ({
     key: status,
     node: (
       <div className="chat-tests__status-page">
-        {items.length === 0 ? <ChatEmpty scene={isTest ? 'test' : 'task'} title={empty} /> : (
+        {items.length === 0 ? <EmptyState variant="chat" scene={isTest ? 'test' : 'task'} title={empty} /> : (
           <ul className="chat-tests__catalog catalog-cards">{items.map(renderCard)}</ul>
         )}
       </div>

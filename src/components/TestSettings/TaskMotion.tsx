@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { feedback } from './usePassSwipe';
 import { Collapse } from '../Collapse/Collapse';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
@@ -115,10 +116,10 @@ function TimedThought({ value, children }: { value: string; children: ReactNode 
     setEditing(false);
     setUntil(deadline());
   }}>
-    {folded && <button className="thought-pill" type="button" onClick={() => {
+    {folded && <Button className="thought-pill" onClick={() => {
       setEditing(true);
       requestAnimationFrame(() => wrap.current?.querySelector<HTMLElement>('.prose-editor')?.focus());
-    }}>До {label} · Открыть запись</button>}
+    }}>До {label} · Открыть запись</Button>}
     <Collapse open={!folded}>{children}</Collapse>
   </div>;
 }

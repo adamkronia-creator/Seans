@@ -1,3 +1,5 @@
+import { Button } from '../../components/Controls/Button';
+import { InviteActions } from '../../components/GroupUi/InviteActions';
 import { StoryComposer, StoryViewer } from '../../components/Stories/Stories';
 import { useStoryAuthors } from '../../data/stories';
 import { Avatar } from '../../components/Avatar/Avatar';
@@ -17,8 +19,7 @@ import '../../components/TestSettings/TestDocument.css';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Frame, FrameLineField } from '../../components/Frame/Frame';
 import { Card, ChosenChips, CONTACT_HINTS, ContactList, Field, groupContacts, matchContacts, PhotoField, RadioDot, Row, SubPage } from '../../components/GroupUi/GroupUi';
-import { IconDotsV, IconShareLine } from '../../components/GroupUi/GroupIcons';
-import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
+import { IconDotsV } from '../../components/GroupUi/GroupIcons';
 import '../../components/TestSettings/TestSettings.css';
 import '../../components/TestSettings/TestSettings.pm.css';
 import { SearchField } from '../../components/SearchField/SearchField';
@@ -118,10 +119,10 @@ function ContactRows({ ids, label, chosen, onPick }: {
         return (
           <li key={id} className={`chat-item${checked ? ' chat-item--selected' : ''}`}>
             {onPick ? (
-              <button type="button" className="chat-item__button" role={chosen ? 'checkbox' : undefined}
+              <Button className="chat-item__button" role={chosen ? 'checkbox' : undefined}
                 aria-label={chosen ? name : undefined} aria-checked={checked} onClick={() => onPick(id)}>
                 {content}
-              </button>
+              </Button>
             ) : <div className="chat-item__button">{content}</div>}
           </li>
         );
@@ -437,20 +438,11 @@ function ChannelType() {
           <div className="gu-invite">
             <div className="gu-invite__box">
               <span className="gu-invite__url">{shortUrl(link)}</span>
-              <button type="button" className="gu-invite__more" aria-label="Сбросить ссылку" onClick={() => { patchDraft({ inviteCode: newCode() }); say('Ссылка сброшена'); }}>
+              <Button variant="icon" className="gu-invite__more" aria-label="Сбросить ссылку" onClick={() => { patchDraft({ inviteCode: newCode() }); say('Ссылка сброшена'); }}>
                 <IconDotsV />
-              </button>
+              </Button>
             </div>
-            <div className="gu-invite__btns">
-              <button type="button" className="gu-invite__btn" onClick={copy}>
-                <CopyIcon />
-                Скопировать
-              </button>
-              <button type="button" className="gu-invite__btn" onClick={share}>
-                <IconShareLine />
-                Поделиться
-              </button>
-            </div>
+            <InviteActions onCopy={copy} onShare={share} />
           </div>
         </Card>
       )}

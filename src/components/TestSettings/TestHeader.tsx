@@ -1,10 +1,11 @@
+import { BackButton, Button } from '../Controls/Button';
+import { NavigationRow } from '../ScreenHeader/ScreenHeader';
 import { materialAvatar } from '../../utils/materialArt';
 import { Avatar } from '../Avatar/Avatar';
 import IconDocument from '../../assets/icons/solar/document-text.svg?react';
 import { reducedMotion } from '../../utils/swipe';
 import { RollingValue } from './RollingValue';
 import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
-import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import './TaskHeader.css';
 import './TestSettingsFeed.css';
 import { FavoriteButton } from '../LibraryCard/FavoriteButton';
@@ -62,19 +63,17 @@ export function TestHeader({ test, kind = 'test', status, shortName, onBack, cli
   const hidden = Boolean(client?.blind);
   const title = hidden ? (client?.title ?? BLIND_FALLBACK_TITLE) : test.title;
   const trailing = actions ?? (progress ? (
-    <button type="button" className="task-pass-header__steps" aria-haspopup="dialog"
+    <Button className="task-pass-header__steps" aria-haspopup="dialog"
       aria-label={`${kind === 'task' ? 'Все шаги' : 'Все вопросы'}. ${progress.at} из ${progress.total}`} onClick={progress.onOpen}>
       <span><RollingValue value={progress.at} format={String} /> / {progress.total}</span>
-    </button>
+    </Button>
   ) : !client && (
     <FavoriteButton title={title} favorite={favorite} onToggle={() => toggle(test.id)} />
   ));
 
   return (
-    <header ref={barRef} className="nav-row test-feed__bar" aria-label={title}>
-      <button type="button" className="test-feed__back task-pass-header__back" aria-label="Назад" disabled={!onBack} onClick={onBack}>
-        <IconBack aria-hidden="true" />
-      </button>
+    <NavigationRow ref={barRef} className="test-feed__bar" aria-label={title}>
+      <BackButton className="test-feed__back task-pass-header__back" disabled={!onBack} onClick={onBack} />
       <div className="material-heading">
         {hidden ? <Avatar icon={<IconDocument aria-hidden="true" />} /> : <Avatar src={materialAvatar(test)} />}
         <div className="material-heading__copy">
@@ -89,6 +88,6 @@ export function TestHeader({ test, kind = 'test', status, shortName, onBack, cli
           <span ref={fill} data-active={progress.answered > 0 || undefined} className="test-progress-fill" style={{ width: `${progress.answered / Math.max(progress.total, 1) * 100}%` }}><i /></span>
         </div>
       )}
-    </header>
+    </NavigationRow>
   );
 }

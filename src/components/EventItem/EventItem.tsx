@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import type { AppEvent } from '../../data/events';
 import { Avatar } from '../Avatar/Avatar';
 import '../ChatItem/ChatItem.css';
@@ -26,9 +27,9 @@ export function EventItem({ event, onClick }: EventItemProps) {
   return (
     <li className="chat-item">
       {event.link ? (
-        <button type="button" className="chat-item__button" onClick={() => onClick?.(event)}>
+        <Button className="chat-item__button" onClick={() => onClick?.(event)}>
           {content}
-        </button>
+        </Button>
       ) : (
         <div className="chat-item__button">{content}</div>
       )}

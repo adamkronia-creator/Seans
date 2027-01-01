@@ -1,0 +1,83 @@
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:where(button:disabled) { cursor: default; }
+:where([data-button='icon']) {
+  display: grid;
+  place-items: center;
+  width: var(--size-touch);
+  height: var(--size-touch);
+}
+
+[data-button='link'] {
+  min-height: var(--size-touch);
+  margin-block-start: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--glass-card);
+  color: var(--text-link);
+  font: var(--type-label);
+}
+
+[data-button='link'][data-pressed] {
+  background: var(--glass-strong);
+}
+
+[data-pm] button:is([data-button='primary'], [data-button='secondary'], [data-button='danger']) {
+  min-width: 0;
+  height: auto;
+  min-height: var(--sheet-action-height, var(--size-touch));
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--sheet-tile);
+  color: var(--sheet-secondary-text, var(--action-secondary-text));
+  font: var(--type-button);
+  white-space: normal;
+  text-wrap: balance;
+}
+
+[data-pm] button:is([data-button='primary'], [data-button='secondary'], [data-button='danger'])[data-pressed] {
+  background: var(--sheet-tile-press);
+}
+
+/* Одно основное действие в ряду. */
+[data-pm] button[data-button='primary'] {
+  background: var(--sheet-primary, var(--accent-gradient));
+  color: var(--action-primary-text);
+}
+
+[data-pm] button[data-button='primary'][data-pressed] {
+  background: var(--sheet-primary, var(--accent-gradient));
+  filter: brightness(0.92);
+}
+
+/* Удаление — тональная кнопка цвета ошибки: сплошную терракоту хранит срочная помощь */
+[data-pm] button[data-button='danger'] {
+  background: var(--sheet-danger);
+  color: var(--sheet-danger-text);
+}
+
+[data-pm] button[data-button='danger'][data-pressed] {
+  background: var(--sheet-danger);
+  filter: brightness(0.94);
+}
+
+/* Недоступная: тихая плитка, не светлая плашка */
+[data-pm] button:is([data-button='primary'], [data-button='secondary'], [data-button='danger']):disabled {
+  background: var(--sheet-off);
+  color: var(--sheet-off-text);
+  opacity: 1;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pm] button[data-button='primary'][data-pressed],
+  [data-pm] button[data-button='danger'][data-pressed] {
+    filter: none;
+  }
+}

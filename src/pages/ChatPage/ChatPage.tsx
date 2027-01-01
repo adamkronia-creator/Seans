@@ -1,9 +1,10 @@
+import { BackButton, Button } from '../../components/Controls/Button';
+import { NavigationRow } from '../../components/ScreenHeader/ScreenHeader';
 import { CaseFeed } from '../../components/ChatCase/CaseFeed';
 import { prepareRemoval } from './removeMotion';
 import { createAttachmentUrl, hasDialogSaveError, retryDialogSave, takeMatch, useDialogSaveError } from '../../data/chatSession';
 import { Frame } from '../../components/Frame/Frame';
 import { ActionSheet } from '../../components/GroupUi/GroupUi';
-import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { prepareReaction } from './reactionMotion';
 import { useChatHistory } from './useChatHistory';
 import { chatDayLabel } from '../../data/groupFormat';
@@ -33,7 +34,6 @@ import { MessageInput } from '../../components/MessageInput/MessageInput';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { IconChevronDown, IconChevronUp, IconCopy, IconForward, IconReply, IconTrash } from '../../components/ChatParts/ChatIcons';
 import IconUnpermanent from '../../assets/icons/solar/close-circle.svg?react';
-import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { deleteMessages, ensureContactChat, forwardMessage, markRead, sendMessage, setBlockedMany, setMessagePinned, setMessageReaction, setMutedMany, setOpenChat, updateMessage, useChat, useChats, useMessages, useTyping } from '../../data/chatStore';
 import type { PsyTest } from '../../data/tests';
@@ -603,8 +603,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     composerBar = (
       <div className="composer__select" role="toolbar" aria-label="Действия с выбранными сообщениями">
         {/* «Ответить» остаётся в разметке и сворачивается, когда выбрано несколько: «Переслать» плавно занимает его место */}
-        <button
-          type="button"
+        <Button
           className="composer__bar composer__bar--primary composer__bar--reply"
           data-hidden={replyOne ? undefined : ''}
           aria-hidden={replyOne ? undefined : true}
@@ -617,22 +616,22 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
         >
           <IconReply />
           Ответить
-        </button>
-        <button type="button" className="composer__bar composer__bar--primary" disabled={!canForwardMany} onClick={() => setForwarding(chosen)}>
+        </Button>
+        <Button className="composer__bar composer__bar--primary" disabled={!canForwardMany} onClick={() => setForwarding(chosen)}>
           <IconForward />
           Переслать
-        </button>
+        </Button>
       </div>
     );
   } else if (chat.blocked) {
-    composerBar = <button type="button" className="composer__bar" onClick={() => setBlockedMany([chatId], false)}>Разблокировать</button>;
+    composerBar = <Button className="composer__bar" onClick={() => setBlockedMany([chatId], false)}>Разблокировать</Button>;
   } else if (info && !writer) {
     composerBar =
       kind === 'channel' ? (
-        <button type="button" className="composer__bar" onClick={toggleMute}>
+        <Button className="composer__bar" onClick={toggleMute}>
           {chat.muted ? <IconBellLine /> : <IconBellOffLine />}
           {chat.muted ? 'Включить звук' : 'Отключить звук'}
-        </button>
+        </Button>
       ) : (
         <p className="composer__bar composer__bar--note" role="status">
           {myMember(info)?.silenced ? 'Администратор запретил вам писать' : 'Писать здесь могут только администраторы'}
@@ -659,7 +658,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
           if (e.target.matches('[data-mid]:focus-visible')) setFocusedMessage(e.target.dataset.mid);
         }}>
           {groups.length === 0 && (
-            <ChatEmpty
+            <EmptyState variant="chat"
               scene="message"
               onGreet={!chat.favorites && !kind && writer ? () => greetingRef.current?.() : undefined}
               title="Пока нет сообщений"
@@ -741,24 +740,24 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
         </div>
 
         {returnTo && !searchOpen && (
-          <button type="button" className="chat__down chat__return" data-shown="" aria-label="Вернуться к месту чтения" onClick={returnTo}>
+          <Button className="chat__down chat__return" data-shown="" aria-label="Вернуться к месту чтения" onClick={returnTo}>
             <IconReply />
-          </button>
+          </Button>
         )}
         {/* Кнопка всегда в разметке: появляется и прячется плавно (data-shown), скрытая не берёт фокус и касания */}
-        <button type="button" className="chat__down" data-shown={showDown || unseen > 0 ? '' : undefined} aria-label="К последним сообщениям" onClick={() => scrollToBottom(true)}>
+        <Button className="chat__down" data-shown={showDown || unseen > 0 ? '' : undefined} aria-label="К последним сообщениям" onClick={() => scrollToBottom(true)}>
           <IconChevronDown />
           {unseen > 0 && <span className="chat__down-badge">{unseen}</span>}
-        </button>
+        </Button>
       </div>
 
       {saveFailed && (
         <div className="chat__save-error" role="alert">
           <span>Не всё сохранено. Не обновляйте страницу.</span>
-          <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => {
+          <Button onMouseDown={e => e.preventDefault()} onClick={() => {
             retryDialogSave(chatId);
             say(hasDialogSaveError(chatId) ? 'Не удалось сохранить. Проверьте доступ и свободное место в браузере' : 'Сохранено в этой вкладке');
-          }}>Повторить</button>
+          }}>Повторить</Button>
         </div>
       )}
       <MessageInput
@@ -852,17 +851,14 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       <header className="chat__header">
         {selecting ? (
           <div key="select" className="chat__top chat__select">
-            <button type="button" className="chat__action" aria-label="Отменить выбор" onClick={cancelSelect}>
-              <IconBack />
-            </button>
+            <BackButton className="chat__action" aria-label="Отменить выбор" onClick={cancelSelect} />
             <h1 className="chat__select-title" aria-live="polite">
               Выбрано <Badge count={cards ? (selected?.length ?? 0) : chosen.length} />
             </h1>
             {!caseOpen && <div className="chat__select-actions">
               {listing ? (
                 section === 'tasks' && (
-                  <button
-                    type="button"
+                  <Button variant="icon"
                     className="chat__action"
                     aria-label="Снять постоянное"
                     disabled={pickedPermanent.length === 0}
@@ -873,21 +869,21 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                     }}
                   >
                     <IconUnpermanent />
-                  </button>
+                  </Button>
                 )
               ) : (
-                <button type="button" className="chat__action" aria-label="Копировать" disabled={!canCopyMany} onClick={copyMany}>
+                <Button variant="icon" className="chat__action" aria-label="Копировать" disabled={!canCopyMany} onClick={copyMany}>
                   <IconCopy />
-                </button>
+                </Button>
               )}
               {!cards && (
-                <button type="button" className="chat__action" aria-label="Переслать" disabled={!canForwardMany} onClick={() => setForwarding(chosen)}>
+                <Button variant="icon" className="chat__action" aria-label="Переслать" disabled={!canForwardMany} onClick={() => setForwarding(chosen)}>
                   <IconForward />
-                </button>
+                </Button>
               )}
-              <button type="button" className="chat__action" aria-label="Удалить" disabled={!canRemoveMany} onClick={() => setRemoving(selected)}>
+              <Button variant="icon" className="chat__action" aria-label="Удалить" disabled={!canRemoveMany} onClick={() => setRemoving(selected)}>
                 <IconTrash />
-              </button>
+              </Button>
             </div>}
           </div>
         ) : searchOpen && section === 'messages' ? (
@@ -907,33 +903,29 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                 }
               }}
             />
-            {!q && <button type="button" className="chat__action" disabled={!groups.length} aria-label="Выбрать дату" onClick={() => setDates(true)}>
+            {!q && <Button variant="icon" className="chat__action" disabled={!groups.length} aria-label="Выбрать дату" onClick={() => setDates(true)}>
               <IconCalendarMk />
-            </button>}
-            {q && <><button
-              type="button"
+            </Button>}
+            {q && <><Button variant="icon"
               className="chat__action chat__action--small"
               aria-label="Предыдущее совпадение"
               disabled={!matches.length}
               onClick={() => moveMatch(1)}
             >
               <IconChevronUp />
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button variant="icon"
               className="chat__action chat__action--small"
               aria-label="Следующее совпадение"
               disabled={!matches.length}
               onClick={() => moveMatch(-1)}
             >
               <IconChevronDown />
-            </button></>}
+            </Button></>}
           </div>
         ) : (
-          <div key="top" className="nav-row chat__top">
-            <button type="button" className="chat__action" aria-label="Назад" onClick={() => goBack()}>
-              <IconBack />
-            </button>
+          <NavigationRow as="div" key="top" className="chat__top">
+            <BackButton className="chat__action" onClick={() => goBack()} />
             {/* Фото и имя открывают профиль собеседника (у «Избранного» профиля нет) */}
             {chat.favorites ? (
               <div className="chat__peer">
@@ -944,8 +936,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                 </div>
               </div>
             ) : (
-              <button
-                type="button"
+              <Button
                 className="chat__peer"
                 aria-label={info ? `${kind === 'channel' ? 'О канале' : 'Об общем чате'}: ${chat.name}` : `Профиль: ${chat.name}`}
                 onClick={(e) => info ? navigate(`/chat/${chatId}/g`) : openContact(chatId, e.currentTarget)}
@@ -955,10 +946,9 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                   <h1 className="chat__name">{chat.name}</h1>
                   <p className={`chat__status${section === 'messages' && typing ? ' chat__status--typing' : ''}`}>{subtitle}</p>
                 </div>
-              </button>
+              </Button>
             )}
-            <button
-              type="button"
+            <Button variant="icon"
               className="chat__action"
               aria-label="Меню чата"
               aria-haspopup="dialog"
@@ -969,24 +959,24 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
               }}
             >
               <IconMenuMk />
-            </button>
-          </div>
+            </Button>
+          </NavigationRow>
         )}
         <Collapse open={pinShown} className="chat__pin-slot">
           {pins.length > 0 && (
             <div className="chat__pin">
-              <button type="button" className="chat__pin-main" onClick={showPin}>
+              <Button className="chat__pin-main" onClick={showPin}>
                 <span key={`title${pinNow}`} className="chat__pin-title">
                   {pins.length > 1 ? `Закреплённое сообщение #${pinNow + 1}` : 'Закреплённое сообщение'}
                 </span>
                 <span key={`text${pinNow}`} className="chat__pin-text">
                   {pinPreview(pins[pinNow])}
                 </span>
-              </button>
+              </Button>
               {canPin(info) && (
-                <button type="button" className="chat__pin-off" aria-label="Открепить" onClick={() => setMessagePinned(chatId, pins[pinNow].id, false)}>
+                <Button className="chat__pin-off" aria-label="Открепить" onClick={() => setMessagePinned(chatId, pins[pinNow].id, false)}>
                   <IconPinned />
-                </button>
+                </Button>
               )}
             </div>
           )}

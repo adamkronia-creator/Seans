@@ -20,13 +20,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.bg-sheet__range {
-  width: 100%;
-  height: var(--size-touch);
-  margin: 0;
-  accent-color: var(--action-primary);
-}
-
 .bg-sheet__note {
   margin: 0;
   color: var(--text-secondary);

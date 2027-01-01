@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import type { CatalogLayout } from '../../data/sectionSettings';
 
 const layouts = [
@@ -13,9 +14,9 @@ export function CatalogLayoutSwitch({ layout, onLayout }: {
   return (
     <div className="prefs-layout prefs-choices" role="group" aria-label="Формат отображения">
       {layouts.map(([id, label]) => (
-        <button key={id} type="button" aria-pressed={layout === id} onClick={() => onLayout(id)}>
+        <Button key={id} aria-pressed={layout === id} onClick={() => onLayout(id)}>
           {label}
-        </button>
+        </Button>
       ))}
     </div>
   );

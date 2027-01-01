@@ -1,3 +1,4 @@
+import { Radio } from '../Controls/Radio';
 import { ripple } from './TestMotion';
 import { usePanelMotion } from './DocumentMotion';
 import { RollingValue } from './RollingValue';
@@ -77,9 +78,7 @@ function WaveScale({ name, labels, answer, locked, onChoose }: { name: string; l
     <div className="wave-scale" role="radiogroup" aria-label="Какое утверждение ближе">
       {labels.map((label, j) => (
         <label key={j} className={`blank-scale__item wave-scale__zone wave-scale__zone--${WAVE_TONES[j]}${answer === j ? ' wave-scale__zone--on' : ''}${locked ? ' blank-answer--locked' : ''}`}>
-          <input
-            type="radio"
-            className="blank-answer__input"
+          <Radio marker={false}
             name={name}
             checked={answer === j}
             disabled={locked}
@@ -121,15 +120,12 @@ export function BlankQuestionBody({ data, index, answer, locked, waves, numbered
           {q.answers.map((text, j) => (
             <li key={j}>
               <label className={`blank-scale__item${locked ? ' blank-answer--locked' : ''}`}>
-                <input
-                  type="radio"
-                  className="blank-answer__input"
+                <Radio
                   name={`blank-q${index}`}
                   checked={answer === j}
                   disabled={locked}
                   onChange={() => onChoose(j)}
                 />
-                <span className="blank-answer__radio" aria-hidden="true" />
                 <span className="blank-scale__value">{text}</span>
               </label>
             </li>
@@ -147,15 +143,12 @@ export function BlankQuestionBody({ data, index, answer, locked, waves, numbered
         {q.answers.map((text, j) => (
           <li key={j}>
             <label className={`blank-answer${locked ? ' blank-answer--locked' : ''}`}>
-              <input
-                type="radio"
-                className="blank-answer__input"
+              <Radio
                 name={`blank-q${index}`}
                 checked={answer === j}
                 disabled={locked}
                 onChange={() => onChoose(j)}
               />
-              <span className="blank-answer__radio" aria-hidden="true" />
               <span className="blank-answer__text">{numbered === false ? text : `${j + 1}. ${text}`}</span>
             </label>
           </li>

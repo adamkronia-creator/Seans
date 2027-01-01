@@ -1,6 +1,6 @@
+import { BackButton } from '../../components/Controls/Button';
 import { useEffect, type ReactNode } from 'react';
 import { guardBack } from '../../router';
-import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { SearchField } from '../../components/SearchField/SearchField';
 import { ChatsHeader } from '../MessagesPage/ChatsHeader';
 import './ArchivePage.css';
@@ -25,9 +25,7 @@ export function ChatListLayout({ title, subtitle, placeholder, query, onChange, 
         heading={title}
         status={subtitle}
         leading={
-          <button type="button" className="chats-header__action" aria-label="Назад" onClick={onBack}>
-            <IconBack />
-          </button>
+          <BackButton className="chats-header__action" onClick={onBack} />
         }
         aside={false}
         inlineSearch={null}

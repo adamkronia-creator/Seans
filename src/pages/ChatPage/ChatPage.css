@@ -223,28 +223,12 @@
 }
 
 /* Узор лежит под лентой и не перерисовывается при прокрутке. Свои фотографии оставляем без узора. */
-:root:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper) {
+:is(.chat-wallpaper, .picker-wallpaper) {
   isolation: isolate;
-  --chat-pattern: rgb(57 116 163 / 10%);
-  --glass-bubble-in: #fff;
-  background:
-    radial-gradient(ellipse at 0% 40%, #d7f3ef, transparent 70%),
-    radial-gradient(ellipse at 100% 100%, #e8e3fc, transparent 70%),
-    #dcedff;
+  background: var(--chat-surface);
 }
 
-:root[data-ink='light']:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper) {
-  --chat-pattern: rgb(160 209 255 / 7%);
-  --glass-bubble-in: #2a4057;
-  --glass-card: var(--glass-bubble-in);
-  --glass-strong: #263b51;
-  background:
-    radial-gradient(ellipse at 0% 40%, #123941, transparent 70%),
-    radial-gradient(ellipse at 100% 100%, #262448, transparent 70%),
-    #102138;
-}
-
-:root:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper)::before {
+:is(.chat-wallpaper, .picker-wallpaper)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -255,17 +239,12 @@
   pointer-events: none;
 }
 
-/* Над градиентом обе панели берут один тон, достаточно светлый и у краёв обоев. */
-:root[data-ink='light']:not([data-bg='custom']) .chat:has(.chat-wallpaper) {
-  --bg-bar: var(--night-field);
-}
-
-:root:not([data-bg='custom']) .chat:has(.chat-wallpaper) {
+:root .chat:has(.chat-wallpaper) {
   --glass-fill-header: var(--bg-bar);
   --glass-fill-panel: var(--bg-bar);
 }
 
-:root:not([data-bg='custom']) .chat-wallpaper .composer-wrap:not(.composer-wrap--dock) .composer:not(.composer--bar) {
+:root .chat-wallpaper .composer-wrap:not(.composer-wrap--dock) .composer:not(.composer--bar) {
   background: var(--bg-bar);
 }
 
@@ -732,7 +711,7 @@
 
 .bubble--out .bubble__reaction--mine {
   background: var(--palette-white);
-  color: var(--color-accent);
+  color: var(--reaction-ink);
 }
 
 .bubble__reaction-emoji {
@@ -878,26 +857,6 @@
 /* ——— Группы и каналы ——— */
 
 /* Цвета имён авторов: семь оттенков, как в Telegram; на светлом стекле темнее, на тёмном (белый текст приложения) светлее */
-[data-pm] {
-  --author-0: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
-  --author-1: color-mix(in srgb, var(--palette-orange) 61%, var(--palette-black));
-  --author-2: color-mix(in srgb, var(--palette-slate) 82%, var(--palette-black));
-  --author-3: color-mix(in srgb, var(--palette-green) 63%, var(--palette-black));
-  --author-4: color-mix(in srgb, var(--palette-teal) 66%, var(--palette-black));
-  --author-5: color-mix(in srgb, var(--palette-blue) 75%, var(--palette-black));
-  --author-6: color-mix(in srgb, var(--palette-magenta) 71%, var(--palette-black));
-}
-
-:root[data-ink='light'] [data-pm] {
-  --author-0: var(--palette-mix-salmon);
-  --author-1: var(--palette-mix-apricot);
-  --author-2: var(--palette-mix-lilac-mist);
-  --author-3: var(--palette-mix-pistachio);
-  --author-4: var(--palette-mix-sea-glass);
-  --author-5: var(--palette-mix-ice);
-  --author-6: var(--palette-mix-blossom);
-}
-
 /* В группе у входящих слева место под фото автора; пузырь немного уже, чтобы справа оставался воздух */
 .chat__group--grp > .bubble--in,
 .chat__group--grp > .bubble-group--in {
@@ -1024,10 +983,6 @@
   .chat__top.chat__select {
     animation: drop-in var(--dur-base) var(--ease-ios) backwards;
   }
-}
-
-:root[data-bg='custom'] [data-pm] .chat:has(.chat__messages) .chat__header::before {
-  background: color-mix(in srgb, var(--bg-raised) 40%, var(--glass-fill-header));
 }
 
 [data-pm] .chip-menu--chat .chip-menu__item[aria-current],

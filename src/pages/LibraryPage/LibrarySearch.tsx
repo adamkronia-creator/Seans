@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import { materialAvatar } from '../../utils/materialArt';
 import { useId, useLayoutEffect, useRef } from 'react';
 import { reducedMotion } from '../../utils/swipe';
@@ -87,17 +88,17 @@ export function QuickFilters({ catalog, scope, view, tokens, expanded, onExpand 
         <div className="library-picked" role="group" aria-label="Выбранные фильтры">
           {tokens.map((token) => (
             <span className="library-filter-picked" key={token.key}>
-              <button type="button" aria-expanded={expanded === token.facet} aria-label={`${token.group} — ${token.label}`}
+              <Button aria-expanded={expanded === token.facet} aria-label={`${token.group} — ${token.label}`}
                 aria-controls={expanded === token.facet ? panel : undefined}
                 onClick={() => onExpand(expanded === token.facet ? null : token.facet)}>
                 {token.label}
-              </button>
-              <button type="button" aria-label={`Убрать фильтр: ${token.group} — ${token.label}`} onClick={() => {
+              </Button>
+              <Button aria-label={`Убрать фильтр: ${token.group} — ${token.label}`} onClick={() => {
                 if (expanded === token.facet) onExpand(null);
                 token.onRemove();
               }}>
                 <IconClose aria-hidden="true" />
-              </button>
+              </Button>
             </span>
           ))}
         </div>
@@ -137,7 +138,7 @@ export function LibrarySearchRow({ item, note, search, favorite, onFavorite, onO
   const { handlers, swallow } = useLongPress(selection?.select);
   return (
     <div className="library-match" data-row={item.id} data-selected={selection?.selected || undefined}>
-      <button type="button" className="hub-row" {...handlers} aria-pressed={selection?.selected}
+      <Button className="hub-row" {...handlers} aria-pressed={selection?.selected}
         onClick={(event) => {
           if (!swallow(event)) onOpen(event.currentTarget);
         }}>
@@ -146,7 +147,7 @@ export function LibrarySearchRow({ item, note, search, favorite, onFavorite, onO
           <strong><Highlight text={item.title} words={search?.words} /></strong>
           <span className="library-match__note"><Highlight text={note} words={search?.words} /></span>
         </span>
-      </button>
+      </Button>
       <FavoriteButton title={item.title} favorite={favorite} onToggle={onFavorite} />
     </div>
   );

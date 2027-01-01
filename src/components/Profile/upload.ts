@@ -1,12 +1,4 @@
-import type { ChangeEvent } from 'react';
 import { addPhotos } from '../../data/profile';
-
-/** Файлы из поля выбора; поле тут же очищается, чтобы тот же файл можно было выбрать ещё раз */
-export function filesOf(event: ChangeEvent<HTMLInputElement>): File[] {
-  const files = Array.from(event.target.files ?? []);
-  event.target.value = '';
-  return files;
-}
 
 /**
  * Добавить выбранные фото в профиль; о проблемах сообщает подсказкой (ok: false — подсказка уже показана).

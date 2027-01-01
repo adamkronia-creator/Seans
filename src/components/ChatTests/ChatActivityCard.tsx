@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import type { CSSProperties } from 'react';
 import IconCalendar from '../../assets/icons/solar/calendar.svg?react';
 import type { ConclusionData } from '../../data/conclusions';
@@ -34,7 +35,7 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
 
   return (
     <li className="chat-activity-card" data-kind={kind} data-selecting={selecting || undefined} data-selected={selected || undefined} {...pick}>
-      <button type="button" className="test-card" onClick={onOpen}>
+      <Button className="test-card" onClick={onOpen}>
         <span className="test-card__avatar" style={{ '--tint': item.tint } as CSSProperties}>
           <img
             className={cover ? 'lib-card__cover' : 'test-card__icon'}
@@ -55,15 +56,14 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
           </span>
         </span>
         {selecting && <span className="pick-mark" aria-hidden="true" />}
-      </button>
+      </Button>
       {result && result.scales.length > 0 && (
         <div className="chat-activity-card__scales" {...({ inert: selecting ? '' : undefined } as object)}>
           <ScaleList data={result} onOpen={onOpen} grouping={item.id === '5pfq' ? 'factors' : 'main-extra'} />
         </div>
       )}
       {!selecting && onRemind && (
-        <button
-          type="button"
+        <Button
           className="chat-activity-card__remind"
           aria-label={`Напомнить: ${item.title}`}
           data-no-swipe
@@ -71,11 +71,10 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
           onClick={onRemind}
         >
           Напомнить
-        </button>
+        </Button>
       )}
       {!selecting && onMenu && (
-        <button
-          type="button"
+        <Button
           className="chat-activity-card__menu"
           aria-label={`Действия: ${item.title}`}
           aria-haspopup="menu"
@@ -84,7 +83,7 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
           onClick={(event) => onMenu(item.id, event.currentTarget)}
         >
           <IconDots aria-hidden="true" />
-        </button>
+        </Button>
       )}
     </li>
   );

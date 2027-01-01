@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { guardBack } from '../../router';
@@ -94,7 +95,7 @@ export function DockHandle({ standalone }: { standalone?: TabId }) {
   }
 
   return <>
-    <button type="button" className="dock-handle" data-no-press="" data-no-swipe=""
+    <Button className="dock-handle" data-no-press="" data-no-swipe=""
       aria-label={open ? 'Скрыть панель разделов' : 'Показать панель разделов'} aria-expanded={open}
       onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
       onClick={e => { if (!e.detail || !ignoreClick.current) setOpen(value => !value); }} />

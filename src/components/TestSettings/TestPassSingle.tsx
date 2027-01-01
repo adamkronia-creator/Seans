@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { StepStatus } from './PassParts';
 import { useAnswerMotion, ripple } from './TestMotion';
 import { reducedMotion } from '../../utils/swipe';
@@ -119,10 +120,10 @@ export function JumpSheet({ total, answers, current, highlightMissing, rulesLabe
       cancel={false} action={onReset && { label: 'Сбросить ответы', danger: true, run: onReset }}>
       <ul className="ts-card">
         <li>
-          <button type="button" className="ts-row ts-row--link pass-jump__rules" onClick={onRules}>
+          <Button className="ts-row ts-row--link pass-jump__rules" onClick={onRules}>
             <span className="ts-row__link">{rulesLabel}</span>
             <IconTestChevron className="ts-row__chevron" aria-hidden="true" />
-          </button>
+          </Button>
         </li>
       </ul>
       <section className="sheet__card pass-jump">
@@ -135,8 +136,7 @@ export function JumpSheet({ total, answers, current, highlightMissing, rulesLabe
             const missing = !done && (Boolean(highlightMissing) || i < current);
             return (
               <li key={i}>
-                <button
-                  type="button"
+                <Button
                   ref={i === current ? currentRef : undefined}
                   className={`pass-jump__cell${done ? ' pass-jump__cell--done' : ''}${i === current ? ' pass-jump__cell--current' : ''}`}
                   aria-label={`Вопрос № ${i + 1}${done ? ', есть ответ' : missing ? ', пропущен' : ''}`}
@@ -148,7 +148,7 @@ export function JumpSheet({ total, answers, current, highlightMissing, rulesLabe
                   {i === current && <span className="jump-focus" aria-hidden="true" />}
                   {i + 1}
                   <StepStatus done={done} missing={missing} />
-                </button>
+                </Button>
               </li>
             );
           })}

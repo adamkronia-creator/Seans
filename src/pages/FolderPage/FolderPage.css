@@ -286,61 +286,6 @@
   background: var(--glass);
 }
 
-/* Палитра оформления папки */
-.fp-tones {
-  --cols: 8;
-  display: grid;
-  grid-template-columns: repeat(var(--cols), var(--size-control-sm));
-  justify-content: space-between;
-  row-gap: var(--space-2);
-  margin: 1px 0 0; /* grid:ok — просвет-разделитель 1 px */
-  padding: var(--space-4);
-  background: var(--glass-card);
-}
-
-@container (max-width: 319px) {
-  .fp-tones {
-    --cols: 6;
-  }
-}
-
-@container (max-width: 247px) {
-  .fp-tones {
-    --cols: 4;
-  }
-}
-
-.fp-tone {
-  width: var(--size-control-sm);
-  height: var(--size-control-sm);
-  padding: 2px; /* grid:ok — зазор между кружком и кольцом */
-  border: 2px solid transparent;
-  border-radius: var(--radius-full);
-  background: var(--swatch);
-  background-clip: content-box;
-}
-
-.fp-tone[data-outline] {
-  position: relative;
-}
-
-.fp-tone[data-outline]::after {
-  position: absolute;
-  inset: 2px; /* grid:ok — граница кружка внутри кольца */
-  border: var(--hairline) solid var(--divider);
-  border-radius: inherit;
-  content: '';
-  pointer-events: none;
-}
-
-.fp-tone--active {
-  border-color: var(--swatch);
-}
-
-.fp-tone--active[data-outline] {
-  border-color: var(--border-focus);
-}
-
 /* ——— Шапка в манере открытого чата и «Готово» внизу ——— */
 .fp__preview {
   display: inline-flex;
@@ -650,10 +595,9 @@
   height: var(--size-touch);
 }
 
-.folder-palette .fp-tones {
-  background: none;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  justify-items: center;
+.folder-palette .tone-palette {
+  margin-block-start: var(--hairline);
+  padding: var(--space-4);
 }
 
 .folder-picker .fp-pick {

@@ -21,11 +21,16 @@
 ## Цвет и типографика
 
 - Для [плагина Figma](design/figma/README.md) обновляй цвета, размеры и типографику командой `python scripts/export-design.py` после `npm run build`. Проверка `--check` сравнивает значения с обеими темами в Chromium.
-- Базовые цвета и размеры определены в [tokens.css](src/styles/tokens.css). Роли цветов и текста — в [pm-tokens.css](src/styles/pm-tokens.css). Для фона подходят `--bg-canvas`, `--bg-raised`, `--bg-field`. Для текста — `--text-primary`, `--text-secondary`, `--text-link`.
-- Проверь [светлую](src/styles/pm-chats.css) и [ночную](src/styles/night-theme.css) темы. Для нового состояния задай общую роль цвета, чтобы его можно было менять в одном месте.
+- Базовые цвета и размеры определены в [tokens.css](src/styles/tokens.css). Роли цветов определены в [theme.css](src/styles/theme.css), размеры и типографика в [pm-tokens.css](src/styles/pm-tokens.css). Для фона подходят `--bg-canvas`, `--bg-raised`, `--bg-field`. Для текста — `--text-primary`, `--text-secondary`, `--text-link`.
+- Светлая и ночная темы используют одну разметку и общую геометрию. В `theme.css` меняются значения переменных и системная цветовая схема. Выбор обоев управляет только фоновыми слоями `--scene`, `--chat-surface` и `--chat-pattern`.
+- После сборки запусти `python scripts/test-interface-parity.py`. Тест сравнивает геометрию элементов в четырёх сочетаниях темы и фона, а также проверяет, что обои сохраняют оформление кнопок и панелей.
 - Используй `font: var(--type-body)` для основного текста, `--type-title` для шапки, `--type-list-title` для названия строки, `--type-button` для действия и `--type-meta` для времени. Проверь длинный текст и увеличение шрифта в [reading-size.css](src/styles/reading-size.css).
 
 ## Повторное использование
+
+- В [Controls](src/components/Controls) собраны `Button`, `BackButton`, `Slider`, `Radio`, `TonePalette` и `FileInput`. Для отправки формы явно указывай `type="submit"`. Переключатель и строку с переключателем создаёт [Switch](src/components/Switch/Switch.tsx).
+- [ScreenHeader](src/components/ScreenHeader/ScreenHeader.tsx) объединяет возврат, заголовок, подзаголовок и действие. Для составной шапки используй `NavigationRow`.
+- [EmptyState](src/components/EmptyState/EmptyState.tsx) поддерживает варианты `page`, `chat` и `results`. Действия передавай через дочерние элементы.
 
 - Для шапок и карточек настроек см. [settings-page.css](src/styles/settings-page.css). Для поиска используй `SearchField`. Для нижних панелей выбери компонент по [таблице сценариев](docs/bottom-sheets.md).
 - Значки Solar Icons от [480 Design](https://www.figma.com/community/file/1166831539721848736) подключаются через `?react`, размер задан в `em`, цвет — через `currentColor`. Сохраняй [атрибуцию CC BY 4.0](src/assets/icons/solar/LICENSE.md).

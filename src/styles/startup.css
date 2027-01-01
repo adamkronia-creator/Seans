@@ -1,9 +1,9 @@
 /* Первый кадр до монтирования React. Те же размеры, что у шапки и списков. */
 .startup.app {
   overflow: clip;
-  background: var(--palette-white);
+  background: var(--bg-raised);
   padding-top: var(--safe-top);
-  --placeholder: color-mix(in srgb, var(--text-secondary) 13%, var(--palette-white));
+  --placeholder: var(--loading-placeholder);
 }
 
 :is(.startup, .screen-loading--catalog) > * { flex: none; }
@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   justify-content: space-around;
-  background: var(--palette-white);
+  background: var(--bg-raised);
 }
 
 .startup__bar {

@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import { useEffect, useRef } from 'react';
 
 // selectionStart/End используют индексы UTF-16. Не разрываем составные эмодзи.
@@ -37,7 +38,7 @@ export function EraseButton({ disabled, erase }: { disabled: boolean; erase: () 
     return () => { stop(); window.removeEventListener('blur', stop); };
   }, [disabled]);
   return (
-    <button type="button" className="pack-icon emoji-panel__erase" disabled={disabled}
+    <Button className="pack-icon emoji-panel__erase" disabled={disabled}
       aria-label="Удалить символ" onContextMenu={e => e.preventDefault()}
       onPointerDown={e => {
         if (!e.isPrimary || e.button !== 0) return;
@@ -55,6 +56,6 @@ export function EraseButton({ disabled, erase }: { disabled: boolean; erase: () 
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round" aria-hidden>
         <path d="M9 4.5h10a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H9L2 12zM12 9l6 6m0-6-6 6" />
       </svg>
-    </button>
+    </Button>
   );
 }

@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { catalogCover, materialAvatar, materialTile } from '../../utils/materialArt';
 import { LoadingImage } from '../Skeleton/LoadingImage';
 import { MaterialFacts } from './MaterialFacts';
@@ -115,7 +116,7 @@ export function LibraryCard({ test, kind, layout, hasVariant, descriptions, favo
       {heart}
     </span>
   );
-  const open = <button className={layout === 'list' ? 'test-card catalog-row__open' : 'catalog-row__open'} aria-label={test.title} {...openProps} />;
+  const open = <Button className={layout === 'list' ? 'test-card catalog-row__open' : 'catalog-row__open'} aria-label={test.title} {...openProps} />;
   if (layout === 'list') {
     // Кнопка открытия покрывает строку. Сердце рядом с названием остаётся отдельной кнопкой.
     return (
@@ -128,13 +129,13 @@ export function LibraryCard({ test, kind, layout, hasVariant, descriptions, favo
     <li className={`lib-card${selected ? ' lib-card--selected' : ''}${newPin ? ' lib-card--pin-new' : ''}`} data-item={test.id} data-unpin={leavingPin || undefined}>
       {layout === 'tiles' ? (
         <>
-          <button style={{ '--tint': test.tint } as CSSProperties} className="test-tile" aria-label={test.abbr ? `${test.abbr} — ${test.title}` : test.title} {...openProps}>
+          <Button style={{ '--tint': test.tint } as CSSProperties} className="test-tile" aria-label={test.abbr ? `${test.abbr} — ${test.title}` : test.title} {...openProps}>
             <LoadingImage className="test-tile__image" src={materialTile(test)} alt="" loading="lazy" decoding="async" />
             <span className="test-tile__marks">
               {pin}
               {hasVariant && <span className="test-tile__variant" role="img" aria-label="Есть свой вариант"><Variant aria-hidden="true" /></span>}
             </span>
-          </button>
+          </Button>
           <span className="test-tile__badge" data-task={!test.abbr || undefined}>
             <span className="test-tile__label">{materialLabel(test)}</span>
             {heart && <span className="lib-card__marks">{heart}</span>}

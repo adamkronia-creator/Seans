@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import Check from '../../assets/icons/solar/check.svg?react';
 import { reducedMotion } from '../../utils/swipe';
 import { useLayoutEffect, useRef } from 'react';
@@ -19,9 +20,9 @@ export function FillMeter({ label = 'Заполнено', done, total, onReset }
           {label}: {done} из {total}
         </span>
         {onReset && (
-          <button type="button" className="test-pass__reset" onClick={onReset}>
+          <Button className="test-pass__reset" onClick={onReset}>
             Сбросить
-          </button>
+          </Button>
         )}
       </div>
       <div className="test-pass__bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
@@ -130,7 +131,7 @@ export function TaskStepMenu({ completed, steps, sections, active, stateTitle, o
           const detail = rest.map((part) => stepTitle(part, sections, stateTitle)).join(' · ');
           return (
             <li key={step}>
-              <button type="button" className="sheet__row task-step-menu__button" ref={active === step ? current : undefined}
+              <Button className="sheet__row task-step-menu__button" ref={active === step ? current : undefined}
                 data-done={done || undefined} data-missing={missing || undefined}
                 aria-current={active === step ? 'step' : undefined} onClick={e => select(step, e.currentTarget)}>
                 {active === step && <span className="step-glide" aria-hidden="true" />}
@@ -140,7 +141,7 @@ export function TaskStepMenu({ completed, steps, sections, active, stateTitle, o
                   {stepTitle(main, sections, stateTitle)}
                   {detail && <span className="task-step-menu__detail">{detail}</span>}
                 </span>
-              </button>
+              </Button>
             </li>
           );
         })}
@@ -160,13 +161,13 @@ export function TaskPassButtons({ label, onNext, onBack, disabled, advance = fal
   return (
     <div className={`test-pass__buttons task-pass__buttons${capsule ? ' task-pass__buttons--capsule' : ''}`}>
       {onBack && (
-        <button type="button" className="test-pass__back" onClick={onBack}>
+        <Button className="test-pass__back" onClick={onBack}>
           <IconBackStep aria-hidden="true" />Назад
-        </button>
+        </Button>
       )}
-      <button type="button" className="test-settings__cta-button" disabled={disabled} onClick={onNext}>
+      <Button className="test-settings__cta-button" disabled={disabled} onClick={onNext}>
         <span key={label}>{label}</span>{advance && <IconNextStep aria-hidden="true" />}
-      </button>
+      </Button>
     </div>
   );
 }

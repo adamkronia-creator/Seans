@@ -1,3 +1,5 @@
+import { BackButton, Button } from '../../components/Controls/Button';
+import { NavigationRow } from '../../components/ScreenHeader/ScreenHeader';
 import { ProseText } from '../../components/Prose/ProseText';
 import { presenceLabel } from '../../data/contacts';
 import { anchorToggle } from '../../utils/anchorToggle';
@@ -7,7 +9,6 @@ import { ContactSheetsHost } from './ContactSheetsHost';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { IconArchive, IconBellOff, IconBellOn, IconPinned, IconUnarchive } from '../../components/FolderMenu/FolderIcons';
 import IconDown from '../../assets/icons/solar/alt-arrow-down.svg?react';
-import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
 import { linksIn, SHARED_FILES, SHARED_LINKS, SHARED_MEDIA } from '../../data/contactShared';
@@ -152,16 +153,13 @@ export function ContactPage({ chatId }: { chatId: string }) {
   return (
     <section ref={setScreen} className={`fp ct ct--contact${' test-document'}`}>
 
-      <header className="nav-row ct__controls">
-        <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
-          <IconBackMk />
-        </button>
+      <NavigationRow className="ct__controls">
+        <BackButton className="fp__back" onClick={back} />
         <div className="ct__compact" aria-hidden="true">
           <strong>{chat.name}</strong>
           <span>{status}</span>
         </div>
-        <button
-          type="button"
+        <Button variant="icon"
           className="fp__back"
           aria-label="Меню контакта"
           aria-haspopup="menu"
@@ -169,16 +167,16 @@ export function ContactPage({ chatId }: { chatId: string }) {
           onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
         >
           <IconDotsV />
-        </button>
-      </header>
+        </Button>
+      </NavigationRow>
 
       <div className="fp__scroll ct__scroll">
         <div className="ct__summary">
           <div className="ct__hero">
             <div className="ct__portrait">
-              <button type="button" className="ct__avatar" aria-label={`Открыть профиль: ${chat.name}`} onClick={openProfile}>
+              <Button className="ct__avatar" aria-label={`Открыть профиль: ${chat.name}`} onClick={openProfile}>
                 <LoadingImage src={chat.avatar || initialsAvatar(chat.name, chat.id)} alt="" />
-              </button>
+              </Button>
             </div>
             <div className="ct__id">
               <h1 className="ct__name">{chat.name}</h1>
@@ -186,23 +184,23 @@ export function ContactPage({ chatId }: { chatId: string }) {
             </div>
           </div>
           <div ref={actionsRef} className="ct__actions" role="group" aria-label="Действия">
-            <button type="button" className="ct__action" data-tile="chat" onClick={openChat}>
+            <Button className="ct__action" data-tile="chat" onClick={openChat}>
               <span className="ct__action-icon" aria-hidden="true"><IconChatBubble /></span>
               Чат
-            </button>
-            <button type="button" className="ct__action" data-tile="profile" onClick={openProfile}>
+            </Button>
+            <Button className="ct__action" data-tile="profile" onClick={openProfile}>
               <span className="ct__action-icon" aria-hidden="true"><IconUser /></span>
               Профиль
-            </button>
-            <button type="button" className="ct__action" data-tile="mute" aria-label="Звук" aria-pressed={!chat.muted} onClick={toggleMute}>
+            </Button>
+            <Button className="ct__action" data-tile="mute" aria-label="Звук" aria-pressed={!chat.muted} onClick={toggleMute}>
               <span className="ct__action-icon" aria-hidden="true">{chat.muted ? <IconBellOff /> : <IconBellOn />}</span>
               {chat.muted ? 'Без звука' : 'Звук'}
-            </button>
+            </Button>
             {!chat.favorites && (
-              <button type="button" className="ct__action" data-tile="history" onClick={() => navigate(`${chatPath}/history`)}>
+              <Button className="ct__action" data-tile="history" onClick={() => navigate(`${chatPath}/history`)}>
                 <span className="ct__action-icon" aria-hidden="true"><IconTabLibrary /></span>
                 История
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -225,9 +223,9 @@ export function ContactPage({ chatId }: { chatId: string }) {
                   return (
                     <li key={row.key}>
                       {row.onClick ? (
-                        <button type="button" className="ct__row ct__row--tap" aria-label={`Скопировать: ${row.label}, ${row.value}`} onClick={row.onClick}>
+                        <Button className="ct__row ct__row--tap" aria-label={`Скопировать: ${row.label}, ${row.value}`} onClick={row.onClick}>
                           {body}
-                        </button>
+                        </Button>
                       ) : (
                         <div className="ct__row">{body}</div>
                       )}
@@ -270,8 +268,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
                 </ul>
               </section>
               {personal.length > 1 && (
-                <button
-                  type="button"
+                <Button
                   className={`ts-desc__toggle${readMore ? ' ts-desc__toggle--open' : ''}`}
                   aria-controls={moreInfoId}
                   aria-expanded={readMore}
@@ -287,7 +284,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
                 >
                   <span key={String(readMore)}>{readMore ? 'Скрыть' : 'Читать далее'}</span>
                   <IconDown aria-hidden="true" />
-                </button>
+                </Button>
               )}
             </div>
           )}

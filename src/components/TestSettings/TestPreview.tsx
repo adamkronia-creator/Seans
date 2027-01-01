@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { MaterialCover } from './MaterialCover';
 import { feedback, usePassSwipe } from './usePassSwipe';
 import { useEffect, useRef, useState } from 'react';
@@ -98,9 +99,9 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
         {!screen && (
           <div className="tp__tabs" role="group" aria-label="Этап прохождения">
             {STAGES.map(({ id, label }) => (
-              <button key={id} type="button" className={`tp__tab${stage === id ? ' tp__tab--on' : ''}`} aria-pressed={stage === id} onClick={() => toStage(id)}>
+              <Button key={id} className={`tp__tab${stage === id ? ' tp__tab--on' : ''}`} aria-pressed={stage === id} onClick={() => toStage(id)}>
                 {label}
-              </button>
+              </Button>
             ))}
           </div>
         )}

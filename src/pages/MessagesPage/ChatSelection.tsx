@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import IconUp from '../../assets/icons/solar/alt-arrow-up.svg?react';
 import IconDown from '../../assets/icons/solar/alt-arrow-down.svg?react';
 import IconRead from '../../assets/icons/solar/chat-round-dots.svg?react';
@@ -135,8 +136,7 @@ export function useChatSelection(say: (text: string) => void, onArchive: (ids: s
     return (
       <>
         <SelectionHeader count={n} onCancel={clear} />
-        <button
-          type="button"
+        <Button variant="icon"
           className="chats-header__action"
           aria-label={allMuted ? 'Включить уведомления' : 'Отключить уведомления'}
           onClick={() => {
@@ -145,9 +145,8 @@ export function useChatSelection(say: (text: string) => void, onArchive: (ids: s
           }}
         >
           {allMuted ? <IconBellMk /> : <IconBellOff />}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button variant="icon"
           className="chats-header__action"
           aria-label="В архив"
           onClick={() => {
@@ -157,13 +156,13 @@ export function useChatSelection(say: (text: string) => void, onArchive: (ids: s
           }}
         >
           <IconArchiveMk />
-        </button>
-        <button type="button" className="chats-header__action" aria-label="Удалить" onClick={() => setAsk('delete')}>
+        </Button>
+        <Button variant="icon" className="chats-header__action" aria-label="Удалить" onClick={() => setAsk('delete')}>
           <IconTrash />
-        </button>
-        <button type="button" className="chats-header__action" aria-label="Ещё" aria-haspopup="menu" onClick={(e) => more('more', e.currentTarget)}>
+        </Button>
+        <Button variant="icon" className="chats-header__action" aria-label="Ещё" aria-haspopup="menu" onClick={(e) => more('more', e.currentTarget)}>
           <IconMore />
-        </button>
+        </Button>
         {menu && screen && createPortal(<ChipMenu label={menu.kind === 'more' ? 'Действия с чатами' : 'Выберите сборник'} width={Math.min(280, window.innerWidth - 32)} anchor={menu.rect} opener={menu.opener} items={menu.kind === 'more' ? moreItems : folderItems.length ? folderItems : [{ key: 'none', label: 'Сборников пока нет', Icon: IconFolderPlus, run: () => say('Чтобы создать сборник, удерживайте «Все»') }]} onClose={() => setMenu(null)} />, screen)}
         {ask === 'delete' && (
           <RemoveSheet

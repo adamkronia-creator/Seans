@@ -1,3 +1,5 @@
+import { Button } from '../Controls/Button';
+import { Collapse } from '../Collapse/Collapse';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { CaseText } from '../ChatCase/CaseText';
 import { IconClose } from '../ChatParts/ChatIcons';
@@ -5,10 +7,10 @@ import { saveDraft } from '../../data/chatSession';
 import { CASE_ICON_GROUPS, caseIcon } from '../ChatCase/caseIcons';
 import { IconChevron, IconPlus, IconSheetIcon, IconSheetPalette } from '../icons';
 import { RichEditor } from '../RichEditor/RichEditor';
-import { TonePalette } from './TonePalette';
+import { TonePalette } from '../Controls/TonePalette';
 import { Switch } from '../Switch/Switch';
 import type { CaseIconId } from '../../data/case';
-import { editorToneId, toneOf, type ToneId } from '../../data/tones';
+import { TONES, editorToneId, toneOf, type ToneId } from '../../data/tones';
 import { AutoTextarea } from './AutoTextarea';
 import { Frame, FrameLineField } from '../Frame/Frame';
 import './EditSheet.css';
@@ -40,15 +42,6 @@ interface EditSheetProps {
   textPlaceholder?: string;
   onSave: (values: EditValues) => void;
   onClose: () => void;
-}
-
-/** Плавно сворачиваемый блок: высота анимируется от 0 до содержимого */
-function Collapse({ open, children }: { open: boolean; children: React.ReactNode }) {
-  return (
-    <div className={`sheet__collapse${open ? ' sheet__collapse--open' : ''}`} aria-hidden={!open}>
-      <div className="sheet__collapse-inner">{children}</div>
-    </div>
-  );
 }
 
 /** Нижняя панель редактирования: заголовок прямо в шапке-превью, иконка, цвет, строки и текст */
@@ -156,10 +149,10 @@ export function EditSheet({
           <section className="sheet__card sheet__appearance" style={{ '--head-fg': current.fg, '--head-icon-filter': current.iconFilter } as CSSProperties}>
             <div className="sheet__toggle-row">
               <IconSheetIcon className="sheet__toggle-icon" aria-hidden="true" />
-              <button type="button" className="sheet__toggle-label cf-picker" id={`${uid}-icon`}
+              <Button className="sheet__toggle-label cf-picker" id={`${uid}-icon`}
                 aria-expanded={iconOn && picker === 'icon'} onClick={() => {
                   setIconOn(true); setPicker(picker === 'icon' && iconOn ? undefined : 'icon');
-                }}>Значок <IconChevron /></button>
+                }}>Значок <IconChevron /></Button>
               <Switch checked={iconOn} onChange={setIconOn} label="Иконка" />
             </div>
             <Collapse open={iconOn && picker === 'icon'}>
@@ -170,9 +163,8 @@ export function EditSheet({
                     <h3 className="sheet__icon-heading">{title}</h3>
                     <div className="sheet__icons">
                       {icons.map(({ id, label, href }) => (
-                        <button
+                        <Button
                           key={id}
-                          type="button"
                           role="radio"
                           aria-checked={id === previewIcon?.id}
                           aria-label={label}
@@ -181,7 +173,7 @@ export function EditSheet({
                           onClick={() => setIcon(id)}
                         >
                           <svg aria-hidden="true"><use href={href} /></svg>
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </section>
@@ -193,14 +185,15 @@ export function EditSheet({
           <section className="sheet__card sheet__appearance">
             <div className="sheet__toggle-row">
               <IconSheetPalette className="sheet__toggle-icon" aria-hidden="true" />
-              <button type="button" className="sheet__toggle-label cf-picker" id={`${uid}-tone`}
+              <Button className="sheet__toggle-label cf-picker" id={`${uid}-tone`}
                 aria-expanded={toneOn && picker === 'tone'} onClick={() => {
                   setToneOn(true); setPicker(picker === 'tone' && toneOn ? undefined : 'tone');
-                }}>Цвет <span className="cf-swatch" style={{ background: current.fg }} /><IconChevron /></button>
+                }}>Цвет <span className="cf-swatch" style={{ background: current.fg }} /><IconChevron /></Button>
               <Switch checked={toneOn} onChange={setToneOn} label="Цвет шапки" />
             </div>
             <Collapse open={toneOn && picker === 'tone'}>
-              <TonePalette labelledBy={`${uid}-tone`} value={tone} onChange={setTone} />
+              <TonePalette labelledBy={`${uid}-tone`} colors={TONES}
+                selected={color => color.id === tone} onChoose={color => setTone(color.id)} />
             </Collapse>
           </section>
         </>
@@ -211,8 +204,8 @@ export function EditSheet({
           onChange={event => setTags(event.target.value)} />
         {!!suggestions.length && <div className="cf-chips">{suggestions.map(tag => {
           const chosen = topics.some(t => t.toLowerCase() === tag.toLowerCase());
-          return <button type="button" key={tag} aria-pressed={chosen} onClick={() =>
-            setTags((chosen ? topics.filter(t => t.toLowerCase() !== tag.toLowerCase()) : [...topics, tag]).join(', '))}>{tag}</button>;
+          return <Button key={tag} aria-pressed={chosen} onClick={() =>
+            setTags((chosen ? topics.filter(t => t.toLowerCase() !== tag.toLowerCase()) : [...topics, tag]).join(', '))}>{tag}</Button>;
         })}</div>}
       </div>}
 
@@ -222,10 +215,10 @@ export function EditSheet({
             onChange={label => setRows(rows.map((r, j) => i === j ? { ...r, label: label.replace(/\n/g, ' ') } : r))} />
           <AutoTextarea rows={1} aria-label={`Значение поля ${i + 1}`} placeholder="Значение" value={row.value}
             onChange={value => setRows(rows.map((r, j) => i === j ? { ...r, value } : r))} />
-          <button type="button" aria-label={`Убрать поле ${i + 1}`} onClick={() => setRows(rows.filter((_, j) => i !== j))}><IconClose /></button>
+          <Button aria-label={`Убрать поле ${i + 1}`} onClick={() => setRows(rows.filter((_, j) => i !== j))}><IconClose /></Button>
         </div>)}
         {!canSave && rows.some(r => !r.label.trim() && r.value.trim()) && <p>Укажите название для каждого значения.</p>}
-        <button type="button" className="cf-link" onClick={() => setRows([...rows, { label: '', value: '' }])}><IconPlus />Добавить поле</button>
+        <Button className="cf-link" onClick={() => setRows([...rows, { label: '', value: '' }])}><IconPlus />Добавить поле</Button>
       </section>}
 
       {hasLook && <section className="sheet__card cf-body">
@@ -235,9 +228,9 @@ export function EditSheet({
         <FrameLineField label="Сборник" value={folder} placeholder="Название нового сборника" maxLength={40}
           onChange={event => setFolder(event.target.value)} />
         {!!folders.length && <div className="cf-chips">{['', ...folders].map(name =>
-          <button type="button" key={name} aria-pressed={name === folder.trim()} onClick={() => setFolder(name)}>
+          <Button key={name} aria-pressed={name === folder.trim()} onClick={() => setFolder(name)}>
             {name || 'Без папки'}
-          </button>)}</div>}
+          </Button>)}</div>}
       </div>}
       {hasText && !hasLook && (
         <section className="sheet__card sheet__text">

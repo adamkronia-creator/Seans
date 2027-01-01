@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { customEmoji } from '../../data/customEmoji';
 import { baseEmoji, supportsTone, tones, withTone } from '../../data/emojiVariants';
@@ -43,7 +44,7 @@ export const EmojiButton = memo(function EmojiButton({ value, tabIndex, onPick, 
     setPreview({ value, holding: false }, button);
   };
   return (
-    <button type="button" className="emoji-panel__item" data-emoji={value}
+    <Button className="emoji-panel__item" data-emoji={value}
       tabIndex={tabIndex} aria-label={label}
       title={(item?.title ?? value) + ' · удерживайте для просмотра'}
       onPointerDown={event => {
@@ -92,7 +93,7 @@ export const EmojiButton = memo(function EmojiButton({ value, tabIndex, onPick, 
       onKeyDown={e => { if (e.key === ' ') { e.preventDefault(); show(e.currentTarget); } }}
       onClick={event => { if (!event.detail || !suppress.current) onPick(value); }}>
       <EmojiRenderer value={value} label="" />
-    </button>
+    </Button>
   );
 });
 
@@ -199,31 +200,31 @@ export function EmojiPreview({ preview, title, close, pick }: {
           drag.current = undefined;
           sheet.current?.style.removeProperty('translate');
         }} />
-      <button type="button" className="pack-icon" autoFocus aria-label="Закрыть просмотр" onClick={close}><Close /></button>
+      <Button className="pack-icon" autoFocus aria-label="Закрыть просмотр" onClick={close}><Close /></Button>
       {art}
       <strong>{title}</strong>
       {!item && supportsTone(base) && <div role="group" aria-label="Оттенок кожи">
         {tones.map((tone, i) => {
           const variant = withTone(base, tone);
-          return <button key={tone} type="button" className="pack-icon" aria-pressed={variant === value}
+          return <Button key={tone} className="pack-icon" aria-pressed={variant === value}
             aria-label={['По умолчанию', 'Светлый', 'Умеренно светлый', 'Средний', 'Умеренно тёмный', 'Тёмный'][i]}
-            onClick={() => { setValue(variant); updatePacks({ tone }); }}>{variant}</button>;
+            onClick={() => { setValue(variant); updatePacks({ tone }); }}>{variant}</Button>;
         })}
       </div>}
       <div>
-        {saved && favorites.length > 1 && <button className="pack-icon" type="button" disabled={!index}
-          aria-label="Переместить влево" onClick={() => move(-1)}>←</button>}
-        <button type="button" className="pack-link" aria-pressed={saved} onClick={() => {
+        {saved && favorites.length > 1 && <Button className="pack-icon" disabled={!index}
+          aria-label="Переместить влево" onClick={() => move(-1)}>←</Button>}
+        <Button className="pack-link" aria-pressed={saved} onClick={() => {
           updatePacks({ favorites: saved ? favorites.filter(id => id !== value) : [value, ...favorites] });
-        }}><Heart /> {saved ? 'В избранном' : 'В избранное'}</button>
-        {saved && favorites.length > 1 && <button className="pack-icon" type="button" disabled={index === favorites.length - 1}
-          aria-label="Переместить вправо" onClick={() => move(1)}>→</button>}
-        <button type="button" className="pack-action" onClick={() => {
+        }}><Heart /> {saved ? 'В избранном' : 'В избранное'}</Button>
+        {saved && favorites.length > 1 && <Button className="pack-icon" disabled={index === favorites.length - 1}
+          aria-label="Переместить вправо" onClick={() => move(1)}>→</Button>}
+        <Button className="pack-action" onClick={() => {
           // Перед вставкой редактор должен снова получить фокус.
           sheet.current?.close();
           close();
           pick(value);
-        }}>Вставить</button>
+        }}>Вставить</Button>
       </div>
     </dialog>
   );

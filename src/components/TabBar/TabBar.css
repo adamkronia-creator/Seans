@@ -60,7 +60,7 @@
 }
 
 .tabbar__item[aria-current] .tabbar__glyph {
-  background: var(--accent-gradient-circle);
+  background: var(--tab-active);
 }
 
 .tabbar__icon:has(.avatar) {
@@ -81,7 +81,7 @@
 
 .tabbar__item[aria-current] .avatar {
   isolation: isolate;
-  outline: 2px solid var(--palette-white);
+  outline: 2px solid var(--bg-bar);
 }
 
 .tabbar__badge {

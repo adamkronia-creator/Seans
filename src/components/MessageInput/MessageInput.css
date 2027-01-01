@@ -106,7 +106,7 @@
 }
 
 .composer-wrap--dock > .composer[data-dragging]::before {
-  background: color-mix(in srgb, var(--action-primary) 8%, var(--palette-white));
+  background: var(--drop-fill);
 }
 
 .composer-wrap--dock .composer__measure,

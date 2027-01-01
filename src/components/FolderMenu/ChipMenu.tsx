@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { useEffect, useLayoutEffect, useRef, type ComponentType, type SVGProps } from 'react';
 import { guardBack } from '../../router';
 import { useBackHandler } from '../../utils/backHandler';
@@ -134,8 +135,7 @@ export function ChipMenu({ anchor, opener, items, label = 'Меню сборни
       >
         {items.map(({ key, label, Icon, run, danger, gap, active }) => (
           <li key={key} className={gap ? 'chip-menu__gap' : undefined}>
-            <button
-              type="button"
+            <Button
               role="menuitem"
               aria-current={active ? 'page' : undefined}
               className={`chip-menu__item${danger ? ' chip-menu__item--danger' : ''}`}
@@ -157,7 +157,7 @@ export function ChipMenu({ anchor, opener, items, label = 'Меню сборни
             >
               <Icon />
               {label}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>

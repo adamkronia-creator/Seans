@@ -71,21 +71,21 @@
   height: var(--size-touch);
   white-space: nowrap;
   border-radius: var(--radius-pill);
-  background: var(--palette-white);
+  background: var(--action-fill);
   box-shadow: var(--shadow-floating-action);
-  color: color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
+  color: var(--action-ink);
   font: var(--type-button);
   --press-scale: .96;
 }
 
 .settings-actions svg {
-  color: var(--palette-blue);
+  color: var(--action-icon);
   width: var(--size-icon);
   height: var(--size-icon);
 }
 
 .settings-actions > button:disabled {
-  color: color-mix(in srgb, var(--palette-black) 45%, var(--palette-white));
+  color: var(--action-disabled);
   cursor: default;
 }
 

@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import Eye from '../../assets/icons/solar/eye.svg?react';
 import Chart from '../../assets/icons/solar/chart-2.svg?react';
 import Conclusion from '../../assets/icons/solar/clipboard-text.svg?react';
@@ -307,9 +308,9 @@ function ScaleBlock({
                 <RowName data={data} scale={s} index={i} />
                 <div className="cc-bar">
                   <Bar data={data} scale={s} max={s.leveled ? data.max : s.max} />
-                  <button type="button" className="cc-icon" aria-label={`К описанию шкалы ${s.name}`} onClick={() => onOpen(s.code)}>
+                  <Button className="cc-icon" aria-label={`К описанию шкалы ${s.name}`} onClick={() => onOpen(s.code)}>
                     <Icon />
-                  </button>
+                  </Button>
                 </div>
                 <Axis kind="main" ticks={s.leveled ? (s.ticks ?? data.ticks) : [0, s.max]} max={s.max} />
               </li>
@@ -372,10 +373,10 @@ function ScaleRange({ level, title, paragraphs, current }: {
     <section className="cc-range">
       <h3 className="cc-range__title">
         {current || !paragraphs.length ? heading : (
-          <button type="button" {...disclosure} onClick={() => setOpen(!open)}>
+          <Button {...disclosure} onClick={() => setOpen(!open)}>
             {heading}
             <ArrowDownIcon aria-hidden="true" />
-          </button>
+          </Button>
         )}
       </h3>
       {current ? copy : (

@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import IconKeyboard from '../../assets/icons/keyboard.svg?react';
 import { Exercise } from './TaskMotion';
 import { RollingValue } from './RollingValue';
@@ -142,14 +143,14 @@ export function DiaryActions({ listening, readOnly, emojiOpen, onMic, onEmoji, m
   const exercise = useContext(Exercise);
   return (
     <div className="tf-diary-answer__actions">
-      <button type="button" className="ts-message__mic" disabled={readOnly} aria-label={listening ? 'Остановить диктовку' : micLabel}
+      <Button className="ts-message__mic" disabled={readOnly} aria-label={listening ? 'Остановить диктовку' : micLabel}
         aria-pressed={listening} onClick={onMic}>
         {listening && exercise ? <IconKeyboard aria-hidden="true" /> : <IconTestMic aria-hidden="true" />}
-      </button>
-      <button type="button" className="ts-message__mic" disabled={readOnly} aria-label="Добавить эмодзи" aria-haspopup="dialog"
+      </Button>
+      <Button className="ts-message__mic" disabled={readOnly} aria-label="Добавить эмодзи" aria-haspopup="dialog"
         aria-expanded={emojiOpen} onClick={onEmoji}>
         <IconEmoji aria-hidden="true" />
-      </button>
+      </Button>
     </div>
   );
 }

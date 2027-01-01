@@ -176,7 +176,7 @@
   flex: 1.4;
   padding-inline: var(--space-2);
   background: var(--action-primary);
-  color: var(--action-primary-text);
+  color: var(--on-accent);
 }
 .cf-dock:has(.cf-danger) button {
   background: transparent;
@@ -294,8 +294,4 @@
 
 .case-text .ts-message__count {
   color: var(--text-secondary);
-}
-
-:root[data-ink="light"] .cf-dock .cf-primary {
-  color: var(--night-canvas);
 }

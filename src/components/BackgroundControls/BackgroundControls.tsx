@@ -1,3 +1,6 @@
+import { FileInput } from '../Controls/FileInput';
+import { Slider } from '../Controls/Slider';
+import { Button } from '../Controls/Button';
 import { useRef, useState } from 'react';
 import { ThemePicker } from './ThemePicker';
 import './BackgroundControls.css';
@@ -34,13 +37,12 @@ export function BackgroundControls() {
       <div className="at-card">
         <ul className="at-photos">
           <li>
-            <button type="button" className="at-photo at-photo--camera" aria-label="Загрузить фон" onClick={() => file.current?.click()}>
+            <Button className="at-photo at-photo--camera" aria-label="Загрузить фон" onClick={() => file.current?.click()}>
               <IconCamera />
-            </button>
+            </Button>
           </li>
           <li>
-            <button
-              type="button"
+            <Button
               className={`at-photo${defaultSelected ? ' at-photo--on' : ''}`}
               aria-label="Фон по умолчанию"
               aria-pressed={defaultSelected}
@@ -55,12 +57,11 @@ export function BackgroundControls() {
                   <IconCheck />
                 </span>
               )}
-            </button>
+            </Button>
           </li>
           {list.map((bg, i) => (
             <li key={bg.id}>
-              <button
-                type="button"
+              <Button
                 className={`at-photo${bg.id === selected ? ' at-photo--on' : ''}`}
                 aria-label={`Мой фон ${i + 1}`}
                 aria-pressed={bg.id === selected}
@@ -75,19 +76,15 @@ export function BackgroundControls() {
                     <IconCheck />
                   </span>
                 )}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
         {failed && <p className="bg-sheet__note">Не удалось прочитать файл: нужна картинка.</p>}
-        <input
+        <FileInput
           ref={file}
-          type="file"
           accept="image/*"
-          hidden
-          onChange={async (e) => {
-            const f = e.target.files?.[0];
-            e.target.value = '';
+          onFiles={async ([f]) => {
             if (f) {
               const ok = await setBackgroundFromFile(f);
               setFailed(!ok);
@@ -102,8 +99,7 @@ export function BackgroundControls() {
         />
       </div>
       {selected && (
-        <button
-          type="button"
+        <Button
           className="sheet__card pf-remove"
           onClick={() => {
             removeBackground(selected);
@@ -111,7 +107,7 @@ export function BackgroundControls() {
           }}
         >
           Удалить выбранный фон
-        </button>
+        </Button>
       )}
 
       <section className="sheet__card bg-sheet__card">
@@ -120,10 +116,8 @@ export function BackgroundControls() {
           <span>Размытие</span>
           <output className="bg-sheet__value">{blur}</output>
         </label>
-        <input
+        <Slider
           id="bg-blur"
-          className="bg-sheet__range"
-          type="range"
           min={0}
           max={60}
           step={1}

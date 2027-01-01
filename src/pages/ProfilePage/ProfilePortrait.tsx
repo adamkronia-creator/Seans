@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { IconCamera, IconCover, IconWallpaper } from '../../components/Profile/ProfileIcons';
 import { avatarSrcOf, coverSrcOf, useProfile } from '../../data/profile';
@@ -24,34 +25,34 @@ export function ProfilePortrait({ onPick, onView, onBackground }: PortraitProps)
 
   return (
     <div className="profile-portrait">
-      <button type="button" className="profile-portrait__cover" onClick={() => open('cover')}
+      <Button className="profile-portrait__cover" onClick={() => open('cover')}
         aria-label={profile.coverId ? (onView ? 'Открыть обложку' : 'Изменить обложку') : 'Добавить обложку'}>
         <img src={cover ?? landscape} alt="" />
         {!onView && <span><IconCover />Обложка</span>}
-      </button>
+      </Button>
       <div className="profile-portrait__row">
         {onBackground && (
-          <button type="button" className="profile__side-btn" data-tile="cover" aria-label="Изменить обложку" onClick={() => onPick('cover')}>
+          <Button className="profile__side-btn" data-tile="cover" aria-label="Изменить обложку" onClick={() => onPick('cover')}>
             <IconCamera />
-          </button>
+          </Button>
         )}
         <div className="profile-portrait__avatar">
-          <button type="button" onClick={() => open('avatar')}
+          <Button onClick={() => open('avatar')}
             aria-label={profile.avatarId && onView ? 'Открыть фото профиля' : 'Изменить фото профиля'}>
             <Avatar src={avatarSrcOf(profile)} />
-          </button>
+          </Button>
           {profile.avatarId && onView ? (
-            <button type="button" className="profile-portrait__camera" aria-label="Изменить фото профиля" onClick={() => onPick('avatar')}>
+            <Button className="profile-portrait__camera" aria-label="Изменить фото профиля" onClick={() => onPick('avatar')}>
               <IconCamera />
-            </button>
+            </Button>
           ) : (
             <span className="profile-portrait__camera" aria-hidden="true"><IconCamera /></span>
           )}
         </div>
         {onBackground && (
-          <button type="button" className="profile__side-btn" data-tile="background" aria-label="Изменить фон приложения" onClick={onBackground}>
+          <Button className="profile__side-btn" data-tile="background" aria-label="Изменить фон приложения" onClick={onBackground}>
             <IconWallpaper />
-          </button>
+          </Button>
         )}
       </div>
     </div>

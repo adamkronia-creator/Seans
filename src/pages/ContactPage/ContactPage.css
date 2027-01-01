@@ -24,10 +24,6 @@
   overflow-anchor: none;
 }
 
-:root[data-ink='light'] [data-pm] .ct .ct__scroll {
-  --ct-haze: color-mix(in srgb, var(--palette-black) 92%, transparent);
-}
-
 [data-pm] .ct .ct__scroll > :is(.ct__hero, .ct__summary) {
   border: 0;
 }

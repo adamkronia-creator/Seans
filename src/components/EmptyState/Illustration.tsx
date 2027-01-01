@@ -1,5 +1,5 @@
-import { useId, type ReactNode } from 'react';
-import './ChatEmpty.css';
+import { useId } from 'react';
+import './EmptyState.css';
 
 export type Scene = 'variant' | 'folder' | 'message' | 'history' | 'note' | 'info' | 'test' | 'task' | 'archive' | 'event' | 'search'
   | 'stories' | 'media' | 'files' | 'links' | 'favorites' | 'group';
@@ -175,26 +175,5 @@ export function Illustration({ scene }: { scene: Scene }) {
       <circle cx="40" cy="9" r="2" fill="#79acff"/>
       {drawing()}
     </svg>
-  );
-}
-
-export function ChatEmpty({ scene, title, text, onGreet, children }: {
-  scene: Scene;
-  title: string;
-  text?: string;
-  onGreet?: () => void;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="chat-empty" data-search-empty={scene === 'search' || undefined} role="status">
-      <h2>{title}</h2>
-      {text && <p>{text}</p>}
-      {onGreet ? (
-        <button type="button" className="chat-empty__greet" aria-label="Вставить приветствие в поле сообщения" onClick={onGreet}>
-          <Illustration scene={scene} />
-        </button>
-      ) : <Illustration scene={scene} />}
-      {children}
-    </div>
   );
 }

@@ -1,5 +1,6 @@
+import { Button } from '../Controls/Button';
 import { materialAvatar } from '../../utils/materialArt';
-import { ChatEmpty } from '../EmptyState/ChatEmpty';
+import { EmptyState } from '../EmptyState/EmptyState';
 import IconVoice from '../../assets/icons/solar/microphone.svg?react';
 import IconReplies from '../../assets/icons/solar/chat-round-dots.svg?react';
 import { reducedMotion } from '../../utils/swipe';
@@ -96,28 +97,28 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
       <div className="at-card">
         <ul className={`at-photos${photos.length ? '' : ' at-photos--empty'}`}>
           <li>
-            <button type="button" className="at-photo at-photo--camera" aria-label="Сделать снимок" onClick={() => { onCamera(); onClose(); }}>
+            <Button className="at-photo at-photo--camera" aria-label="Сделать снимок" onClick={() => { onCamera(); onClose(); }}>
               <IconCamera />
               {!photos.length && <span>Сделать снимок</span>}
-            </button>
+            </Button>
           </li>
           {photos.map((photo, i) => (
             <li key={photo.id}>
-              <button type="button" className="at-photo" aria-label={`Фото ${i + 1}`} onClick={() => { onPhoto(profile.thumbs[photo.id]); onClose(); }}>
+              <Button className="at-photo" aria-label={`Фото ${i + 1}`} onClick={() => { onPhoto(profile.thumbs[photo.id]); onClose(); }}>
                 <img src={profile.thumbs[photo.id]} alt="" />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
         <ul className="at-tiles">
           {tiles.map(({ key, label, Icon, run }) => (
             <li key={key}>
-              <button type="button" className="at-tile" data-attachment={key} onClick={run}>
+              <Button className="at-tile" data-attachment={key} onClick={run}>
                 <span className="send-tools__disc">
                   <Icon />
                 </span>
                 {label}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -145,17 +146,17 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
         <ul className="at-list" data-list-size="medium">
           {shown.map((item) => (
             <li key={item.id}>
-              <button type="button" className="at-row" onClick={() => pick(item.id)}>
+              <Button className="at-row" onClick={() => pick(item.id)}>
                 <img className="at-row__avatar" src={materialAvatar(item)} alt="" loading="lazy" decoding="async" />
                 <span className="at-row__text">
                   <span className="at-row__title">{item.title}</span>
                   <span className="at-row__note">{item.catalogDescription ?? item.description}</span>
                 </span>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
-        {shown.length === 0 && <ChatEmpty scene="search" title="Ничего не найдено" />}
+        {shown.length === 0 && <EmptyState variant="chat" scene="search" title="Ничего не найдено" />}
       </div>
       <SheetFooter onClose={back} cancel="Назад" />
     </>

@@ -3,6 +3,10 @@
   --material-gap: var(--space-2);
 }
 
+:is(.material-cover__image, .lib-card__cover, .test-tile__image) {
+  filter: var(--cover-filter);
+}
+
 /* Действия с материалами и создание чатов, каналов и историй. */
 [data-pm] .test-feed__materials,
 [data-pm] .gu-rows.nc-actions,

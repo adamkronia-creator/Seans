@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { useState } from 'react';
 import { useTabAction } from '../TabBar/useTabAction';
 import { Toast } from '../Toast/Toast';
@@ -39,8 +40,8 @@ export function TaskDownloadSheet(props: TaskDownloadSheetProps) {
   return (
     <>
       <div className="test-settings__cta settings-actions" role="group" aria-label="Печать">
-        <button type="button" disabled={pending !== null} onClick={() => void download('docx')}>.DOCX</button>
-        <button type="button" disabled={pending !== null} onClick={() => void download('pdf')}>.PDF</button>
+        <Button disabled={pending !== null} onClick={() => void download('docx')}>.DOCX</Button>
+        <Button disabled={pending !== null} onClick={() => void download('pdf')}>.PDF</Button>
       </div>
       {(pending || error) && <Toast className="test-settings__toast--cta"
         text={error ? 'Не удалось подготовить файл. Попробуйте ещё раз.' : 'Подготавливаем файл…'} />}

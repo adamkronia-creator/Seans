@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import { useExitAnimation } from '../../utils/exitAnimation';
 import { useTabAction } from '../../components/TabBar/useTabAction';
 import { SendSheet } from '../../components/TestSettings/SendSheet';
@@ -38,7 +39,7 @@ function SendBar({ open, clear }: { open: () => void; clear: () => void }) {
   useTabAction({ icon: 'send', label: 'Отправить', disabled: false, onClick: open, onLeave: clear });
   return (
     <div ref={dock} className="library-send settings-actions settings-actions--floating" >
-      <button type="button" onClick={clear}><Close aria-hidden="true" />Отмена</button>
+      <Button onClick={clear}><Close aria-hidden="true" />Отмена</Button>
     </div>
   );
 }
@@ -92,8 +93,7 @@ export function useLibrarySelection(o: Options) {
     return (
       <>
         <SelectionHeader count={n} onCancel={clear} />
-        <button
-          type="button"
+        <Button variant="icon"
           className="chats-header__action task-heart-action"
           aria-label={allFav ? 'Убрать из избранного' : 'Добавить в избранное'}
           onClick={() => {
@@ -103,9 +103,8 @@ export function useLibrarySelection(o: Options) {
           }}
         >
           <TaskHeart favorite={allFav} />
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button variant="icon"
           className="chats-header__action"
           aria-label={allPinned ? 'Открепить' : 'Закрепить'}
           onClick={() => {
@@ -114,16 +113,15 @@ export function useLibrarySelection(o: Options) {
           }}
         >
           {allPinned ? <span className="task-pin" aria-hidden="true" /> : <IconPin />}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button variant="icon"
           className="chats-header__action"
           aria-label="Добавить в сборник"
           aria-haspopup="menu"
           onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
         >
           <IconAddFolder />
-        </button>
+        </Button>
       </>
     );
   };

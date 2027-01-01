@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import { useSectionSettings } from '../../data/sectionSettings';
 import { openMatch } from '../../data/chatSession';
 import { SearchHub, recordVisit } from '../../components/SearchField/SearchHub';
@@ -14,7 +15,7 @@ import { useListMotion } from '../../utils/listMotion';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
 import { Chip } from '../../components/Chip/Chip';
-import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
+import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { folderPath, useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
 import { StoryStrip } from './StoryStrip';
 import { useDialogPull } from './useDialogPull';
@@ -94,16 +95,16 @@ const ChatList = memo(function ChatList({
   ) : (
     <div className="messages__empty">
       {searchRow}
-      <ChatEmpty
+      <EmptyState variant="chat"
         scene={folderId ? 'archive' : 'message'}
         title={folderId ? 'В сборнике пока нет чатов' : 'Пока нет чатов'}
       >
         {folderId && (
-          <button type="button" className="chat-empty__action" onClick={() => navigate(folderPath(folderId))}>
+          <Button variant="link" onClick={() => navigate(folderPath(folderId))}>
             Настроить
-          </button>
+          </Button>
         )}
-      </ChatEmpty>
+      </EmptyState>
     </div>
   );
 });
@@ -440,11 +441,11 @@ export function MessagesPage() {
       )}
       {folderMenu.node}
       {toast && <Toast text={<>{toast}{undoArchive.length > 0 && toast.includes('архив') && (
-        <button className="messages__undo" onClick={() => {
+        <Button className="messages__undo" onClick={() => {
           setArchivedMany(undoArchive, false);
           setUndoArchive([]);
           say('Возвращено из архива');
-        }}>Отменить</button>
+        }}>Отменить</Button>
       )}</>} />}
     </section>
   );

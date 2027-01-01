@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { MaterialCover } from './MaterialCover';
 import { SettingsActions } from './SettingsActions';
 import { TaskResultChoice } from './ResultChoice';
@@ -310,8 +311,8 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
         <TestHeader kind="task" test={task} onBack={stepBack}
           status="Бланк задания" actions={variantBlank ? (
           <div className="task-settings__variant-actions" role="group" aria-label="Действия с вариантом">
-            <button type="button" className="chats-header__action" aria-label="Отменить изменение" disabled={!history.canUndo} onClick={history.undo}><IconFmtUndo aria-hidden="true" /></button>
-            <button type="button" className="chats-header__action" aria-label="Вернуть изменение" disabled={!history.canRedo} onClick={history.redo}><IconFmtRedo aria-hidden="true" /></button>
+            <Button variant="icon" className="chats-header__action" aria-label="Отменить изменение" disabled={!history.canUndo} onClick={history.undo}><IconFmtUndo aria-hidden="true" /></Button>
+            <Button variant="icon" className="chats-header__action" aria-label="Вернуть изменение" disabled={!history.canRedo} onClick={history.redo}><IconFmtRedo aria-hidden="true" /></Button>
           </div>
         ) : undefined} />
       )}

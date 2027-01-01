@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import type { ComponentType, CSSProperties, SVGProps } from 'react';
 import { useLongPress } from '../../utils/useLongPress';
 import IconMaterialChevron from '../../assets/icons/solar/alt-arrow-right.svg?react';
@@ -29,7 +30,7 @@ export function SettingsLinkRow({ Icon, label, hint, onOpen, rowId, variantIndex
   return (
     <li data-row={rowId} data-flip={moveWithRows ? '' : undefined}
       style={variantIndex === undefined ? undefined : { '--variant-index': variantIndex } as CSSProperties}>
-      <button type="button" className={Icon ? 'ts-row ts-row--link' : 'blank-answer'} disabled={!onOpen} {...handlers}
+      <Button className={Icon ? 'ts-row ts-row--link' : 'blank-answer'} disabled={!onOpen} {...handlers}
         aria-haspopup={onMenu ? 'menu' : undefined}
         onClick={(event) => { if (!swallow(event)) onOpen?.(); }}
         onKeyDown={(event) => {
@@ -47,7 +48,7 @@ export function SettingsLinkRow({ Icon, label, hint, onOpen, rowId, variantIndex
             {onOpen && <IconMaterialChevron className="ts-row__chevron" aria-hidden="true" />}
           </>
         ) : <MaterialLabel kind={rowId ? 'variant' : 'create'} label={label} />}
-      </button>
+      </Button>
     </li>
   );
 }

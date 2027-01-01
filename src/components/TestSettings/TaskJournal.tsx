@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { MaterialCover } from './MaterialCover';
 import { usePanelMotion } from './DocumentMotion';
 import { DockHandle } from '../TabBar/DockHandle';
@@ -139,10 +140,10 @@ export function TaskJournal({ chatId, routeBase, task, message, groups, onBack }
       {primary && (
         <div className="test-settings__cta test-settings__cta--capsule">
           <DockHandle />
-          <button type="button" className="test-settings__cta-button task-journal__cta" onClick={primary.run}>
+          <Button className="test-settings__cta-button task-journal__cta" onClick={primary.run}>
             <primary.Icon aria-hidden="true" />
             {primary.label}
-          </button>
+          </Button>
         </div>
       )}
       {notice && <Toast text={notice} />}

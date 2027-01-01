@@ -1,5 +1,6 @@
+import { Button } from '../Controls/Button';
 import { RecipientPager } from './RecipientPager';
-import { ChatEmpty } from '../EmptyState/ChatEmpty';
+import { EmptyState } from '../EmptyState/EmptyState';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { getChat, useChat, useChats } from '../../data/chatStore';
@@ -197,27 +198,27 @@ export function SendSheet(delivery: DeliveryProps) {
         navigate(`/chat/${id}`);
       };
       return (
-        <button type="button" className="send-row__button send-row__button--open" onClick={() => {
+        <Button className="send-row__button send-row__button--open" onClick={() => {
           if (!deferLeave(open)) open();
         }}>
           <span className="send-row__open-label">Открыть чат</span>
-        </button>
+        </Button>
       );
     }
     if (s === 'sending') {
       return (
-        <button type="button" className="send-row__button send-row__button--sending" onClick={() => cancel(id)}>
+        <Button className="send-row__button send-row__button--sending" onClick={() => cancel(id)}>
           {!paused && <svg className="send-row__ring" aria-hidden="true">
             <rect pathLength="1" style={{ animationDuration: `${SEND_MS}ms` }} />
           </svg>}
           Отменить
-        </button>
+        </Button>
       );
     }
     return (
-      <button type="button" className="send-row__button" onClick={() => start(id)}>
+      <Button className="send-row__button" onClick={() => start(id)}>
         Отправить
-      </button>
+      </Button>
     );
   };
 
@@ -245,7 +246,7 @@ export function SendSheet(delivery: DeliveryProps) {
               return <li key={r.id} className="send-row">{content}{action(r.id)}</li>;
             })}
           </ul>
-          {shown.length === 0 && (q ? <ChatEmpty scene="search" title="Никого не нашли" /> : <p className="send-empty">В этом сборнике нет доступных чатов</p>)}
+          {shown.length === 0 && (q ? <EmptyState variant="chat" scene="search" title="Никого не нашли" /> : <p className="send-empty">В этом сборнике нет доступных чатов</p>)}
         </>
       ),
     };
@@ -305,12 +306,12 @@ function SendDock({ id, delivery, deferLeave, copy, share, notice }: {
   return (
     <div id={id} ref={setHost} className="send-sheet__dock action-dock" data-no-swipe="">
       {onPass && <div className="settings-actions">
-        <button type="button" aria-label={delivery.shareVariant ? 'Скопировать ссылку на вариант' : 'Скопировать ссылку на материал без настроек'} disabled={!delivery.url} onClick={copy}>
+        <Button aria-label={delivery.shareVariant ? 'Скопировать ссылку на вариант' : 'Скопировать ссылку на материал без настроек'} disabled={!delivery.url} onClick={copy}>
           <Link aria-hidden="true" />Ссылка
-        </button>
-        <button type="button" disabled={!delivery.url} onClick={share}>
+        </Button>
+        <Button disabled={!delivery.url} onClick={share}>
           <IconShareLine aria-hidden="true" />Поделиться
-        </button>
+        </Button>
       </div>}
       {notice && <Toast text={notice} className="test-settings__toast--cta" />}
     </div>

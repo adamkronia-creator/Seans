@@ -1,3 +1,4 @@
+import { Button } from '../Controls/Button';
 import { useState } from 'react';
 import { Frame, FrameLineField, FrameTextField } from '../Frame/Frame';
 import type { Chat } from '../../data/chats';
@@ -41,12 +42,12 @@ export function GiftSheet({ onSend, onClose }: { onSend: (text: string) => void;
       <section className="sheet__card frame-card">
         <div className="ct-gifts" role="group" aria-label="Подарки">
           {GIFTS.map((g, i) => (
-            <button key={g.name} type="button" className="ct-gift" aria-pressed={picked === i} onClick={() => setPicked(i)}>
+            <Button key={g.name} className="ct-gift" aria-pressed={picked === i} onClick={() => setPicked(i)}>
               <span className="ct-gift__emoji" aria-hidden="true">
                 {g.emoji}
               </span>
               {g.name}
-            </button>
+            </Button>
           ))}
         </div>
       </section>
@@ -72,9 +73,9 @@ export function ReportSheet({ name, onClose }: { name: string; onClose: () => vo
         <span className="frame-label">Причина</span>
         <div className="ct-chips" role="group" aria-label="Причина жалобы">
           {REASONS.map((r) => (
-            <button key={r} type="button" className="ct-chip" aria-pressed={reason === r} onClick={() => setReason(r)}>
+            <Button key={r} className="ct-chip" aria-pressed={reason === r} onClick={() => setReason(r)}>
               {r}
-            </button>
+            </Button>
           ))}
         </div>
       </section>

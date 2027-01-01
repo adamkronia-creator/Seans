@@ -1,3 +1,5 @@
+import { Radio } from '../Controls/Radio';
+import { Button } from '../Controls/Button';
 import { Switch } from '../Switch/Switch';
 import { useAnswerMotion, ripple } from './TestMotion';
 import { DeferredThought, Exercise, PredictionReview, SmerTrail } from './TaskMotion';
@@ -40,7 +42,7 @@ import {
   AnswerField,
   AddButton,
   RemoveButton,
-  Slider,
+  RatingSlider,
   PercentSlider,
   Factors,
   PieSummary,
@@ -109,14 +111,13 @@ function Choice({ field, picked, onChange, scope, descriptionId }: {
           const on = picked.includes(i);
           return (
             <li key={option}>
-              <button
-                type="button"
+              <Button
                 className={`tf-chip${on ? ' tf-chip--on' : ''}`}
                 aria-pressed={on}
                 onClick={() => onChange(on ? picked.filter((p) => p !== i) : [...picked, i].sort((a, b) => a - b))}
               >
                 {option}
-              </button>
+              </Button>
             </li>
           );
         })}
@@ -141,7 +142,7 @@ function List({ field, rows, onChange, scope, ratings }: { field: ListField; row
         {filled.map(({ line, score, number }) => (
           <li className="tf-diary-rating" key={number}>
             <Answer text={line || `${field.item ?? field.label} ${number}`} />
-            {score != null && <Slider min={1} top={10} step={1} value={score} text={(v) => `${v}/10`}
+            {score != null && <RatingSlider min={1} top={10} step={1} value={score} text={(v) => `${v}/10`}
               label={named(scope, line ? `Оценка: ${line}` : `Оценка эмоции ${number}`)} />}
           </li>
         ))}
@@ -336,7 +337,7 @@ function DiaryList({ field, entry, scope, descriptionId, onChange }: {
                 startAction={remove}
                 rating={field.rating && (
                   <div className="tf-diary-emotions__rating">
-                    <Slider value={row.score !== null && row.score >= 1 ? row.score : undefined}
+                    <RatingSlider value={row.score !== null && row.score >= 1 ? row.score : undefined}
                       onChange={(score) => change(index, { ...row, score })}
                       label={named(scope, emotion ? `Оценка: ${emotion}` : `Оценка эмоции ${index + 1}`)}
                       min={1} top={10} step={1} text={(score) => `${score}/10`} />
@@ -389,7 +390,7 @@ function EntryPanel({ title, field, section, instructions, letter, example, show
       beforeDivider={field.kind === 'factors' && <PieSummary list={entry.factors[field.id] ?? []} ownLabel={field.ownLabel} />}
       footer={addRow && (
       <Collapse className="tf-entry-panel__footer" open={addRow.open}>
-        <button type="button" className="profile__add" disabled={!addRow.open} onClick={addRow.add}>{addRow.label}</button>
+        <Button className="profile__add" disabled={!addRow.open} onClick={addRow.add}>{addRow.label}</Button>
       </Collapse>
     )}>
       {(descriptionId) => <>
@@ -435,8 +436,7 @@ function AnswerTiles({ labels, value, onChange, descriptionId, groupLabel, mood 
       {labels.map((label, i) => !onChange && value !== undefined && value !== i ? null : (
         <li key={label}>
           <label className={onChange ? "blank-answer" : "blank-answer blank-answer--locked"}>
-            <input type="radio" className="blank-answer__input" name={name} checked={value === i} disabled={!onChange} onChange={() => onChange?.(i)} />
-            <span className="blank-answer__radio" aria-hidden="true" />
+            <Radio name={name} checked={value === i} disabled={!onChange} onChange={() => onChange?.(i)} />
             {mood && icon(i)}
             <span className="blank-answer__text">{label}</span>
           </label>
@@ -548,7 +548,7 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
         const format = (rating: number) => `${rating}/10`;
         return showSlider(score) ? (
           <div className="tf-diary-rating">
-            <Slider min={min} top={10} step={1} value={score} label={named(scope, field.label)} descriptionId={descriptionId}
+            <RatingSlider min={min} top={10} step={1} value={score} label={named(scope, field.label)} descriptionId={descriptionId}
               initial={exercise?.id === 'evidence' && field.id === 'after' ? values.percent.before : undefined}
               text={format} onChange={onChange && ((next) => setPercent(next * 10))} />
           </div>
@@ -582,7 +582,7 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
         <div className={panel || outlined ? 'tf-q tf-diary-rating' : 'tf-q'}>
           {!panel && <Ask label={field.label} hint={field.hint} />}
           {showSlider(value) ? (
-            <Slider
+            <RatingSlider
               value={value}
               min={field.min}
               top={10}

@@ -1,0 +1,92 @@
+.ui-slider {
+  --thumb: var(--space-8);
+  --track: var(--space-2);
+  --pos: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--fill, 0) / 100);
+
+  width: 100%;
+  min-width: 0;
+  height: var(--slider-height, var(--size-touch));
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ui-slider:disabled {
+  opacity: 1;
+  pointer-events: none;
+}
+
+.ui-slider:focus {
+  outline: 0;
+}
+
+/* Дорожка 8: слева от бегунка цвет оценки (акцентный или цвет доли), справа серая */
+.ui-slider::-webkit-slider-runnable-track {
+  height: var(--track);
+  border-radius: var(--radius-xs);
+  background: linear-gradient(to right, var(--tone, var(--action-primary)) var(--pos), var(--slider-track, var(--border-subtle)) var(--pos));
+}
+
+.ui-slider::-moz-range-track {
+  height: var(--track);
+  border-radius: var(--radius-xs);
+  background: linear-gradient(to right, var(--tone, var(--action-primary)) var(--pos), var(--slider-track, var(--border-subtle)) var(--pos));
+}
+
+/* Бегунок 32: белый круг с тенью, достаточно крупный для пальца */
+.ui-slider::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: calc((var(--track) - var(--thumb)) / 2); /* бегунок по середине дорожки */
+  border: 0;
+  border-radius: 50%;
+  background: var(--palette-white); /* grid:ok — белый бегунок на любом фоне */
+  box-shadow:
+    0 1px 4px color-mix(in srgb, var(--palette-black) 30%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--palette-black) 6%, transparent);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ui-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 0;
+  border-radius: 50%;
+  background: var(--palette-white); /* grid:ok — белый бегунок на любом фоне */
+  box-shadow:
+    0 1px 4px color-mix(in srgb, var(--palette-black) 30%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--palette-black) 6%, transparent);
+}
+
+.ui-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--action-primary) 45%, transparent);
+}
+
+.ui-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--action-primary) 45%, transparent);
+}
+
+/* Пока оценку не выбрали: дорожка без заливки, на бегунке акцентное кольцо, вместо числа тире */
+.ui-slider[data-unset]::-webkit-slider-runnable-track {
+  background: var(--slider-track, var(--border-subtle));
+}
+
+.ui-slider[data-unset]::-moz-range-track {
+  background: var(--slider-track, var(--border-subtle));
+}
+
+.ui-slider[data-unset]::-webkit-slider-thumb {
+  box-shadow:
+    inset 0 0 0 2px var(--action-primary),
+    0 1px 4px color-mix(in srgb, var(--palette-black) 30%, transparent);
+}
+
+.ui-slider[data-unset]::-moz-range-thumb {
+  box-shadow:
+    inset 0 0 0 2px var(--action-primary),
+    0 1px 4px color-mix(in srgb, var(--palette-black) 30%, transparent);
+}

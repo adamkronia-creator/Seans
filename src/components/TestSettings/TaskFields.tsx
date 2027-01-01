@@ -1,3 +1,5 @@
+import { Slider } from '../Controls/Slider';
+import { Button } from '../Controls/Button';
 import { moveToPanel } from './DocumentMotion';
 import { Exercise, tap } from './TaskMotion';
 import { RollingValue } from './RollingValue';
@@ -63,9 +65,9 @@ export function RemoveButton({ label, onClick, filled }: { label: string; onClic
   };
   return (
     <>
-      <button type="button" className="tf-remove" ref={button} aria-label={label} onClick={() => filled ? setConfirm(true) : remove()}>
+      <Button className="tf-remove" ref={button} aria-label={label} onClick={() => filled ? setConfirm(true) : remove()}>
         <IconTrash aria-hidden="true" />
-      </button>
+      </Button>
       {confirm && (
         <ConfirmSheet title="Удалить заполненный ответ?" text="Введённые в этом блоке данные будут удалены." confirm="Удалить" danger
           onClose={() => setConfirm(false)} onConfirm={() => { setConfirm(false); remove(); }} />
@@ -76,10 +78,10 @@ export function RemoveButton({ label, onClick, filled }: { label: string; onClic
 
 export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button type="button" className="tf-add" onClick={onClick}>
+    <Button className="tf-add" onClick={onClick}>
       <IconPlus />
       {label}
-    </button>
+    </Button>
   );
 }
 
@@ -125,7 +127,7 @@ export function Answer({ text }: { text?: string }) {
  * Ползунок оценки на плитке: дорожка, справа число. `top` — верхний край шкалы, `cap` — выше чего поднять бегунок нельзя;
  * пока оценку не выбрали, бегунок пустое кольцо, а вместо числа тире. `ends` — подписи краёв под дорожкой.
  */
-export function Slider({
+export function RatingSlider({
   value,
   onChange,
   label,
@@ -158,10 +160,10 @@ export function Slider({
   const shown = Math.max(min, Math.min(value ?? min, cap));
   return (
     <div className={`tf-slider${value === undefined ? ' tf-slider--unset' : ''}`} style={tone ? ({ '--tone': tone } as CSSProperties) : undefined}>
-      <input
-        type="range"
+      <Slider
         disabled={!onChange}
         className="tf-slider__range"
+        unset={value === undefined}
         onPointerDown={(event) => {
           // На сенсорном экране range сам не снимает фокус с параметра варианта.
           if (document.activeElement?.closest('.task-variant__parameter')) {
@@ -175,7 +177,6 @@ export function Slider({
         aria-label={label}
         aria-describedby={descriptionId ? `${descriptionId} ${endsId}` : endsId}
         aria-valuetext={value === undefined ? 'Не выбрано' : text(shown)}
-        style={{ '--fill': ((shown - min) / (top - min)) * 100 } as CSSProperties}
         onChange={(e) => {
           const number = Math.min(Number(e.target.value), cap);
           if (exercise && number !== value && (number === min || number === cap)) tap();
@@ -209,7 +210,7 @@ export function PercentSlider({ value, onChange, label, max = 100, tone, descrip
   tone?: string;
   descriptionId?: string;
 }) {
-  return <Slider value={value} onChange={onChange} label={label} descriptionId={descriptionId}
+  return <RatingSlider value={value} onChange={onChange} label={label} descriptionId={descriptionId}
     top={100} step={5} cap={max} text={(v) => `${v}%`} tone={tone} />;
 }
 

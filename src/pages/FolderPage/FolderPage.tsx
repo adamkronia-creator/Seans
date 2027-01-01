@@ -1,3 +1,5 @@
+import { TonePalette } from '../../components/Controls/TonePalette';
+import { Button } from '../../components/Controls/Button';
 import { insertEmojiAtCursor } from '../../utils/insertEmoji';
 import { materialAvatar } from '../../utils/materialArt';
 import { RecipientPager } from '../../components/TestSettings/RecipientPager';
@@ -34,7 +36,7 @@ import {
   type Folder,
   type FolderScope,
 } from '../../data/folders';
-import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
+import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { Chip } from '../../components/Chip/Chip';
 import { SheetOverlay } from '../../components/EditSheet/SheetOverlay';
 import { normalize } from '../../utils/ruText';
@@ -67,21 +69,8 @@ function ToneGrid({ part, label, value, onChange }: { part: Paint; label: string
     ...systemTones,
   ];
   return (
-    <div className="fp-tones" role="radiogroup" aria-label={label}>
-      {colors.map((sw) => (
-        <button
-          key={sw.id}
-          type="button"
-          role="radio"
-          aria-checked={sw.swatch === value}
-          aria-label={sw.label}
-          className={`fp-tone${sw.swatch === value ? ' fp-tone--active' : ''}`}
-          data-outline={sw.id === 'white' || sw.id === 'black' || sw.id.startsWith('chip-') || undefined}
-          style={{ '--swatch': sw.swatch } as CSSProperties}
-          onClick={() => onChange(sw.swatch)}
-        />
-      ))}
-    </div>
+    <TonePalette label={label} colors={colors}
+      selected={color => color.swatch === value} onChoose={color => onChange(color.swatch)} />
   );
 }
 
@@ -103,7 +92,7 @@ function Palette({ part, label, value, apply }: { part: Paint; label: string; va
     <div ref={ref} className="folder-palette" role="group" aria-label={label}>
       <div className="folder-palette__title">
         {label}
-        <button type="button" onClick={() => apply()}>По умолчанию</button>
+        <Button onClick={() => apply()}>По умолчанию</Button>
       </div>
       <ToneGrid part={part} label={label} value={value} onChange={apply} />
     </div>
@@ -137,13 +126,13 @@ function FolderPaint({ scope, folder, onOpen }: { scope: FolderScope; folder: Fo
   return (
     <div className="folder-paint" ref={root}>
       {parts.map(key => (
-        <button type="button" className="folder-marker" key={key} aria-label={paintLabels[key]}
+        <Button className="folder-marker" key={key} aria-label={paintLabels[key]}
           aria-expanded={key === active} onClick={() => {
             onOpen();
             setActive(key === active ? null : key);
           }}>
           <span style={{ background: colors[key] }} />
-        </button>
+        </Button>
       ))}
       {active && <Palette part={active} label={paintLabels[active]} value={colors[active]} apply={apply} />}
     </div>
@@ -177,23 +166,23 @@ function CollectionItems({ scope, folder, selected, onAdd }: { scope: FolderScop
       <ul ref={list} className="collection-rows" data-list-size="medium">
         {editable && (
           <li>
-            <button type="button" className="collection-entry collection-add" onClick={onAdd}>
+            <Button className="collection-entry collection-add" onClick={onAdd}>
               <span className="fp__add-icon" aria-hidden="true"><IconPlusLine /></span>
               {TEXTS[scope].add}
-            </button>
+            </Button>
           </li>
         )}
         {items.map(({ id, title, note, visual }) => (
           <li className="collection-item" data-row={id} key={id}>
-            <button type="button" className="collection-entry" aria-label={title} onClick={() => navigate(`/${scope === 'chats' ? 'chat' : scope}/${id}`)}>
+            <Button className="collection-entry" aria-label={title} onClick={() => navigate(`/${scope === 'chats' ? 'chat' : scope}/${id}`)}>
               {visual}
               <CollectionCopy title={title} note={note} />
-            </button>
+            </Button>
             {editable && (
-              <button type="button" className="fp__remove" aria-label={`Убрать «${title}» из сборника`}
+              <Button className="fp__remove" aria-label={`Убрать «${title}» из сборника`}
                 onClick={() => remove(id)}>
                 <IconClose />
-              </button>
+              </Button>
             )}
           </li>
         ))}
@@ -273,13 +262,13 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
         return (
           <li key={entry.id} data-row={selectedOnly && !on ? undefined : entry.id}
             {...({ inert: selectedOnly && !on ? '' : undefined } as object)}>
-            <button type="button" role="checkbox" aria-checked={on} className="fp-pick__row" onClick={() => toggle(entry.id)}>
+            <Button role="checkbox" aria-checked={on} className="fp-pick__row" onClick={() => toggle(entry.id)}>
               <span className={`fp-pick__box${on ? ' fp-pick__box--on' : ''}`} aria-hidden="true">
                 <IconCheck />
               </span>
               {entry.visual}
               <CollectionCopy title={entry.title} note={entry.note} />
-            </button>
+            </Button>
           </li>
         );
       })}
@@ -301,7 +290,7 @@ function PickSheet({ scope, folder, entries, onClose }: PickProps) {
         {/* При смене галочки сохраняем обе строки с аватаркой. В «Выбранных» сворачиваем саму строку без копии. */}
         {tab === 1 ? rows(matches, true) : items.length > 0 && rows(items)}
         {!items.length && (term ? (
-          <ChatEmpty scene="search" title="Ничего не найдено" />
+          <EmptyState variant="chat" scene="search" title="Ничего не найдено" />
         ) : (
           <p className="send-empty">{tab === 1 ? text.none : text.empty}</p>
         ))}
@@ -330,8 +319,8 @@ function CollectionDock({ id, count, cancel, save }: {
   return (
     <div id={id} ref={setHost} className="action-dock filter-dock" data-no-swipe="">
       <div className="settings-actions">
-        <button type="button" onClick={cancel}><IconClose aria-hidden="true" />Отмена</button>
-        <button type="button" onClick={save}>Готово <Badge count={count} showZero /></button>
+        <Button onClick={cancel}><IconClose aria-hidden="true" />Отмена</Button>
+        <Button onClick={save}>Готово <Badge count={count} showZero /></Button>
       </div>
     </div>
   );
@@ -452,8 +441,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
           onBlur={() => setName(getFolder(scope, id)?.name ?? name)}
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
         />
-        <button
-          type="button"
+        <Button
           className="fp__emoji"
           aria-label="Эмодзи"
           aria-expanded={emojiOpen}
@@ -466,7 +454,7 @@ export function FolderPage({ scope, id }: FolderPageProps) {
           }}
         >
           <IconEmoji />
-        </button>
+        </Button>
       </span>
     </label>
   );
@@ -490,9 +478,9 @@ export function FolderPage({ scope, id }: FolderPageProps) {
 
       {!automatic && !emojiOpen && (
         <div className="fp__actions settings-actions settings-actions--floating">
-          <button type="button" aria-haspopup="dialog" onClick={() => setAsking(true)}>
+          <Button aria-haspopup="dialog" onClick={() => setAsking(true)}>
             <Trash aria-hidden="true" />Удалить
-          </button>
+          </Button>
         </div>
       )}
 

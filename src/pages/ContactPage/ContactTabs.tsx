@@ -1,3 +1,4 @@
+import { Button } from '../../components/Controls/Button';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MediaTabs, useMediaChips } from '../../components/Profile/PhotoTabs';
@@ -58,8 +59,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                     <ul className="ct__tiles">
                       {stories.map((s, i) => (
                         <li key={s.id}>
-                          <button
-                            type="button"
+                          <Button
                             className="ct__story"
                             aria-label={`История: ${s.text}`}
                             style={{ background: STORY_BACKGROUNDS[s.bg % STORY_BACKGROUNDS.length] }}
@@ -72,7 +72,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                           >
                             <span className="ct__story-text">{s.text}</span>
                             <span className="ct__story-ago">{s.ago}</span>
-                          </button>
+                          </Button>
                         </li>
                       ))}
                     </ul>
@@ -128,14 +128,13 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                               <span className="ct__item-url">{l.host}</span>
                             </span>
                           </a>
-                          <button
-                            type="button"
+                          <Button
                             className="ct__item-copy"
                             aria-label={`Скопировать ссылку: ${l.host}`}
                             onClick={() => onCopy(l.url, 'Ссылка скопирована')}
                           >
                             <CopyIcon />
-                          </button>
+                          </Button>
                         </li>
                       ))}
                     </ul>

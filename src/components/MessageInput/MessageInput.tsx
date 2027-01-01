@@ -1,3 +1,5 @@
+import { FileInput } from '../Controls/FileInput';
+import { Button } from '../Controls/Button';
 import { editorRange, selectAdjacentEmoji } from './emojiEditing';
 import { customEmojiNode } from '../../data/customEmoji';
 import IconContents from '../../assets/icons/solar/list.svg?react';
@@ -62,7 +64,7 @@ interface MessageInputProps {
  */
 function RoundButton({ settled, className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { settled: boolean }) {
   const [pop] = useState(settled);
-  return <button type="button" className={`${className}${pop ? ' composer__round--pop' : ''}`} {...props} />;
+  return <Button className={`${className}${pop ? ' composer__round--pop' : ''}`} {...props} />;
 }
 
 // При уменьшении поля держим строку с курсором в кадре, не вызывая экранную клавиатуру.
@@ -503,7 +505,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   }
 
   const attachButton = extras && (onContents || !noAttach) && (
-    <button type="button" className="composer__round composer__attach" hidden={(!docked && hasText && !onContents) || listening || !!edit}
+    <Button className="composer__round composer__attach" hidden={(!docked && hasText && !onContents) || listening || !!edit}
       aria-label={onContents ? 'Оглавление' : 'Прикрепить'}
       aria-haspopup={docked ? 'dialog' : undefined} aria-expanded={docked && !onContents ? attaching : undefined}
       onMouseDown={docked ? e => e.preventDefault() : undefined}
@@ -517,12 +519,11 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
         else setAttaching(true);
       }}>
       {onContents ? <IconContents aria-hidden="true" /> : <IconAttach />}
-    </button>
+    </Button>
   );
 
   const emojiButton = (
-    <button
-      type="button"
+    <Button
       className={`composer__emoji${emojiOpen ? ' composer__emoji--active' : ''}`}
       aria-label={emojiOpen ? 'Показать клавиатуру' : 'Эмодзи'}
       aria-expanded={emojiOpen}
@@ -532,7 +533,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       {emojiOpen
         ? docked ? <span className="composer__keyboard" aria-hidden="true" /> : <IconKeyboard aria-hidden="true" />
         : <IconEmoji />}
-    </button>
+    </Button>
   );
 
   return (
@@ -544,9 +545,9 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
             <span className="reply-bar__name">{reply.edit ? 'Редактирование' : `Ответ: ${reply.name}`}</span>
             <span className="reply-bar__quote">{reply.text}</span>
           </div>
-          <button type="button" className="reply-bar__close" aria-label={reply.edit ? 'Отменить правку' : 'Отменить ответ'} onMouseDown={docked ? e => e.preventDefault() : undefined} onClick={onCancelReply}>
+          <Button className="reply-bar__close" aria-label={reply.edit ? 'Отменить правку' : 'Отменить ответ'} onMouseDown={docked ? e => e.preventDefault() : undefined} onClick={onCancelReply}>
             <IconClose />
-          </button>
+          </Button>
         </div>
       )}
       {notice && <div role="status" className="composer-notice">{notice}</div>}
@@ -610,19 +611,13 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
         {extras && !noAttach && (
           <>
             {([[fileRef, undefined, undefined], [photoRef, 'image/*', undefined], [cameraRef, 'image/*', 'environment']] as const).map(([ref, accept, capture], i) => (
-              <input
+              <FileInput
                 key={i}
                 ref={ref}
-                type="file"
                 accept={accept}
                 capture={capture}
                 multiple
-                hidden
-                onChange={(e) => {
-                  const files = Array.from(e.target.files ?? []);
-                  e.target.value = '';
-                  if (files.length) setTool(files);
-                }}
+                onFiles={setTool}
               />
             ))}
             {tool === 'voice' && <VoiceCapture onClose={() => setTool(undefined)} review={file => setTool([file])} />}

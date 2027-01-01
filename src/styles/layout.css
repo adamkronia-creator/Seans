@@ -17,7 +17,7 @@
 /* Нижняя навигация и поле сообщения идут до края экрана. */
 .tabbar::before,
 .composer-wrap--dock > .composer::before {
-  background: var(--palette-white);
+  background: var(--bg-bar);
   border-top: var(--hairline) solid var(--surface-edge);
   box-shadow: 0 -2px 12px rgb(0 25 55 / 4%);
 }
@@ -40,7 +40,7 @@
   color: var(--palette-white);
   font-size: var(--size-icon);
   background: var(--accent-gradient-circle);
-  border: 1px solid var(--palette-white);
+  border: 1px solid var(--dock-action-edge);
 }
 
 .tabbar__create,
