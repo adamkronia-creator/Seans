@@ -3,15 +3,15 @@
  * везде, где нужен src картинки (аватар в списке, шапке, строке участника). Цвет берётся из названия: одно имя — один цвет.
  */
 
-/** Исходные семь пар цветов для градиентов аватарок, от верхнего края к нижнему. */
+/** Диагональные градиенты аватаров (155°). */
 export const AVATAR_GRADIENTS: Array<[string, string]> = [
-  ['#FF885E', '#FF516A'],
-  ['#FFCD6A', '#FFA85C'],
-  ['#82B1FF', '#665FFF'],
-  ['#A0DE7E', '#54CB68'],
-  ['#53EDD6', '#28C9B7'],
-  ['#72D5FD', '#2A9EF1'],
-  ['#E0A2F3', '#D669ED'],
+  ['#FFB89A', '#EC546F'],
+  ['#8DCCFF', '#286DDE'],
+  ['#70E1C0', '#079989'],
+  ['#C8AFFF', '#8656D8'],
+  ['#FFCB70', '#F08237'],
+  ['#7C9EFA', '#5452C1'],
+  ['#FFADD3', '#CF519A'],
 ];
 
 /** Число 0…6 из строки: устойчиво, без зависимости от порядка создания */
@@ -44,9 +44,9 @@ const heroCache = new Map<string, string>();
 function draw({ from, to, text, size }: Parts, height: number, y: number): string {
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 ${height}">` +
-    `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>` +
+    `<defs><linearGradient id="g" x1="21.9%" y1="-10.2%" x2="78.1%" y2="110.2%"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>` +
     `<rect width="128" height="${height}" fill="url(#g)"/>` +
-    `<text x="64" y="${y}" dy=".35em" text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="${size}" font-weight="600" fill="#FFFFFF">${text}</text>` +
+    `<text x="64" y="${y}" dy=".35em" text-anchor="middle" font-family="Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="${size}" font-weight="550" fill="#FFFFFF">${text}</text>` +
     '</svg>';
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -58,7 +58,7 @@ export function initialsAvatar(name: string, seed: string = name): string {
   if (hit) return hit;
   const [from, to] = AVATAR_GRADIENTS[colorIndex(seed)];
   const text = initialsOf(name).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const size = Array.from(text).length > 1 ? 52 : 60;
+  const size = 20 * 128 / 56; // 20 px на аватаре 56 px
   const piece = { from, to, text, size };
   const uri = draw(piece, 128, 64);
   cache.set(key, uri);

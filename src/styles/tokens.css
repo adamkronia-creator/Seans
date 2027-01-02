@@ -1,6 +1,6 @@
 /*
  * Дизайн-система «Сеанса»: палитра на основе системных цветов Apple, серые systemGray, фоны grouped (#F2F2F7 и белый),
- * графитовый текст и ступени серого. Пастельные виды содержимого, шрифт Inter, сетка интерфейса 8, текста 4.
+ * чёрный текст и ступени серого. Пастельные виды содержимого, шрифт Inter, сетка интерфейса 8, текста 4.
  * Старые имена переменных сохранены: экраны берут новые значения.
  */
 :root {
@@ -22,8 +22,8 @@
   --palette-brown: #A2845E;
   --palette-grouped: #F2F2F7;
   --palette-fill: #E9E9EF;
-  --palette-label: #1D1D1F;
-  --palette-secondary: #59595F;
+  --palette-label: var(--palette-black);
+  --palette-secondary: var(--palette-gray);
   --palette-gray: #636366;
   --palette-white: #FFFFFF;
   --palette-black: #000000;

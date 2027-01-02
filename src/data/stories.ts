@@ -1,7 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import { CURRENT_USER } from './chats';
 import { useChats } from './chatStore';
-import { AVATAR_GRADIENTS } from '../utils/initialsAvatar';
 
 /** Одна история: текст на цветном фоне (номер фона — в STORY_BACKGROUNDS) */
 export interface Story {
@@ -27,9 +26,14 @@ export interface StoryFolder {
   storyIds: string[];
 }
 
-/** Пары цветов аватаров групп и каналов. Номера фонов сохранённых историй остаются прежними. */
-export const STORY_BACKGROUNDS = [5, 0, 4, 6, 2].map(index => {
-  const [from, to] = AVATAR_GRADIENTS[index];
+// Порядок фонов сохранённых историй не зависит от палитры аватаров.
+export const STORY_BACKGROUNDS = [
+  ['#72D5FD', '#2A9EF1'],
+  ['#FF885E', '#FF516A'],
+  ['#53EDD6', '#28C9B7'],
+  ['#E0A2F3', '#D669ED'],
+  ['#82B1FF', '#665FFF'],
+].map(([from, to]) => {
   return `linear-gradient(160deg, color-mix(in srgb, ${from} 78%, white), color-mix(in srgb, ${to} 78%, white))`;
 });
 

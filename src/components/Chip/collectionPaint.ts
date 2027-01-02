@@ -14,15 +14,19 @@ function readable(ink: string, fill: string) {
 
 // У фильтров и папок совпадают фон, надпись и градиент счётчика.
 export const chipBlue = {
-  color: 'var(--action-secondary)', ink: 'var(--palette-blue-pressed)',
-  badge: 'var(--accent-gradient-badge)', badgeInk: 'var(--palette-white)',
+  color: 'var(--chip-idle-fill)', ink: 'var(--chip-idle-ink)',
+  badge: 'var(--chip-idle-badge)', badgeInk: 'var(--palette-white)',
 };
 export const chipGreen = {
   color: 'var(--picked-fill)', ink: 'var(--picked-ink)',
   badge: 'var(--picked-badge)', badgeInk: 'var(--palette-white)',
 };
 
-function resolvePaint({ color, ink, badge, badgeInk }: FolderPaint) {
+function resolvePaint({ color: fill, ink: label, badge: counter, badgeInk }: FolderPaint) {
+  // В сохранённых папках могут остаться прежние имена цветов синего пресета.
+  const color = fill === 'var(--action-secondary)' ? chipBlue.color : fill;
+  const ink = label === 'var(--palette-blue-pressed)' ? chipBlue.ink : label;
+  const badge = counter === 'var(--accent-gradient-badge)' ? chipBlue.badge : counter;
   const preset = color === chipBlue.color ? chipBlue : chipGreen;
   const custom = color !== undefined && color !== preset.color;
   const tint = custom ? `color-mix(in srgb, ${color} 20%, var(--palette-white))` : chipBlue.color;

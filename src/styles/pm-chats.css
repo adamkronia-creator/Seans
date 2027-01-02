@@ -517,11 +517,13 @@ html:has([data-pm]) body {
   padding-inline: 0 var(--space-3);
 }
 
-[data-pm] :is(.screen-header__chips .chip[data-paint-color], .collection-samples .fp__preview) > .badge {
+[data-pm] :is(.screen-header__chips .chip[data-paint-color], .collection-samples .fp__preview,
+    .filter-group__chips .chip, .library-filter-options .chip, [data-library-filters] .chip) > .badge {
   order: -1;
-  width: var(--space-8);
-  height: var(--space-8);
-  padding: 0;
+  margin-inline-start: var(--space-1);
+  min-width: var(--size-chip-badge);
+  height: var(--size-chip-badge);
+  font-size: var(--font-size-caption);
 }
 
 [data-pm] :is(.chip[data-paint-color], .fp__preview) > :is(.badge--neutral, .badge--inverse) {

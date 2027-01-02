@@ -23,9 +23,13 @@
   --action-secondary: color-mix(in srgb, var(--palette-blue) 10%, var(--palette-white));
   --action-secondary-text: var(--palette-blue-pressed);
   /* Выбранные фильтры, сборники и папки. */
-  --picked-fill: #D6E9FF;
-  --picked-ink: var(--palette-blue-pressed);
-  --picked-badge: var(--accent-gradient-badge);
+  --chip-idle-fill: color-mix(in srgb, var(--palette-blue) 16%, transparent);
+  --chip-idle-ink: color-mix(in srgb, #005ECB 56%, var(--palette-label));
+  --chip-idle-badge: linear-gradient(150deg, #397BD0, #3857BE);
+  --picked-fill: color-mix(in srgb, var(--palette-green) 21%, transparent);
+  --picked-ink: color-mix(in srgb, var(--palette-green) 40%, var(--palette-label));
+  --picked-badge: linear-gradient(150deg, #389D68, #237649);
+  --size-chip-badge: 26px; /* grid:ok — счётчик внутри чипса высотой 32 px */
   --error-text: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
   --chat-unread-text: var(--palette-white);
   --shadow-lg: 0 2px 6px color-mix(in srgb, var(--palette-black) 8%, transparent), 0 12px 32px -4px color-mix(in srgb, var(--palette-black) 16%, transparent);
