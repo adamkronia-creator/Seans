@@ -21,7 +21,7 @@ export function useTabVisibility() {
 }
 
 /** Синхронизирует строку поиска и капсулу с прокруткой активного списка. */
-export function useFloatingSearch(root: RefObject<HTMLElement>, sticky: boolean | 'shared-field' = false) {
+export function useFloatingSearch(root: RefObject<HTMLElement>, sticky: boolean | 'shared-field' | 'persistent' = false) {
   const search = useRef<HTMLDivElement>(null);
   const [collapsed, setCollapsed] = useState(false);
   const showTabs = useTabVisibility();
@@ -67,11 +67,12 @@ export function useFloatingSearch(root: RefObject<HTMLElement>, sticky: boolean 
   }, [root, chipsHost, sticky]);
 
   const reveal = useCallback((list: HTMLElement | null) => {
+    if (sticky === 'persistent') return;
     showTabs(chipsHost, list ? () => {
       const height = search.current?.offsetHeight;
       return !!height && list.scrollTop > height + 1;
     } : undefined);
-  }, [chipsHost, showTabs]);
+  }, [chipsHost, showTabs, sticky]);
 
   const dock = useCallback((list: HTMLElement | null) => {
     if (!chipsHost || !list) return;

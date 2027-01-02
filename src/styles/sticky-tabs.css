@@ -40,6 +40,16 @@
   }
 }
 
+/* В чатах поле поиска сохраняет собственные отступы. */
+.messages--dialogs[data-collections] {
+  --chat-tabs-inset: 14px;
+  --chat-tabs-stroke: 1px;
+}
+
+.messages--dialogs[data-collections] :is(.sticky-tabs, .chats-header > .section-tabs) {
+  --floating-inset: var(--chat-tabs-inset);
+}
+
 /* Неподвижная рамка и внутренняя маска имеют общий центр. Даже часть
    прокрученного чипса повторяет дугу рамки с отступом 4 px. */
 :root [data-pm] :is(.messages--dialogs .sticky-tabs .section-tabs, .new-chat .swipe-pager__head)::before,
@@ -51,7 +61,7 @@
   height: var(--chip-capsule-fill);
   border-radius: var(--radius-full);
   background: var(--palette-white);
-  box-shadow: inset 0 0 0 var(--hairline) var(--surface-edge);
+  box-shadow: inset 0 0 0 var(--chat-tabs-stroke, var(--hairline)) var(--surface-edge);
 }
 
 :root [data-pm] .new-chat .swipe-pager__head::before {
@@ -62,7 +72,7 @@
 
 :root [data-pm] .messages--dialogs:not([data-searching]) .chats-header:has(.screen-header__chips)::after {
   z-index: -1;
-  --frame-inset: var(--floating-inset);
+  --frame-inset: var(--chat-tabs-inset, var(--floating-inset));
   top: calc(100% + var(--floating-row) + var(--controls-gap));
   translate: 0 calc(-1 * var(--floating-shift));
 }
