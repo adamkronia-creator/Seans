@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Card, SubPage } from '../../components/GroupUi/GroupUi';
 import { useToast } from '../../components/Toast/useToast';
-import { countText, joinGroup, kindWord, publicUrl, useJoinTarget, type JoinStatus } from '../../data/groups';
+import { countText, joinGroup, publicUrl, useJoinTarget, type JoinStatus } from '../../data/groups';
 import { goBack, navigateOver, useRoute } from '../../router';
 
 /*
@@ -49,7 +49,7 @@ export function JoinPage({ code }: { code: string }) {
     setBusy(true);
     const result = joinGroup(code);
     if (result === 'requested') {
-      say('Заявка отправлена');
+      say('Пробная заявка создана');
       setBusy(false);
     } else if (result === 'joined') toChat(group.chatId);
     else {
@@ -61,7 +61,7 @@ export function JoinPage({ code }: { code: string }) {
   const problem = t.status === 'ok' ? null : PROBLEMS[t.status];
   let label = channel ? 'Подписаться' : 'Вступить';
   if (t.member) label = 'Открыть чат';
-  else if (t.pending) label = 'Заявка отправлена';
+  else if (t.pending) label = 'Пробная заявка создана';
   else if (t.needApproval) label = 'Отправить заявку';
 
   return (
@@ -92,9 +92,9 @@ export function JoinPage({ code }: { code: string }) {
           <p className="gu-about gu-text">{group.description}</p>
         </Card>
       )}
-      {group && !problem && t.pending && <p className="gu-hint gu-hint--alone">Заявка отправлена. Администратор рассмотрит её, и {kindWord(group.kind)} появится в списке чатов.</p>}
+      {group && !problem && t.pending && <p className="gu-hint gu-hint--alone">Заявка создана в демоверсии. Администратор её не получит.</p>}
       {group && !problem && !t.pending && !t.member && t.needApproval && (
-        <p className="gu-hint gu-hint--alone">{group.kind === 'channel' ? 'В этот канал' : 'В эту группу'} вступают по заявке: её рассмотрит администратор.</p>
+        <p className="gu-hint gu-hint--alone">Можно создать пробную заявку без отправки администратору.</p>
       )}
       {group?.isPublic && !problem && <p className="gu-hint gu-hint--alone">Публичный адрес: {publicUrl(group.username).replace(/^https?:\/\//, '')}</p>}
     </SubPage>

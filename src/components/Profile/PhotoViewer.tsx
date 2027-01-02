@@ -208,7 +208,7 @@ export function PhotoViewer({ startId, ids, onClose }: PhotoViewerProps) {
     if (ids.length === 1) {
       onClose();
       openChat(ids[0], navigate);
-    } else show(`Фото отправлено: ${ids.length}`);
+    } else show(`Фото в демочатах: ${ids.length}`);
   };
 
   return createPortal(

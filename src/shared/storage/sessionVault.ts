@@ -126,6 +126,21 @@ export function readText(key: string) {
   return restored.get(key) ?? sessionStorage.getItem(key);
 }
 
+// Непрочитанные записи остаются нетронутыми до явного решения пользователя.
+// Держим исходную ссылку, чтобы сброс не затронул более новую копию.
+const unavailable = new Map<string, string>();
+export const unreadableKeys = () => [...unavailable.keys()].map(key => key.slice(prefix.length));
+export const unreadableHistory = (chat: string) => unavailable.has(prefix + 'history:' + chat);
+
+export function discardUnreadable(name: string) {
+  const key = prefix + name;
+  const ref = unavailable.get(key);
+  if (!ref || sessionStorage.getItem(key) !== ref) return false;
+  sessionStorage.removeItem(key);
+  remove(ref);
+  return true;
+}
+
 export async function restoreText() {
   let keys: string[];
   try { keys = Object.keys(sessionStorage); } catch { return; }
@@ -140,7 +155,13 @@ export async function restoreText() {
       const ref = sessionStorage.getItem(key);
       if (ref?.startsWith(marker)) {
         protect(ref.split(':')[1]);
-        restored.set(key, await (await unseal(ref)).text());
+        try {
+          const text = await (await unseal(ref)).text();
+          JSON.parse(text);
+          restored.set(key, text);
+        } catch {
+          unavailable.set(key, ref);
+        }
       }
     }));
 }
@@ -148,6 +169,7 @@ export async function restoreText() {
 // Синхронный журнал переживает немедленную перезагрузку. Большую запись
 // заменяем ссылкой только после фиксации транзакции и проверки версии.
 export function writeText(key: string, text: string | null) {
+  if (unavailable.has(key)) throw new Error('Сначала восстановите запись');
   const before = sessionStorage.getItem(key);
   if (text === null) sessionStorage.removeItem(key);
   else sessionStorage.setItem(key, text);

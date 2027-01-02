@@ -1,8 +1,6 @@
 import { BackButton, Button } from '../Controls/Button';
 import { NavigationRow } from '../ScreenHeader/ScreenHeader';
-import { materialAvatar } from '../../utils/materialArt';
 import { Avatar } from '../Avatar/Avatar';
-import IconDocument from '../../assets/icons/solar/document-text.svg?react';
 import { reducedMotion } from '../../utils/swipe';
 import { RollingValue } from './RollingValue';
 import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
@@ -75,7 +73,7 @@ export function TestHeader({ test, kind = 'test', status, shortName, onBack, cli
     <NavigationRow ref={barRef} className="test-feed__bar" aria-label={title}>
       <BackButton className="test-feed__back task-pass-header__back" disabled={!onBack} onClick={onBack} />
       <div className="material-heading">
-        {hidden ? <Avatar icon={<IconDocument aria-hidden="true" />} /> : <Avatar src={materialAvatar(test)} />}
+        <Avatar />
         <div className="material-heading__copy">
           <h1 className="test-feed__badge" title={title} aria-label={title}>{!hidden && shortName ? shortName : shortTitle(title)}</h1>
           <span className="material-heading__status">{status}</span>

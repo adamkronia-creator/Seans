@@ -15,6 +15,7 @@ import {
   addField,
   moveField,
   pruneEmptyFields,
+  retryProfileSave,
   removeField,
   updateBasics,
   updateField,
@@ -284,10 +285,21 @@ export function ProfileEditPage() {
           <h1 className="pe__title" aria-label="Редактирование профиля">
             Редактирование
           </h1>
-          <p className="pe__subtitle">{'Автосохранение'}</p>
+          <p className="pe__subtitle" role="status">{{
+            idle: 'Автосохранение',
+            saving: 'Сохраняем…', saved: 'Сохранено в браузере', error: 'Не сохранено', conflict: 'Конфликт изменений',
+          }[profile.saveState]}</p>
         </div>
       </NavigationRow>
 
+      {(profile.saveState === 'error' || profile.saveState === 'conflict') && (
+        <div className="pe__save-error" role="alert">
+          {profile.saveState === 'conflict'
+            ? <p>Профиль изменён в другой вкладке. Скопируйте свои правки и обновите страницу.</p>
+            : <><p>Профиль не сохранён. Проверьте доступ и свободное место в браузере.</p>
+              <Button onClick={retryProfileSave}>Повторить</Button></>}
+        </div>
+      )}
       <div ref={scroller} className="pe__scroll">
         <section className="pe__card pe__portrait" aria-label="Фото профиля и обложка">
           <ProfilePortrait onPick={setPicking} />

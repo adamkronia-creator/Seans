@@ -158,10 +158,6 @@
     scroll-padding-top: var(--results-inset);
   }
 
-  .test-feed__links ~ [data-feed-part] {
-    padding-top: var(--chip-content-gap);
-  }
-
   :is(.ct__tabs-block, .ph-gallery__scroll, .tp:has(> .tp__tabs)) {
     gap: var(--chip-content-gap);
   }

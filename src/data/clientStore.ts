@@ -65,7 +65,7 @@ interface ClientData {
 /** Как называется тест в тексте событий и истории */
 interface TestMeta {
   name: string;
-  /** «опросник депрессивного состояния «PHQ-9»» — после «Вы отправили» / «Максим заполнил» */
+  /** «опросник депрессивного состояния «PHQ-9»» — после «Вы добавили в демочат» / «Максим заполнил» */
   what: string;
   /** Текст выполненного теста с ручными переносами, как в макете */
   doneText?: string;
@@ -498,14 +498,14 @@ function activityText({ kind, ref, state, permanent, record }: ItemActivity): st
     const meta = TEST_META[ref];
     const what = meta?.what ?? `опросник «${itemName('test', ref)}»`;
     if (state === 'done') return meta?.doneText ?? `Максим заполнил ${what}`;
-    return `Вы отправили ${what}`;
+    return `Вы добавили в демочат ${what}`;
   }
   const name = itemName('task', ref);
   if (state === 'done') return record ? `Максим добавил запись ${record} в психологическое задание «${name}»` : `Максим выполнил психологическое задание «${name}»`;
   if (state === 'sent') {
     return permanent
-      ? `Вы отправили постоянное психологическое задание «${name}»${permanent.limit ? ` (всего записей: ${permanent.limit})` : ''}`
-      : `Вы отправили психологическое задание «${name}»`;
+      ? `Вы добавили в демочат постоянное психологическое задание «${name}»${permanent.limit ? ` (всего записей: ${permanent.limit})` : ''}`
+      : `Вы добавили в демочат психологическое задание «${name}»`;
   }
   return `Вы назначили психологическое задание «${name}»`;
 }

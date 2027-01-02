@@ -22,9 +22,9 @@ import { authorColor } from '../../data/contacts';
 import { Avatar } from '../Avatar/Avatar';
 import { IconEye } from '../GroupUi/GroupIcons';
 import type { LibraryItem } from '../../data/library';
-import { IconMessages, IconReadTicks, IconTestChevron } from '../icons';
+import { IconMessages, IconTestChevron } from '../icons';
 import { commentsWord } from '../../data/comments';
-import { IconClock, IconReply, IconTickSingle } from '../ChatParts/ChatIcons';
+import { IconClock, IconReply } from '../ChatParts/ChatIcons';
 import { IconPinned } from '../FolderMenu/FolderIcons';
 import { reducedMotion } from '../../utils/swipe';
 import { IconDownload as IconDownloadFile } from '../Profile/ProfileIcons';
@@ -51,18 +51,11 @@ function ResultFacts({ task, id }: { task: boolean; id: string }) {
   );
 }
 
-function Status({ message }: { message: Message }) {
-  const s = message.status ?? 'read';
-  if (s === 'sending') return <IconClock className="bubble__ticks bubble__ticks--clock" />;
-  if (s === 'sent') return <IconTickSingle className="bubble__ticks bubble__ticks--single" />;
-  return <IconReadTicks className="bubble__ticks" aria-hidden="true" />;
-}
-
 // Компактные счётчики не вытесняют время даже в узком пузыре.
 const compactCount = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 const countText = (n: number) => compactCount.format(n).replace('.', ',');
 
-/** Подпись под сообщением: просмотры и автор поста (канал), «изм.», закреп, время и статус доставки (кроме постов канала) */
+/** Подпись под сообщением: просмотры и автор поста (канал), «изм.», закреп, время */
 function Meta({ message, post }: { message: Message; post?: boolean }) {
   return (
     <>
@@ -76,7 +69,6 @@ function Meta({ message, post }: { message: Message; post?: boolean }) {
       {message.edited && <span className="bubble__edited">изм.</span>}
       {message.pinned && <IconPinned className="bubble__pin" aria-label="Закреплено" role="img" />}
       <span className="bubble__time">{message.time}</span>
-      {message.from === 'me' && !post && <Status message={message} />}
     </>
   );
 }

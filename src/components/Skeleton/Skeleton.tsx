@@ -23,13 +23,12 @@ function SettingsSkeleton({ material }: { material: Material }) {
         <Skeleton width="32%" />
         <Skeleton width={24} height={24} radius={12} />
       </div>
-      <Skeleton className="settings-skeleton__tabs" height="var(--size-touch)" />
       <div className="skeleton-screen__body">
         {panels.map((count, i) => {
           if (!count) return null;
           const choices = material.kind === 'test' ? i !== 1 : i === 3;
           return (
-            <div className="skeleton-card" key={i} data-choices={choices || undefined}
+            <div className="skeleton-card" key={i} data-choices={choices || undefined} data-completion={i === panels.length - 1 || undefined}
               data-diary={(material.kind === 'task' && material.diary && i === 0) || undefined}>
               <div><Skeleton width="42%" /></div>
               {Array.from({ length: count }, (_, j) => choices

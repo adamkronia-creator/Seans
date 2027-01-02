@@ -35,10 +35,10 @@ import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { IconChevronDown, IconChevronUp, IconCopy, IconForward, IconReply, IconTrash } from '../../components/ChatParts/ChatIcons';
 import IconUnpermanent from '../../assets/icons/solar/close-circle.svg?react';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
-import { deleteMessages, ensureContactChat, forwardMessage, markRead, sendMessage, setBlockedMany, setMessagePinned, setMessageReaction, setMutedMany, setOpenChat, updateMessage, useChat, useChats, useMessages, useTyping } from '../../data/chatStore';
+import { deleteMessages, ensureContactChat, forwardMessage, markRead, sendMessage, setBlockedMany, setMessagePinned, setMessageReaction, setMutedMany, setOpenChat, updateMessage, useChat, useChats, useMessages } from '../../data/chatStore';
 import type { PsyTest } from '../../data/tests';
-import { ME, avatarOf, contactOf, firstNameOf, presenceLabel, nameOf } from '../../data/contacts';
-import { can, canSendBatch, getGroup, canDeleteOthers, canInvite, canPin, canWrite, canSendMedia, leaveGroup, memberOf, myMember, subtitleOf, useGroup, useSlowLeft } from '../../data/groups';
+import { ME, avatarOf, contactOf, firstNameOf, nameOf } from '../../data/contacts';
+import { can, canSendBatch, getGroup, canDeleteOthers, canInvite, canPin, canWrite, canSendMedia, leaveGroup, memberOf, myMember, useGroup, useSlowLeft } from '../../data/groups';
 import { ForwardSheet } from '../../components/ForwardSheet/ForwardSheet';
 import { addNote, addSection, cancelPermanent, deleteItems, deleteNotes, deleteSections, itemsWithStatus, useClientData } from '../../data/clientStore';
 import type { Message } from '../../data/messages';
@@ -132,8 +132,8 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       const many = items.length > 1;
       const what = kind === 'test' ? (many ? 'опросники' : 'опросник') : many ? 'задания' : 'задание';
       if (chat?.blocked) return say('Сначала разблокируйте собеседника');
-      sendMessage(chatId, `Напоминаю про ${what} ${names}: ${many ? 'они ждут' : kind === 'test' ? 'он ждёт' : 'оно ждёт'} вас в приложении.`);
-      say(many ? 'Напоминания отправлены' : 'Напоминание отправлено');
+      const id = sendMessage(chatId, `Напоминаю про ${what} ${names}: ${many ? 'они ждут' : kind === 'test' ? 'он ждёт' : 'оно ждёт'} вас в приложении.`);
+      say(id ? 'Напоминание добавлено в демочат' : 'Не удалось добавить напоминание');
     },
     [chatId, say, chat?.blocked],
   );
@@ -174,7 +174,6 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       document.removeEventListener('visibilitychange', schedule);
     };
   }, []);
-  const typing = useTyping(chatId);
   const saveFailed = useDialogSaveError(chatId);
   // Закреплённые по порядку переписки; плашка под шапкой показывает один и по нажатию переходит к нему, следующее нажатие — к предыдущему
   const pins = useMemo(() => groups.flatMap((g) => g.messages).filter((m) => m.pinned), [groups]);
@@ -594,7 +593,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   };
   /** Названия чатов, куда ушла пересылка: для подтверждения внизу */
   const forwardedTo = (ids: string[]) =>
-    ids.length === 1 ? `Переслано: ${allChats.find((c) => c.id === ids[0])?.name ?? 'чат'}` : `Переслано: ${ids.length} чатов`;
+    ids.length === 1 ? `В демочате: ${allChats.find((c) => c.id === ids[0])?.name ?? 'чат'}` : `В демочате: ${ids.length} чатов`;
   const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
   let composerBar: ReactNode;
   if (selecting && section === 'messages') {
@@ -736,7 +735,6 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
               })}
             </ul>
           ))}
-
         </div>
 
         {returnTo && !searchOpen && (
@@ -823,7 +821,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   }));
 
   // Подпись под именем: в диалоге — состояние собеседника, в остальных вкладках — название вкладки (чипсов разделов в шапке больше нет)
-  const status = info ? subtitleOf(info) : chat.favorites ? 'Только для вас' : typing ? 'печатает…' : presenceLabel(chat);
+  const status = info ? 'Демо · До обновления страницы' : chat.favorites ? 'Демо · В этом браузере' : 'Демо · Без отправки';
   const subtitle = section === 'messages' ? status : (sections.find((item) => item.id === section)?.label ?? '');
   const avatar = chat.favorites ? <Avatar icon={<IconBookmarkMk />} /> : <Avatar src={chat.avatar} alt="" />;
 
@@ -944,7 +942,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                 {avatar}
                 <div className="chat__who">
                   <h1 className="chat__name">{chat.name}</h1>
-                  <p className={`chat__status${section === 'messages' && typing ? ' chat__status--typing' : ''}`}>{subtitle}</p>
+                  <p className="chat__status">{subtitle}</p>
                 </div>
               </Button>
             )}

@@ -1,4 +1,6 @@
 import { ScreenBoundary, TabLoading } from './app/ScreenBoundary';
+import { DemoNotice, UnavailableChat } from './app/DemoNotice';
+import { unreadableHistory } from './shared/storage/sessionVault';
 import { ActivityReminder } from './components/TestSettings/ActivitySchedule';
 import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TabBar, type TabId } from './components/TabBar/TabBar';
@@ -247,6 +249,9 @@ export default function App() {
     if (chatRoute) {
       const [, chatId, kind, id, subpage] = chatRoute;
       if (getChat(chatId)) {
+        if (unreadableHistory(chatId)) {
+          return page('unavailable/' + chatId, <UnavailableChat />, at);
+        }
         const test = kind === 'tests' ? LIBRARY.find((t) => t.id === id) : undefined;
         const task = kind === 'tasks' ? findLibraryTask(id) : undefined;
         if (subpage === 'tabs') {
@@ -480,6 +485,7 @@ export default function App() {
 
   return (
     <div className="app" ref={appRef}>
+      <DemoNotice />
       <ActivityReminder />
       {layers.map(({ screen, top: onTop }) => (
         <Layer key={screen.key} top={onTop} panel={onTop ? panel : prevPanel}>

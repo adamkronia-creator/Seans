@@ -36,12 +36,12 @@ interface SectionConfig {
 }
 
 const TEST_SECTIONS: SectionConfig[] = [
-  { status: 'sent', title: 'Отправлены', empty: 'Нет тестов, ожидающих ответа' },
+  { status: 'sent', title: 'В демочате', empty: 'В демочате нет тестов' },
   { status: 'done', title: 'Завершены', empty: 'Нет завершённых тестов' },
 ];
 
 const TASK_SECTIONS: SectionConfig[] = [
-  { status: 'sent', title: 'Отправлены', empty: 'Нет заданий, ожидающих ответа' },
+  { status: 'sent', title: 'В демочате', empty: 'В демочате нет заданий' },
   { status: 'permanent', title: 'Активные', empty: 'Нет назначенных заданий' },
   { status: 'done', title: 'Завершены', empty: 'Нет завершённых заданий' },
 ];

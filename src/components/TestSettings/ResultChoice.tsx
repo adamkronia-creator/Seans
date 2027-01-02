@@ -39,10 +39,10 @@ export function ResultChoice({ value, text, onChange, onText, locked, canScore, 
   }, [custom, locked]);
 
   return (
-    <FormPanel title="Завершение" diary className="task-settings__panel completion tf-entry-panel--state">
+    <FormPanel title="Сообщение после окончания" diary className="task-settings__panel completion tf-entry-panel--state">
       {() => (
         <div>
-          <div className="blank-answers" role="radiogroup" aria-label="Завершение">
+          <div className="blank-answers" role="radiogroup" aria-label="Сообщение после окончания">
             {RESULT_MODES.filter(({ id }) => !task || id === 'thanks' || id === 'custom').map(({ id, title }) => (
               <label className="blank-answer" key={id}>
                 <Radio name={name} value={id} checked={value === id}

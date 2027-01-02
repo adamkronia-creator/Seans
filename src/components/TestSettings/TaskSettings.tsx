@@ -1,5 +1,4 @@
 import { Button } from '../Controls/Button';
-import { MaterialCover } from './MaterialCover';
 import { SettingsActions } from './SettingsActions';
 import { TaskResultChoice } from './ResultChoice';
 import { ClientMessagePanel, MaterialLinks, SettingsPanel, SettingsSwitch } from './SettingsPanels';
@@ -261,7 +260,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
 
   const settingsPanels = (
     <>
-      <SettingsPanel title="Отправка">
+      <SettingsPanel title="Параметры отправки">
         <ul className="ts-rows">
           <TaskScheduleFields schedule={schedule} diary={Boolean(data.formCount)} disabled={locked}
             onChange={(patch) => {
@@ -270,7 +269,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
             }} />
         </ul>
       </SettingsPanel>
-      <SettingsPanel title="Прохождение">
+      <SettingsPanel title="Параметры прохождения">
         <ul className="ts-rows">
           {data.forms && !data.formCount && (
             <SettingChoice
@@ -289,14 +288,14 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           <SettingsSwitch icon="page" checked={singlePage} disabled={locked} label="Показывать страницей"
               onChange={variantBlank ? (singlePage) => saveSettings({ singlePage }) : setPage} />
           {(variantBlank || hasExamples) && (
-            <SettingsSwitch icon="examples" checked={examples} disabled={locked} onChange={variantBlank ? (examples) => saveSettings({ examples }) : setExamples} label="Добавить примеры" />
+            <SettingsSwitch icon="examples" checked={examples} disabled={locked} onChange={variantBlank ? (examples) => saveSettings({ examples }) : setExamples} label="Показывать примеры" />
           )}
         </ul>
       </SettingsPanel>
-      <SettingsPanel title="Дополнительно">
+      <SettingsPanel title="Дополнительные опции">
         <ul className="ts-rows">
-          <SettingsSwitch icon="comment" checked={comment} disabled={locked} onChange={variantBlank ? (comment) => saveSettings({ comment }) : setComment} label="Комментарий клиента" />
-          <SettingsSwitch icon="state" checked={state} disabled={locked} onChange={variantBlank ? (state) => saveSettings({ state }) : setState} label="Оценить состояние" />
+          <SettingsSwitch icon="comment" checked={comment} disabled={locked} onChange={variantBlank ? (comment) => saveSettings({ comment }) : setComment} label="Комментарий" />
+          <SettingsSwitch icon="state" checked={state} disabled={locked} onChange={variantBlank ? (state) => saveSettings({ state }) : setState} label="Настроение" />
         </ul>
       </SettingsPanel>
       <TaskResultChoice text={completionText} locked={locked}
@@ -329,7 +328,7 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           onDone={(id) => {
             // Результат открывается сразу; его копия лежит в «Избранное» → «Задания», в чате — сообщение с кнопкой
             openPanel({ resultId: id }, true);
-            notify('Заключение сохранено в избранном');
+            notify(client?.assignment ? 'Запись сохранена в браузере' : 'Результат в «Избранном» до закрытия вкладки');
           }}
         />
       ) : view === 'example' ? (
@@ -337,7 +336,6 @@ export function TaskSettings({ task: sourceTask, chatId, sent, incoming, onBack 
           values={exampleValues(data, assignmentForm)} onBack={stepBack} />
       ) : view === 'blank' ? (
         <div ref={blankPage} className="test-settings__scroll task-form-page" data-blank-actions={showActions || undefined} key="blank">
-          <MaterialCover item={task} />
           {variantBlank && draft ? (
             <TaskVariantBlank draft={draft} data={data} form={blankForm} options={options} settings={settingsPanels} commit={history.commit} />
           ) : <BlankView task={task} form={blankForm} options={options} />}

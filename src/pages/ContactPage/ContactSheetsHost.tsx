@@ -17,7 +17,11 @@ export function ContactSheetsHost({ chat, sheet, onClose, say }: { chat: Chat; s
     case 'edit':
       return <EditContactSheet chat={chat} onClose={onClose} onSave={(v) => done('Контакт сохранён', () => updateContact(chat.id, v))()} />;
     case 'gift':
-      return <GiftSheet onClose={onClose} onSend={(text) => done('Подарок отправлен', () => sendMessage(chat.id, text))()} />;
+      return <GiftSheet onClose={onClose} onSend={(text) => {
+        const id = sendMessage(chat.id, text);
+        onClose();
+        say(id ? 'Подарок добавлен в демочат' : 'Не удалось добавить подарок');
+      }} />;
     case 'report':
       return <ReportSheet name={chat.name} onClose={onClose} />;
     case 'clear':
