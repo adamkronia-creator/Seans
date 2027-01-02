@@ -161,7 +161,7 @@ export function PhotoPickSheet({ kind, onClose, onNote }: PickProps) {
   );
 }
 
-/** Тема, фон приложения и размытие */
+/** Фон приложения и размытие */
 export function BackgroundSheet({ onClose }: { onClose: () => void }) {
   return (
     <Frame

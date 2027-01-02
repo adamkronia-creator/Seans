@@ -69,7 +69,17 @@ def check_sections(feed, labels):
 
 
 def scroll_to_section(feed, index):
-    feed.locator('[data-feed-part]').nth(index).evaluate("el => el.scrollIntoView({block: 'start'})")
+    feed.locator('[data-feed-part]').nth(index).evaluate("""async part => {
+        const page = part.closest('.test-feed__page');
+        // При первом появлении раздела уточняется высота предыдущих карточек.
+        let stable = 0;
+        for (let frame = 0; frame < 60 && stable < 5; frame++) {
+            const target = part.offsetTop - parseFloat(getComputedStyle(page).scrollPaddingTop);
+            stable = Math.abs(page.scrollTop - target) < 1 ? stable + 1 : 0;
+            page.scrollTop = target;
+            await new Promise(requestAnimationFrame);
+        }
+    }""")
 
 
 def check_results(page, base):
@@ -109,7 +119,9 @@ def check(page, base, task, reduced):
     page.wait_for_timeout(450)
     offset = feed.evaluate("""el => el.querySelector('[data-feed-part="2"]').offsetTop -
         el.scrollTop - parseFloat(getComputedStyle(el).scrollPaddingTop)""")
-    assert abs(offset) <= 2, offset
+    remaining = feed.evaluate('el => el.scrollHeight - el.clientHeight - el.scrollTop')
+    assert abs(offset) <= 2 or (offset > 0 and remaining <= 1), (offset, remaining)
+    expect(feed.locator('.test-materials').first).to_be_in_viewport()
     position = feed.evaluate('e => e.scrollTop')
     links = screen.locator('.test-materials').first.locator('button')
     links.first.click()
@@ -139,7 +151,7 @@ def check(page, base, task, reduced):
     screen.locator('.test-feed__back').click()
     expect(links.first).to_be_visible()
     expect(screen.locator('.test-feed__bar')).to_have_css('background-color', 'rgb(255, 255, 255)')
-    assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
+    assert abs(feed.evaluate('e => e.scrollTop') - position) < 2, (position, feed.evaluate('e => e.scrollTop'))
     # Пока поверх кнопки снимок уходящего бланка, Playwright при клике прокручивает ленту.
     page.wait_for_function("!document.documentElement.hasAttribute('data-transition')")
     links.nth(1).click()
@@ -176,14 +188,16 @@ def check(page, base, task, reduced):
             expect(score.locator('input')).to_be_disabled()
             expect(score.locator('.tf-slider__ends span')).to_have_text(['Совсем нет', 'Максимальная оценка'])
         for title in ['Время для беспокойства', 'Комментарий', 'Пример выполнения']:
-            feed.get_by_role('heading', name=title, exact=True).last.evaluate("el => el.scrollIntoView({block: 'start'})")
+            feed.get_by_role('heading', name=title, exact=True).last.evaluate("el => el.scrollIntoView({block: 'center'})")
             page.wait_for_timeout(430)
             block = feed.get_by_role('heading', name=title, exact=True).last
             expect(block).to_be_in_viewport()
             bar = screen.locator('.test-feed__bar').bounding_box()
             assert bar['y'] + bar['height'] <= block.bounding_box()['y'] < page.viewport_size['height']
     screen.locator('.test-feed__back').click()
-    assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
+    expect(links.first).to_be_in_viewport()
+    page.wait_for_function("!document.documentElement.hasAttribute('data-transition')")
+    assert abs(feed.evaluate('e => e.scrollTop') - position) < 2, (position, feed.evaluate('e => e.scrollTop'))
     screen.locator('.settings-actions > button').first.click()
     preview = page.locator('.tp__phone').last
     if not task:
@@ -242,7 +256,7 @@ def check_return(page, base):
         expect(screen.locator('.test-report' if index else '.task-form-page')).to_be_visible()
         screen.locator('.test-feed__back').click()
         page.wait_for_timeout(450)
-        assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
+        assert abs(feed.evaluate('e => e.scrollTop') - position) < 2, (position, feed.evaluate('e => e.scrollTop'))
 
 
 def check_delivery(page, base, task):

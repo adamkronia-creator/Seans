@@ -206,6 +206,7 @@ def check(page, base, white):
     prefs.get_by_role('button', name='Плитка', exact=True).click()
     expect(columns.get_by_role('button', name='3')).to_have_attribute('aria-pressed', 'true')
     expect(page.locator('meta[name=color-scheme]')).to_have_attribute('content', 'only light')
+    assert set(page.locator('html').evaluate('el => getComputedStyle(el).colorScheme').split()) == {'only', 'light'}
     back()
     expect(page).to_have_url(base + 'tests/')
     check_tiles(3)
@@ -241,7 +242,8 @@ if __name__ == '__main__':
     with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
         for width, white in ((320, True), (390, False)):
-            context = browser.new_context(viewport={'width': width, 'height': 720}, reduced_motion='reduce')
+            context = browser.new_context(viewport={'width': width, 'height': 720}, reduced_motion='reduce',
+                                          color_scheme='dark' if white else 'light')
             page = context.new_page()
             page.set_default_timeout(5000)
             check(page, f'http://127.0.0.1:{server.server_port}/#/', white)
