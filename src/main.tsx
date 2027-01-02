@@ -25,7 +25,6 @@ import './styles/startup.css';
 import './styles/reading-size.css';
 import './styles/list-rows.css';
 import { initSectionSettings } from './data/sectionSettings';
-import { initAppearance, isWhiteBackground } from './utils/appearance';
 import { installHoverTitles } from './utils/hoverTitles';
 import { installInertiaScroll } from './utils/inertiaScroll';
 import { installNoAutofill } from './utils/noAutofill';
@@ -33,8 +32,6 @@ import { installPressEffect } from './utils/pressEffect';
 
 // Поведение как в приложениях на телефоне: нажатие с пружиной и прокрутка колесом с инерцией (полоса прокрутки — системная);
 // на компьютере у кнопок со значком появляются подсказки при наведении
-// Фон: вариант, размытие и цвет текста (utils/appearance.ts)
-initAppearance();
 initPacks();
 initSectionSettings();
 installPressEffect();
@@ -52,7 +49,7 @@ function mount() {
 
 // Предзагрузка скачивает файлы, а FontFaceSet дожидается готовности глифов.
 // Не задерживаем запуск при недоступном шрифте или медленной сети.
-if (isWhiteBackground() && document.fonts) {
+if (document.fonts) {
   const font = document.fonts.load('16px "Inter Variable"', 'Я0');
   const timeout = new Promise<void>(resolve => window.setTimeout(resolve, 350));
   void Promise.race([font, timeout]).then(mount, mount);

@@ -4,7 +4,7 @@
 
 | Что меняется | С чего начать | Связанные данные и логика |
 | --- | --- | --- |
-| Запуск, глобальные стили | `main.tsx`, `App.tsx` | `utils/appearance.ts`, `data/sectionSettings.ts` |
+| Запуск, глобальные стили | `main.tsx`, `App.tsx` | `data/sectionSettings.ts` |
 | Маршруты и возврат | `router.ts`, `components/TabBar/` | `utils/backHandler.ts`, `utils/swipeBack.ts` |
 | Список чатов, архив, папки | `pages/MessagesPage/`, `ArchivePage/`, `FoldersPage/`, `FolderPage/` | `data/chatStore.ts`, `data/folders.ts` |
 | Переписка и меню | `pages/ChatPage/ChatPage.tsx`, `MessageMenu.tsx`, `components/MessageBubble/` | `data/messages.ts`, `data/chatSession.ts`, `data/chatTabs.ts` |

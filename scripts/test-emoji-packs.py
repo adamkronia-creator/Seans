@@ -9,7 +9,6 @@ from browser_server import serve_dist
 def check_packs(browser, base, width):
     page = browser.new_page(viewport={'width': width, 'height': 750}, has_touch=True, is_mobile=True)
     page.set_default_timeout(15000)
-    page.add_init_script(f"localStorage.setItem('seans-bg-color', 'white');")
     page.add_init_script("""
         const vk = Object.assign(new EventTarget(), { overlaysContent: false, boundingRect: new DOMRect() });
         Object.defineProperty(navigator, 'virtualKeyboard', {value: vk});
@@ -300,11 +299,9 @@ def check_packs(browser, base, width):
     page.close()
 
 
-def check_editing(browser, base, white):
+def check_editing(browser, base):
     page = browser.new_page(viewport={'width': 390, 'height': 750}, has_touch=True, is_mobile=True)
     page.set_default_timeout(7000)
-    if white:
-        page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
     page.goto(base + 'chat/favorites')
     field = page.get_by_role('textbox', name='Сообщение', exact=True)
     panel = page.locator('.emoji-panel')
@@ -372,7 +369,7 @@ def check_editing(browser, base, white):
 def check_picker(browser, base):
     page = browser.new_page(viewport={'width': 320, 'height': 568}, has_touch=True, is_mobile=True)
     page.set_default_timeout(7000)
-    page.add_init_script("""localStorage.setItem('seans-bg-color', 'white');
+    page.add_init_script("""
         localStorage.setItem('seans-emoji-packs', JSON.stringify({emoji:['session','clovlets','cbt'],
           favorites:['🦊\\u{E0100}','💭\\u{E010D}']}));
         const vk = Object.assign(new EventTarget(), {overlaysContent:false, boundingRect:new DOMRect()});
@@ -471,7 +468,6 @@ def check_picker(browser, base):
 
 def check_interactions(browser, base):
     page = browser.new_page(viewport={'width': 320, 'height': 690}, has_touch=True, is_mobile=True)
-    page.add_init_script("localStorage.setItem('seans-bg-color','white')")
     page.set_default_timeout(5000)
     page.goto(base + 'chat/favorites')
     panel = page.locator('.emoji-panel')
@@ -591,8 +587,7 @@ if __name__ == '__main__':
             check_packs(browser, f'http://127.0.0.1:{server.server_port}/#/', width)
             print('Проверены эмодзи', width, flush=True)
         base = f'http://127.0.0.1:{server.server_port}/#/'
-        check_editing(browser, base, True)
-        check_editing(browser, base, False)
+        check_editing(browser, base)
         check_picker(browser, base)
         check_interactions(browser, base)
         print('Проверены удаление, поиск, история, фокус и компактная панель', flush=True)

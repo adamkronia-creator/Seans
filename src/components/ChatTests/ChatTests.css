@@ -295,10 +295,6 @@
   --cover-action-inset: var(--space-2);
 }
 
-:root:not([data-bg='white']) .chat-activity-card[data-kind='test'] .lib-card__cover {
-  object-position: center 20%;
-}
-
 .chat-activity-card .lib-card__abbr[data-below-reminder] {
   inset-block: auto var(--abbr-inset);
 }
@@ -373,32 +369,32 @@
 }
 
 /* В светлой теме лента в чате идёт от края до края, как библиотека. */
-:root[data-bg='white'] .chat-tests__status-page {
+:root.light .chat-tests__status-page {
   padding-inline: 0;
 }
 
-:root[data-bg='white'] [data-pm] .chat-tests__catalog {
+:root.light [data-pm] .chat-tests__catalog {
   gap: 0;
   background: var(--glass-card);
 }
 
-:root[data-bg='white'] [data-pm] .chat-tests__catalog > li {
+:root.light [data-pm] .chat-tests__catalog > li {
   --cover-action-inset: calc(var(--prose-inset) - (var(--size-touch) - var(--space-8)) / 2);
   border-radius: 0;
   outline: none;
   background: none;
 }
 
-:root[data-bg='white'] [data-pm] .chat-tests__catalog .test-card__avatar {
+:root.light [data-pm] .chat-tests__catalog .test-card__avatar {
   height: auto;
   aspect-ratio: var(--material-cover-ratio);
   min-height: calc(2 * var(--space-16));
 }
 
-:root[data-bg='white'] .chat-activity-card :is(.chat-activity-card__menu, .chat-activity-card__remind) {
+:root.light .chat-activity-card :is(.chat-activity-card__menu, .chat-activity-card__remind) {
   color: #233346;
 }
 
-:root[data-bg='white'] .chat-activity-card :is(.chat-activity-card__menu, .chat-activity-card__remind)::before {
+:root.light .chat-activity-card :is(.chat-activity-card__menu, .chat-activity-card__remind)::before {
   background: color-mix(in srgb, var(--palette-white) 90%, transparent);
 }

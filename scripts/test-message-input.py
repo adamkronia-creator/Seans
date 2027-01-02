@@ -8,7 +8,7 @@ from browser_server import serve_dist
 
 # Два способа показа клавиатуры на телефоне. Высоты задаются в CSS-пикселях.
 KEYBOARD = """
-localStorage.setItem('seans-bg-color', 'white');
+
 window.dictations = 0;
 window.SpeechRecognition = class { start() { window.dictations++; } };
 const vk = Object.assign(new EventTarget(), { overlaysContent: false, boundingRect: new DOMRect() });
@@ -744,7 +744,6 @@ def check_safe_areas(browser, url):
 
 def check_desktop_resize(browser, url):
     page = browser.new_page(viewport={'width': 390, 'height': 844})
-    page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
     page.goto(url)
     page.get_by_role('textbox', name='Сообщение').click()
     page.set_viewport_size({'width': 390, 'height': 540})

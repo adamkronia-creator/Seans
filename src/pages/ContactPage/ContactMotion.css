@@ -74,7 +74,7 @@ html[data-transition='contact-close']::view-transition-image-pair(contact-photo)
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-bg='white'] [data-pm] .ct--contact {
+  :root.light [data-pm] .ct--contact {
     .ct__controls {
       transition: box-shadow var(--dur-quick) ease-out;
       &[data-compact] { transition-property: background-color, box-shadow; }

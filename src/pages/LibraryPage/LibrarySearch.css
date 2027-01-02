@@ -13,8 +13,7 @@
   opacity: .075;
 }
 
-[data-pm] .catalog-library[data-library-search] .catalog-search .search-field,
-:root:not([data-bg='white']) [data-pm] .catalog-library[data-library-search] .hub-tabs {
+[data-pm] .catalog-library[data-library-search] .catalog-search .search-field {
   background: color-mix(in srgb, var(--palette-white) 90%, transparent);
   outline: var(--hairline) solid var(--surface-edge);
   box-shadow: none;
@@ -249,11 +248,6 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-library-search] .search-field__back {
     animation: fade-in var(--dur-quick) ease;
-  }
-
-  :root:not([data-bg='white']) [data-library-search] .hub-tabs,
-  :root:not([data-bg='white']) [data-library-search] .search-hub > .swipe-pager {
-    animation: library-search-enter var(--dur-base) var(--ease-ios) backwards;
   }
 
   [data-library-search] .catalog-search .search-field {

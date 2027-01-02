@@ -8,7 +8,6 @@ import IconPlane from '../../assets/icons/solar/plane-bold.svg?react';
 import IconDone from '../../assets/icons/solar/check.svg?react';
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import IconKeyboard from '../../assets/icons/keyboard.svg?react';
-import { isWhiteBackground } from '../../utils/appearance';
 import { hasVisibleText } from '../../utils/messageText';
 import { useDictation } from '../../utils/useDictation';
 import { reducedMotion } from '../../utils/swipe';
@@ -108,7 +107,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   });
 
   const syncHeight = useRef<() => void>();
-  const docked = extras && isWhiteBackground();
+  const docked = extras;
   const { top } = useLayer();
   const hasText = docked ? hasVisibleText(text) : text.trim().length > 0;
   const composing = useRef(false);

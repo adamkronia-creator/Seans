@@ -431,7 +431,7 @@
 }
 
 /* Светлая карточка собеседника. Геометрия колонки и фон как на экране создания. */
-:root[data-bg='white'] [data-pm] .ct--contact {
+:root.light [data-pm] .ct--contact {
   &::before { content: none; }
   .test-wallpaper:empty::after { opacity: .07; }
 

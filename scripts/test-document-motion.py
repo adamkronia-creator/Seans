@@ -293,7 +293,6 @@ if __name__ == '__main__':
                 page = browser.new_page(viewport={'width': 320 if reduced else 390, 'height': 640 if reduced else 844},
                                         reduced_motion='reduce' if reduced else 'no-preference', locale='ru-RU')
                 page.set_default_timeout(5000)
-                page.add_init_script("if(location.protocol==='http:')localStorage.setItem('seans-bg-color', 'white')")
                 page.on('pageerror', lambda error: errors.append(str(error)))
                 base = f'http://127.0.0.1:{server.server_port}/#/'
                 check(page, base, task, reduced)

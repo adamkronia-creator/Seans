@@ -1,4 +1,4 @@
-:root[data-bg='white'] {
+:root.light {
   --material-cover-ratio: 16 / 9;
   --material-gap: var(--space-2);
   --body-bg: var(--palette-white);
@@ -7,7 +7,7 @@
   --active-ring-color: color-mix(in srgb, var(--palette-black) 16%, transparent);
 }
 
-:root[data-bg='white'] [data-pm] {
+:root.light [data-pm] {
   --white-theme-ink: color-mix(in srgb, var(--palette-black) 72%, var(--palette-blue));
   --white-theme-edge: color-mix(in srgb, var(--white-theme-ink) 10%, transparent);
 
@@ -57,44 +57,44 @@
   --glass-menu: var(--bg-raised);
 }
 
-:root[data-bg='white'] [data-pm] :is(.messages, .chat, .profile, .pe, .test-settings, .events, .fp, .archive)::before {
+:root.light [data-pm] :is(.messages, .chat, .profile, .pe, .test-settings, .events, .fp, .archive)::before {
   inset: 0;
   filter: none;
 }
 
-:root[data-bg='white'] [data-pm] :is(.chats-header, .chats-header__top)::before {
+:root.light [data-pm] :is(.chats-header, .chats-header__top)::before {
   box-shadow: 0 var(--hairline) 0 var(--surface-edge);
 }
 
-:root[data-bg='white'] [data-pm] .screen-header__chips .chip--follow:not(.chip--active, [data-filtered])::before {
+:root.light [data-pm] .screen-header__chips .chip--follow:not(.chip--active, [data-filtered])::before {
   border-color: transparent;
 }
 
-:root[data-bg='white'] button.ph__fab {
+:root.light button.ph__fab {
   border: 0;
 }
 
-:root[data-bg='white'] button.ph__fab:not(:focus-visible) {
+:root.light button.ph__fab:not(:focus-visible) {
   outline: none;
 }
 
-:root[data-bg='white'] button:is(.test-settings__cta:not(:where(.test-document > .test-settings__cta)) .test-settings__cta-button, .ph__fab):not(:focus-visible) {
+:root.light button:is(.test-settings__cta:not(:where(.test-document > .test-settings__cta)) .test-settings__cta-button, .ph__fab):not(:focus-visible) {
   box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 12%, transparent);
 }
 
-:root[data-bg='white'] [data-pm] .profile__card:not(.profile-light .profile__card, .profile__card--joined, .ct__personal > .profile__card) {
+:root.light [data-pm] .profile__card:not(.profile-light .profile__card, .profile__card--joined, .ct__personal > .profile__card) {
   border: 0;
   box-shadow: var(--surface-inset), var(--glass-shadow-panel);
 }
 
-:root[data-bg='white'] [data-pm] .test-settings__scroll :is(.blank-card, .ts-card):where(:not(.task-settings__materials)) {
+:root.light [data-pm] .test-settings__scroll :is(.blank-card, .ts-card):where(:not(.task-settings__materials)) {
   box-shadow: var(--glass-shadow-panel);
 }
 
 /* Действия с материалами и создание чатов, каналов и историй. */
 [data-pm] .test-feed__materials,
 [data-pm] .gu-rows.nc-actions,
-:root[data-bg='white'] [data-pm] .nc-actions {
+:root.light [data-pm] .nc-actions {
   gap: var(--space-4);
 
   :is(.gu-row, .blank-answer) {
@@ -109,12 +109,12 @@
 }
 
 .material-icon,
-:root[data-bg='white'] :is(.ct__action-icon, .profile-portrait__row .profile__side-btn) {
+:root.light :is(.ct__action-icon, .profile-portrait__row .profile__side-btn) {
   --icon-glow: color-mix(in srgb, var(--icon-from), var(--icon-to));
 }
 
 [data-pm] .material-icon,
-:root[data-bg='white'] [data-pm] :is(.ct__action-icon, .profile-portrait__row .profile__side-btn, .ct--contact .ct__item-icon) {
+:root.light [data-pm] :is(.ct__action-icon, .profile-portrait__row .profile__side-btn, .ct--contact .ct__item-icon) {
   display: grid;
   place-items: center;
   flex: none;
@@ -125,7 +125,7 @@
 }
 
 .material-icon::before,
-:root[data-bg='white'] [data-pm] .nc-actions .nc-icon::before {
+:root.light [data-pm] .nc-actions .nc-icon::before {
   content: '';
   display: block;
   width: var(--size-icon-lg);
@@ -135,7 +135,7 @@
 }
 
 /* В окне добавления контакта градиент остаётся на самом контуре. */
-:root[data-bg='white'] [data-pm] .nc-actions .nc-icon {
+:root.light [data-pm] .nc-actions .nc-icon {
   width: var(--size-icon-lg);
   height: var(--size-icon-lg);
   mask: none;

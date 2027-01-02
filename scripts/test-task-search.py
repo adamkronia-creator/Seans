@@ -324,7 +324,6 @@ if __name__ == '__main__':
             url = f'http://127.0.0.1:{server.server_port}/#/{kind}s/'
             check_search(page, url, reduced, kind)
             page.goto('about:blank')
-            page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
             check_catalog(page, url)
             if kind == 'test':
                 page.goto('about:blank')

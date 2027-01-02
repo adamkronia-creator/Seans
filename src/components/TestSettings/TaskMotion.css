@@ -134,15 +134,6 @@
     transform: translateY(var(--drift, 0px));
   }
   .task-document .pass-strip__seg { transition: background-color 260ms, opacity 260ms; }
-  :root:not([data-bg='white']) :is(
-    .exercise-stage .tf-entry-panel__head,
-    .exercise-stage .tf-entry-panel__description > .tf-hint,
-    .exercise-stage .tf-entry-panel__example,
-    .exercise-stage .tf-entry-panel__body > :not(.tf-entry-panel__description, .collapse),
-    .thought-pill, .prior-score, .prediction-review > div, .finish-choices li
-  ) {
-    animation: task-rise 245ms ease-out backwards;
-  }
   .exercise-stage .tf-entry-panel__description > .tf-hint { animation-delay: 35ms; }
   .exercise-stage .tf-entry-panel__example, .prediction-review > div + div { animation-delay: 70ms; }
   .exercise-stage .tf-entry-panel__body > :not(.tf-entry-panel__description, .collapse) { animation-delay: 105ms; }

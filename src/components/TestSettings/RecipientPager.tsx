@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { isWhiteBackground } from '../../utils/appearance';
 import { useFloatingSearch } from '../../utils/floatingRow';
 import { useChipPill } from '../../utils/useChipPill';
 import { SearchField } from '../SearchField/SearchField';
@@ -28,7 +27,7 @@ export function RecipientPager({
   const root = useRef<HTMLDivElement>(null);
   const pageKey = pages.map(page => page.key).join('|');
   const { row, onPosition } = useChipPill(pageKey);
-  const { search, collapsed, sync, follow, chipsHost } = useFloatingSearch(root, isWhiteBackground());
+  const { search, collapsed, sync, follow, chipsHost } = useFloatingSearch(root, true);
 
   useLayoutEffect(() => {
     // Сброс прокрутки без перемонтирования поля, чтобы не потерять фокус и клавиатуру.

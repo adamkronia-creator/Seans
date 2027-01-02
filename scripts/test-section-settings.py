@@ -6,7 +6,7 @@ from playwright.sync_api import expect, sync_playwright
 from browser_server import serve_dist
 
 
-def check(page, base, white):
+def check(page, base):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     top = page.locator('.screen[data-layer=top]')
@@ -16,8 +16,6 @@ def check(page, base, white):
     menu = prefs.get_by_role('button', name='Меню настроек')
     reset = prefs.get_by_role('menuitem', name='Сбросить')
     headings = {'tests': 'Настройка диагностики', 'tasks': 'Настройка практики', 'chats': 'Настройка чатов'}
-    if white:
-        page.add_init_script("if (location.protocol === 'http:') localStorage.setItem('seans-bg-color', 'white')")
 
     def visit(path):
         page.goto('about:blank')
@@ -246,7 +244,7 @@ if __name__ == '__main__':
                                           color_scheme='dark' if white else 'light')
             page = context.new_page()
             page.set_default_timeout(5000)
-            check(page, f'http://127.0.0.1:{server.server_port}/#/', white)
+            check(page, f'http://127.0.0.1:{server.server_port}/#/')
             context.close()
         browser.close()
         print('OK — вид каталогов, размер текста, приватность чатов и независимый сброс настроек')

@@ -206,7 +206,6 @@ if __name__ == '__main__':
             page = browser.new_page(viewport={'width': width, 'height': 740}, has_touch=True,
                                     is_mobile=True, reduced_motion=motion)
             page.set_default_timeout(6000)
-            page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
             check_page(page, f'http://127.0.0.1:{server.server_port}/#/')
             page.close()
         browser.close()

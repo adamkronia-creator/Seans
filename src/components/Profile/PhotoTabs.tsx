@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from 'react';
 import { Chip } from '../Chip/Chip';
 import { chipGreen } from '../Chip/collectionPaint';
-import { isWhiteBackground } from '../../utils/appearance';
 import { useChipPill } from '../../utils/useChipPill';
 import { Badge } from '../Badge/Badge';
 import { IconAlbum, IconImage, IconStories } from './ProfileIcons';
@@ -42,7 +41,6 @@ export function MediaTabs<T extends string>({ value, onChange, tabs, label, chip
   compact?: boolean;
   chipRow?: RefObject<HTMLDivElement>;
 }) {
-  const white = isWhiteBackground();
   const defaultRow = useRef<HTMLDivElement>(null);
   const row = chipRow ?? defaultRow;
   useLayoutEffect(() => {
@@ -78,7 +76,7 @@ export function MediaTabs<T extends string>({ value, onChange, tabs, label, chip
     onChange(tabs[next].id);
   };
 
-  if (white && chipRow) {
+  if (chipRow) {
     return (
       <div ref={row} className="ptabs ptabs--compact screen-header__chips" role="tablist" aria-label={label} data-hscroll>
         <span className="chips-pill" aria-hidden="true" />
@@ -117,9 +115,9 @@ export function MediaTabs<T extends string>({ value, onChange, tabs, label, chip
   );
 }
 
-export function useMediaChips(compact = false) {
+export function useMediaChips() {
   const { row, onPosition } = useChipPill();
-  return compact || isWhiteBackground() ? { chipRow: row, onPosition } : {};
+  return { chipRow: row, onPosition };
 }
 
 /** Разделы собственной галереи с количеством фото, альбомов и историй. */

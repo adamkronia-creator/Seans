@@ -65,7 +65,7 @@ export function ProfileSections({ info, gallery, onAddInfo, onAddPhoto }: {
   onAddPhoto: () => void;
 }) {
   const [section, setSection] = useState<Section>('info');
-  const { chipRow, onPosition } = useMediaChips(true);
+  const { chipRow, onPosition } = useMediaChips();
   const panels = {
     info: <>
       {section === 'info' && <TabBarAction icon="add-info" label="Добавить информацию" disabled={false} onClick={onAddInfo} />}

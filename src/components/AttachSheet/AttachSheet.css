@@ -146,7 +146,7 @@
   -webkit-line-clamp: 2;
 }
 
-/* Выбранная плитка в окнах «Фото профиля», «Обложка» и «Фон приложения»: рамка внутри плитки и галочка в углу */
+/* Выбранная плитка в окнах «Фото профиля» и «Обложка»: рамка внутри плитки и галочка в углу */
 .at-photo--on {
   outline: 2px solid var(--action-primary);
   outline-offset: -2px; /* grid:ok — рамка внутри плитки */
@@ -158,7 +158,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   /* Копия листа для анимации выхода уже видна, не показываем содержимое заново. */
-  :root:not([data-bg='white']) .attach-sheet :is(.at-card, .send-sheet__recipients, .send-sheet__filters),
   .sheet-overlay:not(.is-leaving) .attach-sheet :is(.at-card, .send-sheet__recipients, .send-sheet__filters) {
     animation: dialog-copy-in 200ms var(--ease-ios);
   }
@@ -213,43 +212,43 @@
   max-width: 100%;
 }
 
-:root[data-bg='white'] .attach-sheet .at-card {
+:root.light .attach-sheet .at-card {
   overscroll-behavior: contain;
   padding-bottom: var(--sheet-bottom-gap);
 }
 
-:root[data-bg='white'] .attach-sheet :is(.at-tile, .at-photo, .at-row):focus-visible {
+:root.light .attach-sheet :is(.at-tile, .at-photo, .at-row):focus-visible {
   outline: var(--hairline) solid var(--border-focus);
   outline-offset: calc(-1 * var(--hairline));
   border-radius: var(--radius-md);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-bg='white'] .sheet-overlay:not(.is-leaving) .attach-sheet .at-tiles li {
+  :root.light .sheet-overlay:not(.is-leaving) .attach-sheet .at-tiles li {
     --rise: var(--space-3);
     animation: rise-in 200ms var(--ease-ios) backwards;
   }
 
-  :root[data-bg='white'] .attach-sheet .at-tiles li:nth-child(n + 4) {
+  :root.light .attach-sheet .at-tiles li:nth-child(n + 4) {
     animation-delay: 50ms;
   }
 
-  :root[data-bg='white'] .attach-sheet :is(.send-tools__disc, .at-photo > *, .at-row__avatar) {
+  :root.light .attach-sheet :is(.send-tools__disc, .at-photo > *, .at-row__avatar) {
     transition: scale var(--dur-quick) var(--ease-spring), background-color var(--dur-quick) ease;
   }
 
-  :root[data-bg='white'] .attach-sheet :is(.at-tile, .at-photo, .at-row):active > :first-child {
+  :root.light .attach-sheet :is(.at-tile, .at-photo, .at-row):active > :first-child {
     scale: .92;
   }
 }
 
 /* В альбомной ориентации все шесть действий помещаются в один ряд. */
 @media (min-width: 480px) and (max-height: 480px) {
-  :root[data-bg='white'] .attach-sheet .at-tiles:has(li:nth-child(5)) {
+  :root.light .attach-sheet .at-tiles:has(li:nth-child(5)) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  :root[data-bg='white'] .attach-sheet .at-photos--empty .at-photo {
+  :root.light .attach-sheet .at-photos--empty .at-photo {
     height: var(--space-16);
   }
 }

@@ -13,12 +13,11 @@ import { Chip } from '../../components/Chip/Chip';
 import { chipGreen } from '../../components/Chip/collectionPaint';
 import { useTabVisibility } from '../../utils/floatingRow';
 import { useChipPill } from '../../utils/useChipPill';
-import { isWhiteBackground } from '../../utils/appearance';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import '../../components/TestSettings/TestDocument.css';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Frame, FrameLineField } from '../../components/Frame/Frame';
-import { Card, ChosenChips, CONTACT_HINTS, ContactList, Field, groupContacts, matchContacts, PersonRow, PhotoField, RadioDot, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
+import { Card, ChosenChips, CONTACT_HINTS, ContactList, Field, groupContacts, matchContacts, PhotoField, RadioDot, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
 import { IconDotsV, IconShareLine } from '../../components/GroupUi/GroupIcons';
 import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
 import '../../components/TestSettings/TestSettings.css';
@@ -69,11 +68,10 @@ export function NewChatPage({ step }: { step: NewStep }) {
 type NewPageProps = ComponentProps<typeof SubPage> & { final?: boolean; onAddContact?: () => void };
 
 function NewPage({ final, onAddContact, ...props }: NewPageProps) {
-  const white = isWhiteBackground();
   const { footer, ...page } = props;
   return (
     <>
-      <SubPage {...page} className={`new-chat${white ? ' test-document' : ''}${footer ? ' new-chat--step' : ''}`} backdrop={white && <TestWallpaper />} />
+      <SubPage {...page} className={`new-chat${' test-document'}${footer ? ' new-chat--step' : ''}`} backdrop={<TestWallpaper />} />
       {(footer || onAddContact) && <NewControls onAddContact={onAddContact} footer={footer} final={final} onBack={page.onBack} />}
     </>
   );
@@ -166,9 +164,8 @@ function Directory({ contacts, chosen, onPick, empty, children }: {
   const [query, setQuery] = useState('');
   const [folder, setFolder] = useState('all');
   const searching = query.trim() !== '';
-  const white = isWhiteBackground();
-  const folders = white && !searching ? groupContacts(contacts) : [];
-  const all = white ? [...matchContacts(contacts, query)].sort(byName) : [];
+  const folders = !searching ? groupContacts(contacts) : [];
+  const all = [...matchContacts(contacts, query)].sort(byName);
   const tabs = [{ key: 'all', label: 'Все', items: all }, ...folders];
   const order = tabs.map(t => t.key).join('|');
   const { row, onPosition } = useChipPill(order);
@@ -218,19 +215,19 @@ function Directory({ contacts, chosen, onPick, empty, children }: {
   }, [query, searching]);
 
   const search = (
-    <div className={white ? 'nc-search' : 'gu-search'}>
+    <div className={'nc-search'}>
       <SearchField inline value={query} onChange={changeQuery} placeholder="Поиск контактов" hints={CONTACT_HINTS} />
     </div>
   );
   const fallback = <ContactList contacts={contacts} query={query} chosen={chosen} onPick={c => onPick(c.id)} />;
   return (
     <>
-      {!white && search}
-      {white && children ? (
+
+      {children ? (
         <Collapse className="nc-menu" open={!searching} gap="var(--block-gap)">{children}</Collapse>
       ) : !searching && children}
-      {chosen && <ChosenChips listRef={white ? selected : undefined} ids={chosen} onRemove={onPick} none={empty} />}
-      {white ? (
+      {chosen && <ChosenChips listRef={selected} ids={chosen} onRemove={onPick} none={empty} />}
+      {(
         <div ref={directory} className="nc-directory" data-no-swipe-back={folders.length > 1 ? '' : undefined}>
           {search}
           {folders.length > 1 ? (
@@ -248,7 +245,7 @@ function Directory({ contacts, chosen, onPick, empty, children }: {
             />
           ) : all.length ? rows(all, 'Контакты') : fallback}
         </div>
-      ) : fallback}
+      )}
     </>
   );
 }
@@ -258,7 +255,6 @@ function StartScreen() {
   const contacts = useContacts();
   const [toast, say] = useToast();
   const [adding, setAdding] = useState(false);
-  const white = isWhiteBackground();
   const own = useStoryAuthors().find(author => author.id === 'me' && author.stories.length);
   const [story, setStory] = useState<'compose' | 'view' | null>(null);
   const closeStory = useCallback(() => {
@@ -300,7 +296,7 @@ function StartScreen() {
             <Row icon={<span className="material-icon" data-kind="group" />} title="Создать общий чат" chevron onClick={() => begin('group')} />
             <Row icon={<span className="material-icon" data-kind="channel" />} title="Создать канал" chevron onClick={() => begin('channel')} />
             <Row icon={<span className="material-icon" data-kind="story" />} title="Создать историю" chevron onClick={() => transition(() => setStory('compose'), 'forward')} />
-            {!white && own && <Row icon={<span className="nc-icon nc-icon--play" />} title="Мои истории" chevron onClick={() => setStory('view')} />}
+
           </div>
         </Card>
       </Directory>
@@ -373,7 +369,6 @@ function Details({ kind }: { kind: GroupKind }) {
   const [toast, say] = useToast();
   const busy = useRef(false);
   const group = kind === 'group';
-  const white = isWhiteBackground();
   const ready = draft.name.trim() !== '';
   const next = () => {
     if (!ready || busy.current) return;
@@ -395,7 +390,7 @@ function Details({ kind }: { kind: GroupKind }) {
       footer={{ label: group ? 'Создать' : 'Далее', disabled: !ready, onClick: next }}
     >
       <PhotoField value={draft.photo} name={draft.name} seed="new" onChange={(photo) => patchDraft({ photo })} say={say} />
-      <Field label={group ? 'Название общего чата' : 'Название канала'} value={draft.name} onChange={(name) => patchDraft({ name })} max={NAME_MAX} placeholder={white ? 'Введите название' : group ? 'Например, команда имени А.П. Чехова' : 'Например, Психология без мифов'} autoFocus emoji />
+      <Field label={group ? 'Название общего чата' : 'Название канала'} value={draft.name} onChange={(name) => patchDraft({ name })} max={NAME_MAX} placeholder={'Введите название'} autoFocus emoji />
       <Field
         label="Описание"
         value={draft.description}
@@ -405,10 +400,8 @@ function Details({ kind }: { kind: GroupKind }) {
         placeholder="Необязательно"
       />
       {group && draft.members.length > 0 && (
-        <Card heading={`Пользователи: ${draft.members.length}`} inset={!white}>
-          {white ? <ContactRows ids={draft.members} label="Приглашённые" /> : draft.members.map((id) => (
-            <PersonRow key={id} id={id} />
-          ))}
+        <Card heading={`Пользователи: ${draft.members.length}`} inset={false}>
+          {<ContactRows ids={draft.members} label="Приглашённые" />}
         </Card>
       )}
     </NewPage>
@@ -425,7 +418,6 @@ function ChannelType() {
     if (typeof navigator.share === 'function') navigator.share({ url: link }).catch(() => undefined);
     else copy();
   };
-  const white = isWhiteBackground();
   const status = usernameStatus(draft.username);
   const ok = !draft.isPublic || status === 'free';
   return (
@@ -435,7 +427,7 @@ function ChannelType() {
           top
           lead={<RadioDot on={draft.isPublic} />}
           title="Открытый канал"
-          note={white ? 'Канал виден в поиске. Подписаться может каждый.' : 'Открытый канал можно найти с помощью поиска и подписаться может любой человек'}
+          note={'Канал виден в поиске. Подписаться может каждый.'}
           role="radio"
           checked={draft.isPublic}
           onClick={() => patchDraft({ isPublic: true })}
@@ -444,7 +436,7 @@ function ChannelType() {
           top
           lead={<RadioDot on={!draft.isPublic} />}
           title="Частный канал"
-          note={white ? 'Подписаться можно только по приглашению.' : 'Частный канал является закрытым, подписаться можно только с помощью приглашения'}
+          note={'Подписаться можно только по приглашению.'}
           role="radio"
           checked={!draft.isPublic}
           onClick={() => patchDraft({ isPublic: false })}

@@ -31,7 +31,7 @@ interface Props {
 /** Общие материалы собеседника на вкладках в стиле галереи. */
 export function ContactTabs({ author, root, stories, media, files, links, onCopy, whose = 'собеседника', compactTabs }: Props) {
   const [tab, setTab] = useState<Tab>('Истории');
-  const { chipRow, onPosition } = useMediaChips(compactTabs);
+  const { chipRow, onPosition } = useMediaChips();
   const [viewing, setViewing] = useState<{ at: number; x: number; y: number } | null>(null);
   const tabs = [
     { id: 'Истории', label: 'Истории', count: stories.length, Icon: IconStories },

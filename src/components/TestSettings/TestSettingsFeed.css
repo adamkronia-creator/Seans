@@ -148,7 +148,7 @@
 }
 
 /* Маска на внутреннем слое оставляет цветную тень за контуром значка. */
-:root[data-bg='white'] .ts-row__icon[data-icon] {
+:root.light .ts-row__icon[data-icon] {
   --icon-glow: color-mix(in srgb, var(--row-start), var(--row-end));
   mask: none;
   background: none;

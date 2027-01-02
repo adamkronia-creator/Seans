@@ -2,19 +2,17 @@ import { materialAvatar, catalogCover } from '../../utils/materialArt';
 import type { LibraryItem } from '../../data/library';
 import { CompletionCheck } from './TestMotion';
 import { useLayoutEffect, useRef } from 'react';
-import { isWhiteBackground } from '../../utils/appearance';
 import './MaterialCover.css';
 
 /** Обложка прокручивается со страницей, а кнопки остаются над ней. */
-export function MaterialCover({ item, intro = false, completed = false }: {
+export function MaterialCover({ item, completed = false }: {
   item: LibraryItem;
   intro?: boolean;
   completed?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const white = isWhiteBackground();
   useLayoutEffect(() => {
-    if (!white) return;
+
     const page = ref.current?.closest<HTMLElement>('.test-settings__scroll');
     const header = page?.parentElement?.querySelector<HTMLElement>(':scope > .test-feed__bar');
     const image = ref.current?.querySelector<HTMLElement>('.material-cover__image');
@@ -48,9 +46,9 @@ export function MaterialCover({ item, intro = false, completed = false }: {
       delete header.dataset.cover;
       header.style.removeProperty('--cover-opacity');
     };
-  }, [white]);
+  }, []);
 
-  if (!white && !intro && !completed) return null;
+
   const cover = catalogCover(item);
   return (
     <div ref={ref} className="material-cover" aria-hidden="true">

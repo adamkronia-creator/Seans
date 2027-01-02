@@ -61,7 +61,6 @@ import { taskSettings } from '../../data/taskSettings';
 import { ChatsHeader } from '../MessagesPage/ChatsHeader';
 import { useLibrarySelection } from './LibrarySelection';
 import '../MessagesPage/MessagesPage.css';
-import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion } from '../../utils/swipe';
 import { normalize } from '../../utils/ruText';
 import './LibraryPage.css';
@@ -185,7 +184,7 @@ function LibraryList(p: ListProps) {
 
   const feed = p.catalogLayout === 'feed';
   const tiles = p.catalogLayout === 'tiles';
-  const grid = tiles && isWhiteBackground();
+  const grid = tiles;
   useListMotion(rows, {
     attr: 'data-item', view: p.catalogLayout + p.resetKey, enter: grid,
     leave: feed || grid, grid,
@@ -344,12 +343,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const input = useRef<HTMLInputElement>(null);
   const wasSearching = useRef(searching);
   useLayoutEffect(() => {
-    if (isWhiteBackground() && searching && !wasSearching.current) input.current?.focus({ preventScroll: true });
-    const leaving = wasSearching.current && !searching;
+    if (searching && !wasSearching.current) input.current?.focus({ preventScroll: true });
     wasSearching.current = searching;
-    if (!leaving || isWhiteBackground() || reducedMotion()) return;
-    root.current?.querySelectorAll(':scope > .library-page__body, :scope > .chats-header > .screen-header__chips')
-      .forEach(el => el.animate({ opacity: [0, 1] }, { duration: 180, easing: 'ease-out' }));
   }, [searching]);
   const catalogChips = useRef<HTMLDivElement>(null);
 
@@ -413,9 +408,9 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
   const resetKey = `${query}|${JSON.stringify(filters)}`;
 
   const index = Math.max(0, sections.indexOf(section));
-  const inList = isWhiteBackground();
+
   const { search: catalogSearch, collapsed: searchCollapsed, sync: syncCatalogScroll, follow: followSearch, chipsHost } =
-    useFloatingSearch(root, inList && (searching ? 'shared-field' : true));
+    useFloatingSearch(root, (searching ? 'shared-field' : true));
 
   const onCatalogScroll = (event: UIEvent<HTMLDivElement>) => {
     const page = event.target;
@@ -497,7 +492,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
         key: id,
         node: (
           <LibraryList
-            searchRow={inList && <>
+            searchRow={<>
               {!searching && (
                 <div className={i === index ? 'list-search catalog-search' : 'list-search'}>
                   <SearchField value="" placeholder={searchPlaceholder} onFocus={openSearch}
@@ -533,7 +528,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
           />
         ),
       })),
-    [inList, searching, index, searchPlaceholder, openSearch, sections, catalog, bases, everything, listings, q, query, labels, favorites, recent, tokens, resetKey, tap, relax, kind, pinned, sel.ids, sel.toggle, sel.selecting, layout, descriptions, avatarSize, tileColumns, onSetFavorites],
+    [searching, index, searchPlaceholder, openSearch, sections, catalog, bases, everything, listings, q, query, labels, favorites, recent, tokens, resetKey, tap, relax, kind, pinned, sel.ids, sel.toggle, sel.selecting, layout, descriptions, avatarSize, tileColumns, onSetFavorites],
   );
 
   const onDrag = useCallback(
@@ -575,13 +570,6 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     if (e.key === 'Escape' && expanded) {
       e.preventDefault();
       setExpanded(null);
-    } else if (!inList) {
-      if (e.key === 'Enter') input.current?.blur();
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        if (view.query) setQuery(kind, '');
-        else closeSearch();
-      }
     }
   };
 
@@ -688,8 +676,8 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
         chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
         chipsRef={catalogChips}
         inlineSearch={
-          <div ref={catalogSearch} className={inList && !searching ? 'floating-search' : 'catalog-search floating-search'} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
-            {(!inList || searching) && <SearchField
+          <div ref={catalogSearch} className={!searching ? 'floating-search' : 'catalog-search floating-search'} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>
+            {(searching) && <SearchField
               value={view.query}
               onChange={(value) => {
                 setExpanded(null);

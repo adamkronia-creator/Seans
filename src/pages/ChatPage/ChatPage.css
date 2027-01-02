@@ -264,7 +264,7 @@
 }
 
 /* Узор лежит под лентой и не перерисовывается при прокрутке. Свои фотографии оставляем без узора. */
-:root:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper) {
+:root.light :is(.chat-wallpaper, .picker-wallpaper) {
   isolation: isolate;
   --chat-pattern: rgb(57 116 163 / 10%);
   --glass-bubble-in: #fff;
@@ -274,7 +274,7 @@
     #dcedff;
 }
 
-:root:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper)::before {
+:root.light :is(.chat-wallpaper, .picker-wallpaper)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -287,12 +287,12 @@
 
 /* Над градиентом обе панели берут один тон, достаточно светлый и у краёв обоев. */
 
-:root:not([data-bg='custom']) .chat:has(.chat-wallpaper) {
+:root.light .chat:has(.chat-wallpaper) {
   --glass-fill-header: var(--bg-bar);
   --glass-fill-panel: var(--bg-bar);
 }
 
-:root:not([data-bg='custom']) .chat-wallpaper .composer-wrap:not(.composer-wrap--dock) .composer:not(.composer--bar) {
+:root.light .chat-wallpaper .composer-wrap:not(.composer-wrap--dock) .composer:not(.composer--bar) {
   background: var(--bg-bar);
 }
 
@@ -1048,10 +1048,6 @@
   .chat__top.chat__select {
     animation: drop-in var(--dur-base) var(--ease-ios) backwards;
   }
-}
-
-:root[data-bg='custom'] [data-pm] .chat:has(.chat__messages) .chat__header::before {
-  background: color-mix(in srgb, var(--bg-raised) 40%, var(--glass-fill-header));
 }
 
 [data-pm] .chip-menu--chat .chip-menu__item[aria-current],

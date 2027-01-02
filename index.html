@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="light">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -24,12 +24,8 @@
     <link data-start="messages" as="image" href="/src/assets/avatars/vera.jpg" />
     <script>
       (() => {
-        try {
-          if (!localStorage.getItem('seans-bg-color')) return;
-        } catch { return; }
         const path = location.hash.slice(1) || '/';
         const tab = path === '/' ? history.state?.rootTab || 'messages' : path.match(/^\/(tests|tasks)\/?$/)?.[1];
-        document.documentElement.dataset.bg = 'white';
         for (const link of document.querySelectorAll('link[data-start]')) {
           if (link.dataset.start === 'font' || (tab === link.dataset.start && !navigator.connection?.saveData)) {
             link.rel = 'preload';

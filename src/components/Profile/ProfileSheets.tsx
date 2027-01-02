@@ -3,7 +3,6 @@ import { addToNamedAlbum, ensureFull, getFullSrc, removePhoto, setAvatar, setCap
 import { clearAvatarCrop, getAvatarCrop, setAvatarCrop } from '../../data/avatarCrop';
 import { ConfirmSheet, Frame, FrameTextField } from '../Frame/Frame';
 import { CropSheet, type CropView } from '../CropSheet/CropSheet';
-import { BackgroundControls } from '../BackgroundControls/BackgroundControls';
 import { IconCamera, IconCheck } from './ProfileIcons';
 import { filesOf, uploadPhotos } from './upload';
 import '../AttachSheet/AttachSheet.css';
@@ -161,18 +160,6 @@ export function PhotoPickSheet({ kind, onClose, onNote }: PickProps) {
   );
 }
 
-/** Фон приложения и размытие */
-export function BackgroundSheet({ onClose }: { onClose: () => void }) {
-  return (
-    <Frame
-      title="Фон приложения"
-      onClose={onClose}
-      cancel="Закрыть"
-    >
-      <BackgroundControls />
-    </Frame>
-  );
-}
 
 /** Подпись к фото */
 export function CaptionSheet({ photoId, onClose }: { photoId: string; onClose: () => void }) {

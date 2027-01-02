@@ -43,7 +43,7 @@ def check_row_alignment(rows):
 def check_list_sizes(page, base):
     page.set_viewport_size(dict(width=320, height=720))
     page.add_init_script(f"""
-        localStorage.setItem('seans-bg-color', 'white');
+
         for (const section of ['tests', 'tasks'])
             localStorage.setItem('seans-settings-' + section, JSON.stringify({{layout: 'list'}}));
     """)
@@ -198,26 +198,23 @@ def check_actions(screen, scroller):
     }""", dict(x=center['x'] + 28, y=left['y'] + 24))
 
 
-def check_wallpaper(page, base):
-    page.set_viewport_size(dict(width=375, height=800))
-    for route in ['', 'tests/']:
-        page.goto(base + route)
-        expect(page.locator('html')).not_to_have_attribute('data-bg', 'white')
-        check_capsule(page.locator('.screen[data-layer=top] .screen-header__chips').first)
-    screen = page.locator('.screen[data-layer=top]')
-    page.goto(base + 'new/group/info')
-    expect(screen.locator('.tabbar__create')).to_have_attribute('aria-label', 'Создать')
-    check_actions(screen, screen.locator('.fp__scroll'))
-    page.goto(base + 'profile/edit')
-    expect(screen.locator('.tabbar__create')).to_have_attribute('aria-label', 'Готово')
-    expect(screen.locator('.tabbar')).to_be_visible()
+def check_profile(page, base):
+    page.set_viewport_size(dict(width=320, height=780))
+    page.add_init_script("""localStorage.setItem('seans-bg-default-2','1');
+        localStorage.setItem('seans-bg-image','data:image/png;base64,abc');""")
+    page.goto(base + 'profile/')
+    avatar = page.locator('.profile-portrait__avatar').first
+    expect(avatar).to_be_visible()
+    box = avatar.bounding_box()
+    assert abs(box['x'] + box['width'] / 2 - 160) < 1
+    expect(page.locator('[aria-label*="фон приложения"]')).to_have_count(0)
+    page.locator('.profile__menu-btn').first.click()
+    expect(page.get_by_role('menu')).to_be_visible()
+    expect(page.get_by_text('Фон приложения')).to_have_count(0)
     page.close()
 
 
 def check(page, base):
-    page.add_init_script(f"""
-        localStorage.setItem('seans-bg-color', 'white');
-    """)
     page.goto(base)
     screen = page.locator('.screen[data-layer=top]')
     gear = screen.get_by_role('button', name='Настройки чатов')
@@ -366,7 +363,7 @@ if __name__ == '__main__':
         context = browser.new_context(reduced_motion='reduce', is_mobile=True, has_touch=True)
         context.set_default_timeout(10000)
         base = f'http://127.0.0.1:{server.server_port}/#/'
-        check_wallpaper(context.new_page(), base)
+        check_profile(context.new_page(), base)
         check(context.new_page(), base)
         context.close()
         # Режим списка и избранное сохраняются между экранами.

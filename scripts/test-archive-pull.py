@@ -24,9 +24,6 @@ def check(page, base, compact=False):
         if release:
             touch('End')
 
-    if compact:
-        page.add_init_script("""localStorage.setItem('seans-bg-default-2','1');
-            localStorage.setItem('seans-bg-color','white');""")
     page.goto(base)
     top = page.locator('.screen[data-layer=top]')
     listing = top.locator('.swipe-pager__page:not([inert]) > .messages__list')
@@ -140,7 +137,7 @@ def check(page, base, compact=False):
     expect(row).to_have_css('height', opened)
     if compact:
         expect(page.locator('meta[name=color-scheme]')).to_have_attribute('content', 'only light')
-        expect(page.locator('html')).to_have_attribute('data-bg', 'white')
+        expect(page.locator('html')).to_have_class('light')
         # На высоком экране все чаты помещаются без прокрутки.
         assert listing.evaluate('el => el.scrollHeight === el.clientHeight')
         drag(-110)

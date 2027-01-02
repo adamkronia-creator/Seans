@@ -1,5 +1,5 @@
 /* Своя страница и редактор используют те же обои и колонку, что и карточка контакта. */
-:root[data-bg='white'] [data-pm] .profile-light {
+:root.light [data-pm] .profile-light {
   &::before { content: none; }
   .test-wallpaper:empty::after { opacity: .07; }
 
@@ -76,6 +76,7 @@
   .profile__status { overflow-wrap: anywhere; text-wrap: balance; }
 
   .profile-portrait__row {
+    &:has(.profile__side-btn)::after { content: ""; width: var(--size-touch); }
     display: flex;
     justify-content: center;
     align-items: flex-start;
@@ -87,7 +88,6 @@
     color: var(--palette-white);
     &:not(:focus-visible) { outline: none; }
     &[data-tile='cover'] { --icon-from: #36dca8; --icon-to: #008d91; }
-    &[data-tile='background'] { --icon-from: #cd83ff; --icon-to: #6542e8; }
   }
   .profile-seal {
     width: 1em;

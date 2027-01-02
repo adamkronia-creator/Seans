@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion } from '../../utils/swipe';
 import type { CatalogLayout } from '../../data/sectionSettings';
 
@@ -94,7 +93,7 @@ export function useCatalogLayout(root: RefObject<HTMLElement>, preferred: Catalo
   useLayoutEffect(() => {
     if (preferred === layout) return;
     if (root.current) {
-      const animate = isWhiteBackground() && !reducedMotion() && !root.current.closest('[inert]');
+      const animate = !reducedMotion() && !root.current.closest('[inert]');
       pending.current = Array.from(root.current.querySelectorAll<HTMLElement>('.library-page__page'),
         page => snapshot(page, animate));
     }

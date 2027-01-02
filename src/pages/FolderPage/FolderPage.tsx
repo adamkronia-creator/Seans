@@ -1,7 +1,6 @@
 import { insertEmojiAtCursor } from '../../utils/insertEmoji';
 import { materialAvatar } from '../../utils/materialArt';
 import { RecipientPager } from '../../components/TestSettings/RecipientPager';
-import { isWhiteBackground } from '../../utils/appearance';
 import { taskNote } from '../../data/taskNote';
 import { chipBlue, chipGreen, collectionPaint } from '../../components/Chip/collectionPaint';
 import { CollectionHeader, CollectionIntro, CollectionPanel, CollectionSamples, FolderDone } from './CollectionLayout';
@@ -90,7 +89,7 @@ const paintLabels = { color: 'Цвет сборника', ink: 'Цвет тек�
 type Paint = keyof typeof paintLabels;
 
 // В светлой библиотеке на чипсах нет счётчиков. Превью и палитра повторяют вид чипса.
-const showsBadge = (scope: FolderScope) => scope === 'chats' || !isWhiteBackground();
+const showsBadge = (scope: FolderScope) => scope === 'chats';
 
 function Palette({ part, label, value, apply }: { part: Paint; label: string; value?: string; apply: (value?: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -217,7 +216,7 @@ function entriesOf(scope: FolderScope): Entry[] {
     id: item.id,
     title: item.title,
     abbr: item.abbr,
-    note: scope === 'tasks' ? taskNote(item) : isWhiteBackground() ? item.description : item.catalogDescription ?? item.description,
+    note: scope === 'tasks' ? taskNote(item) : item.description,
     visual: (
       <span className="fp-icon">
         <img src={materialAvatar(item)} alt="" decoding="sync" />

@@ -2,16 +2,14 @@ import { ProseText } from '../../components/Prose/ProseText';
 import { useOwnStories } from '../../data/stories';
 import { StoryTile, useOwnStoryMedia } from '../../components/Profile/StoryMedia';
 import { useRef, useState, useLayoutEffect, type ChangeEvent, type MouseEvent } from 'react';
-import { Avatar } from '../../components/Avatar/Avatar';
 import { ProfileFieldIcon } from '../../components/Profile/FieldIcons';
 import { PhotoViewer } from '../../components/Profile/PhotoViewer';
-import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { CollectionCaption } from '../../components/Profile/CollectionCaption';
 import { AlbumCover } from '../../components/Profile/AlbumCover';
 import { AlbumNameSheet } from '../../components/Profile/AlbumSheets';
-import { PhotoTabs, useMediaChips, PHOTO_PATHS, PHOTO_VIEWS, type PhotoView } from '../../components/Profile/PhotoTabs';
-import { IconAlbum, IconCamera, IconPlusLine, IconImage, IconPencil, IconStories, IconWallpaper } from '../../components/Profile/ProfileIcons';
-import { BackgroundSheet, PhotoPickSheet } from '../../components/Profile/ProfileSheets';
+import { PHOTO_PATHS } from '../../components/Profile/PhotoTabs';
+import { IconAlbum, IconPlusLine, IconImage, IconPencil, IconStories } from '../../components/Profile/ProfileIcons';
+import { PhotoPickSheet } from '../../components/Profile/ProfileSheets';
 import { filesOf, uploadPhotos } from '../../components/Profile/upload';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { IconGearMk, IconHelpMk } from '../../components/ChatItem/ChatIcons';
@@ -23,12 +21,10 @@ import { LoadingImage } from '../../components/Skeleton/LoadingImage';
 import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
-import { useChats } from '../../data/chatStore';
-import { avatarSrcOf, coverSrcOf, useProfile } from '../../data/profile';
+import { useProfile } from '../../data/profile';
 import { wantEdit } from '../../data/profileIntent';
 import { navigate } from '../../router';
 import { useTabSwipe } from '../../utils/tabNav';
-import { isWhiteBackground } from '../../utils/appearance';
 import { copyText } from '../../utils/clipboard';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import { basicFields, type BasicField } from './basicFields';
@@ -49,7 +45,6 @@ function InfoCard({ id, title, rows, onEdit }: {
   onEdit: (event: MouseEvent<HTMLButtonElement>, field?: BasicField) => void;
 }) {
   const values = useProfile();
-  const white = isWhiteBackground();
   return (
     <section className="profile__card" aria-labelledby={id}>
       <header className="profile__card-head">
@@ -67,10 +62,10 @@ function InfoCard({ id, title, rows, onEdit }: {
           return (
             <li key={field}>
               <button type="button" className="profile__field profile__field--icon"
-                aria-label={white && !value ? `Добавить поле «${label}»` : undefined}
+                aria-label={!value ? `Добавить поле «${label}»` : undefined}
                 onClick={(event) => onEdit(event, field)}>
                 <ProfileFieldIcon icon={icon} />
-                {white && !value ? (
+                {!value ? (
                   <span className="profile__missing">{label}<IconPlusLine aria-hidden="true" /></span>
                 ) : (
                   <span className="profile__field-text">
@@ -89,29 +84,6 @@ function InfoCard({ id, title, rows, onEdit }: {
   );
 }
 
-/** Сводка остаётся в профиле с пользовательским фоном. */
-function ProfileStats({ photos }: { photos: number }) {
-  const chats = useChats();
-  const clients = chats.filter(chat => chat.category === 'clients').length;
-  const colleagues = chats.filter(chat => chat.category === 'colleagues').length;
-  return (
-    <ul className="profile__stats" aria-label="Сводка">
-      <li className="profile__stat">
-        <strong>{clients}</strong>
-        <span>Клиенты</span>
-      </li>
-      <li className="profile__stat">
-        <strong>{colleagues}</strong>
-        <span>Коллеги</span>
-      </li>
-      <li className="profile__stat">
-        <strong>{photos}</strong>
-        <span>Фото</span>
-      </li>
-    </ul>
-  );
-}
-
 /**
  * Раздел «Профиль» (последняя вкладка нижней панели): обложка, аватар, имя и специализация, личная информация и фото.
  * Всё, кроме имени, необязательное: поля личной информации человек заводит и убирает сам (экран «Редактирование профиля»).
@@ -119,17 +91,13 @@ function ProfileStats({ photos }: { photos: number }) {
  */
 export function ProfilePage() {
   const profile = useProfile();
-  const white = isWhiteBackground();
   const controls = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const [viewing, setViewing] = useState<string | null>(null);
   const [picking, setPicking] = useState<'avatar' | 'cover' | null>(null);
-  const [pickingBackground, setPickingBackground] = useState(false);
   const stories = useOwnStories();
   const recentStories = stories.slice(-PHOTOS_SHOWN).reverse();
   const storyMedia = useOwnStoryMedia(recentStories);
-  const { chipRow, onPosition } = useMediaChips();
-  const [tab, setTab] = useState<PhotoView>('photos');
   const [newAlbum, setNewAlbum] = useState(false);
   const [qr, setQr] = useState(false);
   const [menu, setMenu] = useState<{ rect: DOMRect; opener: HTMLElement } | null>(null);
@@ -143,16 +111,15 @@ export function ProfilePage() {
   useLayoutEffect(() => {
     const bar = controls.current;
     const name = title.current;
-    if (!white || !bar || !name) return;
+    if (!bar || !name) return;
     const observer = new IntersectionObserver(([entry]) => {
       bar.toggleAttribute('data-compact', entry.boundingClientRect.bottom <= bar.getBoundingClientRect().bottom);
     }, { root: name.closest('.profile__scroll'), rootMargin: `-${bar.offsetHeight}px 0px 0px` });
     observer.observe(name);
     return () => observer.disconnect();
-  }, [white]);
+  }, []);
 
   const { photos, albums, thumbs, uploading, name, headline, username, fields } = profile;
-  const cover = coverSrcOf(profile);
   const shown = photos.slice(0, PHOTOS_SHOWN);
 
   const edit = (target?: string, trigger?: HTMLElement) => {
@@ -183,7 +150,6 @@ export function ProfilePage() {
   const items: ChipMenuItem[] = [
     { key: 'p-edit', label: 'Редактировать профиль', Icon: IconUser, run: () => edit() },
     { key: 'p-cover', label: 'Настройки обложки', Icon: IconImage, run: () => setPicking('cover') },
-    { key: 'p-bg', label: 'Фон приложения', Icon: IconWallpaper, run: () => setPickingBackground(true) },
     { key: 'p-link', label: 'Ссылка профиля', Icon: IconCopyLine, gap: true, run: copyLink },
     { key: 'p-share', label: 'Поделиться профилем', Icon: IconShare, run: shareProfile },
     { key: 'p-archive', label: 'Архив историй', Icon: IconArchive, gap: true, run: () => navigate(PHOTO_PATHS.stories) },
@@ -201,7 +167,7 @@ export function ProfilePage() {
       >
         <IconQr />
       </button>
-      {white && <div className="profile-bar__name" aria-hidden="true"><strong>{name.trim() || 'Ваше имя'}</strong><span>{headline.trim() || 'В сети'}</span></div>}
+      {<div className="profile-bar__name" aria-hidden="true"><strong>{name.trim() || 'Ваше имя'}</strong><span>{headline.trim() || 'В сети'}</span></div>}
       <button
         type="button"
         className="fp__back profile__menu-btn"
@@ -232,13 +198,13 @@ export function ProfilePage() {
         id="profile-contacts"
         title="Контактная информация"
         rows={['username', 'phone']}
-        onEdit={(e, field) => edit(white && field ? `basic-${field}` : 'contacts', e.currentTarget)}
+        onEdit={(e, field) => edit(field ? `basic-${field}` : 'contacts', e.currentTarget)}
       />
       <InfoCard
         id="profile-general"
         title="Общая информация"
         rows={['birthday', 'headline', 'city', 'family', 'gender']}
-        onEdit={(e, field) => edit(white && field ? `basic-${field}` : 'general', e.currentTarget)}
+        onEdit={(e, field) => edit(field ? `basic-${field}` : 'general', e.currentTarget)}
       />
 
       <section className="profile__card" aria-labelledby="profile-info">
@@ -257,9 +223,7 @@ export function ProfilePage() {
         ) : (
           <p className="profile__empty">Здесь может быть всё, что вы хотите о себе рассказать: образование, подход, опыт, личный анализ.</p>
         )}
-        {!white && <button type="button" className="profile__add" onClick={(e) => edit('add', e.currentTarget)}>
-          Добавить информацию
-        </button>}
+
       </section>
     </>
   );
@@ -326,107 +290,37 @@ export function ProfilePage() {
   } as const;
 
   return (
-    <section ref={root} className={white ? 'profile profile-light test-document' : 'profile'}>
-      {white && <TestWallpaper />}
-      {white && <header ref={controls} className="nav-row profile-bar">{headerButtons}</header>}
+    <section ref={root} className={'profile profile-light test-document'}>
+      {<TestWallpaper />}
+      {<header ref={controls} className="nav-row profile-bar">{headerButtons}</header>}
       <div className="profile__scroll">
         <div className="profile__top">
-          {white ? <ProfilePortrait onPick={setPicking} onView={setViewing} onBackground={() => setPickingBackground(true)} /> : (
-            <div className="profile__cover">
-              <button
-                type="button"
-                className="profile__cover-hit"
-                aria-label={profile.coverId ? 'Открыть обложку' : 'Добавить обложку'}
-                onClick={() => (profile.coverId ? setViewing(profile.coverId) : setPicking('cover'))}
-              >
-                {cover ? (
-                  <img className="profile__cover-img" src={cover} alt="" />
-                ) : (
-                  <span className="profile__cover-empty">
-                    <IconImage />
-                    Добавить обложку
-                  </span>
-                )}
-              </button>
-              {headerButtons}
-            </div>
-          )}
+          {<ProfilePortrait onPick={setPicking} onView={setViewing} />}
 
           <div className="profile__head">
-            {!white && (
-              <div className="profile__row">
-                <button type="button" className="profile__side-btn" aria-label={profile.coverId ? 'Изменить обложку' : 'Добавить обложку'} onClick={() => setPicking('cover')}>
-                  <IconCamera />
-                </button>
-                <div className="profile__avatar">
-                  <button
-                    type="button"
-                    className="profile__avatar-hit"
-                    aria-label={profile.avatarId ? 'Открыть фото профиля' : 'Выбрать фото профиля'}
-                    onClick={() => (profile.avatarId ? setViewing(profile.avatarId) : setPicking('avatar'))}
-                  >
-                    <Avatar src={avatarSrcOf(profile)} size={88} />
-                  </button>
-                  <button type="button" className="profile__badge profile__badge--avatar" aria-label="Изменить фото профиля" onClick={() => setPicking('avatar')}>
-                    <IconCamera />
-                  </button>
-                </div>
-                <button type="button" className="profile__side-btn" aria-label="Изменить фон приложения" onClick={() => setPickingBackground(true)}>
-                  <IconWallpaper />
-                </button>
-              </div>
-            )}
+
 
             <h1 ref={title} className={`profile__name${name.trim() ? '' : ' profile__name--empty'}`}>
-              {name.trim() || 'Ваше имя'}{white && <SpecialistBadge />}
+              {name.trim() || 'Ваше имя'}{<SpecialistBadge />}
             </h1>
-            <p className="profile__status">{white ? headline.trim() : 'в сети'}</p>
-            {white ? (
+            <p className="profile__status">{headline.trim()}</p>
+            {(
               <button type="button" className="profile__status-edit" onClick={() => edit('basic-status')}>
                 <span>{profile.status.trim() || 'Добавить статус'}</span>
                 <IconPencil aria-hidden="true" />
               </button>
-            ) : <ProfileStats photos={photos.length} />}
+            )}
           </div>
         </div>
 
-        {white ? (
+        {(
           <ProfileSections info={info} onAddInfo={() => edit('add')} onAddPhoto={gallery.photos.add}
             gallery={[gallery.albums, gallery.photos, gallery.stories]} />
-        ) : (
-          <>
-            {info}
-            <div className="profile__photos">
-              <section className="profile__card profile__card--joined" aria-label="Фото и альбомы">
-                <header className="profile__card-head profile__card-head--tabs">
-                  <PhotoTabs chipRow={chipRow} value={tab} onChange={setTab} photos={photos.length} albums={albums.length} stories={stories.length} />
-                </header>
-
-                <SwipePager
-                  stableHeight
-                  boundedSwipe
-                  onPosition={onPosition}
-                  index={PHOTO_VIEWS.indexOf(tab)}
-                  onIndexChange={(index) => setTab(PHOTO_VIEWS[index])}
-                  pages={PHOTO_VIEWS.map(view => gallery[view])}
-                />
-              </section>
-              <div className="profile__foot">
-                <button type="button" className="profile__foot-button" onClick={gallery[tab].add}>
-                  {tab === 'albums' ? 'Новый альбом' : 'Добавить'}
-                </button>
-                <button type="button" className="profile__foot-button" onClick={() => navigate(PHOTO_PATHS[tab])}>
-                  Посмотреть
-                </button>
-              </div>
-            </div>
-          </>
         )}
       </div>
 
       <input ref={input} type="file" accept="image/*" multiple hidden onChange={onFiles} />
       {toast && <Toast text={toast} />}
-      {pickingBackground && <BackgroundSheet onClose={() => setPickingBackground(false)} />}
       {picking && <PhotoPickSheet kind={picking} onClose={() => setPicking(null)} onNote={show} />}
       {qr && <QrSheet title={name.trim() || 'Профиль'} url={link()} onCopy={copyLink} onClose={() => setQr(false)} />}
       {menu && <ChipMenu anchor={menu.rect} opener={menu.opener} items={items} label="Настройки профиля" width={272} onClose={() => setMenu(null)} />}

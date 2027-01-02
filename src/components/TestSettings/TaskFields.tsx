@@ -1,5 +1,4 @@
 import { moveToPanel } from './DocumentMotion';
-import { isWhiteBackground } from '../../utils/appearance';
 import { Exercise, tap } from './TaskMotion';
 import { RollingValue } from './RollingValue';
 import { useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -272,10 +271,10 @@ export function useDiaryRows<T extends HTMLUListElement | HTMLOListElement = HTM
     const row = list?.lastElementChild;
     if (!list || !(row instanceof HTMLElement)) return;
     const page = list.closest<HTMLElement>('.test-settings__scroll');
-    if (page && isWhiteBackground()) moveToPanel(page, row, 'nearest');
+    if (page) moveToPanel(page, row, 'nearest');
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!list.classList.contains('tf-diary-emotions')) {
-      if (!isWhiteBackground()) return;
+
       // У записи может быть несколько экранов полей. Открываем её начало без растяжения всей страницы.
       const head = row.querySelector('.tf-entry-flow__header') ?? row;
       head.animate([{ opacity: .4, translate: '0 8px' }, { opacity: 1, translate: 'none' }],
@@ -320,7 +319,7 @@ export function Factors({ field, list, onChange, descriptionId }: {
   const { listRef, keys } = useDiaryRows(rows.length);
 
   if (!onChange) {
-    if (isWhiteBackground() && list.length) return (
+    if (list.length) return (
       <ul className="tf-rating-list">
         {list.map((factor, i) => (
           <li className="tf-diary-rating" key={i}>

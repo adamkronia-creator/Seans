@@ -156,7 +156,7 @@
 
 /* Одинаковая обратная связь у строк, открывающих следующий экран. */
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-bg='white'] {
+  :root.light {
     :is(.gu-row__chevron, .material-chevron, .ts-row__chevron) {
       transition: translate var(--dur-quick) var(--ease-ios);
     }

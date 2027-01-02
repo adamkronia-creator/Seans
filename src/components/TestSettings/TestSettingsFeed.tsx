@@ -1,8 +1,7 @@
 import { cancelPanelMove, movingTo, moveToPanel, usePanelMotion } from './DocumentMotion';
-import { isWhiteBackground } from '../../utils/appearance';
 import { useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent, type ReactNode } from 'react';
 import { type LibraryItem } from '../../data/library';
-import { edgeTouch, reducedMotion, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
+import { edgeTouch, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
 import { MaterialCover } from './MaterialCover';
 import { TestHeader } from './TestHeader';
 import './TestSettingsFeed.css';
@@ -54,10 +53,8 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
 }) {
   const indexed = sections.length > 1;
   const anchor = useRef<HTMLElement>();
-  const jumping = useRef(false);
   const scroll = usePanelMotion<HTMLDivElement>();
   const bar = useRef<HTMLElement>(null);
-  const white = isWhiteBackground();
   const [active, setActive] = useState(0);
   const swiped = useRef(false);
   const gesture = useRef<{ id: number; x: number; y: number; speed: VelocityTracker } | null>(null);
@@ -73,11 +70,6 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
     const previous = parts[parts.length - 2];
     anchor.current = previous && endAnchor?.(previous);
     let lead = 0;
-    let settle: number | undefined;
-    const release = () => {
-      window.clearTimeout(settle);
-      jumping.current = false;
-    };
     const sync = () => {
       const y = page.scrollTop;
       position.current = y;
@@ -87,12 +79,6 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
         return;
       }
       const edge = y + head.offsetHeight + 1;
-      // При переходе через несколько разделов не подсвечиваем промежуточные.
-      if (jumping.current) {
-        window.clearTimeout(settle);
-        settle = window.setTimeout(() => { release(); sync(); }, 140);
-        return;
-      }
       const end = y + page.clientHeight >= page.scrollHeight - 1;
       const index = parts.reduce((current, part, i) => {
         const top = part === last ? part.offsetTop - lead : part.offsetTop;
@@ -124,7 +110,6 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
     if (anchor.current) observer.observe(anchor.current);
     [page, head, intro, ...parts].forEach(part => observer.observe(part));
     const interrupt = () => {
-      release();
       if (movingTo(page) !== undefined) {
         cancelPanelMove(page);
         sync();
@@ -136,7 +121,6 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
     page.addEventListener('scroll', sync, { passive: true });
     return () => {
       page.removeEventListener('scroll', sync);
-      release();
       page.removeEventListener('wheel', interrupt);
       page.removeEventListener('pointerdown', interrupt);
       page.removeEventListener('keydown', interrupt);
@@ -149,11 +133,7 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
     const part = page?.querySelector<HTMLElement>(`[data-feed-part="${index}"]`);
     if (!page || !part) return;
     setActive(index);
-    if (white || endAnchor) return moveToPanel(page, part, 'start', index === sections.length - 1 ? anchor.current : undefined);
-    jumping.current = true;
-    // Меняем только положение ленты, даже если ниже видимой области есть другие слои.
-    const inset = parseFloat(getComputedStyle(page).scrollPaddingTop) || 0;
-    page.scrollTo({ top: part.offsetTop - inset, behavior: reducedMotion() ? 'instant' : 'smooth' });
+    return moveToPanel(page, part, 'start', index === sections.length - 1 ? anchor.current : undefined);
   }
 
   // Жест от края обрабатывает приложение. Вертикальная прокрутка и редактирование
