@@ -1,5 +1,4 @@
 import { RecipientPager } from './RecipientPager';
-import { isWhiteBackground } from '../../utils/appearance';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
@@ -135,7 +134,7 @@ export function SendSheet(delivery: DeliveryProps) {
       .filter((c) => !c.favorites && !c.blocked && (!c.archived || c.id === chatId) && canWrite(getGroup(c.id)))
       .map((c) => ({ id: c.id, name: c.name, note: recipientStatus(c), avatar: c.avatar })),
   ];
-  if (isWhiteBackground()) {
+  {
     const rank = (id: string) => id === SELF_ID ? -1 : recipientOrder.get(id) ?? Infinity;
     rows.sort((a, b) => rank(a.id) - rank(b.id));
   }
@@ -262,7 +261,7 @@ export function SendSheet(delivery: DeliveryProps) {
       }}
         panelRef={sheet} withTabs
         dock={{ id: dockId, node: <SendDock id={dockId} delivery={delivery} deferLeave={deferLeave} copy={copy} share={share} notice={notice} /> }}>
-        <RecipientPager label="Сборники чатов" placeholder={isWhiteBackground() ? 'Поиск диалогов' : 'Поиск чатов'} query={query} onQuery={setQuery}
+        <RecipientPager label="Сборники чатов" placeholder="Поиск диалогов" query={query} onQuery={setQuery}
           pages={pages} index={index} onIndexChange={tab => setFolder(sections[tab].id)}
           intro={note && <p className="send-tools__note" role="status">{note}</p>}>
           {sections.map(({ id, name, color, ink }, tab) => (

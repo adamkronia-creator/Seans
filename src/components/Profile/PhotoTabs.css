@@ -1,4 +1,4 @@
-/* Вкладки галереи: выбранная в скруглённой стеклянной подложке. */
+/* Вкладки профиля и галереи. */
 .ptabs {
   display: flex;
   flex-shrink: 0;
@@ -9,49 +9,4 @@
   padding-block: var(--space-2);
   overflow-x: auto;
   scrollbar-width: none;
-}
-
-.ptabs__tab {
-  --press-scale: 1;
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  height: var(--size-control);
-  gap: var(--space-2);
-  padding: 0 var(--space-4);
-  border: 0;
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  font: var(--type-headline);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.ptabs__tab svg {
-  font-size: var(--size-icon);
-}
-
-.ptabs__tab[aria-selected='true'] {
-  background: var(--glass-fill);
-  color: var(--text-primary);
-}
-
-[data-pm] :is(.profile, .ct) .ptabs__tab[aria-selected='true'] {
-  background: var(--accent-gradient-chip);
-  color: var(--action-primary-text);
-}
-
-.ptabs__tab:not([aria-selected='true'])[data-pressed] {
-  background: var(--glass);
-}
-
-.ptabs__tab:focus-visible {
-  outline-offset: calc(var(--hairline) * -1);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .ptabs__tab,
-  .ptabs__tab > .badge {
-    transition: background-color var(--dur-base) ease-out, color var(--dur-base) ease-out;
-  }
 }

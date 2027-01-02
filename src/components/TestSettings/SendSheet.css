@@ -7,10 +7,6 @@
   .sheet-overlay:not(.is-leaving) > .send-sheet:not(.folder-picker[data-with-tabs]) {
     transition: max-height var(--dur-base) var(--ease-ios);
   }
-
-  :root:not([data-bg='white']) .sheet-overlay:not(.is-leaving) :is(.send-row__note--sent, .send-row__open-label) {
-    animation: send-label-in var(--dur-base) var(--ease-ios) both;
-  }
 }
 
 @keyframes send-label-in {
@@ -311,7 +307,7 @@
 
 /* Как в библиотеках, поле находится внутри каждой страницы. Для перехода
    между страницами оставляем над ними место той же высоты под общую капсулу. */
-:root[data-bg='white'] /* Поле поиска движется со списком. Капсула папок остаётся над активной страницей. */
+:root
 [data-pm] .sheet.send-sheet[data-with-tabs] {
   --floating-gap: var(--space-4);
   --floating-tabs-gap: calc(var(--floating-gap) - var(--chip-mask-inset));

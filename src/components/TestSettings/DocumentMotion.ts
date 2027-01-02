@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef } from 'react';
-import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion } from '../../utils/swipe';
 import './DocumentMotion.css';
 
@@ -24,7 +23,7 @@ export function usePanelMotion<T extends HTMLElement>(
   useLayoutEffect(() => {
     const host = ref.current;
     const page = host?.closest<HTMLElement>(scroller);
-    if (!host || !page || !enabled || !isWhiteBackground() || reducedMotion() || !window.IntersectionObserver) return;
+    if (!host || !page || !enabled || reducedMotion() || !window.IntersectionObserver) return;
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;

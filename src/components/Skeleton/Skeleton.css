@@ -67,7 +67,7 @@
 }
 
 /* Рисуем блик на месте загружаемой картинки, сохраняя цвет подложки обложек. */
-:root[data-bg='white'] .avatar:has(> [data-image]:not([data-image='ready'])) {
+:root .avatar:has(> [data-image]:not([data-image='ready'])) {
   background: var(--bg-subtle);
 }
 

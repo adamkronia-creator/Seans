@@ -97,10 +97,8 @@ export function SheetOverlay({
       vv.removeEventListener('scroll', fit);
     };
   }, [keyboardOverlay]);
-  // Окно живёт в body, вне экрана; если открыто с экрана на новой системе, оно оформлено по ней же (data-pm)
-  const pm = document.documentElement.dataset.bg === 'white' || document.querySelector('.screen[data-layer="top"][data-pm]') !== null;
   return createPortal(
-    <div ref={ref} className="sheet-overlay" data-pm={pm ? '' : undefined} onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={ref} className="sheet-overlay" data-pm="" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={panelRef}
         className={className ? `sheet ${className}` : 'sheet'}

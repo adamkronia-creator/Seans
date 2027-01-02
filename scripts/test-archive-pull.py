@@ -140,7 +140,7 @@ def check(page, base, compact=False):
     expect(row).to_have_css('height', opened)
     if compact:
         expect(page.locator('meta[name=color-scheme]')).to_have_attribute('content', 'only light')
-        expect(page.locator('html')).to_have_attribute('data-bg', 'white')
+        expect(page.locator('html[data-wallpaper]')).to_have_count(0)
         # На высоком экране все чаты помещаются без прокрутки.
         assert listing.evaluate('el => el.scrollHeight === el.clientHeight')
         drag(-110)

@@ -1,10 +1,9 @@
-import { isWhiteBackground } from '../../utils/appearance';
 import { Switch } from '../Switch/Switch';
 import { useAnswerMotion, ripple } from './TestMotion';
 import { DeferredThought, Exercise, PredictionReview, SmerTrail } from './TaskMotion';
 import { ActivityClock, ActivitySchedule } from './ActivitySchedule';
 import { activityTime } from '../../data/activityTime';
-import { useContext, useId, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useId, type ReactNode } from 'react';
 import { IconTestChevronDown } from '../icons';
 import { Collapse } from '../Collapse/Collapse';
 import { DiaryAnswer } from './DiaryAnswer';
@@ -137,7 +136,7 @@ function List({ field, rows, onChange, scope, ratings }: { field: ListField; row
   if (!onChange) {
     const filled = rows.map((line, index) => ({ line: line.trim(), score: ratings?.[index], number: index + 1 }))
       .filter(({ line, score }) => line || score != null);
-    if (field.rating && filled.length && isWhiteBackground()) return (
+    if (field.rating && filled.length) return (
       <ul className="tf-rating-list">
         {filled.map(({ line, score, number }) => (
           <li className="tf-diary-rating" key={number}>
@@ -465,7 +464,7 @@ interface FieldProps {
 function FieldBody({ field, number, values, onChange, scope, outlined, panel, descriptionId }: FieldProps) {
   const inputId = useId();
   const exercise = useContext(Exercise);
-  const showSlider = (value?: number) => onChange || (isWhiteBackground() && value !== undefined);
+  const showSlider = (value?: number) => onChange || (value !== undefined);
   const text = field.kind === 'text' ? textAnswerOf(field, values) : values.text[field.id] ?? '';
   const setText = (value: string) => onChange?.(field.kind === 'text'
     ? withTextAnswer(field, values, value)
@@ -618,17 +617,9 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
           {!panel && (!onChange || field.item || rows.length > 1) && <Ask label={field.label} hint={field.hint} />}
           <List field={field} rows={rows} scope={scope} ratings={values.listRatings?.[field.id]}
             onChange={onChange && ((next) => onChange({ ...values, list: { ...values.list, [field.id]: next } }))} />
-          {!onChange && legacyRating !== undefined && (isWhiteBackground() ? (
-            <div className="tf-diary-rating">
+          {!onChange && legacyRating !== undefined && (<div className="tf-diary-rating">
               <PercentSlider value={legacyRating} label="Сила эмоции" />
-            </div>
-          ) : (
-            <div className="task-answer tf-intensity">
-              Сила эмоции: {legacyRating}%
-              <span role="meter" aria-label="Сила эмоции" aria-valuenow={legacyRating} aria-valuetext={`${legacyRating}%`}
-                aria-valuemin={0} aria-valuemax={100} style={{ '--pos': `${legacyRating}%` } as CSSProperties} />
-            </div>
-          ))}
+            </div>)}
         </div>
       );
     }

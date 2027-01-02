@@ -109,10 +109,6 @@
   .test-document:has(> :is(.test-run[data-finished=false], .exercise-stage)) > .test-wallpaper:empty::after {
     animation: test-motifs 22s ease-in-out infinite alternate;
   }
-  :root:not([data-bg='white']) :is(.exercise-stage .blank-answers > li, .test-run .assessment-question li, .test-run .wave-scale__zone) {
-    animation: response-enter 180ms ease-out backwards;
-    animation-delay: var(--answer-delay);
-  }
   :is(.exercise-stage, .test-run) :is(.blank-answers, .wave-scale) > :nth-child(2) { --answer-delay: 35ms; }
   :is(.exercise-stage, .test-run) :is(.blank-answers, .wave-scale) > :nth-child(3) { --answer-delay: 70ms; }
   :is(.exercise-stage, .test-run) :is(.blank-answers, .wave-scale) > :nth-child(4) { --answer-delay: 105ms; }

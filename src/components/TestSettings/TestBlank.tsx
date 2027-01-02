@@ -1,4 +1,3 @@
-import { isWhiteBackground } from '../../utils/appearance';
 import { ripple } from './TestMotion';
 import { usePanelMotion } from './DocumentMotion';
 import { RollingValue } from './RollingValue';
@@ -193,7 +192,7 @@ function BlankItem({ data, index, fill }: { data: TestBlankData; index: number; 
         {heading && <p className="blank-heading">{heading}</p>}
         <div className={`blank-question${fill?.missing === index ? ' blank-question--missing' : ''}`}
           onPointerDown={locked ? undefined : e => {
-            if (isWhiteBackground()) ripple(e.target as HTMLElement, e.clientX, e.clientY);
+            ripple(e.target as HTMLElement, e.clientX, e.clientY);
           }}>
           <BlankQuestionBody data={data} index={index} answer={fill ? fill.answers[index] : picked}
             locked={locked} onChoose={answer => fill ? fill.onAnswer?.(index, answer) : setPicked(answer)} />

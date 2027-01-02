@@ -177,14 +177,6 @@
   background: var(--divider);
 }
 
-/* Заголовок найденных публичных групп и каналов под своими чатами */
-.messages__found {
-  margin: var(--space-2) 0 0;
-  padding: var(--space-2) var(--row-pad-x);
-  color: var(--text-secondary);
-  font: var(--type-meta);
-}
-
 /* Пустой раздел: пустое состояние стоит по центру места между шапкой и нижней панелью */
 .messages__empty {
   display: flex;
@@ -252,8 +244,8 @@
   overflow-anchor: none;
 }
 
-:root[data-bg='white'] .messages--dialogs:not(.archive) .messages__list,
-:root[data-bg='white'] .catalog-library .library-page__page:has(.catalog-test-tiles) {
+:root .messages--dialogs:not(.archive) .messages__list,
+:root .catalog-library .library-page__page:has(.catalog-test-tiles) {
   background: var(--bg-raised);
 }
 

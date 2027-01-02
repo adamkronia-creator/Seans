@@ -118,7 +118,7 @@
 
 /* При показе получателей панель действий временно размонтирована.
    Оставляем её место, чтобы конец бланка не сдвигался под окном. */
-:root[data-bg='white'] [data-pm] .test-settings__scroll[data-blank-actions],
+:root [data-pm] .test-settings__scroll[data-blank-actions],
 [data-pm] .test-settings__scroll:has(+ .test-settings__cta:not(.test-pass__cta)) {
   padding-bottom: var(--scroll-bottom-actions);
   scroll-padding-bottom: var(--scroll-bottom-actions);
@@ -651,7 +651,7 @@
   mask: url('../../assets/icons/solar/check.svg') center / contain no-repeat;
 }
 
-:root[data-bg='white'] :is(.task-search-phrases li, .tf-chip--static) {
+:root :is(.task-search-phrases li, .tf-chip--static) {
   box-sizing: border-box;
   min-height: var(--space-8);
   padding: var(--space-1) var(--space-2);
@@ -662,7 +662,7 @@
   font-weight: 500;
 }
 
-:root[data-bg='white'] .tf-chips .tf-chip--static {
+:root .tf-chips .tf-chip--static {
   background: var(--picked-fill);
   color: var(--picked-ink);
 }

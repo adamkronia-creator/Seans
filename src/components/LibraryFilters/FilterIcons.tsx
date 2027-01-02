@@ -1,7 +1,6 @@
 // Значки — Solar Icons (480 Design, CC BY 4.0), см. assets/icons/solar. Размер задаётся кеглем (1em), цвет — currentColor.
 
 import type { Kind } from '../../data/libraryMeta';
-import { isWhiteBackground } from '../../utils/appearance';
 import Documents from '../../assets/icons/solar/documents.svg?react';
 import Clipboard from '../../assets/icons/solar/clipboard.svg?react';
 import ClipboardText from '../../assets/icons/solar/clipboard-text.svg?react';
@@ -35,6 +34,6 @@ const testIcons: Record<string, typeof Topic> = {
 };
 
 export function LibraryFilterIcon({ facet, kind }: { facet: string; kind: Kind }) {
-  const Icon = (kind === 'test' && isWhiteBackground() ? testIcons : icons)[facet];
+  const Icon = (kind === 'test' ? testIcons : icons)[facet];
   return Icon ? <Icon aria-hidden="true" /> : null;
 }

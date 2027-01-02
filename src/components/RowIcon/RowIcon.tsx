@@ -1,5 +1,4 @@
 import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion } from '../../utils/swipe';
 import './RowIcon.css';
 
@@ -53,7 +52,7 @@ export function RowIcon({ name, className, children, value, field }: Props) {
     const changed = previous.current !== value;
     previous.current = value;
     const node = element.current;
-    if (!node || !isWhiteBackground()) return;
+    if (!node) return;
     let animation: Animation | undefined;
     function play(on: boolean) {
       animation?.cancel();

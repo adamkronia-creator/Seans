@@ -62,7 +62,7 @@
 }
 
 /* Значки: линия 1,5 с округлыми концами, одинаковая на любом размере */
-[data-pm] svg:not(:where([data-bg='white'] .chat-empty__art)) :is(path, circle, rect, line, polyline, polygon, ellipse) {
+[data-pm] svg:not(:where(.chat-empty__art)) :is(path, circle, rect, line, polyline, polygon, ellipse) {
   stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -333,8 +333,6 @@ html:has([data-pm]) body {
   /* синее стекло: выбранный чипс и круги «Избранное» и «Архивы» */
   --glass-chip-active: var(--accent-gradient-chip);
   --glass-border-blue: var(--surface-edge);
-  /* Фон по умолчанию — картинка рассвета; своя картинка пользователя — :root[data-bg='custom'] ниже */
-  --scene: url('../assets/bg-default.webp') center / cover no-repeat, color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
   --glass-fill-header: color-mix(in srgb, var(--palette-white) 62%, transparent);
   /* Нижние окна: лёгкое стекло плотнее капсул (0,42), но заметно прозрачнее прежних 0,66; слой выше — светлее (плитки), кромка света сверху,
      линии тонкие. Размеры — layout.css, правила — sheet.css */
@@ -362,11 +360,6 @@ html:has([data-pm]) body {
   --glass-card: color-mix(in srgb, var(--palette-white) 62%, transparent);
   --glass-bubble-out-from: var(--accent-gradient-from);
   --glass-bubble-out-to: var(--accent-gradient-to);
-}
-
-/* Своя картинка пользователя (data-bg='custom' ставит utils/appearance.ts) */
-:root[data-bg='custom'] [data-pm] {
-  --scene: var(--user-bg) center / cover no-repeat, color-mix(in srgb, var(--palette-blue) 10%, var(--palette-white));
 }
 
 /* Фон «Диалогов» и чата — отдельный слой позади содержимого, размытый на --bg-blur: середина экрана
@@ -507,7 +500,7 @@ html:has([data-pm]) body {
 }
 
 /* В шапке кнопки уже занимают полную область касания. */
-:root[data-bg='white'] [data-pm] .nav-row > :is(.chat__action, .chats-header__action)::after {
+:root [data-pm] .nav-row > :is(.chat__action, .chats-header__action)::after {
   inset: 0;
 }
 
@@ -552,7 +545,7 @@ html:has([data-pm]) body {
   backdrop-filter: var(--controls-blur);
 }
 
-[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs], :where([data-bg="white"]) .hist-host) .screen-header__chips {
+[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs], .hist-host) .screen-header__chips {
   --controls-blur: blur(var(--space-2));
 }
 
@@ -560,7 +553,7 @@ html:has([data-pm]) body {
   display: none;
 }
 
-[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs], .send-sheet--delivery, :where([data-bg="white"]) .hist-host) .screen-header__chips .chips-pill,
+[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs], .send-sheet--delivery, .hist-host) .screen-header__chips .chips-pill,
 [data-pm] :is(.messages--dialogs, .catalog-library) .screen-header__chips .chip--dragging.chip--active::before {
   outline: none;
 }

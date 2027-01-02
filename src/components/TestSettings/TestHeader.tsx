@@ -1,6 +1,5 @@
 import { materialAvatar } from '../../utils/materialArt';
 import { Avatar } from '../Avatar/Avatar';
-import { isWhiteBackground } from '../../utils/appearance';
 import IconDocument from '../../assets/icons/solar/document-text.svg?react';
 import { reducedMotion } from '../../utils/swipe';
 import { RollingValue } from './RollingValue';
@@ -71,21 +70,18 @@ export function TestHeader({ test, kind = 'test', status, shortName, onBack, cli
     <FavoriteButton title={title} favorite={favorite} onToggle={() => toggle(test.id)} />
   ));
 
-  const label = hidden ? title : test.variantBaseId ? 'Модификация' : status;
   return (
     <header ref={barRef} className="nav-row test-feed__bar" aria-label={title}>
       <button type="button" className="test-feed__back task-pass-header__back" aria-label="Назад" disabled={!onBack} onClick={onBack}>
         <IconBack aria-hidden="true" />
       </button>
-      {isWhiteBackground() ? (
-        <div className="material-heading">
-          {hidden ? <Avatar icon={<IconDocument aria-hidden="true" />} /> : <Avatar src={materialAvatar(test)} />}
-          <div className="material-heading__copy">
-            <h1 className="test-feed__badge" title={title} aria-label={title}>{!hidden && shortName ? shortName : shortTitle(title)}</h1>
-            <span className="material-heading__status">{status}</span>
-          </div>
+      <div className="material-heading">
+        {hidden ? <Avatar icon={<IconDocument aria-hidden="true" />} /> : <Avatar src={materialAvatar(test)} />}
+        <div className="material-heading__copy">
+          <h1 className="test-feed__badge" title={title} aria-label={title}>{!hidden && shortName ? shortName : shortTitle(title)}</h1>
+          <span className="material-heading__status">{status}</span>
         </div>
-      ) : <h1 className="test-feed__badge" title={title}>{label}</h1>}
+      </div>
       {trailing}
       {progress && (
         <div className="test-pass__bar" role="progressbar" aria-label={kind === 'task' ? 'Завершено шагов' : 'Отвечено'} aria-valuemin={0}

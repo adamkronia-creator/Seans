@@ -110,13 +110,6 @@
   }
 
   /* В библиотеке положение задаёт пейджер с учётом прокрутки обеих страниц. */
-  :root:not([data-bg='white']) [data-pm] .messages--dialogs .chats-header::after,
-  :root:not([data-bg='white']) [data-pm] .messages--dialogs :is(.floating-search .search-field, .chats-header > .screen-header__chips) {
-    translate: none;
-    animation: floating-row-scroll linear both;
-    animation-timeline: --floating-list;
-    animation-range: 0px var(--floating-search-row);
-  }
 
   @keyframes floating-row-scroll {
     from { translate: 0 0; }
@@ -238,7 +231,7 @@
 }
 
 /* Поиск принадлежит странице папки и уезжает вместе с её содержимым по обеим осям. */
-:root[data-bg='white'] .messages :is(.library-page__page, .messages__list, .messages__empty) {
+:root .messages :is(.library-page__page, .messages__list, .messages__empty) {
   position: relative;
 }
 
@@ -253,21 +246,21 @@
 }
 
 /* Поле и выдачу синхронно перемещает useSearchTransition. */
-:root[data-bg='white'] .messages > .chats-header > :is(.floating-search, .chats-header__top) {
+:root .messages > .chats-header > :is(.floating-search, .chats-header__top) {
   transition: none;
 }
 
-:root[data-bg='white'] .messages--dialogs[data-searching] > .chats-header > .floating-search {
+:root .messages--dialogs[data-searching] > .chats-header > .floating-search {
   inset-block-start: var(--safe-top);
   transform: none;
 }
 
-:root[data-bg='white'] .messages > .search-hub {
+:root .messages > .search-hub {
   animation: none;
 }
 
 /* Место под ряд остаётся и на соседней странице, пока папки сменяют друг друга. */
-:root[data-bg='white'] [data-pm] .messages[data-collections] :is(.library-page__page, .messages__list, .messages__empty) {
+:root [data-pm] .messages[data-collections] :is(.library-page__page, .messages__list, .messages__empty) {
   --pinned-inset: calc(var(--floating-tabs-gap) + var(--floating-chips-height) + var(--header-content-gap));
   padding-top: 0;
   scroll-padding-top: var(--pinned-inset);

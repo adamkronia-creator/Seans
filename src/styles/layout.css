@@ -14,7 +14,7 @@
  * они перебьют эти правила, и экран «поедет» относительно остальных. Новому экрану достаточно добавить класс шапки в список ниже.
  */
 
-/* Нижняя навигация и поле сообщения в белой теме идут до края экрана. */
+/* Нижняя навигация и поле сообщения идут до края экрана. */
 .tabbar::before,
 .composer-wrap--dock > .composer::before {
   background: var(--palette-white);
@@ -23,7 +23,7 @@
 }
 
 /* Мягкая тень повторяет цвет значка. */
-:root[data-bg='white'] :is(.ct__action-icon, .profile-portrait__row .profile__side-btn, .profile-portrait__camera),
+:root :is(.ct__action-icon, .profile-portrait__row .profile__side-btn, .profile-portrait__camera),
 .task-pin,
 :is(.library-page, .library-match) .task-heart.is-filled,
 .material-icon,
@@ -196,7 +196,7 @@
   scroll-padding-bottom: var(--scroll-bottom-floating);
 }
 
-/* У фильтров и поиска с обоями остаётся только верхнее затухание под шапкой. */
+/* У фильтров и поиска остаётся только верхнее затухание под шапкой. */
 [data-pm] :is(.catalog-library .hub-results, .sheet.filter-sheet > .sheet__body,
     .send-sheet[data-with-tabs] .send-sheet__recipients) {
   -webkit-mask-image: var(--floating-list-mask, none);

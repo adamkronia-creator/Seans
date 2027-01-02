@@ -21,20 +21,19 @@ export function useTabVisibility() {
 }
 
 /** Синхронизирует строку поиска и капсулу с прокруткой активного списка. */
-export function useFloatingSearch(root: RefObject<HTMLElement>, sticky: boolean | 'shared-field' = false) {
+export function useFloatingSearch(root: RefObject<HTMLElement>, sticky: true | 'shared-field' = true) {
   const search = useRef<HTMLDivElement>(null);
   const [collapsed, setCollapsed] = useState(false);
   const showTabs = useTabVisibility();
   // Один ряд для всех папок. При смене страницы сохраняются прокрутка чипсов,
   // текущая заливка, обработчики и состояние редактирования.
   const chipsHost = useMemo(() => {
-    if (!sticky) return null;
     const host = document.createElement('div');
     host.className = 'section-tabs';
     return host;
   }, [sticky]);
   useLayoutEffect(() => () => {
-    chipsHost?.remove();
+    chipsHost.remove();
   }, [chipsHost]);
 
   useLayoutEffect(() => {
@@ -52,19 +51,13 @@ export function useFloatingSearch(root: RefObject<HTMLElement>, sticky: boolean 
     const height = row.offsetHeight;
     const offset = Math.min(height, Math.max(0, value));
     const offsetValue = `${offset}px`;
-    if (chipsHost) {
-      // Не пересчитываем стили всей ленты при смене папки.
-      chipsHost.style.setProperty('--floating-shift', offsetValue);
-      if (sticky === 'shared-field') row.style.setProperty('--floating-shift', offsetValue);
-      else return;
-    }
-    const style = !chipsHost && root.current?.style;
-    if (style && style.getPropertyValue('--floating-search-offset') !== offsetValue) {
-      style.setProperty('--floating-search-offset', offsetValue);
-    }
+    // Не пересчитываем стили всей ленты при смене папки.
+    chipsHost.style.setProperty('--floating-shift', offsetValue);
+    if (sticky === 'shared-field') row.style.setProperty('--floating-shift', offsetValue);
+    else return;
     row.toggleAttribute('data-scrolled', offset > 0);
     setCollapsed(height > 0 && offset >= height);
-  }, [root, chipsHost, sticky]);
+  }, [chipsHost, sticky]);
 
   const reveal = useCallback((list: HTMLElement | null) => {
     showTabs(chipsHost, list ? () => {
@@ -74,7 +67,7 @@ export function useFloatingSearch(root: RefObject<HTMLElement>, sticky: boolean 
   }, [chipsHost, showTabs]);
 
   const dock = useCallback((list: HTMLElement | null) => {
-    if (!chipsHost || !list) return;
+    if (!list) return;
     const slot = list.querySelector(':scope > .sticky-tabs');
     if (slot && chipsHost.parentElement !== slot) slot.append(chipsHost);
     reveal(list);
@@ -82,8 +75,7 @@ export function useFloatingSearch(root: RefObject<HTMLElement>, sticky: boolean 
 
   const sync = useCallback((list: HTMLElement | null) => {
     // В выдаче поле одно на все вкладки, чтобы при свайпе не терять фокус и клавиатуру.
-    if (!chipsHost || sticky === 'shared-field') setOffset(list?.scrollTop ?? 0);
-    if (!chipsHost) return;
+    if (sticky === 'shared-field') setOffset(list?.scrollTop ?? 0);
     if (!chipsHost.isConnected) dock(list);
     else if (chipsHost.parentElement?.parentElement === list) reveal(list);
   }, [chipsHost, sticky, setOffset, dock, reveal]);
@@ -98,17 +90,15 @@ export function useFloatingSearch(root: RefObject<HTMLElement>, sticky: boolean 
     const to = via?.to ?? Math.ceil(p);
     const t = Math.max(0, Math.min(1, via?.t ?? (p - from)));
     const list = (i: number) => pages[i]?.querySelector<HTMLElement>(':scope > *') ?? null;
-    if (chipsHost) {
-      if (position === from || position === to) {
-        dock(list(position));
-        if (sticky === 'shared-field') setOffset(list(position)?.scrollTop ?? 0);
-        return;
-      }
-      const header = root.current?.querySelector(':scope > :is(.chats-header, .send-sheet__filters)');
-      if (header && chipsHost.parentElement !== header) {
-        reveal(null);
-        header.append(chipsHost);
-      }
+    if (position === from || position === to) {
+      dock(list(position));
+      if (sticky === 'shared-field') setOffset(list(position)?.scrollTop ?? 0);
+      return;
+    }
+    const header = root.current?.querySelector(':scope > :is(.chats-header, .send-sheet__filters)');
+    if (header && chipsHost.parentElement !== header) {
+      reveal(null);
+      header.append(chipsHost);
     }
     const h = search.current.offsetHeight;
     const offset = (i: number) => Math.min(h, Math.max(0, list(i)?.scrollTop ?? 0));

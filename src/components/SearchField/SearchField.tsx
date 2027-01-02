@@ -1,5 +1,4 @@
 import { useEffect, useId, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
-import { isWhiteBackground } from '../../utils/appearance';
 import { IconClose } from '../ChatParts/ChatIcons';
 import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import { IconSearch } from '../icons';
@@ -29,8 +28,8 @@ export function SearchField({
   onClear = inline ? () => onChange('') : undefined, onDismiss, inputRef, onFocus, onBlur, onKeyDown,
 }: SearchFieldProps) {
   const id = useId();
-  const light = isWhiteBackground();
-  const local = light && inline;
+
+  const local = inline;
   const [focused, setFocused] = useState(false);
   const clearable = !!onClear && value !== '';
   const active = !!onDismiss || !!local && (focused || clearable);
@@ -86,13 +85,13 @@ export function SearchField({
       onBlur={local ? (e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       } : undefined}
-      onClick={light ? (e) => {
+      onClick={(e) => {
         if (e.target === e.currentTarget) document.getElementById(id)?.focus({ preventScroll: true });
-      } : undefined}
+      }}
     >
       {active ? (
         <button className="search-field__back" aria-label="Закрыть поиск" type="button"
-          onMouseDown={light ? (e) => e.preventDefault() : undefined} onClick={dismiss}>
+          onMouseDown={(e) => e.preventDefault()} onClick={dismiss}>
           <Back aria-hidden="true" />
         </button>
       ) : <label htmlFor={id} className="search-field__icon">
@@ -112,7 +111,7 @@ export function SearchField({
         onChange={(e) => onChange(e.target.value)}
         onFocus={onFocus}
         onBlur={onBlur}
-        onKeyDown={light ? handleKey : onKeyDown}
+        onKeyDown={handleKey}
         name="dialog-search"
         enterKeyHint="search"
         autoComplete="off"

@@ -12,7 +12,7 @@
 
 /* Маска уменьшает только заливку и размытие до 40 px. В отличие от
    clip-path она сохраняет нажатия на всей высоте прокрутки (48 px). */
-:root[data-bg='white'] [data-pm] :is(.screen-header__chips, .tp__tabs),
+:root [data-pm] :is(.screen-header__chips, .tp__tabs),
 [data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) .screen-header__chips,
 [data-pm] .screen-header__chips:is(.send-sheet__folders, .ptabs--compact, .chat-tests__filters) {
   align-items: center;
@@ -38,7 +38,7 @@
 
 /* Светлая тема. Капсула обрамляет одну прокручиваемую строку. У отдельных
    вариантов ответа и фильтров те же чипсы, но они переносятся без общей рамки. */
-:root[data-bg='white'] [data-pm] {
+:root [data-pm] {
   --chip-capsule-inset: var(--space-4);
   --chip-gap: var(--space-2);
   --chip-content-gap: var(--space-4);
@@ -196,11 +196,6 @@
     font-size: var(--size-icon-sm);
   }
 
-  .profile__card-head--tabs {
-    padding: 0;
-    margin-bottom: var(--chip-content-gap);
-  }
-
   .profile__photos {
     border: 0;
     box-shadow: none;
@@ -217,12 +212,12 @@
 }
 
 @container (max-width: 344px) {
-  :root[data-bg='white'] [data-pm] .folder-picker .send-sheet__folders > .chip {
+  :root [data-pm] .folder-picker .send-sheet__folders > .chip {
     padding-inline: var(--space-2);
     font-size: var(--font-size-sm);
   }
 
-  :root[data-bg='white'] [data-pm] .folder-picker .send-sheet__folders > .chip--counted {
+  :root [data-pm] .folder-picker .send-sheet__folders > .chip--counted {
     padding-inline-start: 0;
   }
 }

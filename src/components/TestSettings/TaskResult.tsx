@@ -1,4 +1,3 @@
-import { isWhiteBackground } from '../../utils/appearance';
 import { useRef } from 'react';
 import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
@@ -96,9 +95,9 @@ export function TaskReport({ task, data, form, values, options, info, record, on
       </ul>
     </SettingsPanel>
   );
-  const white = isWhiteBackground();
+
   const answers = (
-    <Exercise.Provider value={white ? { id: task.variantBaseId ?? task.id, values } : null}>
+    <Exercise.Provider value={{ id: task.variantBaseId ?? task.id, values }}>
       <TaskForm data={data} form={form} options={display} values={values} />
     </Exercise.Provider>
   );

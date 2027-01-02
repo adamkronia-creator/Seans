@@ -764,17 +764,6 @@
   gap: var(--document-gap);
 }
 
-.tf-intensity {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.tf-intensity [role="meter"] {
-  height: var(--space-2);
-  border-radius: var(--radius-full);
-  background: linear-gradient(to right, var(--action-primary) var(--pos), var(--tf-track) var(--pos));
-}
-
 .tf-entry-flow > .tf-entries {
   gap: var(--space-6);
 }

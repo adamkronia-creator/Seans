@@ -1,4 +1,3 @@
-import { isWhiteBackground } from '../../utils/appearance';
 import { CaseFeed } from '../../components/ChatCase/CaseFeed';
 import { prepareRemoval } from './removeMotion';
 import { createAttachmentUrl, hasDialogSaveError, retryDialogSave, takeMatch, useDialogSaveError } from '../../data/chatSession';
@@ -163,7 +162,7 @@ interface ChatPageProps {
 }
 
 function openContact(id: string, button: HTMLButtonElement) {
-  const avatar = isWhiteBackground() ? button.querySelector<HTMLElement>('.avatar') : null;
+  const avatar = button.querySelector<HTMLElement>('.avatar');
   navigate(`/chat/${id}/contact`, avatar ? 'contact-open' : 'forward', undefined, avatar ?? undefined);
 }
 
@@ -236,7 +235,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     };
   }, []);
   const typing = useTyping(chatId);
-  const docked = isWhiteBackground();
+
   const saveFailed = useDialogSaveError(chatId);
   // Закреплённые по порядку переписки; плашка под шапкой показывает один и по нажатию переходит к нему, следующее нажатие — к предыдущему
   const pins = useMemo(() => groups.flatMap((g) => g.messages).filter((m) => m.pinned), [groups]);
@@ -307,11 +306,11 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
 
   const hasChat = Boolean(chat);
 
-  // В белой теме высота ленты меняется вместе с полем, клавиатурой
+  // Высота ленты меняется вместе с полем, клавиатурой
   // и панелью ответа. Оставляем историю на месте, если её читают выше.
   useLayoutEffect(() => {
     const feed = listRef.current;
-    if (!docked || !feed) return;
+    if (!feed) return;
     const resize = new ResizeObserver(() => {
       fillWindow();
       feedHeight.current = feed.clientHeight;
@@ -325,7 +324,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     // Внутри ленты шрифт, фото или реакция могут догрузиться позднее.
     for (const group of feed.children) resize.observe(group);
     return () => resize.disconnect();
-  }, [docked, visible]);
+  }, [visible]);
 
   // После прокрутки прячем только прилипшую дату, чтобы она не закрывала сообщение.
   // Положение проверяем один раз в покое, без измерений на каждом кадре.
@@ -339,7 +338,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       stuck?.removeAttribute('data-faded');
       stuck = undefined;
       window.clearTimeout(timer);
-      if (docked && feed.toggleAttribute('data-at-end', atBottom.current)) return;
+      if (feed.toggleAttribute('data-at-end', atBottom.current)) return;
       timer = window.setTimeout(() => {
         const edge = feedBounds(feed)?.top;
         if (edge === undefined) return;
@@ -366,7 +365,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       stuck?.removeAttribute('data-faded');
       feed.removeAttribute('data-at-end');
     };
-  }, [hasChat, chatId, docked]);
+  }, [hasChat, chatId]);
 
   // При повторном входе возвращаемся к сообщению, на котором остановились.
   useLayoutEffect(() => {
@@ -430,7 +429,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   // Реакция меняет высоту пузыря. Если читали последние сообщения,
   // оставляем их над полем ввода, не сдвигая историю при чтении выше.
   useLayoutEffect(() => {
-    if (!docked && atBottom.current && flat.length === prevCount.current) scrollToBottom();
+
   }, [flat]);
 
   // Анимируем добавление по идентификатору, независимо от индикатора набора.
@@ -438,7 +437,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     const added = flat.length - prevCount.current;
     // Вставку сообщения и сброс многострочного поля показываем за один
     // кадр. Прокрутка с догоняющей анимацией здесь прятала конец текста.
-    if (docked && added > 0) {
+    if (added > 0) {
       if (flat[flat.length - 1]?.from !== 'me' && !atBottom.current) return;
       atBottom.current = true;
       scrollToBottom();
@@ -460,12 +459,11 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     if (added <= 0) return;
     const last = flat[flat.length - 1];
     if (last?.from === 'them' && !atBottom.current) setUnseen((n) => n + added);
-    else if (!docked) scrollToBottom(prevCount.current > added);
   }, [messageCount]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // «Печатает…» тоже держим в поле зрения, если читаешь последнее
   useEffect(() => {
-    if (!docked && typing && atBottom.current) scrollToBottom(true);
+
   }, [typing]);
 
   // Отступ меняется один раз. Сохраняем положение видимого сообщения,
@@ -500,10 +498,10 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     // поля. Отвязываем ленту, только когда читатель сдвинулся вверх.
     // При возврате от эмодзи к клавиатуре браузер может ограничить scrollTop
     // конечной высотой ещё до первого анимированного кадра и ResizeObserver.
-    const following = docked && atBottom.current && (el.scrollTop >= feedY.current || el.clientHeight > feedHeight.current);
+    const following = atBottom.current && (el.scrollTop >= feedY.current || el.clientHeight > feedHeight.current);
     feedY.current = el.scrollTop;
     const d = el.scrollHeight - el.scrollTop - el.clientHeight;
-    atBottom.current = latest && (d < (docked ? 8 : 80) || following);
+    atBottom.current = latest && (d < 8 || following);
     setShowDown(!latest || (!following && d > 240));
     shiftWindow();
     if (atBottom.current) setUnseen(0);
@@ -684,7 +682,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
           aria-hidden={replyOne ? undefined : true}
           tabIndex={replyOne ? undefined : -1}
           onClick={() => {
-            if (docked) setEditing(null);
+            setEditing(null);
             setReplyTo(chosen[0]);
             setSelected(null);
           }}
@@ -723,15 +721,15 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
 
   // Tab входит в переписку один раз. После сдвига окна истории восстанавливаем
   // точку входа, даже если сообщение с фокусом вышло за пределы окна.
-  const rows = docked ? visible.flatMap(group => group.messages).filter(m => !m.service) : [];
+  const rows = visible.flatMap(group => group.messages).filter(m => !m.service);
   const entry = rows.find(m => m.id === focusedMessage) ?? rows[rows.length - 1];
   // Переписка: лента и панель ввода. Меню сообщения стоит вне страниц (ему нужен весь экран, а не сдвинутая страница)
   const messagesPage = (
     <>
-      <div className={docked ? 'chat__feed chat__feed--docked' : 'chat__feed'}>
-        <div className="chat__messages" ref={listRef} onScroll={onFeedScroll} onFocus={docked ? e => {
+      <div className="chat__feed chat__feed--docked">
+        <div className="chat__messages" ref={listRef} onScroll={onFeedScroll} onFocus={e => {
           if (e.target.matches('[data-mid]:focus-visible')) setFocusedMessage(e.target.dataset.mid);
-        } : undefined}>
+        }}>
           {groups.length === 0 && (
             <ChatEmpty
               scene="message"
@@ -767,7 +765,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                   {m.id === unreadStart && <li className="chat__unread">Непрочитанные сообщения</li>}
                   <MessageBubble
                     message={m}
-                    keyboardTabIndex={docked ? (m === entry ? 0 : -1) : undefined}
+                    keyboardTabIndex={m === entry ? 0 : -1}
                     replyTarget={m.replyTo ? byId.get(m.replyTo) : undefined}
                     peerName={chat.name.split(' ')[0]}
                     peerAvatar={chat.avatar}
@@ -794,7 +792,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                     onSelect={(message) => !message.service && setSelected([message.id])}
                     onReply={(message) => {
                       if (!writer || selecting || message.service) return;
-                      if (docked) setEditing(null);
+                      setEditing(null);
                       setReplyTo(message);
                     }}
                     onMenu={(message, rect) => (selecting ? toggleSelected(message.id) : hasMenu(permsFor(message)) && setMenu({ message, rect }))}
@@ -811,15 +809,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
               })}
             </ul>
           ))}
-          {!docked && latest && typing && (
-            <ul className="chat__group chat__group--typing">
-              <li className="bubble bubble--in bubble--typing" aria-label="печатает">
-                <i />
-                <i />
-                <i />
-              </li>
-            </ul>
-          )}
+
         </div>
 
         {returnTo && !searchOpen && (
@@ -834,7 +824,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
         </button>
       </div>
 
-      {docked && saveFailed && (
+      {saveFailed && (
         <div className="chat__save-error" role="alert">
           <span>Не всё сохранено. Не обновляйте страницу.</span>
           <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => {
@@ -863,7 +853,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
             return;
           }
           const id = sendMessage(chatId, text, replyTo?.id);
-          if (docked && !id) return false;
+          if (!id) return false;
           setReplyTo(null);
         }}
         onAttach={(files, caption) => {
@@ -974,8 +964,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
           </div>
         ) : searchOpen && section === 'messages' ? (
           <div key="search" className="chat__top chat__search">
-            {isWhiteBackground() ? (
-              <SearchField
+            <SearchField
                 autoFocus
                 value={query}
                 placeholder="Поиск по чату"
@@ -990,28 +979,6 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                   }
                 }}
               />
-            ) : <>
-              <button type="button" className="chat__action" aria-label="Закрыть поиск" onClick={closeSearch}>
-                <IconBack />
-              </button>
-              <label className="chat__search-field">
-                <IconSearch />
-                <input
-                  className="chat__search-input"
-                  type="search"
-                  autoFocus
-                  placeholder="Поиск по чату"
-                  aria-label="Поиск по чату"
-                  value={query}
-                  onChange={(e) => changeSearch(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Escape') closeSearch();
-                    if (e.key === 'Enter') moveMatch(e.shiftKey ? -1 : 1);
-                  }}
-                />
-                <span className="chat__search-count">{matchCount}</span>
-              </label>
-            </>}
             {!q && <button type="button" className="chat__action" disabled={!groups.length} aria-label="Выбрать дату" onClick={() => setDates(true)}>
               <IconCalendarMk />
             </button>}
@@ -1099,7 +1066,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       </header>
 
       <div className="chat-wallpaper">
-        <SwipePager index={index} preload={!docked} pages={pages} onIndexChange={(i) => setSection(sections[i].id)} />
+        <SwipePager index={index} preload={false} pages={pages} onIndexChange={(i) => setSection(sections[i].id)} />
       </div>
       {(section === 'tests' || section === 'tasks' || section === 'library') && (
         <TabBar active="messages" onChange={onAppTabChange} />

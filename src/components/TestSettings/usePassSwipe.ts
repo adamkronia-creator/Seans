@@ -1,8 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject, type TouchEvent, type UIEvent } from 'react';
-import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion, runSpring, swipeCommits, SWIPE_SLOP, VelocityTracker } from '../../utils/swipe';
 
-const MIN_DX = 60;
 const DOMINANCE = 1.8;
 const EDGE = 28;
 const ease = 'cubic-bezier(.2,.8,.25,1)';
@@ -74,23 +72,15 @@ export function usePassSwipe(ref: RefObject<HTMLDivElement>, step: number, enabl
     host.scrollLeft = 0;
     if (reducedMotion() || !enabled) return;
     feedback(5);
-    const white = isWhiteBackground();
+
     // Экран завершения имеет служебный индекс −2, но открывается движением вперёд.
-    const forward = white && (step === -2 || previous === -2) ? step === -2 : step > previous;
+    const forward = step === -2 || previous === -2 ? step === -2 : step > previous;
     const dir = forward ? 1 : -1;
-    if (white) {
-      const drag = release.current;
-      release.current = undefined;
-      const stop = slidePages(host, outgoing, oldTop, dir, drag);
-      finish.current = stop;
-      return () => { stop(); finish.current = undefined; };
-    }
-    const distance = dir * 12 + '%';
-    const enter = host.animate([{ opacity: 0, transform: 'translateX(' + distance + ')' },
-      { opacity: 1, transform: 'none' }], { duration: 260, easing: ease });
-    const paper = host.parentElement?.querySelector<HTMLElement>(':scope > .test-wallpaper');
-    const drift = paper?.animate([{ translate: dir * 10 + 'px 0' }, { translate: '0 0' }], { duration: 360, easing: ease });
-    return () => { enter.cancel(); drift?.cancel(); };
+    const drag = release.current;
+    release.current = undefined;
+    const stop = slidePages(host, outgoing, oldTop, dir, drag);
+    finish.current = stop;
+    return () => { stop(); finish.current = undefined; };
   }, [ref, step, enabled]);
 
   function restore() {
@@ -131,7 +121,7 @@ export function usePassSwipe(ref: RefObject<HTMLDivElement>, step: number, enabl
       start.dx = dx;
       spring.current?.cancel();
       if (ref.current && !reducedMotion()) {
-        const shift = isWhiteBackground() ? Math.max(-ref.current.clientWidth, Math.min(dx, ref.current.clientWidth)) : 104 * Math.tanh(dx / 155);
+        const shift = Math.max(-ref.current.clientWidth, Math.min(dx, ref.current.clientWidth));
         ref.current.style.translate = shift + 'px 0';
       }
     },
@@ -143,9 +133,7 @@ export function usePassSwipe(ref: RefObject<HTMLDivElement>, step: number, enabl
       const dy = e.changedTouches[0].clientY - start.y;
       const width = ref.current?.clientWidth || window.innerWidth;
       const velocity = start.speed.velocity(e.timeStamp);
-      const commit = isWhiteBackground()
-        ? Math.abs(dx) > SWIPE_SLOP && swipeCommits(Math.abs(dx), Math.sign(dx) * velocity, width)
-        : Math.abs(dx) >= MIN_DX;
+      const commit = Math.abs(dx) > SWIPE_SLOP && swipeCommits(Math.abs(dx), Math.sign(dx) * velocity, width);
       if (enabled && commit && Math.abs(dx) >= Math.abs(dy) * DOMINANCE) {
         const offset = Math.min(1, Math.max(-1, start.dx / width));
         const speed = Math.min((1 - Math.abs(offset)) * 20, Math.abs(velocity) * 1000 / width);

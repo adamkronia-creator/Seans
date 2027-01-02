@@ -1,4 +1,3 @@
-import { isWhiteBackground } from '../../utils/appearance';
 import { useExitAnimation } from '../../utils/exitAnimation';
 import { useTabAction } from '../../components/TabBar/useTabAction';
 import { SendSheet } from '../../components/TestSettings/SendSheet';
@@ -39,7 +38,7 @@ function SendBar({ open, clear }: { open: () => void; clear: () => void }) {
   useExitAnimation(dock, 'parent');
   useTabAction({ icon: 'send', label: 'Отправить', disabled: false, onClick: open, onLeave: clear });
   return (
-    <div ref={dock} className="library-send settings-actions settings-actions--floating" data-no-exit={isWhiteBackground() ? undefined : ''}>
+    <div ref={dock} className="library-send settings-actions settings-actions--floating">
       <button type="button" onClick={clear}><Close aria-hidden="true" />Отмена</button>
     </div>
   );

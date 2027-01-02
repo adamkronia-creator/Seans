@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { isWhiteBackground } from '../../utils/appearance';
 import { Illustration, type Scene } from './ChatEmpty';
 import './EmptyState.css';
 
@@ -15,8 +14,8 @@ interface EmptyStateProps {
   children?: ReactNode;
 }
 
-export function EmptyArt({ scene, icon, className }: Pick<EmptyStateProps, 'scene' | 'icon'> & { className: string }) {
-  return isWhiteBackground() ? <Illustration scene={scene} /> : <span className={className} aria-hidden="true">{icon}</span>;
+export function EmptyArt({ scene }: Pick<EmptyStateProps, 'scene' | 'icon'> & { className: string }) {
+  return <Illustration scene={scene} />;
 }
 
 export function EmptyState({ scene, icon, title, text, children }: EmptyStateProps) {

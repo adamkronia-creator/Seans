@@ -168,7 +168,7 @@ def check_capsule(filters):
         const fill = parseFloat(style.maskSize);
         const dialogs = row.closest('.messages--dialogs');
         if (dialogs) {
-            const frame = getComputedStyle(row.closest('.chats-header'), '::after');
+            const frame = getComputedStyle(row.closest('.sticky-tabs .section-tabs'), '::before');
             if (!frame.boxShadow.includes(edge) || frame.height !== '40px' || fill !== 32) return false;
         } else if (!style.backgroundImage.includes(edge) || fill !== 40) return false;
         return box.height === 48 && chip.height === 32 && chip.left - box.left === 4 &&
@@ -199,10 +199,11 @@ def check_actions(screen, scroller):
 
 
 def check_wallpaper(page, base):
+    page.add_init_script("localStorage.setItem('seans-bg-color', 'dawn')")
     page.set_viewport_size(dict(width=375, height=800))
     for route in ['', 'tests/']:
         page.goto(base + route)
-        expect(page.locator('html')).not_to_have_attribute('data-bg', 'white')
+        expect(page.locator('html')).to_have_attribute('data-wallpaper', 'dawn')
         check_capsule(page.locator('.screen[data-layer=top] .screen-header__chips').first)
     screen = page.locator('.screen[data-layer=top]')
     page.goto(base + 'new/group/info')

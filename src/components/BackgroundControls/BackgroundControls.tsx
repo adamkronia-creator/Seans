@@ -11,11 +11,11 @@ import {
   currentBackgroundId,
   getBackgrounds,
   getBlur,
-  isWhiteBackground,
+  hasWallpaper,
   removeBackground,
   resetBackground,
   selectBackground,
-  selectWhiteBackground,
+  selectDawn,
   setBackgroundFromFile,
   setBlur,
 } from '../../utils/appearance';
@@ -29,8 +29,8 @@ export function BackgroundControls() {
   const refresh = () => setTick((n) => n + 1);
   const list = getBackgrounds();
   const selected = currentBackgroundId();
-  const white = isWhiteBackground();
-  const defaultSelected = selected === null && !white;
+  const plain = !hasWallpaper();
+  const dawnSelected = selected === null && !plain;
   return (
     <>
       <div className="at-card">
@@ -43,16 +43,16 @@ export function BackgroundControls() {
           <li>
             <button
               type="button"
-              className={`at-photo${defaultSelected ? ' at-photo--on' : ''}`}
-              aria-label="Фон по умолчанию"
-              aria-pressed={defaultSelected}
+              className={`at-photo${dawnSelected ? ' at-photo--on' : ''}`}
+              aria-label="Рассвет"
+              aria-pressed={dawnSelected}
               onClick={() => {
-                resetBackground();
+                selectDawn();
                 refresh();
               }}
             >
               <img src={dawn} alt="" />
-              {defaultSelected && (
+              {dawnSelected && (
                 <span className="pf-check">
                   <IconCheck />
                 </span>
@@ -66,8 +66,8 @@ export function BackgroundControls() {
                 className={`at-photo${bg.id === selected ? ' at-photo--on' : ''}`}
                 aria-label={`Мой фон ${i + 1}`}
                 aria-pressed={bg.id === selected}
-                onClick={async () => {
-                  await selectBackground(bg.id);
+                onClick={() => {
+                  selectBackground(bg.id);
                   refresh();
                 }}
               >
@@ -119,19 +119,19 @@ export function BackgroundControls() {
       <section className="sheet__card bg-sheet__card" aria-labelledby="bg-color-label">
         <div className="bg-sheet__label" id="bg-color-label">
           <IconSheetPalette className="sheet__toggle-icon" aria-hidden="true" />
-          <span>Цвет фона</span>
+          <span>Оформление фона</span>
         </div>
-        <button type="button" className="bg-sheet__white" aria-pressed={white} onClick={() => {
-          selectWhiteBackground();
+        <button type="button" className="bg-sheet__white" aria-pressed={plain} onClick={() => {
+          resetBackground();
           refresh();
         }}>
           <span className="bg-sheet__swatch" aria-hidden="true" />
-          Без обоев
-          {white && <IconCheck aria-hidden="true" />}
+          Стандартный фон
+          {plain && <IconCheck aria-hidden="true" />}
         </button>
       </section>
 
-      {!white && <>
+      {!plain && <>
         <section className="sheet__card bg-sheet__card">
           <label className="bg-sheet__label" htmlFor="bg-blur">
             <IconBlur className="sheet__toggle-icon" aria-hidden="true" />
