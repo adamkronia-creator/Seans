@@ -194,11 +194,6 @@
     font-size: var(--size-icon-sm);
   }
 
-  .profile__card-head--tabs {
-    padding: 0;
-    margin-bottom: var(--chip-content-gap);
-  }
-
   .profile__photos {
     border: 0;
     box-shadow: none;

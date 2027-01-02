@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
+import { useId, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { IconClose } from '../ChatParts/ChatIcons';
 import Back from '../../assets/icons/solar/arrow-left.svg?react';
 import { IconSearch } from '../icons';
@@ -29,33 +29,9 @@ export function SearchField({
 }: SearchFieldProps) {
   const id = useId();
 
-  const local = inline;
   const [focused, setFocused] = useState(false);
   const clearable = !!onClear && value !== '';
-  const active = !!onDismiss || !!local && (focused || clearable);
-  const [hint, setHint] = useState(0);
-  const [fading, setFading] = useState(false);
-  const rotate = !!hints?.length && !value && (!inline || active);
-  useEffect(() => {
-    if (!rotate || !hints) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let swap: number;
-    const timer = window.setInterval(() => {
-      if (motion.matches || document.hidden) return;
-      setFading(true);
-      // Меняем только подсказку, когда предыдущий текст уже погас.
-      swap = window.setTimeout(() => {
-        setHint((index) => (index + 1) % (hints.length + 1));
-        setFading(false);
-      }, 180);
-    }, 4500);
-    return () => {
-      clearInterval(timer);
-      clearTimeout(swap);
-      setFading(false);
-      setHint(0);
-    };
-  }, [rotate, hints]);
+  const active = !!onDismiss || !!inline && (focused || clearable);
   const dismiss = () => {
     if (onDismiss) return onDismiss();
     document.getElementById(id)?.blur();
@@ -81,8 +57,8 @@ export function SearchField({
     <div
       className={`search-field${trailing || onClear ? ' search-field--trailing' : ''}`}
       data-search-active={active ? '' : undefined}
-      onFocus={local ? () => setFocused(true) : undefined}
-      onBlur={local ? (e) => {
+      onFocus={inline ? () => setFocused(true) : undefined}
+      onBlur={inline ? (e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       } : undefined}
       onClick={(e) => {
@@ -106,8 +82,9 @@ export function SearchField({
         className="search-field__input"
         type="search"
         value={value}
-        placeholder={rotate && hint ? hints[hint - 1] : placeholder}
-        data-rotating-hint={rotate ? (fading ? 'leaving' : 'visible') : undefined}
+        placeholder={placeholder}
+        aria-description={hints?.join('. ')}
+        title={hints?.join('. ')}
         onChange={(e) => onChange(e.target.value)}
         onFocus={onFocus}
         onBlur={onBlur}

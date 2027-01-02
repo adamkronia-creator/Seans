@@ -9,13 +9,6 @@
   }
 }
 
-@keyframes send-label-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--space-1));
-  }
-}
-
 .sheet.send-sheet {
   block-size: var(--sheet-max-h);
 }
@@ -195,7 +188,7 @@
   font-size: var(--size-icon-lg);
 }
 
-[data-pm] .send-tools__disc:not(.send-tools__disc--accent) {
+[data-pm] .send-tools__disc {
   outline: var(--controls-outline);
   outline-offset: var(--controls-outline-offset);
 }

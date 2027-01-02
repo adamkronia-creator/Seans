@@ -24,26 +24,4 @@
   .pass-symbol[data-phase="done"] .pass-symbol__check {
     transition: stroke-dashoffset 330ms var(--ease-ios) 390ms, opacity 80ms 360ms;
   }
-  .pass-symbol[data-phase="fill"] .pass-symbol__wave {
-    animation: cup-wave 3.2s linear infinite;
-  }
-  .pass-symbol[data-phase="fill"] .pass-symbol__spark {
-    transform-origin: center;
-    transform-box: fill-box;
-    animation: cup-sparkle 2.4s ease-in-out infinite;
-  }
-  .pass-symbol[data-phase="fill"] .pass-symbol__bubble {
-    animation: cup-rise 2s ease-out infinite;
-  }
-  .pass-symbol[data-phase="fill"] .pass-symbol__bubble:last-child { animation-delay: -1s; }
-
-  @keyframes cup-wave { to { transform: translateX(-28px); } }
-  @keyframes cup-sparkle {
-    50% { transform: scale(.62) rotate(25deg); opacity: .7; }
-  }
-  @keyframes cup-rise {
-    0% { opacity: 0; transform: translateY(3px); }
-    30%, 60% { opacity: 1; }
-    100% { opacity: 0; transform: translateY(-4px); }
-  }
 }

@@ -192,7 +192,7 @@
   scroll-padding-bottom: var(--scroll-bottom-floating);
 }
 
-/* У фильтров и поиска с обоями остаётся только верхнее затухание под шапкой. */
+/* У фильтров и поиска остаётся только верхнее затухание под шапкой. */
 [data-pm] :is(.catalog-library .hub-results, .sheet.filter-sheet > .sheet__body,
     .send-sheet[data-with-tabs] .send-sheet__recipients) {
   -webkit-mask-image: var(--floating-list-mask, none);

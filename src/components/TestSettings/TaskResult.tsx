@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
 import { EmptyState } from '../EmptyState/EmptyState';
-import { IconSearch } from '../icons';
 import { ActivityHeader } from './ActivityHeader';
 import { findClientTaskResult } from '../../data/clientTaskResults';
 import { findLibraryTask, type LibraryTask } from '../../data/library';
@@ -37,7 +36,7 @@ export function TaskResult({ resultId, onBack }: TaskResultProps) {
     return (
       <section className="test-settings">
         <ActivityHeader subtitle="Практика" onBack={onBack} />
-        <EmptyState scene="search" icon={<IconSearch />} title="Результат не найден" text="Запись недоступна на этом устройстве." />
+        <EmptyState scene="search" title="Результат не найден" text="Запись недоступна на этом устройстве." />
       </section>
     );
   }

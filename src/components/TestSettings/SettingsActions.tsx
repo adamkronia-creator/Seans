@@ -62,7 +62,7 @@ export function StepButtons({ label, onNext, onBack, disabled, last, ariaLabel, 
   return (
     <div className={floating ? 'settings-actions settings-actions--floating' : 'settings-actions'} ref={row}>
       <button type="button" onClick={onBack}><Left aria-hidden="true" />Назад</button>
-      <button type="button" onClick={onNext} disabled={disabled} data-step-next="" aria-label={ariaLabel}>
+      <button type="button" onClick={onNext} disabled={disabled} aria-label={ariaLabel}>
         <span key={label} className="step-action-label">{label}</span>
         {!last && <Right aria-hidden="true" />}
       </button>

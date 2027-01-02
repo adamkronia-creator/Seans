@@ -76,7 +76,6 @@
   .profile__status { overflow-wrap: anywhere; text-wrap: balance; }
 
   .profile-portrait__row {
-    &:has(.profile__side-btn)::after { content: ""; width: var(--size-touch); }
     display: flex;
     justify-content: center;
     align-items: flex-start;
@@ -87,6 +86,7 @@
     border: 0;
     color: var(--palette-white);
     &:not(:focus-visible) { outline: none; }
+    &[data-tile='background'] { --icon-from: #cd83ff; --icon-to: #6542e8; }
     &[data-tile='cover'] { --icon-from: #36dca8; --icon-to: #008d91; }
   }
   .profile-seal {
@@ -182,7 +182,7 @@
     font: var(--type-label);
   }
 
-  :is(.profile__card, .pe__card):where(:not(.ct__personal > .profile__card, .profile__card--joined)) {
+  :is(.profile__card, .pe__card):where(:not(.ct__personal > .profile__card)) {
     border: 0;
     box-shadow: var(--surface-inset);
   }

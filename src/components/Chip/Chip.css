@@ -240,7 +240,7 @@
   opacity: 0.4;
 }
 
-/* Режим «Изменить порядок»: чипс подрагивает, справа значок удаления; удержанный чипс (chip--dragging) идёт за пальцем */
+/* Режим «Изменить порядок»: справа значок удаления; удержанный чипс (chip--dragging) идёт за пальцем */
 .chip--editing {
   padding-right: var(--space-3);
   -webkit-touch-callout: none;
@@ -252,7 +252,6 @@
 
 .chip--editing.chip--dragging {
   z-index: 2;
-  rotate: none !important;
   box-shadow: 0 6px 16px color-mix(in srgb, var(--palette-black) 22%, transparent);
   scale: 1.06;
   touch-action: none;

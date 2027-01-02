@@ -187,7 +187,7 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
 
   let body;
   if (view === 'album' && !album) {
-    body = <EmptyState scene="media" icon={<IconAlbum />} title="Альбом не найден" text="Возможно, его уже удалили." />;
+    body = <EmptyState scene="media" title="Альбом не найден" text="Возможно, его уже удалили." />;
   } else if (view === 'album' && album) {
     body =
       album.photoIds.length > 0 ? (

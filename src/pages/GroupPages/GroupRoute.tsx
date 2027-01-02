@@ -1,6 +1,5 @@
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { SubPage } from '../../components/GroupUi/GroupUi';
-import { IconUsersGroup } from '../../components/GroupUi/GroupIcons';
 import { can, canChangeInfo, canInvite, isMember, myRole, useGroup, type GroupInfo } from '../../data/groups';
 import { goBack } from '../../router';
 import { GroupInfoPage } from './GroupInfoPage';
@@ -70,7 +69,7 @@ function groupAllowed(sub: string, g: GroupInfo): boolean {
 function Missing({ chatId, sub, text }: { chatId: string; sub: string; text: string }) {
   return (
     <SubPage title="Недоступно" onBack={() => goBack(groupParentOf(chatId, sub))}>
-      <EmptyState scene="group" icon={<IconUsersGroup />} title="Раздел недоступен" text={text} />
+      <EmptyState scene="group" title="Раздел недоступен" text={text} />
     </SubPage>
   );
 }

@@ -28,7 +28,6 @@
   --action-secondary-text: var(--text-link);
   --color-bg-panel: var(--bg-raised);
   --scene: var(--bg-canvas);
-  --veil: none;
 
   --glass: var(--bg-subtle);
   --glass-fill: var(--bg-raised);
@@ -82,7 +81,7 @@
   box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 12%, transparent);
 }
 
-:root.light [data-pm] .profile__card:not(.profile-light .profile__card, .profile__card--joined, .ct__personal > .profile__card) {
+:root.light [data-pm] .profile__card:not(.profile-light .profile__card, .ct__personal > .profile__card) {
   border: 0;
   box-shadow: var(--surface-inset), var(--glass-shadow-panel);
 }

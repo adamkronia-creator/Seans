@@ -295,7 +295,7 @@ export function ProfilePage() {
       {<header ref={controls} className="nav-row profile-bar">{headerButtons}</header>}
       <div className="profile__scroll">
         <div className="profile__top">
-          {<ProfilePortrait onPick={setPicking} onView={setViewing} />}
+          <ProfilePortrait onPick={setPicking} onView={setViewing} onBackground={() => show('Скоро')} />
 
           <div className="profile__head">
 

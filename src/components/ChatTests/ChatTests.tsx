@@ -6,7 +6,6 @@ import { Chip } from '../Chip/Chip';
 import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { SwipePager } from '../SwipePager/SwipePager';
 import { ChatActivityCard } from './ChatActivityCard';
-import { StatusRow } from './StatusRow';
 import { findClientResult } from '../../data/clientResults';
 import { findClientTaskResult } from '../../data/clientTaskResults';
 import { CLIENT_CHAT, itemsWithStatus, useClientData } from '../../data/clientStore';
@@ -48,25 +47,15 @@ const TASK_SECTIONS: SectionConfig[] = [
 ];
 
 /** Выполненное задание: дата берётся из результата (у записи постоянного задания добавлен её номер) */
-function DoneTaskRow({ item, onOpen, catalog = true }: { item: PsyTest; onOpen: (id: string) => void; catalog?: boolean }) {
+function DoneTaskRow({ item, onOpen }: { item: PsyTest; onOpen: (id: string) => void }) {
   const resultId = item.id;
   const own = useTaskResult(resultId);
   const result = own ?? findClientTaskResult(resultId);
   const date = result?.info.date ?? item.date;
   const task = findLibraryTask(result?.taskId, own?.variant);
-  if (catalog) {
-    return <ChatActivityCard item={item} kind="task" cover={materialCover(task)} date={date}
-      badge={task && taskApproachLabel(task.id)} description={task?.catalogDescription ?? task?.description}
-      details={result?.record ? `Запись № ${result.record}` : undefined} onOpen={() => onOpen(resultId)} />;
-  }
-  return (
-    <StatusRow
-      item={item}
-      description={task?.description}
-      facts={result?.record ? `Запись № ${result.record}` : 'Выполнено'} time={date}
-      onOpen={() => onOpen(resultId)}
-    />
-  );
+  return <ChatActivityCard item={item} kind="task" cover={materialCover(task)} date={date}
+    badge={task && taskApproachLabel(task.id)} description={task?.catalogDescription ?? task?.description}
+    details={result?.record ? `Запись № ${result.record}` : undefined} onOpen={() => onOpen(resultId)} />;
 }
 
 /** Собственные результаты в чате «Избранное». */
@@ -85,8 +74,7 @@ function CompletedList({ items, empty, renderCard }: {
           <h2 className="chat-tests__title">Завершённые</h2>
           <Badge count={items.length} variant="neutral" />
         </div>
-        <ul className={'chat-tests__catalog catalog-cards'}
-          data-list-size={undefined}>{items.map(renderCard)}</ul>
+        <ul className="chat-tests__catalog catalog-cards">{items.map(renderCard)}</ul>
       </section>
     </div>
   );
@@ -335,7 +323,7 @@ export function SelfTasks({ chatId, onOpen }: { chatId: string; onOpen: (resultI
         renderCard={(item) => {
           const assignment = assignments.find((entry) => entry.item.id === item.id);
           if (assignment) return <AssignmentCard key={item.id} entry={assignment} chatId={chatId} />;
-          return <DoneTaskRow catalog key={item.id} item={item} onOpen={onOpen} />;
+          return <DoneTaskRow key={item.id} item={item} onOpen={onOpen} />;
         }} />
     );
   }

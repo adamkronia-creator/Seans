@@ -20,9 +20,6 @@ export function useExerciseMotion(ref: RefObject<HTMLDivElement>, step: string, 
   useLayoutEffect(() => {
     const host = ref.current;
     if (!host) return;
-    const page = host.closest('.task-document');
-    const paper = page?.querySelector<HTMLElement>(':scope > .test-wallpaper');
-    const next = page?.querySelector<HTMLElement>(':scope > .test-pass__cta [data-step-next]');
     const panels = () => Array.from(host.querySelectorAll<HTMLElement>('.tf-entry-panel'));
     if (initial.current.step !== step) {
       initial.current = { step, resume: undefined };
@@ -36,8 +33,6 @@ export function useExerciseMotion(ref: RefObject<HTMLDivElement>, step: string, 
         { boxShadow: '0 0 0 0 transparent' },
       ], { duration: 1250, easing: 'ease-out' });
     }
-    let timer = 0;
-    let pulsed = false;
     function remember(event: Event) {
       const target = event.target as HTMLElement;
       const block = target.closest<HTMLElement>('.tf-entry-panel');
@@ -45,29 +40,12 @@ export function useExerciseMotion(ref: RefObject<HTMLDivElement>, step: string, 
       if (event.type === 'input' && target.matches('.tf-option__input')) tap();
       const chip = event.type === 'click' && target.closest('.tf-chip[aria-pressed]');
       if (chip) tap();
-      if ((!chip && event.type !== 'input') || !next || reducedMotion()) return;
-      clearTimeout(timer);
-      if (pulsed || (chip ? chip.getAttribute('aria-pressed') === 'true' : !target.matches('input:not([type=radio]),textarea,.prose-editor,:checked'))) return;
-      if (target.matches('.prose-editor') && !target.textContent?.trim()) return;
-      if (target instanceof HTMLTextAreaElement && !target.value.trim()) return;
-      timer = window.setTimeout(() => {
-        pulsed = true;
-        next.animate([{ scale: '1' }, { scale: '1.035' }, { scale: '1' }], { duration: 480, easing: 'ease-in-out' });
-      }, 750);
     }
-    const drift = () => {
-      if (paper) paper.style.setProperty('--drift', (reducedMotion() ? 0 : -20 * Math.tanh(host.scrollTop / 700)) + 'px');
-    };
-    drift();
-    host.addEventListener('scroll', drift, { passive: true });
     host.addEventListener('input', remember, true);
     host.addEventListener('click', remember, true);
     host.addEventListener('focusin', remember);
     host.addEventListener('pointerdown', remember);
     return () => {
-      clearTimeout(timer);
-      paper?.style.removeProperty('--drift');
-      host.removeEventListener('scroll', drift);
       host.removeEventListener('input', remember, true);
       host.removeEventListener('click', remember, true);
       host.removeEventListener('focusin', remember);

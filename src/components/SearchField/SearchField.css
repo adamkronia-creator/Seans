@@ -82,14 +82,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  input.search-field__input[data-rotating-hint]::placeholder {
-    transition: opacity var(--dur-quick) ease;
-  }
-
-  input.search-field__input[data-rotating-hint="leaving"]::placeholder {
-    opacity: 0;
-  }
-
   .search-field .search-field__clear {
     transition: opacity var(--dur-base) ease, transform var(--dur-base) var(--ease-ios), visibility var(--dur-base);
   }

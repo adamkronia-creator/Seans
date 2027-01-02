@@ -207,7 +207,10 @@ def check_profile(page, base):
     expect(avatar).to_be_visible()
     box = avatar.bounding_box()
     assert abs(box['x'] + box['width'] / 2 - 160) < 1
-    expect(page.locator('[aria-label*="фон приложения"]')).to_have_count(0)
+    page.get_by_role('button', name='Изменить фон приложения').click()
+    expect(page.get_by_role('status').filter(has_text='Скоро')).to_be_visible()
+    expect(page.locator('.sheet')).to_have_count(0)
+    assert page.evaluate("localStorage.getItem('seans-bg-image')") == 'data:image/png;base64,abc'
     page.locator('.profile__menu-btn').first.click()
     expect(page.get_by_role('menu')).to_be_visible()
     expect(page.get_by_text('Фон приложения')).to_have_count(0)

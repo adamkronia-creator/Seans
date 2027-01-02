@@ -8,7 +8,7 @@ import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { STORY_BACKGROUNDS, type Story, type StoryAuthor } from '../../data/stories';
 import type { SharedFile, SharedLink, SharedMedia } from '../../data/contactShared';
 import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
-import { IconFile, IconImage, IconLink, IconStory } from './ContactIcons';
+import { IconFile, IconLink } from './ContactIcons';
 
 const TABS = ['Истории', 'Медиа', 'Файлы', 'Ссылки'] as const;
 type Tab = (typeof TABS)[number];
@@ -77,7 +77,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState scene="stories" icon={<IconStory />} title="Историй нет" text={`Здесь появятся истории ${whose}.`} />
+                    <EmptyState scene="stories" title="Историй нет" text={`Здесь появятся истории ${whose}.`} />
                   ))}
 
                 {name === 'Медиа' &&
@@ -90,7 +90,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState scene="media" icon={<IconImage />} title="Медиа нет" text="Фото и видео из переписки появятся здесь." />
+                    <EmptyState scene="media" title="Медиа нет" text="Фото и видео из переписки появятся здесь." />
                   ))}
 
                 {name === 'Файлы' &&
@@ -111,7 +111,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState scene="files" icon={<IconFile />} title="Файлов нет" text="Документы из переписки появятся здесь." />
+                    <EmptyState scene="files" title="Файлов нет" text="Документы из переписки появятся здесь." />
                   ))}
 
                 {name === 'Ссылки' &&
@@ -140,7 +140,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState scene="links" icon={<IconLink />} title="Ссылок нет" text="Ссылки из переписки появятся здесь." />
+                    <EmptyState scene="links" title="Ссылок нет" text="Ссылки из переписки появятся здесь." />
                   ))}
             </div>
           ),

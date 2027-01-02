@@ -23,7 +23,6 @@ function SettingsSkeleton({ material }: { material: Material }) {
         <Skeleton width="32%" />
         <Skeleton width={24} height={24} radius={12} />
       </div>
-      <Skeleton className="settings-skeleton__tabs" height="var(--size-touch)" />
       <div className="skeleton-screen__body">
         {panels.map((count, i) => {
           if (!count) return null;

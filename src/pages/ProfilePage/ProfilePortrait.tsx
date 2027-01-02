@@ -1,16 +1,17 @@
 import { Avatar } from '../../components/Avatar/Avatar';
-import { IconCamera, IconCover } from '../../components/Profile/ProfileIcons';
+import { IconCamera, IconCover, IconWallpaper } from '../../components/Profile/ProfileIcons';
 import { avatarSrcOf, coverSrcOf, useProfile } from '../../data/profile';
 import landscape from '../../assets/profile-landscape.svg';
 import './ProfileLight.css';
 
 interface PortraitProps {
+  onBackground?: () => void;
   onPick: (kind: 'avatar' | 'cover') => void;
   /** В редакторе обе фотографии сразу открывают выбор снимка. */
   onView?: (id: string) => void;
 }
 
-export function ProfilePortrait({ onPick, onView }: PortraitProps) {
+export function ProfilePortrait({ onPick, onView, onBackground }: PortraitProps) {
   const profile = useProfile();
   const cover = coverSrcOf(profile);
   const open = (kind: 'avatar' | 'cover') => {
@@ -45,6 +46,11 @@ export function ProfilePortrait({ onPick, onView }: PortraitProps) {
             <span className="profile-portrait__camera" aria-hidden="true"><IconCamera /></span>
           )}
         </div>
+        {onBackground && (
+          <button type="button" className="profile__side-btn" data-tile="background" aria-label="Изменить фон приложения" onClick={onBackground}>
+            <IconWallpaper />
+          </button>
+        )}
       </div>
     </div>
   );

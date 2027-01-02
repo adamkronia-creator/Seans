@@ -1,7 +1,6 @@
 import Close from '../../assets/icons/solar/close.svg?react';
 import { collectionPaint } from './collectionPaint';
-import { reducedMotion } from '../../utils/swipe';
-import { useLayoutEffect, useRef, type CSSProperties, type KeyboardEventHandler, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
+import { useRef, type CSSProperties, type KeyboardEventHandler, type MouseEvent, type PointerEvent, type ReactNode } from 'react';
 import { Badge } from '../Badge/Badge';
 import type { Tone } from '../../utils/tone';
 import { askRemoveFolder, useFolderEditing } from '../../data/folderEdit';
@@ -50,7 +49,7 @@ interface ChipProps {
   tone?: Tone;
   /** Чипс недоступен (пункт фильтра, который не даст результатов) */
   disabled?: boolean;
-  /** Чипс папки: в режиме «Изменить порядок» он подрагивает, на нём значок удаления, его можно перетащить */
+  /** Чипс папки: в режиме «Изменить порядок» на нём значок удаления, его можно перетащить */
   folder?: { scope: FolderScope; id: string; removable?: boolean };
   /** Свой цвет заливки выбранного чипса и подписи на ней (настройки папки) */
   paint?: FolderPaint;
@@ -58,21 +57,6 @@ interface ChipProps {
 
 export function Chip({ children, count, showZero = false, muted = false, active = false, onClick, onLongPress, ariaLabel, onTabKeyDown, className, follow = false, icon, split = false, tone, disabled = false, folder, paint }: ChipProps) {
   const editing = useFolderEditing(folder?.scope ?? 'chats') && folder !== undefined;
-  const button = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => {
-    const chip = button.current;
-    if (!editing || !chip || reducedMotion()) return;
-    // Отпускаем чипс с текущего наклона и не трогаем transform перетаскивания.
-    const wiggle = chip.animate({ rotate: ['-1.4deg', '1.4deg'] }, {
-      duration: 340, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out',
-      delay: chip.matches(':nth-child(even)') ? -170 : 0,
-    });
-    return () => {
-      const rotate = getComputedStyle(chip).rotate;
-      wiggle.cancel();
-      if (!reducedMotion()) chip.animate({ rotate: [rotate, '0deg'] }, { duration: 200, easing: 'ease-out' });
-    };
-  }, [editing]);
   const press = useRef<{ x: number; y: number; timer: number } | null>(null);
   /** Долгое нажатие уже открыло меню: клик, который придёт, когда палец поднимут, не должен выбирать чипс */
   const opened = useRef(false);
@@ -154,7 +138,6 @@ export function Chip({ children, count, showZero = false, muted = false, active 
   return (
     <button
       type="button"
-      ref={button}
       className={cls}
       onClick={onTap}
       onPointerDown={onLongPress ? onPointerDown : undefined}

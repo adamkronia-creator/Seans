@@ -9,7 +9,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { FilterDock, SearchTopics } from '../../components/LibraryFilters/SearchFilters';
 import { Chip } from '../../components/Chip/Chip';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
-import { IconFavorites, IconTabTests } from '../../components/icons';
 import { useFolderMenu } from '../../components/FolderMenu/useFolderMenu';
 import { EmptyResults, type EmptyAction } from '../../components/LibraryFilters/EmptyResults';
 import { FilterSheet } from '../../components/LibraryFilters/FilterSheet';
@@ -231,7 +230,7 @@ function LibraryList(p: ListProps) {
 
   let empty;
   if (total === 0 && ctx.scope.length === 0 && !marked) {
-    empty = <EmptyState scene={ctx.marks.favorites ? 'favorites' : catalog.kind} icon={ctx.marks.favorites ? <IconFavorites /> : <IconTabTests />} title={p.empty.title} text={p.empty.text} />;
+    empty = <EmptyState scene={ctx.marks.favorites ? 'favorites' : catalog.kind} title={p.empty.title} text={p.empty.text} />;
   } else if (total === 0) {
     const label = (r: Relaxation) =>
       r.type === 'option'

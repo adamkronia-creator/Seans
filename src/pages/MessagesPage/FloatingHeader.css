@@ -110,11 +110,6 @@
   }
 
   /* В библиотеке положение задаёт пейджер с учётом прокрутки обеих страниц. */
-
-  @keyframes floating-row-scroll {
-    from { translate: 0 0; }
-    to { translate: 0 calc(-1 * var(--floating-search-row)); }
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

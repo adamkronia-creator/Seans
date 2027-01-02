@@ -114,15 +114,8 @@ img[data-image='error'] { opacity: 0; }
   padding: var(--safe-top) var(--space-6) 0;
 }
 
-.settings-skeleton__tabs {
-  flex: none;
-  margin: var(--header-content-gap) var(--page-gutter) 0;
-  border-radius: var(--space-4);
-  background: var(--bg-raised);
-}
-
 .settings-skeleton .skeleton-screen__body {
-  padding: var(--block-gap) var(--card-pad) 0;
+  padding: var(--prose-section) var(--card-pad) 0;
   mask-image: linear-gradient(black calc(100% - var(--space-8)), transparent);
 }
 

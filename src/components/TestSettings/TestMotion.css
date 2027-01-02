@@ -101,14 +101,6 @@
 .cc-score__summary strong { font-variant-numeric: tabular-nums; }
 .cc-score__track:has(.score-history) span:nth-child(2):nth-last-child(2) { border-radius: var(--radius-xs); }
 @media (prefers-reduced-motion: no-preference) {
-  .test-document:has(> :is(.test-run[data-finished=false], .exercise-stage)) > .test-wallpaper {
-    inset: calc(-1 * var(--space-6));
-    animation: test-paper 18s ease-in-out infinite alternate;
-  }
-  .test-document:has(> :is(.test-run[data-finished=false], .exercise-stage)) > .test-wallpaper > svg,
-  .test-document:has(> :is(.test-run[data-finished=false], .exercise-stage)) > .test-wallpaper:empty::after {
-    animation: test-motifs 22s ease-in-out infinite alternate;
-  }
   :is(.exercise-stage, .test-run) :is(.blank-answers, .wave-scale) > :nth-child(2) { --answer-delay: 35ms; }
   :is(.exercise-stage, .test-run) :is(.blank-answers, .wave-scale) > :nth-child(3) { --answer-delay: 70ms; }
   :is(.exercise-stage, .test-run) :is(.blank-answers, .wave-scale) > :nth-child(4) { --answer-delay: 105ms; }
@@ -165,8 +157,6 @@
   .cc-score[data-reveal=in] .cc-score__track i { animation: test-spring 280ms ease-out; }
   .cc-validity [data-confirmed=true] path:first-child { animation: ink-line 440ms 100ms ease-out backwards; }
 }
-@keyframes test-paper { to { scale: 1.035; } }
-@keyframes test-motifs { to { transform: translate(10px,-12px); } }
 @keyframes response-enter { from { opacity: 0; translate: 0 6px; } }
 @keyframes resume-notice {
   0%, 100% { opacity: 0; translate: -50% 6px; }
