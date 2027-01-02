@@ -43,8 +43,8 @@
 .composer-wrap--dock .composer > .composer__round:is(.composer__mic, .composer__round--send),
 .switch--on {
   box-shadow:
-    0 6px 16px color-mix(in srgb, var(--accent-gradient-to) 26%, transparent),
-    0 2px 5px color-mix(in srgb, var(--accent-gradient-from) 12%, transparent);
+    0 4px 8px color-mix(in srgb, var(--accent-gradient-to) 16%, transparent),
+    0 2px 4px color-mix(in srgb, var(--accent-gradient-from) 8%, transparent);
 }
 
 /* Действия внутри строк. Область касания выступает за заливку на 8 px. */
@@ -89,7 +89,7 @@
   --chip-hit-pad: calc((var(--chip-capsule-height) - var(--chip-height)) / 2);
   --scroll-bottom: calc(var(--space-8) + var(--safe-bottom));
   --bottom-dock-inset: calc(var(--safe-bottom) + var(--space-2));
-  --dock-icon-color: color-mix(in srgb, var(--palette-black) 47%, var(--palette-white));
+  --dock-icon-color: var(--palette-gray);
   --dock-icon-size: var(--space-6);
   --tabbar-height: var(--space-16);
   --tabbar-rise: var(--space-2);
