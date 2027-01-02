@@ -43,7 +43,7 @@
 }
 
 .pull-archive[data-hide-ready] .pull-archive__hide {
-  background: var(--archive-gradient);
+  background: var(--accent-gradient-circle);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -83,7 +83,7 @@
   height: var(--avatar-size);
   border-radius: var(--radius-full);
   color: var(--palette-white);
-  background: linear-gradient(155deg, #A0AACB, #717A9C);
+  background: linear-gradient(160deg, #a4b1c2, #78879e);
   transform: scale(var(--pull));
 }
 
@@ -91,7 +91,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--archive-gradient);
+  background: var(--accent-gradient-circle);
   border-radius: inherit;
   opacity: 0;
 }

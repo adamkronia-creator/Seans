@@ -2,30 +2,30 @@
   --material-cover-ratio: 16 / 9;
   --material-gap: var(--space-2);
   --body-bg: var(--palette-white);
-  --action-primary: var(--palette-action-blue);
+  --action-primary: var(--palette-blue);
   --color-accent: var(--action-primary);
-  --active-ring-color: var(--palette-blue);
+  --active-ring-color: color-mix(in srgb, var(--palette-black) 16%, transparent);
 }
 
 :root.light [data-pm] {
-  --white-theme-ink: var(--palette-label);
+  --white-theme-ink: color-mix(in srgb, var(--palette-black) 72%, var(--palette-blue));
   --white-theme-edge: color-mix(in srgb, var(--white-theme-ink) 10%, transparent);
 
-  --bg-canvas: var(--palette-grouped);
+  --bg-canvas: color-mix(in srgb, var(--white-theme-ink) 4%, var(--palette-white));
   --bg-bar: var(--palette-white);
   --bg-raised: var(--palette-white);
-  --bg-field: var(--palette-fill);
+  --bg-field: var(--palette-white);
   --controls-blur: none;
-  --bg-subtle: var(--palette-grouped);
+  --bg-subtle: color-mix(in srgb, var(--white-theme-ink) 6%, var(--palette-white));
   --border-subtle: var(--white-theme-edge);
   --divider: var(--white-theme-edge);
-  --text-primary: var(--palette-label);
-  --text-secondary: var(--palette-secondary);
-  --text-icon: var(--palette-gray);
+  --text-primary: color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
+  --text-secondary: color-mix(in srgb, var(--white-theme-ink) 65%, var(--palette-white));
+  --text-icon: color-mix(in srgb, var(--white-theme-ink) 53%, var(--palette-white));
   --text-chip: var(--text-secondary);
-  --text-link: var(--palette-action-blue);
-  --action-solid: var(--palette-action-blue);
-  --action-primary: var(--palette-action-blue);
+  --text-link: var(--palette-blue-pressed);
+  --action-solid: var(--palette-blue-pressed);
+  --action-primary: var(--palette-blue);
   --action-secondary-text: var(--text-link);
   --color-bg-panel: var(--bg-raised);
   --scene: var(--bg-canvas);
@@ -38,11 +38,15 @@
   --glass-solid: var(--bg-raised);
   --glass-card: var(--bg-raised);
   --glass-strong: var(--bg-raised);
-  --glass-tab: var(--picked-fill);
+  --glass-tab: linear-gradient(135deg,
+    color-mix(in srgb, var(--accent-gradient-from) 10%, var(--bg-raised)),
+    color-mix(in srgb, var(--accent-gradient-to) 10%, var(--bg-raised)));
   --glass-bubble-in: var(--bg-raised);
   --glass-filter: none;
   --glass-filter-panel: none;
-  --glass-shadow-panel: 0 var(--hairline) var(--space-2) rgb(0 0 0 / 5%);
+  --glass-shadow-panel:
+    0 var(--hairline) var(--space-1) color-mix(in srgb, var(--white-theme-ink) 8%, transparent),
+    0 var(--space-2) var(--space-5) color-mix(in srgb, var(--white-theme-ink) 10%, transparent);
 
   --sheet-fill: var(--bg-canvas);
   --sheet-sheen: transparent;

@@ -135,9 +135,9 @@
 .tabbar__create:disabled:not([aria-busy], [data-action="bowl"]) { filter: grayscale(1); box-shadow: none; cursor: default; }
 
 .tabbar__create:is([data-action="next"], [data-action="bowl"], [data-action="done"]) {
-  --accent-gradient-from: var(--enabled-from);
-  --accent-gradient-to: var(--enabled-to);
-  background: var(--enabled-gradient);
+  --accent-gradient-from: #22d577;
+  --accent-gradient-to: #00ae70;
+  background: linear-gradient(155deg, var(--accent-gradient-from), var(--accent-gradient-to) 90%);
   --icon-stroke: 1.5;
 }
 .tabbar__create[data-action="done"] svg:not(.pass-symbol) { stroke-width: 2; }
@@ -157,7 +157,9 @@
 
 .tabbar .tabbar__create:has(.tabbar__symbol > .tabbar__label) {
   width: 100%;
-  background: var(--accent-gradient-chip);
+  background: var(--action-solid);
+  --accent-gradient-from: var(--action-solid);
+  --accent-gradient-to: var(--action-solid);
 }
 
 .tabbar__label {

@@ -44,7 +44,7 @@
   height: var(--size-touch);
   border: 0;
   background: transparent;
-  color: var(--icon-action);
+  color: var(--text-primary);
   font-size: var(--size-icon-lg);
 }
 
@@ -179,8 +179,6 @@
 /* Капсула с лупой. При переходе в поиск на месте лупы появляется кнопка возврата. */
 :root.light [data-pm] .search-field {
   --search-placeholder: var(--text-secondary);
-  --controls-fill: var(--palette-grouped);
-  --controls-outline: var(--hairline) solid transparent;
   height: var(--size-touch);
   gap: var(--search-inset);
   padding-inline: var(--search-inset);

@@ -10,11 +10,11 @@
   --bg-raised: var(--palette-white);
   --bg-subtle: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));
   --bg-scrim: color-mix(in srgb, var(--palette-black) 40%, transparent);
-  --text-primary: var(--palette-label);
+  --text-primary: var(--palette-black);
   --story-ink: #10233b;
-  --icon-action: var(--palette-action-blue); /* значки кнопок шапок (поиск, назад, меню) */
-  --text-secondary: var(--palette-secondary);
-  --text-link: var(--palette-action-blue);
+  --icon-action: var(--palette-black); /* значки кнопок шапок (поиск, назад, меню): чёрные, не --text-primary */
+  --text-secondary: color-mix(in srgb, var(--palette-black) 71%, var(--palette-white));
+  --text-link: var(--palette-blue);
   --text-inverse: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
   --border-subtle: color-mix(in srgb, var(--palette-black) 10%, var(--palette-white));
   --border-focus: var(--palette-blue);
@@ -23,12 +23,12 @@
   --action-secondary: color-mix(in srgb, var(--palette-blue) 10%, var(--palette-white));
   --action-secondary-text: var(--palette-blue-pressed);
   /* Выбранные фильтры, сборники и папки. */
-  --chip-idle-fill: color-mix(in srgb, var(--palette-blue) 16%, transparent);
-  --chip-idle-ink: color-mix(in srgb, #005ECB 56%, var(--palette-label));
+  --chip-idle-fill: var(--action-secondary);
+  --chip-idle-ink: var(--palette-blue-pressed);
   --chip-idle-badge: var(--accent-gradient-badge);
-  --picked-fill: color-mix(in srgb, var(--palette-green) 21%, transparent);
-  --picked-ink: color-mix(in srgb, var(--palette-green) 40%, var(--palette-label));
-  --picked-badge: var(--enabled-gradient);
+  --picked-fill: #e0f8ed;
+  --picked-ink: #05734d;
+  --picked-badge: linear-gradient(155deg, #22d577, #00ae70 90%);
   --size-chip-badge: 26px; /* grid:ok — счётчик внутри чипса высотой 32 px */
   --error-text: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
   --chat-unread-text: var(--palette-white);

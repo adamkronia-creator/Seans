@@ -42,7 +42,6 @@
   --chip-content-gap: var(--space-4);
 
   .screen-header__chips {
-    --controls-fill: var(--palette-grouped);
     --controls-blur: blur(var(--space-2));
     flex-shrink: 0;
     height: var(--chip-capsule-height);

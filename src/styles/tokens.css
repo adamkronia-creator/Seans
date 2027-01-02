@@ -1,30 +1,25 @@
 /*
  * Дизайн-система «Сеанса»: палитра на основе системных цветов Apple, серые systemGray, фоны grouped (#F2F2F7 и белый),
- * чёрный текст и ступени серого. Пастельные виды содержимого, шрифт Inter, сетка интерфейса 8, текста 4.
+ * текст label (чёрный) и ступени серого. Пастельные виды содержимого, шрифт Inter, сетка интерфейса 8, текста 4.
  * Старые имена переменных сохранены: экраны берут новые значения.
  */
 :root {
   /* Системные цвета iOS. Акцент на основе Apple Blue,
-     фон grouped #F2F2F7, для ссылок и заливок с белым текстом — более тёмный синий. */
+     фон grouped #F2F2F7, текст label #000, вторичный #3C3C43, подписи #4A4A4F / #636366 (для мелкого текста темнее системного secondaryLabel, чтобы держать 4,5:1) */
 
   /* Базовые цвета проекта. Семантические токены используют эту палитру. */
-  --palette-blue: #007AFF;
-  --palette-cyan: #32ADE6;
-  --palette-teal: #30B0C7;
-  --palette-mint: #00C7BE;
+  --palette-blue: #0088FF;
+  --palette-cyan: #00C0E8;
+  --palette-teal: #00C3D0;
+  --palette-mint: #00C8B3;
   --palette-green: #34C759;
   --palette-yellow: #FFCC00;
-  --palette-orange: #FF9500;
-  --palette-red: #FF3B30;
+  --palette-orange: #FF8D28;
+  --palette-red: #FF383C;
   --palette-pink: #FF2D55;
-  --palette-magenta: #AF52DE;
-  --palette-slate: #5856D6;
-  --palette-brown: #A2845E;
-  --palette-grouped: #F2F2F7;
-  --palette-fill: #E9E9EF;
-  --palette-label: var(--palette-black);
-  --palette-secondary: var(--palette-gray);
-  --palette-gray: #636366;
+  --palette-magenta: #CB30E0;
+  --palette-slate: #6155F5;
+  --palette-brown: #AC7F5E;
   --palette-white: #FFFFFF;
   --palette-black: #000000;
   --palette-mix-ice: color-mix(in oklab, var(--palette-cyan) 42%, var(--palette-white));
@@ -41,40 +36,34 @@
   --palette-mix-lagoon: color-mix(in oklab, var(--palette-teal) 55%, var(--palette-blue));
   --palette-mix-cornflower: color-mix(in oklab, var(--palette-blue) 56%, var(--palette-slate));
   --palette-mix-orchid: color-mix(in oklab, var(--palette-magenta) 61%, var(--palette-slate));
-  --palette-blue-pressed: #0055B3;
-  --palette-action-blue: #0066CC;
+  --palette-blue-pressed: color-mix(in srgb, var(--palette-blue) 75%, var(--palette-black));
+  --palette-action-blue: color-mix(in srgb, var(--palette-blue) 83%, var(--palette-black));
 
   /* Поверхности */
-  --color-bg-app: var(--palette-grouped);       /* основа: приложение, шапки, списки, нижние панели, листы */
+  --color-bg-app: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));       /* основа: приложение, шапки, списки, нижние панели, листы */
   --color-bg-desk: color-mix(in srgb, var(--palette-black) 10%, var(--palette-white));      /* за краями приложения на широком окне */
-  --color-bg-panel: var(--palette-white);   /* белые панели над серым фоном */
-  --color-bg-fill: var(--palette-fill);      /* поля ввода и неактивные чипсы — заливка без рамки */
+  --color-bg-panel: var(--color-bg-app);   /* шапки, нижние панели, листы, полосы: та же основа, от соседей их отделяет линейка */
+  --color-bg-fill: color-mix(in srgb, var(--palette-black) 7%, var(--palette-white));      /* поля ввода и неактивные чипсы — заливка без рамки */
   --color-bg-fill-strong: color-mix(in srgb, var(--palette-black) 18%, var(--palette-white)); /* дорожка переключателя: заливка выше сливалась бы с основой */
   --color-bg-row: var(--color-bg-panel);   /* строки списков (чаты, события) */
   --color-bg-row-pressed: color-mix(in srgb, var(--palette-black) 10%, var(--palette-white));         /* та же строка под пальцем */      /* лента сообщений — своя «комната», чуть насыщеннее основы шапки; белые и голубые пузыри на ней читаются как формы */      /* плашки поверх ленты (день), непрозрачные: под ними проезжают пузыри */
 
-  /* Нейтральные оттенки текста */
-  --color-text-primary: var(--palette-label);   /* основной (15:1) */
+  /* Текст: чернила тёмно-синие, четыре ступени, все читаются на основе */
+  --color-text-primary: var(--palette-black);   /* основной (15:1) */
   --color-text-secondary: color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)); /* вторичный: описания, превью (9:1) */
   --color-text-caption: color-mix(in srgb, var(--palette-black) 71%, var(--palette-white));   /* подписи: время, даты, подсказки (6,2:1 на основе, 5,6:1 на заливке полей) */
-  --color-text-placeholder: var(--palette-gray); /* подсказка в пустом поле, неактивные значки (4,8:1) */
+  --color-text-placeholder: color-mix(in srgb, var(--palette-black) 58%, var(--palette-white)); /* подсказка в пустом поле, неактивные значки (4,8:1) */
 
   /* Акцент: systemBlue */
   --color-accent: var(--palette-action-blue);
   /* Палитра исходящих сообщений. На узких элементах переход идёт
      по диагонали, на широких — почти вдоль длинной стороны. */
-  --accent-gradient-from: #306CC4;
-  --accent-gradient-to: #3857BE;
+  --accent-gradient-from: #0095e5;
+  --accent-gradient-to: #0077db;
   --accent-gradient: linear-gradient(112deg, var(--accent-gradient-from), var(--accent-gradient-to));
   --accent-gradient-chip: linear-gradient(135deg, var(--accent-gradient-from) 8%, var(--accent-gradient-to) 94%);
-  /* Значки и счётчики используют оттенки фильтров. Для мелкого белого
-     текста начало градиента темнее, чем у крупных значков. */
-  --accent-gradient-circle: linear-gradient(155deg, #5499EA, var(--accent-gradient-to));
-  --accent-gradient-badge: linear-gradient(150deg, #397BD0, var(--accent-gradient-to));
-  --archive-gradient: linear-gradient(155deg, #7C9EFA, #5452C1);
-  --enabled-from: #389D68;
-  --enabled-to: #237649;
-  --enabled-gradient: linear-gradient(150deg, var(--enabled-from), var(--enabled-to));
+  --accent-gradient-circle: linear-gradient(155deg, var(--accent-gradient-from), var(--accent-gradient-to) 90%);
+  --accent-gradient-badge: linear-gradient(165deg, var(--accent-gradient-from) 12%, var(--accent-gradient-to) 84%);
   --accent-gradient-soft: linear-gradient(135deg,
     color-mix(in srgb, var(--accent-gradient-from) 16%, transparent),
     color-mix(in srgb, var(--accent-gradient-to) 16%, transparent));
@@ -188,7 +177,7 @@
   /* Тонкая линия краёв полос и разделителей: на экранах 2× и плотнее — ровно один физический пиксель, а не два-три */
   --hairline: 1px;
   /* Нейтральная кромка поверхностей. Разделители, поля и состояния имеют свои цвета. */
-  --surface-edge-light: rgb(60 60 67 / 10%);
+  --surface-edge-light: rgb(0 0 0 / 4%);
   --surface-edge: var(--surface-edge-light);
   --surface-inset: inset 0 0 0 var(--hairline) var(--surface-edge);
 
