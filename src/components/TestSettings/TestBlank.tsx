@@ -7,25 +7,6 @@ import { taskProse, typo } from '../../utils/typography';
 import { FormPanel, REGULATION_TITLE } from './FormPanel';
 import './TestBlank.css';
 
-/** Карточка бланка, настройки или заключения: заголовок и содержимое; сворачивать её не нужно, всё всегда раскрыто */
-export function CollapseCard({ title, badge, id, children }: { title: string; badge?: ReactNode; id?: string; children: ReactNode }) {
-  return (
-    <section className="blank-card" id={id}>
-      <div className="blank-card__head">
-        <span className="blank-card__title">
-          {title}
-        </span>
-        {badge}
-      </div>
-      <div className="blank-card__collapse blank-card__collapse--open">
-        <div className="blank-card__inner">
-          <div className="blank-card__body">{children}</div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /** Прохождение: ответы хранятся снаружи, чтобы можно было посчитать результат */
 interface BlankFill {
   answers: Record<number, number>;

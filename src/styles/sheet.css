@@ -379,3 +379,13 @@
     display: none;
   }
 }
+
+.emoji-preview__handle::before,
+.pack-sheet__handle::before {
+  content: '';
+  border-radius: var(--radius-pill);
+  background: var(--text-secondary);
+  opacity: .4;
+  width: var(--space-10);
+  height: var(--space-1); /* grid:ok — ручка нижнего окна */
+}

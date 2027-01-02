@@ -15,65 +15,22 @@
 }
 
 /* Вертикальный интервал принадлежит одному родителю. */
-:is(.prose-card, .prose-group, .prose-flow, .prose-pair, .prose-stack, .prose-sections) {
+.prose-flow {
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
-  gap: var(--prose-gap);
-}
-
-:is(.prose-card, .prose-group, .prose-flow, .prose-pair, .prose-stack, .prose-sections) > * {
-  margin-block: 0;
-  min-inline-size: 0;
-}
-
-.prose-card {
-  padding: var(--prose-inset);
-  color: var(--text-primary);
-}
-
-.prose-stack { gap: var(--prose-stack); }
-.prose-sections { gap: var(--prose-section); }
-.prose-pair { gap: var(--prose-tight); }
-.prose-flow { gap: var(--prose-paragraph); }
-
-:is(.prose-card, .prose-flow, .prose-body, .prose-message, .prose-input) {
+  gap: var(--prose-paragraph);
   font: var(--type-body);
   overflow-wrap: anywhere;
   letter-spacing: normal;
 }
 
-.prose-name { font: var(--type-display); }
-.prose-section-title { font: var(--type-title); }
-.prose-title { font: var(--type-headline); }
-.prose-label { font: var(--type-label); }
-.prose-meta { font: var(--type-meta); color: var(--text-secondary); }
+.prose-flow > * {
+  margin-block: 0;
+  min-inline-size: 0;
+}
+
 .prose-help { font: var(--type-help); color: var(--text-secondary); }
-
-.prose-list {
-  display: grid;
-  gap: var(--prose-tight);
-  padding-inline-start: var(--prose-inset);
-}
-
-.prose-list > li { margin: 0; }
-
-.prose-example, .prose-message {
-  margin: 0;
-  padding: var(--prose-small-inset);
-}
-
-.prose-example {
-  border-inline-start: var(--space-1) solid var(--action-primary);
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  font: var(--type-help);
-}
-
-.prose-example strong { color: var(--text-primary); font-weight: 600; }
-.prose-message { border-radius: var(--radius-lg); }
-.prose-input { color: inherit; }
-.prose-input::placeholder { color: var(--text-secondary); opacity: 1; }
 
 /* Сохраняем естественный перенос строк внутри абзаца. */
 .prose-paragraph {

@@ -9,13 +9,6 @@
   }
 }
 
-@keyframes send-label-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--space-1));
-  }
-}
-
 .sheet.send-sheet {
   block-size: var(--sheet-max-h);
 }

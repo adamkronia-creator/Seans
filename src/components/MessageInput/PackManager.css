@@ -113,14 +113,6 @@ dialog.pack-sheet {
   margin-left: var(--space-4);
   cursor: grab;
 }
-.pack-sheet__handle::before {
-  content: '';
-  border-radius: var(--radius-pill);
-  background: var(--text-secondary);
-  opacity: .4;
-  width: var(--space-10);
-  height: var(--space-1); /* grid:ok — ручка нижнего окна */
-}
 .pack-sheet__panel header .pack-icon { position: absolute; right: 0; top: var(--space-5); }
 .pack-sheet__panel h2 { font: var(--type-bar-title); margin: 0; }
 .pack-sheet__panel p { color: var(--text-secondary); font: var(--type-help); margin: var(--space-1) 0 0; }

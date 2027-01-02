@@ -247,20 +247,6 @@
   min-width: 0;
 }
 
-[data-pm] .pe__back {
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-full);
-  background: var(--glass-fill);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  color: var(--text-primary);
-  font-size: var(--size-icon-lg);
-}
-
-[data-pm] .pe__back:active {
-  background: var(--glass);
-}
-
 [data-pm] .pe__who .pe__title {
   flex: none;
   margin: 0;
@@ -286,12 +272,6 @@
 
 [data-pm] .pe__scroll::-webkit-scrollbar {
   display: none;
-}
-
-[data-pm] .pe__card {
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--glass-card);
 }
 
 /* Поле со значком 24, зазор как в строках списка */

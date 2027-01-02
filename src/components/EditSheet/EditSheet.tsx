@@ -1,3 +1,4 @@
+import { Collapse } from '../Collapse/Collapse';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { CaseText } from '../ChatCase/CaseText';
 import { IconClose } from '../ChatParts/ChatIcons';
@@ -42,15 +43,6 @@ interface EditSheetProps {
   titleRequired?: boolean;
   onSave: (values: EditValues) => void;
   onClose: () => void;
-}
-
-/** Плавно сворачиваемый блок: высота анимируется от 0 до содержимого */
-function Collapse({ open, children }: { open: boolean; children: React.ReactNode }) {
-  return (
-    <div className={`sheet__collapse${open ? ' sheet__collapse--open' : ''}`} aria-hidden={!open}>
-      <div className="sheet__collapse-inner">{children}</div>
-    </div>
-  );
 }
 
 /** Нижняя панель редактирования: заголовок прямо в шапке-превью, иконка, цвет, строки и текст */
@@ -165,7 +157,7 @@ export function EditSheet({
                 }}>Значок <IconChevron /></button>
               <Switch checked={iconOn} onChange={setIconOn} label="Иконка" />
             </div>
-            <Collapse open={iconOn && picker === 'icon'}>
+            <Collapse heightOnly open={iconOn && picker === 'icon'}>
               {picker === 'icon' &&
               <div className="sheet__icon-picker" role="radiogroup" aria-labelledby={`${uid}-icon`}>
                 {CASE_ICON_GROUPS.map(({ title, icons }) => (
@@ -202,7 +194,7 @@ export function EditSheet({
                 }}>Цвет <span className="cf-swatch" style={{ background: current.fg }} /><IconChevron /></button>
               <Switch checked={toneOn} onChange={setToneOn} label="Цвет шапки" />
             </div>
-            <Collapse open={toneOn && picker === 'tone'}>
+            <Collapse heightOnly open={toneOn && picker === 'tone'}>
               <TonePalette labelledBy={`${uid}-tone`} value={tone} onChange={setTone} />
             </Collapse>
           </section>

@@ -251,7 +251,6 @@
 
 .pack-icon,
 .pack-link,
-.pack-selected,
 .pack-action {
   display: inline-flex;
   flex: none;
@@ -274,7 +273,7 @@
   border-radius: var(--radius-pill);
 }
 .pack-action:disabled { opacity: .6; }
-.emoji-panel :is(.pack-icon, .pack-link, .pack-selected, .emoji-panel__tab) svg {
+.emoji-panel :is(.pack-icon, .pack-link, .emoji-panel__tab) svg {
   width: var(--space-6);
   height: var(--space-6);
 }
@@ -354,14 +353,6 @@ dialog.emoji-preview {
   place-items: center;
   touch-action: none;
   cursor: grab;
-}
-.emoji-preview__handle::before {
-  content: '';
-  border-radius: var(--radius-pill);
-  background: var(--text-secondary);
-  opacity: .4;
-  width: var(--space-10);
-  height: var(--space-1); /* grid:ok — ручка нижнего окна */
 }
 .emoji-preview > div:not(.emoji-preview__handle) {
   display: flex;

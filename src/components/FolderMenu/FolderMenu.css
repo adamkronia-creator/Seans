@@ -4,12 +4,12 @@
   inset: 0;
   z-index: 50;
   background: color-mix(in srgb, var(--palette-black) 28%, transparent);
-  animation: chip-dim-in 0.18s ease-out both;
+  animation: fade-in 0.18s ease-out both;
 }
 
 .chip-menu__backdrop.is-leaving {
   pointer-events: none;
-  animation: chip-dim-out 0.12s ease-in both;
+  animation: fade-out 0.12s ease-in both;
 }
 
 .chip-menu {
@@ -69,18 +69,6 @@
 .chip-menu__item--danger,
 .chip-menu__item--danger svg {
   color: var(--color-red-text);
-}
-
-@keyframes chip-dim-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes chip-dim-out {
-  to {
-    opacity: 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

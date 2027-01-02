@@ -11,14 +11,12 @@
 .chat-item__button,
 .lib-card .test-card,
 .hist-card__event--link,
-.blank-card__head,
 .ts-row,
 .msg-menu__item,
 .cc-row {
   --press-scale: 1;
 }
 
-.blank-card__head[data-pressed],
 .ts-row--link[data-pressed],
 .msg-menu__item[data-pressed] {
   background: var(--color-bg-pressed);
@@ -34,7 +32,6 @@
 :where(
     .chat-item__button,
     .lib-card .test-card,
-    .blank-card__head,
     .ts-row--link,
     .msg-menu__item,
     .chip-menu__item,

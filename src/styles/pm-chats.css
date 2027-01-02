@@ -242,18 +242,6 @@ html:has([data-pm]) body {
   padding: var(--space-10) var(--space-6);
 }
 
-[data-pm] .empty-state__icon {
-  width: var(--space-16);
-  height: var(--space-16);
-  margin-bottom: var(--space-2);
-  border: 1px solid var(--glass-border-blue);
-  background: var(--grad-circle);
-  color: var(--action-primary-text);
-  font-size: var(--space-8);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-}
-
 [data-pm] .empty-state .empty-state__title {
   color: var(--text-primary);
   font: var(--type-title);

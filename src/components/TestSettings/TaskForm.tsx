@@ -9,7 +9,7 @@ import { Collapse } from '../Collapse/Collapse';
 import { DiaryAnswer } from './DiaryAnswer';
 import { IconTaskState } from './TaskIcons';
 import { taskProse } from '../../utils/typography';
-import { CollapseCard, RegulationPanel } from './TestBlank';
+import { RegulationPanel } from './TestBlank';
 import { TaskVariantMotionList } from './TaskVariantMotionList';
 import { FormPanel, type PanelTextEditor } from './FormPanel';
 import {
@@ -629,13 +629,12 @@ function FieldBody({ field, number, values, onChange, scope, outlined, panel, de
 }
 
 /** Раздел бланка: карточка с заголовком, пояснением и полями. Если в нём записи, поля лежат на плитках, с общим полем карточки */
-function TaskSectionCard({ section, values, onChange, outlined, showExamples, decorate, action, textEditor }: {
+function TaskSectionCard({ section, values, onChange, showExamples, decorate, action, textEditor }: {
   textEditor?: PanelTextEditor;
   action?: ReactNode;
   section: TaskSection;
   values: TaskValues;
   onChange?: (next: TaskValues) => void;
-  outlined?: boolean;
   showExamples?: boolean;
   decorate?: TaskBlockDecorator;
 }) {
@@ -652,24 +651,13 @@ function TaskSectionCard({ section, values, onChange, outlined, showExamples, de
       decorateGroup={(index, title, panel, question) => decorate(section.id, title, panel, index, question)} />
   ) : (
     <FieldBody key={field.id} field={field} number={field.kind === 'sentence' ? ++sentence : 0}
-      values={values} onChange={onChange} outlined={outlined} />
+      values={values} onChange={onChange} outlined />
   ));
-  if (outlined || action) {
-    return (
-      <FormPanel title={section.title} diary={outlined} action={action} textEditor={textEditor} instructions={section.instructions ?? section.hint?.split('\n\n')}
-        example={showExamples === false ? undefined : section.example}>
-        {() => <div className="tf-body tf-body--outlined">{fields}</div>}
-      </FormPanel>
-    );
-  }
-  const tiles = section.fields.some((f) => f.kind === 'entries');
   return (
-    <CollapseCard title={section.title}>
-      <div className={`tf-body${tiles ? ' tf-body--tiles' : ''}`}>
-        {section.hint && <p className="tf-hint tf-intro">{taskProse(section.hint)}</p>}
-        {fields}
-      </div>
-    </CollapseCard>
+    <FormPanel title={section.title} diary action={action} textEditor={textEditor} instructions={section.instructions ?? section.hint?.split('\n\n')}
+      example={showExamples === false ? undefined : section.example}>
+      {() => <div className="tf-body tf-body--outlined">{fields}</div>}
+    </FormPanel>
   );
 }
 
@@ -797,10 +785,12 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
   const sections = data.blank.sections(form);
   const wholePage = only === 'page';
   const ids = (only ?? '').split('+');
-  const panelLayout = Boolean(data.blank.layout);
-  const outlined = data.blank.layout === 'outlined';
-  const separateTextPanels = panelLayout && sections.every((section) => section.fields.every((field) => field.kind === 'text'));
+  const separateTextPanels = sections.every((section) => section.fields.every((field) => field.kind === 'text'));
   const commentId = useId();
+  const commentField = (descriptionId?: string) => onChange ? (
+    <DiaryAnswer id={commentId} label="Ваш комментарий" placeholder="Ваш ответ" descriptionId={descriptionId}
+      rows={2} limit={MAX_TEXT} value={values.comment} onChange={(comment) => onChange({ ...values, comment })} />
+  ) : <Answer text={values.comment} />;
   const stateScale = (descriptionId?: string) => (
     <AnswerTiles mood groupLabel="Оценка состояния" labels={data.blank.state} value={values.state} descriptionId={descriptionId}
       onChange={onChange && ((state) => onChange({ ...values, state }))} />
@@ -825,19 +815,16 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
         if (section.layout === 'comment') {
           if (!options.comment) return null;
           panel = (action, textEditor) => (
-            <FormPanel key={section.id} action={action} textEditor={textEditor} className="tf-completion" title={section.title} diary={outlined} instructions={section.instructions}
+            <FormPanel key={section.id} action={action} textEditor={textEditor} className="tf-completion" title={section.title} diary instructions={section.instructions}
               example={options.examples === false ? undefined : section.example}>
-              {(descriptionId) => onChange ? (
-                <DiaryAnswer id={commentId} label="Ваш комментарий" placeholder="Ваш ответ" descriptionId={descriptionId}
-                  rows={outlined ? 2 : 1} limit={MAX_TEXT} value={values.comment} onChange={(comment) => onChange({ ...values, comment })} />
-              ) : <Answer text={values.comment} />}
+              {commentField}
             </FormPanel>
           );
         } else if (section.layout === 'state' || section.layout === 'mood') {
           if (section.layout === 'state' && !options.state) return null;
           panel = (action, textEditor) => (
             <FormPanel key={section.id} action={action} textEditor={textEditor}
-              className={section.layout === 'state' ? 'tf-entry-panel--state tf-completion' : 'tf-entry-panel--state'} title={section.title} diary={outlined} instructions={section.instructions}
+              className={section.layout === 'state' ? 'tf-entry-panel--state tf-completion' : 'tf-entry-panel--state'} title={section.title} diary instructions={section.instructions}
               example={options.examples === false ? undefined : section.example}>
               {(descriptionId) => section.layout === 'state' ? stateScale(descriptionId) : (
                 <AnswerTiles mood groupLabel="Оценка состояния" labels={data.blank.state} value={values.choice[section.id]?.[0]} descriptionId={descriptionId}
@@ -854,48 +841,27 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           );
         } else if (section.layout === 'entry') {
           panel = (action, textEditor) => <EntryPanel textEditor={textEditor} key={section.id} action={action} section={section} field={section.fields[0]}
-            entry={values} outlined={outlined} showExamples={options.examples} onChange={onChange} />;
-        } else if (!decorate && separateTextPanels && section.fields.every((field) => field.kind === 'text')) {
+            entry={values} outlined showExamples={options.examples} onChange={onChange} />;
+        } else if (!decorate && separateTextPanels) {
           return section.fields.map((field) => (
-            <EntryPanel key={field.id} field={field} entry={values} outlined={outlined} showExamples={options.examples} onChange={onChange} />
+            <EntryPanel key={field.id} field={field} entry={values} outlined showExamples={options.examples} onChange={onChange} />
           ));
         } else {
-          panel = (action, textEditor) => <TaskSectionCard textEditor={textEditor} key={section.id} action={action} section={section} values={values} onChange={onChange} outlined={outlined}
+          panel = (action, textEditor) => <TaskSectionCard textEditor={textEditor} key={section.id} action={action} section={section} values={values} onChange={onChange}
             showExamples={options.examples} decorate={decorate} />;
         }
         return decorate ? decorate(section.id, section.title, panel, undefined, isQuestion(section.fields)) : panel();
       })}
-      {!data.blank.variantLayout && options.comment && (!only || wholePage || ids.includes('comment')) && (panelLayout ? (
-        <FormPanel className="tf-completion" title="Комментарий" diary={outlined}
+      {!data.blank.variantLayout && options.comment && (!only || wholePage || ids.includes('comment')) && (
+        <FormPanel className="tf-completion" title="Комментарий" diary
           instructions={[data.blank.commentHint.replace(/[^.!?…]$/, '$&.')]}>
-          {(descriptionId) => onChange ? (
-            <DiaryAnswer id={commentId} label="Ваш комментарий" placeholder="Ваш ответ" descriptionId={descriptionId}
-              rows={outlined ? 2 : 1} limit={MAX_TEXT} value={values.comment} onChange={(comment) => onChange({ ...values, comment })} />
-          ) : <Answer text={values.comment} />}
+          {commentField}
         </FormPanel>
-      ) : (
-        <CollapseCard title="Комментарий">
-          <div className="tf-body">
-            {onChange ? (
-              <AnswerField value={values.comment} onChange={(comment) => onChange({ ...values, comment })} label="Ваш комментарий"
-                hint={data.blank.commentHint} rows={3} />
-            ) : (
-              <Answer text={values.comment} />
-            )}
-          </div>
-        </CollapseCard>
-      ))}
-      {!data.blank.variantLayout && options.state && (!only || wholePage || ids.includes('state')) && (panelLayout ? (
-        <FormPanel className="tf-entry-panel--state tf-completion" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} diary={outlined}
+      )}
+      {!data.blank.variantLayout && options.state && (!only || wholePage || ids.includes('state')) && (
+        <FormPanel className="tf-entry-panel--state tf-completion" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} diary
           instructions={[data.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.']}>{stateScale}</FormPanel>
-      ) : (
-        <CollapseCard title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'}>
-          <div className="tf-body">
-            {data.blank.stateHint && <p className="tf-hint">{taskProse(data.blank.stateHint)}</p>}
-            {stateScale()}
-          </div>
-        </CollapseCard>
-      ))}
+      )}
     </>
   );
 }

@@ -28,7 +28,7 @@
   inset: 0;
   z-index: 20;
   background: var(--palette-black);
-  animation: story-stage-in 0.2s ease-out backwards;
+  animation: fade-in 0.2s ease-out backwards;
 }
 
 .screen .story-stage,
@@ -37,11 +37,11 @@
 }
 
 .story-stage--closing {
-  animation: story-stage-out 0.18s ease-in forwards;
+  animation: fade-out 0.18s ease-in forwards;
 }
 
 .story-stage--closing .story-view {
-  animation: story-card-out 0.18s var(--ease-ios) forwards;
+  animation: menu-out 0.18s var(--ease-ios) forwards;
 }
 
 .story-view[data-motion='open'] {
@@ -57,30 +57,11 @@
   animation: story-enter-prev 0.26s var(--ease-ios) backwards;
 }
 
-@keyframes story-stage-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes story-stage-out {
-  to {
-    opacity: 0;
-  }
-}
-
 @keyframes story-card-in {
   from {
     border-radius: 40px;
     opacity: 0;
     transform: scale(0.12);
-  }
-}
-
-@keyframes story-card-out {
-  to {
-    opacity: 0;
-    transform: scale(0.94);
   }
 }
 

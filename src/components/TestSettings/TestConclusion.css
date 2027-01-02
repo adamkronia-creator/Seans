@@ -331,13 +331,6 @@
   background: color-mix(in srgb, var(--palette-white) 50%, transparent);
 }
 
-.cc-wrap {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-}
-
 /* Легенда и вывод по контрольным шкалам занимают один и тот же нижний ряд карточки. */
 .cc-legend,
 .cc-validity {
@@ -455,26 +448,6 @@
   margin-top: var(--space-3);
 }
 
-.cc-rest {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition:
-    grid-template-rows var(--collapse-time) var(--collapse-ease),
-    visibility 0s linear var(--collapse-time);
-}
-
-.cc-rest--open {
-  grid-template-rows: 1fr;
-  visibility: visible;
-  transition: grid-template-rows var(--collapse-time) var(--collapse-ease);
-}
-
-.cc-rest__inner {
-  min-height: 0;
-  overflow: hidden;
-}
-
 /* Подпись оси под каждым столбцом общей диаграммы: отступ 8 */
 .cc-chart--flat .cc-row > .cc-axis--flat {
   margin-top: var(--space-2);
@@ -505,13 +478,6 @@
   font: var(--type-body);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cc-rest,
-  .cc-rest--open {
-    transition: none;
-  }
-}
-
 .conclusion-panel[data-diary] > .tf-entry-panel__head {
   align-items: center;
 }
@@ -523,7 +489,7 @@
   padding: 0;
 }
 
-[data-pm] .conclusion-panel :is(.cc-part, .cc-rest__inner) {
+[data-pm] .conclusion-panel :is(.cc-part, .cc-rest > .collapse__inner) {
   background: transparent;
 }
 
@@ -533,13 +499,6 @@
 
 .conclusion-panel .cc-chart {
   padding-block-start: var(--space-3);
-}
-
-[data-pm] .test-settings--compact .cc-wrap .test-settings__scroll .cc-alert {
-  padding: var(--space-4);
-  border: var(--hairline) solid var(--surface-edge);
-  background: var(--glass-card);
-  box-shadow: none;
 }
 
 .cc-score {
@@ -673,6 +632,6 @@
   line-height: var(--line-height-read);
 }
 
-.cc-range .cc-rest__inner {
+.cc-range .cc-rest > .collapse__inner {
   display: flow-root;
 }

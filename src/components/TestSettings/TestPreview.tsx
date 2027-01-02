@@ -135,9 +135,9 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
           {stage !== 'end' && (
             <div className="test-settings__cta test-pass__cta tp__footer">
               {stage === 'start' ? (
-                <TaskPassButtons capsule advance label="Начать" onNext={() => toStage('progress')} />
+                <TaskPassButtons advance label="Начать" onNext={() => toStage('progress')} />
               ) : (
-                <TaskPassButtons capsule label={last ? 'Завершить тест' : 'Далее'} advance={!last}
+                <TaskPassButtons label={last ? 'Завершить тест' : 'Далее'} advance={!last}
                   disabled={!last && picked[index] === undefined}
                   onBack={() => index === 0 ? toStage('start') : goTo(index - 1)}
                   onNext={() => last ? toStage('end') : goTo(index + 1)} />

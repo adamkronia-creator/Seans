@@ -217,20 +217,6 @@
   backdrop-filter: var(--glass-filter-panel);
 }
 
-[data-pm] .fp__back {
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-full);
-  background: var(--glass-fill);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  color: var(--text-primary);
-  font-size: var(--size-icon-lg);
-}
-
-[data-pm] .fp__back:active {
-  background: var(--glass);
-}
-
 [data-pm] .fp__title {
   color: var(--text-primary);
   font: var(--type-title);
@@ -247,12 +233,6 @@
   color: var(--action-primary-text);
   font: var(--type-label);
   font-weight: 600;
-}
-
-[data-pm] .fp__card {
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  background: var(--glass-card);
 }
 
 [data-pm] .fp__scroll > :first-child:where(:not([data-search-empty])) {

@@ -303,7 +303,7 @@
   .collection-page .collection-intro,
   .collection-page .fp__scroll > .collection-panel,
   .collection-page .fp__scroll > .collapse {
-    animation: collection-enter 260ms var(--ease-ios) backwards;
+    animation: rise-medium 260ms var(--ease-ios) backwards;
   }
 
   .collection-page .collection-intro + * { animation-delay: 35ms; }
@@ -328,10 +328,6 @@
   .collection-page .folder-marker[aria-expanded=true] span { scale: .88; }
 
   .folder-picker[data-with-tabs] :is(.send-empty, .chat-empty) {
-    animation: collection-enter 200ms var(--ease-ios) backwards;
-  }
-
-  @keyframes collection-enter {
-    from { opacity: 0; translate: 0 var(--space-2); }
+    animation: rise-medium 200ms var(--ease-ios) backwards;
   }
 }

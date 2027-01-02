@@ -118,7 +118,7 @@
     .chats-header__top--select .chats-header__action:last-child { animation-delay: 60ms; }
 
     .test-wallpaper { animation: fade-in var(--dur-base) ease backwards; }
-    .hub-topic { animation: catalog-topic var(--dur-base) var(--ease-ios) backwards; }
+    .hub-topic { animation: rise-medium var(--dur-base) var(--ease-ios) backwards; }
     .hub-topic:nth-child(2) { animation-delay: 30ms; }
     .hub-topic:nth-child(n + 3) { animation-delay: 60ms; }
     .library-filter-picked, .library-filter-picked button {
@@ -150,8 +150,4 @@
   0% { scale: .88; }
   45% { scale: 1.16; }
   100% { scale: 1; }
-}
-
-@keyframes catalog-topic {
-  from { opacity: 0; translate: 0 var(--space-2); }
 }

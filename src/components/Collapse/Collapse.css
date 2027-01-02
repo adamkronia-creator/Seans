@@ -47,6 +47,8 @@
     opacity var(--collapse-fade-time) ease-out;
 }
 
+.collapse--height-only { opacity: 1; }
+
 .collapse__inner {
   min-height: 0;
   overflow: hidden;

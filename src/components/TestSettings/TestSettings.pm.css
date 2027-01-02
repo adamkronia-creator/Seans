@@ -24,12 +24,6 @@
   background: var(--glass-card);
 }
 
-[data-pm] .blank-card__title {
-  color: var(--text-primary);
-  font: var(--type-headline);
-  letter-spacing: 0;
-}
-
 [data-pm] .cc-badge {
   background: var(--bg-subtle);
   color: var(--text-secondary);
@@ -193,16 +187,6 @@
   background: none;
 }
 
-/* Название в две строки не липнет к разделителю: у заголовка карточки поля сверху и снизу по 12 */
-[data-pm] .blank-card__head {
-  padding-top: var(--space-3);
-  padding-bottom: var(--space-3);
-}
-
-[data-pm] .blank-card__title {
-  text-wrap: balance;
-}
-
 /* Парящая кнопка непрозрачная: прокручиваемое под ней (шапка предпросмотра, текст) не должно просвечивать сквозь надпись */
 [data-pm] .test-settings__cta:not(.test-pass__cta) .test-settings__cta-button {
   background: var(--grad-chip-active);
@@ -210,35 +194,6 @@
 
 [data-pm] .test-settings__cta:not(.test-pass__cta) .test-settings__cta-button {
   box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 12%, transparent);
-}
-
-/* Счётчик и сброс в строке 24. Внутренняя кромка сохраняет геометрию строки. */
-[data-pm] .test-pass__meta > span,
-[data-pm] .test-pass__reset {
-  margin-block: 0;
-  padding: var(--space-1) var(--space-2);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--glass-fill-header);
-  -webkit-backdrop-filter: var(--glass-filter);
-  backdrop-filter: var(--glass-filter);
-  color: var(--text-primary);
-}
-
-[data-pm] .test-pass__meta > span {
-  box-shadow: inset 0 0 0 var(--hairline) var(--glass-border);
-}
-
-[data-pm] .test-pass__reset {
-  position: relative;
-  margin-inline: 0;
-  color: var(--text-link);
-}
-
-[data-pm] .test-pass__reset::after {
-  content: '';
-  position: absolute;
-  inset: calc((var(--space-6) - var(--size-touch)) / 2) calc(var(--space-1) * -1);
 }
 
 /* «Назад» при прохождении — стеклянная кнопка с обводкой, как остальные кнопки интерфейса, а не надпись над фоном */
@@ -261,7 +216,6 @@
   isolation: isolate;
 }
 
-
 /* ——— Прозрачные разделители, как в «Личной информации» профиля ———
    Заливку держит каждая часть (заголовок, строка, содержимое), а между ними просвет 1 px, через который виден фон экрана.
    Линий нет ни под названием блока, ни между строками: ни полных, ни от поля до края */
@@ -278,24 +232,8 @@
   list-style: none;
 }
 
-[data-pm] .blank-card__head,
-[data-pm] .blank-card__body,
 [data-pm] ul.ts-card > .ts-row {
   background: var(--glass-card);
-}
-
-[data-pm] .blank-card__body {
-  border-top: 0;
-}
-
-/* Свёрнутое содержимое не оставляет просвета: он съедается отрицательным отступом */
-[data-pm] .blank-card__collapse:not(.blank-card__collapse--open) {
-  margin-top: -1px; /* grid:ok — отрицательный просвет */
-}
-
-/* Строки внутри блока идут сплошной заливкой, без разделителей между пунктами: просвет только под названием блока */
-[data-pm] .blank-card__body:has(> .ts-rows) {
-  background: none;
 }
 
 [data-pm] .ts-rows {
@@ -329,17 +267,8 @@
   height: 32px;
 }
 
-/* «Читать далее» и «Скрыть» отделены от текста просветом, как в настройках теста. */
-[data-pm] .blank-card__body:has(> .cc-part) {
-  --cc-detail-gap: var(--read-more-gap, var(--space-1));
-  display: flex;
-  flex-direction: column;
-  gap: var(--cc-detail-gap);
-  background: none;
-}
-
 [data-pm] .cc-part,
-[data-pm] .cc-rest__inner {
+[data-pm] .cc-rest > .collapse__inner {
   background: var(--glass-card);
 }
 
@@ -369,39 +298,6 @@
   border-radius: var(--radius-pill);
 }
 
-/* ——— Полоса шагов задания: продолжение стеклянной подложки шапки вниз, текст на ней читается на любом фоне-сцене ——— */
-/* Полоса шагов лежит внутри шапки и на её подложке: шапка и полоса — одна панель, как закреплённое сообщение в чате */
-[data-pm] .pass-strip {
-  position: relative;
-}
-
-[data-pm] .pass-strip__step {
-  color: var(--text-primary);
-  font: var(--type-label);
-}
-
-[data-pm] .pass-strip__count {
-  color: var(--text-secondary);
-  font: var(--type-label);
-  font-weight: 400;
-}
-
-/* Сегменты: дорожка тем же цветом текста с прозрачностью, пройденные и текущий — цвета действий */
-[data-pm] .pass-strip__seg {
-  background: color-mix(in srgb, var(--text-primary) 22%, transparent);
-}
-
-[data-pm] .pass-strip__seg--done {
-  background: color-mix(in srgb, var(--action-primary) 60%, transparent);
-}
-
-[data-pm] .pass-strip__seg--now {
-  background: var(--accent-gradient);
-}
-
-/* В рамке телефона (предпросмотр) шапка без стекла, и полоса тоже */
-
-
 /* Кнопки «Назад» и «Далее» стоят в 8 от прокручиваемого: содержимое, ушедшее под край, не упирается в них */
 [data-pm] .test-settings__cta.test-pass__cta {
   padding-top: var(--space-2);
@@ -422,7 +318,7 @@
   pointer-events: none;
 }
 
-[data-pm] .test-pass__cta :is(button, .test-pass__meta > *) {
+[data-pm] .test-pass__cta button {
   pointer-events: auto;
 }
 
@@ -430,19 +326,9 @@
   padding-bottom: var(--scroll-bottom-actions);
 }
 
-/* У теста над кнопками ещё таблетка «Отвечено: N из M» с полосой: запас считается от верха таблетки, до неё от текста 16 */
-[data-pm] .test-settings__scroll:has(+ .test-pass__cta .test-pass__meta) {
-  --pass-meter-h: calc(var(--space-6) + var(--space-1) + var(--space-2) * 2);
-  padding-bottom: calc(var(--scroll-bottom-actions) + var(--pass-meter-h));
-}
-
 /* При фокусе нижнее поле или вариант ответа прокручивается выше плавающих кнопок. */
 [data-pm] :is(.task-pass__content, .test-run):has(+ .test-pass__cta) {
   scroll-padding-bottom: var(--scroll-bottom-actions);
-}
-
-[data-pm] .task-pass__content:has(+ .test-pass__cta .test-pass__meta) {
-  scroll-padding-bottom: calc(var(--scroll-bottom-actions) + var(--pass-meter-h));
 }
 
 /* Над предпросмотром оставляем место для индикатора */

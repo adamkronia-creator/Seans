@@ -133,7 +133,6 @@
   .task-document:has(> .exercise-stage) > .test-wallpaper:empty::after {
     transform: translateY(var(--drift, 0px));
   }
-  .task-document .pass-strip__seg { transition: background-color 260ms, opacity 260ms; }
   .exercise-stage .tf-entry-panel__description > .tf-hint { animation-delay: 35ms; }
   .exercise-stage .tf-entry-panel__example, .prediction-review > div + div { animation-delay: 70ms; }
   .exercise-stage .tf-entry-panel__body > :not(.tf-entry-panel__description, .collapse) { animation-delay: 105ms; }
@@ -145,7 +144,7 @@
     transition: scale 80ms ease-out;
   }
   .exercise-stage .tf-chip--on, .prior-track i, .exercise-stage .tf-entry-panel__letter,
-  .smer-trail [data-lit=true] { animation: task-pop 365ms ease-out backwards; }
+  .smer-trail [data-lit=true] { animation: completion-pop 365ms ease-out backwards; }
   .smer-trail span:nth-child(2) { animation-delay: 90ms; }
   .smer-trail span:nth-child(3) { animation-delay: 180ms; }
   .smer-trail span:nth-child(4) { animation-delay: 270ms; }
@@ -169,19 +168,13 @@
   .dictation-wave i:nth-child(4) { animation-delay: -140ms; }
   .dictation-wave i:nth-child(5) { animation-delay: -350ms; }
   .activity-lock[data-open=true] path:first-child { animation: unlock 480ms ease-out backwards; }
-  .finish-art { animation: task-pop 520ms ease-out backwards; }
+  .finish-art { animation: completion-pop 520ms ease-out backwards; }
   .letter-sheet { animation: letter-in 600ms 250ms ease-in-out backwards; }
   .letter-flap { animation: fold-down 450ms 780ms ease-in-out backwards; }
-  .letter-seal { animation: task-pop 360ms 1200ms backwards; }
+  .letter-seal { animation: completion-pop 360ms 1200ms backwards; }
   .finish-choices li { animation-delay: 220ms; }
   .finish-choices li:nth-child(2) { animation-delay: 320ms; }
   .finish-choices li:nth-child(3) { animation-delay: 420ms; }
-}
-@keyframes task-rise { from { opacity: 0; translate: 0 6px; } }
-@keyframes task-pop {
-  from { opacity: 0; scale: .72; }
-  60% { scale: 1.09; }
-  82% { scale: .98; }
 }
 
 @keyframes slice-open { from { scale: 0; opacity: .3; } }

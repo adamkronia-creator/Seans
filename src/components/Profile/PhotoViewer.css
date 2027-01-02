@@ -10,24 +10,12 @@
   background: var(--color-text-primary);
   color: var(--color-accent-on);
   font-family: var(--font-family);
-  animation: viewer-in 0.22s var(--ease-ios) both;
+  animation: fade-in 0.22s var(--ease-ios) both;
 }
 
 .viewer.is-leaving {
   pointer-events: none;
-  animation: viewer-out 0.18s ease-in both;
-}
-
-@keyframes viewer-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes viewer-out {
-  to {
-    opacity: 0;
-  }
+  animation: fade-out 0.18s ease-in both;
 }
 
 .viewer__bar {

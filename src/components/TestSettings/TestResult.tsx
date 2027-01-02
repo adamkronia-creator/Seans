@@ -2,7 +2,6 @@ import { MaterialCover } from './MaterialCover';
 import { ActivityHeader } from './ActivityHeader';
 import { useRef } from 'react';
 import { EmptyState } from '../EmptyState/EmptyState';
-import { IconSearch, IconTabTests } from '../icons';
 import { findClientResult } from '../../data/clientResults';
 import type { ConclusionData } from '../../data/conclusions';
 import { LIBRARY } from '../../data/library';
@@ -53,7 +52,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
     return (
       <section className="test-settings test-settings--compact test-document result-document">
         <ActivityHeader subtitle="Диагностика" onBack={onBack} />
-        <EmptyState scene="search" icon={<IconSearch />} title="Результат не найден" text="Запись недоступна в этой вкладке." />
+        <EmptyState scene="search" title="Результат не найден" text="Запись недоступна в этой вкладке." />
       </section>
     );
   }
@@ -83,7 +82,7 @@ export function TestResult({ resultId, onBack }: TestResultProps) {
         <div className="test-settings__scroll">
           <MaterialCover item={test} />
           <MaterialLinks onBlank={openBlank} />
-          <EmptyState scene="test" icon={<IconTabTests />} title="Заключение пока недоступно" text="Для этого теста в приложении ещё нет шкал и подсчёта баллов." />
+          <EmptyState scene="test" title="Заключение пока недоступно" text="Для этого теста в приложении ещё нет шкал и подсчёта баллов." />
         </div>
       </section>
     );

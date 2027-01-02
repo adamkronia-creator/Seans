@@ -12,7 +12,5 @@ export { default as IconBlock } from '../../assets/icons/solar/forbidden-circle.
 export { default as IconFlag } from '../../assets/icons/solar/flag.svg?react';
 export { default as IconCopyLine } from '../../assets/icons/solar/copy.svg?react';
 export { default as IconFile } from '../../assets/icons/solar/file.svg?react';
-export { default as IconImage } from '../../assets/icons/solar/gallery.svg?react';
 export { default as IconLink } from '../../assets/icons/solar/link.svg?react';
-export { default as IconStory } from '../../assets/icons/solar/circle-dot-dashed.svg?react';
 export { default as IconUser } from '../../assets/icons/solar/user.svg?react';

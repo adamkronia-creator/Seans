@@ -99,24 +99,6 @@
   transition: none;
 }
 
-/* Поиск и капсулу двигает та же шкала прокрутки, что и список. */
-@supports (timeline-scope: --floating-list) and (animation-timeline: --floating-list) and (animation-range: 0px 1px) {
-  [data-pm] :is(.catalog-library, .messages--dialogs) {
-    timeline-scope: --floating-list;
-  }
-
-  [data-pm] :is(.catalog-library, .messages--dialogs) .swipe-pager__page:not([inert]) > :is(.library-page__page, .messages__list) {
-    scroll-timeline: --floating-list block;
-  }
-
-  /* В библиотеке положение задаёт пейджер с учётом прокрутки обеих страниц. */
-
-  @keyframes floating-row-scroll {
-    from { translate: 0 0; }
-    to { translate: 0 calc(-1 * var(--floating-search-row)); }
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   [data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) {
     --floating-motion: 0s linear;

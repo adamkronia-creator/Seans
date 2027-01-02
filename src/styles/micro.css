@@ -174,3 +174,31 @@
     }
   }
 }
+
+/* Общие движения. Длительность и задержку задаёт компонент. */
+@keyframes rise-small {
+  from { opacity: 0; translate: 0 var(--space-1); }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(var(--space-8));
+  }
+}
+
+@keyframes completion-pop {
+  from { opacity: 0; scale: .72; }
+  60% { scale: 1.09; }
+  82% { scale: .98; }
+}
+
+@keyframes rise-medium {
+  from { opacity: 0; translate: 0 var(--space-2); }
+}

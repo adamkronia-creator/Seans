@@ -7,14 +7,7 @@
   flex-direction: column;
   color: var(--text-primary);
   font-family: var(--font-family);
-  animation: fwd-in var(--dur-base) var(--ease-ios) both;
-}
-
-@keyframes fwd-in {
-  from {
-    opacity: 0;
-    transform: translateX(var(--space-8));
-  }
+  animation: slide-in-right var(--dur-base) var(--ease-ios) both;
 }
 
 .fwd-page .fwd-page__in {

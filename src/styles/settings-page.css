@@ -42,3 +42,26 @@
   border-top: var(--hairline) solid var(--color-border);
   background: var(--color-bg-panel);
 }
+
+[data-pm] .fp__back,
+[data-pm] .pe__back {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  color: var(--text-primary);
+  font-size: var(--size-icon-lg);
+}
+
+[data-pm] .fp__back:active,
+[data-pm] .pe__back:active {
+  background: var(--glass);
+}
+
+[data-pm] .fp__card,
+[data-pm] .pe__card {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: var(--glass-card);
+}

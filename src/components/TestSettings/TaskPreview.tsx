@@ -5,9 +5,9 @@ import { TestWallpaper } from './TestWallpaper';
 import './TestDocument.css';
 import { useRef, useState } from 'react';
 import type { LibraryTask } from '../../data/library';
-import { JOURNAL_FORM, emptyValues, progressOf, type PermanentRule, type TaskFormOptions, type TaskSettingsData, type TaskValues } from '../../data/taskValues';
+import { JOURNAL_FORM, emptyValues, type PermanentRule, type TaskFormOptions, type TaskSettingsData, type TaskValues } from '../../data/taskValues';
 import { ClientIntro, TaskDone, taskFacts } from './ClientParts';
-import { FillMeter, TaskPassButtons, TaskPassHeader, TaskStepMenu, entryStep, taskSteps } from './PassParts';
+import { TaskPassButtons, TaskPassHeader, TaskStepMenu, entryStep, taskSteps } from './PassParts';
 import { TaskForm } from './TaskForm';
 import { feedback, usePassSwipe } from './usePassSwipe';
 import './TestPreview.css';
@@ -38,8 +38,6 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
   const scroll = useRef<HTMLDivElement>(null);
   useExerciseMotion(scroll, finished ? 'thanks' : step, at);
   const last = at === steps.length - 1;
-  const compact = data.blank.layout === 'outlined';
-  const progress = !compact && last && !finished ? progressOf(sections, values) : null;
   const swipe = usePassSwipe(scroll, finished ? -2 : at, !choosing, (direction) => {
     if (finished && direction < 0) setFinished(false);
     else if (!finished && direction < 0 && at > 0) setStep(steps[at - 1]);
@@ -67,11 +65,10 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
           )}
         </div>
         <div className="test-settings__cta test-pass__cta tp__footer">
-          {progress && <FillMeter {...progress} />}
           {finished ? (
-            <TaskPassButtons capsule={compact} label="К регламенту" onNext={() => { setFinished(false); resetProgress(); setValues(emptyValues()); setStep('rules'); }} />
+            <TaskPassButtons label="К регламенту" onNext={() => { setFinished(false); resetProgress(); setValues(emptyValues()); setStep('rules'); }} />
           ) : (
-            <TaskPassButtons capsule={compact} label={label} advance={!last}
+            <TaskPassButtons label={label} advance={!last}
               onBack={at > 0 ? () => setStep(steps[at - 1]) : undefined}
               onNext={last ? () => { feedback([10, 55, 10]); setFinished(true); } : () => advance()} />
           )}

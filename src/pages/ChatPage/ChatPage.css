@@ -1028,7 +1028,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .chat__status--typing, .chat__unread {
-    animation: dialog-copy-in 180ms ease-out;
+    animation: rise-small 180ms ease-out;
   }
   .chat__messages .bubble__ticks { animation: fade-in 160ms ease-out; }
 }

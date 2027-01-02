@@ -174,34 +174,6 @@
   line-height: var(--line-height-md);
 }
 
-/* Сворачивание сеток: строка 0fr → 1fr даёт плавную высоту без измерений в скрипте */
-.sheet__collapse {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  transition:
-    grid-template-rows var(--collapse-time) var(--collapse-ease),
-    visibility 0s linear var(--collapse-time);
-}
-
-.sheet__collapse--open {
-  grid-template-rows: 1fr;
-  visibility: visible;
-  transition: grid-template-rows var(--collapse-time) var(--collapse-ease);
-}
-
-.sheet__collapse-inner {
-  min-height: 0;
-  overflow: hidden;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet__collapse,
-  .sheet__collapse--open {
-    transition: none;
-  }
-}
-
 /* Сетки иконок и цветов: по горизонтали распределяем кнопки по ширине, между рядами оставляем 8. */
 .sheet__icons,
 .sheet__tones {
@@ -371,7 +343,7 @@
   padding: var(--card-pad);
 }
 
-[data-pm] .sheet__appearance .sheet__collapse--open {
+[data-pm] .sheet__appearance .collapse--open {
   margin-block-start: 1px; /* grid:ok — просвет как в профиле */
 }
 

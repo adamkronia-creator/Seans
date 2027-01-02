@@ -1,3 +1,4 @@
+import { Collapse } from '../Collapse/Collapse';
 import { moveToPanel } from './DocumentMotion';
 import { MaterialLinks } from './SettingsPanels';
 import { useAnimatedScore, ScoreCount } from './TestOutcome';
@@ -376,9 +377,7 @@ function ScaleRange({ level, title, paragraphs, current }: {
         )}
       </h3>
       {current ? copy : (
-        <div id={id} className={`cc-rest${open ? ' cc-rest--open' : ''}`} aria-hidden={!open}>
-          <div className="cc-rest__inner">{copy}</div>
-        </div>
+        <Collapse id={id} open={open} heightOnly className="cc-rest">{copy}</Collapse>
       )}
     </section>
   );

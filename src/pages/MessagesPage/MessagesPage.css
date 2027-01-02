@@ -108,7 +108,7 @@
 
 /* Поиск раскрывается от кнопки: поле выезжает справа (оттуда, где была кнопка «Поиск»), «Отмена» следом. Закрывается сразу */
 :is(.chats-header, .sheet-menu-search) .search-field {
-  animation: search-in 0.24s var(--ease-ios) backwards;
+  animation: slide-in-right 0.24s var(--ease-ios) backwards;
 }
 
 /* При закрытии копия панели уезжает целиком, без повторного выезда поля справа. */
@@ -118,13 +118,6 @@
 
 .chats-header__cancel {
   animation: search-cancel-in 0.26s 0.04s var(--ease-ios) backwards;
-}
-
-@keyframes search-in {
-  from {
-    opacity: 0;
-    transform: translateX(var(--space-8));
-  }
 }
 
 @keyframes search-cancel-in {

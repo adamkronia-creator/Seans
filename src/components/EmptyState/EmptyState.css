@@ -10,22 +10,6 @@
   text-align: center;
 }
 
-/* Мягкий круг акцентного оттенка: пустота не выглядит ни поломкой, ни тревогой */
-.empty-state__icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  height: 64px;
-  margin-bottom: var(--space-2);
-  border-radius: var(--radius-full);
-  /* Как круги «Архивы» и «Избранное»: синий градиент и белый значок */
-  box-sizing: border-box;
-  border: 1px solid var(--glass-border-blue, transparent);
-  background: var(--grad-circle, var(--accent-gradient));
-  color: var(--palette-white);
-  font-size: 32px;
-}
 
 .empty-state__title {
   font-size: var(--font-size-lg);

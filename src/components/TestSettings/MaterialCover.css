@@ -54,12 +54,6 @@
   }
 }
 
-@keyframes completion-pop {
-  from { opacity: 0; scale: .72; }
-  60% { scale: 1.09; }
-  82% { scale: .98; }
-}
-
 [data-pm] .test-document > .test-settings__scroll:has(> .material-cover) {
   padding-top: 0;
 }

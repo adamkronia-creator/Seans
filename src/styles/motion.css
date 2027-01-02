@@ -45,7 +45,7 @@ html[data-transition='forward']::view-transition-new(app) {
 /* Назад: текущий экран уезжает вправо поверх, под ним возвращается предыдущий */
 html[data-transition='back']::view-transition-old(app) {
   z-index: 1;
-  animation: vt-pop-out var(--vt-duration) var(--ease-ios) both;
+  animation: vt-slide-out-right var(--vt-duration) var(--ease-ios) both;
   box-shadow: -10px 0 30px color-mix(in srgb, var(--palette-black) 14%, transparent);
 }
 
@@ -59,7 +59,7 @@ html[data-transition='fade']::view-transition-old(app) {
 }
 
 html[data-transition='fade']::view-transition-new(app) {
-  animation: vt-fade-in 0.2s ease-out both;
+  animation: fade-in 0.2s ease-out both;
 }
 
 @keyframes vt-push-in {
@@ -75,22 +75,10 @@ html[data-transition='fade']::view-transition-new(app) {
   }
 }
 
-@keyframes vt-pop-out {
-  to {
-    transform: translateX(100%);
-  }
-}
-
 @keyframes vt-pop-in {
   from {
     transform: translateX(-26%);
     filter: brightness(0.9);
-  }
-}
-
-@keyframes vt-fade-in {
-  from {
-    opacity: 0;
   }
 }
 
@@ -132,7 +120,7 @@ html[data-transition='expand']::view-transition-new(app) {
 }
 
 ::view-transition-new(expanded-card) {
-  animation: vt-fade-in 0.22s ease-out 0.06s both;
+  animation: fade-in 0.22s ease-out 0.06s both;
 }
 
 @keyframes vt-open-corners {
@@ -153,7 +141,7 @@ html[data-transition='collapse']::view-transition-image-pair(expanded-card) {
   animation-direction: reverse;
 }
 html[data-transition='collapse']::view-transition-new(expanded-card) {
-  animation: vt-fade-in var(--dur-quick) ease-out 90ms both;
+  animation: fade-in var(--dur-quick) ease-out 90ms both;
 }
 
 /* ---------- Окна снизу ---------- */

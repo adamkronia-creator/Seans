@@ -75,8 +75,6 @@ export interface TaskBlankData {
   rules: (form: string, medium?: 'print') => string[];
   /** Разделы бланка; у задания с формами формулировки зависят от формы («Я должен» / «Я должна») */
   sections: (form: string, medium?: 'print') => TaskSection[];
-  /** Отдельные панели для ответов и завершения. Вариант с обводкой также использует компактную навигацию. */
-  layout?: 'panels' | 'outlined';
   /** Шкала «Как вы себя чувствуете?»: от худшего к лучшему */
   state: string[];
   stateTitle?: string;
