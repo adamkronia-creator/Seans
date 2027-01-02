@@ -63,12 +63,18 @@
   --color-accent: var(--palette-action-blue);
   /* Палитра исходящих сообщений. На узких элементах переход идёт
      по диагонали, на широких — почти вдоль длинной стороны. */
-  --accent-gradient-from: #006EDB;
-  --accent-gradient-to: #005FCC;
+  --accent-gradient-from: #306CC4;
+  --accent-gradient-to: #3857BE;
   --accent-gradient: linear-gradient(112deg, var(--accent-gradient-from), var(--accent-gradient-to));
   --accent-gradient-chip: linear-gradient(135deg, var(--accent-gradient-from) 8%, var(--accent-gradient-to) 94%);
-  --accent-gradient-circle: linear-gradient(155deg, var(--accent-gradient-from), var(--accent-gradient-to) 90%);
-  --accent-gradient-badge: linear-gradient(165deg, var(--accent-gradient-from) 12%, var(--accent-gradient-to) 84%);
+  /* Значки и счётчики используют оттенки фильтров. Для мелкого белого
+     текста начало градиента темнее, чем у крупных значков. */
+  --accent-gradient-circle: linear-gradient(155deg, #5499EA, var(--accent-gradient-to));
+  --accent-gradient-badge: linear-gradient(150deg, #397BD0, var(--accent-gradient-to));
+  --archive-gradient: linear-gradient(155deg, #7C9EFA, #5452C1);
+  --enabled-from: #389D68;
+  --enabled-to: #237649;
+  --enabled-gradient: linear-gradient(150deg, var(--enabled-from), var(--enabled-to));
   --accent-gradient-soft: linear-gradient(135deg,
     color-mix(in srgb, var(--accent-gradient-from) 16%, transparent),
     color-mix(in srgb, var(--accent-gradient-to) 16%, transparent));

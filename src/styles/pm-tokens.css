@@ -25,10 +25,10 @@
   /* Выбранные фильтры, сборники и папки. */
   --chip-idle-fill: color-mix(in srgb, var(--palette-blue) 16%, transparent);
   --chip-idle-ink: color-mix(in srgb, #005ECB 56%, var(--palette-label));
-  --chip-idle-badge: linear-gradient(150deg, #397BD0, #3857BE);
+  --chip-idle-badge: var(--accent-gradient-badge);
   --picked-fill: color-mix(in srgb, var(--palette-green) 21%, transparent);
   --picked-ink: color-mix(in srgb, var(--palette-green) 40%, var(--palette-label));
-  --picked-badge: linear-gradient(150deg, #389D68, #237649);
+  --picked-badge: var(--enabled-gradient);
   --size-chip-badge: 26px; /* grid:ok — счётчик внутри чипса высотой 32 px */
   --error-text: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
   --chat-unread-text: var(--palette-white);

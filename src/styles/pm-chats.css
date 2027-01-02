@@ -26,7 +26,7 @@
   --chat-unread-text: var(--palette-white);
   --border-focus: var(--palette-blue);
   --focus-ring: 0 0 0 2px var(--palette-white), 0 0 0 4px var(--palette-blue);
-  /* Градиент для «Архивов», «Избранного» и выбранного чипса */
+  /* Градиенты для «Избранного» и выбранного чипса */
   --grad-circle: var(--accent-gradient-circle);
   --grad-chip-active: var(--accent-gradient-chip);
 }
@@ -378,7 +378,7 @@ html:has([data-pm]) body {
   opacity: calc(1 - var(--cover, var(--w)));
 }
 
-/* Синее стекло: выбранный чипс (с рамкой) и круги «Избранное» и «Архивы» (без рамки; заливка круга — градиент акцента на 50%) */
+/* Подвижная заливка выбранного фильтра. */
 [data-pm] .chips-pill {
   box-sizing: border-box;
   border: 0;

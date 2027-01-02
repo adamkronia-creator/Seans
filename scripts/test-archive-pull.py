@@ -235,7 +235,7 @@ def check_story_contact(browser, base):
     page.get_by_text('Изменить контакт', exact=True).first.click()
     page.get_by_placeholder('Имя и фамилия').fill('Контакт Аудит')
     page.get_by_role('button', name='Сохранить', exact=True).last.click()
-    expect(top.get_by_text('Контакт Аудит', exact=True).first).to_be_visible()
+    expect(top.get_by_role('heading', name='Контакт Аудит', exact=True)).to_be_visible()
     page.goto(base)
     page.reload()
     top.get_by_role('button', name='Истории', exact=True).click()

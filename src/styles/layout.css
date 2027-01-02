@@ -39,6 +39,11 @@
   border: 1px solid var(--palette-white);
 }
 
+.switch--on {
+  --accent-gradient-from: var(--enabled-from);
+  --accent-gradient-to: var(--enabled-to);
+}
+
 .tabbar__create,
 .composer-wrap--dock .composer > .composer__round:is(.composer__mic, .composer__round--send),
 .switch--on {

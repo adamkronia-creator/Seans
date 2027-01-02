@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { addStory, isSeen, markSeen, STORY_BACKGROUNDS, type StoryAuthor } from '../../data/stories';
+import { addStory, isSeen, markSeen, storyBackground, STORY_BACKGROUNDS, type StoryAuthor } from '../../data/stories';
 import { useAvatarSrc } from '../../data/profile';
 import { navigate } from '../../router';
 import { Avatar } from '../Avatar/Avatar';
@@ -151,7 +151,7 @@ export function StoryViewer({ queue, startId, startStory, origin, opener, onClos
         role="dialog"
         aria-modal="true"
         aria-label={`Истории: ${author.name}`}
-        style={{ background: STORY_BACKGROUNDS[story.bg % STORY_BACKGROUNDS.length] }}
+        style={{ background: storyBackground(story.bg) }}
         onAnimationEnd={(e) => {
           if (e.target === e.currentTarget) setMotion(null);
         }}
