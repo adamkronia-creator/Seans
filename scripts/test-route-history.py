@@ -48,14 +48,14 @@ def check(page, base, reduced):
         expect(top).to_be_visible()
 
     visit('/')
-    tab('Практика')
+    tab('Задания')
     tab('Диагностика')
     page.go_back()
-    expect(top.locator('.tabbar__item[aria-current]')).to_have_attribute('aria-label', 'Практика')
+    expect(top.locator('.tabbar__item[aria-current]')).to_have_attribute('aria-label', 'Задания')
     page.go_forward()
     expect(top.locator('.tabbar__item[aria-current]')).to_have_attribute('aria-label', 'Диагностика')
     ready()
-    for section, title, item, panel in [('tests', 'Диагностика', 'itt', 'conclusion'), ('tasks', 'Практика', 'worry', 'example')]:
+    for section, title, item, panel in [('tests', 'Диагностика', 'itt', 'conclusion'), ('tasks', 'Задания', 'worry', 'example')]:
         tab(title)
         target = f'/{section}/{item}'
         top.locator('.swipe-pager__page:not([inert]) [data-item="'+item+'"] .test-card').first.click()
@@ -193,7 +193,7 @@ def check_tabbar(page, base, reduced):
         change(top.get_by_role('tab', name=name, exact=True).click, icon)
     change(center.click, 'done')
     change(center.click, 'add-info')
-    change(tab('Практика'), 'plus', section=True)
+    change(tab('Задания'), 'plus', section=True)
     change(tab('Чаты'), 'plus', section=True, swap=False)
     change(center.click, 'add-contact')
     change(top.get_by_text('Создать канал', exact=True).click, 'next')

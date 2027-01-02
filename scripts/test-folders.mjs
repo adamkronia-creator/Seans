@@ -239,10 +239,7 @@ test('чипсы папок и сборников используют цвет�
   assert.equal(chipGreen.color, 'var(--picked-fill)');
   assert.equal(chipGreen.ink, 'var(--picked-ink)');
   assert.equal(chipGreen.badge, 'var(--picked-badge)');
-  assert.equal(chipBlue.badge, 'var(--chip-idle-badge)');
-  assert.deepEqual(collectionPaint({
-    color: 'var(--action-secondary)', ink: 'var(--palette-blue-pressed)', badge: 'var(--accent-gradient-badge)',
-  }), { active: chipBlue, inactive: chipBlue });
+  assert.equal(chipBlue.badge, 'var(--accent-gradient-badge)');
   for (const paint of [{}, chipGreen, { badge: chipGreen.badge }]) {
     const { active, inactive } = collectionPaint(paint);
     assert.deepEqual(active, chipGreen);

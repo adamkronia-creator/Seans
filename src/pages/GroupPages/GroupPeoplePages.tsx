@@ -49,7 +49,7 @@ export function GroupMembersPage({ chatId }: { chatId: string }) {
   const channel = info.kind === 'channel';
   const list = sortedMembers(info).filter((m) => matches(nameOf(m.id), query) || (m.id === ME && matches('вы', query)));
   return (
-    <SubPage title={channel ? 'Подписчики' : 'Пользователи'} subtitle={query.trim() ? undefined : countText(info)} onBack={back} toast={toast} swipe={!people.active}>
+    <SubPage title={channel ? 'Подписчики' : 'Пользователи'} subtitle={countText(info)} onBack={back} toast={toast} swipe={!people.active}>
       <div className="gu-search">
         <SearchField inline value={query} onChange={setQuery} placeholder={channel ? 'Поиск подписчиков' : 'Поиск пользователей'} />
       </div>
@@ -69,7 +69,7 @@ export function GroupMembersPage({ chatId }: { chatId: string }) {
         </ul>
       )}
       {list.length === 0 ? (
-        <ChatEmpty scene="search" title="Никого не нашли" text="Попробуйте другое имя." />
+        <ChatEmpty scene="search" title="Никого не нашли" />
       ) : (
         <Card listRef={rows}>
           {list.map((m) => (
@@ -77,7 +77,7 @@ export function GroupMembersPage({ chatId }: { chatId: string }) {
           ))}
         </Card>
       )}
-      {list.length > 0 && <Hint>Нажмите на пользователя, чтобы отправить сообщение, назначить администратором или исключить из {channel ? 'канала' : 'общего чата'}.</Hint>}
+      <Hint>Нажмите на пользователя, чтобы отправить сообщение, назначить администратором или исключить из {channel ? 'канала' : 'общего чата'}.</Hint>
       {people.node}
     </SubPage>
   );
@@ -175,7 +175,7 @@ export function GroupAdminPickPage({ chatId }: { chatId: string }) {
         <SearchField inline value={query} onChange={setQuery} placeholder="Поиск" />
       </div>
       {candidates.length === 0 && query.trim() ? (
-        <ChatEmpty scene="search" title="Никого не нашли" text="Попробуйте другое имя." />
+        <ChatEmpty scene="search" title="Никого не нашли" />
       ) : candidates.length === 0 ? (
         <Card>
           <Empty>{`Сначала добавьте ${info.kind === 'channel' ? 'подписчиков' : 'пользователей'}`}</Empty>

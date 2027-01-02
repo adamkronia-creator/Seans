@@ -261,7 +261,7 @@ export function MessagesPage() {
   );
 
   const index = Math.max(0, filters.indexOf(filter));
-  const { search: floatingSearch, collapsed: searchCollapsed, sync: syncSearch, follow: followSearch, chipsHost } = useFloatingSearch(root, 'persistent');
+  const { search: floatingSearch, collapsed: searchCollapsed, sync: syncSearch, follow: followSearch, chipsHost } = useFloatingSearch(root, true);
   useLayoutEffect(() => {
     syncSearch(root.current?.querySelector<HTMLElement>('.swipe-pager__page:not([inert]) > :is(.messages__list, .messages__empty)') ?? null);
   }, [index, order, lists, selecting, syncSearch]);

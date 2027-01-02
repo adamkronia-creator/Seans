@@ -22,7 +22,7 @@ interface ChatsHeaderProps {
 
 /** Общая шапка библиотеки и диалогов. При выборе меняется только верхняя строка. */
 export function ChatsHeader({
-  chips, chipsRef, chipsHost, scope = 'chats', heading = 'Чаты', status, chipsLabel = 'Фильтр чатов',
+  chips, chipsRef, chipsHost, scope = 'chats', heading = 'Диалоги', status, chipsLabel = 'Фильтр диалогов',
   leading, aside, inlineSearch, selection, stories,
 }: ChatsHeaderProps) {
   const wasSelecting = useRef(false);

@@ -5,7 +5,7 @@ import { IconImage as PhotoIcon, IconStories } from '../../components/Profile/Pr
 import { StoryViewer } from '../../components/Stories/Stories';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
-import { storyBackground, type Story, type StoryAuthor } from '../../data/stories';
+import { STORY_BACKGROUNDS, type Story, type StoryAuthor } from '../../data/stories';
 import type { SharedFile, SharedLink, SharedMedia } from '../../data/contactShared';
 import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
 import { IconFile, IconLink } from './ContactIcons';
@@ -62,7 +62,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                             type="button"
                             className="ct__story"
                             aria-label={`История: ${s.text}`}
-                            style={{ background: storyBackground(s.bg) }}
+                            style={{ background: STORY_BACKGROUNDS[s.bg % STORY_BACKGROUNDS.length] }}
                             onClick={(e) => {
                               // Просмотр вырастает из плитки, на которую нажали
                               const from = e.currentTarget.getBoundingClientRect();

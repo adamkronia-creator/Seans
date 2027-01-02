@@ -23,8 +23,7 @@
   --text-secondary: color-mix(in srgb, var(--white-theme-ink) 65%, var(--palette-white));
   --text-icon: color-mix(in srgb, var(--white-theme-ink) 53%, var(--palette-white));
   --text-chip: var(--text-secondary);
-  --text-link: var(--palette-blue-pressed);
-  --action-solid: var(--palette-blue-pressed);
+  --text-link: var(--palette-blue);
   --action-primary: var(--palette-blue);
   --action-secondary-text: var(--text-link);
   --color-bg-panel: var(--bg-raised);

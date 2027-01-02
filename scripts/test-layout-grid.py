@@ -187,17 +187,15 @@ def check_actions(screen, scroller):
     left, right = [button.bounding_box() for button in row.locator('button').all()]
     center = screen.locator('.tabbar__create').bounding_box()
     area = screen.bounding_box()
-    assert center['height'] == 56
-    labelled = screen.locator('.tabbar__label').count()
-    assert center['width'] == (112 if labelled else 56)
-    assert center['x'] + center['width'] / 2 == area['x'] + area['width'] / 2
+    assert center['width'] == center['height'] == 56
+    assert center['x'] + 28 == area['x'] + area['width'] / 2
     assert left['height'] == right['height'] == 48 and left['width'] == right['width']
     assert left['y'] == right['y'] == center['y'] - 56
     assert left['x'] == area['x'] + 16 and right['x'] + right['width'] == area['x'] + area['width'] - 16
     assert scroller.evaluate("""(list, point) => {
         const {x, y} = point;
         return list.contains(document.elementFromPoint(x, y));
-    }""", dict(x=center['x'] + center['width'] / 2, y=left['y'] + 24))
+    }""", dict(x=center['x'] + 28, y=left['y'] + 24))
 
 
 def check_profile(page, base):

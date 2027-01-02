@@ -26,7 +26,7 @@
   --chat-unread-text: var(--palette-white);
   --border-focus: var(--palette-blue);
   --focus-ring: 0 0 0 2px var(--palette-white), 0 0 0 4px var(--palette-blue);
-  /* Градиенты для «Избранного» и выбранного чипса */
+  /* Градиент для «Архивов», «Избранного» и выбранного чипса */
   --grad-circle: var(--accent-gradient-circle);
   --grad-chip-active: var(--accent-gradient-chip);
 }
@@ -378,7 +378,7 @@ html:has([data-pm]) body {
   opacity: calc(1 - var(--cover, var(--w)));
 }
 
-/* Подвижная заливка выбранного фильтра. */
+/* Синее стекло: выбранный чипс (с рамкой) и круги «Избранное» и «Архивы» (без рамки; заливка круга — градиент акцента на 50%) */
 [data-pm] .chips-pill {
   box-sizing: border-box;
   border: 0;
@@ -517,13 +517,11 @@ html:has([data-pm]) body {
   padding-inline: 0 var(--space-3);
 }
 
-[data-pm] :is(.screen-header__chips .chip[data-paint-color], .collection-samples .fp__preview,
-    .filter-group__chips .chip, .library-filter-options .chip, [data-library-filters] .chip) > .badge {
+[data-pm] :is(.screen-header__chips .chip[data-paint-color], .collection-samples .fp__preview) > .badge {
   order: -1;
-  margin-inline-start: var(--space-1);
-  min-width: var(--size-chip-badge);
-  height: var(--size-chip-badge);
-  font-size: var(--font-size-caption);
+  width: var(--space-8);
+  height: var(--space-8);
+  padding: 0;
 }
 
 [data-pm] :is(.chip[data-paint-color], .fp__preview) > :is(.badge--neutral, .badge--inverse) {

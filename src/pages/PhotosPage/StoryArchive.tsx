@@ -9,7 +9,7 @@ import { PHOTO_PATHS } from '../../components/Profile/PhotoTabs';
 import { IconAlbum, IconPencil, IconPlusLine, IconStories } from '../../components/Profile/ProfileIcons';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { StoryTile, useOwnStoryMedia } from '../../components/Profile/StoryMedia';
-import { removeStoryFolder, saveStoryFolder, setFolderStories, storyBackground, useOwnStories, useStoryFolders, type Story, type StoryFolder } from '../../data/stories';
+import { removeStoryFolder, saveStoryFolder, setFolderStories, STORY_BACKGROUNDS, useOwnStories, useStoryFolders, type Story, type StoryFolder } from '../../data/stories';
 import { goBack, navigate } from '../../router';
 import { useSwipeBack } from '../../utils/tabNav';
 import './PhotosPage.css';
@@ -66,7 +66,7 @@ export function StoryArchive({ folderId, gallery }: { folderId?: string; gallery
     </header>
   );
 
-  const fab = shown.length > 0 && (!folderId || folder) && (
+  const fab = (!folderId || folder) && (
     <button
       type="button"
       className="ph__fab"
@@ -94,7 +94,7 @@ export function StoryArchive({ folderId, gallery }: { folderId?: string; gallery
               return (
                 <li key={item.id}>
                   <button type="button" className="ph__album" onClick={() => navigate(folderPath(item.id))}>
-                    <span className="ph__album-cover" style={cover ? { background: storyBackground(cover.bg), color: 'var(--story-ink)' } : undefined}>
+                    <span className="ph__album-cover" style={cover ? { background: STORY_BACKGROUNDS[cover.bg], color: 'var(--story-ink)' } : undefined}>
                       <IconAlbum />
                     </span>
                     <CollectionCaption name={item.name} count={item.storyIds.length} />

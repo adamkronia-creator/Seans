@@ -585,6 +585,38 @@
     &:has([data-tile='history']) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 
+  .ct__action {
+    gap: var(--space-1);
+    height: auto;
+    font: var(--type-help);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+    background: none;
+    box-shadow: none;
+
+    &:not(:focus-visible) { outline: none; }
+
+    &[data-tile='chat'] { --icon-from: #50c8ff; --icon-to: #1762ef; }
+    &[data-tile='profile'] { --icon-from: #36dca8; --icon-to: #008d91; }
+    &[data-tile='history'] { --icon-from: #ff9a76; --icon-to: #fa3561; }
+    &[data-tile='mute'] {
+      --bell-from: #cd83ff;
+      --bell-to: #6542e8;
+      --icon-from: var(--bell-from);
+      --icon-to: var(--bell-to);
+    }
+    &[aria-pressed='false'] {
+      --icon-from: var(--text-icon);
+      --icon-to: var(--text-secondary);
+      color: var(--text-secondary);
+    }
+  }
+
+  .ct__action-icon svg {
+    color: var(--palette-white);
+    font-size: var(--size-icon-lg);
+  }
+
   .ct__body {
     min-height: calc(100% - var(--portrait-top) - var(--portrait-size) - var(--details-height, 0px));
     padding-inline: var(--page-gutter);
@@ -699,40 +731,3 @@
     background: var(--bg-raised);
   }
 }
-
-:root.light [data-pm] :is(.ct--contact, .gu-info) {
-  .ct__action {
-    gap: var(--space-1);
-    height: auto;
-    font: var(--type-help);
-    font-weight: var(--font-weight-medium);
-    color: var(--text-primary);
-    background: none;
-    box-shadow: none;
-
-    &:not(:focus-visible) { outline: none; }
-
-    &[data-tile='chat'] { --icon-from: #50c8ff; --icon-to: #1762ef; }
-    &[data-tile='profile'], &[data-tile='link'] { --icon-from: #36dca8; --icon-to: #008d91; }
-    &[data-tile='history'] { --icon-from: #ff9a76; --icon-to: #fa3561; }
-    &[data-tile='mute'] {
-      --bell-from: #cd83ff;
-      --bell-to: #6542e8;
-      --icon-from: var(--bell-from);
-      --icon-to: var(--bell-to);
-    }
-    &[aria-pressed='false'] {
-      --icon-from: var(--text-icon);
-      --icon-to: var(--text-secondary);
-      color: var(--text-secondary);
-    }
-  }
-
-  .ct__action-icon svg {
-    color: var(--palette-white);
-    font-size: var(--size-icon-lg);
-  }
-
-}
-
-:root.light [data-pm] .gu-info .ct__id { text-align: center; }

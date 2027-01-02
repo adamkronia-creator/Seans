@@ -1,7 +1,7 @@
 import { useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { CURRENT_USER } from '../../data/chats';
-import { storyBackground, type Story } from '../../data/stories';
+import { STORY_BACKGROUNDS, type Story } from '../../data/stories';
 import { useLayer } from '../../utils/layer';
 import { StoryComposer, StoryViewer } from '../Stories/Stories';
 import { IconCheck } from './ProfileIcons';
@@ -19,7 +19,7 @@ export function StoryTile({ story, onClick, selected }: {
       onClick={onClick}
       aria-label={story.text}
       aria-pressed={selected}
-      style={{ background: storyBackground(story.bg) }}
+      style={{ background: STORY_BACKGROUNDS[story.bg] }}
     >
       <span className="story-tile__text">{story.text}</span>
       {selected && <span className="pf-check" aria-hidden="true"><IconCheck /></span>}

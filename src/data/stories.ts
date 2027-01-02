@@ -35,11 +35,6 @@ export const STORY_BACKGROUNDS = [1, 0, 2, 3, 5, 4, 6].map(index => {
   return `linear-gradient(155deg, color-mix(in srgb, ${from} 70%, white), color-mix(in srgb, ${to} 70%, white))`;
 });
 
-/** Старые записи содержат номер фона. Во всех представлениях используем текущую палитру. */
-export function storyBackground(bg: number): string {
-  return STORY_BACKGROUNDS[bg % STORY_BACKGROUNDS.length] ?? STORY_BACKGROUNDS[0];
-}
-
 const SEEN_KEY = 'seans.stories.seen';
 const HIDDEN_KEY = 'seans.stories.hidden';
 const OWN_KEY = 'seans.stories.own';
@@ -50,12 +45,12 @@ const SEED: Record<string, Story[]> = {
   maxim: [
     { id: 'maxim-1', text: 'Сегодня впервые за месяц выспался.', bg: 2, ago: '3 часа назад' },
     { id: 'maxim-2', text: 'Прогулка помогает: 40 минут без телефона.', bg: 0, ago: '2 часа назад' },
-    { id: 'maxim-3', text: 'Готов к сессии в четверг.', bg: 5, ago: '1 час назад' },
+    { id: 'maxim-3', text: 'Готов к сессии в четверг.', bg: 4, ago: '1 час назад' },
   ],
-  vera: [{ id: 'vera-1', text: 'Дневник эмоций заполнен. Горжусь собой!', bg: 6, ago: '5 часов назад' }],
+  vera: [{ id: 'vera-1', text: 'Дневник эмоций заполнен. Горжусь собой!', bg: 3, ago: '5 часов назад' }],
   vladislav: [
     { id: 'vlad-1', text: 'Прочитал про опросники — оказывается, их много.', bg: 1, ago: '4 часа назад' },
-    { id: 'vlad-2', text: 'Какой опросник пройти первым?', bg: 4, ago: '4 часа назад' },
+    { id: 'vlad-2', text: 'Какой опросник пройти первым?', bg: 0, ago: '4 часа назад' },
   ],
 };
 

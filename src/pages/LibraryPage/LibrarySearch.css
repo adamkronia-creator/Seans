@@ -120,8 +120,8 @@
 }
 
 [data-pm] :is(.library-filter-options, [data-library-filters]) .chip:not(.chip--active) {
-  background: var(--chip-idle-fill);
-  color: var(--chip-idle-ink);
+  background: var(--action-secondary);
+  color: var(--palette-blue-pressed);
 }
 
 [data-pm] :is(.library-filter-options, [data-library-filters]) .chip {
@@ -134,8 +134,15 @@
   padding-inline: 0 var(--space-2);
 }
 
+[data-pm] :is(.library-filter-options, [data-library-filters]) .chip > .badge {
+  order: -1;
+  width: var(--space-8);
+  height: var(--space-8);
+  padding: 0;
+}
+
 [data-pm] :is(.library-filter-options, [data-library-filters]) .chip > .badge--neutral {
-  background: var(--chip-idle-badge);
+  background: var(--accent-gradient-badge);
   color: var(--palette-white);
 }
 

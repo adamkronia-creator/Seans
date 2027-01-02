@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { ConfirmSheet } from '../../components/Frame/Frame';
+import { useRef, useState } from 'react';
 import { ActionSheet, Card, CheckMark, Empty, Field, Hint, PersonAvatar, PersonRow, PhotoField, RadioDot, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
 import {
   IconCheckMark,
@@ -54,7 +53,7 @@ import {
   useGroup,
   type GroupInfo,
 } from '../../data/groups';
-import { goBack, goBackBy, guardBack, navigate } from '../../router';
+import { goBack, goBackBy, navigate } from '../../router';
 import { useListMotion } from '../../utils/listMotion';
 import { gPath, useMemberActions } from './shared';
 
@@ -77,43 +76,14 @@ function useGroupOf(chatId: string) {
 
 // ---------------------------------------------------------------- Управление
 
-/** Явное сохранение профиля отделено от мгновенных настроек. */
-export function GroupDetailsPage({ chatId, info }: { chatId: string; info: GroupInfo }) {
-  const [toast, say] = useToast();
-  const [name, setName] = useState(info.name);
-  const [about, setAbout] = useState(info.description);
-  const [photo, setPhoto] = useState<string | null | undefined>();
-  const [asking, setAsking] = useState(false);
-  const dirty = name.trim() !== info.name || about.trim() !== info.description || photo !== undefined;
-  const parent = gPath(chatId, 'edit');
-  const [leaving, setLeaving] = useState(false);
-  useEffect(() => {
-    // Сначала снять временную запись формы или окна подтверждения, затем вернуться в управление.
-    if (leaving) goBack(parent);
-    else if (dirty && !asking) return guardBack(() => setAsking(true));
-  }, [dirty, asking, leaving, parent]);
-
-  const save = () => {
-    updateInfo(chatId, { name, description: about, ...(photo !== undefined ? { photo } : {}) });
-    setLeaving(true);
-  };
-  return (
-    <SubPage title="Редактирование" subtitle={info.name} toast={toast} swipe={!asking}
-      onBack={() => dirty ? setAsking(true) : goBack(parent)}
-      footer={{ label: 'Сохранить', disabled: !dirty || !name.trim(), onClick: save }}>
-      <PhotoField value={photo === undefined ? (hasPhoto(info) ? info.avatar : null) : photo} name={name} seed={chatId} onChange={setPhoto} say={say} />
-      <Field label={info.kind === 'channel' ? 'Название канала' : 'Название общего чата'} value={name} onChange={setName} max={NAME_MAX} emoji />
-      <Field label="Описание" value={about} onChange={setAbout} max={ABOUT_MAX} multiline placeholder="Необязательно" />
-      {asking && <ConfirmSheet title="Отменить изменения?" text="Правки названия, описания и фото не сохранятся."
-        cancel="Продолжить редактирование" confirm="Отменить изменения" danger
-        onClose={() => setAsking(false)} onConfirm={() => { setAsking(false); setLeaving(true); }} />}
-    </SubPage>
-  );
-}
-
+/** Общий экран управления: профиль (фото, название, описание), настройки, люди, журнал и удаление */
 export function GroupManagePage({ chatId }: { chatId: string }) {
   const { info } = useGroupOf(chatId);
   const [toast, say] = useToast();
+  const [name, setName] = useState(info?.name ?? '');
+  const [about, setAbout] = useState(info?.description ?? '');
+  // undefined — фото не трогали, null — убрали, строка — новое
+  const [photo, setPhoto] = useState<string | null | undefined>(undefined);
   const [deleting, setDeleting] = useState(false);
   if (!info) return <SubPage title="Управление" onBack={() => goBack(gPath(chatId))}>{null}</SubPage>;
 
@@ -127,23 +97,33 @@ export function GroupManagePage({ chatId }: { chatId: string }) {
   const showPerms = !channel && (owner || can(info, 'banUsers'));
   const hasSettings = owner || showLinks || adminInfo || showPerms;
   const hasToggles = owner || (channel && adminInfo);
+  const shownPhoto = photo === undefined ? (hasPhoto(info) ? info.avatar : null) : photo;
+  const dirty = name.trim() !== info.name || about.trim() !== info.description || photo !== undefined;
+  const ready = name.trim() !== '' && dirty;
   const open = (sub: string) => navigate(gPath(chatId, sub));
   const alive = info.links.filter(isLinkAlive).length;
   const banned = info.banned.length;
   const admins = info.members.filter((m) => m.role !== 'member').length;
+  const save = () => {
+    updateInfo(chatId, { name, description: about, ...(photo !== undefined ? { photo } : {}) });
+    goBack(gPath(chatId));
+  };
   const reactionsText = info.reactions.length === 0 ? 'Выкл.' : info.reactions.length === REACTION_CHOICES.length ? 'Все' : String(info.reactions.length);
 
   return (
     <SubPage
-      title="Управление"
+      title={channel ? 'Настройки канала' : 'Настройки общего чата'}
       subtitle={info.name}
       onBack={() => goBack(gPath(chatId))}
       toast={toast}
+      footer={editInfo ? { label: 'Сохранить', disabled: !ready, onClick: save } : null}
     >
       {editInfo && (
-        <Card>
-          <Row icon={<IconPenNew />} title="Название, фото и описание" chevron onClick={() => open('details')} />
-        </Card>
+        <>
+          <PhotoField value={shownPhoto} name={name} seed={chatId} onChange={setPhoto} say={say} />
+          <Field label={channel ? 'Название канала' : 'Название общего чата'} value={name} onChange={setName} max={NAME_MAX} emoji />
+          <Field label="Описание" value={about} onChange={setAbout} max={ABOUT_MAX} multiline placeholder="Необязательно" />
+        </>
       )}
 
       {hasSettings && (
@@ -270,7 +250,7 @@ export function GroupTypePage({ chatId }: { chatId: string }) {
 
   return (
     <SubPage
-      title="Управление"
+      title={channel ? 'Настройки канала' : 'Настройки общего чата'}
       subtitle="Выбор формата"
       onBack={() => goBack(gPath(chatId, 'edit'))}
       toast={toast}

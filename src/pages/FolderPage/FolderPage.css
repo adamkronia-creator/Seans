@@ -243,7 +243,7 @@
   padding: 0 var(--space-4);
   border: 1px solid var(--glass-border-blue);
   border-radius: var(--radius-full);
-  background: var(--action-solid);
+  background: var(--glass-chip-active);
   color: var(--action-primary-text);
   font: var(--type-label);
   font-weight: 600;
@@ -260,7 +260,7 @@
 }
 
 [data-pm] .fp__heading {
-  color: var(--text-primary);
+  color: var(--text-link);
   font: var(--type-label);
   font-weight: 600;
 }
@@ -519,8 +519,6 @@
 }
 
 /* Заголовок блока — строка 48 с текстом по центру, как шапка карточки в личной информации: отступы сверху и снизу равны */
-[data-pm] .fp__heading--pad { font: var(--type-headline); }
-
 [data-pm] .fp__heading--pad,
 [data-pm] .fp__field > .fp__heading {
   display: flex;

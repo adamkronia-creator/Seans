@@ -98,6 +98,7 @@
   font-size: 10px;
   line-height: var(--line-height-xs);
   font-weight: var(--font-weight-semibold);
+  box-shadow: 0 0 0 1.5px var(--palette-white);
   background: var(--accent-gradient-badge);
   color: var(--palette-white);
 }
@@ -148,26 +149,4 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .tabbar__create { transition: color .2s, box-shadow .2s, border-color .2s; }
-}
-
-/* Для действий с подписью оставляем соседним вкладкам минимум 48 px при ширине 320 px. */
-.tabbar:has(.tabbar__symbol > .tabbar__label) {
-  grid-template-columns: 1fr 1fr 112px 1fr 1fr;
-}
-
-.tabbar .tabbar__create:has(.tabbar__symbol > .tabbar__label) {
-  width: 100%;
-  background: var(--action-solid);
-  --accent-gradient-from: var(--action-solid);
-  --accent-gradient-to: var(--action-solid);
-}
-
-.tabbar__label {
-  white-space: nowrap;
-  font: var(--type-label);
-}
-
-:is(.tabbar__symbol, .tabbar__outgoing):has(> .tabbar__label) {
-  width: auto;
-  height: auto;
 }

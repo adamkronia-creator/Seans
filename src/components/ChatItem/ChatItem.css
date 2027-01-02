@@ -233,18 +233,3 @@ button.chat-item__button[data-pressed] {
 
 .chat-item--private .chat-item__body { justify-content: center; }
 .chat-item--private .chat-item__time { margin-inline-start: auto; }
-
-/* Разделитель начинается под текстом, оставляя аватар на чистом фоне. */
-.chat-list .chat-item:not(:last-child) .chat-item__body {
-  position: relative;
-}
-
-.chat-list .chat-item:not(:last-child) .chat-item__body::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  bottom: calc(-1 * var(--row-pad-y));
-  height: var(--hairline);
-  background: var(--divider);
-  pointer-events: none;
-}

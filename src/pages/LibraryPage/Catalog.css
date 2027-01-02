@@ -383,7 +383,7 @@
 .lib-card__marks .lib-card__favorite::after {
   content: '';
   position: absolute;
-  inset: calc((1em - var(--size-touch)) / 2);
+  inset: calc((1em - var(--size-control)) / 2);
 }
 
 .lib-card__marks .lib-card__favorite:disabled { pointer-events: none; }
