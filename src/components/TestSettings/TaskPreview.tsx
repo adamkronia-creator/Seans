@@ -49,12 +49,10 @@ export function TaskPreview({ task, data, form, options, deadline, message, perm
   const stepProgress = { at, total: steps.length - 1, answered: doneSteps.size, onSteps: () => setChoosing(true) };
 
   return (
-    <div id="preview" className="tp tp--inline">
+    <div id="preview" className="tp">
       <div className="tp__phone test-document task-document" data-hscroll>
         <TestWallpaper testId={task.variantBaseId ?? task.id} />
-        {(
-          <TaskPassHeader task={task} subtitle={finished ? 'Завершение' : 'Прохождение'} onBack={onClose} progress={finished ? undefined : stepProgress} />
-        )}
+        <TaskPassHeader task={task} subtitle={finished ? 'Завершение' : 'Прохождение'} onBack={onClose} progress={finished ? undefined : stepProgress} />
         <div ref={scroll} className="test-settings__scroll task-form-page tp__screen exercise-stage" key={finished ? 'thanks' : step} {...swipe}>
           {!finished && step === 'rules' && <MaterialCover intro item={task} />}
           {finished ? (

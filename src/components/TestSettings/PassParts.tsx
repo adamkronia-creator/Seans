@@ -1,8 +1,7 @@
 import Check from '../../assets/icons/solar/check.svg?react';
 import { reducedMotion } from '../../utils/swipe';
 import { useLayoutEffect, useRef } from 'react';
-import { entriesOf, plural, type EntriesField, type TaskFormOptions, type TaskSection, type TaskValues } from '../../data/taskValues';
-import IconSteps from '../../assets/icons/solar/list-ordered.svg?react';
+import { entriesOf, type EntriesField, type TaskFormOptions, type TaskSection, type TaskValues } from '../../data/taskValues';
 import { TestHeader } from './TestHeader';
 import IconBackStep from '../../assets/icons/solar/alt-arrow-left.svg?react';
 import IconNextStep from '../../assets/icons/solar/alt-arrow-right.svg?react';
@@ -11,63 +10,16 @@ import { REGULATION_TITLE } from './FormPanel';
 import type { LibraryTask } from '../../data/library';
 import './TestPass.css';
 
-/** «Заполнено: 3 из 10» (у теста «Отвечено») и полоса: сколько уже сделано; «Сбросить» стоит справа, когда есть что сбрасывать */
-export function FillMeter({ label = 'Заполнено', done, total, onReset }: { label?: string; done: number; total: number; onReset?: () => void }) {
+export function FillMeter({ done, total }: { done: number; total: number }) {
   return (
     <>
       <div className="test-pass__meta">
-        <span>
-          {label}: {done} из {total}
-        </span>
-        {onReset && (
-          <button type="button" className="test-pass__reset" onClick={onReset}>
-            Сбросить
-          </button>
-        )}
+        <span>Заполнено: {done} из {total}</span>
       </div>
-      <div className="test-pass__bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+      <div className="test-pass__bar" role="progressbar" aria-label="Заполнено" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
         <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
       </div>
     </>
-  );
-}
-
-/**
- * Полоса шагов под шапкой задания: «Шаг 2 из 5» и сегменты по числу шагов (пройденные бледнее, текущий яркий).
- */
-export function PassStrip({ at: step, total, onSteps }: { at: number; total: number; onSteps?: () => void }) {
-  // Шага, которого уже нет (запись убрали), в счётчике не бывает: номер всегда в пределах полосы
-  const at = Math.min(Math.max(step, 0), total);
-  const intro = at === 0;
-  return (
-    <div className="pass-strip">
-      <div className="pass-strip__row">
-        <span className="pass-strip__step">{intro ? REGULATION_TITLE : `Шаг ${at} из ${total}`}</span>
-        {onSteps ? (
-          <button type="button" className="pass-strip__steps" onClick={onSteps} aria-haspopup="dialog">
-            <IconSteps aria-hidden="true" />
-            Все шаги
-          </button>
-        ) : (
-          intro && (
-            <span className="pass-strip__count">
-              {total} {plural(total, ['шаг', 'шага', 'шагов'])}
-            </span>
-          )
-        )}
-      </div>
-      <PassProgress at={at} total={total} />
-    </div>
-  );
-}
-
-function PassProgress({ at, total }: { at: number; total: number }) {
-  return (
-    <div className="pass-strip__bar" role="progressbar" aria-label="Шаги задания" aria-valuemin={0} aria-valuemax={total} aria-valuenow={at}>
-      {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={`pass-strip__seg${i + 1 < at ? ' pass-strip__seg--done' : i + 1 === at ? ' pass-strip__seg--now' : ''}`} />
-      ))}
-    </div>
   );
 }
 

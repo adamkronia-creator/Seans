@@ -147,7 +147,6 @@
 }
 
 /* Значок остаётся на общей вертикали с краем карточки. */
-.blank-card__head .tf-remove,
 .tf-entry__head .tf-remove {
   margin-block: calc(var(--space-2) * -1);
   margin-inline-end: calc((var(--space-6) - var(--size-touch)) / 2);
@@ -762,17 +761,6 @@
 
 .test-report .tf-entry-flow {
   gap: var(--document-gap);
-}
-
-.tf-intensity {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.tf-intensity [role="meter"] {
-  height: var(--space-2);
-  border-radius: var(--radius-full);
-  background: linear-gradient(to right, var(--action-primary) var(--pos), var(--tf-track) var(--pos));
 }
 
 .tf-entry-flow > .tf-entries {

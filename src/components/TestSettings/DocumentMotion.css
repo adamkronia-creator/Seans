@@ -104,7 +104,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root.light :is(.test-document .test-pass__bar > span, .test-document .wave-scale__arc, .test-document .wave-scale__label, .tp__tab) {
+  :root.light :is(.test-document .test-pass__bar > span, .test-document .wave-scale__arc, .test-document .wave-scale__label) {
     transition: none;
   }
 }

@@ -4,6 +4,8 @@ import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { Frame } from '../../components/Frame/Frame';
 import { Card, Hint, PersonAvatar, RadioDot, Row, usePersonName } from '../../components/GroupUi/GroupUi';
 import { MessageBubble } from '../../components/MessageBubble/MessageBubble';
+import { Toast } from '../../components/Toast/Toast';
+import { useToast } from '../../components/Toast/useToast';
 import { MessageInput } from '../../components/MessageInput/MessageInput';
 import { addComment, asChannel, channelOf, commentsWord, useComments, type Comment } from '../../data/comments';
 import { ME, authorColor, nameOf } from '../../data/contacts';
@@ -57,6 +59,8 @@ export function ChatCommentsPage({ chatId, postId }: { chatId: string; postId: s
   const all = useAllGroups();
   const post = useMemo(() => groups.flatMap((g) => g.messages).find((m) => m.id === postId), [groups, postId]);
   const [as, setAs] = useState(ME);
+  const [toast, say] = useToast();
+  const soon = () => say('Скоро');
   const [picking, setPicking] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const back = () => goBack(`/chat/${chatId}`);
@@ -98,7 +102,11 @@ export function ChatCommentsPage({ chatId, postId }: { chatId: string; postId: s
         <div className="chat__feed">
           <div className="chat__messages" ref={list}>
             <ul className="chat__group chat__group--chan">
-              {post && <MessageBubble message={post} peerName={chat.name} peerAvatar={chat.avatar} lastInRun joinPrev={false} chatKind="channel" onReply={() => {}} onReact={() => {}} onMenu={() => {}} onQuoteClick={() => {}} onOpenTest={() => {}} onOpenTask={() => {}} onTestSettings={() => {}} onOpenLink={() => {}} onOpenAuthor={() => {}} />}
+              {post && (
+                <MessageBubble message={post} peerName={chat.name} peerAvatar={chat.avatar} lastInRun joinPrev={false}
+                  chatKind="channel" onReply={soon} onReact={soon} onMenu={soon} onQuoteClick={soon}
+                  onOpenTest={soon} onOpenTask={soon} onTestSettings={soon} onOpenLink={soon} onOpenAuthor={soon} />
+              )}
             </ul>
             <ul className="chat__group chat__group--grp ccm__list">
               <li className="chat__day">
@@ -123,6 +131,7 @@ export function ChatCommentsPage({ chatId, postId }: { chatId: string; postId: s
         />
       </div>
 
+      {toast && <Toast text={toast} />}
       {picking && (
         <Frame title="Написать от имени…" onClose={() => setPicking(false)}>
           <Card>

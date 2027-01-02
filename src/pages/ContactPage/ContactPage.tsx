@@ -49,7 +49,7 @@ import '../../components/TestSettings/TestDocument.css';
 import './ContactPage.css';
 import './ContactMotion.css';
 
-export type ContactSheet = 'edit' | 'gift' | 'report' | 'delete' | 'clear' | 'block';
+export type ContactSheet = 'edit' | 'gift' | 'delete' | 'clear' | 'block';
 
 /** Карточка собеседника в личном чате или по нажатию на автора сообщения в группе. */
 export function ContactPage({ chatId }: { chatId: string }) {
@@ -141,7 +141,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
         } else setSheet('block');
       },
     },
-    { key: 'c-report', label: 'Пожаловаться', Icon: IconFlag, danger: true, run: () => setSheet('report') },
+    { key: 'c-report', label: 'Пожаловаться', Icon: IconFlag, danger: true, run: () => say('Скоро') },
   ];
 
   const rows: { key: string; value: string; label: string; onClick?: () => void; icon: keyof typeof FieldIcon; action?: JSX.Element }[] = [
@@ -151,8 +151,8 @@ export function ContactPage({ chatId }: { chatId: string }) {
   ].filter((r): r is NonNullable<typeof r> => r !== null);
 
   return (
-    <section ref={setScreen} className={`fp ct ct--contact${' test-document'}`}>
-      {<TestWallpaper />}
+    <section ref={setScreen} className="fp ct ct--contact test-document">
+      <TestWallpaper />
       <header className={'nav-row ct__controls'}>
         <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
           <IconBackMk />

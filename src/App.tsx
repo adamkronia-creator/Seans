@@ -45,15 +45,12 @@ function settingsSection(path: string) {
 interface Screen {
   key: string;
   node: ReactNode;
-  /** Атрибут data-pm включает стили мессенджера для слоя экрана. */
-  pm?: boolean;
 }
 
 /** Экран по адресу, ещё не построенный: у экрана и при смене слоёв один и тот же key */
 interface Resolved {
   key: string;
   build: () => ReactNode;
-  pm?: boolean;
 }
 
 /**
@@ -114,7 +111,7 @@ function parentOf(path: string): string | null {
  * Один экран-слой. Верхний лежит поверх всего, нижний (тот, куда вернёмся) спрятан, но уже нарисован
  * и показывается при жесте «назад» (utils/edgeBack.ts), поэтому в нём сохраняются прокрутка и набранное.
  */
-function Layer({ top, pm, panel, children }: { top: boolean; pm?: boolean; panel?: DocumentPanel; children: ReactNode }) {
+function Layer({ top, panel, children }: { top: boolean; panel?: DocumentPanel; children: ReactNode }) {
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   // Действие принадлежит конкретному экрану, в том числе при свайпе назад.
   const [action, setAction] = useState<TabAction>();
@@ -124,7 +121,7 @@ function Layer({ top, pm, panel, children }: { top: boolean; pm?: boolean; panel
     if (element) element.inert = !top;
   }, [element, top]);
   return (
-    <div ref={setElement} className="screen" data-layer={top ? 'top' : 'under'} data-pm={pm ? '' : undefined}>
+    <div ref={setElement} className="screen" data-layer={top ? 'top' : 'under'} data-pm="">
       <LayerContext.Provider value={info}>{children}</LayerContext.Provider>
       <div className="screen__dim" aria-hidden="true" />
     </div>
@@ -182,16 +179,15 @@ export default function App() {
   /** Настройки папки с кнопкой готовности в нижней панели; если такой папки нет, экран не строится */
   const folderScreen = (path: string, scope: FolderScope): Resolved | null => {
     const tab = scope === 'chats' ? 'messages' : scope;
-    if (path === foldersPath) return page(`folders/${scope}`, <FoldersPage scope={scope} />, tab, true);
+    if (path === foldersPath) return page(`folders/${scope}`, <FoldersPage scope={scope} />, tab);
     const id = path.match(FOLDER_ROUTE)?.[1];
     if (!id || !getFolder(scope, id)) return null;
-    return page(`folder/${scope}/${id}`, <FolderPage scope={scope} id={id} />, tab, true);
+    return page(`folder/${scope}/${id}`, <FolderPage scope={scope} id={id} />, tab);
   };
 
   /** Обычный экран приложения: содержимое и нижняя панель разделов */
-  const page = (key: string, node: ReactNode, at: TabId, pm = false): Resolved => ({
+  const page = (key: string, node: ReactNode, at: TabId): Resolved => ({
     key,
-    pm,
     build: () => (
       <>
         <main className="app__content">{node}</main>
@@ -205,7 +201,6 @@ export default function App() {
     const section = settingsSection(path);
     if (section) return {
       key: path,
-      pm: true,
       build: () => (
         <Suspense fallback={<main className="app__content" aria-busy="true" />}>
           <SectionSettingsPage scope={section} onBack={() => goBack(parentOf(path) ?? '/')} />
@@ -218,7 +213,6 @@ export default function App() {
       const { chatId, sub } = groupRoute;
       return {
         key: `chat/${chatId}/g/${sub}`,
-        pm: true,
         build: () => (
           <main className="app__content">
             <GroupScreen chatId={chatId} sub={sub} />
@@ -236,7 +230,6 @@ export default function App() {
         if (subpage === 'tabs') {
           return {
             key: `chat/${chatId}/tabs`,
-            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatTabsPage chatId={chatId} />
@@ -247,7 +240,6 @@ export default function App() {
         if (subpage === 'profile') {
           return {
             key: `chat/${chatId}/profile`,
-            pm: true,
             build: () => (
               <main className="app__content">
                 <PersonProfilePage chatId={chatId} />
@@ -256,12 +248,11 @@ export default function App() {
           };
         }
         if (subpage === 'contact') {
-          return page(`chat/${chatId}/contact`, <ContactPage chatId={chatId} />, at, true);
+          return page(`chat/${chatId}/contact`, <ContactPage chatId={chatId} />, at);
         }
         if (kind === 'comments') {
           return {
             key: `chat/${chatId}/comments/${id}`,
-            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatCommentsPage chatId={chatId} postId={id} />
@@ -272,7 +263,6 @@ export default function App() {
         if (kind === 'journal' || kind === 'entry') {
           return {
             key: `chat/${chatId}/${kind}/${id}`,
-            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatJournalScreen chatId={chatId} messageId={id} entry={kind === 'entry'} onAppTabChange={handleTabChange} />
@@ -283,7 +273,6 @@ export default function App() {
         if (kind === 'sent') {
           return {
             key: `chat/${chatId}/sent/${id}`,
-            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatSentTestScreen chatId={chatId} messageId={id} onAppTabChange={handleTabChange} />
@@ -294,7 +283,6 @@ export default function App() {
         if (kind === 'result') {
           return {
             key: `chat/${chatId}/result/${id}`,
-            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatResultScreen chatId={chatId} resultId={id} onAppTabChange={handleTabChange} />
@@ -305,7 +293,6 @@ export default function App() {
         if (task) {
           return {
             key: `chat/${chatId}/tasks/${id}`,
-            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatTaskScreen chatId={chatId} task={task} onAppTabChange={handleTabChange} />
@@ -316,7 +303,6 @@ export default function App() {
         if (test) {
           return {
             key: `chat/${chatId}/tests/${id}`,
-            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatTestScreen chatId={chatId} test={test} onAppTabChange={handleTabChange} />
@@ -327,7 +313,6 @@ export default function App() {
       }
       return {
         key: subpage === 'history' ? `chat/${chatId}/history` : `chat/${chatId}`,
-        pm: true,
         build: () => (
           <main className="app__content">
             <ChatPage chatId={chatId} openHistory={subpage === 'history'} onAppTabChange={handleTabChange} />
@@ -344,7 +329,6 @@ export default function App() {
         const code = decodeURIComponent(join[1]);
         return {
           key: `join/${code}`,
-          pm: true,
           build: () => (
             <main className="app__content">
               <JoinPage code={code} />
@@ -353,12 +337,11 @@ export default function App() {
         };
       }
       const step = newStepOf(path);
-      if (step) return page(`new/${step}`, <NewChatPage step={step} />, at, true);
+      if (step) return page(`new/${step}`, <NewChatPage step={step} />, at);
       // /archive: «Архив чатов» на весь экран, без нижней панели
       if (path === '/archive') {
         return {
           key: 'archive',
-          pm: true,
           build: () => (
             <main className="app__content">
               <ArchivePage />
@@ -366,7 +349,7 @@ export default function App() {
           ),
         };
       }
-      return path === '/events' ? page('events', <EventsPage />, at, true) : page('messages', <MessagesPage />, at, true);
+      return path === '/events' ? page('events', <EventsPage />, at) : page('messages', <MessagesPage />, at);
     }
     if (at === 'tests') {
       const folder = folderScreen(path, 'tests');
@@ -374,13 +357,13 @@ export default function App() {
       // /tests/<тест>: настройка теста из раздела «Психологические тесты»
       const testId = path.match(/^\/tests\/([^/]+)/)?.[1];
       const test = testId ? LIBRARY.find((t) => t.id === testId) : undefined;
-      return test ? page(`tests/${test.id}`, <TestSettings test={test} onBack={() => goBack('/tests/')} />, at, true) : page('tests', <TestsPage />, at, true);
+      return test ? page(`tests/${test.id}`, <TestSettings test={test} onBack={() => goBack('/tests/')} />, at) : page('tests', <TestsPage />, at);
     }
     if (at === 'tasks') {
       const folder = folderScreen(path, 'tasks');
       if (folder) return folder;
       const sharedRoute = /^\/tasks\/shared\/([^/]+)$/.exec(path);
-      if (sharedRoute) return page(path, <SharedTaskVariantScreen token={sharedRoute[1]} />, at, true);
+      if (sharedRoute) return page(path, <SharedTaskVariantScreen token={sharedRoute[1]} />, at);
       const journalRoute = /^\/tasks\/(journal|entry|sent|result)\/([^/]+)$/.exec(path);
       if (journalRoute) {
         const [, kind, id] = journalRoute;
@@ -389,17 +372,16 @@ export default function App() {
           : kind === 'sent'
             ? <ChatSentTestScreen chatId={FAVORITES_CHAT} messageId={id} activeTab={at} onAppTabChange={handleTabChange} />
             : <ChatJournalScreen chatId={FAVORITES_CHAT} messageId={id} entry={kind === 'entry'} activeTab={at} onAppTabChange={handleTabChange} />;
-        return { key: path, pm: true, build: () => <main className="app__content">{screen}</main> };
+        return { key: path, build: () => <main className="app__content">{screen}</main> };
       }
       // /tasks/<задание>: настройка задания из раздела «Задания»
       const taskId = path.match(/^\/tasks\/([^/]+)/)?.[1];
       const task = taskId ? findLibraryTask(taskId) : undefined;
-      return task ? page(`tasks/${task.id}`, <TaskSettings task={task} onBack={() => goBack('/tasks/')} />, at, true) : page('tasks', <TasksPage />, at, true);
+      return task ? page(`tasks/${task.id}`, <TaskSettings task={task} onBack={() => goBack('/tasks/')} />, at) : page('tasks', <TasksPage />, at);
     }
     if (/^\/profile\/photos(?:\/(?:albums|stories))?\/?$/.test(path)) {
       return {
         key: 'profile/photos',
-        pm: true,
         build: () => <main className="app__content"><PhotoGallery /></main>,
       };
     }
@@ -408,7 +390,6 @@ export default function App() {
       const folderId = storyRoute[1];
       return {
         key: `profile/photos/stories/folder/${folderId}`,
-        pm: true,
         build: () => (
           <main className="app__content">
             <StoryArchive folderId={folderId} />
@@ -422,7 +403,6 @@ export default function App() {
       const albumId = photosRoute[1];
       return {
         key: `profile/photos/album/${albumId}`,
-        pm: true,
         build: () => (
           <main className="app__content">
             <PhotosPage view="album" albumId={albumId} />
@@ -430,8 +410,8 @@ export default function App() {
         ),
       };
     }
-    if (path === '/profile/edit') return page('profile/edit', <ProfileEditPage />, at, true);
-    return page('profile', <ProfilePage />, at, true);
+    if (path === '/profile/edit') return page('profile/edit', <ProfileEditPage />, at);
+    return page('profile', <ProfilePage />, at);
   };
 
   // Построенный экран переиспользуется, пока его вкладка та же: тот же элемент React не перерисовывает, и нижний слой
@@ -439,7 +419,7 @@ export default function App() {
   const built = useRef(new Map<string, ReactNode>());
   const used = new Set<string>();
   const screenFor = (path: string, at: TabId = tabForPath(path) ?? tab): Screen => {
-    const { key, build, pm } = resolve(path, at);
+    const { key, build } = resolve(path, at);
     const id = `${at}|${key}`;
     used.add(id);
     let node = built.current.get(id);
@@ -447,7 +427,7 @@ export default function App() {
       node = build();
       built.current.set(id, node);
     }
-    return { key, node, pm };
+    return { key, node };
   };
 
   const top = screenFor(route);
@@ -479,7 +459,7 @@ export default function App() {
     <div className="app" ref={appRef}>
       <ActivityReminder />
       {layers.map(({ screen, top: onTop }) => (
-        <Layer key={screen.key} top={onTop} pm={screen.pm} panel={onTop ? panel : prevPanel}>
+        <Layer key={screen.key} top={onTop} panel={onTop ? panel : prevPanel}>
           {screen.node}
         </Layer>
       ))}

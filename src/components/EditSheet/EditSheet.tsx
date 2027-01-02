@@ -38,8 +38,6 @@ interface EditSheetProps {
   folders?: string[];
   /** Подсказка в пустом поле текста (подписей над полями нет) */
   textPlaceholder?: string;
-  /** Заголовок обязателен (для сведений и заметок), текст — нет */
-  titleRequired?: boolean;
   onSave: (values: EditValues) => void;
   onClose: () => void;
 }
@@ -63,7 +61,6 @@ export function EditSheet({
   showTags = true,
   folders,
   textPlaceholder,
-  titleRequired = true,
   onSave,
   onClose,
 }: EditSheetProps) {
@@ -90,7 +87,7 @@ export function EditSheet({
   const hasTitle = initial.title !== undefined;
   const hasText = initial.text !== undefined;
   const hasLook = initial.icon !== undefined && initial.tone !== undefined;
-  const canSave = (!hasTitle || !titleRequired || title.trim().length > 0)
+  const canSave = (!hasTitle || title.trim().length > 0)
     && rows.every(row => row.label.trim() || !row.value.trim());
 
   const save = () => {

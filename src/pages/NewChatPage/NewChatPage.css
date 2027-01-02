@@ -6,7 +6,6 @@
   mask: var(--row-icon) center / contain no-repeat;
 }
 
-.nc-icon--play { --row-icon: url('../../assets/icons/solar/play-circle.svg'); }
 .nc-icon--phone { --row-icon: url('../../assets/icons/solar/smartphone.svg'); }
 .nc-icon--qr { --row-icon: url('../../assets/icons/solar/qr-code.svg'); }
 
@@ -340,3 +339,5 @@
     to { opacity: 0; scale: .78; }
   }
 }
+
+.nc-soon { pointer-events: none; }

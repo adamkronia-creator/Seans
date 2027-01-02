@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Frame, FrameLineField, FrameTextField } from '../Frame/Frame';
+import { Frame, FrameLineField } from '../Frame/Frame';
 import type { Chat } from '../../data/chats';
 import './ContactSheets.css';
 
-/* Нижние окна профиля собеседника: изменить контакт, подарок, жалоба. Каркас и поля — общие для окон (Frame) */
+/* Нижние окна профиля собеседника: изменить контакт, подарок. Каркас и поля — общие для окон (Frame) */
 
 /** Изменить контакт: имя и телефон */
 export function EditContactSheet({ chat, onSave, onClose }: { chat: Chat; onSave: (v: { name: string; phone: string }) => void; onClose: () => void }) {
@@ -50,35 +50,6 @@ export function GiftSheet({ onSend, onClose }: { onSend: (text: string) => void;
           ))}
         </div>
       </section>
-    </Frame>
-  );
-}
-
-const REASONS = ['Спам', 'Оскорбления', 'Мошенничество', 'Нарушение границ', 'Другое'];
-
-/** Жалоба: причина чипсами и необязательный комментарий */
-export function ReportSheet({ name, onSend, onClose }: { name: string; onSend: () => void; onClose: () => void }) {
-  const [reason, setReason] = useState<string | null>(null);
-  const [text, setText] = useState('');
-  return (
-    <Frame
-      title="Пожаловаться"
-      subtitle={name}
-      onClose={onClose}
-      action={{ label: 'Отправить', danger: true, disabled: !reason, run: onSend }}
-    >
-      <section className="sheet__card frame-card">
-        <span className="frame-label">Причина</span>
-        <div className="ct-chips" role="group" aria-label="Причина жалобы">
-          {REASONS.map((r) => (
-            <button key={r} type="button" className="ct-chip" aria-pressed={reason === r} onClick={() => setReason(r)}>
-              {r}
-            </button>
-          ))}
-        </div>
-      </section>
-      <FrameTextField label="Комментарий" rows={2} value={text} onChange={setText}
-        placeholder="Что произошло (необязательно)" maxLength={500} />
     </Frame>
   );
 }

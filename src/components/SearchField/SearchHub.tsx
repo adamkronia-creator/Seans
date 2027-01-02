@@ -87,7 +87,6 @@ interface Props {
   resultsLabel?: string;
   emptyText?: string;
   notice?: ReactNode;
-  tools?: ReactNode;
   topics?: ReactNode;
   filterKey?: string;
   dock?: ReactNode;
@@ -96,7 +95,7 @@ interface Props {
 
 export function SearchHub({
   scope, query, entries, initial = [], onClose, onOpen, renderRow, removalDock, resultsLabel = 'Результаты',
-  emptyText, emptyRecent, notice, tools, topics, filterKey, dock, showAll, pager, keyboardOverlay, chipsHost, onListScroll, onPagePosition,
+  emptyText, emptyRecent, notice, topics, filterKey, dock, showAll, pager, keyboardOverlay, chipsHost, onListScroll, onPagePosition,
 }: Props) {
   const { top } = useLayer();
   const [selected, setSelected] = useState<string | null>(null);
@@ -228,7 +227,7 @@ export function SearchHub({
         }
       }}>
         {chipsHost && <div className="sticky-tabs" data-no-page-swipe />}
-        {page ? page.tools : tools}
+        {page?.tools}
         <div className="hub-content" key={mode}>
           {recentMode && topics}
           {recentMode && shortcuts.length > 0 && (

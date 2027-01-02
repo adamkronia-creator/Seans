@@ -129,7 +129,6 @@
 .finish-choices li::marker { color: var(--text-link); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .task-document .pass-strip__seg { transition: background-color 260ms, opacity 260ms; }
   .exercise-stage .tf-entry-panel__description > .tf-hint { animation-delay: 35ms; }
   .exercise-stage .tf-entry-panel__example, .prediction-review > div + div { animation-delay: 70ms; }
   .exercise-stage .tf-entry-panel__body > :not(.tf-entry-panel__description, .collapse) { animation-delay: 105ms; }

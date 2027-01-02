@@ -1,7 +1,7 @@
 /*
  * Нажатие как на телефоне. Размер меняет utils/pressEffect.ts (кнопка уменьшается и пружинит обратно),
  * а пока элемент нажат, на нём стоит data-pressed: по нему здесь задана подсветка.
- * Строки списков и заголовки карточек на всю ширину не уменьшаются (--press-scale: 1), у них подсвечивается фон.
+ * Строки списков на всю ширину не уменьшаются (--press-scale: 1), у них подсвечивается фон.
  */
 
 :root {
@@ -11,14 +11,12 @@
 .chat-item__button,
 .lib-card .test-card,
 .hist-card__event--link,
-.blank-card__head,
 .ts-row,
 .msg-menu__item,
 .cc-row {
   --press-scale: 1;
 }
 
-.blank-card__head[data-pressed],
 .ts-row--link[data-pressed],
 .msg-menu__item[data-pressed] {
   background: var(--color-bg-pressed);
@@ -34,7 +32,6 @@
 :where(
     .chat-item__button,
     .lib-card .test-card,
-    .blank-card__head,
     .ts-row--link,
     .msg-menu__item,
     .chip-menu__item,
@@ -70,7 +67,6 @@ summary {
 :root {
   --active-ring-width: var(--hairline);
   --active-ring-color: color-mix(in srgb, var(--palette-black) 32%, transparent);
-  --active-ring: inset 0 0 0 var(--active-ring-width) var(--active-ring-color);
 }
 
 :is(

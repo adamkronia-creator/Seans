@@ -17,12 +17,6 @@ import './TestDocument.css';
 
 type Stage = 'start' | 'progress' | 'end';
 
-const STAGES: { id: Stage; label: string }[] = [
-  { id: 'start', label: 'Начало' },
-  { id: 'progress', label: 'В процессе' },
-  { id: 'end', label: 'Конец' },
-];
-
 interface TestPreviewProps extends Completion {
   test: LibraryTest;
   blank: TestBlankData;
@@ -31,23 +25,14 @@ interface TestPreviewProps extends Completion {
   /** Время выполнения из описания теста («15–20 мин.») */
   duration?: string;
   message?: string;
-  /** Предпросмотр в окне: без вкладок этапов, вопросов не больше первых пяти */
-  screen?: boolean;
-  /** «Отмена» в шапке экрана (предпросмотр в окне) */
-  onClose?: () => void;
+  onClose: () => void;
 }
 
-/**
- * Блок «Предпросмотр» внизу настроек теста: то, что увидит клиент, в рамке телефона. Меняете настройку выше — рамка меняется сразу.
- * Внутри: начало (сообщение, инструкция, число вопросов, время, кто увидит результат),
- * вопрос с ответами и завершение. Внутри рамки тот же интерфейс, что у клиента и при прохождении самому.
- * Ответы здесь никуда не сохраняются. При слепом тестировании название и значок теста скрыты.
- */
-/** Сколько первых вопросов показывает предпросмотр в окне: остальные устроены так же */
+/** В предпросмотре показываем первые пять вопросов. Ответы не сохраняются. */
 const PREVIEW_QUESTIONS = 5;
 
-export function TestPreview({ test, blank: fullBlank, blind, result, completionText, duration, message = '', screen, onClose }: TestPreviewProps) {
-  const blank = screen ? { ...fullBlank, questions: fullBlank.questions.slice(0, PREVIEW_QUESTIONS) } : fullBlank;
+export function TestPreview({ test, blank: fullBlank, blind, result, completionText, duration, message = '', onClose }: TestPreviewProps) {
+  const blank = { ...fullBlank, questions: fullBlank.questions.slice(0, PREVIEW_QUESTIONS) };
   // Номер слепого теста в предпросмотре: время открытия настроек; у настоящего теста он ставится при отправке
   const [title] = useState(() => blindTitle());
   const [stage, setStage] = useState<Stage>('start');
@@ -94,17 +79,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
 
   return (
     <>
-      <div id="preview" className="tp tp--inline">
-        {!screen && (
-          <div className="tp__tabs" role="group" aria-label="Этап прохождения">
-            {STAGES.map(({ id, label }) => (
-              <button key={id} type="button" className={`tp__tab${stage === id ? ' tp__tab--on' : ''}`} aria-pressed={stage === id} onClick={() => toStage(id)}>
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-
+      <div id="preview" className="tp">
         <div className="tp__phone test-document" data-hscroll>
           <TestWallpaper testId={blind ? undefined : test.id} />
           <TestHeader onBack={onClose} test={test} client={{ blind, title }} status={stage === 'end' ? 'Завершение' : 'Прохождение'}

@@ -1,6 +1,6 @@
 /* Высота заливки фильтра 32 px, область нажатия 48 px. Плашка выбора
    движется за кнопками, а их второй фоновый слой расширяет мишень. */
-[data-pm] :is(.screen-header__chips, .tp__tabs) > :is(.chip, .tp__tab)::after {
+[data-pm] .screen-header__chips > .chip::after {
   content: '';
   display: block;
   position: absolute;
@@ -12,7 +12,7 @@
 
 /* Маска уменьшает только заливку и размытие до 40 px. В отличие от
    clip-path она сохраняет нажатия на всей высоте прокрутки (48 px). */
-:root.light [data-pm] :is(.screen-header__chips, .tp__tabs), [data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) .screen-header__chips, [data-pm] .screen-header__chips:is(.send-sheet__folders, .ptabs--compact, .chat-tests__filters) {
+:root.light [data-pm] .screen-header__chips, [data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) .screen-header__chips, [data-pm] .screen-header__chips:is(.send-sheet__folders, .ptabs--compact, .chat-tests__filters) {
   align-items: center;
   column-gap: var(--space-2);
   --cap: var(--chip-capsule-fill);
@@ -41,7 +41,7 @@
   --chip-gap: var(--space-2);
   --chip-content-gap: var(--space-4);
 
-  :is(.screen-header__chips, .tp__tabs) {
+  .screen-header__chips {
     --controls-blur: blur(var(--space-2));
     flex-shrink: 0;
     height: var(--chip-capsule-height);
@@ -59,7 +59,7 @@
   }
 
   /* Учитываем длину подписи, поровну раздаём только остаток. */
-  :is(.screen-header__chips, .tp__tabs) > :is(.chip, .tp__tab) {
+  .screen-header__chips > .chip {
     flex: 1 0 auto;
     height: var(--chip-height);
     justify-content: center;
@@ -85,23 +85,16 @@
     outline-offset: var(--controls-outline-offset);
   }
 
-  .tp__tabs {
-    display: flex;
-    box-shadow: none;
-    .tp__tab { position: relative; isolation: isolate; }
-  }
-
-  .chat-tests__filters .chip:not(.chip--counted),
-  .tp__tab {
+  .chat-tests__filters .chip:not(.chip--counted) {
     padding-inline: var(--space-3);
   }
 
   /* Варианты ответа и фильтры могут занимать несколько строк. */
-  :is(.ct-chips, .pe__chips, .tf-chips, .filter-group__chips) {
+  :is(.pe__chips, .tf-chips, .filter-group__chips) {
     gap: var(--chip-gap);
   }
 
-  :is(.ct-chip, .pe__chip, .tf-chip:not(.tf-chip--static), .filter-group__chips .chip,
+  :is(.pe__chip, .tf-chip:not(.tf-chip--static), .filter-group__chips .chip,
       .filter-token:not(.filter-token--reset), .gu-chosen__chip) {
     min-height: var(--chip-height);
     height: auto;
@@ -112,14 +105,14 @@
     overflow-wrap: anywhere;
   }
 
-  :is(.tp__tab, .ct-chip, .pe__chip, .tf-chip:not(.tf-chip--static), .filter-group__chips .chip) {
+  :is(.pe__chip, .tf-chip:not(.tf-chip--static), .filter-group__chips .chip) {
     background: var(--action-secondary);
     color: var(--palette-blue-pressed);
     border: 0;
     box-shadow: none;
   }
 
-  :is(.tp__tab--on, .ct-chip[aria-pressed='true'], .tf-chip--on, .filter-group__chips .chip--active,
+  :is(.tf-chip--on, .filter-group__chips .chip--active,
       .gu-chosen__chip, .filter-token:not(.filter-token--reset)) {
     background: var(--picked-fill);
     color: var(--picked-ink);
@@ -167,7 +160,7 @@
     scroll-padding-top: var(--results-inset);
   }
 
-  :is(.ct__tabs-block, .ph-gallery__scroll, .tp:has(> .tp__tabs)) {
+  :is(.ct__tabs-block, .ph-gallery__scroll) {
     gap: var(--chip-content-gap);
   }
 

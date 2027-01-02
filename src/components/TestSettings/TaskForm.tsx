@@ -9,7 +9,7 @@ import { Collapse } from '../Collapse/Collapse';
 import { DiaryAnswer } from './DiaryAnswer';
 import { IconTaskState } from './TaskIcons';
 import { taskProse } from '../../utils/typography';
-import { CollapseCard, RegulationPanel } from './TestBlank';
+import { BlankCard, RegulationPanel } from './TestBlank';
 import { TaskVariantMotionList } from './TaskVariantMotionList';
 import { FormPanel, type PanelTextEditor } from './FormPanel';
 import {
@@ -666,12 +666,12 @@ function TaskSectionCard({ section, values, onChange, outlined, showExamples, de
   }
   const tiles = section.fields.some((f) => f.kind === 'entries');
   return (
-    <CollapseCard title={section.title}>
+    <BlankCard title={section.title}>
       <div className={`tf-body${tiles ? ' tf-body--tiles' : ''}`}>
         {section.hint && <p className="tf-hint tf-intro">{taskProse(section.hint)}</p>}
         {fields}
       </div>
-    </CollapseCard>
+    </BlankCard>
   );
 }
 
@@ -876,7 +876,7 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
           ) : <Answer text={values.comment} />}
         </FormPanel>
       ) : (
-        <CollapseCard title="Комментарий">
+        <BlankCard title="Комментарий">
           <div className="tf-body">
             {onChange ? (
               <AnswerField value={values.comment} onChange={(comment) => onChange({ ...values, comment })} label="Ваш комментарий"
@@ -885,18 +885,18 @@ export function TaskForm({ data, form, options, values, onChange, rules = false,
               <Answer text={values.comment} />
             )}
           </div>
-        </CollapseCard>
+        </BlankCard>
       ))}
       {!data.blank.variantLayout && options.state && (!only || wholePage || ids.includes('state')) && (panelLayout ? (
         <FormPanel className="tf-entry-panel--state tf-completion" title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'} diary={outlined}
           instructions={[data.blank.stateHint ?? 'Оцените свои эмоции и переживания после задания.']}>{stateScale}</FormPanel>
       ) : (
-        <CollapseCard title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'}>
+        <BlankCard title={data.blank.stateTitle ?? 'Как вы себя чувствуете?'}>
           <div className="tf-body">
             {data.blank.stateHint && <p className="tf-hint">{taskProse(data.blank.stateHint)}</p>}
             {stateScale()}
           </div>
-        </CollapseCard>
+        </BlankCard>
       ))}
     </>
   );

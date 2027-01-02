@@ -1,4 +1,4 @@
-import { EditContactSheet, GiftSheet, ReportSheet } from '../../components/ContactSheets/ContactSheets';
+import { EditContactSheet, GiftSheet } from '../../components/ContactSheets/ContactSheets';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { clearHistory, deleteChats, sendMessage, setBlockedMany, updateContact } from '../../data/chatStore';
 import type { Chat } from '../../data/chats';
@@ -18,8 +18,6 @@ export function ContactSheetsHost({ chat, sheet, onClose, say }: { chat: Chat; s
       return <EditContactSheet chat={chat} onClose={onClose} onSave={(v) => done('Контакт сохранён', () => updateContact(chat.id, v))()} />;
     case 'gift':
       return <GiftSheet onClose={onClose} onSend={(text) => done('Подарок отправлен', () => sendMessage(chat.id, text))()} />;
-    case 'report':
-      return <ReportSheet name={chat.name} onClose={onClose} onSend={done('Жалоба отправлена', () => undefined)} />;
     case 'clear':
       return (
         <RemoveSheet

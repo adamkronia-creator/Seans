@@ -17,12 +17,13 @@ import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import '../../components/TestSettings/TestDocument.css';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Frame, FrameLineField } from '../../components/Frame/Frame';
-import { Card, ChosenChips, CONTACT_HINTS, ContactList, Field, groupContacts, matchContacts, PhotoField, RadioDot, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
+import { Card, ChosenChips, CONTACT_HINTS, ContactList, Field, groupContacts, matchContacts, PhotoField, RadioDot, Row, SubPage } from '../../components/GroupUi/GroupUi';
 import { IconDotsV, IconShareLine } from '../../components/GroupUi/GroupIcons';
 import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
 import '../../components/TestSettings/TestSettings.css';
 import '../../components/TestSettings/TestSettings.pm.css';
 import { SearchField } from '../../components/SearchField/SearchField';
+import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
 import { ensureContactChat } from '../../data/chatStore';
 import { addContact, avatarOf, byName, nameOf, presenceLabel, useContacts, type Contact } from '../../data/contacts';
@@ -71,7 +72,7 @@ function NewPage({ final, onAddContact, ...props }: NewPageProps) {
   const { footer, ...page } = props;
   return (
     <>
-      <SubPage {...page} className={`new-chat${' test-document'}${footer ? ' new-chat--step' : ''}`} backdrop={<TestWallpaper />} />
+      <SubPage {...page} className={`new-chat test-document${footer ? ' new-chat--step' : ''}`} backdrop={<TestWallpaper />} />
       {(footer || onAddContact) && <NewControls onAddContact={onAddContact} footer={footer} final={final} onBack={page.onBack} />}
     </>
   );
@@ -303,7 +304,6 @@ function StartScreen() {
       {adding && (
         <NewContactSheet
           onClose={() => setAdding(false)}
-          onQr={() => say('Сканирование QR-кода появится позже')}
           onCreate={(name, surname, phone) => {
             addContact(name, surname, phone);
             setAdding(false);
@@ -320,17 +320,18 @@ const contactInput = {
   'data-form-type': 'other', 'data-lpignore': 'true',
 };
 
-/** Окно «Новый контакт»: имя (обязательно), фамилия, телефон с кодом +7, синхронизация, добавление по QR */
-function NewContactSheet({ onClose, onCreate, onQr }: { onClose: () => void; onCreate: (name: string, surname: string, phone: string) => void; onQr: () => void }) {
+/** Окно «Новый контакт»: имя (обязательно), фамилия, телефон с кодом +7 */
+function NewContactSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (name: string, surname: string, phone: string) => void }) {
   const [name, setName] = useState('');
   const [surname, setSurname] = useState('');
   const [phone, setPhone] = useState('');
-  const [sync, setSync] = useState(false);
+  const [toast, say] = useToast();
+  const soon = () => say('Скоро');
   const digits = phone.replace(/\D/g, '').slice(0, 10);
   const shown = [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean).join(' ');
   const create = () => onCreate(name, surname, digits);
   return (
-    <Frame title="Новый контакт" onClose={onClose}
+    <Frame title="Новый контакт" onClose={onClose} toolbar={toast && <Toast text={toast} className="nc-soon" />}
       action={{ label: 'Создать', run: create, disabled: !name.trim() }}>
       <FrameLineField {...contactInput} label="Имя" placeholder="Обязательно" value={name}
         aria-required autoFocus maxLength={64} onChange={(e) => setName(e.target.value)} />
@@ -339,8 +340,8 @@ function NewContactSheet({ onClose, onCreate, onQr }: { onClose: () => void; onC
       <FrameLineField {...contactInput} label="Номер телефона" prefix="+7" type="tel" placeholder="000 000 0000" value={shown}
         onChange={(e) => setPhone(e.target.value)} />
       <div className="sheet__card nc-actions">
-        <SwitchRow symbol="phone" icon={<span className="nc-icon nc-icon--phone" />} title="Синхронизировать с телефоном" checked={sync} onChange={setSync} />
-        <Row icon={<span className="nc-icon nc-icon--qr" />} title="Добавить по QR-коду" chevron onClick={onQr} />
+        <Row icon={<span className="nc-icon nc-icon--phone" />} title="Синхронизировать с телефоном" onClick={soon} />
+        <Row icon={<span className="nc-icon nc-icon--qr" />} title="Добавить по QR-коду" onClick={soon} />
       </div>
     </Frame>
   );

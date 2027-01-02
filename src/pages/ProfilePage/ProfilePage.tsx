@@ -146,15 +146,15 @@ export function ProfilePage() {
     if (navigator.share) void navigator.share({ title: name.trim() || 'Профиль', url }).catch(() => undefined);
     else copyLink();
   };
-  const soon = (what: string) => show(`${what}: скоро`);
+  const soon = () => show('Скоро');
   const items: ChipMenuItem[] = [
     { key: 'p-edit', label: 'Редактировать профиль', Icon: IconUser, run: () => edit() },
     { key: 'p-cover', label: 'Настройки обложки', Icon: IconImage, run: () => setPicking('cover') },
     { key: 'p-link', label: 'Ссылка профиля', Icon: IconCopyLine, gap: true, run: copyLink },
     { key: 'p-share', label: 'Поделиться профилем', Icon: IconShare, run: shareProfile },
     { key: 'p-archive', label: 'Архив историй', Icon: IconArchive, gap: true, run: () => navigate(PHOTO_PATHS.stories) },
-    { key: 'p-settings', label: 'Настройки', Icon: IconGearMk, gap: true, run: () => soon('Настройки') },
-    { key: 'p-help', label: 'Помощь', Icon: IconHelpMk, run: () => soon('Помощь') },
+    { key: 'p-settings', label: 'Настройки', Icon: IconGearMk, gap: true, run: soon },
+    { key: 'p-help', label: 'Помощь', Icon: IconHelpMk, run: soon },
   ];
 
   const headerButtons = (
@@ -290,18 +290,18 @@ export function ProfilePage() {
   } as const;
 
   return (
-    <section ref={root} className={'profile profile-light test-document'}>
-      {<TestWallpaper />}
-      {<header ref={controls} className="nav-row profile-bar">{headerButtons}</header>}
+    <section ref={root} className="profile profile-light test-document">
+      <TestWallpaper />
+      <header ref={controls} className="nav-row profile-bar">{headerButtons}</header>
       <div className="profile__scroll">
         <div className="profile__top">
-          <ProfilePortrait onPick={setPicking} onView={setViewing} onBackground={() => show('Скоро')} />
+          <ProfilePortrait onPick={setPicking} onView={setViewing} onBackground={soon} />
 
           <div className="profile__head">
 
 
             <h1 ref={title} className={`profile__name${name.trim() ? '' : ' profile__name--empty'}`}>
-              {name.trim() || 'Ваше имя'}{<SpecialistBadge />}
+              {name.trim() || 'Ваше имя'}<SpecialistBadge />
             </h1>
             <p className="profile__status">{headline.trim()}</p>
             {(

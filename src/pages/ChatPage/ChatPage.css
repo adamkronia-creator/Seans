@@ -313,10 +313,6 @@
   margin-top: var(--space-2); /* подпись дня: от сообщений снизу 8 + зазор группы 8 = 16, сверху 16 даёт отступ групп */
 }
 
-.chat__group--typing {
-  margin-top: 0 !important;
-}
-
 .chat__day {
   /* Прилипание отсчитывается от внутреннего края отступа ленты (браузеры не считают padding прокручиваемого блока частью окна прилипания):
      top 0 — ровно там, где у ленты кончается отступ под шапкой, то есть space-2 под шапкой */
@@ -1027,7 +1023,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .chat__group--typing, .chat__status--typing, .chat__unread {
+  .chat__status--typing, .chat__unread {
     animation: dialog-copy-in 180ms ease-out;
   }
   .chat__messages .bubble__ticks { animation: fade-in 160ms ease-out; }

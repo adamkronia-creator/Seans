@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ClipboardEvent, type ElementType, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { domToText } from '../../utils/richText';
 import { takeCaret } from './caret';
 import './QuickEdit.css';
@@ -9,10 +9,7 @@ interface Props {
   /** Новый текст; вызывается один раз при потере фокуса (Esc отменяет) */
   onCommit: (text: string) => void;
   onCancel: () => void;
-  /** Чем склеивать абзацы при чтении текста: пустая строка или перенос */
-  separator?: string;
   className?: string;
-  as?: ElementType;
   /** Обычное отображение: те же элементы остаются и в режиме правки */
   children: ReactNode;
 }
@@ -22,8 +19,8 @@ interface Props {
  * им только включается редактирование, поэтому ничего не сдвигается. Текст сохраняется при потере
  * фокуса; Esc отменяет; Enter начинает новый абзац.
  */
-export function QuickEdit({ editing, onCommit, onCancel, separator = '\n\n', className, as: Tag = 'div', children }: Props) {
-  const ref = useRef<HTMLElement>(null);
+export function QuickEdit({ editing, onCommit, onCancel, className, children }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
   const done = useRef(false);
   // Смена ключа пересоздаёт блок: после правки или отмены на экране снова ровно то, что в данных
   const [version, setVersion] = useState(0);
@@ -49,14 +46,14 @@ export function QuickEdit({ editing, onCommit, onCancel, separator = '\n\n', cla
     const el = ref.current;
     if (done.current || !el) return;
     done.current = true;
-    const text = commit ? domToText(el, separator) : '';
+    const text = commit ? domToText(el) : '';
     setVersion((v) => v + 1);
     if (commit) onCommit(text);
     else onCancel();
   };
 
   return (
-    <Tag
+    <div
       key={version}
       ref={ref}
       className={`${className ?? ''}${editing ? ' quick-edit' : ''}`}
@@ -85,6 +82,6 @@ export function QuickEdit({ editing, onCommit, onCancel, separator = '\n\n', cla
         : {})}
     >
       {children}
-    </Tag>
+    </div>
   );
 }

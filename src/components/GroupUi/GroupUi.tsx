@@ -411,12 +411,10 @@ interface FieldProps {
   inputMode?: 'text' | 'url';
   /** Кнопка эмодзи справа (только в однострочном поле): панель встаёт вместо клавиатуры */
   emoji?: boolean;
-  /** Enter заканчивает ввод (в многострочном поле — перенос) */
-  onEnter?: () => void;
 }
 
 /** Поле в карточке: подпись, текст, счётчик оставшихся знаков; под полем строка-подсказка о введённом */
-export function Field({ label, value, onChange, placeholder, max, multiline, autoFocus, status, hint, prefix, inputMode = 'text', emoji, onEnter }: FieldProps) {
+export function Field({ label, value, onChange, placeholder, max, multiline, autoFocus, status, hint, prefix, inputMode = 'text', emoji }: FieldProps) {
   const [emojiOpen, setEmojiOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -457,9 +455,7 @@ export function Field({ label, value, onChange, placeholder, max, multiline, aut
       autoCapitalize={inputMode === 'url' ? 'none' : undefined}
       spellCheck={inputMode === 'url' ? false : undefined}
       {...plainText}
-      enterKeyHint={onEnter ? 'done' : undefined}
       onChange={(e) => set(e.target.value)}
-      onKeyDown={(e) => e.key === 'Enter' && onEnter?.()}
     />
   );
   return (

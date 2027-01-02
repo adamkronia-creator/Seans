@@ -1,77 +1,28 @@
-/* Предпросмотр теста и задания: этапы и рамка телефона с экраном клиента.
-   Внутри рамки тот же интерфейс, что при прохождении самому: шапка, карточки на сером, полоса со счётчиком и кнопками */
-.tp {
+/* Предпросмотр теста и задания занимает всё доступное место в окне. */
+[data-pm] .sheet--bare .tp {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  flex: 1;
+  min-height: 0;
 }
 
-/* Предпросмотр внутри настроек, без карточки: вкладки этапов и рамка телефона фиксированной высоты (страница настроек прокручивается, экран внутри рамки — отдельно) */
-.tp--inline {
-  flex-shrink: 0;
-}
-
-.tp--inline .tp__phone {
-  flex: none;
-  height: 600px;
-  margin-top: 0;
-}
-
-/* Три этапа в одной плашке: выбранный белый на сером */
-.tp__tabs {
-  display: grid;
-  flex-shrink: 0;
-  grid-template-columns: repeat(3, 1fr);
-  padding: var(--space-1);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-fill-strong);
-}
-
-.tp__tab {
-  height: var(--size-control-sm);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-sm);
-  font-weight: var(--font-weight-medium);
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.tp__tab--on {
-  background: var(--color-bg-panel);
-  color: var(--color-text-primary);
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--palette-black) 12%, transparent);
-}
-
-/* Корпус телефона: темная рамка; высота — всё свободное место экрана (не ниже 480), экран внутри прокручивается, кнопки внизу всегда на виду */
-.tp__phone {
-  /* Внутри макета свой «телефон»: безопасные зоны настоящего экрана ему не нужны (шторка и «островок» нарисованы) */
+[data-pm] .sheet--bare .tp__phone {
   --safe-top: 0px;
   --safe-bottom: 0px;
   position: relative;
+  isolation: isolate;
   display: flex;
-  flex: 1 0 480px;
+  flex: 1 1 0;
   flex-direction: column;
   width: 100%;
-  max-width: 360px;
-  max-height: 720px;
   margin: 0 auto;
   overflow: hidden;
   border: 8px solid var(--palette-black);
   border-radius: 40px;
-  background: var(--color-bg-panel);
-  box-shadow: 0 4px 20px color-mix(in srgb, var(--palette-black) 16%, transparent);
+  box-shadow: 0 0 0 var(--hairline) color-mix(in srgb, var(--palette-white) 32%, transparent);
 }
 
-/* Экран клиента: серый фон и карточки, как в прохождении; поля и промежутки даёт общий `.test-settings__scroll` */
 .tp__screen {
   background: var(--color-bg-app);
   overscroll-behavior: contain;
-}
-
-/* Подсказка стоит прямо над полосой с кнопками */
-.tp__footer .test-pass__toast {
-  bottom: calc(100% + var(--space-2));
 }
