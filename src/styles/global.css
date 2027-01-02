@@ -23,11 +23,6 @@ html {
   color-scheme: only light;
 }
 
-/* Светлый текст приложения — тёмная тема системных элементов. */
-html[data-ink='light'] {
-  color-scheme: only dark;
-}
-
 body {
   margin: 0;
   background: var(--color-bg-desk);

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ThemePicker } from '../../components/BackgroundControls/ThemePicker';
 import { ConfirmSheet } from '../../components/Frame/Frame';
 import { OptionSwitch, OptionTitle } from '../../components/RowIcon/OptionRow';
 import { LibraryCard, catalogClasses } from '../../components/LibraryCard/LibraryCard';
@@ -154,10 +153,6 @@ export default function SectionSettingsPage({ scope, onBack }: { scope: FolderSc
             )}
           </>
         )}
-        <section className="prefs-card prefs-theme">
-          <h2>Тема приложения</h2>
-          <ThemePicker />
-        </section>
         <section className="prefs-card" aria-label="Организация раздела">
           <button type="button" className="option-row" data-option="folders" onClick={() => navigate('/folders')}>
             <OptionTitle name="folders" icon={<Folder />} label={scope === 'tasks' ? 'Сборники заданий' : scope === 'tests' ? 'Сборники тестов' : 'Сборники чатов'} />
@@ -171,7 +166,7 @@ export default function SectionSettingsPage({ scope, onBack }: { scope: FolderSc
           items={[{ key: 'reset', label: 'Сбросить', Icon: Restart, run: () => setReset(true) }]} />
       )}
       {reset && <ConfirmSheet title="Сбросить настройки?" confirm="Сбросить"
-        text={`Вернутся исходные настройки раздела «${names[scope]}». Тема приложения и ваши материалы сохранятся.`}
+        text={`Вернутся исходные настройки раздела «${names[scope]}». Ваши материалы сохранятся.`}
         onClose={() => setReset(false)} onConfirm={() => { updateSectionSettings(scope, defaults); setReset(false); }} />}
     </main>
   );

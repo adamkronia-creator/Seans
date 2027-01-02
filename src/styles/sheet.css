@@ -20,7 +20,7 @@
   --glass-fill: var(--sheet-tile);
   --glass-fill-panel: var(--sheet-tile);
   --glass-icon-disc: var(--sheet-tile-strong);
-  --glass-bubble-in: var(--sheet-tile-strong); /* вложенная плитка (выбор итога): светлее плитки в тёмном режиме, а не темнее */
+  --glass-bubble-in: var(--sheet-tile-strong);
   --glass: var(--sheet-tile-press);
   --bg-subtle: var(--sheet-tile-strong);
   --bg-field: var(--sheet-tile);
@@ -221,8 +221,7 @@
   overscroll-behavior: contain;
 }
 
-/* Ночная палитра задаёт свои цвета в night-theme.css, в том числе для режима «Без обоев». */
-:root[data-ink='dark'] .sheet-overlay[data-pm] {
+:root .sheet-overlay[data-pm] {
   --sheet-scrim: color-mix(in srgb, var(--white-theme-ink, var(--palette-black)) 32%, transparent);
   --sheet-secondary-text: var(--palette-blue-pressed);
   --sheet-primary: linear-gradient(112deg, var(--palette-action-blue), var(--palette-blue-pressed));

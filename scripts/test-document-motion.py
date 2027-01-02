@@ -60,32 +60,30 @@ def check_cover(screen, scroller, reduced):
         assert 0 < alpha[1] < alpha[2] < 255, alpha
 
 
-def check_chips(feed, labels):
-    row = feed.locator('.test-feed__links .section-chips')
-    expect(row.locator('button')).to_have_text(labels)
-    expect(row.locator('button[aria-pressed=true]')).to_have_count(1)
-    expect(row.locator('button > svg[aria-hidden=true]')).to_have_count(len(labels))
-    assert row.evaluate("""el => el.clientHeight === 48 && el.scrollWidth <= el.clientWidth &&
-        [...el.children].every(button => button.scrollWidth <= button.clientWidth)""")
+def check_sections(feed, labels):
+    parts = feed.locator('[data-feed-part]')
+    expect(parts).to_have_count(len(labels))
+    expect(feed.locator('nav, .section-chips')).to_have_count(0)
+    for index, label in enumerate(labels):
+        expect(parts.nth(index)).to_have_attribute('aria-label', label)
+
+
+def scroll_to_section(feed, index):
+    feed.locator('[data-feed-part]').nth(index).evaluate("el => el.scrollIntoView({block: 'start'})")
 
 
 def check_results(page, base):
-    # Ночная тема с обоями. В заключении без шкал остаются два раздела.
-    page.add_init_script("if(location.protocol==='http:')localStorage.setItem('seans-theme', 'night')")
     for result, labels in [('should', ['Обзор', 'Задание', 'Окончание']), ('phq9', ['Обзор', 'Заключение'])]:
         page.goto(base + 'chat/maxim/result/maxim-' + result)
         feed = page.locator('.screen[data-layer=top] .test-feed__page')
-        check_chips(feed, labels)
-        feed.locator('.section-chips button').last.click()
-        expect(feed.locator('.section-chips [aria-pressed=true]')).to_have_text(labels[-1])
+        check_sections(feed, labels)
 
 
 def check(page, base, task, reduced):
     page.goto(base + ('tasks/worry' if task else 'tests/itt'))
     screen = page.locator('.screen[data-layer=top]').last
     feed = screen.locator('.test-feed__page')
-    tabs = feed.locator('.test-feed__links .chip')
-    check_chips(feed, ['Настройки', 'Описание', 'Материалы'])
+    check_sections(feed, ['Настройки', 'Описание', 'Материалы'])
     heading = screen.locator('.material-heading')
     expect(heading.locator('.avatar')).to_be_hidden()
     expect(heading.locator('.material-heading__status')).to_have_text('Настройка')
@@ -107,10 +105,7 @@ def check(page, base, task, reduced):
     expect(switch).not_to_have_attribute('aria-checked', initial)
     switch.click()
     expect(switch).to_have_attribute('aria-checked', initial)
-    # Смена раздела в середине перехода должна отменять прежнюю цель.
-    tabs.nth(1).click()
-    tabs.last.click()
-    expect(feed.locator('.chip--active')).to_have_text('Материалы')
+    scroll_to_section(feed, 2)
     page.wait_for_timeout(450)
     offset = feed.evaluate("""el => el.querySelector('[data-feed-part="2"]').offsetTop -
         el.scrollTop - parseFloat(getComputedStyle(el).scrollPaddingTop)""")
@@ -149,49 +144,45 @@ def check(page, base, task, reduced):
     page.wait_for_function("!document.documentElement.hasAttribute('data-transition')")
     links.nth(1).click()
     expect(screen.locator('.test-report')).to_be_visible()
-    check_chips(feed, ['Обзор', 'Задание', 'Окончание'] if task else ['Обзор', 'Шкалы', 'Заключение'])
+    check_sections(feed, ['Обзор', 'Задание', 'Окончание'] if task else ['Обзор', 'Шкалы', 'Заключение'])
     check_cover(screen, feed, reduced)
     if not task:
-        tabs.nth(1).click()
+        scroll_to_section(feed, 1)
         page.wait_for_timeout(390)
         feed.locator('[aria-label^="К описанию шкалы"]').last.click()
         page.wait_for_timeout(390)
-        expect(feed.locator('.chip--active')).to_have_text('Заключение')
         meter = feed.locator('.cc-score[role=button]').last
         expect(meter).to_be_in_viewport()
         # Прокручиваем кружок шкалы точно под строку навигации.
         dot = feed.locator('.cc-score[role=button] .cc-score__track i').first
         dot.evaluate('''n => {
             const page = n.closest('.test-feed__page');
-            const links = page.querySelector('.test-feed__links').getBoundingClientRect();
+            const links = page.parentElement.querySelector('.test-feed__bar').getBoundingClientRect();
             const r = n.getBoundingClientRect();
             page.scrollTop += r.top + r.height / 2 - links.bottom + 20;
         }''')
         page.wait_for_timeout(350)
         assert dot.evaluate('''n => {
             const r = n.getBoundingClientRect();
-            return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.test-feed__links');
+            return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.test-feed__bar');
         }''')
         meter.evaluate("n => n.scrollIntoView({block: 'center'})")
         meter.click()
         page.wait_for_timeout(390)
-        expect(feed.locator('.chip--active')).to_have_text('Шкалы')
     else:
         scores = feed.locator('.tf-slider')
         expect(scores).to_have_count(2)
         for score in scores.all():
             expect(score.locator('input')).to_be_disabled()
             expect(score.locator('.tf-slider__ends span')).to_have_text(['Совсем нет', 'Максимальная оценка'])
-        for index, title in [(1, 'Время для беспокойства'), (2, 'Комментарий'), (0, 'Пример выполнения')]:
-            tabs.nth(index).click()
+        for title in ['Время для беспокойства', 'Комментарий', 'Пример выполнения']:
+            feed.get_by_role('heading', name=title, exact=True).last.evaluate("el => el.scrollIntoView({block: 'start'})")
             page.wait_for_timeout(430)
-            expect(feed.locator('.chip--active')).to_have_text(tabs.nth(index).inner_text())
             block = feed.get_by_role('heading', name=title, exact=True).last
             expect(block).to_be_in_viewport()
-            bar = feed.locator('.test-feed__links').bounding_box()
-            assert bar['y'] + bar['height'] <= block.bounding_box()['y'] <= bar['y'] + bar['height'] + 64
+            bar = screen.locator('.test-feed__bar').bounding_box()
+            assert bar['y'] + bar['height'] <= block.bounding_box()['y'] < page.viewport_size['height']
     screen.locator('.test-feed__back').click()
-    expect(feed.locator('.chip--active')).to_have_text('Материалы')
     assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
     screen.locator('.settings-actions > button').first.click()
     preview = page.locator('.tp__phone').last
@@ -243,14 +234,13 @@ def check_return(page, base):
     page.goto(base + 'tasks/evidence')
     screen = page.locator('.screen[data-layer=top]').last
     feed = screen.locator('.test-feed__page')
-    feed.locator('.test-feed__links .chip').last.click()
+    scroll_to_section(feed, 2)
     page.wait_for_timeout(450)
     position = feed.evaluate('e => e.scrollTop')
     for index in (0, 1):
         feed.locator('.test-materials').first.locator('button').nth(index).click()
         expect(screen.locator('.test-report' if index else '.task-form-page')).to_be_visible()
         screen.locator('.test-feed__back').click()
-        expect(feed.locator('.chip--active')).to_have_text('Материалы')
         page.wait_for_timeout(450)
         assert abs(feed.evaluate('e => e.scrollTop') - position) < 2
 
@@ -260,7 +250,7 @@ def check_delivery(page, base, task):
     page.goto('about:blank')
     page.goto(base + ('tasks/evidence' if task else 'tests/itt'))
     screen = page.locator('.screen[data-layer=top]').last
-    screen.locator('.test-feed__links .chip').last.click()
+    scroll_to_section(screen, 2)
     screen.locator('.test-materials').first.locator('button').first.click()
     blank = screen.locator('.test-settings__scroll:has(.regulation-panel)').first
     expect(blank).to_be_visible()

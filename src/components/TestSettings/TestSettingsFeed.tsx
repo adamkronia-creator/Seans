@@ -1,6 +1,3 @@
-import Tune from '../../assets/icons/solar/tuning-2.svg?react';
-import Description from '../../assets/icons/solar/document-text.svg?react';
-import Documents from '../../assets/icons/solar/documents.svg?react';
 import { cancelPanelMove, movingTo, moveToPanel, usePanelMotion } from './DocumentMotion';
 import { isWhiteBackground } from '../../utils/appearance';
 import { useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent, type ReactNode } from 'react';
@@ -8,7 +5,6 @@ import { type LibraryItem } from '../../data/library';
 import { edgeTouch, reducedMotion, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
 import { MaterialCover } from './MaterialCover';
 import { TestHeader } from './TestHeader';
-import { Chip } from '../Chip/Chip';
 import './TestSettingsFeed.css';
 
 export function TestInfoRow({ icon, label, value }: {
@@ -40,12 +36,12 @@ interface FeedProps extends FeedNavigation {
   materials: ReactNode;
 }
 
-export type FeedSection = [label: string, icon: typeof Tune, content: ReactNode];
+export type FeedSection = [label: string, content: ReactNode];
 
 export function TestSettingsFeed({ setup, description, materials, locked, ...navigation }: FeedProps) {
   const sentTitle = navigation.kind === 'task' ? 'Отправленное задание' : 'Отправленный тест';
   return <TestFeed {...navigation} phase={locked ? sentTitle : 'Настройка'} settings sections={[
-    ['Настройки', Tune, setup], ['Описание', Description, description], ['Материалы', Documents, materials],
+    ['Настройки', setup], ['Описание', description], ['Материалы', materials],
   ]} />;
 }
 
@@ -67,11 +63,10 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
   const gesture = useRef<{ id: number; x: number; y: number; speed: VelocityTracker } | null>(null);
 
   // Все координаты считаем от начала ленты. У последнего раздела
-  // может не хватить высоты, чтобы подняться до строки навигации.
+  // может не хватить высоты, чтобы подняться до заголовка.
   useLayoutEffect(() => {
     const page = scroll.current!;
     const head = bar.current!;
-    const links = page.querySelector<HTMLElement>('.test-feed__links');
     const intro = page.querySelector<HTMLElement>('.test-feed__intro')!;
     const parts = Array.from(page.querySelectorAll<HTMLElement>('[data-feed-part]'));
     const last = parts[parts.length - 1];
@@ -91,7 +86,7 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
         setActive(Number(destination));
         return;
       }
-      const edge = y + head.offsetHeight + (links?.offsetHeight ?? 0) + 1;
+      const edge = y + head.offsetHeight + 1;
       // При переходе через несколько разделов не подсвечиваем промежуточные.
       if (jumping.current) {
         window.clearTimeout(settle);
@@ -127,7 +122,6 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
     sync();
     const observer = new ResizeObserver(() => { measure(); sync(); });
     if (anchor.current) observer.observe(anchor.current);
-    if (links) observer.observe(links);
     [page, head, intro, ...parts].forEach(part => observer.observe(part));
     const interrupt = () => {
       release();
@@ -201,7 +195,7 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
   }
 
   return (
-    <div className="test-feed" data-single={!indexed || undefined}>
+    <div className="test-feed">
       <TestHeader test={test} kind={kind} status={phase} barRef={bar} onBack={onBack}
         shortName={settings && kind === 'test' ? test.abbr : undefined} />
       <div className="test-settings__scroll test-feed__page" ref={scroll} data-no-swipe-back={indexed || undefined}
@@ -216,16 +210,7 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
         <div className="test-feed__intro">
           <MaterialCover item={test} completed={!settings} />
         </div>
-        {indexed && <nav className="test-feed__links" aria-label={kind === 'task' ? 'Разделы задания' : 'Разделы теста'}>
-          <div className="section-chips">
-            {sections.map(([name, Icon], i) => (
-              <Chip key={name} active={active === i} onClick={() => jump(i)}>
-                <Icon aria-hidden="true" />{name}
-              </Chip>
-            ))}
-          </div>
-        </nav>}
-        {sections.map(([name, , content], i) => (
+        {sections.map(([name, content], i) => (
           <section key={name} data-feed-part={i} aria-label={name}>
             {content}
           </section>

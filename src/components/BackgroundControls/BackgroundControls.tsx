@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { ThemePicker } from './ThemePicker';
 import './BackgroundControls.css';
 import '../AttachSheet/AttachSheet.css';
 import { addToNamedAlbum } from '../../data/profile';
@@ -21,7 +20,7 @@ import {
   setBlur,
 } from '../../utils/appearance';
 
-/** Настройки темы, обоев и размытия. */
+/** Настройки обоев и размытия. */
 export function BackgroundControls() {
   const file = useRef<HTMLInputElement>(null);
   const [blur, setBlurState] = useState(getBlur);
@@ -34,7 +33,6 @@ export function BackgroundControls() {
   const defaultSelected = selected === null && !white;
   return (
     <>
-      <ThemePicker />
       <div className="at-card">
         <ul className="at-photos">
           <li>

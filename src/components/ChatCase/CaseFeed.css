@@ -295,7 +295,3 @@
 .case-text .ts-message__count {
   color: var(--text-secondary);
 }
-
-:root[data-ink="light"] .cf-dock .cf-primary {
-  color: var(--night-canvas);
-}

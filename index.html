@@ -8,18 +8,6 @@
     />
     <meta name="theme-color" content="#FFFFFF" />
     <meta name="color-scheme" content="only light" />
-    <!-- Цвет подложки нужен до загрузки стилей и React, в том числе по прямым ссылкам. -->
-    <style>html[data-ink="light"] { background-color: #182537; color-scheme: only dark; }</style>
-    <script>
-      try {
-        const mode = localStorage.getItem('seans-theme');
-        if (mode === 'night' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.dataset.ink = 'light';
-          document.querySelector('meta[name="theme-color"]').content = '#182537';
-          document.querySelector('meta[name="color-scheme"]').content = 'only dark';
-        }
-      } catch { /* Без хранилища оставляем светлую тему. */ }
-    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Сеанс" />

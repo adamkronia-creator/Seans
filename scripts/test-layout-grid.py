@@ -1,4 +1,4 @@
-"""Размеры и безопасные зоны в обеих темах. Запуск после npm run build."""
+"""Размеры и безопасные зоны. Запуск после npm run build."""
 from shutil import which
 
 from playwright.sync_api import expect, sync_playwright
@@ -40,11 +40,10 @@ def check_row_alignment(rows):
     return {tuple(badge) for _, badge in metrics if badge is not None}
 
 
-def check_list_sizes(page, base, theme):
+def check_list_sizes(page, base):
     page.set_viewport_size(dict(width=320, height=720))
     page.add_init_script(f"""
         localStorage.setItem('seans-bg-color', 'white');
-        localStorage.setItem('seans-theme', '{theme}');
         for (const section of ['tests', 'tasks'])
             localStorage.setItem('seans-settings-' + section, JSON.stringify({{layout: 'list'}}));
     """)
@@ -157,9 +156,9 @@ def check_list_sizes(page, base, theme):
     page.close()
 
 
-def check_capsule(filters, theme):
+def check_capsule(filters):
     # Контур идёт по видимой заливке, а не по внешнему краю области касания.
-    edge = 'rgba(255, 255, 255, 0.05)' if theme == 'night' else 'rgba(0, 0, 0, 0.04)'
+    edge = 'rgba(0, 0, 0, 0.04)'
     expect(filters).to_have_css('outline-style', 'none')
     expect(filters.locator('.chip').first).to_be_visible()
     assert filters.evaluate("""(row, edge) => {
@@ -199,13 +198,12 @@ def check_actions(screen, scroller):
     }""", dict(x=center['x'] + 28, y=left['y'] + 24))
 
 
-def check_wallpaper(page, base, theme):
-    page.add_init_script(f"localStorage.setItem('seans-theme', '{theme}')")
+def check_wallpaper(page, base):
     page.set_viewport_size(dict(width=375, height=800))
     for route in ['', 'tests/']:
         page.goto(base + route)
         expect(page.locator('html')).not_to_have_attribute('data-bg', 'white')
-        check_capsule(page.locator('.screen[data-layer=top] .screen-header__chips').first, theme)
+        check_capsule(page.locator('.screen[data-layer=top] .screen-header__chips').first)
     screen = page.locator('.screen[data-layer=top]')
     page.goto(base + 'new/group/info')
     expect(screen.locator('.tabbar__create')).to_have_attribute('aria-label', 'Создать')
@@ -216,16 +214,15 @@ def check_wallpaper(page, base, theme):
     page.close()
 
 
-def check(page, base, theme):
+def check(page, base):
     page.add_init_script(f"""
         localStorage.setItem('seans-bg-color', 'white');
-        localStorage.setItem('seans-theme', '{theme}');
     """)
     page.goto(base)
     screen = page.locator('.screen[data-layer=top]')
     gear = screen.get_by_role('button', name='Настройки чатов')
     expect(gear).to_be_visible()
-    expect(page.locator('html')).to_have_attribute('data-ink', 'light' if theme == 'night' else 'dark')
+    expect(page.locator('meta[name=color-scheme]')).to_have_attribute('content', 'only light')
     page.evaluate('document.fonts.ready')
 
     def check_back(header, safe_top):
@@ -287,7 +284,7 @@ def check(page, base, theme):
         expect(sheet).to_have_count(0)
         prefs.get_by_role('button', name='Назад').click()
         expect(gear).to_be_visible()
-        print('OK', theme, width, height)
+        print('OK', width, height)
 
     page.set_viewport_size(dict(width=320, height=720))
     page.reload()
@@ -302,7 +299,7 @@ def check(page, base, theme):
         expect(title).to_have_css('font-size', '18px')
         expect(title).to_have_css('line-height', '24px')
         expect(filters.locator('button').first).to_have_css('font-size', '14px')
-        check_capsule(filters, theme)
+        check_capsule(filters)
         for width, bottom in [(320, '0px'), (360, '0'), (375, '0px'), (390, '34px')]:
             page.set_viewport_size(dict(width=width, height=720))
             page.evaluate("v => document.documentElement.style.setProperty('--safe-bottom', v)", bottom)
@@ -315,7 +312,7 @@ def check(page, base, theme):
 
         screen.locator('.list-search input').first.click()
         expect(screen.locator('.chats-header h1')).to_have_text('Поиск')
-        check_capsule(screen.locator('.hub-tabs'), theme)
+        check_capsule(screen.locator('.hub-tabs'))
         screen.locator('.search-field__back').click()
 
     page.set_viewport_size(dict(width=320, height=720))
@@ -366,16 +363,15 @@ def check(page, base, theme):
 if __name__ == '__main__':
     with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
-        for theme in ['light', 'night']:
-            context = browser.new_context(reduced_motion='reduce', is_mobile=True, has_touch=True)
-            context.set_default_timeout(10000)
-            base = f'http://127.0.0.1:{server.server_port}/#/'
-            check_wallpaper(context.new_page(), base, theme)
-            check(context.new_page(), base, theme)
-            context.close()
-            # Режим списка и избранное сохраняются между экранами.
-            lists = browser.new_context(reduced_motion='reduce', is_mobile=True, has_touch=True)
-            lists.set_default_timeout(10000)
-            check_list_sizes(lists.new_page(), base, theme)
-            lists.close()
+        context = browser.new_context(reduced_motion='reduce', is_mobile=True, has_touch=True)
+        context.set_default_timeout(10000)
+        base = f'http://127.0.0.1:{server.server_port}/#/'
+        check_wallpaper(context.new_page(), base)
+        check(context.new_page(), base)
+        context.close()
+        # Режим списка и избранное сохраняются между экранами.
+        lists = browser.new_context(reduced_motion='reduce', is_mobile=True, has_touch=True)
+        lists.set_default_timeout(10000)
+        check_list_sizes(lists.new_page(), base)
+        lists.close()
         browser.close()

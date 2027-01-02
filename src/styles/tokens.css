@@ -178,7 +178,6 @@
   --hairline: 1px;
   /* Нейтральная кромка поверхностей. Разделители, поля и состояния имеют свои цвета. */
   --surface-edge-light: rgb(0 0 0 / 4%);
-  --surface-edge-night: rgb(255 255 255 / 5%);
   --surface-edge: var(--surface-edge-light);
   --surface-inset: inset 0 0 0 var(--hairline) var(--surface-edge);
 

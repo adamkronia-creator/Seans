@@ -1,6 +1,3 @@
-import Eye from '../../assets/icons/solar/eye.svg?react';
-import Notebook from '../../assets/icons/solar/notebook.svg?react';
-import Server from '../../assets/icons/solar/server.svg?react';
 import { isWhiteBackground } from '../../utils/appearance';
 import { useRef } from 'react';
 import { TestWallpaper } from './TestWallpaper';
@@ -125,7 +122,7 @@ export function TaskReport({ task, data, form, values, options, info, record, on
     <div className="test-report task-form-page">
       <TestFeed test={task} kind="task" phase={phase} position={position} onBack={onBack}
         endAnchor={taskEnding} sections={[
-          ['Обзор', Eye, introduction], ['Задание', Notebook, answers], ['Окончание', Server, notes],
+          ['Обзор', introduction], ['Задание', answers], ['Окончание', notes],
         ]} />
     </div>
   );

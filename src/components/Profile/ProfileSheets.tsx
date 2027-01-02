@@ -165,7 +165,7 @@ export function PhotoPickSheet({ kind, onClose, onNote }: PickProps) {
 export function BackgroundSheet({ onClose }: { onClose: () => void }) {
   return (
     <Frame
-      title="Тема и фон"
+      title="Фон приложения"
       onClose={onClose}
       cancel="Закрыть"
     >

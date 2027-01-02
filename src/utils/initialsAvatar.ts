@@ -83,5 +83,5 @@ export function heroAvatar(src: string): string {
   return uri;
 }
 
-/** Номер цвета имени автора сообщения в группе (0…6): цвет задан в CSS (--author-0 … --author-6), для светлой и тёмной темы свой */
+/** Номер цвета имени автора сообщения в группе (0…6): цвет задан в CSS (--author-0 … --author-6) */
 export const authorIndex = colorIndex;

@@ -274,17 +274,6 @@
     #dcedff;
 }
 
-:root[data-ink='light']:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper) {
-  --chat-pattern: rgb(160 209 255 / 7%);
-  --glass-bubble-in: #2a4057;
-  --glass-card: var(--glass-bubble-in);
-  --glass-strong: #263b51;
-  background:
-    radial-gradient(ellipse at 0% 40%, #123941, transparent 70%),
-    radial-gradient(ellipse at 100% 100%, #262448, transparent 70%),
-    #102138;
-}
-
 :root:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper)::before {
   content: '';
   position: absolute;
@@ -297,9 +286,6 @@
 }
 
 /* Над градиентом обе панели берут один тон, достаточно светлый и у краёв обоев. */
-:root[data-ink='light']:not([data-bg='custom']) .chat:has(.chat-wallpaper) {
-  --bg-bar: var(--night-field);
-}
 
 :root:not([data-bg='custom']) .chat:has(.chat-wallpaper) {
   --glass-fill-header: var(--bg-bar);
@@ -922,7 +908,7 @@
 
 /* ——— Группы и каналы ——— */
 
-/* Цвета имён авторов: семь оттенков, как в Telegram; на светлом стекле темнее, на тёмном (белый текст приложения) светлее */
+/* Цвета имён авторов: семь оттенков, как в Telegram */
 [data-pm] {
   --author-0: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
   --author-1: color-mix(in srgb, var(--palette-orange) 61%, var(--palette-black));
@@ -931,16 +917,6 @@
   --author-4: color-mix(in srgb, var(--palette-teal) 66%, var(--palette-black));
   --author-5: color-mix(in srgb, var(--palette-blue) 75%, var(--palette-black));
   --author-6: color-mix(in srgb, var(--palette-magenta) 71%, var(--palette-black));
-}
-
-:root[data-ink='light'] [data-pm] {
-  --author-0: var(--palette-mix-salmon);
-  --author-1: var(--palette-mix-apricot);
-  --author-2: var(--palette-mix-lilac-mist);
-  --author-3: var(--palette-mix-pistachio);
-  --author-4: var(--palette-mix-sea-glass);
-  --author-5: var(--palette-mix-ice);
-  --author-6: var(--palette-mix-blossom);
 }
 
 /* В группе у входящих слева место под фото автора; пузырь немного уже, чтобы справа оставался воздух */

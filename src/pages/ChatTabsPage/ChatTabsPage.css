@@ -114,9 +114,6 @@
 .ctabs__lines button { padding-inline: var(--space-1); }
 .ctabs__lines button:last-child { flex: 3; }
 .ctabs__actions button { font: var(--type-button); }
-:root[data-ink="light"] :is(.ctabs__types button[aria-pressed=true], .ctabs__actions button:last-child) {
-  color: var(--night-canvas);
-}
 .ctabs__peer {
   color: var(--text-link);
   font: var(--type-label);

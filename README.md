@@ -48,7 +48,7 @@ python scripts/test-result-storage.py
 | --- | --- |
 | Переписка, история, архив | `test-chat-navigation.py`, `test-chat-case.py`, `test-archive-pull.py` |
 | Ввод и эмодзи | `test-message-input.py`, `test-emoji-packs.py` |
-| Тема, геометрия, панели | `test-night-theme.py`, `test-layout-grid.py`, `test-sheets.py` |
+| Тема, геометрия, панели | `test-layout-grid.py`, `test-sheets.py` |
 | Загрузка и переходы | `test-first-paint.py`, `test-route-history.py`, `test-document-motion.py` |
 | Библиотека и поиск | `test-collection-chips.py`, `test-search-fields.py`, `test-task-search.py` |
 | Настройки и сохранение | `test-section-settings.py`, `test-result-storage.py` |

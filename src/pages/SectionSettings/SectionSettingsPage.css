@@ -12,10 +12,6 @@
   font: var(--type-body);
 }
 
-:root[data-ink='light'] .prefs {
-  --prefs-page: var(--bg-canvas);
-}
-
 .prefs-header {
   display: grid;
   grid-template-columns: var(--size-touch) minmax(0, 1fr) var(--size-touch);
@@ -189,18 +185,6 @@
   border-radius: 50%;
   background: var(--text-link);
 }
-
-.prefs .theme-picker {
-  --sheet-tile: var(--bg-subtle);
-  padding-bottom: var(--card-pad);
-  /* Внешняя рамка выбранной темы занимает 4 px из зазора. */
-  gap: calc(var(--space-2) + var(--space-1));
-}
-
-.prefs .theme-picker button { min-width: 0; font: var(--type-caption); }
-.prefs .theme-picker button[aria-pressed=true] { font-weight: var(--font-weight-semibold); }
-.prefs .theme-picker button > span { display: grid; place-items: center; }
-.prefs .theme-picker i { bottom: var(--space-1); right: var(--space-1); }
 
 .prefs .option-row > svg { color: var(--text-icon); font-size: var(--size-icon-sm); flex: none; }
 

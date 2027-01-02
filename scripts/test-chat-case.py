@@ -6,10 +6,9 @@ from playwright.sync_api import expect, sync_playwright
 from browser_server import serve_dist
 
 
-def check(page, base, theme):
+def check(page, base):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.add_init_script(f"localStorage.setItem('seans-theme', '{theme}')")
     page.goto(base + 'maxim')
     page.set_default_timeout(5000)
 
@@ -256,11 +255,11 @@ def check(page, base, theme):
 if __name__ == '__main__':
     with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
-        for theme, width in [('light', 390), ('night', 320)]:
+        for width in (390, 320):
             p = browser.new_page(viewport={'width': width, 'height': 780}, reduced_motion='reduce', is_mobile=True, has_touch=True)
-            if theme == 'night':
+            if width == 320:
                 p.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
-            check(p, f'http://127.0.0.1:{server.server_port}/#/chat/', theme)
+            check(p, f'http://127.0.0.1:{server.server_port}/#/chat/')
             p.close()
-            print(theme, 'OK')
+            print(width, 'OK')
         browser.close()

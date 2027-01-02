@@ -708,7 +708,7 @@ def check_short_window(page):
 def check_safe_areas(browser, url):
     page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True,
                             is_mobile=True, reduced_motion='reduce')
-    page.add_init_script(KEYBOARD + "localStorage.setItem('seans-theme', 'night');")
+    page.add_init_script(KEYBOARD)
     page.goto(url)
     field = page.get_by_role('textbox', name='Сообщение')
     composer = page.locator('.composer')

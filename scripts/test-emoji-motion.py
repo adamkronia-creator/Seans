@@ -26,10 +26,9 @@ def check_assets():
                 assert data['layers'] and not any('p' in asset for asset in data.get('assets', [])), file
 
 
-def check_motion(browser, url, theme, width):
+def check_motion(browser, url, width):
     page = browser.new_page(viewport={'width': width, 'height': 750}, has_touch=True, is_mobile=True)
     page.set_default_timeout(15000)
-    page.add_init_script(f"localStorage.setItem('seans-theme', '{theme}')")
     requests = []
     page.on('request', lambda request: requests.append(request.url))
     page.goto(url)
@@ -107,8 +106,8 @@ if __name__ == '__main__':
     check_assets()
     with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
-        for theme, width in [('light', 390), ('night', 320)]:
-            check_motion(browser, f'http://127.0.0.1:{server.server_port}/#/chat/favorites', theme, width)
-            print('Проверено воспроизведение и отключение анимации', theme, width, flush=True)
+        for width in (390, 320):
+            check_motion(browser, f'http://127.0.0.1:{server.server_port}/#/chat/favorites', width)
+            print('Проверено воспроизведение и отключение анимации', width, flush=True)
         check_cbt(browser, f'http://127.0.0.1:{server.server_port}/#/chat/favorites')
         browser.close()

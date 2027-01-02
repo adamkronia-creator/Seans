@@ -6,10 +6,10 @@ from playwright.sync_api import expect, sync_playwright
 from browser_server import serve_dist
 
 
-def check_packs(browser, base, theme, width):
+def check_packs(browser, base, width):
     page = browser.new_page(viewport={'width': width, 'height': 750}, has_touch=True, is_mobile=True)
     page.set_default_timeout(15000)
-    page.add_init_script(f"localStorage.setItem('seans-theme', '{theme}'); localStorage.setItem('seans-bg-color', 'white');")
+    page.add_init_script(f"localStorage.setItem('seans-bg-color', 'white');")
     page.add_init_script("""
         const vk = Object.assign(new EventTarget(), { overlaysContent: false, boundingRect: new DOMRect() });
         Object.defineProperty(navigator, 'virtualKeyboard', {value: vk});
@@ -373,7 +373,6 @@ def check_picker(browser, base):
     page = browser.new_page(viewport={'width': 320, 'height': 568}, has_touch=True, is_mobile=True)
     page.set_default_timeout(7000)
     page.add_init_script("""localStorage.setItem('seans-bg-color', 'white');
-        localStorage.setItem('seans-theme', 'night');
         localStorage.setItem('seans-emoji-packs', JSON.stringify({emoji:['session','clovlets','cbt'],
           favorites:['🦊\\u{E0100}','💭\\u{E010D}']}));
         const vk = Object.assign(new EventTarget(), {overlaysContent:false, boundingRect:new DOMRect()});
@@ -588,9 +587,9 @@ def check_interactions(browser, base):
 if __name__ == '__main__':
     with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
-        for theme, width in [('light', 390), ('night', 320)]:
-            check_packs(browser, f'http://127.0.0.1:{server.server_port}/#/', theme, width)
-            print('Проверены эмодзи', theme, width, flush=True)
+        for width in (390, 320):
+            check_packs(browser, f'http://127.0.0.1:{server.server_port}/#/', width)
+            print('Проверены эмодзи', width, flush=True)
         base = f'http://127.0.0.1:{server.server_port}/#/'
         check_editing(browser, base, True)
         check_editing(browser, base, False)

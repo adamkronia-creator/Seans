@@ -1,6 +1,3 @@
-import Eye from '../../assets/icons/solar/eye.svg?react';
-import Chart from '../../assets/icons/solar/chart-2.svg?react';
-import Conclusion from '../../assets/icons/solar/clipboard-text.svg?react';
 import { moveToPanel } from './DocumentMotion';
 import { isWhiteBackground } from '../../utils/appearance';
 import { MaterialLinks } from './SettingsPanels';
@@ -571,9 +568,9 @@ export function TestConclusion({ data, form, previous, onOpenBlank, clientView, 
   );
 
   if (!report) return <>{overview}{charts}{details}</>;
-  const sections: FeedSection[] = [['Обзор', Eye, overview]];
-  if (data.summary || data.blocks?.length || data.overview) sections.push(['Шкалы', Chart, charts]);
-  sections.push(['Заключение', Conclusion, details]);
+  const sections: FeedSection[] = [['Обзор', overview]];
+  if (data.summary || data.blocks?.length || data.overview) sections.push(['Шкалы', charts]);
+  sections.push(['Заключение', details]);
   return (
     <div ref={reportRoot} className="test-report">
       <TestFeed {...report} phase={report.result ? 'Заключение' : 'Пример заключения'} sections={sections} />

@@ -1,7 +1,6 @@
 import { colorPixels } from './color';
 import dawn from '../assets/bg-default.webp';
 
-const K_THEME = 'seans-theme';
 const K_COLOR = 'seans-bg-color';
 const K_IMAGE = 'seans-bg-image';
 const K_BLUR = 'seans-blur';
@@ -81,10 +80,6 @@ async function topColor(): Promise<string | null> {
 
 async function syncChrome(revision: number) {
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (root().dataset.ink === 'light') {
-    meta?.setAttribute('content', '#182537');
-    return;
-  }
   meta?.setAttribute('content', '#FFFFFF');
   if (isWhiteBackground()) return;
   try {
@@ -96,30 +91,6 @@ async function syncChrome(revision: number) {
 }
 
 let backgroundRevision = 0;
-
-export type Theme = 'light' | 'night' | 'system';
-let theme: Theme = 'light';
-export const getTheme = () => theme;
-const listeners = new Set<() => void>();
-export function subscribeTheme(listener: () => void) {
-  listeners.add(listener);
-  return () => { listeners.delete(listener); };
-}
-
-function applyTheme(mode: string | null) {
-  theme = mode === 'system' || mode === 'night' ? mode : 'light';
-  const night = theme === 'night' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  // data-ink обозначает цвет текста. При смене темы сохраняем обои и вариант вёрстки.
-  root().dataset.ink = night ? 'light' : 'dark';
-  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', night ? 'only dark' : 'only light');
-  void syncChrome(++backgroundRevision);
-  listeners.forEach(listener => listener());
-}
-
-export function selectTheme(mode: Theme) {
-  set(K_THEME, mode);
-  applyTheme(mode);
-}
 
 export function setBlur(px: number) {
   const v = Math.max(0, Math.min(60, Math.round(px)));
@@ -219,14 +190,8 @@ export function resetBackground() {
   void syncChrome(++backgroundRevision);
 }
 
-/** Запуск: применяет сохранённые настройки темы и фона */
+/** Запуск: применяет сохранённые настройки фона */
 export function initAppearance() {
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if (theme === 'system') applyTheme(theme);
-  });
-  window.addEventListener('storage', event => {
-    if (event.key === K_THEME || event.key === null) applyTheme(get(K_THEME));
-  });
   // Фон по умолчанию сменился (портрет, размытие 60): один раз сбрасываем прежние локальные настройки; список своих фонов остаётся
   if (get(K_RESET) !== '1') {
     set(K_IMAGE, null);
@@ -241,5 +206,5 @@ export function initAppearance() {
     const image = get(K_IMAGE);
     if (image) show(image);
   }
-  applyTheme(get(K_THEME));
+  void syncChrome(++backgroundRevision);
 }

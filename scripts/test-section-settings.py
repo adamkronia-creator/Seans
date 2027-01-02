@@ -6,7 +6,7 @@ from playwright.sync_api import expect, sync_playwright
 from browser_server import serve_dist
 
 
-def check(page, base, night):
+def check(page, base, white):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     top = page.locator('.screen[data-layer=top]')
@@ -16,7 +16,7 @@ def check(page, base, night):
     menu = prefs.get_by_role('button', name='Меню настроек')
     reset = prefs.get_by_role('menuitem', name='Сбросить')
     headings = {'tests': 'Настройка диагностики', 'tasks': 'Настройка практики', 'chats': 'Настройка чатов'}
-    if night:
+    if white:
         page.add_init_script("if (location.protocol === 'http:') localStorage.setItem('seans-bg-color', 'white')")
 
     def visit(path):
@@ -106,8 +106,7 @@ def check(page, base, night):
     page.reload()
     expect(active.locator('.lib-card[data-item]').first).to_have_attribute('data-item', 'smol')
     settings('tests')
-    if night:
-        prefs.get_by_role('button', name='Ночная').click()
+    expect(prefs.get_by_role('group', name='Тема приложения')).to_have_count(0)
     prefs.locator('.prefs-body').evaluate('el => el.scrollTop = 0')
     start = slider.bounding_box()['y']
     slider.press('End')
@@ -137,8 +136,8 @@ def check(page, base, night):
     expect(listing.locator('.lib-card').first).to_have_attribute('data-item', 'smol')
     visit('tests/gad7')
     expect(top.locator('[data-feed-part] p').first).to_have_css('font-size', '22px')
-    expect(top.locator('.test-feed__links')).to_be_visible()
-    assert top.locator('.test-feed__links').evaluate('el => el.scrollWidth <= el.clientWidth')
+    expect(top.locator('.test-feed__page [data-feed-part]')).to_have_count(3)
+    expect(top.locator('.test-feed__page nav')).to_have_count(0)
 
     visit('tasks/')
     expect(active.locator('.catalog-cards').first).to_be_visible()
@@ -190,7 +189,7 @@ def check(page, base, night):
     expect(top.locator('.composer__input').first).to_have_css('font-size', '17px')
     expect(top.locator('.bubble').first).to_have_css('line-height', '24px')
 
-    # Изменения в другой вкладке применяются сразу. Сброс не затрагивает другие разделы и общую тему.
+    # Изменения в другой вкладке применяются сразу. Сброс не затрагивает другие разделы.
     other = page.context.new_page()
     other.goto(base + 'settings/chats')
     other.get_by_role('slider').press('Home')
@@ -206,7 +205,7 @@ def check(page, base, night):
     expect(prefs.locator('.prefs-list-sample .avatar')).to_have_css('width', '56px')
     prefs.get_by_role('button', name='Плитка', exact=True).click()
     expect(columns.get_by_role('button', name='3')).to_have_attribute('aria-pressed', 'true')
-    expect(page.locator('html')).to_have_attribute('data-ink', 'light' if night else 'dark')
+    expect(page.locator('meta[name=color-scheme]')).to_have_attribute('content', 'only light')
     back()
     expect(page).to_have_url(base + 'tests/')
     check_tiles(3)
@@ -241,11 +240,11 @@ def check(page, base, night):
 if __name__ == '__main__':
     with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
-        for width, night in ((320, True), (390, False)):
+        for width, white in ((320, True), (390, False)):
             context = browser.new_context(viewport={'width': width, 'height': 720}, reduced_motion='reduce')
             page = context.new_page()
             page.set_default_timeout(5000)
-            check(page, f'http://127.0.0.1:{server.server_port}/#/', night)
+            check(page, f'http://127.0.0.1:{server.server_port}/#/', white)
             context.close()
         browser.close()
         print('OK — вид каталогов, размер текста, приватность чатов и независимый сброс настроек')

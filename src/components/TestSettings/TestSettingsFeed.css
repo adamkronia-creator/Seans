@@ -1,6 +1,5 @@
 .test-feed {
   --feed-bar: calc(var(--safe-top) + var(--size-bar));
-  --feed-index: calc(var(--controls-gap) + var(--size-touch));
   position: relative;
   min-height: 0;
   display: flex;
@@ -13,7 +12,7 @@
   position: relative;
   gap: 0;
   padding: 0 0 var(--feed-bottom);
-  scroll-padding-block: calc(var(--feed-bar) + var(--feed-index)) var(--feed-bottom);
+  scroll-padding-block: var(--feed-bar) var(--feed-bottom);
 }
 
 [data-pm] :is(.test-settings--sent, .result-document) .test-feed__page {
@@ -90,28 +89,9 @@
 
 .test-feed__intro {
   padding-top: var(--feed-bar);
-  padding-bottom: calc(var(--space-4) - var(--controls-gap));
-}
-
-.test-feed[data-single] {
-  --feed-index: 0px;
-}
-
-.test-feed[data-single] .test-feed__intro {
   padding-bottom: 0;
 }
 
-.test-feed__links {
-  position: sticky;
-  top: var(--feed-bar);
-  z-index: 2;
-  flex: none;
-  width: min(100%, var(--document-width));
-  margin-inline: auto;
-  padding: var(--controls-gap) var(--chip-capsule-inset) 0;
-}
-
-/* Метки и указатели внутри отчёта всегда остаются под закреплённой навигацией. */
 .test-report .test-feed [data-feed-part] {
   isolation: isolate;
 }
@@ -123,9 +103,9 @@
   padding-top: var(--prose-section);
 }
 
-/* Даже короткий последний раздел можно прокрутить до строки чипсов. */
+/* Даже короткий последний раздел можно прокрутить до заголовка. */
 .test-feed [data-feed-part]:last-child {
-  min-height: calc(100% - var(--feed-bar) - var(--feed-index) - var(--feed-lead, 0px));
+  min-height: calc(100% - var(--feed-bar) - var(--feed-lead, 0px));
   align-content: start;
 }
 
@@ -334,7 +314,7 @@
   font: var(--type-body);
 }
 
-/* Полупрозрачную заливку кладём на белый фон ответа и в тёмной теме. */
+/* Полупрозрачную заливку кладём на белый фон ответа. */
 .test-document :is(.tf-entry-panel--state, .assessment-question) .blank-answer:has(.blank-answer__input:checked) {
   background: color-mix(in srgb, var(--action-primary) 12%, var(--palette-white));
 }

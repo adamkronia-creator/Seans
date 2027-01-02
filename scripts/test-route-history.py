@@ -80,7 +80,7 @@ def check(page, base, reduced):
                 assert after - before == (0 if reduced else 1), (before, after, reduced)
 
         for index, name in [(0, 'blank'), (1, panel)]:
-            top.locator('.test-feed__links .chip').last.click()
+            top.locator('[data-feed-part]').last.scroll_into_view_if_needed()
             top.locator('.test-materials').first.locator('button').nth(index).click()
             page.wait_for_function('v=>history.state.panel?.view===v', arg=name)
             ready()

@@ -22,7 +22,6 @@ import './styles/white-theme.css';
 import './styles/navigation.css';
 import './styles/chips.css';
 import './styles/startup.css';
-import './styles/night-theme.css';
 import './styles/reading-size.css';
 import './styles/list-rows.css';
 import { initSectionSettings } from './data/sectionSettings';
