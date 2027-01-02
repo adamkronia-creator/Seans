@@ -46,9 +46,9 @@
 .tabbar__create,
 .composer-wrap--dock .composer > .composer__round:is(.composer__mic, .composer__round--send),
 .switch--on {
-  box-shadow:
+  box-shadow: var(--material-switch-shadow,
     0 6px 16px color-mix(in srgb, var(--accent-gradient-to) 26%, transparent),
-    0 2px 5px color-mix(in srgb, var(--accent-gradient-from) 12%, transparent);
+    0 2px 5px color-mix(in srgb, var(--accent-gradient-from) 12%, transparent));
 }
 
 /* Действия внутри строк. Область касания выступает за заливку на 8 px. */

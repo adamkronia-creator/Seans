@@ -358,11 +358,3 @@
   --row-start: #ff93ce;
   --row-end: #db2789;
 }
-
-:root[data-ink='light'] [data-pm] .test-document .task-settings__panel .ts-row__icon[data-icon] {
-  --glow-strength: 0%;
-}
-
-:root[data-ink='light'] [data-pm] .test-document .switch--on {
-  box-shadow: none;
-}

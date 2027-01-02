@@ -258,7 +258,3 @@
 :root [data-pm] .test-feed__bar .avatar__img--empty {
   background: #79baff;
 }
-
-:root[data-ink='light'] [data-pm] .nav-row:is(.test-feed__bar, .chat__top) {
-  background: var(--night-field);
-}

@@ -289,6 +289,18 @@ html {
   --glass-strong: #263b51;
 }
 
+:root[data-ink='light'] [data-pm] .test-document,
+:root[data-ink='light'] [data-pm] .sheet--bare .tp__phone.test-document {
+  --material-switch-shadow: none;
+  --panel-accent: #7fc3ff;
+  --panel-divider: var(--night-canvas);
+}
+
+:root[data-ink='light'] [data-pm] .test-document .task-settings__panel .ts-row__icon[data-icon] {
+  --glow-strength: 0%;
+}
+
+:root[data-ink='light'] [data-pm] .nav-row.test-feed__bar,
 :root[data-ink='light'] .chat:has(.chat-wallpaper) {
   --bg-bar: var(--night-field);
 }

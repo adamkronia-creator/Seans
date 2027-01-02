@@ -304,12 +304,6 @@
   line-height: var(--line-height-xs);
 }
 
-:root[data-ink='light'] [data-pm] .test-document,
-:root[data-ink='light'] [data-pm] .sheet--bare .tp__phone.test-document {
-  --panel-accent: #7fc3ff;
-  --panel-divider: var(--night-canvas);
-}
-
 [data-pm] .test-document .completion[data-diary] > .tf-entry-panel__body {
   padding-top: var(--space-4);
 }
