@@ -130,7 +130,7 @@ function ChatActivityList({ empty, items, renderCard }: {
 
   return (
     <div className="chat-tests chat-tests--catalog">
-      <div ref={statuses} className="screen-header__chips chat-tests__filters" role="group" aria-label={isTest ? 'Статусы опросников' : 'Статусы заданий'} data-hscroll>
+      <div ref={statuses} className="screen-header__chips chat-tests__filters" role="group" aria-label={isTest ? 'Статусы тестов' : 'Статусы заданий'} data-hscroll>
         <span className="chips-pill" aria-hidden="true" />
         {sections.map(({ status, items, title }, position) => (
           <Chip key={status} follow paint={chipGreen} active={index === position} count={items.length} onClick={() => setFilter(status)}>{title}</Chip>
@@ -150,7 +150,7 @@ interface TabProps {
   onRemind?: (items: PsyTest[]) => void;
 }
 
-/** Вкладка «Опросники» в открытом чате: отправленный тест открывает его настройку, пройденный — результат клиента */
+/** Вкладка «Тесты» в открытом чате: отправленный тест открывает его настройку, пройденный — результат клиента */
 export function ChatTests({
   hasData,
   onCardMenu,
@@ -196,7 +196,7 @@ export function ChatTests({
   );
 }
 
-/** Вкладка «Опросники» в чате «Избранное»: тесты, которые психолог прошёл сам, новые сверху */
+/** Вкладка «Тесты» в чате «Избранное»: тесты, которые психолог прошёл сам, новые сверху */
 export function SelfTests({ onOpen }: { onOpen: (resultId: string) => void }) {
   const results = useSelfResults();
   const items = results.flatMap<PsyTest>((r) => {
@@ -273,7 +273,7 @@ export function ChatTasks({
   return (
     <ChatActivityList
       items={[...assignments.map(({ item }) => item), ...legacy]}
-      empty={{ kind: 'task', title: 'Заданий пока нет', text: 'Отправьте задание из раздела «Задания» — оно появится здесь.' }}
+      empty={{ kind: 'task', title: 'Заданий пока нет', text: 'Отправьте задание из раздела «Практика» — оно появится здесь.' }}
       renderCard={(item) => {
         const assignment = assignments.find((entry) => entry.item.id === item.id);
         if (assignment) return <AssignmentCard key={item.id} entry={assignment} chatId={chatId} />;

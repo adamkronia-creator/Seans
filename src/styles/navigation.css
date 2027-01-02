@@ -8,7 +8,7 @@
 :root.light [data-pm] .nav-row {
   --side: var(--size-touch);
   /* Как в библиотеке, центр крайней кнопки в 28 px от края. */
-  --nav-padding: var(--space-6);
+  --nav-padding: var(--space-1);
   --action-inset: calc(var(--space-1) - var(--nav-padding));
   display: grid;
   grid-template-columns: var(--side) minmax(0, 1fr) var(--side);

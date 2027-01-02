@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { reducedMotion } from '../../utils/swipe';
 import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
 import { Illustration } from '../../components/EmptyState/ChatEmpty';
-import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import { FormPanel } from '../../components/TestSettings/FormPanel';
 import '../../components/TestSettings/TaskHeader.css';
 import '../../components/TestSettings/TaskSettings.css';
@@ -19,7 +18,6 @@ export function FolderDone() {
 export function CollectionHeader({ title }: { title: string }) {
   return (
     <>
-      <TestWallpaper />
       <header className="collection-header task-pass-header">
         <div className="nav-row task-pass-header__row">
           <button type="button" className="task-pass-header__action task-header-disc task-header-disc--start"

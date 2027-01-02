@@ -417,7 +417,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
     syncCatalogScroll(page);
   };
   const shown = dragIndex ?? index;
-  // Соседние разделы нижней панели («Задания», «Диагностика», «Диалоги»): с последнего чипса влево — в следующий, с первого вправо — в
+  // Соседние разделы нижней панели («Практика», «Диагностика», «Чаты»): с последнего чипса влево — в следующий, с первого вправо — в
   // предыдущий (перед заданиями раздела нет). По списку это делает пейджер, по самим чипсам — жесты ниже
   const nextTab = kind === 'task' ? 'tests' : 'messages';
   const prevTab = kind === 'test' ? 'tasks' : null;
@@ -672,7 +672,7 @@ export function LibraryPage({ kind, title, searchPlaceholder, items, favorites, 
         chipsHost={chipsHost}
         heading={searching ? 'Поиск' : title}
         scope={scope}
-        chipsLabel={kind === 'task' ? 'Подборки заданий' : 'Подборки тестов'}
+        chipsLabel={kind === 'task' ? 'Сборники заданий' : 'Сборники тестов'}
         chipsRef={catalogChips}
         inlineSearch={
           <div ref={catalogSearch} className={!searching ? 'floating-search' : 'catalog-search floating-search'} {...({ inert: searchCollapsed && !searching ? '' : undefined } as object)}>

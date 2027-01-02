@@ -124,7 +124,7 @@ export function GroupInfoPage({ chatId }: { chatId: string }) {
           <div ref={actionsRef} className="ct__actions" role="group" aria-label="Действия" style={{ '--tiles': tiles.length } as CSSProperties}>
             {tiles.map((t) => (
               <button key={t.key} type="button" className="ct__action" data-tile={t.key} aria-pressed={t.pressed} onClick={t.onClick}>
-                {t.icon}
+                <span className="ct__action-icon" aria-hidden="true">{t.icon}</span>
                 {t.label}
               </button>
             ))}

@@ -2,9 +2,7 @@
   content: none;
 }
 
-.collection-page .test-wallpaper:empty::after {
-  opacity: .06;
-}
+[data-pm] .fp.collection-page { background: var(--bg-canvas); }
 
 .collection-header {
   flex: none;

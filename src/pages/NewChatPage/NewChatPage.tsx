@@ -4,7 +4,6 @@ import { Avatar } from '../../components/Avatar/Avatar';
 import { ChatItemCheck } from '../../components/ChatItem/ChatItem';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { useTabAction } from '../../components/TabBar/useTabAction';
-import { StepButtons } from '../../components/TestSettings/SettingsActions';
 import { Collapse } from '../../components/Collapse/Collapse';
 import { useListMotion } from '../../utils/listMotion';
 import { reducedMotion } from '../../utils/swipe';
@@ -13,7 +12,6 @@ import { Chip } from '../../components/Chip/Chip';
 import { chipGreen } from '../../components/Chip/collectionPaint';
 import { useTabVisibility } from '../../utils/floatingRow';
 import { useChipPill } from '../../utils/useChipPill';
-import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import '../../components/TestSettings/TestDocument.css';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Frame, FrameLineField } from '../../components/Frame/Frame';
@@ -72,23 +70,22 @@ function NewPage({ final, onAddContact, ...props }: NewPageProps) {
   const { footer, ...page } = props;
   return (
     <>
-      <SubPage {...page} className={`new-chat test-document${footer ? ' new-chat--step' : ''}`} backdrop={<TestWallpaper />} />
-      {(footer || onAddContact) && <NewControls onAddContact={onAddContact} footer={footer} final={final} onBack={page.onBack} />}
+      <SubPage {...page} className="new-chat test-document" />
+      {(footer || onAddContact) && <NewControls onAddContact={onAddContact} footer={footer} final={final} />}
     </>
   );
 }
 
-/** Нижняя панель остаётся на месте, меняются только центральное действие и кнопки шага. */
-function NewControls({ footer, final, onBack, onAddContact }: Pick<NewPageProps, 'footer' | 'final' | 'onBack' | 'onAddContact'>) {
+/** Нижняя панель остаётся на месте, шаг продолжается центральной кнопкой. */
+function NewControls({ footer, final, onAddContact }: Pick<NewPageProps, 'footer' | 'final' | 'onAddContact'>) {
   useTabAction({
     icon: !footer ? 'add-contact' : final ? 'done' : 'next',
     label: footer?.label ?? 'Добавить контакт',
+    showLabel: Boolean(footer),
     disabled: Boolean(footer?.disabled),
     onClick: footer?.onClick ?? onAddContact,
   });
-  return footer ? (
-    <StepButtons floating label={footer.label} onNext={footer.onClick} onBack={onBack} disabled={footer.disabled} last={final} />
-  ) : null;
+  return null;
 }
 
 /** Та же разметка и отметка выбора, что в «Диалогах». Вместо последнего сообщения — статус контакта. */

@@ -44,7 +44,7 @@
 /* Оформление карточек на однотонном фоне. */
 :root.light [data-pm] .new-chat {
   &::before { content: none; }
-  .test-wallpaper:empty::after { opacity: .07; }
+  background: var(--bg-canvas);
 
   .fp__scroll {
     width: min(100%, var(--document-width));
@@ -56,25 +56,13 @@
     gap: 0;
     background: var(--bg-raised);
   }
-
-  .fp__heading {
-    min-height: 0;
-    padding: var(--prose-inset) var(--prose-inset) var(--space-1);
-    color: var(--text-primary);
-    font: var(--type-headline);
-  }
 }
 
-/* Нижняя навигация и кнопки шага не зависят от выбранного фона. */
+/* Нижняя панель содержит основное действие текущего шага. */
 [data-pm] .new-chat {
   &.gu-page--bare .fp__scroll {
     padding-bottom: var(--scroll-bottom-tabbar);
     scroll-padding-block: var(--header-h) var(--scroll-bottom-tabbar);
-  }
-
-  &.new-chat--step:not([data-emoji]) .fp__scroll {
-    padding-bottom: var(--scroll-bottom-floating);
-    scroll-padding-bottom: var(--scroll-bottom-floating);
   }
 
   &[data-emoji] {
@@ -87,7 +75,6 @@
   }
 
   --toast-bottom: var(--scroll-bottom-tabbar);
-  &.new-chat--step { --toast-bottom: var(--scroll-bottom-floating); }
 
   .story-compose__canvas {
     display: flex;
@@ -209,7 +196,6 @@
 
   .fp__input, .gu-prefix { font: var(--type-body); }
   .fp__input-row { padding-inline: var(--prose-inset); }
-  .fp__field:focus-within .fp__heading { color: var(--action-primary); }
   .fp__card:has(.fp__field:focus-within) { border-color: var(--action-primary); }
 
   .gu-status--ok { color: var(--picked-ink); }
@@ -264,18 +250,13 @@
 
 /* В мастере справа нет действий. Освобождаем место под длинные заголовки. */
 @media (max-width: 375px) {
-  :root.light [data-pm] .new-chat .nav-row {
-    --side: var(--space-8);
-  }
-
   :root.light [data-pm] .new-chat .nav-row h1 {
     font: var(--type-headline);
   }
 }
 
 /* Панель эмодзи занимает то же место, что клавиатура. */
-.screen:has(.new-chat[data-emoji]) .tabbar,
-.new-chat[data-emoji] + .settings-actions {
+.screen:has(.new-chat[data-emoji]) .tabbar {
   display: none;
 }
 

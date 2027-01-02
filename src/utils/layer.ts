@@ -6,6 +6,7 @@ import { createContext, useContext } from 'react';
  */
 
 export interface TabAction {
+  showLabel?: boolean;
   icon: 'send' | 'play' | 'next' | 'bowl' | 'done' | 'filter' | 'close' | 'add-contact'
     | 'add-info' | 'write-post' | 'write-article' | 'add-photo';
   /** В поиске и окнах отправки и фильтров вкладки переезжают в нижнюю часть активного окна. */

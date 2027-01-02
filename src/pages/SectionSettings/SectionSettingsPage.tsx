@@ -67,7 +67,7 @@ function CatalogSample({ scope, prefs }: CatalogProps) {
 function CatalogOptions({ scope, prefs }: CatalogProps) {
   if (prefs.layout === 'feed') return null;
   const tiles = prefs.layout === 'tiles';
-  const title = tiles ? 'Количество рядов' : 'Размер иконки';
+  const title = tiles ? 'Плиток в ряду' : 'Размер иконки';
   const example = scope === 'tests' ? LIBRARY[0] : TASK_LIBRARY[0];
   return (
     <section className="prefs-card">

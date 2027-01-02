@@ -271,11 +271,11 @@ def check_client_activity(browser, base):
     page.goto(base + 'chat/maxim')
     expect(top.locator('.chat__messages')).to_be_visible()
     for label, region in [('Задания', 'Статусы заданий'), ('История', 'Фильтр событий'),
-                          ('Опросники', 'Статусы опросников')]:
+                          ('Тесты', 'Статусы тестов')]:
         top.get_by_role('button', name='Меню чата', exact=True).tap()
         top.get_by_role('menu').get_by_text(label, exact=True).tap()
         expect(top.get_by_role('group', name=region)).to_be_visible()
-    top.get_by_role('group', name='Статусы опросников').get_by_text('Завершены', exact=True).tap()
+    top.get_by_role('group', name='Статусы тестов').get_by_text('Завершены', exact=True).tap()
     card = top.locator('.chat-activity-card[data-kind=test]').filter(has_text='21.09.2026').first
     expect(card.locator('.chat-activity-card__scales')).to_be_visible()
     card.locator('.test-card').tap()

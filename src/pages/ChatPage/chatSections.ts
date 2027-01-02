@@ -5,7 +5,7 @@ import type { StandardTab } from '../../data/chatTabs';
 /** Названия вкладок чата */
 export const SECTION_LABEL: Record<StandardTab, string> = {
   messages: 'Диалог',
-  tests: 'Опросники',
+  tests: 'Тесты',
   tasks: 'Задания',
   notes: 'Заметки',
   info: 'Сведения',

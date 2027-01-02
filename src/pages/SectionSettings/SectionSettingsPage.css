@@ -66,8 +66,8 @@
   justify-content: space-between;
   padding-top: var(--card-pad);
   margin-bottom: var(--card-pad);
-  font: var(--type-list-title);
-  color: var(--text-link);
+  font: var(--type-headline);
+  color: var(--text-primary);
 }
 
 .prefs-card output { color: var(--text-link); font: var(--type-label); font-variant-numeric: tabular-nums; }

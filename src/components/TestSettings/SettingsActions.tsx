@@ -54,13 +54,13 @@ export function PassActions({ label, onNext, onBack, disabled = false, last, pro
   return onBack ? <StepButtons label={nextText} ariaLabel={last ? label : undefined} onNext={onNext} onBack={onBack} disabled={disabled} last={last} /> : null;
 }
 
-type StepButtonsProps = Pick<PassActionsProps, 'label' | 'onNext' | 'onBack' | 'disabled' | 'last'> & { ariaLabel?: string; floating?: boolean };
+type StepButtonsProps = Pick<PassActionsProps, 'label' | 'onNext' | 'onBack' | 'disabled' | 'last'> & { ariaLabel?: string };
 
-export function StepButtons({ label, onNext, onBack, disabled, last, ariaLabel, floating }: StepButtonsProps) {
+function StepButtons({ label, onNext, onBack, disabled, last, ariaLabel }: StepButtonsProps) {
   const row = useRef<HTMLDivElement>(null);
   useExitAnimation(row, 'parent');
   return (
-    <div className={floating ? 'settings-actions settings-actions--floating' : 'settings-actions'} ref={row}>
+    <div className="settings-actions" ref={row}>
       <button type="button" onClick={onBack}><Left aria-hidden="true" />Назад</button>
       <button type="button" onClick={onNext} disabled={disabled} aria-label={ariaLabel}>
         <span key={label} className="step-action-label">{label}</span>

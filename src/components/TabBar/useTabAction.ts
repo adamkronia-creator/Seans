@@ -6,15 +6,15 @@ export function useTabAction(action: TabAction) {
   const { setAction } = useLayer();
   const latest = useRef(action);
   useLayoutEffect(() => { latest.current = action; });
-  const { icon, label, disabled, host, progress } = action;
+  const { icon, label, disabled, host, progress, showLabel } = action;
   useLayoutEffect(() => {
-    setAction?.({ icon, label, disabled, host, progress,
+    setAction?.({ icon, label, disabled, host, progress, showLabel,
       onClick: () => latest.current.onClick?.(),
       deferLeave: leave => latest.current.deferLeave?.(leave) ?? false,
       onLeave: () => latest.current.onLeave?.(),
     });
     return () => setAction?.(undefined);
-  }, [setAction, icon, label, disabled, host, progress]);
+  }, [setAction, icon, label, disabled, host, progress, showLabel]);
 }
 
 // Только активная вкладка пейджера управляет кнопкой, соседние остаются смонтированными.

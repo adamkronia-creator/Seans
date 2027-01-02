@@ -1,4 +1,5 @@
-/* Своя страница и редактор используют те же обои и колонку, что и карточка контакта. */
+/* В редакторе используем нейтральный фон, на странице профиля сохраняем обои. */
+:root.light [data-pm] .pe.profile-light { background: var(--bg-canvas); }
 :root.light [data-pm] .profile-light {
   &::before { content: none; }
   .test-wallpaper:empty::after { opacity: .07; }

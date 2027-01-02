@@ -23,7 +23,6 @@ import {
 import { clearWantedEdit, wantedEdit } from '../../data/profileIntent';
 import { goBack } from '../../router';
 import { useSwipeBack } from '../../utils/tabNav';
-import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import { basicFields, type BasicField } from './basicFields';
 import { ProfilePortrait } from './ProfilePortrait';
 import './ProfileEdit.css';
@@ -276,7 +275,6 @@ export function ProfileEditPage() {
 
   return (
     <section ref={root} className={'pe profile-light test-document'}>
-      {<TestWallpaper />}
       <header className="nav-row pe__header">
         <button type="button" className="pe__back" aria-label="Назад" onClick={() => goBack('/')}>
           <IconBack />

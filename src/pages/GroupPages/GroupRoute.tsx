@@ -4,7 +4,7 @@ import { can, canChangeInfo, canInvite, isMember, myRole, useGroup, type GroupIn
 import { goBack } from '../../router';
 import { GroupInfoPage } from './GroupInfoPage';
 import { GroupAddMembersPage, GroupAdminPickPage, GroupAdminRightsPage, GroupAdminsPage, GroupMembersPage } from './GroupPeoplePages';
-import { GroupBannedPage, GroupLogPage, GroupManagePage, GroupPermsPage, GroupReactionsPage, GroupRequestsPage, GroupTypePage } from './GroupManagePages';
+import { GroupBannedPage, GroupDetailsPage, GroupLogPage, GroupManagePage, GroupPermsPage, GroupReactionsPage, GroupRequestsPage, GroupTypePage } from './GroupManagePages';
 import { GroupLinkEditPage, GroupLinkPage, GroupLinksPage } from './GroupLinkPages';
 import { gPath } from './shared';
 
@@ -13,7 +13,7 @@ import { gPath } from './shared';
  * (владелец, администратор с нужным правом или обычный участник там, где это разрешено); иначе страница объясняет, что доступа нет.
  */
 
-/** Разделы адреса: edit, type, links, link/<id>, link/new, link/<id>/edit, members, add, admins, admin/<id>, admin/new, perms, banned, requests, log, reactions */
+/** Разделы адреса: edit, details, type, links, link/<id>, link/new, link/<id>/edit, members, add, admins, admin/<id>, admin/new, perms, banned, requests, log, reactions */
 export function groupSubOf(path: string): { chatId: string; sub: string } | null {
   const m = path.match(/^\/chat\/([^/]+)\/g(?:\/(.+?))?\/?$/);
   return m ? { chatId: m[1], sub: m[2] ?? '' } : null;
@@ -37,6 +37,8 @@ function groupAllowed(sub: string, g: GroupInfo): boolean {
   switch (sub.split('/')[0]) {
     case '':
       return true;
+    case 'details':
+      return canChangeInfo(g);
     case 'edit':
       return staff || canChangeInfo(g);
     case 'type':
@@ -84,6 +86,8 @@ export function GroupScreen({ chatId, sub }: { chatId: string; sub: string }) {
   switch (head) {
     case '':
       return <GroupInfoPage chatId={chatId} />;
+    case 'details':
+      return <GroupDetailsPage chatId={chatId} info={info} />;
     case 'edit':
       return <GroupManagePage chatId={chatId} />;
     case 'type':

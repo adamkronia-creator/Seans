@@ -150,14 +150,6 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
   const title = view === 'album' ? (album?.name ?? 'Альбом') : 'Фото и альбомы';
   const grid = (
     <ul className="ph__grid">
-      {view === 'photos' && !selecting && (
-        <li>
-          <button type="button" className="ph__tile ph__tile--add" onClick={() => input.current?.click()}>
-            <IconCamera />
-            <span>Загрузить</span>
-          </button>
-        </li>
-      )}
       {view !== 'album' &&
         Array.from({ length: uploading }, (_, i) => (
           <li key={`wait-${i}`}>
@@ -198,15 +190,21 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
           <span>Добавьте фото в альбом</span>
         </button>
       );
+  } else if (view === 'albums' && !albums.length) {
+    body = (
+      <button type="button" className="ph__empty" onClick={() => setSheet('new')}>
+        <IconPlusLine /><span>Новый альбом</span>
+      </button>
+    );
+  } else if (view === 'photos' && !photoList.length && !uploading) {
+    body = (
+      <button type="button" className="ph__empty" onClick={() => input.current?.click()}>
+        <IconCamera /><span>Загрузить фото</span>
+      </button>
+    );
   } else if (view === 'albums') {
     body = (
       <ul className="ph__albums">
-        <li>
-          <button type="button" className="ph__album ph__collection-add" onClick={() => setSheet('new')}>
-            <span className="ph__album-cover"><IconPlusLine /></span>
-            <span className="ph__collection-caption">Новый альбом</span>
-          </button>
-        </li>
         {albums.map((a) => (
           <li key={a.id}>
             <button type="button" className="ph__album" onClick={() => navigate(`/profile/photos/album/${a.id}`)}>
@@ -267,7 +265,8 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
     </header>
   );
 
-  const fab = !selecting && (view !== 'album' || album) && (
+  const hasItems = view === 'albums' ? albums.length > 0 : photoList.length > 0;
+  const fab = !selecting && hasItems && (view !== 'album' || album) && (
     <button
       type="button"
       className="ph__fab"

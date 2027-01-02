@@ -66,7 +66,7 @@ export function StoryArchive({ folderId, gallery }: { folderId?: string; gallery
     </header>
   );
 
-  const fab = (!folderId || folder) && (
+  const fab = shown.length > 0 && (!folderId || folder) && (
     <button
       type="button"
       className="ph__fab"

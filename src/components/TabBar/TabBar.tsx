@@ -29,7 +29,7 @@ import '../TestSettings/SettingsActions.css';
 export type TabId = 'messages' | 'tests' | 'tasks' | 'profile';
 
 const ITEMS = [
-  { id: 'tasks', label: 'Задания', icon: fire },
+  { id: 'tasks', label: 'Практика', icon: fire },
   { id: 'tests', label: 'Диагностика', icon: documentText },
   { id: 'create', label: 'Добавить или создать' },
   { id: 'messages', label: 'Чаты', icon: chat },
@@ -72,6 +72,7 @@ export function TabBar({ active, onChange }: TabBarProps) {
   const { action } = useLayer();
 
   const symbol = action?.icon ?? 'plus';
+  const showLabel = action?.showLabel || symbol === 'send';
   const Icon = symbol === 'next' || symbol === 'bowl' || (symbol === 'done' && action?.progress !== undefined)
     ? null
     : {
@@ -79,8 +80,8 @@ export function TabBar({ active, onChange }: TabBarProps) {
       'add-info': PenNewSquare, 'write-post': DocumentAdd, 'write-article': DocumentText, 'add-photo': GalleryAdd,
     }[symbol];
   // Стрелка, заполнение чаши и галочка прохождения уже переходят друг в друга внутри PassSymbol.
-  const glyph = Icon ? symbol : 'pass';
-  const content = Icon ? <Icon aria-hidden="true" /> : <PassSymbol progress={action?.progress} complete={symbol === 'done'} />;
+  const glyph = showLabel ? 'label-' + symbol : Icon ? symbol : 'pass';
+  const content = showLabel ? <span className="tabbar__label">{action?.label}</span> : Icon ? <Icon aria-hidden="true" /> : <PassSymbol progress={action?.progress} complete={symbol === 'done'} />;
   const { outgoing, finish } = useOutgoingSymbol(glyph, content);
   const percent = action?.progress === undefined ? undefined : Math.round(action.progress * 100);
 

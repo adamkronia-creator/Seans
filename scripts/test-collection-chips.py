@@ -97,7 +97,7 @@ def check_folders(page, chats):
     all_chip = row.locator('.chip').first
     all_chip.click(button='right')
     page.get_by_role('menuitem', name='Настроить сборники', exact=True).click()
-    expect(page.locator('.screen[data-layer=top] .collection-header')).to_have_text('Настройка сборников')
+    expect(page.locator('.screen[data-layer=top] .collection-header')).to_have_text('Сборники')
     rows = page.locator('.collection-rows .fs-row[data-id]')
     expect(rows.first.locator('.fs-row__grip')).to_have_css('background-color', 'rgba(0, 0, 0, 0)')
     assert rows.nth(1).evaluate("row => getComputedStyle(row, '::before').content") == 'none'
@@ -137,7 +137,7 @@ def check_folders(page, chats):
     page.locator('.fp__actions button').click()
     expect(page.get_by_role('dialog', name='Удалить сборник?')).to_contain_text('Чаты из сборника' if chats else 'Тесты из сборника')
     page.get_by_role('dialog').get_by_role('button', name='Удалить', exact=True).click()
-    expect(page.locator('.screen[data-layer=top] .collection-header')).to_have_text('Настройка сборников')
+    expect(page.locator('.screen[data-layer=top] .collection-header')).to_have_text('Сборники')
     expect(page.locator('.fs-row__name').filter(has_text='Проверка')).to_have_count(0)
     page.locator('.screen[data-layer=top] .tabbar__create').click()
     expect(row.locator('.chip').filter(has_text=title)).to_have_count(1)

@@ -117,7 +117,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
   return (
     <section className="fp fs collection-page test-document task-document">
       {!asking && <FolderDone />}
-      <CollectionHeader title="Настройка сборников" />
+      <CollectionHeader title="Сборники" />
       <div className="fp__scroll">
         <CollectionIntro><p>{text.lead}</p></CollectionIntro>
 

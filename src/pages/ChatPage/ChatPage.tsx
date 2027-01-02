@@ -190,7 +190,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     (kind: 'test' | 'task', items: PsyTest[]) => {
       const names = items.map((t) => `«${t.title}»`).join(', ');
       const many = items.length > 1;
-      const what = kind === 'test' ? (many ? 'опросники' : 'опросник') : many ? 'задания' : 'задание';
+      const what = kind === 'test' ? (many ? 'тесты' : 'тест') : many ? 'задания' : 'задание';
       if (chat?.blocked) return say('Сначала разблокируйте собеседника');
       sendMessage(chatId, `Напоминаю про ${what} ${names}: ${many ? 'они ждут' : kind === 'test' ? 'он ждёт' : 'оно ждёт'} вас в приложении.`);
       say(many ? 'Напоминания отправлены' : 'Напоминание отправлено');

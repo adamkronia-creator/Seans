@@ -212,3 +212,9 @@
     padding-inline-start: 0;
   }
 }
+
+/* Выбор различим и без цвета, ширина фильтра не меняется. */
+:root.light [data-pm] .screen-header__chips .chip--active:not(.chip--counted, .chip--editing) {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
