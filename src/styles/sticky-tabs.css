@@ -50,8 +50,12 @@
   inset: var(--chip-mask-inset) var(--frame-inset, 0px) auto;
   height: var(--chip-capsule-fill);
   border-radius: var(--radius-full);
-  background: var(--controls-fill);
+  background: var(--palette-white);
   box-shadow: inset 0 0 0 var(--hairline) var(--surface-edge);
+}
+
+:root [data-pm] .new-chat .swipe-pager__head::before {
+  background: var(--controls-fill);
   -webkit-backdrop-filter: blur(var(--space-2));
   backdrop-filter: blur(var(--space-2));
 }

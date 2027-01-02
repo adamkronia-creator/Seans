@@ -211,8 +211,8 @@
   }
 }
 
-/* Выбор различим и без цвета, ширина фильтра не меняется. */
-:root.light [data-pm] .screen-header__chips .chip--active:not(.chip--counted, .chip--editing) {
+/* В сборниках чатов выбор показывает подвижная заливка. */
+:root.light [data-pm] .screen-header__chips .chip--active:not(.chip--counted, .chip--editing, :where(.messages--dialogs[data-collections] .chip)) {
   text-decoration: underline;
   text-underline-offset: var(--space-1);
 }
