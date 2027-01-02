@@ -132,6 +132,55 @@
   background: none;
 }
 
+[data-pm] .sheet .sheet__button {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  min-height: var(--sheet-action-height);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--sheet-tile);
+  color: var(--sheet-secondary-text);
+  font: var(--type-button);
+  white-space: normal;
+  text-wrap: balance;
+}
+
+[data-pm] .sheet .sheet__button[data-pressed] {
+  background: var(--sheet-tile-press);
+}
+
+/* Одно основное действие в ряду. */
+[data-pm] .sheet .sheet__button--primary {
+  background: var(--sheet-primary);
+  color: var(--action-primary-text);
+}
+
+[data-pm] .sheet .sheet__button--primary[data-pressed] {
+  background: var(--sheet-primary);
+  filter: brightness(0.92);
+}
+
+/* Удаление — тональная кнопка цвета ошибки: сплошную терракоту хранит срочная помощь */
+[data-pm] .sheet .sheet__button--danger {
+  background: var(--sheet-danger);
+  color: var(--sheet-danger-text);
+}
+
+[data-pm] .sheet .sheet__button--danger[data-pressed] {
+  background: var(--sheet-danger);
+  filter: brightness(0.94);
+}
+
+/* Недоступная: тихая плитка, не светлая плашка */
+[data-pm] .sheet .sheet__button:disabled {
+  background: var(--sheet-off);
+  color: var(--sheet-off-text);
+  opacity: 1;
+  filter: none;
+}
+
 /* ——— Вопрос перед действием («Отписаться от канала?», «Сбросить ответы?»): текст рядом с заголовком, вторым цветом ——— */
 [data-pm] .sheet .sheet__message {
   overflow-wrap: anywhere;
@@ -147,6 +196,19 @@
   padding-bottom: var(--space-4);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  [data-pm] .sheet .sheet__button--primary[data-pressed],
+  [data-pm] .sheet .sheet__button--danger[data-pressed] {
+    filter: none;
+  }
+}
+
+[data-pm] .sheet .sheet__hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--type-help);
+}
+
 /* Обои и палитра меняются независимо. Размеры остаются одинаковыми. */
 .sheet-overlay[data-pm] {
   --sheet-title: var(--type-title);
@@ -157,6 +219,17 @@
   --sheet-secondary-text: var(--action-secondary-text);
   --sheet-primary: var(--accent-gradient);
   overscroll-behavior: contain;
+}
+
+/* Ночная палитра задаёт свои цвета в night-theme.css, в том числе для режима «Без обоев». */
+:root[data-ink='dark'] .sheet-overlay[data-pm] {
+  --sheet-scrim: color-mix(in srgb, var(--white-theme-ink, var(--palette-black)) 32%, transparent);
+  --sheet-secondary-text: var(--palette-blue-pressed);
+  --sheet-primary: linear-gradient(112deg, var(--palette-action-blue), var(--palette-blue-pressed));
+  --sheet-danger: color-mix(in srgb, var(--palette-red) 11%, var(--palette-white));
+  --sheet-danger-text: color-mix(in srgb, var(--palette-red) 68%, var(--palette-black));
+  --sheet-off: var(--bg-subtle);
+  --sheet-off-text: var(--text-icon);
 }
 
 /* Клавиатура уже закрывает системную полосу. */

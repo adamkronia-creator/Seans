@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { useState } from 'react';
 import { Frame, FrameLineField, FrameTextField } from '../Frame/Frame';
 import type { Chat } from '../../data/chats';
@@ -42,12 +41,12 @@ export function GiftSheet({ onSend, onClose }: { onSend: (text: string) => void;
       <section className="sheet__card frame-card">
         <div className="ct-gifts" role="group" aria-label="Подарки">
           {GIFTS.map((g, i) => (
-            <Button key={g.name} className="ct-gift" aria-pressed={picked === i} onClick={() => setPicked(i)}>
+            <button key={g.name} type="button" className="ct-gift" aria-pressed={picked === i} onClick={() => setPicked(i)}>
               <span className="ct-gift__emoji" aria-hidden="true">
                 {g.emoji}
               </span>
               {g.name}
-            </Button>
+            </button>
           ))}
         </div>
       </section>
@@ -58,7 +57,7 @@ export function GiftSheet({ onSend, onClose }: { onSend: (text: string) => void;
 const REASONS = ['Спам', 'Оскорбления', 'Мошенничество', 'Нарушение границ', 'Другое'];
 
 /** Жалоба: причина чипсами и необязательный комментарий */
-export function ReportSheet({ name, onClose }: { name: string; onClose: () => void }) {
+export function ReportSheet({ name, onSend, onClose }: { name: string; onSend: () => void; onClose: () => void }) {
   const [reason, setReason] = useState<string | null>(null);
   const [text, setText] = useState('');
   return (
@@ -66,16 +65,15 @@ export function ReportSheet({ name, onClose }: { name: string; onClose: () => vo
       title="Пожаловаться"
       subtitle={name}
       onClose={onClose}
-      cancel="Закрыть"
+      action={{ label: 'Отправить', danger: true, disabled: !reason, run: onSend }}
     >
       <section className="sheet__card frame-card">
-        <p className="pf-note">Демоверсия. Жалоба не отправляется. При закрытии формы данные будут удалены.</p>
         <span className="frame-label">Причина</span>
         <div className="ct-chips" role="group" aria-label="Причина жалобы">
           {REASONS.map((r) => (
-            <Button key={r} className="ct-chip" aria-pressed={reason === r} onClick={() => setReason(r)}>
+            <button key={r} type="button" className="ct-chip" aria-pressed={reason === r} onClick={() => setReason(r)}>
               {r}
-            </Button>
+            </button>
           ))}
         </div>
       </section>

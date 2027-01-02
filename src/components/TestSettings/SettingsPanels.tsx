@@ -1,5 +1,4 @@
-import { Button } from '../Controls/Button';
-import { OptionSwitch } from '../RowIcon/OptionRow';
+import { RowIcon } from '../RowIcon/RowIcon';
 import type { ReactNode } from 'react';
 import { Switch } from '../Switch/Switch';
 import { Collapse } from '../Collapse/Collapse';
@@ -47,7 +46,11 @@ export function SettingsSwitch({ icon, label, checked, onChange, disabled }: {
 }) {
   return (
     <li>
-      <OptionSwitch name={icon} variant="settings" label={label} checked={checked} onChange={onChange} disabled={disabled} />
+      <label className="ts-row settings-switch">
+        <RowIcon className="ts-row__icon" name={icon} value={checked} />
+        <span className="ts-row__label">{label}</span>
+        <Switch label={label} checked={checked} onChange={onChange} disabled={disabled} />
+      </label>
     </li>
   );
 }
@@ -62,14 +65,14 @@ export function MaterialLinks({ task, onBlank, onExample }: {
     <section className="tf-entry-panel test-materials" data-diary aria-label="Материалы">
       <div className="blank-answers test-feed__materials">
         {onBlank && (
-          <Button className="blank-answer" onClick={onBlank}>
+          <button className="blank-answer" type="button" onClick={onBlank}>
             <MaterialLabel kind="blank" label={task ? 'Бланк задания' : 'Бланк тестирования'} />
-          </Button>
+          </button>
         )}
         {onExample && (
-          <Button className="blank-answer" onClick={onExample}>
+          <button className="blank-answer" type="button" onClick={onExample}>
             <MaterialLabel kind="example" label={task ? 'Пример выполнения' : 'Пример заключения'} />
-          </Button>
+          </button>
         )}
       </div>
     </section>

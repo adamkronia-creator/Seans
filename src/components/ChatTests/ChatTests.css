@@ -34,6 +34,141 @@
   letter-spacing: 0;
 }
 
+/* Строки без подложки, от края до края, как в меню «Опросники» и «Задания» (lib-card): стекло только у нажатой строки */
+.chat-tests__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat .chat-tests__list .test-card {
+  border-radius: 0;
+  background: none;
+}
+
+.chat .chat-tests__list .test-card:active,
+.chat .chat-tests__list .test-card[data-pressed] {
+  background: var(--glass);
+}
+
+@media (hover: hover) {
+  .chat .chat-tests__list .test-card:hover {
+    background: var(--glass);
+  }
+}
+
+.chat .chat-tests__list .test-card:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--border-focus);
+}
+
+.chat-tests__list .test-card__avatar {
+  border-radius: var(--radius-full);
+}
+
+.chat-tests__list .test-card__icon {
+  width: 100%;
+  height: 100%;
+}
+
+/* Название — как имя чата: headline в одну строку; описание — label обычного начертания */
+.chat .chat-tests__list .test-card__title {
+  display: block;
+  overflow: hidden;
+  color: var(--text-primary);
+  font: var(--type-list-title);
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat .chat-tests__list .test-card__description {
+  color: var(--text-secondary);
+  font: var(--type-list-preview);
+}
+
+/* Название и время в одной строке: время справа вверху — meta, как у чата в списке */
+.status-row__top {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.status-row__top .test-card__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat .status-row__time {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+  font: var(--type-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ——— Строки как в библиотеке: круглая иллюстрация с меткой состояния, название, описание и сведения ——— */
+.status-row {
+  position: relative;
+  /* Метка на углу значка: круг 24, вокруг него в значке прозрачный зазор */
+  --badge-size: var(--size-badge);
+  --badge-gap: 2px;
+  --badge-inset: 0px;
+  --badge-center: calc(var(--badge-inset) + var(--badge-size) / 2);
+}
+
+.status-row .test-card__avatar {
+  -webkit-mask-image: radial-gradient(circle at calc(100% - var(--badge-center)) var(--badge-center), transparent calc(var(--badge-size) / 2 + var(--badge-gap)), var(--palette-black) calc(var(--badge-size) / 2 + var(--badge-gap) + 0.5px));
+  mask-image: radial-gradient(circle at calc(100% - var(--badge-center)) var(--badge-center), transparent calc(var(--badge-size) / 2 + var(--badge-gap)), var(--palette-black) calc(var(--badge-size) / 2 + var(--badge-gap) + 0.5px));
+}
+
+.status-row .test-card__avatar::before {
+  content: none;
+}
+
+.status-row__badge {
+  position: absolute;
+  top: calc(50% - var(--size-avatar) / 2 + var(--badge-inset));
+  left: calc(var(--row-pad-x) + var(--size-avatar) - var(--badge-inset) - var(--badge-size));
+  display: grid;
+  place-items: center;
+  width: var(--badge-size);
+  height: var(--badge-size);
+  border-radius: var(--radius-full);
+  color: var(--palette-white);
+  pointer-events: none;
+}
+
+.status-row--sent .status-row__badge {
+  background: linear-gradient(135deg, var(--palette-mix-apricot) 0%, var(--palette-orange) 100%);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--palette-orange) 45%, transparent);
+}
+
+.status-row--permanent .status-row__badge {
+  background: linear-gradient(135deg, var(--palette-mix-ice) 0%, var(--palette-blue) 100%);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--palette-blue) 45%, transparent);
+}
+
+.status-row--done .status-row__badge {
+  background: linear-gradient(135deg, var(--palette-mix-pistachio) 0%, var(--palette-green) 100%);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--palette-green) 45%, transparent);
+}
+
+/* Общее правило значков задаёт им тонкий штрих; у меток он плотнее, иначе 16-пиксельный значок не читается */
+[data-pm] .status-row__badge svg :is(path, circle) {
+  stroke-width: 2.4;
+}
+
+/* Сведения под описанием — мелкая строка; на узком экране переносится, а не обрезается (в ней дата и срок) */
+.status-row__facts {
+  color: var(--text-secondary);
+  font: var(--type-meta);
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+}
+
 /* ——— Выбор тестов и заданий: долгое нажатие начинает, кружок справа показывает отметку, отмеченная карточка подсвечена ——— */
 .chat-tests {
   --select-tint: color-mix(in srgb, var(--color-accent) 24%, transparent);
@@ -64,6 +199,15 @@
 
 .chat-tests li[data-selected]::after {
   opacity: 1;
+}
+
+.chat-tests li[data-selecting] .test-card {
+  position: relative;
+}
+
+/* Справа остаётся место под кружок отметки: 24 и зазор 8 */
+.chat-tests li[data-selecting]:not(.chat-activity-card) .test-card__body {
+  padding-right: var(--space-8);
 }
 
 .pick-mark {
@@ -151,7 +295,7 @@
   --cover-action-inset: var(--space-2);
 }
 
-:root .chat-activity-card[data-kind='test'] .lib-card__cover {
+:root:not([data-bg='white']) .chat-activity-card[data-kind='test'] .lib-card__cover {
   object-position: center 20%;
 }
 
@@ -229,32 +373,32 @@
 }
 
 /* В светлой теме лента в чате идёт от края до края, как библиотека. */
-:root .chat-tests__status-page {
+:root[data-bg='white'] .chat-tests__status-page {
   padding-inline: 0;
 }
 
-:root [data-pm] .chat-tests__catalog {
+:root[data-bg='white'] [data-pm] .chat-tests__catalog {
   gap: 0;
   background: var(--glass-card);
 }
 
-:root [data-pm] .chat-tests__catalog > li {
+:root[data-bg='white'] [data-pm] .chat-tests__catalog > li {
   --cover-action-inset: calc(var(--prose-inset) - (var(--size-touch) - var(--space-8)) / 2);
   border-radius: 0;
   outline: none;
   background: none;
 }
 
-:root [data-pm] .chat-tests__catalog .test-card__avatar {
+:root[data-bg='white'] [data-pm] .chat-tests__catalog .test-card__avatar {
   height: auto;
   aspect-ratio: var(--material-cover-ratio);
   min-height: calc(2 * var(--space-16));
 }
 
-:root .chat-activity-card :is(.chat-activity-card__menu, .chat-activity-card__remind) {
+:root[data-bg='white'] .chat-activity-card :is(.chat-activity-card__menu, .chat-activity-card__remind) {
   color: #233346;
 }
 
-:root .chat-activity-card :is(.chat-activity-card__menu, .chat-activity-card__remind)::before {
+:root[data-bg='white'] .chat-activity-card :is(.chat-activity-card__menu, .chat-activity-card__remind)::before {
   background: color-mix(in srgb, var(--palette-white) 90%, transparent);
 }

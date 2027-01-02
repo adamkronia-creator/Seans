@@ -1,8 +1,14 @@
+import Tune from '../../assets/icons/solar/tuning-2.svg?react';
+import Description from '../../assets/icons/solar/document-text.svg?react';
+import Documents from '../../assets/icons/solar/documents.svg?react';
 import { cancelPanelMove, movingTo, moveToPanel, usePanelMotion } from './DocumentMotion';
+import { isWhiteBackground } from '../../utils/appearance';
 import { useLayoutEffect, useRef, useState, type MutableRefObject, type PointerEvent, type ReactNode } from 'react';
 import { type LibraryItem } from '../../data/library';
-import { edgeTouch, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
+import { edgeTouch, reducedMotion, SWIPE_DOMINANCE, SWIPE_SLOP, swipeCommits, VelocityTracker } from '../../utils/swipe';
+import { MaterialCover } from './MaterialCover';
 import { TestHeader } from './TestHeader';
+import { Chip } from '../Chip/Chip';
 import './TestSettingsFeed.css';
 
 export function TestInfoRow({ icon, label, value }: {
@@ -34,13 +40,12 @@ interface FeedProps extends FeedNavigation {
   materials: ReactNode;
 }
 
-export type FeedSection = [label: string, content: ReactNode];
+export type FeedSection = [label: string, icon: typeof Tune, content: ReactNode];
 
 export function TestSettingsFeed({ setup, description, materials, locked, ...navigation }: FeedProps) {
-  const sentTitle = navigation.kind === 'task' ? 'Задание в демочате' : 'Тест в демочате';
-  const title = navigation.kind === 'task' ? 'Настройка задания' : 'Настройка опросника';
-  return <TestFeed {...navigation} phase={locked ? sentTitle : title} settings sections={[
-    ['Настройки', setup], ['Описание', description], ['Материалы', materials],
+  const sentTitle = navigation.kind === 'task' ? 'Отправленное задание' : 'Отправленный тест';
+  return <TestFeed {...navigation} phase={locked ? sentTitle : 'Настройка'} settings sections={[
+    ['Настройки', Tune, setup], ['Описание', Description, description], ['Материалы', Documents, materials],
   ]} />;
 }
 
@@ -53,22 +58,31 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
 }) {
   const indexed = sections.length > 1;
   const anchor = useRef<HTMLElement>();
+  const jumping = useRef(false);
   const scroll = usePanelMotion<HTMLDivElement>();
   const bar = useRef<HTMLElement>(null);
+  const white = isWhiteBackground();
   const [active, setActive] = useState(0);
   const swiped = useRef(false);
   const gesture = useRef<{ id: number; x: number; y: number; speed: VelocityTracker } | null>(null);
 
   // Все координаты считаем от начала ленты. У последнего раздела
-  // может не хватить высоты, чтобы подняться до шапки.
+  // может не хватить высоты, чтобы подняться до строки навигации.
   useLayoutEffect(() => {
     const page = scroll.current!;
     const head = bar.current!;
+    const links = page.querySelector<HTMLElement>('.test-feed__links');
+    const intro = page.querySelector<HTMLElement>('.test-feed__intro')!;
     const parts = Array.from(page.querySelectorAll<HTMLElement>('[data-feed-part]'));
     const last = parts[parts.length - 1];
     const previous = parts[parts.length - 2];
     anchor.current = previous && endAnchor?.(previous);
     let lead = 0;
+    let settle: number | undefined;
+    const release = () => {
+      window.clearTimeout(settle);
+      jumping.current = false;
+    };
     const sync = () => {
       const y = page.scrollTop;
       position.current = y;
@@ -77,13 +91,19 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
         setActive(Number(destination));
         return;
       }
-      const edge = y + head.offsetHeight + 1;
+      const edge = y + head.offsetHeight + (links?.offsetHeight ?? 0) + 1;
+      // При переходе через несколько разделов не подсвечиваем промежуточные.
+      if (jumping.current) {
+        window.clearTimeout(settle);
+        settle = window.setTimeout(() => { release(); sync(); }, 140);
+        return;
+      }
       const end = y + page.clientHeight >= page.scrollHeight - 1;
       const index = parts.reduce((current, part, i) => {
         const top = part === last ? part.offsetTop - lead : part.offsetTop;
         return edge >= top ? i : current;
       }, 0);
-      // В задании из одного блока оба раздела ведут к одному и тому же ответу.
+      // В задании из одного блока обе ссылки ведут к одному и тому же ответу.
       if (lead && last.offsetTop - lead === previous.offsetTop && Math.abs(edge - previous.offsetTop) <= 2) {
         setActive(current => current === parts.length - 1 ? current : parts.length - 2);
       } else {
@@ -107,8 +127,10 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
     sync();
     const observer = new ResizeObserver(() => { measure(); sync(); });
     if (anchor.current) observer.observe(anchor.current);
-    [page, head, ...parts].forEach(part => observer.observe(part));
+    if (links) observer.observe(links);
+    [page, head, intro, ...parts].forEach(part => observer.observe(part));
     const interrupt = () => {
+      release();
       if (movingTo(page) !== undefined) {
         cancelPanelMove(page);
         sync();
@@ -120,6 +142,7 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
     page.addEventListener('scroll', sync, { passive: true });
     return () => {
       page.removeEventListener('scroll', sync);
+      release();
       page.removeEventListener('wheel', interrupt);
       page.removeEventListener('pointerdown', interrupt);
       page.removeEventListener('keydown', interrupt);
@@ -132,8 +155,11 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
     const part = page?.querySelector<HTMLElement>(`[data-feed-part="${index}"]`);
     if (!page || !part) return;
     setActive(index);
-    return moveToPanel(page, part, 'start', index === sections.length - 1 ? anchor.current : undefined);
-
+    if (white || endAnchor) return moveToPanel(page, part, 'start', index === sections.length - 1 ? anchor.current : undefined);
+    jumping.current = true;
+    // Меняем только положение ленты, даже если ниже видимой области есть другие слои.
+    const inset = parseFloat(getComputedStyle(page).scrollPaddingTop) || 0;
+    page.scrollTo({ top: part.offsetTop - inset, behavior: reducedMotion() ? 'instant' : 'smooth' });
   }
 
   // Жест от края обрабатывает приложение. Вертикальная прокрутка и редактирование
@@ -175,7 +201,7 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
   }
 
   return (
-    <div className="test-feed">
+    <div className="test-feed" data-single={!indexed || undefined}>
       <TestHeader test={test} kind={kind} status={phase} barRef={bar} onBack={onBack}
         shortName={settings && kind === 'test' ? test.abbr : undefined} />
       <div className="test-settings__scroll test-feed__page" ref={scroll} data-no-swipe-back={indexed || undefined}
@@ -187,7 +213,19 @@ export function TestFeed({ test, kind = 'test', phase, settings, position, onBac
             e.stopPropagation();
           }
         }}>
-        {sections.map(([name, content], i) => (
+        <div className="test-feed__intro">
+          <MaterialCover item={test} completed={!settings} />
+        </div>
+        {indexed && <nav className="test-feed__links" aria-label={kind === 'task' ? 'Разделы задания' : 'Разделы теста'}>
+          <div className="section-chips">
+            {sections.map(([name, Icon], i) => (
+              <Chip key={name} active={active === i} onClick={() => jump(i)}>
+                <Icon aria-hidden="true" />{name}
+              </Chip>
+            ))}
+          </div>
+        </nav>}
+        {sections.map(([name, , content], i) => (
           <section key={name} data-feed-part={i} aria-label={name}>
             {content}
           </section>

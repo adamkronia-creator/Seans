@@ -1,3 +1,4 @@
+import { MaterialCover } from './MaterialCover';
 import { openPanel } from '../../router';
 import { SettingsActions } from './SettingsActions';
 import { TaskDownloadSheet } from './TaskDownloadSheet';
@@ -25,6 +26,7 @@ import { Toast } from '../Toast/Toast';
 import { useBackHandler } from '../../utils/backHandler';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { useLayer } from '../../utils/layer';
+import IconRowForm from '../../assets/icons/solar/document-text.svg?react';
 import { FormChoice, ResultChoice } from './ResultChoice';
 import './TestSettings.css';
 import './TestSettings.pm.css';
@@ -185,13 +187,14 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
           onDone={(id) => {
             // Заключение открывается сразу; его копия лежит в «Избранное» → «Тесты», в чате — сообщение с кнопкой
             openPanel({ resultId: id }, true);
-            notify('Результат в «Избранном» до закрытия вкладки');
+            notify('Заключение сохранено в избранном');
           }}
         />
       ) : view === 'conclusion' && conclusion ? (
         <TestConclusion data={conclusion} form={form} report={{ test, onBack: stepBack, position: reportPosition }} />
       ) : view === 'blank' && blank ? (
         <div className="test-settings__scroll ts-material-page" data-blank-actions={showActions || undefined} key="blank">
+          <MaterialCover item={test} />
           <TestBlank data={blank} />
         </div>
       ) : (
@@ -204,7 +207,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         setup={
           <>
             <FormChoice forms={data.forms} value={form} onChange={setForm} locked={locked} />
-            <SettingsPanel title="Параметры прохождения">
+            <SettingsPanel title="Прохождение">
               <ul className="ts-rows">
                 <SettingsSwitch icon="eye" label="Слепое тестирование" checked={blind} onChange={setBlind} disabled={locked} />
                 <SettingsSwitch icon="shuffle" label="Перемешать вопросы" checked={shuffle} onChange={setShuffle} disabled={locked} />
@@ -261,7 +264,7 @@ export function TestSettings({ test, chatId, sent, onBack }: TestSettingsProps) 
         materials={
           <>
             <MaterialLinks onBlank={blank ? openBlank : undefined} onExample={conclusion ? openConclusion : undefined} />
-            {!blank && !conclusion && <EmptyState scene="test" title="Материалы пока недоступны" />}
+            {!blank && !conclusion && <EmptyState scene="test" icon={<IconRowForm />} title="Материалы пока недоступны" />}
           </>
         }
       />

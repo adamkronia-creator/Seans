@@ -146,6 +146,7 @@ if __name__ == '__main__':
         for width, height, motion in [(320, 640, 'reduce'), (390, 844, 'no-preference')]:
             page = browser.new_page(viewport={'width': width, 'height': height}, locale='ru-RU',
                                     has_touch=True, is_mobile=True, reduced_motion=motion)
+            page.add_init_script("if (location.protocol === 'http:') localStorage.setItem('seans-bg-color', 'white')")
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
             for check in (contact, attachments, nested):

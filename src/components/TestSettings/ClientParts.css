@@ -73,7 +73,7 @@
   width: 100%;
   margin: var(--space-2) 0 0;
   padding: var(--space-4);
-  border: var(--hairline) solid transparent;
+  border: var(--hairline) solid var(--surface-edge);
   border-radius: var(--radius-lg);
   background: var(--glass-card);
   color: var(--text-primary);

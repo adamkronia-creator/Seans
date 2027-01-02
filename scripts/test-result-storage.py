@@ -44,7 +44,7 @@ def check_retry(context, base):
         assert page.evaluate("Object.keys(sessionStorage).filter(k=>k.includes(':result:')).length") == 0
         page.evaluate('value => window.failKey = value', failure)
         retry.click()
-    expect(page.get_by_text('Результат в «Избранном» до закрытия вкладки', exact=True).first).to_be_visible()
+    expect(page.get_by_text('Заключение сохранено в избранном', exact=True).first).to_be_visible()
     assert page.evaluate('cards().length') == 1
     assert not page.evaluate("sessionStorage.getItem('seans-dialog-v1:pass:test:gad7')")
     link = page.evaluate('cards()[0].buttons[0].href')

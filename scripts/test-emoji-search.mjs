@@ -5,8 +5,8 @@ import { runInNewContext } from 'node:vm';
 
 const bundle = await build({
   stdin: { contents: `
-    export * from './src/features/emoji/emojiSearch';
-    export * from './src/features/emoji/emojiHistory';
+    export * from './src/components/MessageInput/emojiSearch';
+    export * from './src/components/MessageInput/emojiHistory';
     export * from './src/data/emojiVariants';
     export { emojiPacks, customEmoji, customEmojiPattern, emojiRun } from './src/data/customEmoji';
     export { EMOJI_GROUPS } from './src/data/emojiSet';

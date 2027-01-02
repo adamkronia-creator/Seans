@@ -1,29 +1,23 @@
-import { Button } from '../Controls/Button';
 import './Switch.css';
 
 interface SwitchProps {
   checked: boolean;
   onChange: (value: boolean) => void;
-  label?: string;
-  children?: React.ReactNode;
-  className?: string;
+  label: string;
   disabled?: boolean;
 }
 
 /** Переключатель 48×32 с ползунком 24 */
-export function Switch({ checked, onChange, label, disabled = false, className, children }: SwitchProps) {
-  const track = `switch${checked ? ' switch--on' : ''}`;
+export function Switch({ checked, onChange, label, disabled = false }: SwitchProps) {
   return (
-    <Button
+    <button
+      type="button"
       role="switch"
       disabled={disabled}
       aria-checked={checked}
       aria-label={label}
-      className={children ? className : track}
+      className={`switch${checked ? ' switch--on' : ''}`}
       onClick={() => onChange(!checked)}
-    >
-      {children}
-      {children && <span className={track} aria-hidden="true" />}
-    </Button>
+    />
   );
 }

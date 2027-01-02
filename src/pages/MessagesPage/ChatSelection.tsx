@@ -1,11 +1,11 @@
-import { Button } from '../../components/Controls/Button';
 import IconUp from '../../assets/icons/solar/alt-arrow-up.svg?react';
 import IconDown from '../../assets/icons/solar/alt-arrow-down.svg?react';
 import IconRead from '../../assets/icons/solar/chat-round-dots.svg?react';
 import { createPortal } from 'react-dom';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { IconArchiveMk, IconBellMk } from '../../components/ChatItem/ChatIcons';
-import { SelectionHeader } from '../../components/ScreenHeader/SelectionHeader';
+import { Badge } from '../../components/Badge/Badge';
 import { IconTrash } from '../../components/ChatParts/ChatIcons';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { IconBellOff, IconFolderPlus, IconPinned } from '../../components/FolderMenu/FolderIcons';
@@ -135,8 +135,14 @@ export function useChatSelection(say: (text: string) => void, onArchive: (ids: s
     }));
     return (
       <>
-        <SelectionHeader count={n} onCancel={clear} />
-        <Button variant="icon"
+        <button type="button" className="chats-header__action" aria-label="Отменить выбор" onClick={clear}>
+          <IconBack />
+        </button>
+        <span className="chats-header__count" aria-live="polite" aria-label={`Выбрано: ${n}`}>
+          <span className="library-selection__title">Выбрано<Badge count={n} /></span>
+        </span>
+        <button
+          type="button"
           className="chats-header__action"
           aria-label={allMuted ? 'Включить уведомления' : 'Отключить уведомления'}
           onClick={() => {
@@ -145,8 +151,9 @@ export function useChatSelection(say: (text: string) => void, onArchive: (ids: s
           }}
         >
           {allMuted ? <IconBellMk /> : <IconBellOff />}
-        </Button>
-        <Button variant="icon"
+        </button>
+        <button
+          type="button"
           className="chats-header__action"
           aria-label="В архив"
           onClick={() => {
@@ -156,13 +163,13 @@ export function useChatSelection(say: (text: string) => void, onArchive: (ids: s
           }}
         >
           <IconArchiveMk />
-        </Button>
-        <Button variant="icon" className="chats-header__action" aria-label="Удалить" onClick={() => setAsk('delete')}>
+        </button>
+        <button type="button" className="chats-header__action" aria-label="Удалить" onClick={() => setAsk('delete')}>
           <IconTrash />
-        </Button>
-        <Button variant="icon" className="chats-header__action" aria-label="Ещё" aria-haspopup="menu" onClick={(e) => more('more', e.currentTarget)}>
+        </button>
+        <button type="button" className="chats-header__action" aria-label="Ещё" aria-haspopup="menu" onClick={(e) => more('more', e.currentTarget)}>
           <IconMore />
-        </Button>
+        </button>
         {menu && screen && createPortal(<ChipMenu label={menu.kind === 'more' ? 'Действия с чатами' : 'Выберите сборник'} width={Math.min(280, window.innerWidth - 32)} anchor={menu.rect} opener={menu.opener} items={menu.kind === 'more' ? moreItems : folderItems.length ? folderItems : [{ key: 'none', label: 'Сборников пока нет', Icon: IconFolderPlus, run: () => say('Чтобы создать сборник, удерживайте «Все»') }]} onClose={() => setMenu(null)} />, screen)}
         {ask === 'delete' && (
           <RemoveSheet

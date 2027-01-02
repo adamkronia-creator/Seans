@@ -1,0 +1,379 @@
+/* Своя страница и редактор используют те же обои и колонку, что и карточка контакта. */
+:root[data-bg='white'] [data-pm] .profile-light {
+  &::before { content: none; }
+  .test-wallpaper:empty::after { opacity: .07; }
+
+  :is(.profile__scroll, .pe__scroll) {
+    --page-gutter: var(--space-4);
+    width: min(100%, var(--document-width));
+    align-self: center;
+    container-type: inline-size;
+  }
+
+  .profile__scroll { scroll-padding-top: var(--header-h); }
+
+  .profile__top {
+    background: var(--bg-raised);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .profile-bar {
+    position: absolute;
+    z-index: 3;
+    inset: 0 0 auto;
+    height: var(--header-h);
+    padding-block-start: var(--safe-top);
+    padding-inline: max(var(--space-6), (100% - var(--document-width)) / 2 + var(--space-6));
+    pointer-events: none;
+
+    .fp__back {
+      position: relative;
+      inset: auto;
+      pointer-events: auto;
+      isolation: isolate;
+      backdrop-filter: none;
+
+      &::before {
+        position: absolute;
+        content: '';
+        inset: var(--space-1);
+        z-index: -1;
+        background: var(--bg-raised);
+        border-radius: var(--radius-full);
+      }
+    }
+
+    .profile-bar__name {
+      display: grid;
+      gap: var(--list-copy-gap);
+      min-width: 0;
+      visibility: hidden;
+      text-align: center;
+      color: var(--text-secondary);
+      font: var(--type-list-preview);
+      strong {
+        color: var(--text-primary);
+        font: var(--type-list-title);
+      }
+      strong, span {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+    }
+
+    &[data-compact] {
+      background: var(--bg-bar);
+      box-shadow: inset 0 calc(-1 * var(--hairline)) var(--surface-edge);
+      pointer-events: auto;
+      .profile-bar__name { visibility: visible; }
+    }
+  }
+
+  .profile__head { padding-inline: var(--prose-inset); }
+  .profile__name { margin-top: var(--space-2); text-wrap: balance; }
+  .profile__status { overflow-wrap: anywhere; text-wrap: balance; }
+
+  .profile-portrait__row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+  .profile-portrait__row .profile__side-btn {
+    border-radius: var(--radius-full);
+    border: 0;
+    color: var(--palette-white);
+    &:not(:focus-visible) { outline: none; }
+    &[data-tile='cover'] { --icon-from: #36dca8; --icon-to: #008d91; }
+    &[data-tile='background'] { --icon-from: #cd83ff; --icon-to: #6542e8; }
+  }
+  .profile-seal {
+    width: 1em;
+    height: 1em;
+    margin-left: var(--space-1);
+    vertical-align: -.12em;
+    color: var(--text-link);
+  }
+  .profile__status-edit {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--size-touch);
+    max-width: 100%;
+    margin: auto;
+    font: var(--type-list-preview);
+    color: var(--text-link);
+    span { overflow-wrap: anywhere; text-wrap: balance; }
+    svg { flex: none; font-size: var(--size-icon-sm); }
+  }
+
+  /* Оставляем место под компактную шапку, когда пейджер выравнивает верх вкладки. */
+  .profile-sections.swipe-pager {
+    margin-top: calc(-1 * var(--header-h));
+    padding-top: var(--header-h);
+    overflow: visible;
+    pointer-events: none;
+    > .swipe-pager__head, > .swipe-pager__body { pointer-events: auto; }
+    > .swipe-pager__head {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 2;
+      padding-inline: var(--page-gutter);
+      padding-bottom: var(--chip-content-gap);
+    }
+    .ptabs--compact > .chip {
+      padding-inline: var(--space-2);
+    }
+    /* Четыре подписи остаются видны целиком с учётом полей и рамки. */
+    @container (width < 400px) {
+      .ptabs--compact > .chip { padding-inline: var(--space-1); }
+    }
+    @container (width < 336px) {
+      .ptabs--compact > .chip { font-size: var(--font-size-caption); }
+    }
+  }
+
+  .profile-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--block-gap);
+    min-height: calc(100dvh - var(--header-h) - var(--chip-capsule-height) - var(--chip-content-gap) - var(--scroll-bottom-tabbar));
+  }
+  .profile-panel > .profile__empty { padding: var(--prose-inset); }
+  .profile-entry {
+    overflow-wrap: anywhere;
+    .profile__card-head {
+      gap: var(--avatar-text-gap);
+      padding-block: var(--prose-inset);
+      min-height: calc(var(--avatar-size) + var(--space-1) + 2 * var(--prose-inset));
+    }
+    .profile__card-head + .profile-entry__text { padding-top: 0; }
+    > img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+    h2 { font: var(--type-title); padding-inline: var(--prose-inset); }
+  }
+  .profile-entry__author {
+    display: grid;
+    gap: var(--list-copy-gap);
+    min-width: 0;
+    flex: 1;
+    color: var(--text-secondary);
+    font: var(--type-list-preview);
+    strong {
+      font: var(--type-list-title);
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+  .profile-entry__text {
+    padding: var(--prose-inset);
+    font: var(--type-body);
+    white-space: pre-wrap;
+  }
+  .profile-gallery-all {
+    margin-left: auto;
+    padding-inline: var(--space-2);
+    min-height: var(--size-touch);
+    color: var(--text-link);
+    font: var(--type-label);
+  }
+
+  :is(.profile__card, .pe__card):where(:not(.ct__personal > .profile__card, .profile__card--joined)) {
+    border: 0;
+    box-shadow: var(--surface-inset);
+  }
+
+  /* Мишень кнопки остаётся 48, высоту строки задаёт заголовок. */
+  .profile__card:has(> .profile__fields, > .profile__empty) .profile__card-button {
+    margin-block: calc((var(--line-height-name) - var(--size-touch)) / 2);
+  }
+  .profile__card > .profile__fields {
+    padding-bottom: 0;
+    > li:last-child .profile__field { padding-bottom: var(--prose-inset); }
+  }
+  .profile__card-head .profile__card-button {
+    width: var(--size-touch);
+    height: var(--size-touch);
+    font-size: var(--size-icon);
+    border-radius: var(--radius-full);
+    color: var(--text-icon);
+    &:not(:focus-visible) { outline: none; }
+    &[data-pressed] { background: var(--bg-subtle); }
+  }
+
+  :is(.profile__field--icon, .pe__input) {
+    gap: var(--prose-inset);
+    min-height: var(--size-touch);
+  }
+
+  :is(.profile__field-label, .pe__label) { font: var(--type-list-preview); }
+  .profile__missing {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    flex: 1;
+    svg { flex: none; font-size: var(--size-icon); color: var(--text-link); }
+    color: var(--text-secondary);
+    font: var(--type-body);
+    overflow-wrap: anywhere;
+  }
+  .profile__field-text { gap: var(--list-copy-gap); }
+  .profile__field--icon .profile__field-value { font-weight: var(--font-weight-medium); }
+  .profile__field-label { overflow-wrap: anywhere; max-width: 100%; }
+
+  .profile__photos {
+    background: none;
+    overflow: visible;
+    margin: 0;
+
+    gap: var(--block-gap);
+    .profile__card-head { padding-inline: var(--prose-inset) var(--space-2); }
+
+    .profile__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border: 0;
+      border-radius: 0;
+      margin: 0;
+      li { overflow: hidden; border-radius: var(--radius-xs); }
+    }
+
+    .profile__drop, .profile__albums {
+      background: var(--bg-raised);
+      border: 0;
+      border-radius: var(--radius-lg);
+      margin: 0 var(--page-gutter);
+    }
+
+    .profile__drop {
+      min-height: calc(2 * var(--size-bar));
+      width: calc(100% - 2 * var(--page-gutter));
+      flex-direction: column;
+      svg { font-size: var(--size-icon-lg); }
+    }
+
+    .profile__albums { padding: var(--prose-inset); }
+  }
+
+  /* В редакторе снимки меняются прямо в шапке. */
+  .pe__portrait { text-align: center; }
+  .pe__photo-action {
+    min-height: var(--size-touch);
+    color: var(--text-link);
+    font: var(--type-label);
+  }
+
+  .pe__scroll {
+    --band-gap: var(--block-gap);
+  }
+
+  .pe__input {
+    padding-block: var(--space-2);
+    &:first-child { padding-top: var(--prose-inset); }
+    cursor: text;
+    &:last-child { padding-bottom: var(--prose-inset); }
+    & + .pe__input::before {
+      display: block;
+      left: calc(2 * var(--prose-inset) + var(--size-icon-lg));
+      height: var(--hairline);
+      background: var(--divider);
+    }
+
+    &:focus-within .pe__label { color: var(--palette-blue-pressed); }
+  }
+  .pe__label { margin-bottom: var(--list-copy-gap); }
+  .pe__input textarea::placeholder { color: var(--text-icon); }
+  .pe__add-title, .pe__field-label { font: var(--type-headline); letter-spacing: normal; }
+  .pe__field-head {
+    box-shadow: inset 0 calc(-1 * var(--hairline)) var(--divider);
+    margin-bottom: var(--card-pad);
+  }
+  .pe__field:focus-within { box-shadow: inset 0 0 0 var(--hairline) var(--text-link); }
+  .pe__tool { font-size: var(--size-icon); width: var(--size-touch); }
+  .pe__field-text {
+    min-height: calc(1lh + var(--card-pad));
+    padding-bottom: var(--card-pad);
+    overflow-wrap: anywhere;
+  }
+  .pe__add .pe__chips { padding: 0 var(--card-pad) var(--card-pad); }
+  .pe__chips .pe__chip--own {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--picked-ink);
+    background: var(--picked-fill);
+  }
+}
+
+.profile-portrait {
+  --portrait: var(--size-avatar-xl);
+  --ring: var(--space-1);
+  --avatar-size: calc(var(--portrait) - 2 * var(--ring));
+  background: var(--bg-raised);
+}
+
+/* Только обложка самой страницы заходит под системную строку. В редакторе её уже учитывает шапка. */
+.profile__top .profile-portrait { --cover-inset: var(--safe-top); }
+
+.profile-portrait__cover {
+  --press-scale: 1;
+  position: relative;
+  display: block;
+  width: 100%;
+  --cover-h: clamp(var(--size-cover-h), 40cqi, calc(4 * var(--size-bar)));
+  height: calc(var(--cover-h) + var(--cover-inset, 0px));
+  @supports (height: round(40cqi, 8px)) {
+    height: calc(round(var(--cover-h), var(--space-2)) + var(--cover-inset, 0px));
+  }
+  img { width: 100%; height: 100%; object-fit: cover; }
+  span {
+    display: flex;
+    position: absolute;
+    inset: var(--space-2) var(--space-2) auto auto;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--size-control-sm);
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-full);
+    color: var(--text-primary);
+    background: var(--bg-raised);
+    font: var(--type-help);
+  }
+}
+
+.profile-portrait__avatar {
+  display: flex;
+  position: relative;
+  width: var(--portrait);
+  margin: calc(-1 * var(--portrait) / 2) 0 0;
+  border: var(--ring) solid var(--bg-raised);
+  background: var(--bg-raised);
+  border-radius: var(--radius-full);
+  > button:first-child { display: flex; border-radius: inherit; }
+}
+
+.profile-portrait__camera {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: calc(-1 * var(--ring));
+  bottom: calc(-1 * var(--ring));
+  width: var(--space-8);
+  height: var(--space-8);
+  background: var(--accent-gradient-badge);
+  border: calc(var(--space-1) / 2) solid var(--bg-raised);
+  border-radius: var(--radius-full);
+  color: var(--palette-white);
+  font-size: var(--size-icon-sm);
+
+  &:is(span) { pointer-events: none; }
+  &:is(button)::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--space-8) - var(--size-touch)) / 2);
+  }
+}

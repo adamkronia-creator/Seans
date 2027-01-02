@@ -8,7 +8,6 @@ interface VirtualKeyboard extends EventTarget {
 type MotionKind = 'picker' | 'keyboard' | 'switch';
 
 const stabilityDelay = 110;
-const keyboardRiseTime = 250;
 const keyboardThreshold = 100;
 const partialKeyboard = (height: number, expected: number) => height < Math.min(expected * .65, 180);
 
@@ -33,7 +32,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
   let reserved = 0;
   let lastKeyboardHeight = 0;
   let waiting = 0;
-  let afterSwitch: 'waiting' | 'stable' | undefined;
+  let afterSwitch = false;
   let pendingSize: { height: number; timer: number } | undefined;
   let keyboardSince: number | undefined;
   let lastChange = -Infinity;
@@ -117,7 +116,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
 
   const clearWait = () => {
     cancelCheck();
-    afterSwitch = undefined;
+    afterSwitch = false;
     window.clearTimeout(waiting);
     waiting = 0;
     keyboardSince = undefined;
@@ -131,10 +130,10 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     const from = reserved;
     const oldHeight = editorHeight();
     clearWait();
-    // Даже когда ожидание панели истекло, клавиатура может открыться позже.
-    // Защищаем первую полную высоту до следующего жеста или потери фокуса.
-    afterSwitch = total > keyboardThreshold ? 'stable' : 'waiting';
-    if (afterSwitch === 'stable') lastKeyboardHeight = total;
+    if (total > keyboardThreshold) {
+      lastKeyboardHeight = total;
+      afterSwitch = true;
+    }
     move(from, true, 'switch', oldHeight);
   };
 
@@ -164,7 +163,7 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     // Запуск клавиатуры после касания может задержаться. Отсчитываем
     // время её подъёма с первой высоты и даём уточниться последнему кадру.
     keyboardSince ??= now;
-    waiting = window.setTimeout(finishSwitch, Math.max(120, keyboardRiseTime - (now - keyboardSince)));
+    waiting = window.setTimeout(finishSwitch, Math.max(120, 250 - (now - keyboardSince)));
   };
 
   const prepareKeyboard = () => {
@@ -220,27 +219,18 @@ export function watchComposerViewport(field: HTMLElement, wrap: HTMLElement, cha
     // Запоздалый кадр от прошлой клавиатуры может прийти и после конца
     // анимации. Проверяем одиночный скачок, пока высота после возврата
     // стабильна. Два разных шага подряд означают реальное движение.
-    if (focused && afterSwitch === 'stable' && (partialKeyboard(next, total) || next > total)) {
-      // Полоса подсказок может оставаться одна на всё время подъёма клавиатуры.
-      // Нулевую высоту (закрытие) и второй шаг жеста обрабатываем как раньше.
-      const suggestionsOnly = next > 0 && partialKeyboard(next, total);
+    if (focused && afterSwitch && (partialKeyboard(next, total) || next > total)) {
       pendingSize ??= {
         height: next,
         timer: window.setTimeout(() => {
-          afterSwitch = undefined;
+          afterSwitch = false;
           fit();
-        }, suggestionsOnly ? keyboardRiseTime : stabilityDelay),
+        }, stabilityDelay),
       };
       if (pendingSize.height === next) return;
     }
     cancelCheck();
-    if (next !== total) {
-      // После таймаута защищаем лишь возврат сразу к известной высоте.
-      // Промежуточный размер начинает жест, его следующие кадры пропускаем без задержки.
-      const restored = afterSwitch === 'waiting' && focused && next > keyboardThreshold
-        && Math.abs(next - lastKeyboardHeight) <= 1;
-      afterSwitch = restored ? 'stable' : undefined;
-    }
+    if (next !== total) afterSwitch = false;
     inset = nextInset;
     const previous = total;
     total = next;

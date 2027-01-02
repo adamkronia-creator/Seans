@@ -1,5 +1,8 @@
-import { Button } from '../Controls/Button';
+import Eye from '../../assets/icons/solar/eye.svg?react';
+import Chart from '../../assets/icons/solar/chart-2.svg?react';
+import Conclusion from '../../assets/icons/solar/clipboard-text.svg?react';
 import { moveToPanel } from './DocumentMotion';
+import { isWhiteBackground } from '../../utils/appearance';
 import { MaterialLinks } from './SettingsPanels';
 import { useAnimatedScore, ScoreCount } from './TestOutcome';
 import { reducedMotion } from '../../utils/swipe';
@@ -305,9 +308,9 @@ function ScaleBlock({
                 <RowName data={data} scale={s} index={i} />
                 <div className="cc-bar">
                   <Bar data={data} scale={s} max={s.leveled ? data.max : s.max} />
-                  <Button className="cc-icon" aria-label={`К описанию шкалы ${s.name}`} onClick={() => onOpen(s.code)}>
+                  <button type="button" className="cc-icon" aria-label={`К описанию шкалы ${s.name}`} onClick={() => onOpen(s.code)}>
                     <Icon />
-                  </Button>
+                  </button>
                 </div>
                 <Axis kind="main" ticks={s.leveled ? (s.ticks ?? data.ticks) : [0, s.max]} max={s.max} />
               </li>
@@ -370,10 +373,10 @@ function ScaleRange({ level, title, paragraphs, current }: {
     <section className="cc-range">
       <h3 className="cc-range__title">
         {current || !paragraphs.length ? heading : (
-          <Button {...disclosure} onClick={() => setOpen(!open)}>
+          <button type="button" {...disclosure} onClick={() => setOpen(!open)}>
             {heading}
             <ArrowDownIcon aria-hidden="true" />
-          </Button>
+          </button>
         )}
       </h3>
       {current ? copy : (
@@ -466,7 +469,7 @@ export function TestConclusion({ data, form, previous, onOpenBlank, clientView, 
       ? reportRoot.current.querySelector<HTMLElement>('#' + CSS.escape(id))
       : document.getElementById(id);
     const page = target?.closest<HTMLElement>('.test-settings__scroll');
-    if (page && target) moveToPanel(page, target, block);
+    if (page && target && isWhiteBackground()) moveToPanel(page, target, block);
     else target?.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth', block });
   };
 
@@ -568,9 +571,9 @@ export function TestConclusion({ data, form, previous, onOpenBlank, clientView, 
   );
 
   if (!report) return <>{overview}{charts}{details}</>;
-  const sections: FeedSection[] = [['Обзор', overview]];
-  if (data.summary || data.blocks?.length || data.overview) sections.push(['Шкалы', charts]);
-  sections.push(['Заключение', details]);
+  const sections: FeedSection[] = [['Обзор', Eye, overview]];
+  if (data.summary || data.blocks?.length || data.overview) sections.push(['Шкалы', Chart, charts]);
+  sections.push(['Заключение', Conclusion, details]);
   return (
     <div ref={reportRoot} className="test-report">
       <TestFeed {...report} phase={report.result ? 'Заключение' : 'Пример заключения'} sections={sections} />

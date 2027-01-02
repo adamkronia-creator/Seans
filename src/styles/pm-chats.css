@@ -1,7 +1,36 @@
 /*
- * Общие стили экранов и нижних окон. У каждого экрана и окна есть data-pm.
+ * Общие стили экранов и нижних окон. Окно в body получает data-pm от родительского экрана.
  * Для размеров используем сетку 8/4, для текста — Inter и переменные --type-*.
  */
+[data-pm] {
+  --bg-canvas: var(--palette-white);
+  --bg-bar: var(--palette-white);
+  --bg-raised: var(--palette-white);
+  --bg-field: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));
+  --controls-fill: color-mix(in srgb, var(--bg-field) 80%, transparent);
+  --controls-outline: var(--hairline) solid var(--surface-edge);
+  --controls-outline-offset: calc(var(--hairline) * -1);
+  --controls-blur: blur(var(--space-2));
+  --bg-subtle: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
+  --border-subtle: color-mix(in srgb, var(--palette-black) 10%, var(--palette-white));
+  /* Разделители следуют цвету текста: тёмный текст — тёмные линии, белый — белые */
+  --divider: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 30%, transparent);
+  --text-primary: var(--palette-black);
+  --text-secondary: color-mix(in srgb, var(--palette-black) 71%, var(--palette-white)); /* текст сообщений, время, подпись статуса, описания в списках (в макете #818c99 даёт 3,4:1 на белом и 2,9:1 на цветном фоне; был #636366: на середине фона-сцены 3:1, поэтому с аудита 21.10 #4a4a4f, значение справочника: 9:1 на белом, 4,5–5,5:1 на середине фона) */
+  --text-icon: color-mix(in srgb, var(--palette-black) 61%, var(--palette-white)); /* значки поиска и уведомлений, неактивные значки нижней панели, плашка дня (темнее макета: на стекле над цветным фоном #99a2ad не читается) */
+  --text-chip: color-mix(in srgb, var(--palette-black) 61%, var(--palette-white)); /* подпись невыбранного чипса (по той же причине темнее #a0a9b3) */
+  /* Для мелких ссылок на светлом стекле используется более тёмный оттенок синего. */
+  --text-link: var(--palette-blue-pressed);
+  --action-primary: var(--palette-action-blue);
+  --action-primary-text: var(--palette-white);
+  --chat-unread-text: var(--palette-white);
+  --border-focus: var(--palette-blue);
+  --focus-ring: 0 0 0 2px var(--palette-white), 0 0 0 4px var(--palette-blue);
+  /* Градиент для «Архивов», «Избранного» и выбранного чипса */
+  --grad-circle: var(--accent-gradient-circle);
+  --grad-chip-active: var(--accent-gradient-chip);
+}
+
 /* ——— Переходный слой: прежние имена переменных указывают на токены новой системы ———
    Так общие части, которых не касаются правила ниже (чипы, переключатели, строки листов), берут новую палитру сами. */
 [data-pm] {
@@ -33,7 +62,7 @@
 }
 
 /* Значки: линия 1,5 с округлыми концами, одинаковая на любом размере */
-[data-pm] svg:not(:where(.chat-empty__art)) :is(path, circle, rect, line, polyline, polygon, ellipse) {
+[data-pm] svg:not(:where([data-bg='white'] .chat-empty__art)) :is(path, circle, rect, line, polyline, polygon, ellipse) {
   stroke-width: var(--icon-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -142,6 +171,17 @@ html:has([data-pm]) body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Число выбранных в шапке (чаты, тесты, задания): цифра на таком же круге 40, как под кнопками рядом, и размером со значки;
+   заливка и рамка общие с кнопками (правило «Белое стекло» ниже); три знака растягивают круг в пилюлю */
+[data-pm] .badge.badge--select {
+  min-width: var(--size-control);
+  height: var(--size-control);
+  padding: 0 var(--space-2);
+  color: var(--icon-action, var(--text-primary));
+  font-size: var(--size-icon-lg);
+  font-weight: var(--font-weight-medium);
+}
+
 [data-pm] .badge--accent {
   background: var(--accent-gradient-badge);
   color: var(--chat-unread-text);
@@ -202,6 +242,18 @@ html:has([data-pm]) body {
   padding: var(--space-10) var(--space-6);
 }
 
+[data-pm] .empty-state__icon {
+  width: var(--space-16);
+  height: var(--space-16);
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--glass-border-blue);
+  background: var(--grad-circle);
+  color: var(--action-primary-text);
+  font-size: var(--space-8);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+
 [data-pm] .empty-state .empty-state__title {
   color: var(--text-primary);
   font: var(--type-title);
@@ -259,7 +311,7 @@ html:has([data-pm]) body {
   color: var(--error-text);
 }
 
-/* ——— Нижние окна (листы): оболочка, плитки, кнопки — styles/sheet.css; цвета — токены --sheet-* в theme.css ——— */
+/* ——— Нижние окна (листы): оболочка, плитки, кнопки — styles/sheet.css; цвета — токены --sheet-* ниже в этом файле ——— */
 
 /* ——— «Диалоги»: матовое стекло (glassmorphism) ———
    Эффект держится на четырёх вещах, и без любой из них стекло выглядит просто белым пятном:
@@ -269,10 +321,63 @@ html:has([data-pm]) body {
    4) тонкая светлая рамка 1 px: она задаёт край стекла.
    Нижняя панель — плавающая стеклянная капсула, под которой проезжают строки списка; шапка — стеклянная подложка во всю ширину. Стеклянному элементу нельзя иметь предка с
    filter, opacity, mask или clip-path: такой предок становится «корнем фона», и размытие видит только его содержимое. */
+[data-pm] {
+  --glass: color-mix(in srgb, var(--palette-white) 55%, transparent); /* нажатая строка */
+  --glass-fill: color-mix(in srgb, var(--palette-white) 34%, transparent);
+  --glass-icon-disc: color-mix(in srgb, var(--palette-white) 70%, transparent); /* круг под значком строки на карточке: светлее карточки, как стеклянные кнопки */
+  --glass-fill-panel: color-mix(in srgb, var(--palette-white) 42%, transparent);
+  --glass-solid: color-mix(in srgb, var(--palette-white) 92%, transparent);
+  --glass-border: var(--surface-edge);
+  --glass-filter: blur(var(--space-4)) saturate(1.8);
+  --glass-filter-panel: blur(var(--space-6)) saturate(2);
+  /* синее стекло: выбранный чипс и круги «Избранное» и «Архивы» */
+  --glass-chip-active: var(--accent-gradient-chip);
+  --glass-border-blue: var(--surface-edge);
+  /* Фон по умолчанию — картинка рассвета; своя картинка пользователя — :root[data-bg='custom'] ниже */
+  --scene: url('../assets/bg-default.webp') center / cover no-repeat, color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
+  --glass-fill-header: color-mix(in srgb, var(--palette-white) 62%, transparent);
+  /* Нижние окна: лёгкое стекло плотнее капсул (0,42), но заметно прозрачнее прежних 0,66; слой выше — светлее (плитки), кромка света сверху,
+     линии тонкие. Размеры — layout.css, правила — sheet.css */
+  --sheet-fill: color-mix(in srgb, var(--palette-white) 58%, transparent);
+  --sheet-sheen: color-mix(in srgb, var(--palette-white) 34%, transparent); /* верх листа светлее: свет падает сверху */
+  --sheet-rim: var(--surface-edge);
+  --sheet-scrim: color-mix(in srgb, var(--palette-black) 20%, transparent);
+  --sheet-tile: color-mix(in srgb, var(--palette-white) 60%, transparent);
+  --sheet-tile-press: color-mix(in srgb, var(--palette-white) 90%, transparent);
+  --sheet-tile-strong: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 8%, transparent);
+  --sheet-line: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 14%, transparent);
+  --sheet-outline: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 30%, transparent); /* контур поля ввода: заметнее разделителя, но мягче контура на странице */
+  --sheet-danger: color-mix(in srgb, var(--palette-red) 12%, transparent);
+  --sheet-danger-text: var(--error-text);
+  --sheet-off: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 6%, transparent);
+  --sheet-off-text: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 76%, var(--palette-white)) 32%, transparent);
+  --glass-strong: color-mix(in srgb, var(--palette-white) 78%, transparent); /* плотное стекло: плашка дня, меню сообщения */
+  --glass-menu: color-mix(in srgb, var(--palette-white) 72%, transparent); /* панель эмодзи */
+  --glass-tab: color-mix(in srgb, var(--palette-white) 55%, transparent); /* выбранный раздел нижней панели */
+  --body-bg: var(--palette-white); /* под приложением */
+  --glass-thread: color-mix(in srgb, var(--palette-white) 60%, transparent); /* линия времени */
+  /* Пузыри чата: входящие — белое стекло, исходящие — синий градиент акцента (от action-primary к action-primary-pressed, белая подпись держит 3,6–5,5:1) */
+  --glass-bubble-in: color-mix(in srgb, var(--palette-white) 78%, transparent);
+  /* Карточки внутри вкладок чата (тесты, сведения, заметки, события): белое стекло плотнее панелей, без размытия — позади гладкий фон */
+  --glass-card: color-mix(in srgb, var(--palette-white) 62%, transparent);
+  --glass-bubble-out-from: var(--accent-gradient-from);
+  --glass-bubble-out-to: var(--accent-gradient-to);
+}
+
+/* Своя картинка пользователя (data-bg='custom' ставит utils/appearance.ts) */
+:root[data-bg='custom'] [data-pm] {
+  --scene: var(--user-bg) center / cover no-repeat, color-mix(in srgb, var(--palette-blue) 10%, var(--palette-white));
+}
+
 /* Фон «Диалогов» и чата — отдельный слой позади содержимого, размытый на --bg-blur: середина экрана
    мягкая, как стекло шапки и панели. Слой чуть больше экрана, чтобы размытый край не светлел; лишнее обрезает overflow: clip */
 :root {
   --bg-blur: 24px;
+}
+
+/* Светлая подложка сохраняет контраст текста даже на тёмных фотографиях. */
+[data-pm] {
+  --veil: linear-gradient(rgb(255 255 255 / 60%), rgb(255 255 255 / 60%));
 }
 
 [data-pm] :is(.messages, .chat, .profile, .pe, .test-settings, .events, .fp, .archive) {
@@ -309,7 +414,8 @@ html:has([data-pm]) body {
   pointer-events: none;
 }
 
-/* Стекло для поля поиска и невыбранных чипсов. */
+/* Стекло для счётчика, поля поиска и невыбранных чипсов. */
+[data-pm] .badge--select,
 [data-pm] .chats-header .search-field,
 [data-pm] .screen-header__chips .chip--follow::before {
   border: 1px solid var(--glass-border);
@@ -401,7 +507,7 @@ html:has([data-pm]) body {
 }
 
 /* В шапке кнопки уже занимают полную область касания. */
-:root [data-pm] .nav-row > :is(.chat__action, .chats-header__action)::after {
+:root[data-bg='white'] [data-pm] .nav-row > :is(.chat__action, .chats-header__action)::after {
   inset: 0;
 }
 
@@ -446,15 +552,15 @@ html:has([data-pm]) body {
   backdrop-filter: var(--controls-blur);
 }
 
-[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs], .hist-host) .screen-header__chips {
+[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs], :where([data-bg="white"]) .hist-host) .screen-header__chips {
   --controls-blur: blur(var(--space-2));
 }
 
-[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs]) .screen-header__chips .chip--follow:not(.chip--dragging)::before {
+[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs]) .screen-header__chips .chip--follow:not([data-filtered], .chip--dragging)::before {
   display: none;
 }
 
-[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs], .send-sheet--delivery, .hist-host) .screen-header__chips .chips-pill,
+[data-pm] :is(.messages--dialogs, .catalog-library, .test-settings, .folder-picker[data-with-tabs], .send-sheet--delivery, :where([data-bg="white"]) .hist-host) .screen-header__chips .chips-pill,
 [data-pm] :is(.messages--dialogs, .catalog-library) .screen-header__chips .chip--dragging.chip--active::before {
   outline: none;
 }
@@ -493,7 +599,7 @@ html:has([data-pm]) body {
 }
 
 /* Сохраняем оттенок сборника под неактивной капсулой. При свайпе его перекрывает подвижная плашка. */
-[data-pm] .screen-header__chips .chip[data-paint-color].chip--follow:not(.chip--dragging)::before {
+[data-pm] .screen-header__chips .chip[data-paint-color].chip--follow:not([data-filtered], .chip--dragging)::before {
   display: block;
   border: none;
   background: var(--chip-muted);

@@ -1,5 +1,3 @@
-import { BackButton, Button } from '../../components/Controls/Button';
-import { NavigationRow } from '../../components/ScreenHeader/ScreenHeader';
 import { ProseText } from '../../components/Prose/ProseText';
 import { presenceLabel } from '../../data/contacts';
 import { anchorToggle } from '../../utils/anchorToggle';
@@ -9,6 +7,7 @@ import { ContactSheetsHost } from './ContactSheetsHost';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { IconArchive, IconBellOff, IconBellOn, IconPinned, IconUnarchive } from '../../components/FolderMenu/FolderIcons';
 import IconDown from '../../assets/icons/solar/alt-arrow-down.svg?react';
+import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
 import { linksIn, SHARED_FILES, SHARED_LINKS, SHARED_MEDIA } from '../../data/contactShared';
@@ -19,8 +18,10 @@ import { PERSON_PROFILES } from '../../data/contactProfiles';
 import { LoadingImage } from '../../components/Skeleton/LoadingImage';
 import { useContactPortrait } from './useContactPortrait';
 import { usePanelMotion } from '../../components/TestSettings/DocumentMotion';
+import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
+import { isWhiteBackground } from '../../utils/appearance';
 import { goBack, navigate, useRoute } from '../../router';
-import { initialsAvatar } from '../../utils/initialsAvatar';
+import { heroAvatar, initialsAvatar } from '../../utils/initialsAvatar';
 import { copyText } from '../../utils/clipboard';
 import { useChangePulse } from '../../utils/pulse';
 import { useSwipeBack } from '../../utils/swipeBack';
@@ -54,6 +55,7 @@ export type ContactSheet = 'edit' | 'gift' | 'report' | 'delete' | 'clear' | 'bl
 /** Карточка собеседника в личном чате или по нажатию на автора сообщения в группе. */
 export function ContactPage({ chatId }: { chatId: string }) {
   const chat = useChat(chatId);
+  const white = isWhiteBackground();
   const { prev } = useRoute();
   const [toast, say] = useToast();
   const [menu, setMenu] = useState<{ rect: DOMRect; opener: HTMLElement } | null>(null);
@@ -62,8 +64,8 @@ export function ContactPage({ chatId }: { chatId: string }) {
   const moreInfoId = useId();
   // Экран профиля: на нём лежит просмотр историй
   const [screen, setScreen] = useState<HTMLElement | null>(null);
-  useContactPortrait(screen);
-  const panels = usePanelMotion<HTMLDivElement>(true, { scroller: '.ct__scroll', items: ':scope > *' });
+  useContactPortrait(white ? screen : null);
+  const panels = usePanelMotion<HTMLDivElement>(white, { scroller: '.ct__scroll', items: ':scope > *' });
   const groups = useMessages(chatId);
   const stories = useStoryAuthors().find((a) => a.id === chatId)?.stories ?? [];
   const links = useMemo(() => [...linksIn(groups), ...(SHARED_LINKS[chatId] ?? [])], [groups, chatId]);
@@ -151,15 +153,20 @@ export function ContactPage({ chatId }: { chatId: string }) {
   ].filter((r): r is NonNullable<typeof r> => r !== null);
 
   return (
-    <section ref={setScreen} className={`fp ct ct--contact${' test-document'}`}>
-
-      <NavigationRow className="ct__controls">
-        <BackButton className="fp__back" onClick={back} />
-        <div className="ct__compact" aria-hidden="true">
-          <strong>{chat.name}</strong>
-          <span>{status}</span>
-        </div>
-        <Button variant="icon"
+    <section ref={setScreen} className={`fp ct ct--contact${white ? ' test-document' : ''}`}>
+      {white && <TestWallpaper />}
+      <header className={white ? 'nav-row ct__controls' : 'fp__header ct__bar'}>
+        <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
+          <IconBackMk />
+        </button>
+        {white && (
+          <div className="ct__compact" aria-hidden="true">
+            <strong>{chat.name}</strong>
+            <span>{status}</span>
+          </div>
+        )}
+        <button
+          type="button"
           className="fp__back"
           aria-label="Меню контакта"
           aria-haspopup="menu"
@@ -167,40 +174,46 @@ export function ContactPage({ chatId }: { chatId: string }) {
           onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
         >
           <IconDotsV />
-        </Button>
-      </NavigationRow>
+        </button>
+      </header>
 
       <div className="fp__scroll ct__scroll">
         <div className="ct__summary">
           <div className="ct__hero">
-            <div className="ct__portrait">
-              <Button className="ct__avatar" aria-label={`Открыть профиль: ${chat.name}`} onClick={openProfile}>
-                <LoadingImage src={chat.avatar || initialsAvatar(chat.name, chat.id)} alt="" />
-              </Button>
-            </div>
+            {white ? (
+              <div className="ct__portrait">
+                <button type="button" className="ct__avatar" aria-label={`Открыть профиль: ${chat.name}`} onClick={openProfile}>
+                  <LoadingImage src={chat.avatar || initialsAvatar(chat.name, chat.id)} alt="" />
+                </button>
+              </div>
+            ) : (
+              <div className="ct__photo">
+                {chat.avatar ? <img src={heroAvatar(chat.avatar)} alt="" /> : <span className="ct__photo-empty" />}
+              </div>
+            )}
             <div className="ct__id">
               <h1 className="ct__name">{chat.name}</h1>
               <p className="ct__status">{status}</p>
             </div>
           </div>
           <div ref={actionsRef} className="ct__actions" role="group" aria-label="Действия">
-            <Button className="ct__action" data-tile="chat" onClick={openChat}>
+            <button type="button" className="ct__action" data-tile="chat" onClick={openChat}>
               <span className="ct__action-icon" aria-hidden="true"><IconChatBubble /></span>
               Чат
-            </Button>
-            <Button className="ct__action" data-tile="profile" onClick={openProfile}>
+            </button>
+            <button type="button" className="ct__action" data-tile="profile" onClick={openProfile}>
               <span className="ct__action-icon" aria-hidden="true"><IconUser /></span>
               Профиль
-            </Button>
-            <Button className="ct__action" data-tile="mute" aria-label="Звук" aria-pressed={!chat.muted} onClick={toggleMute}>
+            </button>
+            <button type="button" className="ct__action" data-tile="mute" aria-label="Звук" aria-pressed={!chat.muted} onClick={toggleMute}>
               <span className="ct__action-icon" aria-hidden="true">{chat.muted ? <IconBellOff /> : <IconBellOn />}</span>
               {chat.muted ? 'Без звука' : 'Звук'}
-            </Button>
-            {!chat.favorites && (
-              <Button className="ct__action" data-tile="history" onClick={() => navigate(`${chatPath}/history`)}>
+            </button>
+            {white && !chat.favorites && (
+              <button type="button" className="ct__action" data-tile="history" onClick={() => navigate(`${chatPath}/history`)}>
                 <span className="ct__action-icon" aria-hidden="true"><IconTabLibrary /></span>
                 История
-              </Button>
+              </button>
             )}
           </div>
         </div>
@@ -223,9 +236,9 @@ export function ContactPage({ chatId }: { chatId: string }) {
                   return (
                     <li key={row.key}>
                       {row.onClick ? (
-                        <Button className="ct__row ct__row--tap" aria-label={`Скопировать: ${row.label}, ${row.value}`} onClick={row.onClick}>
+                        <button type="button" className="ct__row ct__row--tap" aria-label={`Скопировать: ${row.label}, ${row.value}`} onClick={row.onClick}>
                           {body}
-                        </Button>
+                        </button>
                       ) : (
                         <div className="ct__row">{body}</div>
                       )}
@@ -239,7 +252,7 @@ export function ContactPage({ chatId }: { chatId: string }) {
           {personal.length > 0 && (
             <div className="ts-desc-unit ct__personal">
               <section className="profile__card" aria-labelledby="contact-info">
-                <header className="visually-hidden">
+                <header className={white ? 'visually-hidden' : 'profile__card-head'}>
                   <h2 id="contact-info" className="profile__card-title">Личная информация</h2>
                 </header>
                 <ul className="profile__fields">
@@ -268,7 +281,8 @@ export function ContactPage({ chatId }: { chatId: string }) {
                 </ul>
               </section>
               {personal.length > 1 && (
-                <Button
+                <button
+                  type="button"
                   className={`ts-desc__toggle${readMore ? ' ts-desc__toggle--open' : ''}`}
                   aria-controls={moreInfoId}
                   aria-expanded={readMore}
@@ -283,8 +297,8 @@ export function ContactPage({ chatId }: { chatId: string }) {
                   }}
                 >
                   <span key={String(readMore)}>{readMore ? 'Скрыть' : 'Читать далее'}</span>
-                  <IconDown aria-hidden="true" />
-                </Button>
+                  {white && <IconDown aria-hidden="true" />}
+                </button>
               )}
             </div>
           )}

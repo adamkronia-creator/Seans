@@ -1,63 +1,41 @@
-import { ScreenBoundary, TabLoading } from './app/ScreenBoundary';
-import { DemoNotice, UnavailableChat } from './app/DemoNotice';
-import { unreadableHistory } from './shared/storage/sessionVault';
 import { ActivityReminder } from './components/TestSettings/ActivitySchedule';
 import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TabBar, type TabId } from './components/TabBar/TabBar';
 import { reducedMotion } from './utils/swipe';
 import { registerTabSwitch } from './utils/tabNav';
+import { ChatPage } from './pages/ChatPage/ChatPage';
+import { ChatJournalScreen, ChatResultScreen, ChatSentTestScreen, ChatTaskScreen, ChatTestScreen } from './pages/ChatPage/ChatScreens';
+import { ChatCommentsPage } from './pages/ChatPage/ChatCommentsPage';
+import { ChatTabsPage } from './pages/ChatTabsPage/ChatTabsPage';
+import { ContactPage } from './pages/ContactPage/ContactPage';
+import { EventsPage } from './pages/EventsPage/EventsPage';
+import { FolderPage } from './pages/FolderPage/FolderPage';
+import { FoldersPage, foldersPath } from './pages/FoldersPage/FoldersPage';
+import { PersonProfilePage } from './pages/PersonProfilePage/PersonProfilePage';
+import { ProfileEditPage } from './pages/ProfilePage/ProfileEdit';
+import { PhotoGallery } from './pages/PhotosPage/PhotoGallery';
+import { PhotosPage } from './pages/PhotosPage/PhotosPage';
+import { StoryArchive } from './pages/PhotosPage/StoryArchive';
+import { ProfilePage } from './pages/ProfilePage/ProfilePage';
+import { TasksPage } from './pages/TasksPage/TasksPage';
+import { TestsPage } from './pages/TestsPage/TestsPage';
+import { SharedTaskVariantScreen } from './components/TestSettings/SharedTaskVariantScreen';
 import { TaskSettings } from './components/TestSettings/TaskSettingsLazy';
 import { TestSettings } from './components/TestSettings/TestSettingsLazy';
 import { getChat } from './data/chatStore';
 import { getFolder, type FolderScope } from './data/folders';
 import { findLibraryTask, LIBRARY } from './data/library';
 import { FAVORITES_CHAT } from './data/selfTest';
+import { ArchivePage } from './pages/ArchivePage/ArchivePage';
 import { MessagesPage } from './pages/MessagesPage/MessagesPage';
+import { NewChatPage, type NewStep } from './pages/NewChatPage/NewChatPage';
+import { GroupScreen, groupParentOf, groupSubOf } from './pages/GroupPages/GroupRoute';
+import { JoinPage } from './pages/GroupPages/JoinPage';
 import { goBack, keepTabbarOnNextShow, navigate, tabForPath, useRoute, type DocumentPanel } from './router';
 import { useEdgeBack } from './utils/edgeBack';
 import { LayerContext, type TabAction } from './utils/layer';
 import type { TransitionKind } from './utils/transition';
 
-import { groupParentOf, groupSubOf } from './pages/GroupPages/paths';
-import { type NewStep } from './pages/NewChatPage/NewChatPage';
-
-const foldersPath = '/folders';
-const ChatPage = lazy(() => import('./pages/ChatPage/ChatPage').then(m => ({ default: m.ChatPage })));
-const ChatJournalScreen = lazy(() => import('./pages/ChatPage/ChatScreens').then(m => ({ default: m.ChatJournalScreen })));
-const ChatResultScreen = lazy(() => import('./pages/ChatPage/ChatScreens').then(m => ({ default: m.ChatResultScreen })));
-const ChatSentTestScreen = lazy(() => import('./pages/ChatPage/ChatScreens').then(m => ({ default: m.ChatSentTestScreen })));
-const ChatTaskScreen = lazy(() => import('./pages/ChatPage/ChatScreens').then(m => ({ default: m.ChatTaskScreen })));
-const ChatTestScreen = lazy(() => import('./pages/ChatPage/ChatScreens').then(m => ({ default: m.ChatTestScreen })));
-const ChatCommentsPage = lazy(() => import('./pages/ChatPage/ChatCommentsPage').then(m => ({ default: m.ChatCommentsPage })));
-const ChatTabsPage = lazy(() => import('./pages/ChatTabsPage/ChatTabsPage').then(m => ({ default: m.ChatTabsPage })));
-const ContactPage = lazy(() => import('./pages/ContactPage/ContactPage').then(m => ({ default: m.ContactPage })));
-const EventsPage = lazy(() => import('./pages/EventsPage/EventsPage').then(m => ({ default: m.EventsPage })));
-const FolderPage = lazy(() => import('./pages/FolderPage/FolderPage').then(m => ({ default: m.FolderPage })));
-const FoldersPage = lazy(() => import('./pages/FoldersPage/FoldersPage').then(m => ({ default: m.FoldersPage })));
-const PersonProfilePage = lazy(() => import('./pages/PersonProfilePage/PersonProfilePage').then(m => ({ default: m.PersonProfilePage })));
-const ProfileEditPage = lazy(() => import('./pages/ProfilePage/ProfileEdit').then(m => ({ default: m.ProfileEditPage })));
-const PhotoGallery = lazy(() => import('./pages/PhotosPage/PhotoGallery').then(m => ({ default: m.PhotoGallery })));
-const PhotosPage = lazy(() => import('./pages/PhotosPage/PhotosPage').then(m => ({ default: m.PhotosPage })));
-const StoryArchive = lazy(() => import('./pages/PhotosPage/StoryArchive').then(m => ({ default: m.StoryArchive })));
-// Раздел и его стили должны быть готовы вместе. При быстром переходе
-// React.lazy ждёт тот же запрос, который начал обработчик нажатия.
-function tabModule<T>(load: () => Promise<T>) {
-  let pending: Promise<T> | undefined;
-  return () => pending ??= load();
-}
-const tabModules = {
-  profile: tabModule(() => import('./pages/ProfilePage/ProfilePage').then(m => ({ default: m.ProfilePage }))),
-  tasks: tabModule(() => import('./pages/TasksPage/TasksPage').then(m => ({ default: m.TasksPage }))),
-  tests: tabModule(() => import('./pages/TestsPage/TestsPage').then(m => ({ default: m.TestsPage }))),
-};
-const ProfilePage = lazy(tabModules.profile);
-const TasksPage = lazy(tabModules.tasks);
-const TestsPage = lazy(tabModules.tests);
-const SharedTaskVariantScreen = lazy(() => import('./components/TestSettings/SharedTaskVariantScreen').then(m => ({ default: m.SharedTaskVariantScreen })));
-const ArchivePage = lazy(() => import('./pages/ArchivePage/ArchivePage').then(m => ({ default: m.ArchivePage })));
-const NewChatPage = lazy(() => import('./pages/NewChatPage/NewChatPage').then(m => ({ default: m.NewChatPage })));
-const GroupScreen = lazy(() => import('./pages/GroupPages/GroupRoute').then(m => ({ default: m.GroupScreen })));
-const JoinPage = lazy(() => import('./pages/GroupPages/JoinPage').then(m => ({ default: m.JoinPage })));
 const SectionSettingsPage = lazy(() => import('./pages/SectionSettings/SectionSettingsPage'));
 function settingsSection(path: string) {
   return /^\/settings\/(tests|tasks|chats)$/.exec(path)?.[1] as FolderScope | undefined;
@@ -67,12 +45,15 @@ function settingsSection(path: string) {
 interface Screen {
   key: string;
   node: ReactNode;
+  /** Атрибут data-pm включает стили мессенджера для слоя экрана. */
+  pm?: boolean;
 }
 
 /** Экран по адресу, ещё не построенный: у экрана и при смене слоёв один и тот же key */
 interface Resolved {
   key: string;
   build: () => ReactNode;
+  pm?: boolean;
 }
 
 /**
@@ -100,7 +81,6 @@ const FOLDER_ROUTE = /^\/folder\/([^/]+)/;
 
 /** Куда вёл бы «назад» с этого адреса, если истории нет (открыли по прямой ссылке) */
 function parentOf(path: string): string | null {
-  if (path.startsWith('/@')) return null;
   const scope = settingsSection(path);
   if (scope) return scope === 'chats' ? '/' : `/${scope}/`;
   // Мастер нового чата: шаг ведёт на предыдущий, первый — в список
@@ -134,7 +114,7 @@ function parentOf(path: string): string | null {
  * Один экран-слой. Верхний лежит поверх всего, нижний (тот, куда вернёмся) спрятан, но уже нарисован
  * и показывается при жесте «назад» (utils/edgeBack.ts), поэтому в нём сохраняются прокрутка и набранное.
  */
-function Layer({ top, panel, children }: { top: boolean; panel?: DocumentPanel; children: ReactNode }) {
+function Layer({ top, pm, panel, children }: { top: boolean; pm?: boolean; panel?: DocumentPanel; children: ReactNode }) {
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   // Действие принадлежит конкретному экрану, в том числе при свайпе назад.
   const [action, setAction] = useState<TabAction>();
@@ -144,7 +124,7 @@ function Layer({ top, panel, children }: { top: boolean; panel?: DocumentPanel; 
     if (element) element.inert = !top;
   }, [element, top]);
   return (
-    <div ref={setElement} className="screen" data-layer={top ? 'top' : 'under'} data-pm>
+    <div ref={setElement} className="screen" data-layer={top ? 'top' : 'under'} data-pm={pm ? '' : undefined}>
       <LayerContext.Provider value={info}>{children}</LayerContext.Provider>
       <div className="screen__dim" aria-hidden="true" />
     </div>
@@ -170,9 +150,9 @@ export default function App() {
     const { route: current, tab: active } = latest.current;
     const inChat = current.startsWith('/chat/') || current === '/events';
     // У мастера создания своя цепочка шагов. Вкладка чатов всегда открывает список.
-    const deep = current !== '/' && current !== `/${active}/` && !inChat && !current.startsWith('/@') && !newStepOf(current);
+    const deep = current !== '/' && current !== `/${active}/` && !inChat && !newStepOf(current);
     // Нажатие на «Сообщения» ведёт на список чатов; открытая настройка теста закрывается
-    const toRoot = current !== '/' && (id === 'messages' || current.startsWith('/@') || current === foldersPath || current === '/profile/edit' || current.startsWith('/folder/') || current.startsWith('/tests/') || current.startsWith('/tasks/')
+    const toRoot = current !== '/' && (id === 'messages' || current === foldersPath || current === '/profile/edit' || current.startsWith('/folder/') || current.startsWith('/tests/') || current.startsWith('/tasks/')
       || Boolean(appRef.current?.querySelector('.screen[data-layer=top][data-dock-open]')));
     if (id === active && (!toRoot || current === `/${active}/`)) {
       if ((current === '/' || current === `/${active}/`) && !kind) {
@@ -192,9 +172,6 @@ export default function App() {
       goBack('/');
       return;
     }
-    // Начинаем загрузку при выборе раздела, пока браузер снимает старый экран.
-    // Ошибку импорта при рендере покажет ScreenBoundary.
-    if (dest === '/' && id !== 'messages') void tabModules[id]().catch(() => {});
     keepTabbarOnNextShow();
     navigate(dest, id === active ? 'back' : kind ?? 'fade', id);
   }, []);
@@ -205,20 +182,19 @@ export default function App() {
   /** Настройки папки с кнопкой готовности в нижней панели; если такой папки нет, экран не строится */
   const folderScreen = (path: string, scope: FolderScope): Resolved | null => {
     const tab = scope === 'chats' ? 'messages' : scope;
-    if (path === foldersPath) return page(`folders/${scope}`, <FoldersPage scope={scope} />, tab);
+    if (path === foldersPath) return page(`folders/${scope}`, <FoldersPage scope={scope} />, tab, true);
     const id = path.match(FOLDER_ROUTE)?.[1];
     if (!id || !getFolder(scope, id)) return null;
-    return page(`folder/${scope}/${id}`, <FolderPage scope={scope} id={id} />, tab);
+    return page(`folder/${scope}/${id}`, <FolderPage scope={scope} id={id} />, tab, true);
   };
 
   /** Обычный экран приложения: содержимое и нижняя панель разделов */
-  const page = (key: string, node: ReactNode, at: TabId): Resolved => ({
+  const page = (key: string, node: ReactNode, at: TabId, pm = false): Resolved => ({
     key,
+    pm,
     build: () => (
       <>
-        <Suspense fallback={<TabLoading tab={at} />}>
-          <main className="app__content">{node}</main>
-        </Suspense>
+        <main className="app__content">{node}</main>
         <TabBar active={at} onChange={handleTabChange} />
       </>
     ),
@@ -229,7 +205,12 @@ export default function App() {
     const section = settingsSection(path);
     if (section) return {
       key: path,
-      build: () => <SectionSettingsPage scope={section} onBack={() => goBack(parentOf(path) ?? '/')} />,
+      pm: true,
+      build: () => (
+        <Suspense fallback={<main className="app__content" aria-busy="true" />}>
+          <SectionSettingsPage scope={section} onBack={() => goBack(parentOf(path) ?? '/')} />
+        </Suspense>
+      ),
     };
     // Страницы группы или канала (/chat/<чат>/g…) раньше самого чата: его адрес устроен как начало этого
     const groupRoute = at === 'messages' ? groupSubOf(path) : null;
@@ -237,6 +218,7 @@ export default function App() {
       const { chatId, sub } = groupRoute;
       return {
         key: `chat/${chatId}/g/${sub}`,
+        pm: true,
         build: () => (
           <main className="app__content">
             <GroupScreen chatId={chatId} sub={sub} />
@@ -249,14 +231,12 @@ export default function App() {
     if (chatRoute) {
       const [, chatId, kind, id, subpage] = chatRoute;
       if (getChat(chatId)) {
-        if (unreadableHistory(chatId)) {
-          return page('unavailable/' + chatId, <UnavailableChat />, at);
-        }
         const test = kind === 'tests' ? LIBRARY.find((t) => t.id === id) : undefined;
         const task = kind === 'tasks' ? findLibraryTask(id) : undefined;
         if (subpage === 'tabs') {
           return {
             key: `chat/${chatId}/tabs`,
+            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatTabsPage chatId={chatId} />
@@ -267,6 +247,7 @@ export default function App() {
         if (subpage === 'profile') {
           return {
             key: `chat/${chatId}/profile`,
+            pm: true,
             build: () => (
               <main className="app__content">
                 <PersonProfilePage chatId={chatId} />
@@ -275,11 +256,12 @@ export default function App() {
           };
         }
         if (subpage === 'contact') {
-          return page(`chat/${chatId}/contact`, <ContactPage chatId={chatId} />, at);
+          return page(`chat/${chatId}/contact`, <ContactPage chatId={chatId} />, at, true);
         }
         if (kind === 'comments') {
           return {
             key: `chat/${chatId}/comments/${id}`,
+            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatCommentsPage chatId={chatId} postId={id} />
@@ -290,6 +272,7 @@ export default function App() {
         if (kind === 'journal' || kind === 'entry') {
           return {
             key: `chat/${chatId}/${kind}/${id}`,
+            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatJournalScreen chatId={chatId} messageId={id} entry={kind === 'entry'} onAppTabChange={handleTabChange} />
@@ -300,6 +283,7 @@ export default function App() {
         if (kind === 'sent') {
           return {
             key: `chat/${chatId}/sent/${id}`,
+            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatSentTestScreen chatId={chatId} messageId={id} onAppTabChange={handleTabChange} />
@@ -310,6 +294,7 @@ export default function App() {
         if (kind === 'result') {
           return {
             key: `chat/${chatId}/result/${id}`,
+            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatResultScreen chatId={chatId} resultId={id} onAppTabChange={handleTabChange} />
@@ -320,6 +305,7 @@ export default function App() {
         if (task) {
           return {
             key: `chat/${chatId}/tasks/${id}`,
+            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatTaskScreen chatId={chatId} task={task} onAppTabChange={handleTabChange} />
@@ -330,6 +316,7 @@ export default function App() {
         if (test) {
           return {
             key: `chat/${chatId}/tests/${id}`,
+            pm: true,
             build: () => (
               <main className="app__content">
                 <ChatTestScreen chatId={chatId} test={test} onAppTabChange={handleTabChange} />
@@ -340,6 +327,7 @@ export default function App() {
       }
       return {
         key: subpage === 'history' ? `chat/${chatId}/history` : `chat/${chatId}`,
+        pm: true,
         build: () => (
           <main className="app__content">
             <ChatPage chatId={chatId} openHistory={subpage === 'history'} onAppTabChange={handleTabChange} />
@@ -356,6 +344,7 @@ export default function App() {
         const code = decodeURIComponent(join[1]);
         return {
           key: `join/${code}`,
+          pm: true,
           build: () => (
             <main className="app__content">
               <JoinPage code={code} />
@@ -364,11 +353,12 @@ export default function App() {
         };
       }
       const step = newStepOf(path);
-      if (step) return page(`new/${step}`, <NewChatPage step={step} />, at);
+      if (step) return page(`new/${step}`, <NewChatPage step={step} />, at, true);
       // /archive: «Архив чатов» на весь экран, без нижней панели
       if (path === '/archive') {
         return {
           key: 'archive',
+          pm: true,
           build: () => (
             <main className="app__content">
               <ArchivePage />
@@ -376,7 +366,7 @@ export default function App() {
           ),
         };
       }
-      return path === '/events' ? page('events', <EventsPage />, at) : page('messages', <MessagesPage />, at);
+      return path === '/events' ? page('events', <EventsPage />, at, true) : page('messages', <MessagesPage />, at, true);
     }
     if (at === 'tests') {
       const folder = folderScreen(path, 'tests');
@@ -384,13 +374,13 @@ export default function App() {
       // /tests/<тест>: настройка теста из раздела «Психологические тесты»
       const testId = path.match(/^\/tests\/([^/]+)/)?.[1];
       const test = testId ? LIBRARY.find((t) => t.id === testId) : undefined;
-      return test ? page(`tests/${test.id}`, <TestSettings test={test} onBack={() => goBack('/tests/')} />, at) : page('tests', <TestsPage />, at);
+      return test ? page(`tests/${test.id}`, <TestSettings test={test} onBack={() => goBack('/tests/')} />, at, true) : page('tests', <TestsPage />, at, true);
     }
     if (at === 'tasks') {
       const folder = folderScreen(path, 'tasks');
       if (folder) return folder;
       const sharedRoute = /^\/tasks\/shared\/([^/]+)$/.exec(path);
-      if (sharedRoute) return page(path, <SharedTaskVariantScreen token={sharedRoute[1]} />, at);
+      if (sharedRoute) return page(path, <SharedTaskVariantScreen token={sharedRoute[1]} />, at, true);
       const journalRoute = /^\/tasks\/(journal|entry|sent|result)\/([^/]+)$/.exec(path);
       if (journalRoute) {
         const [, kind, id] = journalRoute;
@@ -399,16 +389,17 @@ export default function App() {
           : kind === 'sent'
             ? <ChatSentTestScreen chatId={FAVORITES_CHAT} messageId={id} activeTab={at} onAppTabChange={handleTabChange} />
             : <ChatJournalScreen chatId={FAVORITES_CHAT} messageId={id} entry={kind === 'entry'} activeTab={at} onAppTabChange={handleTabChange} />;
-        return { key: path, build: () => <main className="app__content">{screen}</main> };
+        return { key: path, pm: true, build: () => <main className="app__content">{screen}</main> };
       }
       // /tasks/<задание>: настройка задания из раздела «Задания»
       const taskId = path.match(/^\/tasks\/([^/]+)/)?.[1];
       const task = taskId ? findLibraryTask(taskId) : undefined;
-      return task ? page(`tasks/${task.id}`, <TaskSettings task={task} onBack={() => goBack('/tasks/')} />, at) : page('tasks', <TasksPage />, at);
+      return task ? page(`tasks/${task.id}`, <TaskSettings task={task} onBack={() => goBack('/tasks/')} />, at, true) : page('tasks', <TasksPage />, at, true);
     }
     if (/^\/profile\/photos(?:\/(?:albums|stories))?\/?$/.test(path)) {
       return {
         key: 'profile/photos',
+        pm: true,
         build: () => <main className="app__content"><PhotoGallery /></main>,
       };
     }
@@ -417,6 +408,7 @@ export default function App() {
       const folderId = storyRoute[1];
       return {
         key: `profile/photos/stories/folder/${folderId}`,
+        pm: true,
         build: () => (
           <main className="app__content">
             <StoryArchive folderId={folderId} />
@@ -430,6 +422,7 @@ export default function App() {
       const albumId = photosRoute[1];
       return {
         key: `profile/photos/album/${albumId}`,
+        pm: true,
         build: () => (
           <main className="app__content">
             <PhotosPage view="album" albumId={albumId} />
@@ -437,9 +430,8 @@ export default function App() {
         ),
       };
     }
-    if (path === '/profile/edit') return page('profile/edit', <ProfileEditPage />, at);
-    if (path.startsWith('/@')) return page(path, <ProfilePage handle={path.slice(2)} />, at);
-    return page('profile', <ProfilePage />, at);
+    if (path === '/profile/edit') return page('profile/edit', <ProfileEditPage />, at, true);
+    return page('profile', <ProfilePage />, at, true);
   };
 
   // Построенный экран переиспользуется, пока его вкладка та же: тот же элемент React не перерисовывает, и нижний слой
@@ -447,7 +439,7 @@ export default function App() {
   const built = useRef(new Map<string, ReactNode>());
   const used = new Set<string>();
   const screenFor = (path: string, at: TabId = tabForPath(path) ?? tab): Screen => {
-    const { key, build } = resolve(path, at);
+    const { key, build, pm } = resolve(path, at);
     const id = `${at}|${key}`;
     used.add(id);
     let node = built.current.get(id);
@@ -455,7 +447,7 @@ export default function App() {
       node = build();
       built.current.set(id, node);
     }
-    return { key, node };
+    return { key, node, pm };
   };
 
   const top = screenFor(route);
@@ -485,11 +477,10 @@ export default function App() {
 
   return (
     <div className="app" ref={appRef}>
-      <DemoNotice />
       <ActivityReminder />
       {layers.map(({ screen, top: onTop }) => (
-        <Layer key={screen.key} top={onTop} panel={onTop ? panel : prevPanel}>
-          <ScreenBoundary profile={screen.key.startsWith('/@') || screen.key === 'profile' || screen.key === 'profile/edit'}>{screen.node}</ScreenBoundary>
+        <Layer key={screen.key} top={onTop} pm={screen.pm} panel={onTop ? panel : prevPanel}>
+          {screen.node}
         </Layer>
       ))}
     </div>

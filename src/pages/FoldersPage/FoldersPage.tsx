@@ -1,4 +1,3 @@
-import { Button } from '../../components/Controls/Button';
 import { CollectionHeader, CollectionIntro, CollectionPanel, FolderDone } from '../FolderPage/CollectionLayout';
 import { flushSync } from 'react-dom';
 import { useRef, useState } from 'react';
@@ -24,7 +23,7 @@ import { useSwipeBack } from '../../utils/swipeBack';
 import '../FolderPage/FolderPage.css';
 import './FoldersPage.css';
 
-
+export const foldersPath = '/folders';
 
 const TEXTS: Record<FolderScope, { all: string; lead: string }> = {
   chats: { all: 'Все чаты', lead: 'Объединяйте чаты в сборники и переключайтесь между ними в диалогах.' },
@@ -133,7 +132,8 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
                       <span className="fs-rec__name">{r.name}</span>
                       <span className="fs-rec__note">{r.note}</span>
                     </span>
-                    <Button
+                    <button
+                      type="button"
                       className="fs-rec__add"
                       aria-label={`Добавить сборник «${r.name}»`}
                       onClick={() =>
@@ -145,7 +145,7 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
                       }
                     >
                       Добавить
-                    </Button>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -169,16 +169,17 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
                     }}>
                     <Grip />
                   </span>
-                  <Button className="fs-row__body" onClick={() => navigate(folderPath(id))}>
+                  <button type="button" className="fs-row__body" onClick={() => navigate(folderPath(id))}>
                     <span className="fs-row__name">{label}</span>
                     {folder && (
                       <span className="fs-row__count">
                         {folder.ids.length} {plural(folder.ids.length, FOLDER_NOUNS[scope])}
                       </span>
                     )}
-                  </Button>
+                  </button>
                   {folder && (
-                    <Button
+                    <button
+                      type="button"
                       className="fs-row__more"
                       aria-label={`Меню сборника «${folder.name}»`}
                       onClick={(e) => setMenu({ folder, rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
@@ -186,18 +187,18 @@ export function FoldersPage({ scope }: { scope: FolderScope }) {
                       <span />
                       <span />
                       <span />
-                    </Button>
+                    </button>
                   )}
                 </li>
               );
             })}
             <li data-flip>
-              <Button className="fs-row fs-row--create" onClick={() => navigate(folderPath(createFolder(scope)))}>
+              <button type="button" className="fs-row fs-row--create" onClick={() => navigate(folderPath(createFolder(scope)))}>
                 <span className="fs-row__plus" aria-hidden="true">
                   <IconPlusLine />
                 </span>
                 Создать сборник
-              </Button>
+              </button>
             </li>
           </ul>
         </CollectionPanel>

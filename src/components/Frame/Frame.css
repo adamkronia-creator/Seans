@@ -56,4 +56,8 @@
   color: var(--color-text-caption);
 }
 
-.sheet__button { flex: 1; }
+/* Красная кнопка действия (отказ, отмена) */
+.sheet__button--danger {
+  background: var(--color-red-text);
+  color: var(--color-accent-on);
+}

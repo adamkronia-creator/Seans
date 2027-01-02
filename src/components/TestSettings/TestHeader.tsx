@@ -1,9 +1,11 @@
-import { BackButton, Button } from '../Controls/Button';
-import { NavigationRow } from '../ScreenHeader/ScreenHeader';
+import { materialAvatar } from '../../utils/materialArt';
 import { Avatar } from '../Avatar/Avatar';
+import { isWhiteBackground } from '../../utils/appearance';
+import IconDocument from '../../assets/icons/solar/document-text.svg?react';
 import { reducedMotion } from '../../utils/swipe';
 import { RollingValue } from './RollingValue';
 import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import './TaskHeader.css';
 import './TestSettingsFeed.css';
 import { FavoriteButton } from '../LibraryCard/FavoriteButton';
@@ -61,24 +63,29 @@ export function TestHeader({ test, kind = 'test', status, shortName, onBack, cli
   const hidden = Boolean(client?.blind);
   const title = hidden ? (client?.title ?? BLIND_FALLBACK_TITLE) : test.title;
   const trailing = actions ?? (progress ? (
-    <Button className="task-pass-header__steps" aria-haspopup="dialog"
+    <button type="button" className="task-pass-header__steps" aria-haspopup="dialog"
       aria-label={`${kind === 'task' ? 'Все шаги' : 'Все вопросы'}. ${progress.at} из ${progress.total}`} onClick={progress.onOpen}>
       <span><RollingValue value={progress.at} format={String} /> / {progress.total}</span>
-    </Button>
+    </button>
   ) : !client && (
     <FavoriteButton title={title} favorite={favorite} onToggle={() => toggle(test.id)} />
   ));
 
+  const label = hidden ? title : test.variantBaseId ? 'Модификация' : status;
   return (
-    <NavigationRow ref={barRef} className="test-feed__bar" aria-label={title}>
-      <BackButton className="test-feed__back task-pass-header__back" disabled={!onBack} onClick={onBack} />
-      <div className="material-heading">
-        <Avatar />
-        <div className="material-heading__copy">
-          <h1 className="test-feed__badge" title={title} aria-label={title}>{!hidden && shortName ? shortName : shortTitle(title)}</h1>
-          <span className="material-heading__status">{status}</span>
+    <header ref={barRef} className="nav-row test-feed__bar" aria-label={title}>
+      <button type="button" className="test-feed__back task-pass-header__back" aria-label="Назад" disabled={!onBack} onClick={onBack}>
+        <IconBack aria-hidden="true" />
+      </button>
+      {isWhiteBackground() ? (
+        <div className="material-heading">
+          {hidden ? <Avatar icon={<IconDocument aria-hidden="true" />} /> : <Avatar src={materialAvatar(test)} />}
+          <div className="material-heading__copy">
+            <h1 className="test-feed__badge" title={title} aria-label={title}>{!hidden && shortName ? shortName : shortTitle(title)}</h1>
+            <span className="material-heading__status">{status}</span>
+          </div>
         </div>
-      </div>
+      ) : <h1 className="test-feed__badge" title={title}>{label}</h1>}
       {trailing}
       {progress && (
         <div className="test-pass__bar" role="progressbar" aria-label={kind === 'task' ? 'Завершено шагов' : 'Отвечено'} aria-valuemin={0}
@@ -86,6 +93,6 @@ export function TestHeader({ test, kind = 'test', status, shortName, onBack, cli
           <span ref={fill} data-active={progress.answered > 0 || undefined} className="test-progress-fill" style={{ width: `${progress.answered / Math.max(progress.total, 1) * 100}%` }}><i /></span>
         </div>
       )}
-    </NavigationRow>
+    </header>
   );
 }

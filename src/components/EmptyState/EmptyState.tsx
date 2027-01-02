@@ -1,33 +1,30 @@
 import type { ReactNode } from 'react';
-import { Button } from '../Controls/Button';
-import { Illustration, type Scene } from './Illustration';
+import { isWhiteBackground } from '../../utils/appearance';
+import { Illustration, type Scene } from './ChatEmpty';
+import './EmptyState.css';
 
 interface EmptyStateProps {
-  variant?: 'page' | 'chat' | 'results';
   scene: Scene;
+  /** Значок для цветных фонов */
+  icon: ReactNode;
+  /** Что именно пусто или не найдено */
   title: string;
+  /** Что с этим делать или почему так */
   text?: string;
-  onGreet?: () => void;
+  /** Кнопки под текстом (например, ослабить условие поиска) */
   children?: ReactNode;
 }
 
-const styles = { page: 'empty-state', chat: 'chat-empty', results: 'empty-results' };
+export function EmptyArt({ scene, icon, className }: Pick<EmptyStateProps, 'scene' | 'icon'> & { className: string }) {
+  return isWhiteBackground() ? <Illustration scene={scene} /> : <span className={className} aria-hidden="true">{icon}</span>;
+}
 
-export function EmptyState({ scene, title, text, children, onGreet, variant = 'page' }: EmptyStateProps) {
-  const name = styles[variant];
-  const Heading = variant === 'results' ? 'h3' : 'h2';
-  const chat = variant === 'chat';
-  const art = <Illustration scene={scene} />;
+export function EmptyState({ scene, icon, title, text, children }: EmptyStateProps) {
   return (
-    <div className={name} data-search-empty={(chat && scene === 'search') || undefined} role="status">
-      {!chat && art}
-      <Heading className={`${name}__title`}>{title}</Heading>
-      {text && <p className={`${name}__text`}>{text}</p>}
-      {chat && (onGreet ? (
-        <Button className="chat-empty__greet" aria-label="Вставить приветствие в поле сообщения" onClick={onGreet}>
-          {art}
-        </Button>
-      ) : art)}
+    <div className="empty-state" role="status">
+      <EmptyArt scene={scene} icon={icon} className="empty-state__icon" />
+      <h2 className="empty-state__title">{title}</h2>
+      {text && <p className="empty-state__text">{text}</p>}
       {children}
     </div>
   );

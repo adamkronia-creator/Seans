@@ -10,6 +10,7 @@ def check(page, base, reduced):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.add_init_script("""if (location.protocol==='http:') {
+        localStorage.setItem('seans-bg-color', 'white');
         window.transitions = [];
         // Фиксируем запуск через Web Animations, даже если анимация уже
         // завершилась к моменту следующего обращения из Playwright.
@@ -60,8 +61,7 @@ def check(page, base, reduced):
         top.locator('.swipe-pager__page:not([inert]) [data-item="'+item+'"] .test-card').first.click()
         route(target)
         header = top.locator('.material-heading__status')
-        subtitle = 'Настройка задания' if section == 'tasks' else 'Настройка опросника'
-        expect(header).to_have_text(subtitle)
+        expect(header).to_have_text('Настройка')
         switches = top.locator('.settings-switch')
         assert switches.count() >= 3
         for row in switches.all():
@@ -80,26 +80,26 @@ def check(page, base, reduced):
                 assert after - before == (0 if reduced else 1), (before, after, reduced)
 
         for index, name in [(0, 'blank'), (1, panel)]:
-            top.locator('.test-materials').first.evaluate("n => n.scrollIntoView({block:'start'})")
+            top.locator('.test-feed__links .chip').last.click()
             top.locator('.test-materials').first.locator('button').nth(index).click()
             page.wait_for_function('v=>history.state.panel?.view===v', arg=name)
             ready()
-            expect(header).not_to_have_text(subtitle)
+            expect(header).not_to_have_text('Настройка')
             page.go_back()
-            expect(header).to_have_text(subtitle)
+            expect(header).to_have_text('Настройка')
             ready()
             page.go_forward()
-            expect(header).not_to_have_text(subtitle)
+            expect(header).not_to_have_text('Настройка')
             ready()
             back()
-            expect(header).to_have_text(subtitle)
+            expect(header).to_have_text('Настройка')
             ready()
         back()
         route('/')
         expect(top.locator('.tabbar__item[aria-current]')).to_have_attribute('aria-label', title)
         page.go_forward()
         route(target)
-        expect(header).to_have_text(subtitle)
+        expect(header).to_have_text('Настройка')
         page.go_back()
         route('/')
         expect(top.locator('.tabbar__item[aria-current]')).to_have_attribute('aria-label', title)

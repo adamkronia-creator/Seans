@@ -1,5 +1,3 @@
-import { Button } from '../../components/Controls/Button';
-import { ScreenHeader } from '../../components/ScreenHeader/ScreenHeader';
 import { OptionSwitch, OptionTitle } from '../../components/RowIcon/OptionRow';
 import Shield from '../../assets/icons/solar/shield-keyhole.svg?react';
 import Smile from '../../assets/icons/solar/smile-circle.svg?react';
@@ -16,6 +14,7 @@ import { parseBlocks, RichBlocks } from '../../utils/richText';
 import { IconCaseEdit, IconPlus } from '../../components/icons';
 import { getChat } from '../../data/chatStore';
 import { useLayoutEffect, useRef, useState } from 'react';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { Switch } from '../../components/Switch/Switch';
 import { ALWAYS_SHOWN, NOTE_LINES, addChatTab, configureTab, tabOptions, type CaseKind, moveChatTab, setChatTabShown, useChatTabs, type SectionId } from '../../data/chatTabs';
 import { goBack } from '../../router';
@@ -93,7 +92,15 @@ export function ChatTabsPage({ chatId }: { chatId: string }) {
 
   return (
     <section className="fp fs ctabs">
-      <ScreenHeader title="Настройки чата" subtitle={chat?.name} onBack={back} />
+      <header className="nav-row fp__header">
+        <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
+          <IconBack />
+        </button>
+        <div className="fp__who">
+          <h1 className="fp__title">Настройки чата</h1>
+          <p className="fp__subtitle">{chat?.name}</p>
+        </div>
+      </header>
       <div className="fp__scroll">
         <div className="fs__lead">
           <p>Настройки действуют только в этом чате. Потяните за значок слева, чтобы изменить порядок. При скрытии раздела записи сохранятся.</p>
@@ -115,7 +122,7 @@ export function ChatTabsPage({ chatId }: { chatId: string }) {
                     <Grip />
                   </span>
                   <RowIcon className="option-icon" name={tabOptions(tabs, id).kind} value={shown}><Icon /></RowIcon>
-                  <Button onClick={() => setEditing(id)} aria-label={`Настроить раздел «${label(id)}»`} className={`ctabs__edit fs-row__name${shown ? '' : ' ctabs__name--off'}`}><span>{label(id)}</span><IconCaseEdit /></Button>
+                  <button type="button" onClick={() => setEditing(id)} aria-label={`Настроить раздел «${label(id)}»`} className={`ctabs__edit fs-row__name${shown ? '' : ' ctabs__name--off'}`}><span>{label(id)}</span><IconCaseEdit /></button>
                   <span className="ctabs__switch">
                     {id === ALWAYS_SHOWN ? <span className="ctabs__always">Всегда</span> :
                       <Switch checked={shown} onChange={next => {
@@ -128,7 +135,7 @@ export function ChatTabsPage({ chatId }: { chatId: string }) {
               );
             })}
           </ul>
-          <Button className="ctabs__add" onClick={() => setEditing('new')}><IconPlus />Добавить раздел</Button>
+          <button type="button" className="ctabs__add" onClick={() => setEditing('new')}><IconPlus />Добавить раздел</button>
         </section>
         {editing && <TabEditor key={editing} chatId={chatId} id={editing} onClose={() => setEditing(undefined)} />}
       </div>
@@ -184,7 +191,7 @@ function TabEditor({ chatId, id, onClose }: { chatId: string; id: SectionId | 'n
     <h2 className="fp__heading">{initial ? 'Настройки раздела' : 'Настройки нового раздела'}</h2>
     {!initial && <div className="ctabs__types" role="group" aria-label="Тип раздела">
       {(['notes', 'info'] as const).map(item =>
-        <Button key={item} aria-pressed={kind === item} onClick={() => setKind(item)}>{SECTION_LABEL[item]}</Button>)}
+        <button type="button" key={item} aria-pressed={kind === item} onClick={() => setKind(item)}>{SECTION_LABEL[item]}</button>)}
     </div>}
     <label className="ctabs__name">Название раздела
       <LineInput className="fp__input" value={name} onChange={e => setName(e.target.value)}
@@ -203,22 +210,22 @@ function TabEditor({ chatId, id, onClose }: { chatId: string; id: SectionId | 'n
     {type === 'notes' && <>
       <h3 className="option-row"><OptionTitle name="lines" icon={<Text />} label="Количество строк текста" /></h3>
       <div className="ctabs__types ctabs__lines" role="group" aria-label="Количество строк текста">
-        {NOTE_LINES.map(n => <Button key={n} aria-pressed={lines === n}
-          onClick={() => setLines(n)}>{n === 'full' ? 'Полная запись' : n}</Button>)}
+        {NOTE_LINES.map(n => <button type="button" key={n} aria-pressed={lines === n}
+          onClick={() => setLines(n)}>{n === 'full' ? 'Полная запись' : n}</button>)}
       </div>
       <h3 className="option-row"><OptionTitle name="shield" icon={<Shield />} label="Приватность" /></h3>
       <div className="ctabs__types" role="group" aria-label="Приватность">
-        <Button aria-pressed={privacy === 'private'} onClick={() => setPrivacy('private')}>Только я</Button>
-        <Button aria-pressed={privacy === 'shared'} onClick={() => setPrivacy('shared')}>Я и собеседник</Button>
+        <button type="button" aria-pressed={privacy === 'private'} onClick={() => setPrivacy('private')}>Только я</button>
+        <button type="button" aria-pressed={privacy === 'shared'} onClick={() => setPrivacy('shared')}>Я и собеседник</button>
       </div>
       <p className="ctabs__hint">{privacy === 'private' ? 'Заметки видны только вам.' : 'В предпросмотре видны все записи раздела, включая старые.'} Демоверсия не отправляет записи собеседнику.</p>
-      {id !== 'new' && <Button className="ctabs__peer" onClick={() => setPreview(true)}>Что видит собеседник</Button>}
+      {id !== 'new' && <button className="ctabs__peer" type="button" onClick={() => setPreview(true)}>Что видит собеседник</button>}
       {preview && id !== 'new' && <PeerPreview chatId={chatId} id={id} tags={tags}
         visible={privacy === 'shared' && !tabs.hidden.includes(id)} onClose={() => setPreview(false)} />}
     </>}
     <div className="ctabs__types ctabs__actions">
-      <Button onClick={onClose}>Отмена</Button>
-      <Button disabled={!title || duplicate} onClick={save}>{initial ? 'Сохранить' : 'Добавить'}</Button>
+      <button type="button" onClick={onClose}>Отмена</button>
+      <button type="button" disabled={!title || duplicate} onClick={save}>{initial ? 'Сохранить' : 'Добавить'}</button>
     </div>
   </section>;
 }

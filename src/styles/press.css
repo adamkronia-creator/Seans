@@ -34,6 +34,7 @@
 :where(
     .chat-item__button,
     .lib-card .test-card,
+    .chat .chat-tests__list .test-card,
     .blank-card__head,
     .ts-row--link,
     .msg-menu__item,
@@ -42,6 +43,7 @@
     .gu-list > *,
     .fp__add,
     .fp-pick__row,
+    .pe__row,
     .profile__field,
     .profile__add,
     .sheet__close,
@@ -70,6 +72,11 @@ summary {
 :root {
   --active-ring-width: var(--hairline);
   --active-ring-color: color-mix(in srgb, var(--palette-black) 32%, transparent);
+  --active-ring: inset 0 0 0 var(--active-ring-width) var(--active-ring-color);
+}
+
+:root[data-ink='light'] {
+  --active-ring-color: color-mix(in srgb, var(--palette-white) 42%, transparent);
 }
 
 :is(
@@ -80,7 +87,7 @@ summary {
   .gu-row--switch[aria-checked='true'] .switch,
   button.msg-react__emoji--on,
   button.ts-select--settings[aria-expanded='true'],
-  button[data-button='primary']:enabled,
+  button.sheet__button--primary:enabled,
   button.ph__fab:enabled
 ):not(:focus-visible, :focus-visible > .switch, .tabbar__item, .screen-header__chips:has(.chips-pill) .chip) {
   outline: var(--controls-outline, var(--active-ring-width) solid var(--active-ring-color));

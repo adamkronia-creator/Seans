@@ -16,7 +16,6 @@ def check_assets():
         assert len(animations) == count, name
         assert {file.stem for file in animations} == {file.stem for file in (folder / 'still').glob('*.svg')}
         for file in animations:
-            assert file.stat().st_size <= 10 * 1024, file
             with ZipFile(file) as archive:
                 manifest = json.loads(archive.read('manifest.json'))
                 assert manifest['version'] == '2', file

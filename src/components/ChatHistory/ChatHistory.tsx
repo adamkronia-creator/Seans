@@ -1,10 +1,10 @@
-import { Button } from '../Controls/Button';
 import type React from 'react';
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ProseText } from '../Prose/ProseText';
 import { Chip } from '../Chip/Chip';
 import { chipGreen } from '../Chip/collectionPaint';
-import { EmptyState } from '../EmptyState/EmptyState';
+import { isWhiteBackground } from '../../utils/appearance';
+import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { EditSheet } from '../EditSheet/EditSheet';
 import { QuickEdit } from '../QuickEdit/QuickEdit';
 import { SwipePager } from '../SwipePager/SwipePager';
@@ -110,13 +110,14 @@ function Card({ event, onEdit }: { event: HistoryEvent; onEdit: () => void }) {
       <div className="hist-card__top">
         <h3 className={`hist-card__title${event.kind === 'test' || event.kind === 'task' ? ' hist-card__title--single' : ''}`}>{title}</h3>
         {editable && (
-          <Button
+          <button
+            type="button"
             className="hist-card__edit"
             aria-label={event.kind === 'test' || event.kind === 'task' ? 'Комментарий' : 'Изменить текст'}
             onClick={onEdit}
           >
             <IconCaseEdit />
-          </Button>
+          </button>
         )}
       </div>
       <p className="hist-card__date">
@@ -218,7 +219,7 @@ const HistoryList = memo(function HistoryList({ events, onEdit }: { events: Hist
             })}
           </ol>
         ) : (
-          <EmptyState variant="chat" scene="history" title="Событий пока нет" text="Попробуйте выбрать другой раздел истории." />
+          <ChatEmpty scene="history" title="Событий пока нет" text="Попробуйте выбрать другой раздел истории." />
         )}
       </div>
     </ScrollHost>
@@ -306,7 +307,7 @@ export function ChatHistory({ hasData, chatId }: { hasData: boolean; chatId: str
             key={id}
             follow
             tone="chat"
-            paint={chipGreen}
+            paint={isWhiteBackground() ? chipGreen : undefined}
             active={shown === i}
             count={c ? (c.total ?? c.value) : undefined}
             onClick={() => setFilter(id)}
@@ -323,7 +324,7 @@ export function ChatHistory({ hasData, chatId }: { hasData: boolean; chatId: str
     <div ref={root} className="hist-host">
       {!hasEvents ? (
         // Событий нет совсем: подсказка вместо пустых лент и чипсов с нулями
-        <div className="chat-empty-scroll"><EmptyState variant="chat" scene="history" title="История пока пуста" text="Здесь появятся сеансы, тесты, задания и заметки по этому клиенту." /></div>
+        <div className="chat-empty-scroll"><ChatEmpty scene="history" title="История пока пуста" text="Здесь появятся сеансы, тесты, задания и заметки по этому клиенту." /></div>
       ) : (
         <>
           {chips}

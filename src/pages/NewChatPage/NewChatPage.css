@@ -1,7 +1,14 @@
-.material-icon[data-kind='play'] {
-  --row-icon: url('../../assets/icons/solar/play-circle.svg');
-  --icon-from: #50c8ff; --icon-to: #1762ef;
+/* Значки Solar. В белой теме используем палитру пунктов настроек теста. */
+.nc-icon {
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  mask: var(--row-icon) center / contain no-repeat;
 }
+
+.nc-icon--play { --row-icon: url('../../assets/icons/solar/play-circle.svg'); }
+.nc-icon--phone { --row-icon: url('../../assets/icons/solar/smartphone.svg'); }
+.nc-icon--qr { --row-icon: url('../../assets/icons/solar/qr-code.svg'); }
 
 .material-icon[data-kind='group'] {
   --row-icon: url('../../assets/icons/solar/users-group-rounded.svg');
@@ -14,6 +21,11 @@
 .material-icon[data-kind='story'] {
   --row-icon: url('../../assets/icons/solar/camera-add.svg');
   --icon-from: #ff9a76; --icon-to: #fa3561;
+}
+
+:root[data-bg='white'] [data-pm], .sheet-overlay[data-pm] {
+  .nc-icon--phone { --icon-from: #50c8ff; --icon-to: #1762ef; }
+  .nc-icon--qr { --icon-from: #36dca8; --icon-to: #008d91; }
 }
 
 [data-pm] .nc-actions {
@@ -30,8 +42,10 @@
   justify-content: center;
 }
 
-/* Оформление карточек контактов. */
-:root [data-pm] .new-chat {
+/* Оформление карточек на однотонном фоне. */
+:root[data-bg='white'] [data-pm] .new-chat {
+  &::before { content: none; }
+  .test-wallpaper:empty::after { opacity: .07; }
 
   .fp__scroll {
     width: min(100%, var(--document-width));
@@ -190,7 +204,7 @@
 
   /* Название, описание и адрес канала. */
   .gu-photo__button {
-    border: var(--hairline) solid transparent;
+    border: var(--hairline) solid var(--surface-edge);
     box-shadow: var(--glass-shadow-panel);
   }
 
@@ -218,7 +232,7 @@
   .gu-row[role='radio'] {
     gap: var(--row-gap);
     padding: var(--space-2) var(--space-4);
-    border: var(--hairline) solid transparent;
+    border: var(--hairline) solid var(--surface-edge);
     border-radius: var(--radius-md);
 
     .gu-row__title { font: var(--type-body); }
@@ -251,11 +265,11 @@
 
 /* В мастере справа нет действий. Освобождаем место под длинные заголовки. */
 @media (max-width: 375px) {
-  :root [data-pm] .new-chat .nav-row {
+  :root[data-bg='white'] [data-pm] .new-chat .nav-row {
     --side: var(--space-8);
   }
 
-  :root [data-pm] .new-chat .nav-row h1 {
+  :root[data-bg='white'] [data-pm] .new-chat .nav-row h1 {
     font: var(--type-headline);
   }
 }
@@ -308,7 +322,7 @@
     }
   }
 
-  :root .nc-actions .gu-row {
+  :root[data-bg='white'] .nc-actions .gu-row {
     .gu-row__icon { transition: scale var(--dur-base) var(--ease-spring); }
     .gu-row__chevron { transition: translate var(--dur-base) var(--ease-ios); }
 

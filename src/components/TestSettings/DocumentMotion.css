@@ -1,95 +1,95 @@
 /* TestFeed сам восстанавливает позицию. Коррекция браузера при повторной
    раскладке описания сдвигала раздел «Материалы» на несколько строк. */
-:root .test-feed__page {
+:root[data-bg='white'] .test-feed__page {
   overflow-anchor: none;
 }
 
-/* Короткий отклик на выбор не задерживает следующий ввод. */
+/* Светлая тема. Короткий отклик на выбор не задерживает следующий ввод. */
 @media (prefers-reduced-motion: no-preference) {
-  :root .test-document .settings-switch .ts-row__icon {
+  :root[data-bg='white'] .test-document .settings-switch .ts-row__icon {
     transition: scale var(--dur-base) var(--ease-ios), opacity var(--dur-quick) ease, filter var(--dur-base) ease;
   }
 
-  :root .test-document .settings-switch:has([aria-checked='false']) .ts-row__icon {
+  :root[data-bg='white'] .test-document .settings-switch:has([aria-checked='false']) .ts-row__icon {
     opacity: .8;
     scale: .93;
   }
 
-  :root .test-document .settings-switch:active .ts-row__icon {
+  :root[data-bg='white'] .test-document .settings-switch:active .ts-row__icon {
     scale: .82;
     transition-duration: 80ms;
   }
 
-  :root .test-document :is(.blank-answer, .blank-scale__item:not(.wave-scale__zone)) {
+  :root[data-bg='white'] .test-document :is(.blank-answer, .blank-scale__item:not(.wave-scale__zone)) {
     transition: background-color 155ms ease-out, border-color 155ms ease-out, scale 180ms var(--ease-ios);
   }
 
-  :root .test-document :is(.blank-answer, .blank-scale__item:not(.wave-scale__zone)):not(.blank-answer--locked, :disabled):active {
+  :root[data-bg='white'] .test-document :is(.blank-answer, .blank-scale__item:not(.wave-scale__zone)):not(.blank-answer--locked, :disabled):active {
     scale: .985;
     transition-duration: 85ms;
   }
 
-  :root .test-document .blank-answer__radio::after {
+  :root[data-bg='white'] .test-document .blank-answer__radio::after {
     transition: transform 185ms cubic-bezier(.22,1.35,.42,1);
   }
 
-  :root .test-document :is(.tf-add, .profile__add, .tf-remove, .cc-icon, .task-pass-header__steps) {
+  :root[data-bg='white'] .test-document :is(.tf-add, .profile__add, .tf-remove, .cc-icon, .task-pass-header__steps) {
     transition: scale 170ms var(--ease-ios), opacity 160ms ease-out;
   }
 
-  :root .test-document :is(.tf-add, .profile__add, .tf-remove, .cc-icon, .task-pass-header__steps):enabled:active {
+  :root[data-bg='white'] .test-document :is(.tf-add, .profile__add, .tf-remove, .cc-icon, .task-pass-header__steps):enabled:active {
     scale: .95;
     opacity: .78;
   }
 
   /* При появлении корзины сдвигается только счётчик. Область касания сразу на месте. */
-  :root .test-document .tf-diary-answer__tools {
+  :root[data-bg='white'] .test-document .tf-diary-answer__tools {
     position: relative;
   }
 
-  :root .test-document .tf-diary-answer__tools > .tf-remove {
+  :root[data-bg='white'] .test-document .tf-diary-answer__tools > .tf-remove {
     position: absolute;
     inset-inline-start: 0;
     bottom: 0;
   }
 
-  :root .test-document .tf-diary-answer__tools > .tf-remove + .ts-message__count {
+  :root[data-bg='white'] .test-document .tf-diary-answer__tools > .tf-remove + .ts-message__count {
     margin-inline-start: var(--size-control);
   }
 
-  :root .test-document .tf-diary-answer__tools > .tf-remove svg {
+  :root[data-bg='white'] .test-document .tf-diary-answer__tools > .tf-remove svg {
     animation: document-delete 135ms 65ms var(--ease-ios) backwards;
   }
 
-  :root .test-document .tf-diary-answer .ts-message__count {
+  :root[data-bg='white'] .test-document .tf-diary-answer .ts-message__count {
     transition: color 160ms ease-out, margin-inline-start 190ms var(--ease-ios);
   }
 
-  :root .test-document .tf-diary-answer:has(.prose-editor:focus) .ts-message__count {
+  :root[data-bg='white'] .test-document .tf-diary-answer:has(.prose-editor:focus) .ts-message__count {
     color: var(--text-link);
   }
 
-  :root .test-document .tf-box {
+  :root[data-bg='white'] .test-document .tf-box {
     transition: box-shadow 170ms ease-out;
   }
 
-  :root .test-document .step-action-label,
-  :root .test-document .tf-diary-answer__notice {
+  :root[data-bg='white'] .test-document .step-action-label,
+  :root[data-bg='white'] .test-document .tf-diary-answer__notice {
     animation: document-label 180ms var(--ease-ios);
   }
 
   /* Сам шаг уже движется. Внутренние элементы не должны ждать второй длинной анимации. */
-  :root .test-document :is(.test-run, .exercise-stage) :is(.blank-answers > li, .wave-scale__zone) {
+  :root[data-bg='white'] .test-document :is(.test-run, .exercise-stage) :is(.blank-answers > li, .wave-scale__zone) {
     animation-duration: 155ms;
     animation-delay: min(var(--answer-delay, 0ms), 65ms);
   }
 
-  :root .exercise-stage .tf-entry-panel__body > :not(.tf-entry-panel__description, .collapse) {
+  :root[data-bg='white'] .exercise-stage .tf-entry-panel__body > :not(.tf-entry-panel__description, .collapse) {
     animation-delay: 45ms;
     animation-duration: 180ms;
   }
 
-  :root .exercise-stage .smer-trail [data-lit='true'] {
+  :root[data-bg='white'] .exercise-stage .smer-trail [data-lit='true'] {
     animation-duration: 180ms;
     animation-delay: 20ms;
   }
@@ -104,7 +104,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root :is(.test-document .test-pass__bar > span, .test-document .wave-scale__arc, .test-document .wave-scale__label, .tp__tab) {
+  :root[data-bg='white'] :is(.test-document .test-pass__bar > span, .test-document .wave-scale__arc, .test-document .wave-scale__label, .tp__tab) {
     transition: none;
   }
 }

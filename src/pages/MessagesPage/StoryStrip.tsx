@@ -1,4 +1,3 @@
-import { Button } from '../../components/Controls/Button';
 import { createPortal } from 'react-dom';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useAvatarSrc } from '../../data/profile';
@@ -44,7 +43,7 @@ function StoryCell({ author, stack, onOpen, onAdd, onMoved, avatar }: Pick<Props
   const screen = opener?.closest('.screen');
   return (
     <div className="story-cell">
-      <Button className="story-link" aria-label={label} {...handlers}
+      <button type="button" className="story-link" aria-label={label} {...handlers}
         onClick={e => {
           if (swallow(e)) return;
           if (author) onOpen(author.id, e.currentTarget.firstElementChild as HTMLElement);
@@ -56,8 +55,8 @@ function StoryCell({ author, stack, onOpen, onAdd, onMoved, avatar }: Pick<Props
           {!author && <span className="story-plus" />}
         </span>
         <span className="story-caption">{onAdd ? 'Моя история' : author?.name.split(' ')[0]}</span>
-      </Button>
-      {onAdd && author && <Button className="story-plus" aria-label="Добавить историю" onClick={onAdd} />}
+      </button>
+      {onAdd && author && <button type="button" className="story-plus" aria-label="Добавить историю" onClick={onAdd} />}
       {opener && screen && author && createPortal(
         <ChipMenu label={`Истории: ${author.name}`} opener={opener} anchor={opener.getBoundingClientRect()}
           onClose={() => setOpener(null)} items={[{

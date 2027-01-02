@@ -1,12 +1,10 @@
-import { FileInput } from '../../components/Controls/FileInput';
-import { BackButton, Button } from '../../components/Controls/Button';
-import { NavigationRow } from '../../components/ScreenHeader/ScreenHeader';
 import { useBackHandler } from '../../utils/backHandler';
 import { useLayer } from '../../utils/layer';
 import { createPortal } from 'react-dom';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 
 import { EmptyState } from '../../components/EmptyState/EmptyState';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { AlbumCover } from '../../components/Profile/AlbumCover';
 import { AlbumMoveSheet, AlbumNameSheet, AlbumPhotosSheet } from '../../components/Profile/AlbumSheets';
 import { CollectionCaption } from '../../components/Profile/CollectionCaption';
@@ -16,7 +14,7 @@ import { IconAlbum, IconCamera, IconCheck, IconDots, IconDownload, IconFolderMov
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { IconTrash } from '../../components/ChatParts/ChatIcons';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
-import { uploadPhotos } from '../../components/Profile/upload';
+import { filesOf, uploadPhotos } from '../../components/Profile/upload';
 import { LoadingImage } from '../../components/Skeleton/LoadingImage';
 import { Skeleton } from '../../components/Skeleton/Skeleton';
 import { Toast } from '../../components/Toast/Toast';
@@ -54,7 +52,8 @@ interface TileProps {
 function PhotoTile({ src, label, selecting, selected, onOpen, onToggle, onMenu, pinned }: TileProps) {
   const { handlers, swallow } = useLongPress(selecting ? undefined : onMenu);
   return (
-    <Button
+    <button
+      type="button"
       className={`ph__tile${selected ? ' ph__tile--on' : ''}`}
       aria-label={label}
       aria-pressed={selecting ? selected : undefined}
@@ -76,7 +75,7 @@ function PhotoTile({ src, label, selecting, selected, onOpen, onToggle, onMenu, 
           {selected && <IconCheck />}
         </span>
       )}
-    </Button>
+    </button>
   );
 }
 
@@ -102,8 +101,8 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
   const back = () => (chosen ? leave() : goBack(view === 'album' ? PHOTO_PATHS.albums : '/'));
   useSwipeBack(root, back);
 
-  const onFiles = async (files: File[]) => {
-    await uploadPhotos(files, show);
+  const onFiles = async (event: ChangeEvent<HTMLInputElement>) => {
+    await uploadPhotos(filesOf(event), show);
   };
   const selecting = chosen !== null;
   const toggle = (id: string) => setChosen((now) => (now ? (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]) : [id]));
@@ -153,10 +152,10 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
     <ul className="ph__grid">
       {view === 'photos' && !selecting && (
         <li>
-          <Button className="ph__tile ph__tile--add" onClick={() => input.current?.click()}>
+          <button type="button" className="ph__tile ph__tile--add" onClick={() => input.current?.click()}>
             <IconCamera />
             <span>Загрузить</span>
-          </Button>
+          </button>
         </li>
       )}
       {view !== 'album' &&
@@ -188,34 +187,34 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
 
   let body;
   if (view === 'album' && !album) {
-    body = <EmptyState scene="media" title="Альбом не найден" text="Возможно, его уже удалили." />;
+    body = <EmptyState scene="media" icon={<IconAlbum />} title="Альбом не найден" text="Возможно, его уже удалили." />;
   } else if (view === 'album' && album) {
     body =
       album.photoIds.length > 0 ? (
         grid
       ) : (
-        <Button className="ph__empty" onClick={() => setSheet('pick')}>
+        <button type="button" className="ph__empty" onClick={() => setSheet('pick')}>
           <IconImage />
           <span>Добавьте фото в альбом</span>
-        </Button>
+        </button>
       );
   } else if (view === 'albums') {
     body = (
       <ul className="ph__albums">
         <li>
-          <Button className="ph__album ph__collection-add" onClick={() => setSheet('new')}>
+          <button type="button" className="ph__album ph__collection-add" onClick={() => setSheet('new')}>
             <span className="ph__album-cover"><IconPlusLine /></span>
             <span className="ph__collection-caption">Новый альбом</span>
-          </Button>
+          </button>
         </li>
         {albums.map((a) => (
           <li key={a.id}>
-            <Button className="ph__album" onClick={() => navigate(`/profile/photos/album/${a.id}`)}>
+            <button type="button" className="ph__album" onClick={() => navigate(`/profile/photos/album/${a.id}`)}>
               <span className="ph__album-cover">
                 <AlbumCover album={a} />
               </span>
               <CollectionCaption name={a.name} count={a.photoIds.length} />
-            </Button>
+            </button>
           </li>
         ))}
       </ul>
@@ -225,13 +224,15 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
   }
 
   const header = (
-    <NavigationRow className="fp__header">
+    <header className="nav-row fp__header">
       {selecting ? (
-        <Button className="ph__cancel" onClick={leave}>
+        <button type="button" className="ph__cancel" onClick={leave}>
           Отмена
-        </Button>
+        </button>
       ) : (
-        <BackButton className="fp__back" onClick={back} />
+        <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
+          <IconBack />
+        </button>
       )}
       <h1 className="fp__title">{selecting ? (
           chosen.length > 0 ? (
@@ -245,34 +246,36 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
           title
         )}</h1>
       {selecting ? (
-        <Button variant="icon"
+        <button
+          type="button"
           className="fp__back"
           aria-label="Действия с выбранными"
           disabled={chosen.length === 0}
           onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget, id: null })}
         >
           <IconDots className="nav-dots" />
-        </Button>
+        </button>
       ) : (
         <>
           {view === 'album' && album && (
-            <Button variant="icon" className="fp__back" aria-label="Переименовать альбом" onClick={() => setSheet('name')}>
+            <button type="button" className="fp__back" aria-label="Переименовать альбом" onClick={() => setSheet('name')}>
               <IconPencil />
-            </Button>
+            </button>
           )}
         </>
       )}
-    </NavigationRow>
+    </header>
   );
 
   const fab = !selecting && (view !== 'album' || album) && (
-    <Button
+    <button
+      type="button"
       className="ph__fab"
       aria-label={view === 'photos' ? 'Добавить фото' : view === 'albums' ? 'Новый альбом' : 'Фото в альбоме'}
       onClick={() => (view === 'photos' ? input.current?.click() : view === 'albums' ? setSheet('new') : setSheet('pick'))}
     >
       <IconPlusLine />
-    </Button>
+    </button>
   );
 
   return (
@@ -281,7 +284,7 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
       <div className={gallery ? 'ph-gallery__content' : 'fp__scroll ph__scroll'}>{body}</div>
       {!gallery && fab}
 
-      <FileInput ref={input} accept="image/*" multiple onFiles={onFiles} />
+      <input ref={input} type="file" accept="image/*" multiple hidden onChange={onFiles} />
       {toast && <Toast text={toast} />}
       {sheet === 'new' && <AlbumNameSheet onClose={() => setSheet(null)} onSaved={(id) => navigate(`/profile/photos/album/${id}`)} />}
       {sheet === 'name' && album && <AlbumNameSheet albumId={album.id} onClose={() => setSheet(null)} onDelete={() => setSheet('delete')} />}
@@ -328,7 +331,7 @@ export function PhotosPage({ view, albumId, gallery }: PhotosPageProps) {
               }
               leave();
               if (sent && chatIds.length === 1) openChat(chatIds[0], navigate);
-              else note(sent ? (sent === 1 ? 'Фото в демочате' : `Фото в демочатах: ${sent}`) : 'Не удалось переслать');
+              else note(sent ? (sent === 1 ? 'Фото отправлено' : `Отправлено фото: ${sent}`) : 'Не удалось переслать');
             })();
           }}
         />

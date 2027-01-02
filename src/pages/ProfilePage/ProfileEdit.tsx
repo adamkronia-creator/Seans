@@ -1,21 +1,22 @@
-import { BackButton, Button } from '../../components/Controls/Button';
-import { NavigationRow } from '../../components/ScreenHeader/ScreenHeader';
 import { TabBarAction } from '../../components/TabBar/useTabAction';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { LineInput } from '../../components/LineInput/LineInput';
 import { ProfileFieldIcon } from '../../components/Profile/FieldIcons';
+import { Avatar } from '../../components/Avatar/Avatar';
 import { IconChevronDown, IconChevronUp, IconTrash } from '../../components/ChatParts/ChatIcons';
 import { ProseInput } from '../../components/Prose/ProseInput';
-import { IconPlusLine } from '../../components/Profile/ProfileIcons';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
+import { IconImage, IconPlusLine } from '../../components/Profile/ProfileIcons';
 import { PhotoPickSheet, RemoveSheet } from '../../components/Profile/ProfileSheets';
 import { Toast } from '../../components/Toast/Toast';
 import { useToast } from '../../components/Toast/useToast';
 import {
   FIELD_SUGGESTIONS,
   addField,
+  avatarSrcOf,
+  coverSrcOf,
   moveField,
   pruneEmptyFields,
-  retryProfileSave,
   removeField,
   updateBasics,
   updateField,
@@ -25,9 +26,10 @@ import {
 import { clearWantedEdit, wantedEdit } from '../../data/profileIntent';
 import { goBack } from '../../router';
 import { useSwipeBack } from '../../utils/tabNav';
+import { isWhiteBackground } from '../../utils/appearance';
+import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import { basicFields, type BasicField } from './basicFields';
 import { ProfilePortrait } from './ProfilePortrait';
-import '../../components/TestSettings/FormPanel.css';
 import './ProfileEdit.css';
 import { plainText } from '../../utils/plainText';
 import { flip } from '../../utils/flip';
@@ -140,12 +142,13 @@ function InfoGroup({ section, title, children }: {
   title: string;
   children: ReactNode;
 }) {
+  const white = isWhiteBackground();
   const id = `pe-${section}`;
   return (
     <>
-
+      {!white && <div className="pe__group"><h2 id={id} className="pe__group-title">{title}</h2></div>}
       <section className="pe__card" data-edit-section={section} aria-labelledby={id}>
-        <header className="tf-entry-panel__head"><h2 id={id} className="tf-entry-panel__title">{title}</h2></header>
+        {white && <header className="tf-entry-panel__head"><h2 id={id} className="tf-entry-panel__title">{title}</h2></header>}
         {children}
       </section>
     </>
@@ -159,6 +162,7 @@ function InfoGroup({ section, title, children }: {
  */
 export function ProfileEditPage() {
   const profile = useProfile();
+  const white = isWhiteBackground();
   const { fields, name, headline, city, username, phone, birthday, family, gender } = profile;
   const [picking, setPicking] = useState<'avatar' | 'cover' | null>(null);
   const [asking, setAsking] = useState<ProfileField | null>(null);
@@ -177,6 +181,7 @@ export function ProfileEditPage() {
   /** Где стояли карточки полей до перестановки: от этих мест они плавно переезжают на новые */
   const placed = useRef<Map<HTMLElement, number> | null>(null);
 
+  const cover = coverSrcOf(profile);
   // Уходящее поле уже не считается занятым: подсказка возвращается в начале анимации, а не скачком в её конце, когда список под ним меняет высоту
   const used = new Set(fields.filter((f) => f.id !== leaving).map((f) => f.label.trim().toLowerCase()));
   const suggestions = FIELD_SUGGESTIONS.filter((label) => !used.has(label.toLowerCase()));
@@ -277,34 +282,45 @@ export function ProfileEditPage() {
   };
 
   return (
-    <section ref={root} className="pe profile-document test-document">
-
-      <NavigationRow className="pe__header">
-        <BackButton className="pe__back" onClick={() => goBack('/')} />
+    <section ref={root} className={white ? 'pe profile-light test-document' : 'pe'}>
+      {white && <TestWallpaper />}
+      <header className="nav-row pe__header">
+        <button type="button" className="pe__back" aria-label="Назад" onClick={() => goBack('/')}>
+          <IconBack />
+        </button>
         <div className="pe__who">
           <h1 className="pe__title" aria-label="Редактирование профиля">
             Редактирование
           </h1>
-          <p className="pe__subtitle" role="status">{{
-            idle: 'Автосохранение',
-            saving: 'Сохраняем…', saved: 'Сохранено в браузере', error: 'Не сохранено', conflict: 'Конфликт изменений',
-          }[profile.saveState]}</p>
+          <p className="pe__subtitle">{white ? 'Автосохранение' : 'Ваш профиль'}</p>
         </div>
-      </NavigationRow>
+      </header>
 
-      {(profile.saveState === 'error' || profile.saveState === 'conflict') && (
-        <div className="pe__save-error" role="alert">
-          {profile.saveState === 'conflict'
-            ? <p>Профиль изменён в другой вкладке. Скопируйте свои правки и обновите страницу.</p>
-            : <><p>Профиль не сохранён. Проверьте доступ и свободное место в браузере.</p>
-              <Button onClick={retryProfileSave}>Повторить</Button></>}
-        </div>
-      )}
       <div ref={scroller} className="pe__scroll">
-        <section className="pe__card pe__portrait" aria-label="Фото профиля и обложка">
-          <ProfilePortrait onPick={setPicking} />
-          <Button className="pe__photo-action" onClick={() => setPicking('avatar')}>Изменить фото</Button>
-        </section>
+        {white ? (
+          <section className="pe__card pe__portrait" aria-label="Фото профиля и обложка">
+            <ProfilePortrait onPick={setPicking} />
+            <button type="button" className="pe__photo-action" onClick={() => setPicking('avatar')}>Изменить фото</button>
+          </section>
+        ) : (
+          <>
+            <div className="pe__group">
+              <h2 className="pe__group-title">Фотографии и обложки</h2>
+            </div>
+            <section className="pe__card" aria-label="Фотографии и обложки">
+              <button type="button" className="pe__row" onClick={() => setPicking('avatar')}>
+                <Avatar src={avatarSrcOf(profile)} size={40} />
+                <span className="pe__row-label">Фото профиля</span>
+                <span className="pe__row-action">Изменить</span>
+              </button>
+              <button type="button" className="pe__row" onClick={() => setPicking('cover')}>
+                <span className="pe__cover-thumb">{cover ? <img src={cover} alt="" /> : <IconImage />}</span>
+                <span className="pe__row-label">Обложка</span>
+                <span className="pe__row-action">{cover ? 'Изменить' : 'Добавить'}</span>
+              </button>
+            </section>
+          </>
+        )}
 
         <InfoGroup section="contacts" title="Контактная информация">
           <TextInput field="name" value={name} onChange={(v) => updateBasics({ name: v })} placeholder="Как к вам обращаться" max={80} />
@@ -315,11 +331,15 @@ export function ProfileEditPage() {
         <InfoGroup section="general" title="Общая информация">
           <TextInput field="birthday" value={birthday} onChange={(v) => updateBasics({ birthday: v })} placeholder="29 июля 1998 (28 лет)" max={40} onBlur={(v) => updateBasics({ birthday: formatBirthday(v) })} />
           <TextInput field="headline" value={headline} onChange={(v) => updateBasics({ headline: v })} placeholder="Например, психолог-консультант" max={120} />
-          <TextInput field="status" value={profile.status} onChange={(v) => updateBasics({ status: v })} placeholder="Добавить статус" max={120} />
+          {white && <TextInput field="status" value={profile.status} onChange={(v) => updateBasics({ status: v })} placeholder="Добавить статус" max={120} />}
           <TextInput field="city" value={city} onChange={(v) => updateBasics({ city: v })} placeholder="Где вы принимаете" max={80} />
           <TextInput field="family" value={family} onChange={(v) => updateBasics({ family: v })} placeholder="Например, женат" max={60} />
           <TextInput field="gender" value={gender} onChange={(v) => updateBasics({ gender: v })} placeholder="Например, женский" max={30} />
         </InfoGroup>
+
+        {!white && <div className="pe__group">
+          <h2 className="pe__group-title">Личная информация</h2>
+        </div>}
 
         {fields.length > 0 && (
           <ul className="pe__fields">
@@ -335,29 +355,31 @@ export function ProfileEditPage() {
                     {...plainText}
                     maxLength={60}
                   />
-                  <Button
+                  <button
+                    type="button"
                     className="pe__tool"
                     aria-label={`Поднять поле «${titleOf(field)}» выше`}
                     disabled={i === 0}
                     onClick={() => move(field.id, -1)}
                   >
                     <IconChevronUp />
-                  </Button>
-                  <Button
+                  </button>
+                  <button
+                    type="button"
                     className="pe__tool"
                     aria-label={`Опустить поле «${titleOf(field)}» ниже`}
                     disabled={i === fields.length - 1}
                     onClick={() => move(field.id, 1)}
                   >
                     <IconChevronDown />
-                  </Button>
-                  <Button className="pe__tool pe__tool--danger" aria-label={`Удалить поле «${titleOf(field)}»`} onClick={() => askRemove(field)}>
+                  </button>
+                  <button type="button" className="pe__tool pe__tool--danger" aria-label={`Удалить поле «${titleOf(field)}»`} onClick={() => askRemove(field)}>
                     <IconTrash />
-                  </Button>
+                  </button>
                 </div>
                 <ProseInput
                   className="pe__field-text"
-                  rows={1}
+                  rows={white ? 1 : 2}
                   value={field.value}
                   onChange={(value) => updateField(field.id, { value })}
                   placeholder="Напишите здесь"
@@ -377,13 +399,13 @@ export function ProfileEditPage() {
             </h2>
           </div>
           <div className="pe__chips">
-            <Button className="pe__chip pe__chip--own" onClick={() => add('')}>
-              <IconPlusLine />Создать
-            </Button>
+            <button type="button" className="pe__chip pe__chip--own" onClick={() => add('')}>
+              {white && <IconPlusLine />}Создать
+            </button>
             {suggestions.map((label) => (
-              <Button key={label} className="pe__chip" onClick={() => add(label)}>
+              <button key={label} type="button" className="pe__chip" onClick={() => add(label)}>
                 {label}
-              </Button>
+              </button>
             ))}
           </div>
         </section>

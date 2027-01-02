@@ -1,6 +1,6 @@
 /* Белая бумага с лёгким контурным рисунком из экранов заданий. */
 [data-pm] .catalog-library[data-library-search]::before {
-  background: var(--bg-canvas);
+  background: var(--palette-white);
   filter: none;
   inset: 0;
 }
@@ -13,9 +13,10 @@
   opacity: .075;
 }
 
-[data-pm] .catalog-library[data-library-search] .catalog-search .search-field {
-  background: var(--search-fill);
-  outline: var(--hairline) solid transparent;
+[data-pm] .catalog-library[data-library-search] .catalog-search .search-field,
+:root:not([data-bg='white']) [data-pm] .catalog-library[data-library-search] .hub-tabs {
+  background: color-mix(in srgb, var(--palette-white) 90%, transparent);
+  outline: var(--hairline) solid var(--surface-edge);
   box-shadow: none;
   --search-placeholder: var(--text-secondary);
 }
@@ -250,6 +251,11 @@
     animation: fade-in var(--dur-quick) ease;
   }
 
+  :root:not([data-bg='white']) [data-library-search] .hub-tabs,
+  :root:not([data-bg='white']) [data-library-search] .search-hub > .swipe-pager {
+    animation: library-search-enter var(--dur-base) var(--ease-ios) backwards;
+  }
+
   [data-library-search] .catalog-search .search-field {
     transition: outline-color var(--dur-quick) ease;
   }
@@ -283,6 +289,10 @@
     animation: library-action-enter 180ms var(--ease-ios) backwards;
     transition: color var(--dur-quick) ease;
   }
+}
+
+@keyframes library-search-enter {
+  from { opacity: 0; translate: 0 calc(var(--size-touch) + var(--space-2) - var(--safe-top)); }
 }
 
 @keyframes library-action-enter {

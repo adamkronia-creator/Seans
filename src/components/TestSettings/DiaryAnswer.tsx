@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import IconKeyboard from '../../assets/icons/keyboard.svg?react';
 import { Exercise } from './TaskMotion';
 import { RollingValue } from './RollingValue';
@@ -6,7 +5,7 @@ import { useDictation } from '../../utils/useDictation';
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { endOfInput, ProseInput, readProse } from '../Prose/ProseInput';
 import { Frame } from '../Frame/Frame';
-import { EmojiPanel } from '../../features/emoji/EmojiPanel';
+import { EmojiPanel } from '../MessageInput/EmojiPanel';
 import { IconEmoji, IconTestMic } from '../icons';
 
 interface DiaryAnswerProps {
@@ -143,14 +142,14 @@ export function DiaryActions({ listening, readOnly, emojiOpen, onMic, onEmoji, m
   const exercise = useContext(Exercise);
   return (
     <div className="tf-diary-answer__actions">
-      <Button className="ts-message__mic" disabled={readOnly} aria-label={listening ? 'Остановить диктовку' : micLabel}
+      <button type="button" className="ts-message__mic" disabled={readOnly} aria-label={listening ? 'Остановить диктовку' : micLabel}
         aria-pressed={listening} onClick={onMic}>
         {listening && exercise ? <IconKeyboard aria-hidden="true" /> : <IconTestMic aria-hidden="true" />}
-      </Button>
-      <Button className="ts-message__mic" disabled={readOnly} aria-label="Добавить эмодзи" aria-haspopup="dialog"
+      </button>
+      <button type="button" className="ts-message__mic" disabled={readOnly} aria-label="Добавить эмодзи" aria-haspopup="dialog"
         aria-expanded={emojiOpen} onClick={onEmoji}>
         <IconEmoji aria-hidden="true" />
-      </Button>
+      </button>
     </div>
   );
 }

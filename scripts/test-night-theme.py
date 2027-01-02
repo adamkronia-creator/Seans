@@ -45,15 +45,14 @@ def check(page, base):
     expect(gear).to_be_visible()
     verify(True)
 
-    # В окне обоев сохраняется выбранная тема.
+    # Однотонный фон, сохранённый из профиля, не меняет тему.
     page.goto(base + 'profile/')
     page.get_by_role('button', name='Настройки профиля').click()
     page.get_by_text('Тема и фон', exact=True).click()
-    expect(page.get_by_role('button', name='Фон по умолчанию')).to_have_attribute('aria-pressed', 'true')
-    expect(page.get_by_role('slider', name='Размытие')).to_be_visible()
-    expect(root).to_have_attribute('data-bg', '1')
+    page.get_by_role('button', name='Без обоев').click()
+    expect(root).to_have_attribute('data-bg', 'white')
     verify(True)
-    # Цвет панели следует теме, расположение действий остаётся прежним.
+    # На однотонном фоне цвет панели следует теме, расположение действий остаётся прежним.
     sheet = page.get_by_role('dialog', name='Тема и фон')
     close = sheet.get_by_role('button', name='Закрыть', exact=True)
     expect(close).to_have_css('height', '48px')
@@ -65,7 +64,7 @@ def check(page, base):
     page.emulate_media(color_scheme='dark')
     verify(True)
     expect(close).to_have_css('background-color', night_fill)
-    expect(root).to_have_attribute('data-bg', '1')
+    expect(root).to_have_attribute('data-bg', 'white')
 
     # Прямая ссылка при медленной загрузке приложения. Стили и HTML уже пришли.
     tab = page.context.new_page()
@@ -97,8 +96,7 @@ def check(page, base):
 if __name__ == '__main__':
     with serve_dist() as server, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=which('chromium'))
-        # Для имитации обрыва через page.route исключаем ответ из офлайн-кэша.
-        context = browser.new_context(service_workers='block', viewport={'width': 360, 'height': 740}, color_scheme='dark', reduced_motion='reduce')
+        context = browser.new_context(viewport={'width': 360, 'height': 740}, color_scheme='dark', reduced_motion='reduce')
         check(context.new_page(), f'http://127.0.0.1:{server.server_port}/#/')
         browser.close()
         print('OK — светлая, ночная и системная темы')

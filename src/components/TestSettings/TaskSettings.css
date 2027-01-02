@@ -72,7 +72,7 @@
 }
 
 [data-pm] .test-settings--compact .ts-materials.task-settings__materials {
-  border: var(--hairline) solid transparent;
+  border: var(--hairline) solid var(--surface-edge);
   box-shadow: none;
 }
 

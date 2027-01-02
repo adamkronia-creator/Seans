@@ -886,16 +886,19 @@ test('медленный режим ограничивает пересылки 
   assert.equal(L.canSendBatch('psy-myths', 1), false, 'подписчик не может пересылать в канал');
 });
 
-test('канал: пост сохраняет подпись без вымышленных просмотров и реакций', async () => {
+test('канал: пост получает просмотры, подпись автора, если она включена, и реакции подписчиков', async () => {
   const L = await fresh();
   const id = L.createGroup(draft({ kind: 'channel', name: 'Канал для постов', members: ['anna', 'igor', 'elena'] }));
   timers.length = 0;
   L.sendMessage(id, 'Первый пост');
-  const post = messagesOf(L, id).at(-1);
+  let post = messagesOf(L, id).at(-1);
   assert.equal(post.text, 'Первый пост');
+  assert.equal(post.views, 1);
   assert.equal(post.signature, undefined);
-  assert.equal(timers.length, 0);
-  assert.equal(post.views, undefined);
+  assert.equal(timers.length, 3, 'просмотры набираются тремя порциями');
+  runTimers();
+  post = messagesOf(L, id).at(-1);
+  assert.equal(post.views, 3, '90% от трёх подписчиков');
 
   L.setSetting(id, { signatures: true });
   L.sendMessage(id, 'Второй пост');
@@ -904,9 +907,13 @@ test('канал: пост сохраняет подпись без вымышл
   await withRandom(0.1, async () => {
     timers.length = 0;
     L.sendMessage(id, 'Третий пост');
+    assert.equal(timers.length, 4, 'ещё и реакция подписчика');
     runTimers();
-    assert.equal(messagesOf(L, id).at(-1).counts, undefined);
-    assert.equal(messagesOf(L, id).at(-1).views, undefined);
+    assert.deepEqual(messagesOf(L, id).at(-1).counts, { '❤️': 1 });
+    L.setSetting(id, { reactions: [] });
+    timers.length = 0;
+    L.sendMessage(id, 'Четвёртый пост');
+    assert.equal(timers.length, 3, 'реакции выключены — их никто не ставит');
   });
 
   // В группе и в личном чате просмотров и подписи нет
@@ -921,16 +928,41 @@ test('канал: пост сохраняет подпись без вымышл
   assert.equal(direct.signature, undefined);
 });
 
-test('группа: сообщение не вызывает автоматического ответа даже при доступных участниках', async () => {
+test('группа: пользователь иногда отвечает; ограниченный и ушедший — нет', async () => {
   const L = await fresh();
   await withRandom(0.1, async () => {
     const id = L.createGroup(draft({ members: ['anna', 'igor'] }));
     timers.length = 0;
     L.sendMessage(id, 'Коллеги, добрый день');
+    assert.equal(timers.length, 1);
     runTimers();
-    assert.equal(messagesOf(L, id).at(-1).from, 'me');
-    assert.equal(messagesOf(L, id).at(-1).status, 'local');
-    assert.equal(L.getChat(id).unread, 0);
+    const reply = messagesOf(L, id).at(-1);
+    assert.equal(reply.from, 'them');
+    assert.ok(['anna', 'igor'].includes(reply.author));
+    assert.equal(reply.text, 'Спасибо, учту.');
+    assert.equal(L.getChat(id).unread, 1, 'чат не открыт — ответ непрочитан');
+
+    // Игорю писать запрещено — отвечает Анна
+    L.silenceMember(id, 'igor', true);
+    timers.length = 0;
+    L.sendMessage(id, 'Ещё вопрос');
+    runTimers();
+    assert.equal(messagesOf(L, id).at(-1).author, 'anna');
+
+    // Запрещено всем — отвечать некому
+    L.silenceMember(id, 'anna', true);
+    timers.length = 0;
+    L.sendMessage(id, 'Есть кто?');
+    assert.equal(timers.length, 0);
+
+    // Ответчик ушёл из группы, пока шла «печать»
+    const small = L.createGroup(draft({ members: ['anna'] }));
+    timers.length = 0;
+    L.sendMessage(small, 'Анна, здравствуйте');
+    assert.equal(timers.length, 1);
+    L.removeMember(small, 'anna');
+    runTimers();
+    assert.equal(messagesOf(L, small).some((m) => m.from === 'them'), false);
   });
 });
 

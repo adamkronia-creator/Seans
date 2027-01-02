@@ -1,11 +1,11 @@
-import { Button } from '../Controls/Button';
 import { useSectionSettings } from '../../data/sectionSettings';
 import { useDraft } from '../../data/chatSession';
+import { useTyping } from '../../data/chatStore';
 import type { Chat } from '../../data/chats';
 import { useLongPress } from '../../utils/useLongPress';
 import { Avatar } from '../Avatar/Avatar';
 import { Badge } from '../Badge/Badge';
-import { IconBookmarkMk } from './ChatIcons';
+import { IconBookmarkMk, IconTicksMk } from './ChatIcons';
 import './ChatItem.css';
 
 export function ChatItemPin({ label = 'Закреплён' }: { label?: string }) {
@@ -46,9 +46,10 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, disable
   const { previews } = useSectionSettings('chats');
   const showPreview = previews || Boolean(disabledReason);
   const draft = useDraft(chat.id).trim();
+  const typing = useTyping(chat.id);
   const alternate = chat.blocked ? null : draft
     ? <><span className="chat-item__draft">Черновик: </span>{draft}</>
-    : null;
+    : typing ? <span className="chat-item__typing">печатает…</span> : null;
   const pinned = chat.favorites === true;
   const cls = ['chat-item', !showPreview && 'chat-item--private', chat.unread > 0 && 'chat-item--unread', pinned && 'chat-item--pinned', selected && 'chat-item--selected'].filter(Boolean).join(' ');
   const { handlers, swallow } = useLongPress(onLongPress ? (el) => onLongPress(chat, el) : undefined);
@@ -56,7 +57,7 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, disable
   if (pinned) {
     return (
       <li className={`${cls} chat-item--compact`}>
-        <Button className="chat-item__button" onClick={() => onClick?.(chat)}>
+        <button type="button" className="chat-item__button" onClick={() => onClick?.(chat)}>
           <span className="visually-hidden">Закреплённый чат. </span>
           <Avatar icon={<IconBookmarkMk />} />
           <ChatItemCheck />
@@ -66,16 +67,16 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, disable
               {chat.time && <span key={chat.time} className="chat-item__time">{chat.time}</span>}
             </span>
             {showPreview && <span className="chat-item__row chat-item__row--bottom">
-              <span key={draft ? 'draft' : chat.lastMessage} className="chat-item__preview">{alternate ?? chat.lastMessage}</span>
+              <span key={draft ? 'draft' : typing ? 'typing' : chat.lastMessage} className="chat-item__preview">{alternate ?? chat.lastMessage}</span>
             </span>}
           </span>
-        </Button>
+        </button>
       </li>
     );
   }
   const avatar = <Avatar src={chat.avatar} alt="" />;
   const chatButton = (
-    <Button className="chat-item__button" disabled={!!disabledReason} onClick={(e) => !swallow(e) && onClick?.(chat)} {...handlers}>
+    <button type="button" className="chat-item__button" disabled={!!disabledReason} onClick={(e) => !swallow(e) && onClick?.(chat)} {...handlers}>
       {!story && avatar}
       <ChatItemCheck />
 
@@ -100,8 +101,13 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, disable
           {!showPreview && <Badge count={chat.unread} ariaLabel={`Непрочитанных: ${chat.unread}`} />}
         </span>
         {showPreview && <span className="chat-item__row chat-item__row--bottom">
-          <span key={draft ? 'draft' : chat.lastMessage} className="chat-item__preview">
+          <span key={draft ? 'draft' : typing ? 'typing' : chat.lastMessage} className="chat-item__preview">
             {disabledReason ?? alternate ?? <>
+            {chat.outgoing && (
+              <span className={`chat-item__ticks chat-item__ticks--${chat.outgoing}`} role="img" aria-label={chat.outgoing === 'read' ? 'Прочитано' : 'Отправлено'}>
+                <IconTicksMk />
+              </span>
+            )}
             {chat.lastAuthor && <span className="chat-item__author">{chat.lastAuthor}: </span>}
             {chat.lastMessage}
             </>}
@@ -109,17 +115,17 @@ export function ChatItem({ chat, onClick, onLongPress, selected = false, disable
           <Badge key={chat.unread} count={chat.unread} ariaLabel={`Непрочитанных: ${chat.unread}`} />
         </span>}
       </span>
-    </Button>
+    </button>
   );
   return (
     <li className={cls} data-chat={chat.id}>
       {story ? (
         <div className="chat-item__actions">
-          <Button className={`chat-item__story story-ring${story.unseen ? '' : ' story-ring--seen'}`}
+          <button type="button" className={`chat-item__story story-ring${story.unseen ? '' : ' story-ring--seen'}`}
             aria-label={`Истории: ${chat.name}, непросмотренных ${story.unseen}`}
             onClick={(e) => !swallow(e) && story.onOpen(e.currentTarget)} {...handlers}>
             {avatar}
-          </Button>
+          </button>
           {chatButton}
         </div>
       ) : chatButton}

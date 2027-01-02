@@ -45,6 +45,23 @@
   color: var(--color-accent);
 }
 
+/* Вкладка «Тесты»: те же размеры, другие цвета */
+.badge--yellow {
+  background: var(--color-yellow);
+  color: var(--color-text-primary);
+}
+
+.badge--green {
+  background: var(--color-green);
+  color: var(--color-text-primary);
+}
+
+/* Неактивная вкладка переключателя */
+.badge--muted {
+  background: var(--color-text-placeholder);
+  color: var(--color-accent-on);
+}
+
 /* Уведомления папки выключены: то же число, но в тонком кольце без заливки, тише обычного кружка */
 .badge--quiet {
   background: none;

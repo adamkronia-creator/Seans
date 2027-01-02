@@ -12,12 +12,23 @@
 
 /* Маска уменьшает только заливку и размытие до 40 px. В отличие от
    clip-path она сохраняет нажатия на всей высоте прокрутки (48 px). */
-:root [data-pm] :is(.screen-header__chips, .tp__tabs),
+:root[data-bg='white'] [data-pm] :is(.screen-header__chips, .tp__tabs),
 [data-pm] :is(.catalog-library, .messages--dialogs, .hist-host) .screen-header__chips,
 [data-pm] .screen-header__chips:is(.send-sheet__folders, .ptabs--compact, .chat-tests__filters) {
   align-items: center;
   column-gap: var(--space-2);
   --cap: var(--chip-capsule-fill);
+  /* Три части кромки привязаны к маске, поэтому не уезжают вместе с чипсами. */
+  --cap-r: calc(var(--cap) / 2);
+  --cap-edge: transparent calc(var(--cap-r) - 1.5 * var(--hairline)), var(--surface-edge) calc(var(--cap-r) - var(--hairline));
+  background-image:
+    radial-gradient(circle at right center, var(--cap-edge)),
+    radial-gradient(circle at left center, var(--cap-edge)),
+    linear-gradient(var(--surface-edge) var(--hairline), transparent var(--hairline) calc(100% - var(--hairline)), var(--surface-edge) 0);
+  background-origin: border-box;
+  background-position: left center, right center, center;
+  background-size: var(--cap-r) var(--cap), var(--cap-r) var(--cap), calc(100% - var(--cap)) var(--cap);
+  background-repeat: no-repeat;
   --cap-end: radial-gradient(closest-side, black calc(100% - var(--hairline)), transparent);
   mask:
     var(--cap-end) left center / var(--cap) var(--cap) no-repeat,
@@ -25,9 +36,9 @@
     linear-gradient(black 0 0) center / calc(100% - var(--cap) + var(--space-1)) var(--cap) no-repeat;
 }
 
-/* Капсула обрамляет одну прокручиваемую строку. У отдельных
+/* Светлая тема. Капсула обрамляет одну прокручиваемую строку. У отдельных
    вариантов ответа и фильтров те же чипсы, но они переносятся без общей рамки. */
-:root [data-pm] {
+:root[data-bg='white'] [data-pm] {
   --chip-capsule-inset: var(--space-4);
   --chip-gap: var(--space-2);
   --chip-content-gap: var(--space-4);
@@ -158,6 +169,10 @@
     scroll-padding-top: var(--results-inset);
   }
 
+  .test-feed__links ~ [data-feed-part] {
+    padding-top: var(--chip-content-gap);
+  }
+
   :is(.ct__tabs-block, .ph-gallery__scroll, .tp:has(> .tp__tabs)) {
     gap: var(--chip-content-gap);
   }
@@ -185,6 +200,11 @@
     font-size: var(--size-icon-sm);
   }
 
+  .profile__card-head--tabs {
+    padding: 0;
+    margin-bottom: var(--chip-content-gap);
+  }
+
   .profile__photos {
     border: 0;
     box-shadow: none;
@@ -201,14 +221,31 @@
 }
 
 @container (max-width: 344px) {
-  :root [data-pm] .folder-picker .send-sheet__folders > .chip {
+  :root[data-bg='white'] [data-pm] .folder-picker .send-sheet__folders > .chip {
     padding-inline: var(--space-2);
     font-size: var(--font-size-sm);
   }
 
-  :root [data-pm] .folder-picker .send-sheet__folders > .chip--counted {
+  :root[data-bg='white'] [data-pm] .folder-picker .send-sheet__folders > .chip--counted {
     padding-inline-start: 0;
   }
+}
+
+/* Общая панель разделов. В галерее тему переключают независимо от приложения. */
+.hg, .test-feed__links {
+  --surface-edge: var(--surface-edge-light);
+  --section-paper: #fff;
+  --section-pale: #eef2f8;
+  --section-muted: #52657e;
+  --section-accent: #1866d9;
+}
+
+.hg[data-dark], :root[data-ink='light'] .test-feed__links {
+  --surface-edge: var(--surface-edge-night);
+  --section-paper: #19273b;
+  --section-pale: #25364d;
+  --section-muted: #b1c2db;
+  --section-accent: #8bc4ff;
 }
 
 .section-chips {
@@ -220,6 +257,7 @@
   padding: var(--space-1);
   border-radius: var(--space-4);
   background: var(--section-pale);
+  box-shadow: inset 0 0 0 var(--hairline) var(--surface-edge);
 }
 
 .screen .section-chips > button[aria-pressed] {

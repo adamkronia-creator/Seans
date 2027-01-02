@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { CURRENT_USER } from '../../data/chats';
@@ -14,7 +13,8 @@ export function StoryTile({ story, onClick, selected }: {
   selected?: boolean;
 }) {
   return (
-    <Button
+    <button
+      type="button"
       className="story-tile"
       onClick={onClick}
       aria-label={story.text}
@@ -23,7 +23,7 @@ export function StoryTile({ story, onClick, selected }: {
     >
       <span className="story-tile__text">{story.text}</span>
       {selected && <span className="pf-check" aria-hidden="true"><IconCheck /></span>}
-    </Button>
+    </button>
   );
 }
 

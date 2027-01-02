@@ -4,7 +4,6 @@
   /* Одна колонка для чтения. Для текста шаг 4, для разделов — 8. */
   position: relative;
   --document-width: 680px;
-  --panel-accent: var(--palette-blue-pressed);
   --document-item: var(--space-2);
   --document-copy: var(--prose-gap);
   --document-control: var(--space-4);
@@ -25,14 +24,17 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  color: var(--paper-pattern-ink);
-  background: var(--paper-wash);
+  color: var(--line);
+  background:
+    radial-gradient(ellipse at 0% 38%, var(--wash-a), transparent 72%),
+    radial-gradient(ellipse at 100% 95%, var(--wash-b), transparent 72%),
+    var(--wash-c);
 }
 
 .test-wallpaper svg,
 .test-wallpaper:empty::after {
   display: block;
-  opacity: var(--paper-pattern-opacity);
+  opacity: .10;
 }
 
 .test-wallpaper:empty::after {
@@ -41,6 +43,19 @@
   inset: 0;
   background: currentColor;
   mask: url('../../assets/chat-pattern.svg') center top repeat;
+}
+
+:root[data-ink="light"] .test-wallpaper {
+  color: var(--wash-a);
+  background:
+    radial-gradient(ellipse at 0% 38%, color-mix(in srgb, var(--line) 42%, #101a28), transparent 72%),
+    radial-gradient(ellipse at 100% 95%, color-mix(in srgb, var(--wash-b) 16%, #121528), transparent 72%),
+    #111f2e;
+}
+
+:root[data-ink="light"] .test-wallpaper svg,
+:root[data-ink="light"] .test-wallpaper:empty::after {
+  opacity: .06;
 }
 
 /* Плотная бумага отделяет текст от контура даже в полупрозрачных темах. */
@@ -60,15 +75,14 @@
   align-self: center;
 }
 
-[data-pm] .test-document :is(.tf-entry-panel__title, .blank-card__title, .tf-entry__title, .tf-group__title) {
-  font: 600 var(--font-size-sm)/var(--line-height-sm) var(--font-sans);
-  color: var(--panel-accent);
+[data-pm] .test-document .tf-entry-panel__title {
+  font: var(--type-headline);
   letter-spacing: normal;
   text-wrap: pretty;
 }
 
 [data-pm] .test-document .task-settings__panel[data-diary] > .tf-entry-panel__body:has(> .ts-rows) {
-  padding: var(--space-3) var(--diary-pad);
+  padding: var(--document-item) var(--diary-pad) var(--diary-pad);
 }
 
 [data-pm] .test-document .test-settings__scroll .ts-card.task-settings__materials {
@@ -96,6 +110,13 @@
   gap: var(--document-gap);
 }
 
+:root[data-bg='white'] [data-pm] .test-document .client-intro .tf-entry-panel__title,
+[data-pm] .test-document :is(.assessment-question, .regulation-panel) .tf-entry-panel__title {
+  color: var(--text-link);
+  letter-spacing: normal;
+}
+
+/* Номер относится к вопросу. Перед группой ответов оставляем больше места. */
 [data-pm] .test-document .assessment-question[data-diary] > .tf-entry-panel__body {
   padding-top: var(--document-copy);
   gap: var(--document-item);
@@ -108,6 +129,7 @@
 .test-document .blank-question {
   gap: var(--document-control);
 }
+
 
 .test-document .assessment-question :is(.blank-question__prompt, .blank-answer, .blank-heading, .blank-scale__value) {
   font: var(--type-body);
@@ -292,6 +314,10 @@
   overflow-wrap: anywhere;
 }
 
+[data-pm] .task-document:is([data-reading], .result-document, .tp__phone) .tf-entry-panel:not(.task-settings__panel) .tf-entry-panel__title {
+  color: var(--text-link);
+}
+
 [data-pm] .task-document .ts-materials.task-settings__materials[data-diary] {
   padding: var(--space-1) var(--diary-pad);
   gap: var(--hairline);
@@ -302,12 +328,4 @@
 .task-document:is([data-reading], .result-document, .tp__phone) .tf-slider__ends {
   font-size: var(--font-size-xs);
   line-height: var(--line-height-xs);
-}
-
-[data-pm] .test-document .completion[data-diary] > .tf-entry-panel__body {
-  padding-top: var(--space-4);
-}
-
-[data-pm] .test-document .blank-answers:not(.ts-choice-menu) {
-  gap: var(--space-2);
 }

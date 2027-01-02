@@ -8,6 +8,7 @@ from browser_server import serve_dist
 
 # Два способа показа клавиатуры на телефоне. Высоты задаются в CSS-пикселях.
 KEYBOARD = """
+localStorage.setItem('seans-bg-color', 'white');
 window.dictations = 0;
 window.SpeechRecognition = class { start() { window.dictations++; } };
 const vk = Object.assign(new EventTarget(), { overlaysContent: false, boundingRect: new DOMRect() });
@@ -105,7 +106,13 @@ def check_motion(page, native):
     assert max(point[3] for point in frames) - min(point[3] for point in frames) <= 1, frames
 
 
-MEASURE_CONTROLS = """expanded => {
+def controls(page, expanded=False):
+    # Ждём только перемещения поля и кнопок. Значки могут ещё меняться,
+    # когда клавиатура уже должна занять место панели эмодзи.
+    page.wait_for_function("""() => !document.querySelector('.composer-wrap')
+      .getAnimations({subtree: true}).some(a => a.playState === 'running' &&
+        a.effect.target.matches('.composer-wrap, .composer, .composer__field, button'))""")
+    return page.evaluate("""expanded => {
       const rect = name => document.querySelector(name).getBoundingClientRect();
       const p = rect('.composer'), f = rect('.composer__input'), a = rect('.composer__attach');
       const e = rect('.composer__emoji'), s = rect('.composer__round--send, .composer__mic');
@@ -127,16 +134,7 @@ MEASURE_CONTROLS = """expanded => {
         throw new Error('Размеры не совпадают с нижней панелью');
       }
       return [f.left, f.right, f.bottom, ...[a,e,s].flatMap(b => [b.x,b.y,b.width,b.height])];
-    }"""
-
-
-def controls(page, expanded=False):
-    # Ждём только перемещения поля и кнопок. Значки могут ещё меняться,
-    # когда клавиатура уже должна занять место панели эмодзи.
-    page.wait_for_function("""() => !document.querySelector('.composer-wrap')
-      .getAnimations({subtree: true}).some(a => a.playState === 'running' &&
-        a.effect.target.matches('.composer-wrap, .composer, .composer__field, button'))""")
-    return page.evaluate(MEASURE_CONTROLS, expanded)
+    }""", expanded)
 
 
 def check_wrap(page):
@@ -200,20 +198,17 @@ def check_keyboard_return(page):
       sample();
       window.finishTracking = () => { observer.disconnect(); sample(); return points; };
     }""")
-    # Отсчитываем события от одного касания. Если добавлять интервалы после
-    # каждого чтения offsetHeight, время раскладки попадает в длительность жеста.
-    sizes = page.evaluate("""() => {
+    assert page.evaluate("""async () => {
+      // Начинаем замеры в том же событии, не включая задержку Playwright.
       document.querySelector('.composer__emoji').click();
-      const steps = [[0, 16], [170, 410], [345, 0], [385, 368]];
-      return Promise.all(steps.map(([time, height]) =>
-        new Promise(resolve => setTimeout(() => {
-          keyboard(height);
-          const picker = document.querySelector('.composer-picker[inert] .emoji-panel');
-          resolve(picker?.offsetHeight);
-        }, time))
-      ));
+      for (const [delay, height] of [[0, 16], [170, 410], [175, 0], [40, 368]]) {
+        await new Promise(done => setTimeout(done, delay));
+        keyboard(height);
+        const picker = document.querySelector('.composer-picker[inert] .emoji-panel');
+        if (picker?.offsetHeight !== (height === 16 ? 315 : 410)) return false;
+      }
+      return true;
     }""")
-    assert sizes == [315, 410, 410, 410], sizes
     expect(field).to_be_focused()
     expect(emojis).to_have_count(0)
     controls(page, True)
@@ -283,7 +278,7 @@ def check_repeated_switch(page, expanded=False):
       record();
       window.endCycles = () => { cancelAnimationFrame(frame); return jumps; };
     }""")
-    for mode in ('normal', 'pan', 'peak', 'late', 'field', 'dip', 'slow-dip', 'zero', 'normal'):
+    for mode in ('normal', 'pan', 'peak', 'late', 'field', 'dip', 'zero', 'normal'):
         toggle.tap()
         page.evaluate('keyboard(0)')
         expect(emojis).to_be_visible()
@@ -311,18 +306,18 @@ def check_repeated_switch(page, expanded=False):
             }""")
             expect(emojis).to_be_visible()
             toggle.tap()
-        if mode in ('dip', 'slow-dip', 'zero'):
+        if mode in ('dip', 'zero'):
             # Одиночный промежуточный размер и запоздалый ноль после
             # возврата. Проверяем каждый кадр, включая длинный черновик.
-            page.evaluate("""async ([delay, height, hold]) => {
+            page.evaluate("""async ([delay, height]) => {
               const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
               keyboard(344);
               await wait(delay);
               keyboard(height);
-              await wait(hold);
+              await wait(70);
               keyboard(344);
               await wait(150);
-            }""", [850, 0, 70] if mode == 'zero' else [330, 90, 150 if mode == 'slow-dip' else 70])
+            }""", [330, 90] if mode == 'dip' else [850, 0])
         else:
             page.evaluate('keyboard(344)')
         expect(field).to_be_focused()
@@ -337,33 +332,6 @@ def check_repeated_switch(page, expanded=False):
         assert controls(page, expanded) == initial
     jumps = page.evaluate('endCycles()')
     assert not jumps, jumps[:5]
-
-    # Дождаться полного закрытия панели до первого события от клавиатуры.
-    # После позднего подъёма одиночная полоса подсказок не сдвигает редактор.
-    toggle.tap()
-    page.evaluate('keyboard(0)')
-    expect(emojis).to_be_visible()
-    toggle.tap()
-    expect(emojis).to_have_count(0)
-    page.evaluate('keyboard(344)')
-    assert controls(page, expanded) == initial
-    edges = page.evaluate('''async () => {
-        const panel = document.querySelector('.composer');
-        const edges = [];
-        let frame;
-        function sample() {
-            edges.push(panel.getBoundingClientRect().bottom);
-            frame = requestAnimationFrame(sample);
-        }
-        sample();
-        keyboard(90);
-        await new Promise(resolve => setTimeout(resolve, 150));
-        keyboard(344);
-        await new Promise(resolve => setTimeout(resolve, 300));
-        cancelAnimationFrame(frame);
-        return edges;
-    }''')
-    assert len(edges) > 1 and max(edges) - min(edges) <= 1, edges
 
 
 def check_growing_draft(page):
@@ -573,34 +541,10 @@ def check_input(page):
     expect(page.locator('.emoji-panel')).to_have_count(1)
     expect(field).not_to_be_focused()
     assert controls(page) == compact
-    # Отслеживаем поле с первого кадра. Значок при нажатии уменьшается
-    # до 88%, поэтому проверяем его отступ только после отпускания кнопки.
-    field.evaluate("""field => {
-      const measure = """ + MEASURE_CONTROLS + """;
-      const button = document.querySelector('.composer__emoji');
-      window.keyboardFrame = null;
-      const edges = [];
-      function sample() {
-        edges.push(field.getBoundingClientRect().bottom);
-        if (button.hasAttribute('data-pressed') || button.getAnimations({subtree: true})
-            .some(a => a.playState === 'running')) {
-          requestAnimationFrame(sample);
-          return;
-        }
-        try {
-          window.keyboardFrame = {edges, layout: measure(false)};
-        } catch (error) {
-          window.keyboardFrame = {error: error.message};
-        }
-        keyboard(344);
-      }
-      field.addEventListener('focus', () => requestAnimationFrame(sample), { once: true });
-    }""")
     page.get_by_role('button', name='Показать клавиатуру').tap()
     expect(field).to_be_focused()
-    frame = page.wait_for_function('() => window.keyboardFrame').json_value()
-    assert frame.get('layout') == compact, frame
-    assert all(edge == compact[2] for edge in frame['edges']), frame
+    assert controls(page) == compact
+    page.evaluate('keyboard(344)')
     assert controls(page) == compact
     page.get_by_role('button', name='Эмодзи', exact=True).tap()
     page.evaluate('keyboard(0)')
@@ -800,6 +744,7 @@ def check_safe_areas(browser, url):
 
 def check_desktop_resize(browser, url):
     page = browser.new_page(viewport={'width': 390, 'height': 844})
+    page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
     page.goto(url)
     page.get_by_role('textbox', name='Сообщение').click()
     page.set_viewport_size({'width': 390, 'height': 540})

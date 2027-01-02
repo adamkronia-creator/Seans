@@ -1,3 +1,4 @@
+import { isWhiteBackground } from '../../utils/appearance';
 import { setTaskFavorites, setTaskPinned, TASK_LIBRARY, useTaskFavorites, useTaskPinned } from '../../data/library';
 import { hasTaskSettings } from '../../data/taskValues';
 import { navigate } from '../../router';
@@ -17,7 +18,7 @@ export function TasksPage() {
       onSetPinned={setTaskPinned}
       // Настройки пока есть не у всех заданий: остальные карточки без перехода
       onOpen={(t, origin) => hasTaskSettings(t.id) && navigate(`/tasks/${t.id}`, 'forward', undefined,
-        origin.matches('.lib-card') ? origin : undefined)}
+        isWhiteBackground() && origin.matches('.lib-card') ? origin : undefined)}
       labels={{ all: 'Все задания', noun: ['задание', 'задания', 'заданий'], everywhere: 'Искать во всех заданиях' }}
     />
   );

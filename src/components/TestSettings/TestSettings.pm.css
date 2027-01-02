@@ -118,7 +118,7 @@
 
 /* При показе получателей панель действий временно размонтирована.
    Оставляем её место, чтобы конец бланка не сдвигался под окном. */
-:root [data-pm] .test-settings__scroll[data-blank-actions],
+:root[data-bg='white'] [data-pm] .test-settings__scroll[data-blank-actions],
 [data-pm] .test-settings__scroll:has(+ .test-settings__cta:not(.test-pass__cta)) {
   padding-bottom: var(--scroll-bottom-actions);
   scroll-padding-bottom: var(--scroll-bottom-actions);
@@ -261,6 +261,7 @@
   isolation: isolate;
 }
 
+
 /* ——— Прозрачные разделители, как в «Личной информации» профиля ———
    Заливку держит каждая часть (заголовок, строка, содержимое), а между ними просвет 1 px, через который виден фон экрана.
    Линий нет ни под названием блока, ни между строками: ни полных, ни от поля до края */
@@ -285,6 +286,11 @@
 
 [data-pm] .blank-card__body {
   border-top: 0;
+}
+
+/* Свёрнутое содержимое не оставляет просвета: он съедается отрицательным отступом */
+[data-pm] .blank-card__collapse:not(.blank-card__collapse--open) {
+  margin-top: -1px; /* grid:ok — отрицательный просвет */
 }
 
 /* Строки внутри блока идут сплошной заливкой, без разделителей между пунктами: просвет только под названием блока */
@@ -362,6 +368,39 @@
 [data-pm] :is(.test-settings__cta--capsule, .task-pass__buttons--capsule) > :is(.test-settings__cta-button, .test-pass__back) {
   border-radius: var(--radius-pill);
 }
+
+/* ——— Полоса шагов задания: продолжение стеклянной подложки шапки вниз, текст на ней читается на любом фоне-сцене ——— */
+/* Полоса шагов лежит внутри шапки и на её подложке: шапка и полоса — одна панель, как закреплённое сообщение в чате */
+[data-pm] .pass-strip {
+  position: relative;
+}
+
+[data-pm] .pass-strip__step {
+  color: var(--text-primary);
+  font: var(--type-label);
+}
+
+[data-pm] .pass-strip__count {
+  color: var(--text-secondary);
+  font: var(--type-label);
+  font-weight: 400;
+}
+
+/* Сегменты: дорожка тем же цветом текста с прозрачностью, пройденные и текущий — цвета действий */
+[data-pm] .pass-strip__seg {
+  background: color-mix(in srgb, var(--text-primary) 22%, transparent);
+}
+
+[data-pm] .pass-strip__seg--done {
+  background: color-mix(in srgb, var(--action-primary) 60%, transparent);
+}
+
+[data-pm] .pass-strip__seg--now {
+  background: var(--accent-gradient);
+}
+
+/* В рамке телефона (предпросмотр) шапка без стекла, и полоса тоже */
+
 
 /* Кнопки «Назад» и «Далее» стоят в 8 от прокручиваемого: содержимое, ушедшее под край, не упирается в них */
 [data-pm] .test-settings__cta.test-pass__cta {
@@ -612,7 +651,7 @@
   mask: url('../../assets/icons/solar/check.svg') center / contain no-repeat;
 }
 
-:root :is(.task-search-phrases li, .tf-chip--static) {
+:root[data-bg='white'] :is(.task-search-phrases li, .tf-chip--static) {
   box-sizing: border-box;
   min-height: var(--space-8);
   padding: var(--space-1) var(--space-2);
@@ -623,7 +662,7 @@
   font-weight: 500;
 }
 
-:root .tf-chips .tf-chip--static {
+:root[data-bg='white'] .tf-chips .tf-chip--static {
   background: var(--picked-fill);
   color: var(--picked-ink);
 }

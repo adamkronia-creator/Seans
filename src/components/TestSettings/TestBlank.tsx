@@ -1,4 +1,4 @@
-import { Radio } from '../Controls/Radio';
+import { isWhiteBackground } from '../../utils/appearance';
 import { ripple } from './TestMotion';
 import { usePanelMotion } from './DocumentMotion';
 import { RollingValue } from './RollingValue';
@@ -8,13 +8,21 @@ import { taskProse, typo } from '../../utils/typography';
 import { FormPanel, REGULATION_TITLE } from './FormPanel';
 import './TestBlank.css';
 
-export function BlankCard({ title, children }: { title: string; children: ReactNode }) {
+/** Карточка бланка, настройки или заключения: заголовок и содержимое; сворачивать её не нужно, всё всегда раскрыто */
+export function CollapseCard({ title, badge, id, children }: { title: string; badge?: ReactNode; id?: string; children: ReactNode }) {
   return (
-    <section className="blank-card">
+    <section className="blank-card" id={id}>
       <div className="blank-card__head">
-        <span className="blank-card__title">{title}</span>
+        <span className="blank-card__title">
+          {title}
+        </span>
+        {badge}
       </div>
-      <div className="blank-card__body">{children}</div>
+      <div className="blank-card__collapse blank-card__collapse--open">
+        <div className="blank-card__inner">
+          <div className="blank-card__body">{children}</div>
+        </div>
+      </div>
     </section>
   );
 }
@@ -44,9 +52,9 @@ function BlankRules({ rules, task = false }: { rules: string[]; task?: boolean }
   );
 }
 
-export function RegulationPanel({ rules, task, title = REGULATION_TITLE }: { rules: string[]; task?: boolean; title?: string }) {
+export function RegulationPanel({ rules, action, task, title = REGULATION_TITLE }: { rules: string[]; action?: ReactNode; task?: boolean; title?: string }) {
   return (
-    <FormPanel title={title} id="blank-rules" className="regulation-panel" diary>
+    <FormPanel title={title} id="blank-rules" className="regulation-panel" diary action={action}>
       {() => <BlankRules rules={rules} task={task} />}
     </FormPanel>
   );
@@ -78,7 +86,9 @@ function WaveScale({ name, labels, answer, locked, onChoose }: { name: string; l
     <div className="wave-scale" role="radiogroup" aria-label="Какое утверждение ближе">
       {labels.map((label, j) => (
         <label key={j} className={`blank-scale__item wave-scale__zone wave-scale__zone--${WAVE_TONES[j]}${answer === j ? ' wave-scale__zone--on' : ''}${locked ? ' blank-answer--locked' : ''}`}>
-          <Radio marker={false}
+          <input
+            type="radio"
+            className="blank-answer__input"
             name={name}
             checked={answer === j}
             disabled={locked}
@@ -120,12 +130,15 @@ export function BlankQuestionBody({ data, index, answer, locked, waves, numbered
           {q.answers.map((text, j) => (
             <li key={j}>
               <label className={`blank-scale__item${locked ? ' blank-answer--locked' : ''}`}>
-                <Radio
+                <input
+                  type="radio"
+                  className="blank-answer__input"
                   name={`blank-q${index}`}
                   checked={answer === j}
                   disabled={locked}
                   onChange={() => onChoose(j)}
                 />
+                <span className="blank-answer__radio" aria-hidden="true" />
                 <span className="blank-scale__value">{text}</span>
               </label>
             </li>
@@ -143,12 +156,15 @@ export function BlankQuestionBody({ data, index, answer, locked, waves, numbered
         {q.answers.map((text, j) => (
           <li key={j}>
             <label className={`blank-answer${locked ? ' blank-answer--locked' : ''}`}>
-              <Radio
+              <input
+                type="radio"
+                className="blank-answer__input"
                 name={`blank-q${index}`}
                 checked={answer === j}
                 disabled={locked}
                 onChange={() => onChoose(j)}
               />
+              <span className="blank-answer__radio" aria-hidden="true" />
               <span className="blank-answer__text">{numbered === false ? text : `${j + 1}. ${text}`}</span>
             </label>
           </li>
@@ -177,7 +193,7 @@ function BlankItem({ data, index, fill }: { data: TestBlankData; index: number; 
         {heading && <p className="blank-heading">{heading}</p>}
         <div className={`blank-question${fill?.missing === index ? ' blank-question--missing' : ''}`}
           onPointerDown={locked ? undefined : e => {
-            ripple(e.target as HTMLElement, e.clientX, e.clientY);
+            if (isWhiteBackground()) ripple(e.target as HTMLElement, e.clientX, e.clientY);
           }}>
           <BlankQuestionBody data={data} index={index} answer={fill ? fill.answers[index] : picked}
             locked={locked} onChoose={answer => fill ? fill.onAnswer?.(index, answer) : setPicked(answer)} />

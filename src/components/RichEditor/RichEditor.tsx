@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { createPortal } from 'react-dom';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ComponentType, type SVGProps } from 'react';
 import {
@@ -182,8 +181,9 @@ export function RichEditor({ initial, onChange, placeholder, ariaLabel, toolbarH
           const history = id === 'undo' || id === 'redo';
           const active = !history && !!state[id];
           return (
-            <Button
+            <button
               key={id}
+              type="button"
               className={`rich-toolbar__button${active ? ' rich-toolbar__button--active' : ''}`}
               aria-label={label}
               title={label}
@@ -194,7 +194,7 @@ export function RichEditor({ initial, onChange, placeholder, ariaLabel, toolbarH
               onClick={() => run(tool)}
             >
               <Icon />
-            </Button>
+            </button>
           );
         })}
       </div>

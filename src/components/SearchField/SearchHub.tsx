@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { createPortal } from 'react-dom';
 import { useTabVisibility } from '../../utils/floatingRow';
 import { useListMotion } from '../../utils/listMotion';
@@ -12,8 +11,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { IconBookmarkMk } from '../ChatItem/ChatIcons';
 import { Badge } from '../Badge/Badge';
 import { chipGreen } from '../Chip/collectionPaint';
+import { isWhiteBackground } from '../../utils/appearance';
 import { Chip } from '../Chip/Chip';
-import { EmptyState } from '../EmptyState/EmptyState';
+import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import './SearchHub.css';
 
 type Scope = 'chats' | 'test' | 'task';
@@ -188,7 +188,7 @@ export function SearchHub({
     setRecent(ids);
   };
   const button = (entry: Entry, shortcut: boolean) => (
-    <Button className={shortcut ? 'hub-shortcut' : 'hub-row'} key={entry.id} data-row={shortcut ? undefined : entry.id}
+    <button type="button" className={shortcut ? 'hub-shortcut' : 'hub-row'} key={entry.id} data-row={shortcut ? undefined : entry.id}
       aria-label={entry.name} aria-description={shortcut && entry.unread ? `Непрочитанных сообщений: ${entry.unread}` : entry.note}
       onClick={(event) => onOpen(entry.id, event.currentTarget)}>
       {shortcut ? (
@@ -205,7 +205,7 @@ export function SearchHub({
           <span className="hub-caption"><strong>{entry.name}</strong>{entry.note && <span>{entry.note}</span>}</span>
         </>
       )}
-    </Button>
+    </button>
   );
 
   const results = (id = 'all', page?: SearchPage) => {
@@ -224,7 +224,7 @@ export function SearchHub({
         const list = event.currentTarget;
         if (list.closest('[inert]')) return;
         onListScroll?.(list);
-        if (!chipsHost) {
+        if (isWhiteBackground() && !chipsHost) {
           showTabs(tabs.current, () => list.scrollTop > (tabs.current?.offsetHeight ?? 0));
         }
       }}>
@@ -246,7 +246,7 @@ export function SearchHub({
                 {recentMode ? 'Недавние' : resultsLabel}
                 {!recentMode && <Badge count={rows.length} variant="neutral" showZero />}
               </h2>
-              {recentMode && !selected && visits.length > 0 && <Button className="hub-clear" onClick={() => updateRecent([])}>Очистить</Button>}
+              {recentMode && !selected && visits.length > 0 && <button type="button" className="hub-clear" onClick={() => updateRecent([])}>Очистить</button>}
             </div>
           )}
           {!recentMode && !emptySearch && notice}
@@ -260,7 +260,7 @@ export function SearchHub({
                 select: () => selectRecent(entry.id),
               } : undefined)
             : button(entry, false))}</ResultRows> : (
-            <EmptyState variant="chat" scene="search" title={recentMode ? emptyRecent?.title ?? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
+            <ChatEmpty scene="search" title={recentMode ? emptyRecent?.title ?? 'История поиска пуста' : typed ? 'Ничего не найдено' : 'Пока пусто'}
               text={hint} />
           )}
         </div>
@@ -283,7 +283,7 @@ export function SearchHub({
     <div ref={tabs} className="screen-header__chips hub-tabs" data-hscroll role="group" aria-label={pager?.label ?? 'Раздел поиска'}>
       <span className="chips-pill" aria-hidden="true" />
       {categories.map(({ id, label }, i) => (
-        <Chip key={id} tone="chat" follow paint={chipGreen}
+        <Chip key={id} tone="chat" follow paint={isWhiteBackground() ? chipGreen : undefined}
           active={(drag ?? index) === i}
           onClick={() => setIndex(i)}>{label}</Chip>
       ))}

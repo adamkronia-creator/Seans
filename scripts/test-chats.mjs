@@ -74,19 +74,16 @@ test('Размер зависит от числа графем, включая �
   for (const text of ['123', '👍👍👍👍', 'Привет ' + cat, '!', '']) assert.equal(emojiRun(text), undefined);
 });
 
-test('Демочат не имитирует прочтение, текст и черновик переживают обновление', () => {
+test('Прочтение синхронизируется с превью, текст и черновик переживают обновление', () => {
   const load = fixture();
   const store = load();
   const id = store.sendMessage('maxim', 'Проверка');
   store.saveDraft('vera', 'Новый абзац\nПродолжение');
   store.advance(1400);
-  assert.equal(store.getChat('maxim').outgoing, 'local');
+  assert.equal(store.getChat('maxim').outgoing, 'read');
   const next = load();
   assert.equal(next.getDraft('vera'), 'Новый абзац\nПродолжение');
   assert.equal(next.getChat('maxim').lastMessage, 'Проверка');
-  next.advance(6000);
-  assert.equal(next.getChat('maxim').outgoing, 'local');
-  assert.equal(next.getMessages('maxim').at(-1).messages.at(-1).status, 'local');
   assert.notEqual(next.sendMessage('maxim', 'Ещё одно'), id);
 });
 
@@ -100,7 +97,7 @@ test('Отказ записи истории сохраняет последню
   const second = store.sendMessage('vera', 'Второе');
   store.updateMessage('vera', second, { text: 'Обновлённое' });
   store.advance(1400);
-  assert.equal(store.getMessages('vera').at(-1).messages.at(-1).status, 'local');
+  assert.equal(store.getMessages('vera').at(-1).messages.at(-1).status, 'sending');
   const list = s => Array.from(s.getMessages('vera').flatMap(g => g.messages), m => [m.id, m.text]);
   assert.equal(store.hasDialogSaveError('vera'), true);
   assert.equal(store.hasDialogSaveError('maxim'), false);
@@ -113,7 +110,7 @@ test('Отказ записи истории сохраняет последню
   assert.deepEqual(list(load()), [[first, 'Первое'], [second, 'Обновлённое']]);
   assert.deepEqual(list(store), list(load()));
   store.advance(1400);
-  assert.equal(store.getMessages('vera').at(-1).messages.at(-1).status, 'local');
+  assert.equal(store.getMessages('vera').at(-1).messages.at(-1).status, 'read');
 });
 
 test('Ошибки черновика и индекса видны до успешного сохранения, очистка отменяет отложенную запись', () => {
@@ -243,7 +240,7 @@ test('После удаления нескольких сообщений в п�
   store.advance(1400);
   const next = load();
   assert.equal(next.getChat(chat).lastMessage, 'Второе');
-  assert.equal(next.getChat(chat).outgoing, 'local');
+  assert.equal(next.getChat(chat).outgoing, 'read');
   assert.deepEqual(Array.from(next.getMessages(chat).flatMap(g => g.messages), m => m.id).filter(id => ids.includes(id)), [ids[1]]);
 });
 

@@ -629,7 +629,7 @@ test('BDI и СМОЛ у Максима: пройдены, свежие выше
   assert.equal(findClientResult('maxim-bdi').data.info.date, '14.09.2026');
   assert.equal(findClientResult('maxim-smol').data.info.date, '21.09.2026');
   const texts = historyEvents(data).map((e) => e.text ?? '');
-  assert.ok(texts.includes('Вы добавили в демочат шкалу депрессии А. Бека «BDI»'));
+  assert.ok(texts.includes('Вы отправили шкалу депрессии А. Бека «BDI»'));
   assert.ok(texts.includes('Максим заполнил сокращённый многофакторный опросник личности «СМОЛ»'));
 });
 

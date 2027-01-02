@@ -20,7 +20,7 @@ const TRANSITION_END = 'app:transition-end';
 interface ViewTransitionLike {
   finished: Promise<unknown>;
 }
-type StartViewTransition = (update: () => void | Promise<void>) => ViewTransitionLike;
+type StartViewTransition = (update: () => void) => ViewTransitionLike;
 
 const root = document.documentElement;
 /** Идёт смена состояния внутри перехода: вложенные переходы не нужны, всё попадёт в тот же снимок */
@@ -40,25 +40,6 @@ const ENTER: Partial<Record<TransitionKind, Keyframe[]>> = {
   collapse: [{ opacity: 0, scale: .98 }, { opacity: 1, scale: 1 }],
   'contact-close': [{ opacity: 0 }, { opacity: 1 }],
 };
-
-// При первом переходе React.lazy сначала рисует запасной экран. Дадим
-// модулю время на загрузку, но не заморозим управление на медленной сети.
-function waitForScreen() {
-  const loading = document.querySelector('.screen[data-layer="top"] .screen-loading');
-  if (!loading) return;
-  return new Promise<void>(resolve => {
-    const observer = new MutationObserver(() => {
-      if (!loading.isConnected || loading.closest('[data-layer="under"]')) finish();
-    });
-    function finish() {
-      observer.disconnect();
-      window.clearTimeout(timer);
-      resolve();
-    }
-    const timer = window.setTimeout(finish, 450);
-    observer.observe(document.getElementById('root')!, { childList: true, subtree: true });
-  });
-}
 
 /**
  * Выполнить смену состояния (setState, переход по адресу) с анимацией экрана.
@@ -98,7 +79,6 @@ export function transition(update: () => void, kind: TransitionKind = 'fade', or
     try {
       flushSync(update);
       if (source && id === serial) root.setAttribute('data-expand-ready', '');
-      return waitForScreen();
     } finally {
       inside = false;
     }

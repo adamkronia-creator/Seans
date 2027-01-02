@@ -1,7 +1,6 @@
-import { BackButton, Button } from '../../components/Controls/Button';
-import { NavigationRow } from '../../components/ScreenHeader/ScreenHeader';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { Frame } from '../../components/Frame/Frame';
 import { Card, Hint, PersonAvatar, RadioDot, Row, usePersonName } from '../../components/GroupUi/GroupUi';
 import { MessageBubble } from '../../components/MessageBubble/MessageBubble';
@@ -81,8 +80,10 @@ export function ChatCommentsPage({ chatId, postId }: { chatId: string; postId: s
   return (
     <section className="chat ccm">
       <header className="chat__header">
-        <NavigationRow as="div" className="chat__top">
-          <BackButton className="chat__action" onClick={back} />
+        <div className="nav-row chat__top">
+          <button type="button" className="chat__action" aria-label="Назад" onClick={back}>
+            <IconBack />
+          </button>
           <div className="chat__peer">
             <Avatar src={chat.avatar} alt="" />
             <div className="chat__who">
@@ -90,7 +91,7 @@ export function ChatCommentsPage({ chatId, postId }: { chatId: string; postId: s
               <p className="chat__status">{chat.name}</p>
             </div>
           </div>
-        </NavigationRow>
+        </div>
       </header>
 
       <div className="swipe-pager__page ccm__page chat-wallpaper">
@@ -114,9 +115,9 @@ export function ChatCommentsPage({ chatId, postId }: { chatId: string; postId: s
           extras={false}
           active
           lead={
-            <Button className="ccm__as" aria-label={`Написать от имени: ${asName.name}`} aria-haspopup="dialog" onClick={() => setPicking(true)}>
+            <button type="button" className="ccm__as" aria-label={`Написать от имени: ${asName.name}`} aria-haspopup="dialog" onClick={() => setPicking(true)}>
               {mineAvatar}
-            </Button>
+            </button>
           }
           onSend={(text) => addComment(chatId, postId, as, text)}
         />

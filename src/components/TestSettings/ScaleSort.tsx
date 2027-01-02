@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 /** Порядок полос в блоке «Основные шкалы»: как в тесте, от большего к меньшему, от меньшего к большему */
 export type ScaleOrder = 'none' | 'desc' | 'asc';
 
@@ -17,8 +16,8 @@ const ARIA: Record<ScaleOrder, string> = {
 /** Кнопка в заголовке блока шкал: показывает порядок сейчас и переключает его; когда порядок выбран, подсвечена */
 export function ScaleSortButton({ order, onChange }: { order: ScaleOrder; onChange: (next: ScaleOrder) => void }) {
   return (
-    <Button className={`cc-sort${order === 'none' ? '' : ' cc-sort--on'}`} aria-label={ARIA[order]} onClick={() => onChange(NEXT[order])}>
+    <button type="button" className={`cc-sort${order === 'none' ? '' : ' cc-sort--on'}`} aria-label={ARIA[order]} onClick={() => onChange(NEXT[order])}>
       {LABEL[order]}
-    </Button>
+    </button>
   );
 }

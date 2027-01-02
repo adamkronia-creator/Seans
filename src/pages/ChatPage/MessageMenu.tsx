@@ -1,4 +1,3 @@
-import { Button } from '../../components/Controls/Button';
 import IconHistory from '../../assets/icons/solar/history.svg?react';
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { IconPenNew } from '../../components/GroupUi/GroupIcons';
@@ -193,23 +192,23 @@ export function MessageMenu({
           <ul className="msg-react__grid">
             {MORE_REACTIONS.map((emoji) => (
               <li key={emoji}>
-                <Button className={`msg-react__emoji${message.reaction === emoji ? ' msg-react__emoji--on' : ''}`} onClick={() => pick(emoji)}>
+                <button type="button" className={`msg-react__emoji${message.reaction === emoji ? ' msg-react__emoji--on' : ''}`} onClick={() => pick(emoji)}>
                   {emoji}
-                </Button>
+                </button>
               </li>
             ))}
           </ul>
         ) : (
           <div className="msg-react__row">
             {quick.map((emoji) => (
-              <Button key={emoji} className={`msg-react__emoji${message.reaction === emoji ? ' msg-react__emoji--on' : ''}`} aria-label={`Реакция ${emoji}`} onClick={() => pick(emoji)}>
+              <button key={emoji} type="button" className={`msg-react__emoji${message.reaction === emoji ? ' msg-react__emoji--on' : ''}`} aria-label={`Реакция ${emoji}`} onClick={() => pick(emoji)}>
                 {emoji}
-              </Button>
+              </button>
             ))}
             {expandable && (
-              <Button className="msg-react__more" aria-label="Все реакции" onClick={() => setMore(true)}>
+              <button type="button" className="msg-react__more" aria-label="Все реакции" onClick={() => setMore(true)}>
                 <IconChevronDown />
-              </Button>
+              </button>
             )}
           </div>
         )}
@@ -222,7 +221,8 @@ export function MessageMenu({
               {gi > 0 && <li className="msg-menu__gap" role="separator" aria-hidden="true" />}
               {group.map(({ label, Icon, run, danger }) => (
                 <li key={label}>
-                  <Button
+                  <button
+                    type="button"
                     role="menuitem"
                     className={`msg-menu__item${danger ? ' msg-menu__item--danger' : ''}`}
                     onClick={() => {
@@ -233,7 +233,7 @@ export function MessageMenu({
                   >
                     <Icon />
                     <span className="msg-menu__label">{label}</span>
-                  </Button>
+                  </button>
                 </li>
               ))}
             </Fragment>

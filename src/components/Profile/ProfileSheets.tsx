@@ -1,13 +1,11 @@
-import { FileInput } from '../Controls/FileInput';
-import { Button } from '../Controls/Button';
-import { useRef, useState, type ComponentProps } from 'react';
+import { useRef, useState, type ChangeEvent, type ComponentProps } from 'react';
 import { addToNamedAlbum, ensureFull, getFullSrc, removePhoto, setAvatar, setCaption, setCover, useProfile } from '../../data/profile';
 import { clearAvatarCrop, getAvatarCrop, setAvatarCrop } from '../../data/avatarCrop';
 import { ConfirmSheet, Frame, FrameTextField } from '../Frame/Frame';
 import { CropSheet, type CropView } from '../CropSheet/CropSheet';
 import { BackgroundControls } from '../BackgroundControls/BackgroundControls';
 import { IconCamera, IconCheck } from './ProfileIcons';
-import { uploadPhotos } from './upload';
+import { filesOf, uploadPhotos } from './upload';
 import '../AttachSheet/AttachSheet.css';
 import './ProfileSheets.css';
 
@@ -78,7 +76,9 @@ export function PhotoPickSheet({ kind, onClose, onNote }: PickProps) {
     if (ok) onNote(done);
   };
 
-  const upload = (files: File[]) => {
+  const upload = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = filesOf(event);
+    if (files.length === 0) return;
     if (isAvatar) setCropping({ file: files[0] });
     else void save(files);
   };
@@ -120,14 +120,15 @@ export function PhotoPickSheet({ kind, onClose, onNote }: PickProps) {
       <div className="at-card">
         <ul className={profile.photos.length ? 'at-photos' : 'at-photos at-photos--empty'}>
           <li>
-            <Button className="at-photo at-photo--camera" aria-label="Загрузить фото" onClick={() => input.current?.click()}>
+            <button type="button" className="at-photo at-photo--camera" aria-label="Загрузить фото" onClick={() => input.current?.click()}>
               <IconCamera />
               {!profile.photos.length && <span>Загрузить фото</span>}
-            </Button>
+            </button>
           </li>
           {profile.photos.map((photo, i) => (
             <li key={photo.id}>
-              <Button
+              <button
+                type="button"
                 className={`at-photo${photo.id === current ? ' at-photo--on' : ''}`}
                 aria-label={`Фото ${i + 1}`}
                 aria-pressed={photo.id === current}
@@ -139,23 +140,23 @@ export function PhotoPickSheet({ kind, onClose, onNote }: PickProps) {
                     <IconCheck />
                   </span>
                 )}
-              </Button>
+              </button>
             </li>
           ))}
         </ul>
       </div>
       {profile.photos.length === 0 && <p className="pf-note">Загруженное фото останется и в вашей галерее</p>}
       {isAvatar && current && (
-        <Button className="sheet__card pf-edit" onClick={() => void editFrame()}>
+        <button type="button" className="sheet__card pf-edit" onClick={() => void editFrame()}>
           Изменить кадр
-        </Button>
+        </button>
       )}
       {current && (
-        <Button className="sheet__card pf-remove" onClick={remove}>
+        <button type="button" className="sheet__card pf-remove" onClick={remove}>
           {isAvatar ? 'Убрать фото профиля' : 'Убрать обложку'}
-        </Button>
+        </button>
       )}
-      <FileInput ref={input} accept="image/*" onFiles={upload} />
+      <input ref={input} type="file" accept="image/*" hidden onChange={upload} />
     </Frame>
   );
 }

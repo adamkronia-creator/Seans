@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import type { CSSProperties } from 'react';
 import IconCalendar from '../../assets/icons/solar/calendar.svg?react';
 import type { ConclusionData } from '../../data/conclusions';
@@ -30,12 +29,12 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
   const done = item.status === 'done';
   const assigned = item.status === 'permanent' || item.status === 'assigned';
   const label = kind === 'test'
-    ? (done ? 'Завершён' : 'В демочате')
-    : (done ? 'Завершено' : assigned ? 'Назначено' : 'В демочате');
+    ? (done ? 'Завершён' : 'Отправлен')
+    : (done ? 'Завершено' : assigned ? 'Назначено' : 'Отправлено');
 
   return (
     <li className="chat-activity-card" data-kind={kind} data-selecting={selecting || undefined} data-selected={selected || undefined} {...pick}>
-      <Button className="test-card" onClick={onOpen}>
+      <button type="button" className="test-card" onClick={onOpen}>
         <span className="test-card__avatar" style={{ '--tint': item.tint } as CSSProperties}>
           <img
             className={cover ? 'lib-card__cover' : 'test-card__icon'}
@@ -50,20 +49,21 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
           <span className="test-card__top"><span className="test-card__title">{item.title}</span></span>
           <span className="test-card__description">{description || item.description}</span>
           <span className="chat-activity-card__facts lib-card__fact-list">
-            {done && item.sentDate && <><span><IconCalendar aria-hidden="true" />В демочате {item.sentDate}</span>{' '}</>}
+            {done && item.sentDate && <><span><IconCalendar aria-hidden="true" />Отправлен {item.sentDate}</span>{' '}</>}
             {date && <span><IconCalendar aria-hidden="true" />{dateLabel ?? label} {date}</span>}
             {details && <>{' '}<span>{details}</span></>}
           </span>
         </span>
         {selecting && <span className="pick-mark" aria-hidden="true" />}
-      </Button>
+      </button>
       {result && result.scales.length > 0 && (
         <div className="chat-activity-card__scales" {...({ inert: selecting ? '' : undefined } as object)}>
           <ScaleList data={result} onOpen={onOpen} grouping={item.id === '5pfq' ? 'factors' : 'main-extra'} />
         </div>
       )}
       {!selecting && onRemind && (
-        <Button
+        <button
+          type="button"
           className="chat-activity-card__remind"
           aria-label={`Напомнить: ${item.title}`}
           data-no-swipe
@@ -71,10 +71,11 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
           onClick={onRemind}
         >
           Напомнить
-        </Button>
+        </button>
       )}
       {!selecting && onMenu && (
-        <Button
+        <button
+          type="button"
           className="chat-activity-card__menu"
           aria-label={`Действия: ${item.title}`}
           aria-haspopup="menu"
@@ -83,7 +84,7 @@ export function ChatActivityCard({ item, kind, cover, badge, description, date =
           onClick={(event) => onMenu(item.id, event.currentTarget)}
         >
           <IconDots aria-hidden="true" />
-        </Button>
+        </button>
       )}
     </li>
   );

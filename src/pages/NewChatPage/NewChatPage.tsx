@@ -1,5 +1,3 @@
-import { Button } from '../../components/Controls/Button';
-import { InviteActions } from '../../components/GroupUi/InviteActions';
 import { StoryComposer, StoryViewer } from '../../components/Stories/Stories';
 import { useStoryAuthors } from '../../data/stories';
 import { Avatar } from '../../components/Avatar/Avatar';
@@ -15,11 +13,14 @@ import { Chip } from '../../components/Chip/Chip';
 import { chipGreen } from '../../components/Chip/collectionPaint';
 import { useTabVisibility } from '../../utils/floatingRow';
 import { useChipPill } from '../../utils/useChipPill';
+import { isWhiteBackground } from '../../utils/appearance';
+import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import '../../components/TestSettings/TestDocument.css';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Frame, FrameLineField } from '../../components/Frame/Frame';
-import { Card, ChosenChips, CONTACT_HINTS, ContactList, Field, groupContacts, matchContacts, PhotoField, RadioDot, Row, SubPage } from '../../components/GroupUi/GroupUi';
-import { IconDotsV } from '../../components/GroupUi/GroupIcons';
+import { Card, ChosenChips, CONTACT_HINTS, ContactList, Field, groupContacts, matchContacts, PersonRow, PhotoField, RadioDot, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
+import { IconDotsV, IconShareLine } from '../../components/GroupUi/GroupIcons';
+import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
 import '../../components/TestSettings/TestSettings.css';
 import '../../components/TestSettings/TestSettings.pm.css';
 import { SearchField } from '../../components/SearchField/SearchField';
@@ -68,10 +69,11 @@ export function NewChatPage({ step }: { step: NewStep }) {
 type NewPageProps = ComponentProps<typeof SubPage> & { final?: boolean; onAddContact?: () => void };
 
 function NewPage({ final, onAddContact, ...props }: NewPageProps) {
+  const white = isWhiteBackground();
   const { footer, ...page } = props;
   return (
     <>
-      <SubPage {...page} className={`new-chat test-document${footer ? ' new-chat--step' : ''}`} />
+      <SubPage {...page} className={`new-chat${white ? ' test-document' : ''}${footer ? ' new-chat--step' : ''}`} backdrop={white && <TestWallpaper />} />
       {(footer || onAddContact) && <NewControls onAddContact={onAddContact} footer={footer} final={final} onBack={page.onBack} />}
     </>
   );
@@ -119,10 +121,10 @@ function ContactRows({ ids, label, chosen, onPick }: {
         return (
           <li key={id} className={`chat-item${checked ? ' chat-item--selected' : ''}`}>
             {onPick ? (
-              <Button className="chat-item__button" role={chosen ? 'checkbox' : undefined}
+              <button type="button" className="chat-item__button" role={chosen ? 'checkbox' : undefined}
                 aria-label={chosen ? name : undefined} aria-checked={checked} onClick={() => onPick(id)}>
                 {content}
-              </Button>
+              </button>
             ) : <div className="chat-item__button">{content}</div>}
           </li>
         );
@@ -164,8 +166,9 @@ function Directory({ contacts, chosen, onPick, empty, children }: {
   const [query, setQuery] = useState('');
   const [folder, setFolder] = useState('all');
   const searching = query.trim() !== '';
-  const folders = !searching ? groupContacts(contacts) : [];
-  const all = [...matchContacts(contacts, query)].sort(byName);
+  const white = isWhiteBackground();
+  const folders = white && !searching ? groupContacts(contacts) : [];
+  const all = white ? [...matchContacts(contacts, query)].sort(byName) : [];
   const tabs = [{ key: 'all', label: 'Все', items: all }, ...folders];
   const order = tabs.map(t => t.key).join('|');
   const { row, onPosition } = useChipPill(order);
@@ -215,34 +218,37 @@ function Directory({ contacts, chosen, onPick, empty, children }: {
   }, [query, searching]);
 
   const search = (
-    <div className="nc-search">
+    <div className={white ? 'nc-search' : 'gu-search'}>
       <SearchField inline value={query} onChange={changeQuery} placeholder="Поиск контактов" hints={CONTACT_HINTS} />
     </div>
   );
   const fallback = <ContactList contacts={contacts} query={query} chosen={chosen} onPick={c => onPick(c.id)} />;
   return (
     <>
-      {children && (
+      {!white && search}
+      {white && children ? (
         <Collapse className="nc-menu" open={!searching} gap="var(--block-gap)">{children}</Collapse>
-      )}
-      {chosen && <ChosenChips listRef={selected} ids={chosen} onRemove={onPick} none={empty} />}
-      <div ref={directory} className="nc-directory" data-no-swipe-back={folders.length > 1 ? '' : undefined}>
-        {search}
-        {folders.length > 1 ? (
-          <SwipePager key={order} index={index} autoHeight animateHeight boundedSwipe
-            onIndexChange={i => setFolder(tabs[i].key)} onPosition={onPosition}
-            header={
-              <div className="screen-header__chips nc-folders" ref={row} role="group" aria-label="Сборники контактов">
-                <span className="chips-pill" aria-hidden="true" />
-                {tabs.map(({ key, label, items }, i) => (
-                  <Chip key={key} count={items.length} paint={chipGreen} follow active={i === index} onClick={() => setFolder(key)}>{label}</Chip>
-                ))}
-              </div>
-            }
-            pages={tabs.map(({ key, label, items }) => ({ key, node: rows(items, label) }))}
-          />
-        ) : all.length ? rows(all, 'Контакты') : fallback}
-      </div>
+      ) : !searching && children}
+      {chosen && <ChosenChips listRef={white ? selected : undefined} ids={chosen} onRemove={onPick} none={empty} />}
+      {white ? (
+        <div ref={directory} className="nc-directory" data-no-swipe-back={folders.length > 1 ? '' : undefined}>
+          {search}
+          {folders.length > 1 ? (
+            <SwipePager key={order} index={index} autoHeight animateHeight boundedSwipe
+              onIndexChange={i => setFolder(tabs[i].key)} onPosition={onPosition}
+              header={
+                <div className="screen-header__chips nc-folders" ref={row} role="group" aria-label="Сборники контактов">
+                  <span className="chips-pill" aria-hidden="true" />
+                  {tabs.map(({ key, label, items }, i) => (
+                    <Chip key={key} count={items.length} paint={chipGreen} follow active={i === index} onClick={() => setFolder(key)}>{label}</Chip>
+                  ))}
+                </div>
+              }
+              pages={tabs.map(({ key, label, items }) => ({ key, node: rows(items, label) }))}
+            />
+          ) : all.length ? rows(all, 'Контакты') : fallback}
+        </div>
+      ) : fallback}
     </>
   );
 }
@@ -252,6 +258,7 @@ function StartScreen() {
   const contacts = useContacts();
   const [toast, say] = useToast();
   const [adding, setAdding] = useState(false);
+  const white = isWhiteBackground();
   const own = useStoryAuthors().find(author => author.id === 'me' && author.stories.length);
   const [story, setStory] = useState<'compose' | 'view' | null>(null);
   const closeStory = useCallback(() => {
@@ -293,13 +300,14 @@ function StartScreen() {
             <Row icon={<span className="material-icon" data-kind="group" />} title="Создать общий чат" chevron onClick={() => begin('group')} />
             <Row icon={<span className="material-icon" data-kind="channel" />} title="Создать канал" chevron onClick={() => begin('channel')} />
             <Row icon={<span className="material-icon" data-kind="story" />} title="Создать историю" chevron onClick={() => transition(() => setStory('compose'), 'forward')} />
-            {own && <Row icon={<span className="material-icon" data-kind="play" />} title="Мои истории" chevron onClick={() => setStory('view')} />}
+            {!white && own && <Row icon={<span className="nc-icon nc-icon--play" />} title="Мои истории" chevron onClick={() => setStory('view')} />}
           </div>
         </Card>
       </Directory>
       {adding && (
         <NewContactSheet
           onClose={() => setAdding(false)}
+          onQr={() => say('Сканирование QR-кода появится позже')}
           onCreate={(name, surname, phone) => {
             addContact(name, surname, phone);
             setAdding(false);
@@ -316,11 +324,12 @@ const contactInput = {
   'data-form-type': 'other', 'data-lpignore': 'true',
 };
 
-/** Окно «Новый контакт»: имя (обязательно), фамилия, телефон с кодом +7 */
-function NewContactSheet({ onClose, onCreate }: { onClose: () => void; onCreate: (name: string, surname: string, phone: string) => void }) {
+/** Окно «Новый контакт»: имя (обязательно), фамилия, телефон с кодом +7, синхронизация, добавление по QR */
+function NewContactSheet({ onClose, onCreate, onQr }: { onClose: () => void; onCreate: (name: string, surname: string, phone: string) => void; onQr: () => void }) {
   const [name, setName] = useState('');
   const [surname, setSurname] = useState('');
   const [phone, setPhone] = useState('');
+  const [sync, setSync] = useState(false);
   const digits = phone.replace(/\D/g, '').slice(0, 10);
   const shown = [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean).join(' ');
   const create = () => onCreate(name, surname, digits);
@@ -333,6 +342,10 @@ function NewContactSheet({ onClose, onCreate }: { onClose: () => void; onCreate:
         maxLength={64} onChange={(e) => setSurname(e.target.value)} />
       <FrameLineField {...contactInput} label="Номер телефона" prefix="+7" type="tel" placeholder="000 000 0000" value={shown}
         onChange={(e) => setPhone(e.target.value)} />
+      <div className="sheet__card nc-actions">
+        <SwitchRow symbol="phone" icon={<span className="nc-icon nc-icon--phone" />} title="Синхронизировать с телефоном" checked={sync} onChange={setSync} />
+        <Row icon={<span className="nc-icon nc-icon--qr" />} title="Добавить по QR-коду" chevron onClick={onQr} />
+      </div>
     </Frame>
   );
 }
@@ -360,6 +373,7 @@ function Details({ kind }: { kind: GroupKind }) {
   const [toast, say] = useToast();
   const busy = useRef(false);
   const group = kind === 'group';
+  const white = isWhiteBackground();
   const ready = draft.name.trim() !== '';
   const next = () => {
     if (!ready || busy.current) return;
@@ -381,7 +395,7 @@ function Details({ kind }: { kind: GroupKind }) {
       footer={{ label: group ? 'Создать' : 'Далее', disabled: !ready, onClick: next }}
     >
       <PhotoField value={draft.photo} name={draft.name} seed="new" onChange={(photo) => patchDraft({ photo })} say={say} />
-      <Field label={group ? 'Название общего чата' : 'Название канала'} value={draft.name} onChange={(name) => patchDraft({ name })} max={NAME_MAX} placeholder="Введите название" autoFocus emoji />
+      <Field label={group ? 'Название общего чата' : 'Название канала'} value={draft.name} onChange={(name) => patchDraft({ name })} max={NAME_MAX} placeholder={white ? 'Введите название' : group ? 'Например, команда имени А.П. Чехова' : 'Например, Психология без мифов'} autoFocus emoji />
       <Field
         label="Описание"
         value={draft.description}
@@ -391,8 +405,10 @@ function Details({ kind }: { kind: GroupKind }) {
         placeholder="Необязательно"
       />
       {group && draft.members.length > 0 && (
-        <Card heading={`Пользователи: ${draft.members.length}`} inset={false}>
-          <ContactRows ids={draft.members} label="Приглашённые" />
+        <Card heading={`Пользователи: ${draft.members.length}`} inset={!white}>
+          {white ? <ContactRows ids={draft.members} label="Приглашённые" /> : draft.members.map((id) => (
+            <PersonRow key={id} id={id} />
+          ))}
         </Card>
       )}
     </NewPage>
@@ -409,6 +425,7 @@ function ChannelType() {
     if (typeof navigator.share === 'function') navigator.share({ url: link }).catch(() => undefined);
     else copy();
   };
+  const white = isWhiteBackground();
   const status = usernameStatus(draft.username);
   const ok = !draft.isPublic || status === 'free';
   return (
@@ -418,7 +435,7 @@ function ChannelType() {
           top
           lead={<RadioDot on={draft.isPublic} />}
           title="Открытый канал"
-          note="Канал виден в поиске. Подписаться может каждый."
+          note={white ? 'Канал виден в поиске. Подписаться может каждый.' : 'Открытый канал можно найти с помощью поиска и подписаться может любой человек'}
           role="radio"
           checked={draft.isPublic}
           onClick={() => patchDraft({ isPublic: true })}
@@ -427,7 +444,7 @@ function ChannelType() {
           top
           lead={<RadioDot on={!draft.isPublic} />}
           title="Частный канал"
-          note="Подписаться можно только по приглашению."
+          note={white ? 'Подписаться можно только по приглашению.' : 'Частный канал является закрытым, подписаться можно только с помощью приглашения'}
           role="radio"
           checked={!draft.isPublic}
           onClick={() => patchDraft({ isPublic: false })}
@@ -438,11 +455,20 @@ function ChannelType() {
           <div className="gu-invite">
             <div className="gu-invite__box">
               <span className="gu-invite__url">{shortUrl(link)}</span>
-              <Button variant="icon" className="gu-invite__more" aria-label="Сбросить ссылку" onClick={() => { patchDraft({ inviteCode: newCode() }); say('Ссылка сброшена'); }}>
+              <button type="button" className="gu-invite__more" aria-label="Сбросить ссылку" onClick={() => { patchDraft({ inviteCode: newCode() }); say('Ссылка сброшена'); }}>
                 <IconDotsV />
-              </Button>
+              </button>
             </div>
-            <InviteActions onCopy={copy} onShare={share} />
+            <div className="gu-invite__btns">
+              <button type="button" className="gu-invite__btn" onClick={copy}>
+                <CopyIcon />
+                Скопировать
+              </button>
+              <button type="button" className="gu-invite__btn" onClick={share}>
+                <IconShareLine />
+                Поделиться
+              </button>
+            </div>
           </div>
         </Card>
       )}

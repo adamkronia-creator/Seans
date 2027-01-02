@@ -62,7 +62,7 @@
   place-items: center;
   border-radius: var(--radius-sm);
   background: var(--action-primary);
-  color: var(--on-accent);
+  color: var(--action-primary-text);
   font: var(--type-label);
 }
 

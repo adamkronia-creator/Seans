@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { createPortal } from 'react-dom';
 import PenNewSquare from '../../assets/icons/solar/tabs/Linear/pen-new-square.svg?react';
 import DocumentAdd from '../../assets/icons/solar/tabs/Linear/document-add.svg?react';
@@ -102,8 +101,9 @@ export function TabBar({ active, onChange }: TabBarProps) {
   const bar = (
     <nav className="tabbar" aria-label="Разделы">
       {ITEMS.map((item) => (
-        <Button
+        <button
           key={item.id}
+          type="button"
           className={item.id === 'create' ? 'tabbar__create' : 'tabbar__item'}
           onClick={() => select(item.id)}
           aria-label={item.id === 'create' && action ? action.label : item.label}
@@ -134,7 +134,7 @@ export function TabBar({ active, onChange }: TabBarProps) {
               )}
             </span>
           )}
-        </Button>
+        </button>
       ))}
     </nav>
   );

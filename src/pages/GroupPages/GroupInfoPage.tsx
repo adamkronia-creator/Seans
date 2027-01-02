@@ -1,7 +1,6 @@
-import { BackButton, Button } from '../../components/Controls/Button';
-import { NavigationRow } from '../../components/ScreenHeader/ScreenHeader';
 import { ProseText } from '../../components/Prose/ProseText';
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import IconBackMk from '../../assets/icons/solar/arrow-left.svg?react';
 import { IconBellOff, IconBellOn } from '../../components/FolderMenu/FolderIcons';
 import { HeaderButton, Card, PersonRow, Row } from '../../components/GroupUi/GroupUi';
 import { IconLeave, IconLinkRound, IconPenNew, IconUserCheck } from '../../components/GroupUi/GroupIcons';
@@ -98,15 +97,17 @@ export function GroupInfoPage({ chatId }: { chatId: string }) {
 
   return (
     <section ref={setScreen} className="fp ct gu-info">
-      <NavigationRow className="fp__header ct__bar">
-        <BackButton className="fp__back" onClick={back} />
+      <header className="nav-row fp__header ct__bar">
+        <button type="button" className="fp__back" aria-label="Назад" onClick={back}>
+          <IconBackMk />
+        </button>
         <span className="nav-caption">{info.kind === 'channel' ? 'Канал' : 'Общий чат'}</span>
         {manage && (
           <HeaderButton label="Управление" onClick={() => navigate(gPath(chatId, 'edit'))}>
             <IconPenNew />
           </HeaderButton>
         )}
-      </NavigationRow>
+      </header>
 
       <div className="fp__scroll ct__scroll">
         <div className="ct__hero">
@@ -122,10 +123,10 @@ export function GroupInfoPage({ chatId }: { chatId: string }) {
         <div className="ct__body">
           <div ref={actionsRef} className="ct__actions" role="group" aria-label="Действия" style={{ '--tiles': tiles.length } as CSSProperties}>
             {tiles.map((t) => (
-              <Button key={t.key} className="ct__action" data-tile={t.key} aria-pressed={t.pressed} onClick={t.onClick}>
+              <button key={t.key} type="button" className="ct__action" data-tile={t.key} aria-pressed={t.pressed} onClick={t.onClick}>
                 {t.icon}
                 {t.label}
-              </Button>
+              </button>
             ))}
           </div>
 
@@ -134,7 +135,7 @@ export function GroupInfoPage({ chatId }: { chatId: string }) {
               <ul className="ct__rows">
                 {link && (
                   <li>
-                    <Button className="ct__row ct__row--tap" onClick={() => tools.copy(link.url)}>
+                    <button type="button" className="ct__row ct__row--tap" onClick={() => tools.copy(link.url)}>
                       <span className="ct__icon" aria-hidden="true">
                         <IconLinkRound />
                       </span>
@@ -145,7 +146,7 @@ export function GroupInfoPage({ chatId }: { chatId: string }) {
                       <span className="ct__row-icon">
                         <CopyIcon />
                       </span>
-                    </Button>
+                    </button>
                   </li>
                 )}
                 <li>
@@ -205,12 +206,12 @@ export function GroupInfoPage({ chatId }: { chatId: string }) {
                 <h2 className="fp__heading fp__heading--pad">{`${channel ? 'Подписчики' : 'Пользователи'}: ${info.members.length}`}</h2>
                 <div ref={peopleRef} className="gu-rows gu-rows--inset">
                   {mayInvite && (
-                    <Button className="fp__add" onClick={() => navigate(gPath(chatId, 'add'))}>
+                    <button type="button" className="fp__add" onClick={() => navigate(gPath(chatId, 'add'))}>
                       <span className="fp__add-icon" aria-hidden="true">
                         <IconPlusLine />
                       </span>
                       {channel ? 'Добавить подписчиков' : 'Добавить пользователей'}
-                    </Button>
+                    </button>
                   )}
                   {shown.map((m) => (
                     <PersonRow key={m.id} id={m.id} pills={rolePills(m)} onClick={m.id === me?.id ? undefined : () => people.open(m.id)} />
@@ -218,11 +219,11 @@ export function GroupInfoPage({ chatId }: { chatId: string }) {
                 </div>
               </section>
               {members.length > shown.length && (
-                <Button className="ts-desc__toggle gu-more" onClick={() => navigate(gPath(chatId, 'members'))}>
+                <button type="button" className="ts-desc__toggle gu-more" onClick={() => navigate(gPath(chatId, 'members'))}>
                   Показать полностью
                   <Badge count={members.length} />
                   <IconTestChevron className="gu-more__chevron" />
-                </Button>
+                </button>
               )}
             </div>
           )}

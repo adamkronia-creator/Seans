@@ -1,4 +1,36 @@
+/*
+ * Цветовые роли мессенджера «Сеанс» используют общую палитру из tokens.css.
+ * Скругления --radius-lg и --radius-full задаются внутри [data-pm].
+ */
+
 :root {
+  --bg-canvas: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
+  --bg-bar: color-mix(in srgb, color-mix(in srgb, var(--palette-black) 5%, var(--palette-white)) 88%, transparent);
+  --bg-field: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));
+  --bg-raised: var(--palette-white);
+  --bg-subtle: color-mix(in srgb, var(--palette-black) 8%, var(--palette-white));
+  --bg-scrim: color-mix(in srgb, var(--palette-black) 40%, transparent);
+  --text-primary: var(--palette-black);
+  --story-ink: #10233b;
+  --icon-action: var(--palette-black); /* значки кнопок шапок (поиск, назад, меню): чёрные, не --text-primary */
+  --text-secondary: color-mix(in srgb, var(--palette-black) 71%, var(--palette-white));
+  --text-link: var(--palette-blue);
+  --text-inverse: color-mix(in srgb, var(--palette-black) 5%, var(--palette-white));
+  --border-subtle: color-mix(in srgb, var(--palette-black) 10%, var(--palette-white));
+  --border-focus: var(--palette-blue);
+  --action-primary: var(--palette-action-blue);
+  --action-primary-text: var(--palette-white);
+  --action-secondary: color-mix(in srgb, var(--palette-blue) 10%, var(--palette-white));
+  --action-secondary-text: var(--palette-blue-pressed);
+  /* Выбранные фильтры, сборники и папки. */
+  --picked-fill: #e0f8ed;
+  --picked-ink: #05734d;
+  --picked-badge: linear-gradient(155deg, #22d577, #00ae70 90%);
+  --error-text: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
+  --chat-unread-text: var(--palette-white);
+  --shadow-lg: 0 2px 6px color-mix(in srgb, var(--palette-black) 8%, transparent), 0 12px 32px -4px color-mix(in srgb, var(--palette-black) 16%, transparent);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--palette-black) 5%, var(--palette-white)), 0 0 0 4px var(--palette-action-blue);
+
   /* Размеры и скругления, размытие */
   --radius-xs: 4px;
   --radius-sm: 8px;
@@ -33,5 +65,6 @@
 }
 
 [data-pm] {
+  --radius-lg: var(--space-4);
   --radius-full: 999px;
 }

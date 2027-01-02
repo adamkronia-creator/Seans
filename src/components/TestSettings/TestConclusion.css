@@ -331,6 +331,13 @@
   background: color-mix(in srgb, var(--palette-white) 50%, transparent);
 }
 
+.cc-wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 /* Легенда и вывод по контрольным шкалам занимают один и тот же нижний ряд карточки. */
 .cc-legend,
 .cc-validity {
@@ -526,6 +533,13 @@
 
 .conclusion-panel .cc-chart {
   padding-block-start: var(--space-3);
+}
+
+[data-pm] .test-settings--compact .cc-wrap .test-settings__scroll .cc-alert {
+  padding: var(--space-4);
+  border: var(--hairline) solid var(--surface-edge);
+  background: var(--glass-card);
+  box-shadow: none;
 }
 
 .cc-score {

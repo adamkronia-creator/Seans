@@ -1,7 +1,7 @@
 import { EventItem } from '../../components/EventItem/EventItem';
 import { useState } from 'react';
 import { ChatListLayout } from '../ArchivePage/ChatListLayout';
-import { EmptyState } from '../../components/EmptyState/EmptyState';
+import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { appEvents, useClientData } from '../../data/clientStore';
 import { goBack, navigate } from '../../router';
 import { useSwipeBack } from '../../utils/swipeBack';
@@ -32,7 +32,7 @@ export function EventsPage() {
           </ul>
         ) : (
           <div className="archive__empty">
-            <EmptyState variant="chat" scene={q ? 'search' : 'event'} title={q ? 'Ничего не найдено' : 'Пока нет событий'}
+            <ChatEmpty scene={q ? 'search' : 'event'} title={q ? 'Ничего не найдено' : 'Пока нет событий'}
               text={q ? 'Попробуйте другое имя или слово из события.' : 'Здесь появятся последние обновления.'} />
           </div>
         )}

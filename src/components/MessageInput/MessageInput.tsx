@@ -1,5 +1,3 @@
-import { FileInput } from '../Controls/FileInput';
-import { Button } from '../Controls/Button';
 import { editorRange, selectAdjacentEmoji } from './emojiEditing';
 import { customEmojiNode } from '../../data/customEmoji';
 import IconContents from '../../assets/icons/solar/list.svg?react';
@@ -10,13 +8,14 @@ import IconPlane from '../../assets/icons/solar/plane-bold.svg?react';
 import IconDone from '../../assets/icons/solar/check.svg?react';
 import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import IconKeyboard from '../../assets/icons/keyboard.svg?react';
+import { isWhiteBackground } from '../../utils/appearance';
 import { hasVisibleText } from '../../utils/messageText';
 import { useDictation } from '../../utils/useDictation';
 import { reducedMotion } from '../../utils/swipe';
 import { guardBack } from '../../router';
 import { useBackHandler } from '../../utils/backHandler';
 import { useLayer } from '../../utils/layer';
-import { EmojiPanel } from '../../features/emoji/EmojiPanel';
+import { EmojiPanel } from './EmojiPanel';
 import { IconClose, IconReply } from '../ChatParts/ChatIcons';
 import { IconAttach, IconEmoji, IconMicrophone } from '../icons';
 import { IconPenNew } from '../GroupUi/GroupIcons';
@@ -64,7 +63,7 @@ interface MessageInputProps {
  */
 function RoundButton({ settled, className, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { settled: boolean }) {
   const [pop] = useState(settled);
-  return <Button className={`${className}${pop ? ' composer__round--pop' : ''}`} {...props} />;
+  return <button type="button" className={`${className}${pop ? ' composer__round--pop' : ''}`} {...props} />;
 }
 
 // При уменьшении поля держим строку с курсором в кадре, не вызывая экранную клавиатуру.
@@ -109,16 +108,11 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   });
 
   const syncHeight = useRef<() => void>();
-  const docked = extras;
+  const docked = extras && isWhiteBackground();
   const { top } = useLayer();
   const hasText = docked ? hasVisibleText(text) : text.trim().length > 0;
   const composing = useRef(false);
   const guardUntil = useRef(0);
-
-  // Очень длинные черновики и явные переносы сразу открываем в несколько строк.
-  // Их полный текст нужен только редактору. Дублирование в скрытой колонке
-  // заставляло браузер ещё раз верстать весь черновик на узкой ширине.
-  const multiline = docked && (text.length > 512 || /[\n\u2028]/.test(text));
 
   // Колонка замера всегда имеет ширину короткого поля, даже когда
   // редактор занял всю строку. Поэтому перенос не отменяет сам себя.
@@ -127,19 +121,15 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     const field = inputRef.current;
     const panel = measure?.parentElement;
     if (!measure || !field || !panel || !measure.clientWidth) return;
-    const expanded = multiline || measure.scrollHeight > measure.clientHeight;
-    if (expanded !== panel.hasAttribute('data-expanded')) panel.toggleAttribute('data-expanded', expanded);
+    const expanded = measure.scrollHeight > measure.clientHeight || /[\n\u2028]/.test(measure.textContent ?? '');
+    panel.toggleAttribute('data-expanded', expanded);
     // Высота текста до ограничения клавиатурой. Если взять offsetHeight,
     // каждое движение клавиатуры заново запустит анимацию роста поля.
-    let height = 0;
-    if (expanded) {
-      const style = getComputedStyle(field);
-      const max = parseFloat(style.lineHeight) * Number(style.getPropertyValue('--composer-lines'));
-      height = Math.min(field.scrollHeight, max);
-    }
-    const extra = `${height}px`;
-    if (panel.style.getPropertyValue('--composer-extra') !== extra) panel.style.setProperty('--composer-extra', extra);
-  }, [multiline]);
+    const style = getComputedStyle(field);
+    const max = parseFloat(style.lineHeight) * Number(style.getPropertyValue('--composer-lines'));
+    const height = expanded ? Math.min(field.scrollHeight, max) : 0;
+    panel.style.setProperty('--composer-extra', `${height}px`);
+  }, []);
 
   useLayoutEffect(() => {
     if (docked) fitComposer();
@@ -157,7 +147,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
     };
   }, [docked, !!bar, fitComposer]);
 
-  // Только плавающая панель перекрывает ленту. В закреплённом режиме обе части
+  // Только плавающая панель перекрывает ленту. В белой теме обе части
   // занимают своё место в колонке, включая режим выбора сообщений.
   useLayoutEffect(() => {
     const wrap = wrapRef.current;
@@ -510,7 +500,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
   }
 
   const attachButton = extras && (onContents || !noAttach) && (
-    <Button className="composer__round composer__attach" hidden={(!docked && hasText && !onContents) || listening || !!edit}
+    <button type="button" className="composer__round composer__attach" hidden={(!docked && hasText && !onContents) || listening || !!edit}
       aria-label={onContents ? 'Оглавление' : 'Прикрепить'}
       aria-haspopup={docked ? 'dialog' : undefined} aria-expanded={docked && !onContents ? attaching : undefined}
       onMouseDown={docked ? e => e.preventDefault() : undefined}
@@ -524,11 +514,12 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
         else setAttaching(true);
       }}>
       {onContents ? <IconContents aria-hidden="true" /> : <IconAttach />}
-    </Button>
+    </button>
   );
 
   const emojiButton = (
-    <Button
+    <button
+      type="button"
       className={`composer__emoji${emojiOpen ? ' composer__emoji--active' : ''}`}
       aria-label={emojiOpen ? 'Показать клавиатуру' : 'Эмодзи'}
       aria-expanded={emojiOpen}
@@ -538,7 +529,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       {emojiOpen
         ? docked ? <span className="composer__keyboard" aria-hidden="true" /> : <IconKeyboard aria-hidden="true" />
         : <IconEmoji />}
-    </Button>
+    </button>
   );
 
   return (
@@ -550,14 +541,14 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
             <span className="reply-bar__name">{reply.edit ? 'Редактирование' : `Ответ: ${reply.name}`}</span>
             <span className="reply-bar__quote">{reply.text}</span>
           </div>
-          <Button className="reply-bar__close" aria-label={reply.edit ? 'Отменить правку' : 'Отменить ответ'} onMouseDown={docked ? e => e.preventDefault() : undefined} onClick={onCancelReply}>
+          <button type="button" className="reply-bar__close" aria-label={reply.edit ? 'Отменить правку' : 'Отменить ответ'} onMouseDown={docked ? e => e.preventDefault() : undefined} onClick={onCancelReply}>
             <IconClose />
-          </Button>
+          </button>
         </div>
       )}
       {notice && <div role="status" className="composer-notice">{notice}</div>}
       {/* Не <form> и не <input>: иначе телефон предлагает пароли, карты и адреса */}
-      <div className="composer" data-expanded={multiline ? '' : undefined}
+      <div className="composer"
         onDragOver={allowFiles ? e => {
           if (!e.dataTransfer.types.includes('Files')) return;
           e.preventDefault();
@@ -576,7 +567,7 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
       >
         {lead}
         {docked ? attachButton : emojiButton}
-        {docked && <span ref={measureRef} className="composer__measure" aria-hidden="true">{multiline ? null : text}</span>}
+        {docked && <span ref={measureRef} className="composer__measure" aria-hidden="true">{text}</span>}
         <div className="composer__field" onClick={docked ? e => {
           if (e.target === e.currentTarget) inputRef.current?.focus({ preventScroll: true });
         } : undefined}>
@@ -616,13 +607,19 @@ export function MessageInput({ draftId, onSend, greetingRef, onLayoutChange, rep
         {extras && !noAttach && (
           <>
             {([[fileRef, undefined, undefined], [photoRef, 'image/*', undefined], [cameraRef, 'image/*', 'environment']] as const).map(([ref, accept, capture], i) => (
-              <FileInput
+              <input
                 key={i}
                 ref={ref}
+                type="file"
                 accept={accept}
                 capture={capture}
                 multiple
-                onFiles={setTool}
+                hidden
+                onChange={(e) => {
+                  const files = Array.from(e.target.files ?? []);
+                  e.target.value = '';
+                  if (files.length) setTool(files);
+                }}
               />
             ))}
             {tool === 'voice' && <VoiceCapture onClose={() => setTool(undefined)} review={file => setTool([file])} />}

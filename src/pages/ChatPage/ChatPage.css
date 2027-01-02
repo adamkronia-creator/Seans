@@ -169,6 +169,47 @@
   }
 }
 
+.chat__search-field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: var(--size-control);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--controls-fill);
+  outline: var(--controls-outline);
+  outline-offset: var(--controls-outline-offset);
+  color: var(--text-secondary);
+  font-size: var(--size-icon);
+}
+
+.chat__search-field:focus-within {
+  outline-color: var(--border-focus);
+}
+
+.chat__search-field > svg {
+  flex-shrink: 0;
+}
+
+.chat__search-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text-primary);
+  font: var(--type-body);
+}
+
+.chat__search-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
 .chat__search-count {
   flex: none;
   color: var(--text-secondary);
@@ -223,12 +264,28 @@
 }
 
 /* Узор лежит под лентой и не перерисовывается при прокрутке. Свои фотографии оставляем без узора. */
-:is(.chat-wallpaper, .picker-wallpaper) {
+:root:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper) {
   isolation: isolate;
-  background: var(--chat-surface);
+  --chat-pattern: rgb(57 116 163 / 10%);
+  --glass-bubble-in: #fff;
+  background:
+    radial-gradient(ellipse at 0% 40%, #d7f3ef, transparent 70%),
+    radial-gradient(ellipse at 100% 100%, #e8e3fc, transparent 70%),
+    #dcedff;
 }
 
-:is(.chat-wallpaper, .picker-wallpaper)::before {
+:root[data-ink='light']:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper) {
+  --chat-pattern: rgb(160 209 255 / 7%);
+  --glass-bubble-in: #2a4057;
+  --glass-card: var(--glass-bubble-in);
+  --glass-strong: #263b51;
+  background:
+    radial-gradient(ellipse at 0% 40%, #123941, transparent 70%),
+    radial-gradient(ellipse at 100% 100%, #262448, transparent 70%),
+    #102138;
+}
+
+:root:not([data-bg='custom']) :is(.chat-wallpaper, .picker-wallpaper)::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -239,12 +296,17 @@
   pointer-events: none;
 }
 
-:root .chat:has(.chat-wallpaper) {
+/* Над градиентом обе панели берут один тон, достаточно светлый и у краёв обоев. */
+:root[data-ink='light']:not([data-bg='custom']) .chat:has(.chat-wallpaper) {
+  --bg-bar: var(--night-field);
+}
+
+:root:not([data-bg='custom']) .chat:has(.chat-wallpaper) {
   --glass-fill-header: var(--bg-bar);
   --glass-fill-panel: var(--bg-bar);
 }
 
-:root .chat-wallpaper .composer-wrap:not(.composer-wrap--dock) .composer:not(.composer--bar) {
+:root:not([data-bg='custom']) .chat-wallpaper .composer-wrap:not(.composer-wrap--dock) .composer:not(.composer--bar) {
   background: var(--bg-bar);
 }
 
@@ -304,6 +366,10 @@
 
 .chat__day + * {
   margin-top: var(--space-2); /* подпись дня: от сообщений снизу 8 + зазор группы 8 = 16, сверху 16 даёт отступ групп */
+}
+
+.chat__group--typing {
+  margin-top: 0 !important;
 }
 
 .chat__day {
@@ -711,7 +777,7 @@
 
 .bubble--out .bubble__reaction--mine {
   background: var(--palette-white);
-  color: var(--reaction-ink);
+  color: var(--color-accent);
 }
 
 .bubble__reaction-emoji {
@@ -746,15 +812,15 @@
 
 /* Фото в серии: верхний угол у стыка скруглён как у фото, а не острый */
 .bubble--photo.bubble--joined-prev {
-  border-top-left-radius: var(--bubble-radius);
-  border-top-right-radius: var(--bubble-radius);
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
 }
 
 .bubble__img {
   display: block;
   width: 100%;
   max-height: 360px; /* grid:ok */
-  border-radius: calc(var(--bubble-radius) - var(--space-1));
+  border-radius: calc(var(--radius-lg) - var(--space-1));
   object-fit: cover;
 }
 
@@ -857,6 +923,26 @@
 /* ——— Группы и каналы ——— */
 
 /* Цвета имён авторов: семь оттенков, как в Telegram; на светлом стекле темнее, на тёмном (белый текст приложения) светлее */
+[data-pm] {
+  --author-0: color-mix(in srgb, var(--palette-red) 75%, var(--palette-black));
+  --author-1: color-mix(in srgb, var(--palette-orange) 61%, var(--palette-black));
+  --author-2: color-mix(in srgb, var(--palette-slate) 82%, var(--palette-black));
+  --author-3: color-mix(in srgb, var(--palette-green) 63%, var(--palette-black));
+  --author-4: color-mix(in srgb, var(--palette-teal) 66%, var(--palette-black));
+  --author-5: color-mix(in srgb, var(--palette-blue) 75%, var(--palette-black));
+  --author-6: color-mix(in srgb, var(--palette-magenta) 71%, var(--palette-black));
+}
+
+:root[data-ink='light'] [data-pm] {
+  --author-0: var(--palette-mix-salmon);
+  --author-1: var(--palette-mix-apricot);
+  --author-2: var(--palette-mix-lilac-mist);
+  --author-3: var(--palette-mix-pistachio);
+  --author-4: var(--palette-mix-sea-glass);
+  --author-5: var(--palette-mix-ice);
+  --author-6: var(--palette-mix-blossom);
+}
+
 /* В группе у входящих слева место под фото автора; пузырь немного уже, чтобы справа оставался воздух */
 .chat__group--grp > .bubble--in,
 .chat__group--grp > .bubble-group--in {
@@ -975,6 +1061,9 @@
 }
 
 @media (max-width: 360px) {
+  .chat__search-field:has(.chat__search-input:not(:placeholder-shown)) > svg {
+    display: none;
+  }
 
   .chat__select-title { font: var(--type-label); }
 }
@@ -983,6 +1072,10 @@
   .chat__top.chat__select {
     animation: drop-in var(--dur-base) var(--ease-ios) backwards;
   }
+}
+
+:root[data-bg='custom'] [data-pm] .chat:has(.chat__messages) .chat__header::before {
+  background: color-mix(in srgb, var(--bg-raised) 40%, var(--glass-fill-header));
 }
 
 [data-pm] .chip-menu--chat .chip-menu__item[aria-current],
@@ -1006,7 +1099,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .chat__status--typing, .chat__unread {
+  .chat__group--typing, .chat__status--typing, .chat__unread {
     animation: dialog-copy-in 180ms ease-out;
   }
   .chat__messages .bubble__ticks { animation: fade-in 160ms ease-out; }
@@ -1034,6 +1127,7 @@
   overflow-wrap: anywhere;
   font: var(--type-body);
 }
+
 
 .chat__save-error {
   display: flex;

@@ -1,14 +1,14 @@
-import { BackButton, Button } from '../../components/Controls/Button';
-import { NavigationRow } from '../../components/ScreenHeader/ScreenHeader';
+import { isWhiteBackground } from '../../utils/appearance';
 import { CaseFeed } from '../../components/ChatCase/CaseFeed';
 import { prepareRemoval } from './removeMotion';
 import { createAttachmentUrl, hasDialogSaveError, retryDialogSave, takeMatch, useDialogSaveError } from '../../data/chatSession';
 import { Frame } from '../../components/Frame/Frame';
 import { ActionSheet } from '../../components/GroupUi/GroupUi';
+import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { prepareReaction } from './reactionMotion';
 import { useChatHistory } from './useChatHistory';
 import { chatDayLabel } from '../../data/groupFormat';
-import { Fragment, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../../components/Avatar/Avatar';
 import { Badge } from '../../components/Badge/Badge';
 import { channelOf, countIn, useCommentsStore } from '../../data/comments';
@@ -21,7 +21,7 @@ import { SearchField } from '../../components/SearchField/SearchField';
 import { IconSearch } from '../../components/icons';
 import { ScreenSkeleton } from '../../components/Skeleton/Skeleton';
 import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
-import { useChatTabs, tabOptions, type SectionId } from '../../data/chatTabs';
+import { useChatTabs, tabOptions, type SectionId, type CaseKind, type StandardTab } from '../../data/chatTabs';
 import { SECTION_GROUP, SECTION_ICON, SECTION_LABEL } from './chatSections';
 import { Collapse } from '../../components/Collapse/Collapse';
 import { EmptyState } from '../../components/EmptyState/EmptyState';
@@ -34,17 +34,20 @@ import { MessageInput } from '../../components/MessageInput/MessageInput';
 import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { IconChevronDown, IconChevronUp, IconCopy, IconForward, IconReply, IconTrash } from '../../components/ChatParts/ChatIcons';
 import IconUnpermanent from '../../assets/icons/solar/close-circle.svg?react';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { RemoveSheet } from '../../components/Profile/ProfileSheets';
-import { deleteMessages, ensureContactChat, forwardMessage, markRead, sendMessage, setBlockedMany, setMessagePinned, setMessageReaction, setMutedMany, setOpenChat, updateMessage, useChat, useChats, useMessages } from '../../data/chatStore';
+import { deleteMessages, ensureContactChat, forwardMessage, markRead, sendMessage, setBlockedMany, setMessagePinned, setMessageReaction, setMutedMany, setOpenChat, updateMessage, useChat, useChats, useMessages, useTyping } from '../../data/chatStore';
 import type { PsyTest } from '../../data/tests';
-import { ME, avatarOf, contactOf, firstNameOf, nameOf } from '../../data/contacts';
-import { can, canSendBatch, getGroup, canDeleteOthers, canInvite, canPin, canWrite, canSendMedia, leaveGroup, memberOf, myMember, useGroup, useSlowLeft } from '../../data/groups';
+import { ME, avatarOf, contactOf, firstNameOf, presenceLabel, nameOf } from '../../data/contacts';
+import { can, canSendBatch, getGroup, canDeleteOthers, canInvite, canPin, canWrite, canSendMedia, leaveGroup, memberOf, myMember, subtitleOf, useGroup, useSlowLeft } from '../../data/groups';
 import { ForwardSheet } from '../../components/ForwardSheet/ForwardSheet';
 import { addNote, addSection, cancelPermanent, deleteItems, deleteNotes, deleteSections, itemsWithStatus, useClientData } from '../../data/clientStore';
 import type { Message } from '../../data/messages';
 import { findLibraryTask, LIBRARY } from '../../data/library';
+import { findClientTaskResult } from '../../data/clientTaskResults';
 import { findTaskResult } from '../../data/selfTask';
-import { linkedResultId } from '../../data/resultLinks';
+import { clientResultId, clientResultPath, linkedResultId } from '../../data/resultLinks';
+import { hasTaskSettings } from '../../data/taskValues';
 import { goBack, goBackBy, guardBack, navigate } from '../../router';
 import { IconPinned } from '../../components/FolderMenu/FolderIcons';
 import { useBackHandler } from '../../utils/backHandler';
@@ -52,7 +55,14 @@ import { copyText } from '../../utils/clipboard';
 import { useSwipeBack } from '../../utils/swipeBack';
 import { MessageMenu, FULL_PERMS, hasMenu, type MenuPerms } from './MessageMenu';
 import './ChatPage.css';
-import { SectionPage } from './SectionPage';
+
+// Переписка открывается без бланков, расчётов и шкал. Их подключают только вкладки с результатами.
+const loadActivities = () => import('../../components/ChatTests/ChatTests');
+const ChatTests = lazy(() => loadActivities().then(m => ({ default: m.ChatTests })));
+const ChatTasks = lazy(() => loadActivities().then(m => ({ default: m.ChatTasks })));
+const SelfTests = lazy(() => loadActivities().then(m => ({ default: m.SelfTests })));
+const SelfTasks = lazy(() => loadActivities().then(m => ({ default: m.SelfTasks })));
+const ChatHistory = lazy(() => import('../../components/ChatHistory/ChatHistory').then(m => ({ default: m.ChatHistory })));
 
 // Разделы карточки собеседника; при открытии чата виден «Диалог». Порядок и видимость вкладок настраивает пользователь (data/chatTabs.ts)
 
@@ -94,6 +104,57 @@ function feedBounds(list: HTMLElement | null) {
 /** Текст плашки закреплённого: сообщение одной строкой, у карточки — её вид */
 const pinPreview = (m: Message) => (m.test ? 'Тест' : m.task ? 'Задание' : m.text.replace(/\s*\n\s*/g, ' '));
 
+interface SectionPageProps {
+  id: Exclude<StandardTab, 'messages' | CaseKind>;
+  chatId: string;
+  /** Чат «Избранное»: вместо тестов клиента показываются свои */
+  favorites: boolean;
+  hasClientData: boolean;
+  /** Выбранные карточки заметок или сведений (null — выбора нет) и отметка карточки */
+  picked: string[] | null;
+  onPick: (id: string) => void;
+  onCardMenu: (id: string, opener: HTMLButtonElement) => void;
+  /** Напомнить клиенту о тестах или заданиях, которые ждут ответа */
+  onRemind: (kind: 'test' | 'task', items: PsyTest[]) => void;
+}
+
+const SectionPage = memo(function SectionPage({ id, chatId, favorites, hasClientData, picked, onPick, onCardMenu, onRemind }: SectionPageProps) {
+  return (
+    <>
+      {id === 'tests' &&
+        (favorites ? (
+          <SelfTests onOpen={(resultId) => navigate(`/chat/${chatId}/result/${resultId}`)} />
+        ) : (
+          <ChatTests
+            selected={picked}
+            onPick={onPick}
+            onCardMenu={onCardMenu}
+            onRemind={(items) => onRemind('test', items)}
+            hasData={hasClientData}
+            onOpenTest={(testId) => navigate(`/chat/${chatId}/tests/${testId}`)}
+            onOpenResult={(resultId) => navigate(clientResultPath(chatId, resultId))}
+          />
+        ))}
+      {id === 'tasks' &&
+        (favorites ? (
+          <SelfTasks chatId={chatId} onOpen={(resultId) => navigate(`/chat/${chatId}/result/${resultId}`)} />
+        ) : (
+          <ChatTasks
+            chatId={chatId}
+            selected={picked}
+            onPick={onPick}
+            onCardMenu={onCardMenu}
+            onRemind={(items) => onRemind('task', items)}
+            hasData={hasClientData}
+            onOpenTask={(taskId) => hasTaskSettings(taskId) && navigate(`/chat/${chatId}/tasks/${taskId}`)}
+            onOpenResult={(taskId) => findClientTaskResult(clientResultId(chatId, taskId)) && navigate(clientResultPath(chatId, taskId))}
+          />
+        ))}
+      {id === 'library' && <ChatHistory chatId={chatId} hasData={hasClientData} />}
+    </>
+  );
+});
+
 interface ChatPageProps {
   openHistory?: boolean;
   chatId: string;
@@ -102,7 +163,7 @@ interface ChatPageProps {
 }
 
 function openContact(id: string, button: HTMLButtonElement) {
-  const avatar = button.querySelector<HTMLElement>('.avatar');
+  const avatar = isWhiteBackground() ? button.querySelector<HTMLElement>('.avatar') : null;
   navigate(`/chat/${id}/contact`, avatar ? 'contact-open' : 'forward', undefined, avatar ?? undefined);
 }
 
@@ -132,8 +193,8 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       const many = items.length > 1;
       const what = kind === 'test' ? (many ? 'опросники' : 'опросник') : many ? 'задания' : 'задание';
       if (chat?.blocked) return say('Сначала разблокируйте собеседника');
-      const id = sendMessage(chatId, `Напоминаю про ${what} ${names}: ${many ? 'они ждут' : kind === 'test' ? 'он ждёт' : 'оно ждёт'} вас в приложении.`);
-      say(id ? 'Напоминание добавлено в демочат' : 'Не удалось добавить напоминание');
+      sendMessage(chatId, `Напоминаю про ${what} ${names}: ${many ? 'они ждут' : kind === 'test' ? 'он ждёт' : 'оно ждёт'} вас в приложении.`);
+      say(many ? 'Напоминания отправлены' : 'Напоминание отправлено');
     },
     [chatId, say, chat?.blocked],
   );
@@ -174,6 +235,8 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       document.removeEventListener('visibilitychange', schedule);
     };
   }, []);
+  const typing = useTyping(chatId);
+  const docked = isWhiteBackground();
   const saveFailed = useDialogSaveError(chatId);
   // Закреплённые по порядку переписки; плашка под шапкой показывает один и по нажатию переходит к нему, следующее нажатие — к предыдущему
   const pins = useMemo(() => groups.flatMap((g) => g.messages).filter((m) => m.pinned), [groups]);
@@ -244,11 +307,11 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
 
   const hasChat = Boolean(chat);
 
-  // Высота ленты меняется вместе с полем, клавиатурой
+  // В белой теме высота ленты меняется вместе с полем, клавиатурой
   // и панелью ответа. Оставляем историю на месте, если её читают выше.
   useLayoutEffect(() => {
     const feed = listRef.current;
-    if (!feed) return;
+    if (!docked || !feed) return;
     const resize = new ResizeObserver(() => {
       fillWindow();
       feedHeight.current = feed.clientHeight;
@@ -262,7 +325,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     // Внутри ленты шрифт, фото или реакция могут догрузиться позднее.
     for (const group of feed.children) resize.observe(group);
     return () => resize.disconnect();
-  }, [visible]);
+  }, [docked, visible]);
 
   // После прокрутки прячем только прилипшую дату, чтобы она не закрывала сообщение.
   // Положение проверяем один раз в покое, без измерений на каждом кадре.
@@ -276,7 +339,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       stuck?.removeAttribute('data-faded');
       stuck = undefined;
       window.clearTimeout(timer);
-      if (feed.toggleAttribute('data-at-end', atBottom.current)) return;
+      if (docked && feed.toggleAttribute('data-at-end', atBottom.current)) return;
       timer = window.setTimeout(() => {
         const edge = feedBounds(feed)?.top;
         if (edge === undefined) return;
@@ -303,7 +366,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       stuck?.removeAttribute('data-faded');
       feed.removeAttribute('data-at-end');
     };
-  }, [hasChat, chatId]);
+  }, [hasChat, chatId, docked]);
 
   // При повторном входе возвращаемся к сообщению, на котором остановились.
   useLayoutEffect(() => {
@@ -364,12 +427,18 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     reactionMotion.current = undefined;
   }, [flat]);
 
+  // Реакция меняет высоту пузыря. Если читали последние сообщения,
+  // оставляем их над полем ввода, не сдвигая историю при чтении выше.
+  useLayoutEffect(() => {
+    if (!docked && atBottom.current && flat.length === prevCount.current) scrollToBottom();
+  }, [flat]);
+
   // Анимируем добавление по идентификатору, независимо от индикатора набора.
   useLayoutEffect(() => {
     const added = flat.length - prevCount.current;
     // Вставку сообщения и сброс многострочного поля показываем за один
     // кадр. Прокрутка с догоняющей анимацией здесь прятала конец текста.
-    if (added > 0) {
+    if (docked && added > 0) {
       if (flat[flat.length - 1]?.from !== 'me' && !atBottom.current) return;
       atBottom.current = true;
       scrollToBottom();
@@ -391,7 +460,13 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     if (added <= 0) return;
     const last = flat[flat.length - 1];
     if (last?.from === 'them' && !atBottom.current) setUnseen((n) => n + added);
+    else if (!docked) scrollToBottom(prevCount.current > added);
   }, [messageCount]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // «Печатает…» тоже держим в поле зрения, если читаешь последнее
+  useEffect(() => {
+    if (!docked && typing && atBottom.current) scrollToBottom(true);
+  }, [typing]);
 
   // Отступ меняется один раз. Сохраняем положение видимого сообщения,
   // не пересчитывая весь список на каждом кадре раскрытия закрепа.
@@ -425,10 +500,10 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     // поля. Отвязываем ленту, только когда читатель сдвинулся вверх.
     // При возврате от эмодзи к клавиатуре браузер может ограничить scrollTop
     // конечной высотой ещё до первого анимированного кадра и ResizeObserver.
-    const following = atBottom.current && (el.scrollTop >= feedY.current || el.clientHeight > feedHeight.current);
+    const following = docked && atBottom.current && (el.scrollTop >= feedY.current || el.clientHeight > feedHeight.current);
     feedY.current = el.scrollTop;
     const d = el.scrollHeight - el.scrollTop - el.clientHeight;
-    atBottom.current = latest && (d < (8) || following);
+    atBottom.current = latest && (d < (docked ? 8 : 80) || following);
     setShowDown(!latest || (!following && d > 240));
     shiftWindow();
     if (atBottom.current) setUnseen(0);
@@ -496,7 +571,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   if (!chat) {
     return (
       <section className="chat">
-        <EmptyState scene="search" title="Чат не найден" text="Возможно, его удалили." />
+        <EmptyState scene="search" icon={<IconSearch />} title="Чат не найден" text="Возможно, его удалили." />
       </section>
     );
   }
@@ -593,7 +668,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   };
   /** Названия чатов, куда ушла пересылка: для подтверждения внизу */
   const forwardedTo = (ids: string[]) =>
-    ids.length === 1 ? `В демочате: ${allChats.find((c) => c.id === ids[0])?.name ?? 'чат'}` : `В демочате: ${ids.length} чатов`;
+    ids.length === 1 ? `Переслано: ${allChats.find((c) => c.id === ids[0])?.name ?? 'чат'}` : `Переслано: ${ids.length} чатов`;
   const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
   let composerBar: ReactNode;
   if (selecting && section === 'messages') {
@@ -602,35 +677,36 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
     composerBar = (
       <div className="composer__select" role="toolbar" aria-label="Действия с выбранными сообщениями">
         {/* «Ответить» остаётся в разметке и сворачивается, когда выбрано несколько: «Переслать» плавно занимает его место */}
-        <Button
+        <button
+          type="button"
           className="composer__bar composer__bar--primary composer__bar--reply"
           data-hidden={replyOne ? undefined : ''}
           aria-hidden={replyOne ? undefined : true}
           tabIndex={replyOne ? undefined : -1}
           onClick={() => {
-            setEditing(null);
+            if (docked) setEditing(null);
             setReplyTo(chosen[0]);
             setSelected(null);
           }}
         >
           <IconReply />
           Ответить
-        </Button>
-        <Button className="composer__bar composer__bar--primary" disabled={!canForwardMany} onClick={() => setForwarding(chosen)}>
+        </button>
+        <button type="button" className="composer__bar composer__bar--primary" disabled={!canForwardMany} onClick={() => setForwarding(chosen)}>
           <IconForward />
           Переслать
-        </Button>
+        </button>
       </div>
     );
   } else if (chat.blocked) {
-    composerBar = <Button className="composer__bar" onClick={() => setBlockedMany([chatId], false)}>Разблокировать</Button>;
+    composerBar = <button type="button" className="composer__bar" onClick={() => setBlockedMany([chatId], false)}>Разблокировать</button>;
   } else if (info && !writer) {
     composerBar =
       kind === 'channel' ? (
-        <Button className="composer__bar" onClick={toggleMute}>
+        <button type="button" className="composer__bar" onClick={toggleMute}>
           {chat.muted ? <IconBellLine /> : <IconBellOffLine />}
           {chat.muted ? 'Включить звук' : 'Отключить звук'}
-        </Button>
+        </button>
       ) : (
         <p className="composer__bar composer__bar--note" role="status">
           {myMember(info)?.silenced ? 'Администратор запретил вам писать' : 'Писать здесь могут только администраторы'}
@@ -647,17 +723,17 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
 
   // Tab входит в переписку один раз. После сдвига окна истории восстанавливаем
   // точку входа, даже если сообщение с фокусом вышло за пределы окна.
-  const rows = visible.flatMap(group => group.messages).filter(m => !m.service);
+  const rows = docked ? visible.flatMap(group => group.messages).filter(m => !m.service) : [];
   const entry = rows.find(m => m.id === focusedMessage) ?? rows[rows.length - 1];
   // Переписка: лента и панель ввода. Меню сообщения стоит вне страниц (ему нужен весь экран, а не сдвинутая страница)
   const messagesPage = (
     <>
-      <div className="chat__feed chat__feed--docked">
-        <div className="chat__messages" ref={listRef} onScroll={onFeedScroll} onFocus={e => {
+      <div className={docked ? 'chat__feed chat__feed--docked' : 'chat__feed'}>
+        <div className="chat__messages" ref={listRef} onScroll={onFeedScroll} onFocus={docked ? e => {
           if (e.target.matches('[data-mid]:focus-visible')) setFocusedMessage(e.target.dataset.mid);
-        }}>
+        } : undefined}>
           {groups.length === 0 && (
-            <EmptyState variant="chat"
+            <ChatEmpty
               scene="message"
               onGreet={!chat.favorites && !kind && writer ? () => greetingRef.current?.() : undefined}
               title="Пока нет сообщений"
@@ -691,7 +767,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                   {m.id === unreadStart && <li className="chat__unread">Непрочитанные сообщения</li>}
                   <MessageBubble
                     message={m}
-                    keyboardTabIndex={(m === entry ? 0 : -1)}
+                    keyboardTabIndex={docked ? (m === entry ? 0 : -1) : undefined}
                     replyTarget={m.replyTo ? byId.get(m.replyTo) : undefined}
                     peerName={chat.name.split(' ')[0]}
                     peerAvatar={chat.avatar}
@@ -718,7 +794,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                     onSelect={(message) => !message.service && setSelected([message.id])}
                     onReply={(message) => {
                       if (!writer || selecting || message.service) return;
-                      setEditing(null);
+                      if (docked) setEditing(null);
                       setReplyTo(message);
                     }}
                     onMenu={(message, rect) => (selecting ? toggleSelected(message.id) : hasMenu(permsFor(message)) && setMenu({ message, rect }))}
@@ -735,27 +811,36 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
               })}
             </ul>
           ))}
+          {!docked && latest && typing && (
+            <ul className="chat__group chat__group--typing">
+              <li className="bubble bubble--in bubble--typing" aria-label="печатает">
+                <i />
+                <i />
+                <i />
+              </li>
+            </ul>
+          )}
         </div>
 
         {returnTo && !searchOpen && (
-          <Button className="chat__down chat__return" data-shown="" aria-label="Вернуться к месту чтения" onClick={returnTo}>
+          <button type="button" className="chat__down chat__return" data-shown="" aria-label="Вернуться к месту чтения" onClick={returnTo}>
             <IconReply />
-          </Button>
+          </button>
         )}
         {/* Кнопка всегда в разметке: появляется и прячется плавно (data-shown), скрытая не берёт фокус и касания */}
-        <Button className="chat__down" data-shown={showDown || unseen > 0 ? '' : undefined} aria-label="К последним сообщениям" onClick={() => scrollToBottom(true)}>
+        <button type="button" className="chat__down" data-shown={showDown || unseen > 0 ? '' : undefined} aria-label="К последним сообщениям" onClick={() => scrollToBottom(true)}>
           <IconChevronDown />
           {unseen > 0 && <span className="chat__down-badge">{unseen}</span>}
-        </Button>
+        </button>
       </div>
 
-      {saveFailed && (
+      {docked && saveFailed && (
         <div className="chat__save-error" role="alert">
           <span>Не всё сохранено. Не обновляйте страницу.</span>
-          <Button onMouseDown={e => e.preventDefault()} onClick={() => {
+          <button type="button" onMouseDown={e => e.preventDefault()} onClick={() => {
             retryDialogSave(chatId);
             say(hasDialogSaveError(chatId) ? 'Не удалось сохранить. Проверьте доступ и свободное место в браузере' : 'Сохранено в этой вкладке');
-          }}>Повторить</Button>
+          }}>Повторить</button>
         </div>
       )}
       <MessageInput
@@ -778,7 +863,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
             return;
           }
           const id = sendMessage(chatId, text, replyTo?.id);
-          if (!id) return false;
+          if (docked && !id) return false;
           setReplyTo(null);
         }}
         onAttach={(files, caption) => {
@@ -821,7 +906,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
   }));
 
   // Подпись под именем: в диалоге — состояние собеседника, в остальных вкладках — название вкладки (чипсов разделов в шапке больше нет)
-  const status = info ? 'Демо · До обновления страницы' : chat.favorites ? 'Демо · В этом браузере' : 'Демо · Без отправки';
+  const status = info ? subtitleOf(info) : chat.favorites ? 'Только для вас' : typing ? 'печатает…' : presenceLabel(chat);
   const subtitle = section === 'messages' ? status : (sections.find((item) => item.id === section)?.label ?? '');
   const avatar = chat.favorites ? <Avatar icon={<IconBookmarkMk />} /> : <Avatar src={chat.avatar} alt="" />;
 
@@ -849,14 +934,17 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       <header className="chat__header">
         {selecting ? (
           <div key="select" className="chat__top chat__select">
-            <BackButton className="chat__action" aria-label="Отменить выбор" onClick={cancelSelect} />
+            <button type="button" className="chat__action" aria-label="Отменить выбор" onClick={cancelSelect}>
+              <IconBack />
+            </button>
             <h1 className="chat__select-title" aria-live="polite">
               Выбрано <Badge count={cards ? (selected?.length ?? 0) : chosen.length} />
             </h1>
             {!caseOpen && <div className="chat__select-actions">
               {listing ? (
                 section === 'tasks' && (
-                  <Button variant="icon"
+                  <button
+                    type="button"
                     className="chat__action"
                     aria-label="Снять постоянное"
                     disabled={pickedPermanent.length === 0}
@@ -867,63 +955,90 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                     }}
                   >
                     <IconUnpermanent />
-                  </Button>
+                  </button>
                 )
               ) : (
-                <Button variant="icon" className="chat__action" aria-label="Копировать" disabled={!canCopyMany} onClick={copyMany}>
+                <button type="button" className="chat__action" aria-label="Копировать" disabled={!canCopyMany} onClick={copyMany}>
                   <IconCopy />
-                </Button>
+                </button>
               )}
               {!cards && (
-                <Button variant="icon" className="chat__action" aria-label="Переслать" disabled={!canForwardMany} onClick={() => setForwarding(chosen)}>
+                <button type="button" className="chat__action" aria-label="Переслать" disabled={!canForwardMany} onClick={() => setForwarding(chosen)}>
                   <IconForward />
-                </Button>
+                </button>
               )}
-              <Button variant="icon" className="chat__action" aria-label="Удалить" disabled={!canRemoveMany} onClick={() => setRemoving(selected)}>
+              <button type="button" className="chat__action" aria-label="Удалить" disabled={!canRemoveMany} onClick={() => setRemoving(selected)}>
                 <IconTrash />
-              </Button>
+              </button>
             </div>}
           </div>
         ) : searchOpen && section === 'messages' ? (
           <div key="search" className="chat__top chat__search">
-            <SearchField
-              autoFocus
-              value={query}
-              placeholder="Поиск по чату"
-              onChange={changeSearch}
-              onClear={() => changeSearch('')}
-              onDismiss={closeSearch}
-              trailing={q && <span className="chat__search-count" aria-live="polite">{matchCount}</span>}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && matches.length) {
-                  e.preventDefault();
-                  moveMatch(e.shiftKey ? -1 : 1);
-                }
-              }}
-            />
-            {!q && <Button variant="icon" className="chat__action" disabled={!groups.length} aria-label="Выбрать дату" onClick={() => setDates(true)}>
+            {isWhiteBackground() ? (
+              <SearchField
+                autoFocus
+                value={query}
+                placeholder="Поиск по чату"
+                onChange={changeSearch}
+                onClear={() => changeSearch('')}
+                onDismiss={closeSearch}
+                trailing={q && <span className="chat__search-count" aria-live="polite">{matchCount}</span>}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && matches.length) {
+                    e.preventDefault();
+                    moveMatch(e.shiftKey ? -1 : 1);
+                  }
+                }}
+              />
+            ) : <>
+              <button type="button" className="chat__action" aria-label="Закрыть поиск" onClick={closeSearch}>
+                <IconBack />
+              </button>
+              <label className="chat__search-field">
+                <IconSearch />
+                <input
+                  className="chat__search-input"
+                  type="search"
+                  autoFocus
+                  placeholder="Поиск по чату"
+                  aria-label="Поиск по чату"
+                  value={query}
+                  onChange={(e) => changeSearch(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') closeSearch();
+                    if (e.key === 'Enter') moveMatch(e.shiftKey ? -1 : 1);
+                  }}
+                />
+                <span className="chat__search-count">{matchCount}</span>
+              </label>
+            </>}
+            {!q && <button type="button" className="chat__action" disabled={!groups.length} aria-label="Выбрать дату" onClick={() => setDates(true)}>
               <IconCalendarMk />
-            </Button>}
-            {q && <><Button variant="icon"
+            </button>}
+            {q && <><button
+              type="button"
               className="chat__action chat__action--small"
               aria-label="Предыдущее совпадение"
               disabled={!matches.length}
               onClick={() => moveMatch(1)}
             >
               <IconChevronUp />
-            </Button>
-            <Button variant="icon"
+            </button>
+            <button
+              type="button"
               className="chat__action chat__action--small"
               aria-label="Следующее совпадение"
               disabled={!matches.length}
               onClick={() => moveMatch(-1)}
             >
               <IconChevronDown />
-            </Button></>}
+            </button></>}
           </div>
         ) : (
-          <NavigationRow as="div" key="top" className="chat__top">
-            <BackButton className="chat__action" onClick={() => goBack()} />
+          <div key="top" className="nav-row chat__top">
+            <button type="button" className="chat__action" aria-label="Назад" onClick={() => goBack()}>
+              <IconBack />
+            </button>
             {/* Фото и имя открывают профиль собеседника (у «Избранного» профиля нет) */}
             {chat.favorites ? (
               <div className="chat__peer">
@@ -934,7 +1049,8 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                 </div>
               </div>
             ) : (
-              <Button
+              <button
+                type="button"
                 className="chat__peer"
                 aria-label={info ? `${kind === 'channel' ? 'О канале' : 'Об общем чате'}: ${chat.name}` : `Профиль: ${chat.name}`}
                 onClick={(e) => info ? navigate(`/chat/${chatId}/g`) : openContact(chatId, e.currentTarget)}
@@ -942,11 +1058,12 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
                 {avatar}
                 <div className="chat__who">
                   <h1 className="chat__name">{chat.name}</h1>
-                  <p className="chat__status">{subtitle}</p>
+                  <p className={`chat__status${section === 'messages' && typing ? ' chat__status--typing' : ''}`}>{subtitle}</p>
                 </div>
-              </Button>
+              </button>
             )}
-            <Button variant="icon"
+            <button
+              type="button"
               className="chat__action"
               aria-label="Меню чата"
               aria-haspopup="dialog"
@@ -957,24 +1074,24 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
               }}
             >
               <IconMenuMk />
-            </Button>
-          </NavigationRow>
+            </button>
+          </div>
         )}
         <Collapse open={pinShown} className="chat__pin-slot">
           {pins.length > 0 && (
             <div className="chat__pin">
-              <Button className="chat__pin-main" onClick={showPin}>
+              <button type="button" className="chat__pin-main" onClick={showPin}>
                 <span key={`title${pinNow}`} className="chat__pin-title">
                   {pins.length > 1 ? `Закреплённое сообщение #${pinNow + 1}` : 'Закреплённое сообщение'}
                 </span>
                 <span key={`text${pinNow}`} className="chat__pin-text">
                   {pinPreview(pins[pinNow])}
                 </span>
-              </Button>
+              </button>
               {canPin(info) && (
-                <Button className="chat__pin-off" aria-label="Открепить" onClick={() => setMessagePinned(chatId, pins[pinNow].id, false)}>
+                <button type="button" className="chat__pin-off" aria-label="Открепить" onClick={() => setMessagePinned(chatId, pins[pinNow].id, false)}>
                   <IconPinned />
-                </Button>
+                </button>
               )}
             </div>
           )}
@@ -982,7 +1099,7 @@ export function ChatPage({ chatId, openHistory, onAppTabChange }: ChatPageProps)
       </header>
 
       <div className="chat-wallpaper">
-        <SwipePager index={index} preload={false} pages={pages} onIndexChange={(i) => setSection(sections[i].id)} />
+        <SwipePager index={index} preload={!docked} pages={pages} onIndexChange={(i) => setSection(sections[i].id)} />
       </div>
       {(section === 'tests' || section === 'tasks' || section === 'library') && (
         <TabBar active="messages" onChange={onAppTabChange} />

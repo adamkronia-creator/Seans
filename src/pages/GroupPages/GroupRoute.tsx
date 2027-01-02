@@ -1,17 +1,34 @@
 import { EmptyState } from '../../components/EmptyState/EmptyState';
 import { SubPage } from '../../components/GroupUi/GroupUi';
+import { IconUsersGroup } from '../../components/GroupUi/GroupIcons';
 import { can, canChangeInfo, canInvite, isMember, myRole, useGroup, type GroupInfo } from '../../data/groups';
 import { goBack } from '../../router';
 import { GroupInfoPage } from './GroupInfoPage';
 import { GroupAddMembersPage, GroupAdminPickPage, GroupAdminRightsPage, GroupAdminsPage, GroupMembersPage } from './GroupPeoplePages';
 import { GroupBannedPage, GroupLogPage, GroupManagePage, GroupPermsPage, GroupReactionsPage, GroupRequestsPage, GroupTypePage } from './GroupManagePages';
 import { GroupLinkEditPage, GroupLinkPage, GroupLinksPage } from './GroupLinkPages';
-import { groupParentOf } from './paths';
+import { gPath } from './shared';
 
 /*
  * Страницы группы и канала: /chat/<чат>/g и раздел после него. Раздел виден, только если у человека есть на него право
  * (владелец, администратор с нужным правом или обычный участник там, где это разрешено); иначе страница объясняет, что доступа нет.
  */
+
+/** Разделы адреса: edit, type, links, link/<id>, link/new, link/<id>/edit, members, add, admins, admin/<id>, admin/new, perms, banned, requests, log, reactions */
+export function groupSubOf(path: string): { chatId: string; sub: string } | null {
+  const m = path.match(/^\/chat\/([^/]+)\/g(?:\/(.+?))?\/?$/);
+  return m ? { chatId: m[1], sub: m[2] ?? '' } : null;
+}
+
+/** Куда ведёт «назад» с раздела, когда истории нет (открыли по прямой ссылке) */
+export function groupParentOf(chatId: string, sub: string): string {
+  const [head, second, third] = sub.split('/');
+  if (sub === '') return `/chat/${chatId}`;
+  if (head === 'edit' || head === 'add' || head === 'members') return gPath(chatId);
+  if (head === 'link') return third === 'edit' ? gPath(chatId, `link/${second}`) : gPath(chatId, 'links');
+  if (head === 'admin') return gPath(chatId, 'admins');
+  return gPath(chatId, 'edit');
+}
 
 /** Есть ли у человека право открыть этот раздел */
 function groupAllowed(sub: string, g: GroupInfo): boolean {
@@ -53,7 +70,7 @@ function groupAllowed(sub: string, g: GroupInfo): boolean {
 function Missing({ chatId, sub, text }: { chatId: string; sub: string; text: string }) {
   return (
     <SubPage title="Недоступно" onBack={() => goBack(groupParentOf(chatId, sub))}>
-      <EmptyState scene="group" title="Раздел недоступен" text={text} />
+      <EmptyState scene="group" icon={<IconUsersGroup />} title="Раздел недоступен" text={text} />
     </SubPage>
   );
 }

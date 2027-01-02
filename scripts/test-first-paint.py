@@ -36,16 +36,16 @@ def compare(before, after):
 
 
 async def cold_start(browser, url, tab, width, motion):
-    # page.route должен управлять задержками ответов. С кэшем проверяем отдельно в test-optimized.py.
-    page = await browser.new_page(service_workers='block', viewport={'width': width, 'height': 740}, has_touch=True,
+    page = await browser.new_page(viewport={'width': width, 'height': 740}, has_touch=True,
                                   is_mobile=True, reduced_motion=motion)
     scripts = set()
     page.on('request', lambda req: scripts.add(Path(urlparse(req.url).path).name) if req.resource_type == 'script' else None)
     page.set_default_timeout(12000)
+    await page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
     app = await hold(page, '**/assets/index-*.js')
-    settings = await hold(page, '**/assets/{Task,Test}Settings-*.js')
+    settings = await hold(page, '**/assets/*Settings-*.js')
     chats = tab == 'messages'
-    images = await hold(page, '**/media/avatars/*.webp' if chats else '**/assets/*.webp')
+    images = await hold(page, '**/assets/*.jpg' if chats else '**/assets/*.webp')
     if width == 390:
         await page.add_init_script(f"history.replaceState({{rootTab: '{tab}'}}, '')")
     await page.goto(url if chats or width == 390 else url + tab + '/', wait_until='commit')
@@ -98,7 +98,8 @@ async def cold_start(browser, url, tab, width, motion):
 
 async def check_fallback(browser, url):
     page = await browser.new_page()
-    await page.add_init_script("""Object.defineProperty(navigator, 'connection', {value: {saveData: true}});""")
+    await page.add_init_script("""localStorage.setItem('seans-bg-color', 'white');
+        Object.defineProperty(navigator, 'connection', {value: {saveData: true}});""")
     fonts = await hold(page, '**/*.woff2')
     await page.goto(url, wait_until='domcontentloaded')
     # Пока шрифт в пути, первый кадр остаётся видимым. Затем срабатывает запасной таймер.
@@ -115,10 +116,9 @@ async def check_fallback(browser, url):
     page = await browser.new_page()
     await page.goto(url)
     await expect(page.locator('.messages__rows .chat-item').first).to_be_visible()
-    await expect(page.locator('.startup')).to_have_count(0)
-    await expect(page.locator('link[rel=preload][as=image]')).to_have_count(2)
+    await expect(page.locator('link[rel=preload], .startup, img[data-image]')).to_have_count(0)
     await page.close()
-    print('Задержка шрифта, экономия трафика и предзагрузка аватаров OK')
+    print('Задержка шрифта, экономия трафика и другой фон OK')
 
 
 async def check_save_data(browser, url):

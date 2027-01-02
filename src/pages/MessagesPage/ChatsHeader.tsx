@@ -1,5 +1,3 @@
-import { Button } from '../../components/Controls/Button';
-import { NavigationRow } from '../../components/ScreenHeader/ScreenHeader';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, type ReactNode, type Ref } from 'react';
 import { IconBellMk } from '../../components/ChatItem/ChatIcons';
@@ -49,30 +47,30 @@ export function ChatsHeader({
           </div>
         </>
       ) : (
-        <NavigationRow as="div" key="main" data-section-header={!leading || undefined} className={`chats-header__top task-pass-header__row${back ? ' chats-header__top--back' : ''}`}>
+        <div key="main" data-section-header={!leading || undefined} className={`nav-row chats-header__top task-pass-header__row${back ? ' chats-header__top--back' : ''}`}>
           {leading}
           <div className="chats-header__task-heading">
             <h1 className="task-pass-header__title">{heading}</h1>
-            {stories && <Button className="story-toggle" aria-label="Истории" aria-expanded="false" data-no-press />}
+            {stories && <button type="button" className="story-toggle" aria-label="Истории" aria-expanded="false" data-no-press />}
             {status && <span className="chats-header__status">{status}</span>}
           </div>
           <div className="task-pass-header__trailing">
             {aside ?? (
               <div className="chats-header__tools">
                 {scope === 'chats' && (
-                  <Button variant="icon" className="chats-header__action" aria-label="События" onClick={() => navigate('/events')}>
+                  <button type="button" className="chats-header__action" aria-label="События" onClick={() => navigate('/events')}>
                     <IconBellMk />
-                  </Button>
+                  </button>
                 )}
-                <Button variant="icon" className="chats-header__action chats-header__settings"
+                <button type="button" className="chats-header__action chats-header__settings"
                   aria-label={scope === 'tests' ? 'Настройки диагностики' : scope === 'tasks' ? 'Настройки практики' : 'Настройки чатов'}
                   onClick={() => navigate(`/settings/${scope}`)}>
                   <Settings aria-hidden="true" />
-                </Button>
+                </button>
               </div>
             )}
           </div>
-        </NavigationRow>
+        </div>
       )}
       {stories}
       {inlineSearch}

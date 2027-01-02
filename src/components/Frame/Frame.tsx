@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { useId, useRef, type ComponentProps, type ReactNode } from 'react';
 import { LineInput, type LineInputProps } from '../LineInput/LineInput';
 import { ProseInput } from '../Prose/ProseInput';
@@ -38,10 +37,10 @@ export function SheetFooter({ action, cancel = action && 'Отмена', onClose
   if (!action && !cancel) return null;
   return (
     <div className="sheet__footer">
-      {cancel && <Button className="sheet__button" variant="secondary" onClick={onClose}>{cancel}</Button>}
+      {cancel && <button type="button" className="sheet__button" onClick={onClose}>{cancel}</button>}
       {action && (
-        <Button variant={action.danger ? 'danger' : 'primary'} className="sheet__button"
-          disabled={action.disabled} onClick={action.run}>{action.label}</Button>
+        <button type="button" className={`sheet__button sheet__button--${action.danger ? 'danger' : 'primary'}`}
+          disabled={action.disabled} onClick={action.run}>{action.label}</button>
       )}
     </div>
   );

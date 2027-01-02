@@ -19,11 +19,12 @@
   }
 }
 
-/* Шапки с аватаркой используют маленький формат. */
+/* Шапки с аватаркой используют маленький формат. На обложке фото
+   скрыто, поэтому заголовок сохраняет обычную типографику навигации. */
 [data-list-size="small"],
 [data-list-size="medium"],
 .chat__peer,
-.test-feed__bar > .material-heading,
+.test-feed__bar:not([data-cover]) > .material-heading,
 .story-view__head:has(> .avatar),
 .profile-entry > .profile__card-head {
   --avatar-size: var(--size-avatar-sm);

@@ -95,7 +95,7 @@ export function useLinkTools(group: GroupInfo | undefined, say: (text: string) =
             const text = `Приглашение в ${channel ? 'канал' : 'общий чат'} «${group.name}»\n${sharing.url}`;
             ids.forEach((id) => sendMessage(id, text, undefined, { buttons: [{ label: channel ? 'Подписаться' : 'Вступить', href: `/join/${sharing.code}` }] }));
             setSharing(null);
-            say(ids.length === 1 ? 'Ссылка в демочате' : `Ссылка в демочате: ${ids.length}`);
+            say(ids.length === 1 ? 'Ссылка отправлена' : `Ссылка отправлена: ${ids.length}`);
           }}
         />
       )}

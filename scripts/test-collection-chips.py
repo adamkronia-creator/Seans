@@ -455,6 +455,7 @@ if __name__ == '__main__':
         page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True,
                                 reduced_motion='no-preference')
         page.set_default_timeout(6000)
+        page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
         page.goto(f'http://127.0.0.1:{server.server_port}/#/tasks/')
         check_reorder_exit(page)
         check_collection_settings(page)
@@ -466,12 +467,14 @@ if __name__ == '__main__':
             page = browser.new_page(viewport={'width': 320, 'height': 720}, has_touch=True,
                                     reduced_motion='no-preference')
             page.set_default_timeout(6000)
+            page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
             page.goto(f'http://127.0.0.1:{server.server_port}/#/{route}')
             check_reorder_exit(page)
             check_folders(page, chats=not route)
             page.close()
         for route in ('tests/itt', 'tasks/evidence'):
             page = browser.new_page(viewport={'width': 390, 'height': 720}, has_touch=True, reduced_motion='no-preference')
+            page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
             page.goto(f'http://127.0.0.1:{server.server_port}/#/{route}')
             page.get_by_role('button', name='Отправить', exact=True).last.click()
             delivery = page.locator('.send-sheet--delivery')
@@ -482,6 +485,7 @@ if __name__ == '__main__':
             page.close()
         page = browser.new_page(viewport={'width': 320, 'height': 720}, reduced_motion='reduce')
         page.set_default_timeout(5000)
+        page.add_init_script("if(location.protocol==='http:')localStorage.setItem('seans-bg-color', 'white')")
         check_profile_actions(page, f'http://127.0.0.1:{server.server_port}/#/')
         check_media_tabs(page, f'http://127.0.0.1:{server.server_port}/#/')
         page.close()

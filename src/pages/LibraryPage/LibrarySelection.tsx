@@ -1,13 +1,14 @@
-import { Button } from '../../components/Controls/Button';
+import { isWhiteBackground } from '../../utils/appearance';
 import { useExitAnimation } from '../../utils/exitAnimation';
 import { useTabAction } from '../../components/TabBar/useTabAction';
 import { SendSheet } from '../../components/TestSettings/SendSheet';
 import Close from '../../assets/icons/solar/close.svg?react';
 import { sendLibraryItem } from '../../data/sendMaterials';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import { TaskHeart } from '../../components/LibraryCard/FavoriteButton';
 import IconPin from '../../assets/icons/solar/pin.svg?react';
 import IconAddFolder from '../../assets/icons/solar/add-folder.svg?react';
-import { SelectionHeader } from '../../components/ScreenHeader/SelectionHeader';
+import { Badge } from '../../components/Badge/Badge';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChipMenu, type ChipMenuItem } from '../../components/FolderMenu/ChipMenu';
 import { IconFolderPlus } from '../../components/FolderMenu/FolderIcons';
@@ -38,8 +39,8 @@ function SendBar({ open, clear }: { open: () => void; clear: () => void }) {
   useExitAnimation(dock, 'parent');
   useTabAction({ icon: 'send', label: 'Отправить', disabled: false, onClick: open, onLeave: clear });
   return (
-    <div ref={dock} className="library-send settings-actions settings-actions--floating" >
-      <Button onClick={clear}><Close aria-hidden="true" />Отмена</Button>
+    <div ref={dock} className="library-send settings-actions settings-actions--floating" data-no-exit={isWhiteBackground() ? undefined : ''}>
+      <button type="button" onClick={clear}><Close aria-hidden="true" />Отмена</button>
     </div>
   );
 }
@@ -92,8 +93,14 @@ export function useLibrarySelection(o: Options) {
     const allPinned = picked.every((p) => o.pinned.has(p.id));
     return (
       <>
-        <SelectionHeader count={n} onCancel={clear} />
-        <Button variant="icon"
+        <button type="button" className="chats-header__action" aria-label="Отменить выбор" onClick={clear}>
+          <IconBack />
+        </button>
+        <span className="chats-header__count" aria-live="polite" aria-label={`Выбрано: ${n}`}>
+          <span className="library-selection__title">Выбрано<Badge count={n} /></span>
+        </span>
+        <button
+          type="button"
           className="chats-header__action task-heart-action"
           aria-label={allFav ? 'Убрать из избранного' : 'Добавить в избранное'}
           onClick={() => {
@@ -103,8 +110,9 @@ export function useLibrarySelection(o: Options) {
           }}
         >
           <TaskHeart favorite={allFav} />
-        </Button>
-        <Button variant="icon"
+        </button>
+        <button
+          type="button"
           className="chats-header__action"
           aria-label={allPinned ? 'Открепить' : 'Закрепить'}
           onClick={() => {
@@ -113,15 +121,16 @@ export function useLibrarySelection(o: Options) {
           }}
         >
           {allPinned ? <span className="task-pin" aria-hidden="true" /> : <IconPin />}
-        </Button>
-        <Button variant="icon"
+        </button>
+        <button
+          type="button"
           className="chats-header__action"
           aria-label="Добавить в сборник"
           aria-haspopup="menu"
           onClick={(e) => setMenu({ rect: e.currentTarget.getBoundingClientRect(), opener: e.currentTarget })}
         >
           <IconAddFolder />
-        </Button>
+        </button>
       </>
     );
   };

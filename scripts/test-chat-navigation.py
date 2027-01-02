@@ -10,6 +10,7 @@ from browser_server import serve_dist
 
 
 HISTORY = """
+localStorage.setItem('seans-bg-color', 'white');
 sessionStorage.setItem('seans-dialog-v1:history:maxim', JSON.stringify([{
   label: 'Сегодня',
   messages: Array.from({length: 108}, (_, i) => ({
@@ -159,6 +160,7 @@ def check_emoji(page):
 
 def check_contact(browser, url):
     page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+    page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
     page.add_init_script("""window.portraitMotion = [];
         document.addEventListener('animationstart', event => {
             if (event.pseudoElement === '::view-transition-image-pair(contact-photo)') {
@@ -266,6 +268,7 @@ def check_contact(browser, url):
 def check_client_activity(browser, base):
     page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
                             reduced_motion='reduce')
+    page.add_init_script("localStorage.setItem('seans-bg-color', 'white')")
     top = page.locator('.screen[data-layer=top]')
     page.goto(base + 'chat/maxim')
     expect(top.locator('.chat__messages')).to_be_visible()

@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { IconChevronDown } from '../ChatParts/ChatIcons';
 import { reducedMotion } from '../../utils/swipe';
@@ -76,7 +75,8 @@ function ScrollDownButton({ far, onClick, label = 'В конец страниц�
   label?: string;
 }) {
   return (
-    <Button
+    <button
+      type="button"
       className={`scroll-host__down${far ? ' is-shown' : ''}`}
       aria-label={label}
       aria-hidden={!far}
@@ -84,6 +84,6 @@ function ScrollDownButton({ far, onClick, label = 'В конец страниц�
       onClick={onClick}
     >
       <IconChevronDown />
-    </Button>
+    </button>
   );
 }

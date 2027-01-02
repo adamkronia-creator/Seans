@@ -1,0 +1,182 @@
+:root[data-bg='white'] {
+  --material-cover-ratio: 16 / 9;
+  --material-gap: var(--space-2);
+  --body-bg: var(--palette-white);
+  --action-primary: var(--palette-blue);
+  --color-accent: var(--action-primary);
+  --active-ring-color: color-mix(in srgb, var(--palette-black) 16%, transparent);
+}
+
+:root[data-bg='white'] [data-pm] {
+  --white-theme-ink: color-mix(in srgb, var(--palette-black) 72%, var(--palette-blue));
+  --white-theme-edge: color-mix(in srgb, var(--white-theme-ink) 10%, transparent);
+
+  --bg-canvas: color-mix(in srgb, var(--white-theme-ink) 4%, var(--palette-white));
+  --bg-bar: var(--palette-white);
+  --bg-raised: var(--palette-white);
+  --bg-field: var(--palette-white);
+  --controls-blur: none;
+  --bg-subtle: color-mix(in srgb, var(--white-theme-ink) 6%, var(--palette-white));
+  --border-subtle: var(--white-theme-edge);
+  --divider: var(--white-theme-edge);
+  --text-primary: color-mix(in srgb, var(--palette-black) 88%, var(--palette-white));
+  --text-secondary: color-mix(in srgb, var(--white-theme-ink) 65%, var(--palette-white));
+  --text-icon: color-mix(in srgb, var(--white-theme-ink) 53%, var(--palette-white));
+  --text-chip: var(--text-secondary);
+  --text-link: var(--palette-blue);
+  --action-primary: var(--palette-blue);
+  --action-secondary-text: var(--text-link);
+  --color-bg-panel: var(--bg-raised);
+  --scene: var(--bg-canvas);
+  --veil: none;
+
+  --glass: var(--bg-subtle);
+  --glass-fill: var(--bg-raised);
+  --glass-fill-panel: var(--bg-bar);
+  --glass-fill-header: var(--bg-bar);
+  --glass-icon-disc: var(--bg-subtle);
+  --glass-solid: var(--bg-raised);
+  --glass-card: var(--bg-raised);
+  --glass-strong: var(--bg-raised);
+  --glass-tab: linear-gradient(135deg,
+    color-mix(in srgb, var(--accent-gradient-from) 10%, var(--bg-raised)),
+    color-mix(in srgb, var(--accent-gradient-to) 10%, var(--bg-raised)));
+  --glass-bubble-in: var(--bg-raised);
+  --glass-filter: none;
+  --glass-filter-panel: none;
+  --glass-shadow-panel:
+    0 var(--hairline) var(--space-1) color-mix(in srgb, var(--white-theme-ink) 8%, transparent),
+    0 var(--space-2) var(--space-5) color-mix(in srgb, var(--white-theme-ink) 10%, transparent);
+
+  --sheet-fill: var(--bg-canvas);
+  --sheet-sheen: transparent;
+  --sheet-tile: var(--bg-raised);
+  --sheet-tile-press: var(--bg-subtle);
+  --sheet-tile-strong: var(--bg-subtle);
+  --sheet-line: var(--border-subtle);
+  --glass-menu: var(--bg-raised);
+}
+
+:root[data-bg='white'] [data-pm] :is(.messages, .chat, .profile, .pe, .test-settings, .events, .fp, .archive)::before {
+  inset: 0;
+  filter: none;
+}
+
+:root[data-bg='white'] [data-pm] :is(.chats-header, .chats-header__top)::before {
+  box-shadow: 0 var(--hairline) 0 var(--surface-edge);
+}
+
+:root[data-bg='white'] [data-pm] .screen-header__chips .chip--follow:not(.chip--active, [data-filtered])::before {
+  border-color: transparent;
+}
+
+:root[data-bg='white'] button.ph__fab {
+  border: 0;
+}
+
+:root[data-bg='white'] button.ph__fab:not(:focus-visible) {
+  outline: none;
+}
+
+:root[data-bg='white'] button:is(.test-settings__cta:not(:where(.test-document > .test-settings__cta)) .test-settings__cta-button, .ph__fab):not(:focus-visible) {
+  box-shadow: 0 var(--space-1) var(--space-3) color-mix(in srgb, var(--palette-black) 12%, transparent);
+}
+
+:root[data-bg='white'] [data-pm] .profile__card:not(.profile-light .profile__card, .profile__card--joined, .ct__personal > .profile__card) {
+  border: 0;
+  box-shadow: var(--surface-inset), var(--glass-shadow-panel);
+}
+
+:root[data-bg='white'] [data-pm] .test-settings__scroll :is(.blank-card, .ts-card):where(:not(.task-settings__materials)) {
+  box-shadow: var(--glass-shadow-panel);
+}
+
+/* Действия с материалами и создание чатов, каналов и историй. */
+[data-pm] .test-feed__materials,
+[data-pm] .gu-rows.nc-actions,
+:root[data-bg='white'] [data-pm] .nc-actions {
+  gap: var(--space-4);
+
+  :is(.gu-row, .blank-answer) {
+    gap: var(--prose-inset);
+    min-height: var(--size-touch);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-primary);
+    text-align: start;
+  }
+}
+
+.material-icon,
+:root[data-bg='white'] :is(.ct__action-icon, .profile-portrait__row .profile__side-btn) {
+  --icon-glow: color-mix(in srgb, var(--icon-from), var(--icon-to));
+}
+
+[data-pm] .material-icon,
+:root[data-bg='white'] [data-pm] :is(.ct__action-icon, .profile-portrait__row .profile__side-btn, .ct--contact .ct__item-icon) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-touch);
+  height: var(--size-touch);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--icon-from), var(--icon-to));
+}
+
+.material-icon::before,
+:root[data-bg='white'] [data-pm] .nc-actions .nc-icon::before {
+  content: '';
+  display: block;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  background: var(--palette-white);
+  mask: var(--row-icon) center / contain no-repeat;
+}
+
+/* В окне добавления контакта градиент остаётся на самом контуре. */
+:root[data-bg='white'] [data-pm] .nc-actions .nc-icon {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  mask: none;
+  background: none;
+
+  &::before {
+    background: linear-gradient(135deg, var(--icon-from), var(--icon-to));
+  }
+}
+
+[data-pm] {
+  .material-label {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+
+  .material-chevron {
+    flex: none;
+    font-size: var(--size-icon-sm);
+    color: var(--text-icon);
+  }
+
+  .material-icon[data-kind='blank'] {
+    --row-icon: url('../assets/icons/solar/clipboard-list.svg');
+    --icon-from: #50c8ff; --icon-to: #1762ef;
+  }
+
+  .material-icon[data-kind='example'] {
+    --row-icon: url('../assets/icons/solar/document-text.svg');
+    --icon-from: #36dca8; --icon-to: #008d91;
+  }
+
+  .material-icon[data-kind='variant'] {
+    --row-icon: url('../assets/icons/solar/documents.svg');
+    --hue: calc(32deg + var(--variant-index, 0) * 137.5deg);
+    --icon-from: hsl(calc(var(--hue) + 10deg) 90% 64%);
+    --icon-to: hsl(calc(var(--hue) - 12deg) 84% 41%);
+  }
+
+  .material-icon[data-kind='create'] {
+    --row-icon: url('../assets/icons/solar/clipboard-add.svg');
+    --icon-from: #cd83ff; --icon-to: #6542e8;
+  }
+}

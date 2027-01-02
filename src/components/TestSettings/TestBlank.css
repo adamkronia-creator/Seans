@@ -25,9 +25,37 @@
   letter-spacing: var(--letter-spacing-title);
 }
 
+/* Сворачивание: строка 0fr → 1fr даёт плавную высоту */
+.blank-card__collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--collapse-time) var(--collapse-ease),
+    visibility 0s linear var(--collapse-time);
+}
+
+.blank-card__collapse--open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows var(--collapse-time) var(--collapse-ease);
+}
+
+.blank-card__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
 /* Содержимое отделено от заголовка линией 1 */
 .blank-card__body {
   border-top: 1px solid var(--color-divider);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blank-card__collapse,
+  .blank-card__collapse--open {
+    transition: none;
+  }
 }
 
 .blank-rules {
@@ -145,6 +173,49 @@
 .blank-answer--locked {
   cursor: default;
   pointer-events: none;
+}
+
+.blank-answer__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* Кружок 24 стоит по центру первой строки текста 24 */
+.blank-answer__radio {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border: 1.5px solid var(--color-text-placeholder);
+  border-radius: var(--radius-full);
+  transition: border-color 0.15s ease;
+}
+
+.blank-answer__radio::after {
+  content: '';
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--accent-gradient-badge);
+  transform: scale(0);
+  transition: transform 0.15s ease;
+}
+
+.blank-answer__input:checked + .blank-answer__radio {
+  border-color: var(--color-accent);
+}
+
+.blank-answer__input:checked + .blank-answer__radio::after {
+  transform: scale(1);
+}
+
+.blank-answer__input:focus-visible + .blank-answer__radio {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .blank-answer__text {
@@ -282,7 +353,7 @@
   min-width: 64px;
   height: 32px;
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--wave) var(--wave-mix), var(--wave-paper));
+  background: color-mix(in srgb, var(--wave) 30%, var(--palette-white));
   color: var(--color-text-primary);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);

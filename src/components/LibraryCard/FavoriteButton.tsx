@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { useJustOn } from '../../utils/useJustOn';
 import './FavoriteButton.css';
 
@@ -14,9 +13,9 @@ export function FavoriteButton({ title, favorite, disabled, onToggle }: {
 }) {
   const pop = useJustOn(favorite);
   return (
-    <Button className={`lib-card__favorite is-plain${pop ? ' is-pop' : ''}`} aria-label={`Избранное — ${title}`}
+    <button type="button" className={`lib-card__favorite is-plain${pop ? ' is-pop' : ''}`} aria-label={`Избранное — ${title}`}
       aria-pressed={favorite} disabled={disabled} onClick={onToggle}>
       <TaskHeart favorite={favorite} />
-    </Button>
+    </button>
   );
 }

@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { blocksToText, paragraphsToText, textToBlocks, textToParagraphs, type CaseSection } from '../../data/case';
 import type { CaseNote } from '../../data/notes';
@@ -81,7 +80,7 @@ function EntryRow({ entry, options, selected, onPick, open }: {
   const textOnly = options.icons === false;
   const icon = !textOnly && !!entry.icon;
   return <li className={checked ? 'chat-item chat-item--selected' : 'chat-item'}>
-    <Button className="chat-item__button cf-row" data-pinned={entry.pinned || undefined}
+    <button type="button" className="chat-item__button cf-row" data-pinned={entry.pinned || undefined}
       aria-pressed={checked} {...pick} onClick={() => selected ? onPick(entry.id) : open()}
       aria-keyshortcuts="Shift+Enter" onKeyDown={e => {
         if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); onPick(entry.id); }
@@ -104,7 +103,7 @@ function EntryRow({ entry, options, selected, onPick, open }: {
           <span className="chat-item__preview cf-tags">{entry.tags.map(tag => '#' + tag).join('  ')}</span>
         </span>}
       </span>
-    </Button>
+    </button>
   </li>;
 }
 
@@ -153,15 +152,15 @@ function Contents({ entries, current, onOpen, onClose, create }: {
   const [query, setQuery] = useState('');
   const results = entries.map((entry, i) => ({ entry, i })).filter(({ entry }) => fold(entry.title).includes(fold(query.trim())));
   return <Frame title="Оглавление" onClose={onClose} className="cf-contents">
-    {create && <Button className="cf-option cf-create" onClick={create.run}><IconPlus />{create.label}</Button>}
+    {create && <button className="cf-option cf-create" type="button" onClick={create.run}><IconPlus />{create.label}</button>}
     {!!entries.length && <SearchField inline value={query} onChange={setQuery} placeholder="Поиск по заголовкам" />}
     {!!entries.length && !results.length && <p className="cf-empty">Ничего не найдено</p>}
     {!!results.length && <div className="sheet__card">
-      {results.map(({ entry, i }) => <Button key={entry.id}
+      {results.map(({ entry, i }) => <button type="button" key={entry.id}
         className="cf-option" aria-current={entry.id === current} onClick={() => onOpen(entry.id)}>
         <span>{String(i + 1).padStart(2, '0')}</span>{entry.title}
         {entry.id === current && <IconTickSingle />}
-      </Button>)}
+      </button>)}
     </div>}
   </Frame>;
 }
@@ -172,8 +171,8 @@ function FolderSheet({ folders, move, onClose }: { folders: string[]; move: (nam
     action={{ label: 'Переместить', run: () => move(name), disabled: !name.trim() }}>
     <FrameLineField label="Название папки" placeholder="Новая папка" maxLength={40} value={name} onChange={e => setName(e.target.value)} />
     <div className="sheet__card">
-      {folders.map(folder => <Button key={folder} className="cf-option" onClick={() => move(folder)}><Folder />{folder}</Button>)}
-      <Button className="cf-option" onClick={() => move('')}>Без папки</Button>
+      {folders.map(folder => <button key={folder} className="cf-option" type="button" onClick={() => move(folder)}><Folder />{folder}</button>)}
+      <button className="cf-option" type="button" onClick={() => move('')}>Без папки</button>
     </div>
   </Frame>;
 }
@@ -287,45 +286,45 @@ export function CaseFeed({ kind, tabId, chatId, selected, active, onPick, onSele
       </>}
       {selected && <div className="cf-tools">
         <span>В списке · {shown.length}</span>
-        <Button onClick={() => onSelect(allPicked ? null : shown.map(e => e.id))}>{allPicked ? 'Снять выбор' : 'Выбрать всё'}</Button>
+        <button type="button" onClick={() => onSelect(allPicked ? null : shown.map(e => e.id))}>{allPicked ? 'Снять выбор' : 'Выбрать всё'}</button>
       </div>}
       {shown.length ? <ul className="chat-list cf-list" data-list-size="medium">{shown.map(entry => <EntryRow key={entry.id} entry={entry}
         options={options} selected={selected} onPick={onPick} open={() => setOpened(entry.id)} />)}</ul> :
         <div className="cf-empty"><List />
           <strong>{entries.length ? 'Ничего не найдено' : note ? 'Заметок пока нет' : 'Сведений пока нет'}</strong>
-          {entries.length ? <Button onClick={reset}>Сбросить фильтры</Button> : note ? 'Напишите внизу или откройте оглавление.' : 'Добавьте первую запись кнопкой внизу.'}
+          {entries.length ? <button type="button" onClick={reset}>Сбросить фильтры</button> : note ? 'Напишите внизу или откройте оглавление.' : 'Добавьте первую запись кнопкой внизу.'}
         </div>}
     </div>
 
     {current && <article className="cf-scroll cf-reader" key={current.id}>
       <div className="cf-tools">
-        <Button onClick={toList}><List />К списку</Button>
-        {note && <Button onClick={() => setPanel('edit')}><IconCaseEdit />Изменить</Button>}
-        <Button aria-pressed={!!current.pinned} onClick={() => { setEntryPin(kind, current.id); if (list.current) list.current.scrollTop = 0; }}><Pin />{current.pinned ? 'Открепить' : 'Закрепить'}</Button>
+        <button type="button" onClick={toList}><List />К списку</button>
+        {note && <button type="button" onClick={() => setPanel('edit')}><IconCaseEdit />Изменить</button>}
+        <button type="button" aria-pressed={!!current.pinned} onClick={() => { setEntryPin(kind, current.id); if (list.current) list.current.scrollTop = 0; }}><Pin />{current.pinned ? 'Открепить' : 'Закрепить'}</button>
       </div>
       <div className="cf-heading">{options.icons !== false && <Badge entry={current} />}<h2>{current.title}</h2></div>
       {current.updated && options.dates !== false && <p className="cf-date">Обновлено {current.updated}</p>}
       <div className="cf-chips" data-hscroll="">
-        {foldersOn && current.folder && <Button onClick={() => { reset(); setFolder(current.folder!); toList(); if (list.current) list.current.scrollTop = 0; }}><Folder />{current.folder}</Button>}
-        {tagsOn && current.tags?.map(t => <Button key={t} onClick={() => { reset(); setQuery('#' + t); toList(); if (list.current) list.current.scrollTop = 0; }}>#{t}</Button>)}
+        {foldersOn && current.folder && <button type="button" onClick={() => { reset(); setFolder(current.folder!); toList(); if (list.current) list.current.scrollTop = 0; }}><Folder />{current.folder}</button>}
+        {tagsOn && current.tags?.map(t => <button type="button" key={t} onClick={() => { reset(); setQuery('#' + t); toList(); if (list.current) list.current.scrollTop = 0; }}>#{t}</button>)}
       </div>
       {!!fields(current).length && <dl>{fields(current).map((field, i) =>
         <div key={i}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}</dl>}
       <div className="prose-flow"><RichBlocks blocks={parseBlocks(body(current))} textClass="case-card__text" listClass="case-card__list" /></div>
-      {current.sourceMessage && <Button className="cf-link" onClick={() => onSource(current.sourceMessage!)}>К сообщению</Button>}
+      {current.sourceMessage && <button type="button" className="cf-link" onClick={() => onSource(current.sourceMessage!)}>К сообщению</button>}
     </article>}
 
     {note && !selected ? <MessageInput draftId={'quick:' + draft} placeholder="Заметка" active={active && !panel}
       noAttach onContents={() => setPanel('contents')} onSend={quickNote} /> : <div className="cf-dock">
       {selected ? <>
-        <Button disabled={!selected.length} onClick={onCopy}><IconCopy />Копировать</Button>
-        {foldersOn && <Button disabled={!selected.length} onClick={() => setPanel('folder')}><Folder />В папку</Button>}
-        <Button disabled={!selected.length} className="cf-danger" onClick={onDelete}><IconTrash />Удалить</Button>
+        <button type="button" disabled={!selected.length} onClick={onCopy}><IconCopy />Копировать</button>
+        {foldersOn && <button type="button" disabled={!selected.length} onClick={() => setPanel('folder')}><Folder />В папку</button>}
+        <button type="button" disabled={!selected.length} className="cf-danger" onClick={onDelete}><IconTrash />Удалить</button>
       </> : <>
-        {!!entries.length && <Button onClick={() => setPanel('contents')}><List />Оглавление</Button>}
-        <Button className="cf-primary" onClick={() => setPanel(current ? 'edit' : 'new')}>
+        {!!entries.length && <button type="button" onClick={() => setPanel('contents')}><List />Оглавление</button>}
+        <button type="button" className="cf-primary" onClick={() => setPanel(current ? 'edit' : 'new')}>
           {current ? <><IconCaseEdit />Изменить</> : <><IconPlus />{createLabel}</>}
-        </Button>
+        </button>
       </>}
     </div>}
     {active && (panel === 'new' || editing) && <EditSheet heading={editing ? 'Редактирование' : note ? 'Новая заметка' : 'Новые сведения'}

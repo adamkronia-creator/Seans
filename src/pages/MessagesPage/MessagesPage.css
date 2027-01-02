@@ -12,13 +12,6 @@
 }
 
 /* ——— Шапка ——— */
-/* Цифра в круге 24 px с полем 4 px. Область касания остаётся высотой 48 px. */
-[data-pm] .messages--dialogs[data-collections] .screen-header__chips .chip[data-paint-color] > .badge {
-  width: var(--size-badge);
-  height: var(--size-badge);
-  margin-inline-start: var(--space-1);
-}
-
 .chats-header {
   position: absolute;
   top: 0;
@@ -184,6 +177,14 @@
   background: var(--divider);
 }
 
+/* Заголовок найденных публичных групп и каналов под своими чатами */
+.messages__found {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2) var(--row-pad-x);
+  color: var(--text-secondary);
+  font: var(--type-meta);
+}
+
 /* Пустой раздел: пустое состояние стоит по центру места между шапкой и нижней панелью */
 .messages__empty {
   display: flex;
@@ -191,6 +192,20 @@
   flex-direction: column;
   padding: var(--pm-top) 0 var(--pm-bottom);
   overflow-y: auto;
+}
+
+.messages__empty-action {
+  min-height: var(--size-touch);
+  margin-block-start: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--glass-card);
+  color: var(--text-link);
+  font: var(--type-label);
+}
+
+.messages__empty-action[data-pressed] {
+  background: var(--glass-strong);
 }
 
 .messages:is([data-selecting], [data-searching]) {
@@ -237,6 +252,11 @@
   overflow-anchor: none;
 }
 
+:root[data-bg='white'] .messages--dialogs:not(.archive) .messages__list,
+:root[data-bg='white'] .catalog-library .library-page__page:has(.catalog-test-tiles) {
+  background: var(--bg-raised);
+}
+
 .messages--dialogs .messages__list .chat-item--unread .chat-item__time {
   color: var(--text-link);
   font-weight: 500;
@@ -247,29 +267,4 @@
   color: var(--palette-white);
   font-weight: 600;
   text-decoration: underline;
-}
-
-/* Список образует одну карточку, область нажатия строк остаётся прежней. */
-.messages--dialogs .messages__rows > .chat-item {
-  position: relative;
-  isolation: isolate;
-}
-
-.messages--dialogs .messages__rows > .chat-item::before {
-  content: '';
-  position: absolute;
-  inset: calc(var(--space-1) / 2) var(--space-2);
-  z-index: -1;
-  background: var(--glass-card);
-  border-radius: var(--radius-xs);
-}
-
-.messages--dialogs .messages__rows > .chat-item:first-child::before {
-  border-start-start-radius: var(--radius-lg);
-  border-start-end-radius: var(--radius-lg);
-}
-
-.messages--dialogs .messages__rows > .chat-item:last-child::before {
-  border-end-start-radius: var(--radius-lg);
-  border-end-end-radius: var(--radius-lg);
 }

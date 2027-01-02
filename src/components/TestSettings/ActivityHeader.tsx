@@ -1,15 +1,16 @@
-import { BackButton } from '../Controls/Button';
-import { NavigationRow } from '../ScreenHeader/ScreenHeader';
+import IconBack from '../../assets/icons/solar/arrow-left.svg?react';
 import './TestSettingsFeed.css';
 
 export function ActivityHeader({ title = 'Заключение', subtitle, onBack }: { title?: string; subtitle: string; onBack: () => void }) {
   return (
-    <NavigationRow className="test-feed__bar">
-      <BackButton className="test-feed__back" onClick={onBack} />
+    <header className="nav-row test-feed__bar">
+      <button type="button" className="test-feed__back" aria-label="Назад" onClick={onBack}>
+        <IconBack aria-hidden="true" />
+      </button>
       <div className="fp__who">
         <h1 className="test-feed__badge">{title}</h1>
         <span className="fp__subtitle">{subtitle}</span>
       </div>
-    </NavigationRow>
+    </header>
   );
 }

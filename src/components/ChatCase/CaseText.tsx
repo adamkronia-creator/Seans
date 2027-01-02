@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useDictation } from '../../utils/useDictation';
 import { Frame } from '../Frame/Frame';
-import { EmojiPanel } from '../../features/emoji/EmojiPanel';
+import { EmojiPanel } from '../MessageInput/EmojiPanel';
 import { endOfInput } from '../Prose/ProseInput';
 import { RichEditor } from '../RichEditor/RichEditor';
 import { DiaryActions } from '../TestSettings/DiaryAnswer';

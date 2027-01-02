@@ -1,5 +1,80 @@
+/* Общее фото у выбранной реплики (или шапки чата) и открытого профиля.
+   Нижний слой остаётся в DOM, поэтому имя снимка получает только верхний. */
+html[data-transition|='contact'] .screen[data-layer='top'] {
+  :is([data-expand-source], .ct__avatar) { view-transition-name: contact-photo; }
+  .ct__controls { view-transition-name: contact-controls; }
+  .ct__id { view-transition-name: contact-name; }
+  .ct__actions { view-transition-name: contact-actions; }
+}
+
+/* Пока фото движется, убираем строки чата до появления текста карточки. */
+html[data-transition|='contact']::view-transition-old(app) {
+  animation: fade-in 115ms ease-in reverse both;
+}
+html[data-transition|='contact']::view-transition-new(app) {
+  animation: fade-in 195ms ease-out 70ms both;
+}
+
+::view-transition-group(contact-photo) {
+  z-index: 3;
+  animation-duration: var(--vt-duration);
+  animation-timing-function: var(--ease-ios);
+}
+
+::view-transition-image-pair(contact-photo) {
+  overflow: clip;
+  animation: contact-round var(--vt-duration) var(--ease-ios) both;
+}
+
+/* Кадр полного фото остаётся чётким при увеличении и при обратном движении. */
+::view-transition-old(contact-photo),
+::view-transition-new(contact-photo) {
+  animation: none;
+  mix-blend-mode: normal;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+html[data-transition='contact-open']::view-transition-old(contact-photo),
+html[data-transition='contact-close']::view-transition-new(contact-photo) {
+  opacity: 0;
+}
+
+html[data-transition='contact-close']::view-transition-image-pair(contact-photo) {
+  animation-name: contact-return;
+}
+
+@keyframes contact-round {
+  from { border-radius: 50%; }
+  to { border-radius: 0; }
+}
+
+@keyframes contact-return {
+  from { border-radius: 0; }
+  to { border-radius: 50%; }
+}
+
+::view-transition-group(contact-controls) { z-index: 4; }
+::view-transition-new(contact-controls) {
+  animation: drop-in var(--dur-base) var(--ease-ios) 125ms both;
+}
+
+/* В группе фото может прийти от самого низа ленты. Имя появляется после него. */
+::view-transition-new(contact-name),
+::view-transition-new(contact-actions) {
+  animation: rise-in 180ms var(--ease-ios) 180ms both;
+}
+::view-transition-new(contact-actions) { animation-delay: 200ms; }
+
+::view-transition-old(contact-name),
+::view-transition-old(contact-controls),
+::view-transition-old(contact-actions) {
+  animation: fade-in 115ms ease-in reverse both;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  :root [data-pm] .ct--contact {
+  :root[data-bg='white'] [data-pm] .ct--contact {
     .ct__controls {
       transition: box-shadow var(--dur-quick) ease-out;
       &[data-compact] { transition-property: background-color, box-shadow; }

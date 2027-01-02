@@ -1,8 +1,8 @@
-import { Button } from '../Controls/Button';
 import { materialAvatar } from '../../utils/materialArt';
-import { EmptyState } from '../EmptyState/EmptyState';
+import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import IconVoice from '../../assets/icons/solar/microphone.svg?react';
 import IconReplies from '../../assets/icons/solar/chat-round-dots.svg?react';
+import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion } from '../../utils/swipe';
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { SheetFooter, SheetHeader } from '../Frame/Frame';
@@ -67,7 +67,7 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
       (tile ?? node).focus({ preventScroll: true });
     }
     const from = fromHeight.current;
-    if (!node || !from || reducedMotion()) return;
+    if (!node || !from || !isWhiteBackground() || reducedMotion()) return;
     const to = node.offsetHeight;
     if (from === to) return;
     const animation = node.animate([{ blockSize: `${from}px` }, { blockSize: `${to}px` }],
@@ -97,28 +97,28 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
       <div className="at-card">
         <ul className={`at-photos${photos.length ? '' : ' at-photos--empty'}`}>
           <li>
-            <Button className="at-photo at-photo--camera" aria-label="Сделать снимок" onClick={() => { onCamera(); onClose(); }}>
+            <button type="button" className="at-photo at-photo--camera" aria-label="Сделать снимок" onClick={() => { onCamera(); onClose(); }}>
               <IconCamera />
               {!photos.length && <span>Сделать снимок</span>}
-            </Button>
+            </button>
           </li>
           {photos.map((photo, i) => (
             <li key={photo.id}>
-              <Button className="at-photo" aria-label={`Фото ${i + 1}`} onClick={() => { onPhoto(profile.thumbs[photo.id]); onClose(); }}>
+              <button type="button" className="at-photo" aria-label={`Фото ${i + 1}`} onClick={() => { onPhoto(profile.thumbs[photo.id]); onClose(); }}>
                 <img src={profile.thumbs[photo.id]} alt="" />
-              </Button>
+              </button>
             </li>
           ))}
         </ul>
         <ul className="at-tiles">
           {tiles.map(({ key, label, Icon, run }) => (
             <li key={key}>
-              <Button className="at-tile" data-attachment={key} onClick={run}>
+              <button type="button" className="at-tile" data-attachment={key} onClick={run}>
                 <span className="send-tools__disc">
                   <Icon />
                 </span>
                 {label}
-              </Button>
+              </button>
             </li>
           ))}
         </ul>
@@ -146,17 +146,17 @@ export function AttachSheet({ onVoice, onReplies, onGallery, onFile, onCamera, o
         <ul className="at-list" data-list-size="medium">
           {shown.map((item) => (
             <li key={item.id}>
-              <Button className="at-row" onClick={() => pick(item.id)}>
-                <img className="at-row__avatar" src={materialAvatar(item)} alt="" loading="lazy" decoding="async" />
+              <button type="button" className="at-row" onClick={() => pick(item.id)}>
+                <img className="at-row__avatar" src={isWhiteBackground() ? materialAvatar(item) : item.catalogCover ?? item.icon} alt="" loading="lazy" decoding="async" />
                 <span className="at-row__text">
                   <span className="at-row__title">{item.title}</span>
                   <span className="at-row__note">{item.catalogDescription ?? item.description}</span>
                 </span>
-              </Button>
+              </button>
             </li>
           ))}
         </ul>
-        {shown.length === 0 && <EmptyState variant="chat" scene="search" title="Ничего не найдено" />}
+        {shown.length === 0 && <ChatEmpty scene="search" title="Ничего не найдено" />}
       </div>
       <SheetFooter onClose={back} cancel="Назад" />
     </>

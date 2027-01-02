@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { addChat, deleteChats, getChat, onChatsRemoved, patchChat, postService, registerSendHooks } from './chatStore';
+import { addChat, deleteChats, getChat, onChatsRemoved, patchChat, postIncoming, postService, registerSendHooks, updateMessage } from './chatStore';
 import { CONTACTS, ME, contactOf, nameOf } from './contacts';
 import { JOIN_HISTORY } from './groupMessages';
 import { getProfileName } from './profile';
@@ -11,7 +11,7 @@ import { initialsAvatar, isGenerated } from '../utils/initialsAvatar';
  * ссылки-приглашения, заявки на вступление, заблокированные, журнал действий и настройки.
  * Устроено как в Telegram: у группы есть владелец и администраторы с набором прав, у обычных участников — общие разрешения;
  * в канале писать могут только администраторы, а подписчики читают, ставят реакции и видят просмотры.
- * Сообщения лежат в chatStore, а здесь — служебные записи в них и правила отправки.
+ * Сообщения лежат в chatStore, а здесь — служебные записи в них и поведение «других людей» (ответы, просмотры), чтобы экран выглядел живым.
  * Состояние пока в памяти, как и остальные данные приложения.
  */
 
@@ -875,7 +875,9 @@ onChatsRemoved((gone) => {
   emit();
 });
 
-// Медленный режим
+// ---------------------------------------------------------------- «живость»: просмотры, ответы, медленный режим
+
+const REPLIES = ['Спасибо, учту.', 'Хорошая мысль.', 'Поддерживаю 👍', 'Давайте обсудим на встрече.', 'Интересно, расскажите подробнее.', 'Принято.', 'Отличный вопрос.', 'Спасибо, что поделились.'];
 const lastSent: Record<string, number> = {};
 
 /** Медленный режим касается только обычных участников группы. */
@@ -915,12 +917,37 @@ registerSendHooks({
   decorate: (chatId) => {
     const g = store[chatId];
     if (g?.kind !== 'channel') return {};
-    return g.signatures ? { signature: getProfileName() } : {};
+    return { views: 1, ...(g.signatures ? { signature: getProfileName() } : {}) };
   },
-  after: (chatId) => {
-    if (!slowInterval(chatId)) return;
-    lastSent[chatId] = Date.now();
-    store = { ...store };
-    emit();
+  after: (chatId, id, text) => {
+    const g = store[chatId];
+    if (!g) return;
+    if (slowInterval(chatId)) {
+      lastSent[chatId] = Date.now();
+      store = { ...store };
+      emit();
+    }
+    if (g.kind === 'channel') {
+      // Пост набирает просмотры и реакции подписчиков
+      const subs = Math.max(1, g.members.length - 1);
+      [[1500, 0.3], [4200, 0.6], [8500, 0.9]].forEach(([delay, share]) =>
+        window.setTimeout(() => updateMessage(chatId, id, { views: Math.max(2, Math.round(subs * share)) }), delay),
+      );
+      if (Math.random() < 0.6 && g.reactions.length) {
+        window.setTimeout(() => updateMessage(chatId, id, { counts: { [g.reactions[Math.floor(Math.random() * g.reactions.length)]]: 1 + Math.floor(Math.random() * 3) } }), 6500);
+      }
+      return;
+    }
+    // В группе кто-то из участников иногда отвечает
+    if (Math.random() > 0.65) return;
+    const pool = g.members.filter((m) => m.id !== ME && !m.silenced);
+    const online = pool.filter((m) => contactOf(m.id)?.online);
+    const from = (online.length ? online : pool)[Math.floor(Math.random() * (online.length ? online.length : pool.length))];
+    if (!from || !text) return;
+    window.setTimeout(() => {
+      const now = store[chatId];
+      if (!now || !memberOf(now, from.id) || !getChat(chatId)) return;
+      postIncoming(chatId, { text: REPLIES[Math.floor(Math.random() * REPLIES.length)], author: from.id });
+    }, 2800 + Math.random() * 2400);
   },
 });

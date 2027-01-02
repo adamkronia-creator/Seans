@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import Close from '../../assets/icons/solar/close.svg?react';
 import { collectionPaint } from './collectionPaint';
 import { reducedMotion } from '../../utils/swipe';
@@ -153,7 +152,8 @@ export function Chip({ children, count, showZero = false, muted = false, active 
   } as CSSProperties;
 
   return (
-    <Button
+    <button
+      type="button"
       ref={button}
       className={cls}
       onClick={onTap}
@@ -204,6 +204,6 @@ export function Chip({ children, count, showZero = false, muted = false, active 
           <Close aria-hidden="true" />
         </span>
       )}
-    </Button>
+    </button>
   );
 }

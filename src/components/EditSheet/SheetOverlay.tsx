@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { useLayoutEffect, useRef, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { useExitAnimation } from '../../utils/exitAnimation';
@@ -98,8 +97,10 @@ export function SheetOverlay({
       vv.removeEventListener('scroll', fit);
     };
   }, [keyboardOverlay]);
+  // Окно живёт в body, вне экрана; если открыто с экрана на новой системе, оно оформлено по ней же (data-pm)
+  const pm = document.documentElement.dataset.bg === 'white' || document.querySelector('.screen[data-layer="top"][data-pm]') !== null;
   return createPortal(
-    <div ref={ref} className="sheet-overlay" data-pm onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div ref={ref} className="sheet-overlay" data-pm={pm ? '' : undefined} onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={panelRef}
         className={className ? `sheet ${className}` : 'sheet'}
@@ -113,7 +114,7 @@ export function SheetOverlay({
         data-library-filters={libraryFilters ? '' : undefined}
       >
         {children}
-        <Button className="sheet__close" aria-label="Закрыть окно" onClick={onClose} />
+        <button type="button" className="sheet__close" aria-label="Закрыть окно" onClick={onClose} />
       </div>
       {dock?.node}
     </div>,

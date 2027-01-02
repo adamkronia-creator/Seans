@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChatItem } from '../../components/ChatItem/ChatItem';
-import { EmptyState } from '../../components/EmptyState/EmptyState';
+import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { ChipMenu } from '../../components/FolderMenu/ChipMenu';
 import { IconUnarchive } from '../../components/FolderMenu/FolderIcons';
 import { Toast } from '../../components/Toast/Toast';
@@ -67,9 +67,9 @@ export function ArchivePage() {
         ) : (
           <div className="archive__empty">
             {q ? (
-              <EmptyState variant="chat" scene="search" title="Ничего не найдено" text="Попробуйте другое имя или слово из сообщения." />
+              <ChatEmpty scene="search" title="Ничего не найдено" text="Попробуйте другое имя или слово из сообщения." />
             ) : (
-              <EmptyState variant="chat" scene="archive" title={hidden.length ? 'Нет архивных чатов' : 'В архиве пусто'} text="Чтобы убрать чат из списка, удерживайте его строку и выберите «В архив»." />
+              <ChatEmpty scene="archive" title={hidden.length ? 'Нет архивных чатов' : 'В архиве пусто'} text="Чтобы убрать чат из списка, удерживайте его строку и выберите «В архив»." />
             )}
           </div>
         )}

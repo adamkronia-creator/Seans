@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { addStory, isSeen, markSeen, STORY_BACKGROUNDS, type StoryAuthor } from '../../data/stories';
 import { useAvatarSrc } from '../../data/profile';
@@ -170,9 +169,9 @@ export function StoryViewer({ queue, startId, startStory, origin, opener, onClos
             <span className="story-view__name">{author.name}</span>
             <span className="story-view__ago">{story.ago}</span>
           </span>
-          <Button className="story-view__close" aria-label="Закрыть" onClick={close}>
+          <button type="button" className="story-view__close" aria-label="Закрыть" onClick={close}>
             <IconCloseMk />
-          </Button>
+          </button>
         </div>
         <div
           className="story-view__body"
@@ -182,14 +181,15 @@ export function StoryViewer({ queue, startId, startStory, origin, opener, onClos
           // Мышь, ушедшая за край с зажатой кнопкой, паузу снимает; у касания «уход» приходит и пока карточку ведёт жест, паузу держит палец
           onPointerLeave={(e) => e.pointerType === 'mouse' && setPaused(false)}
         >
-          <Button className="story-view__tap story-view__tap--prev" aria-label="Назад" onClick={prev} />
-          <Button className="story-view__tap story-view__tap--next" aria-label="Дальше" onClick={next} />
+          <button type="button" className="story-view__tap story-view__tap--prev" aria-label="Назад" onClick={prev} />
+          <button type="button" className="story-view__tap story-view__tap--next" aria-label="Дальше" onClick={next} />
           <p key={story.id} className="story-view__text">
             {story.text}
           </p>
         </div>
         {!mine && (
-          <Button
+          <button
+            type="button"
             className="story-view__reply"
             onClick={() => {
               onClose();
@@ -197,7 +197,7 @@ export function StoryViewer({ queue, startId, startStory, origin, opener, onClos
             }}
           >
             Написать {firstName(author.name)}
-          </Button>
+          </button>
         )}
       </div>
     </div>
@@ -227,7 +227,7 @@ export function StoryComposer({ onClose, onDone, renderPanel }: {
   const colors = (
     <div className="story-compose__swatches" role="radiogroup" aria-label="Фон">
       {STORY_BACKGROUNDS.map((g, i) => (
-        <Button key={g} role="radio" aria-checked={bg === i} aria-label={`Фон ${i + 1}`} className="story-compose__swatch" data-on={bg === i || undefined} style={{ background: g }} onClick={() => setBg(i)} />
+        <button key={g} type="button" role="radio" aria-checked={bg === i} aria-label={`Фон ${i + 1}`} className="story-compose__swatch" data-on={bg === i || undefined} style={{ background: g }} onClick={() => setBg(i)} />
       ))}
     </div>
   );
@@ -246,16 +246,16 @@ export function StoryComposer({ onClose, onDone, renderPanel }: {
         <span className="story-view__who">
           <span className="story-view__name">Новая история</span>
         </span>
-        <Button className="story-view__close" aria-label="Закрыть" onClick={onClose}>
+        <button type="button" className="story-view__close" aria-label="Закрыть" onClick={onClose}>
           <IconCloseMk />
-        </Button>
+        </button>
       </div>
       {editor}
       <div className="story-compose__bottom">
         {colors}
-        <Button className="story-view__reply" disabled={!text.trim()} onClick={publish}>
+        <button type="button" className="story-view__reply" disabled={!text.trim()} onClick={publish}>
           Опубликовать
-        </Button>
+        </button>
       </div>
     </div>
   );

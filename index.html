@@ -23,7 +23,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Сеанс" />
-    <link rel="icon" href="./icon-192.png" type="image/png" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <title>Сеанс</title>
@@ -32,12 +32,16 @@
     <link data-start="font" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2" />
     <link data-start="tests" as="image" href="/src/assets/feed/smol.webp" />
     <link data-start="tasks" as="image" href="/src/assets/feed/evidence.webp" />
-    <link data-start="messages" as="image" href="./media/avatars/maxim.webp" />
-    <link data-start="messages" as="image" href="./media/avatars/vera.webp" />
+    <link data-start="messages" as="image" href="/src/assets/avatars/maxim.jpg" />
+    <link data-start="messages" as="image" href="/src/assets/avatars/vera.jpg" />
     <script>
       (() => {
+        try {
+          if (!localStorage.getItem('seans-bg-color')) return;
+        } catch { return; }
         const path = location.hash.slice(1) || '/';
         const tab = path === '/' ? history.state?.rootTab || 'messages' : path.match(/^\/(tests|tasks)\/?$/)?.[1];
+        document.documentElement.dataset.bg = 'white';
         for (const link of document.querySelectorAll('link[data-start]')) {
           if (link.dataset.start === 'font' || (tab === link.dataset.start && !navigator.connection?.saveData)) {
             link.rel = 'preload';
@@ -63,8 +67,6 @@
         const tab = document.documentElement.dataset.startTab;
         if (!tab) return;
         const content = document.getElementById('startup').content;
-        content.querySelector('.startup').dataset.startTab = tab;
-        delete document.documentElement.dataset.startTab;
         const row = content.querySelector('.startup__row');
         if (tab === 'messages') content.querySelector('.startup__bar').append(document.createElement('i'));
         const count = tab === 'messages' ? 12 : 4;
@@ -72,6 +74,6 @@
         document.getElementById('root').append(content);
       })();
     </script>
-    <script type="module" src="/src/boot.ts"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

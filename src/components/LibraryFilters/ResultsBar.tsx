@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { IconClose } from '../ChatParts/ChatIcons';
 import './LibraryFilters.css';
 
@@ -30,17 +29,17 @@ export function ResultsBar({ tokens, onResetFilters, notes }: ResultsBarProps) {
         <div className="results-bar__row">
           <div className="results-bar__tokens" role="group" aria-label="Выбранные фильтры">
             {tokens.map((t) => (
-              <Button key={t.key} className="filter-token" aria-label={`Убрать фильтр: ${t.group} — ${t.label}`} onClick={t.onRemove}>
+              <button key={t.key} type="button" className="filter-token" aria-label={`Убрать фильтр: ${t.group} — ${t.label}`} onClick={t.onRemove}>
                 {t.label}
                 <IconClose className="filter-token__close" />
-              </Button>
+              </button>
             ))}
           </div>
           {/* «Сбросить» стоит вне прокручиваемого ряда: у правого края, виден при любом числе фильтров */}
           {tokens.length > 1 && (
-            <Button className="filter-token filter-token--reset" onClick={onResetFilters}>
+            <button type="button" className="filter-token filter-token--reset" onClick={onResetFilters}>
               Сбросить
-            </Button>
+            </button>
           )}
         </div>
       )}

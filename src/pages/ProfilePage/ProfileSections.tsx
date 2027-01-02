@@ -1,4 +1,3 @@
-import { Button } from '../../components/Controls/Button';
 import { useState, type ReactNode } from 'react';
 import { MediaTabs, PHOTO_PATHS, useMediaChips, type PhotoView } from '../../components/Profile/PhotoTabs';
 import { IconCaption, IconImage, IconPencil, IconPlusLine, IconUser } from '../../components/Profile/ProfileIcons';
@@ -42,13 +41,13 @@ function Gallery({ collections }: { collections: readonly Collection[] }) {
             <h2 className="profile__card-title">{label}</h2>
             {count > 0 && (
               <>
-                <Button className="profile-gallery-all" onClick={() => navigate(PHOTO_PATHS[key])}>
+                <button type="button" className="profile-gallery-all" onClick={() => navigate(PHOTO_PATHS[key])}>
                   Все ({count})
-                </Button>
-                <Button variant="icon" className="profile__card-button" onClick={add}
+                </button>
+                <button type="button" className="profile__card-button" onClick={add}
                   aria-label={key === 'albums' ? 'Новый альбом' : key === 'stories' ? 'Добавить историю' : 'Добавить фото'}>
                   <IconPlusLine />
-                </Button>
+                </button>
               </>
             )}
           </header>
@@ -66,7 +65,7 @@ export function ProfileSections({ info, gallery, onAddInfo, onAddPhoto }: {
   onAddPhoto: () => void;
 }) {
   const [section, setSection] = useState<Section>('info');
-  const { chipRow, onPosition } = useMediaChips();
+  const { chipRow, onPosition } = useMediaChips(true);
   const panels = {
     info: <>
       {section === 'info' && <TabBarAction icon="add-info" label="Добавить информацию" disabled={false} onClick={onAddInfo} />}

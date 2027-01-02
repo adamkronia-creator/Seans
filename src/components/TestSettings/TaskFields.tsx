@@ -1,6 +1,5 @@
-import { Slider } from '../Controls/Slider';
-import { Button } from '../Controls/Button';
 import { moveToPanel } from './DocumentMotion';
+import { isWhiteBackground } from '../../utils/appearance';
 import { Exercise, tap } from './TaskMotion';
 import { RollingValue } from './RollingValue';
 import { useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -65,9 +64,9 @@ export function RemoveButton({ label, onClick, filled }: { label: string; onClic
   };
   return (
     <>
-      <Button className="tf-remove" ref={button} aria-label={label} onClick={() => filled ? setConfirm(true) : remove()}>
+      <button type="button" className="tf-remove" ref={button} aria-label={label} onClick={() => filled ? setConfirm(true) : remove()}>
         <IconTrash aria-hidden="true" />
-      </Button>
+      </button>
       {confirm && (
         <ConfirmSheet title="Удалить заполненный ответ?" text="Введённые в этом блоке данные будут удалены." confirm="Удалить" danger
           onClose={() => setConfirm(false)} onConfirm={() => { setConfirm(false); remove(); }} />
@@ -78,10 +77,10 @@ export function RemoveButton({ label, onClick, filled }: { label: string; onClic
 
 export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <Button className="tf-add" onClick={onClick}>
+    <button type="button" className="tf-add" onClick={onClick}>
       <IconPlus />
       {label}
-    </Button>
+    </button>
   );
 }
 
@@ -127,7 +126,7 @@ export function Answer({ text }: { text?: string }) {
  * Ползунок оценки на плитке: дорожка, справа число. `top` — верхний край шкалы, `cap` — выше чего поднять бегунок нельзя;
  * пока оценку не выбрали, бегунок пустое кольцо, а вместо числа тире. `ends` — подписи краёв под дорожкой.
  */
-export function RatingSlider({
+export function Slider({
   value,
   onChange,
   label,
@@ -160,10 +159,10 @@ export function RatingSlider({
   const shown = Math.max(min, Math.min(value ?? min, cap));
   return (
     <div className={`tf-slider${value === undefined ? ' tf-slider--unset' : ''}`} style={tone ? ({ '--tone': tone } as CSSProperties) : undefined}>
-      <Slider
+      <input
+        type="range"
         disabled={!onChange}
         className="tf-slider__range"
-        unset={value === undefined}
         onPointerDown={(event) => {
           // На сенсорном экране range сам не снимает фокус с параметра варианта.
           if (document.activeElement?.closest('.task-variant__parameter')) {
@@ -177,6 +176,7 @@ export function RatingSlider({
         aria-label={label}
         aria-describedby={descriptionId ? `${descriptionId} ${endsId}` : endsId}
         aria-valuetext={value === undefined ? 'Не выбрано' : text(shown)}
+        style={{ '--fill': ((shown - min) / (top - min)) * 100 } as CSSProperties}
         onChange={(e) => {
           const number = Math.min(Number(e.target.value), cap);
           if (exercise && number !== value && (number === min || number === cap)) tap();
@@ -210,7 +210,7 @@ export function PercentSlider({ value, onChange, label, max = 100, tone, descrip
   tone?: string;
   descriptionId?: string;
 }) {
-  return <RatingSlider value={value} onChange={onChange} label={label} descriptionId={descriptionId}
+  return <Slider value={value} onChange={onChange} label={label} descriptionId={descriptionId}
     top={100} step={5} cap={max} text={(v) => `${v}%`} tone={tone} />;
 }
 
@@ -272,10 +272,10 @@ export function useDiaryRows<T extends HTMLUListElement | HTMLOListElement = HTM
     const row = list?.lastElementChild;
     if (!list || !(row instanceof HTMLElement)) return;
     const page = list.closest<HTMLElement>('.test-settings__scroll');
-    if (page) moveToPanel(page, row, 'nearest');
+    if (page && isWhiteBackground()) moveToPanel(page, row, 'nearest');
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (!list.classList.contains('tf-diary-emotions')) {
-
+      if (!isWhiteBackground()) return;
       // У записи может быть несколько экранов полей. Открываем её начало без растяжения всей страницы.
       const head = row.querySelector('.tf-entry-flow__header') ?? row;
       head.animate([{ opacity: .4, translate: '0 8px' }, { opacity: 1, translate: 'none' }],
@@ -320,7 +320,7 @@ export function Factors({ field, list, onChange, descriptionId }: {
   const { listRef, keys } = useDiaryRows(rows.length);
 
   if (!onChange) {
-    if (list.length) return (
+    if (isWhiteBackground() && list.length) return (
       <ul className="tf-rating-list">
         {list.map((factor, i) => (
           <li className="tf-diary-rating" key={i}>

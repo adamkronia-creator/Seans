@@ -1,4 +1,4 @@
-import { Button } from '../Controls/Button';
+import { MaterialCover } from './MaterialCover';
 import { feedback, usePassSwipe } from './usePassSwipe';
 import { useEffect, useRef, useState } from 'react';
 import type { LibraryTest } from '../../data/library';
@@ -98,9 +98,9 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
         {!screen && (
           <div className="tp__tabs" role="group" aria-label="Этап прохождения">
             {STAGES.map(({ id, label }) => (
-              <Button key={id} className={`tp__tab${stage === id ? ' tp__tab--on' : ''}`} aria-pressed={stage === id} onClick={() => toStage(id)}>
+              <button key={id} type="button" className={`tp__tab${stage === id ? ' tp__tab--on' : ''}`} aria-pressed={stage === id} onClick={() => toStage(id)}>
                 {label}
-              </Button>
+              </button>
             ))}
           </div>
         )}
@@ -117,6 +117,7 @@ export function TestPreview({ test, blank: fullBlank, blind, result, completionT
             }} />
           <div className="test-settings__scroll tp__screen test-run" data-finished={stage === 'end'}
             onKeyDownCapture={() => window.clearTimeout(advance.current)} {...swipe} key={stage === 'progress' ? index : stage} ref={screenRef}>
+            {!blind && stage === 'start' && <MaterialCover intro item={test} />}
             {stage === 'start' && <ClientIntro message={message} rules={blank.rules} facts={testFacts(total, duration)} />}
             {stage === 'progress' && (
               <PassQuestion

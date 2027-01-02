@@ -1,4 +1,4 @@
-import { EmptyState } from '../../components/EmptyState/EmptyState';
+import { ChatEmpty } from '../../components/EmptyState/ChatEmpty';
 import { useRef, useState } from 'react';
 import { Card, ContactPicker, Empty, Field, Hint, PersonRow, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
 import { IconLinkRound, IconShieldKey, IconUserCross, IconUserPlus } from '../../components/GroupUi/GroupIcons';
@@ -69,7 +69,7 @@ export function GroupMembersPage({ chatId }: { chatId: string }) {
         </ul>
       )}
       {list.length === 0 ? (
-        <EmptyState variant="chat" scene="search" title="Никого не нашли" />
+        <ChatEmpty scene="search" title="Никого не нашли" />
       ) : (
         <Card listRef={rows}>
           {list.map((m) => (
@@ -175,7 +175,7 @@ export function GroupAdminPickPage({ chatId }: { chatId: string }) {
         <SearchField inline value={query} onChange={setQuery} placeholder="Поиск" />
       </div>
       {candidates.length === 0 && query.trim() ? (
-        <EmptyState variant="chat" scene="search" title="Никого не нашли" />
+        <ChatEmpty scene="search" title="Никого не нашли" />
       ) : candidates.length === 0 ? (
         <Card>
           <Empty>{`Сначала добавьте ${info.kind === 'channel' ? 'подписчиков' : 'пользователей'}`}</Empty>

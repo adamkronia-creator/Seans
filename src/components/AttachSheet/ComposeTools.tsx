@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { ProseText } from '../Prose/ProseText';
 import { useEffect, useRef, useState } from 'react';
 import { Frame } from '../Frame/Frame';
@@ -29,7 +28,7 @@ export function MediaReview({ files, onSend, onClose }: Close & {
       {error && <span role="alert">{error}</span>}
       {items.map((file, i) => <div key={i} className="chat-tools__row">
         <Preview file={file} />
-        {items.length > 1 && <Button aria-label={'Убрать ' + file.name} onClick={() => { setError(''); setItems(items.filter((_, n) => n !== i)); }}>×</Button>}
+        {items.length > 1 && <button aria-label={'Убрать ' + file.name} onClick={() => { setError(''); setItems(items.filter((_, n) => n !== i)); }}>×</button>}
       </div>)}
       <ProseInput className="frame-textarea" aria-label="Подпись" placeholder={items.length > 1 ? 'Подпись к первому вложению' : 'Добавить подпись'} value={caption} onChange={setCaption} />
     </div>
@@ -62,8 +61,8 @@ export function Replies({ onClose, insert }: Close & { insert: (text: string) =>
     cancel={false} action={{ label: 'Добавить шаблон', disabled: !text.trim(), run: add }}>
     {items.length > 0 && <div className="sheet__card chat-tools">
       {items.map(item => <div key={item} className="chat-tools__row">
-        <Button onClick={() => insert(item)}><ProseText text={item} /></Button>
-        <Button aria-label="Удалить шаблон" onClick={() => save(items.filter(t => t !== item))}>×</Button>
+        <button onClick={() => insert(item)}><ProseText text={item} /></button>
+        <button aria-label="Удалить шаблон" onClick={() => save(items.filter(t => t !== item))}>×</button>
       </div>)}
     </div>}
     <div className="sheet__card frame-card chat-tools">
@@ -71,15 +70,6 @@ export function Replies({ onClose, insert }: Close & { insert: (text: string) =>
       {failed && <span role="alert">Не удалось сохранить шаблоны в браузере</span>}
     </div>
   </Frame>;
-}
-
-function voiceRecorder(stream: MediaStream) {
-  for (const mimeType of ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus']) {
-    if (!MediaRecorder.isTypeSupported?.(mimeType)) continue;
-    try { return new MediaRecorder(stream, { mimeType }); }
-    catch { /* Конкретное устройство может не поддерживать выбранный кодек. */ }
-  }
-  return new MediaRecorder(stream);
 }
 
 export function VoiceCapture({ onClose, review }: Close & { review: (file: File) => void }) {
@@ -106,7 +96,7 @@ export function VoiceCapture({ onClose, review }: Close & { review: (file: File)
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!alive.current) return stream.getTracks().forEach(t => t.stop());
-      const rec = recorder.current = voiceRecorder(stream);
+      const rec = recorder.current = new MediaRecorder(stream);
       const chunks: Blob[] = [];
       rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
       rec.onstop = () => {

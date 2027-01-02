@@ -14,16 +14,16 @@
  * они перебьют эти правила, и экран «поедет» относительно остальных. Новому экрану достаточно добавить класс шапки в список ниже.
  */
 
-/* Нижняя навигация и поле сообщения идут до края экрана. */
+/* Нижняя навигация и поле сообщения в белой теме идут до края экрана. */
 .tabbar::before,
 .composer-wrap--dock > .composer::before {
-  background: var(--bg-bar);
+  background: var(--palette-white);
   border-top: var(--hairline) solid var(--surface-edge);
   box-shadow: 0 -2px 12px rgb(0 25 55 / 4%);
 }
 
 /* Мягкая тень повторяет цвет значка. */
-:root :is(.ct__action-icon, .profile-portrait__row .profile__side-btn, .profile-portrait__camera),
+:root[data-bg='white'] :is(.ct__action-icon, .profile-portrait__row .profile__side-btn, .profile-portrait__camera),
 .task-pin,
 :is(.library-page, .library-match) .task-heart.is-filled,
 .material-icon,
@@ -40,15 +40,15 @@
   color: var(--palette-white);
   font-size: var(--size-icon);
   background: var(--accent-gradient-circle);
-  border: 1px solid var(--dock-action-edge);
+  border: 1px solid var(--palette-white);
 }
 
 .tabbar__create,
 .composer-wrap--dock .composer > .composer__round:is(.composer__mic, .composer__round--send),
 .switch--on {
-  box-shadow: var(--material-switch-shadow,
+  box-shadow:
     0 6px 16px color-mix(in srgb, var(--accent-gradient-to) 26%, transparent),
-    0 2px 5px color-mix(in srgb, var(--accent-gradient-from) 12%, transparent));
+    0 2px 5px color-mix(in srgb, var(--accent-gradient-from) 12%, transparent);
 }
 
 /* Действия внутри строк. Область касания выступает за заливку на 8 px. */

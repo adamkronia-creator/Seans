@@ -155,8 +155,7 @@
   /* Радиусы */
   --radius-sm: 8px;
   --radius-md: 12px;             /* поля ввода, кнопки, значки */
-  --radius-lg: 24px;             /* карточки и панели */
-  --bubble-radius: var(--space-5);
+  --radius-lg: 16px;             /* плитки и вложенные блоки внутри полос; сами полосы без скруглений */             /* пузыри сообщений */
   --radius-sheet: 24px;          /* верх нижних листов */
   --radius-pill: 999px;
   --radius-full: 50%;
@@ -177,11 +176,11 @@
 
   /* Тонкая линия краёв полос и разделителей: на экранах 2× и плотнее — ровно один физический пиксель, а не два-три */
   --hairline: 1px;
-  /* Тонкие разделители. На карточках оставляем только внешние тени. */
+  /* Нейтральная кромка поверхностей. Разделители, поля и состояния имеют свои цвета. */
   --surface-edge-light: rgb(0 0 0 / 4%);
   --surface-edge-night: rgb(255 255 255 / 5%);
   --surface-edge: var(--surface-edge-light);
-  --surface-inset: inset 0 0 0 0 transparent;
+  --surface-inset: inset 0 0 0 var(--hairline) var(--surface-edge);
 
   /* Размеры компонентов */
   --size-avatar-sm: var(--space-10);

@@ -1,6 +1,6 @@
-import { Button } from '../Controls/Button';
 import { RecipientPager } from './RecipientPager';
-import { EmptyState } from '../EmptyState/EmptyState';
+import { isWhiteBackground } from '../../utils/appearance';
+import { ChatEmpty } from '../EmptyState/ChatEmpty';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '../Avatar/Avatar';
 import { getChat, useChat, useChats } from '../../data/chatStore';
@@ -49,7 +49,7 @@ interface DeliveryProps {
 
 /**
  * «Отправить»: получатели в виде строк «выбранных чатов» (фото, имя, роль), справа кнопка «Отправить». Нажатие запускает обводку кнопки,
- * надпись меняется на «Отменить»; когда обводка заполнилась, отправка идёт, под именем «В демочате», а кнопка становится «Открыть чат».
+ * надпись меняется на «Отменить»; когда обводка заполнилась, отправка идёт, под именем «Отправлено», а кнопка становится «Открыть чат».
  * Пока идёт отсчёт, перед выходом уточняем, отменять ли отправку. Нижние действия остаются за пределами прокрутки списка.
  */
 export function SendSheet(delivery: DeliveryProps) {
@@ -135,7 +135,7 @@ export function SendSheet(delivery: DeliveryProps) {
       .filter((c) => !c.favorites && !c.blocked && (!c.archived || c.id === chatId) && canWrite(getGroup(c.id)))
       .map((c) => ({ id: c.id, name: c.name, note: recipientStatus(c), avatar: c.avatar })),
   ];
-  {
+  if (isWhiteBackground()) {
     const rank = (id: string) => id === SELF_ID ? -1 : recipientOrder.get(id) ?? Infinity;
     rows.sort((a, b) => rank(a.id) - rank(b.id));
   }
@@ -160,7 +160,7 @@ export function SendSheet(delivery: DeliveryProps) {
       if (deliver.current(id)) set(id, 'sent');
       else {
         set(id, 'idle');
-        notify('Не удалось добавить в демочат. Проверьте доступ к истории и свободное место.');
+        notify('Не удалось отправить. Проверьте свободное место и повторите попытку.');
       }
     }, SEND_MS);
   };
@@ -198,27 +198,27 @@ export function SendSheet(delivery: DeliveryProps) {
         navigate(`/chat/${id}`);
       };
       return (
-        <Button className="send-row__button send-row__button--open" onClick={() => {
+        <button type="button" className="send-row__button send-row__button--open" onClick={() => {
           if (!deferLeave(open)) open();
         }}>
           <span className="send-row__open-label">Открыть чат</span>
-        </Button>
+        </button>
       );
     }
     if (s === 'sending') {
       return (
-        <Button className="send-row__button send-row__button--sending" onClick={() => cancel(id)}>
+        <button type="button" className="send-row__button send-row__button--sending" onClick={() => cancel(id)}>
           {!paused && <svg className="send-row__ring" aria-hidden="true">
             <rect pathLength="1" style={{ animationDuration: `${SEND_MS}ms` }} />
           </svg>}
           Отменить
-        </Button>
+        </button>
       );
     }
     return (
-      <Button className="send-row__button" onClick={() => start(id)}>
+      <button type="button" className="send-row__button" onClick={() => start(id)}>
         Отправить
-      </Button>
+      </button>
     );
   };
 
@@ -239,21 +239,21 @@ export function SendSheet(delivery: DeliveryProps) {
                   <Avatar src={r.avatar} alt="" />
                   <span className="send-row__text">
                     <span className="send-row__name">{r.name}</span>
-                    <span className={`send-row__note${sent ? ' send-row__note--sent' : ''}`}>{sent ? 'В демочате' : r.note}</span>
+                    <span className={`send-row__note${sent ? ' send-row__note--sent' : ''}`}>{sent ? 'Отправлено' : r.note}</span>
                   </span>
                 </>
               );
               return <li key={r.id} className="send-row">{content}{action(r.id)}</li>;
             })}
           </ul>
-          {shown.length === 0 && (q ? <EmptyState variant="chat" scene="search" title="Никого не нашли" /> : <p className="send-empty">В этом сборнике нет доступных чатов</p>)}
+          {shown.length === 0 && (q ? <ChatEmpty scene="search" title="Никого не нашли" /> : <p className="send-empty">В этом сборнике нет доступных чатов</p>)}
         </>
       ),
     };
   });
 
   const note = linkError ? 'Не удалось подготовить ссылку на вариант'
-    : !fromLibrary && !delivery.shareVariant ? 'По ссылке материал откроется без настроек.' : '';
+    : !fromLibrary && !delivery.shareVariant ? 'Ссылка откроет материал без настроек. Для назначения выберите чат.' : '';
   const recipient = paused?.ids.length === 1 ? rows.find(row => row.id === paused.ids[0]) : undefined;
   return (
     <>
@@ -262,9 +262,9 @@ export function SendSheet(delivery: DeliveryProps) {
       }}
         panelRef={sheet} withTabs
         dock={{ id: dockId, node: <SendDock id={dockId} delivery={delivery} deferLeave={deferLeave} copy={copy} share={share} notice={notice} /> }}>
-        <RecipientPager label="Сборники чатов" placeholder="Поиск диалогов" query={query} onQuery={setQuery}
+        <RecipientPager label="Сборники чатов" placeholder={isWhiteBackground() ? 'Поиск диалогов' : 'Поиск чатов'} query={query} onQuery={setQuery}
           pages={pages} index={index} onIndexChange={tab => setFolder(sections[tab].id)}
-          intro={<p className="send-tools__note" role="status">Демо · Собеседники ничего не получат.{note && ' ' + note}</p>}>
+          intro={note && <p className="send-tools__note" role="status">{note}</p>}>
           {sections.map(({ id, name, color, ink }, tab) => (
             <Chip key={id} follow tone="chat" active={tab === index}
               paint={{ color, ink }} onClick={() => setFolder(id)}>{name}</Chip>
@@ -306,12 +306,12 @@ function SendDock({ id, delivery, deferLeave, copy, share, notice }: {
   return (
     <div id={id} ref={setHost} className="send-sheet__dock action-dock" data-no-swipe="">
       {onPass && <div className="settings-actions">
-        <Button aria-label={delivery.shareVariant ? 'Скопировать ссылку на вариант' : 'Скопировать ссылку на материал без настроек'} disabled={!delivery.url} onClick={copy}>
+        <button type="button" aria-label={delivery.shareVariant ? 'Скопировать ссылку на вариант' : 'Скопировать ссылку на материал без настроек'} disabled={!delivery.url} onClick={copy}>
           <Link aria-hidden="true" />Ссылка
-        </Button>
-        <Button disabled={!delivery.url} onClick={share}>
+        </button>
+        <button type="button" disabled={!delivery.url} onClick={share}>
           <IconShareLine aria-hidden="true" />Поделиться
-        </Button>
+        </button>
       </div>}
       {notice && <Toast text={notice} className="test-settings__toast--cta" />}
     </div>

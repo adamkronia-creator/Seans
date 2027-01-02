@@ -25,7 +25,8 @@ def check(page, base, compact=False):
             touch('End')
 
     if compact:
-        page.add_init_script("""localStorage.setItem('seans-theme','night')""")
+        page.add_init_script("""localStorage.setItem('seans-bg-default-2','1');
+            localStorage.setItem('seans-bg-color','white');localStorage.setItem('seans-theme','night')""")
     page.goto(base)
     top = page.locator('.screen[data-layer=top]')
     listing = top.locator('.swipe-pager__page:not([inert]) > .messages__list')
@@ -139,7 +140,7 @@ def check(page, base, compact=False):
     expect(row).to_have_css('height', opened)
     if compact:
         expect(page.locator('html')).to_have_attribute('data-ink', 'light')
-        expect(page.locator('html')).to_have_attribute('data-bg', '1')
+        expect(page.locator('html')).to_have_attribute('data-bg', 'white')
         # На высоком экране все чаты помещаются без прокрутки.
         assert listing.evaluate('el => el.scrollHeight === el.clientHeight')
         drag(-110)
@@ -237,7 +238,7 @@ def check_story_contact(browser, base):
     page.get_by_text('Изменить контакт', exact=True).first.click()
     page.get_by_placeholder('Имя и фамилия').fill('Контакт Аудит')
     page.get_by_role('button', name='Сохранить', exact=True).last.click()
-    expect(top.get_by_role('heading', name='Контакт Аудит', exact=True)).to_be_visible()
+    expect(top.get_by_text('Контакт Аудит', exact=True).first).to_be_visible()
     page.goto(base)
     page.reload()
     top.get_by_role('button', name='Истории', exact=True).click()

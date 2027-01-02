@@ -43,6 +43,7 @@ def check_row_alignment(rows):
 def check_list_sizes(page, base, theme):
     page.set_viewport_size(dict(width=320, height=720))
     page.add_init_script(f"""
+        localStorage.setItem('seans-bg-color', 'white');
         localStorage.setItem('seans-theme', '{theme}');
         for (const section of ['tests', 'tasks'])
             localStorage.setItem('seans-settings-' + section, JSON.stringify({{layout: 'list'}}));
@@ -66,22 +67,10 @@ def check_list_sizes(page, base, theme):
     first = screen.locator('.messages__rows .chat-item').first
     reference = check_row(first, 56, 16, 14)
     assert screen.evaluate("""screen => {
-        // Обои видны между строками. Шапка и панель используют цвета своей темы.
-        const layer = (selector, pseudo) => getComputedStyle(screen.querySelector(selector), pseudo);
-        const probe = document.createElement('span');
-        screen.append(probe);
-        const color = token => {
-            probe.style.backgroundColor = 'var(--' + token + ')';
-            return getComputedStyle(probe).backgroundColor;
-        };
-        const header = layer('.chats-header__top', '::before');
-        const panel = layer('.tabbar', '::before');
-        const valid = layer('.messages__list').backgroundColor === 'rgba(0, 0, 0, 0)' &&
-            layer('.messages', '::before').backgroundImage.includes('url(') &&
-            header.display !== 'none' && header.backgroundColor === color('glass-fill-header') &&
-            panel.display !== 'none' && panel.backgroundColor === color('bg-bar');
-        probe.remove();
-        return valid;
+        const color = (selector, pseudo) => getComputedStyle(screen.querySelector(selector), pseudo).backgroundColor;
+        const background = color('.messages__list');
+        return color('.chats-header', '::before') === background &&
+            color('.tabbar', '::before') === background;
     }""")
     page.set_viewport_size(dict(width=390, height=720))
     page.evaluate('document.fonts.ready')
@@ -168,25 +157,24 @@ def check_list_sizes(page, base, theme):
     page.close()
 
 
-def check_capsule(filters):
-    # Заливка без обводки занимает 40 px, область нажатия остаётся 48 px.
-    expect(filters).to_have_css('background-image', 'none')
-    expect(filters).to_have_css('box-shadow', 'none')
+def check_capsule(filters, theme):
+    # Контур идёт по видимой заливке, а не по внешнему краю области касания.
+    edge = 'rgba(255, 255, 255, 0.05)' if theme == 'night' else 'rgba(0, 0, 0, 0.04)'
     expect(filters).to_have_css('outline-style', 'none')
     expect(filters.locator('.chip').first).to_be_visible()
-    assert filters.evaluate("""row => {
+    assert filters.evaluate("""(row, edge) => {
         const box = row.getBoundingClientRect();
         const chip = row.querySelector('.chip').getBoundingClientRect();
         const style = getComputedStyle(row);
         const fill = parseFloat(style.maskSize);
         const dialogs = row.closest('.messages--dialogs');
         if (dialogs) {
-            const frame = getComputedStyle(row.closest('.section-tabs'), '::before');
-            if (frame.boxShadow !== 'none' || frame.height !== '40px' || fill !== 32) return false;
-        } else if (fill !== 40) return false;
+            const frame = getComputedStyle(row.closest('.chats-header'), '::after');
+            if (!frame.boxShadow.includes(edge) || frame.height !== '40px' || fill !== 32) return false;
+        } else if (!style.backgroundImage.includes(edge) || fill !== 40) return false;
         return box.height === 48 && chip.height === 32 && chip.left - box.left === 4 &&
             chip.top - box.top === 8 && box.bottom - chip.bottom === 8;
-    }""")
+    }""", edge)
 
 
 def check_actions(screen, scroller):
@@ -216,8 +204,8 @@ def check_wallpaper(page, base, theme):
     page.set_viewport_size(dict(width=375, height=800))
     for route in ['', 'tests/']:
         page.goto(base + route)
-        expect(page.locator('html')).to_have_attribute('data-bg', '1')
-        check_capsule(page.locator('.screen[data-layer=top] .screen-header__chips').first)
+        expect(page.locator('html')).not_to_have_attribute('data-bg', 'white')
+        check_capsule(page.locator('.screen[data-layer=top] .screen-header__chips').first, theme)
     screen = page.locator('.screen[data-layer=top]')
     page.goto(base + 'new/group/info')
     expect(screen.locator('.tabbar__create')).to_have_attribute('aria-label', 'Создать')
@@ -230,6 +218,7 @@ def check_wallpaper(page, base, theme):
 
 def check(page, base, theme):
     page.add_init_script(f"""
+        localStorage.setItem('seans-bg-color', 'white');
         localStorage.setItem('seans-theme', '{theme}');
     """)
     page.goto(base)
@@ -313,7 +302,7 @@ def check(page, base, theme):
         expect(title).to_have_css('font-size', '18px')
         expect(title).to_have_css('line-height', '24px')
         expect(filters.locator('button').first).to_have_css('font-size', '14px')
-        check_capsule(filters)
+        check_capsule(filters, theme)
         for width, bottom in [(320, '0px'), (360, '0'), (375, '0px'), (390, '34px')]:
             page.set_viewport_size(dict(width=width, height=720))
             page.evaluate("v => document.documentElement.style.setProperty('--safe-bottom', v)", bottom)
@@ -326,7 +315,7 @@ def check(page, base, theme):
 
         screen.locator('.list-search input').first.click()
         expect(screen.locator('.chats-header h1')).to_have_text('Поиск')
-        check_capsule(screen.locator('.hub-tabs'))
+        check_capsule(screen.locator('.hub-tabs'), theme)
         screen.locator('.search-field__back').click()
 
     page.set_viewport_size(dict(width=320, height=720))

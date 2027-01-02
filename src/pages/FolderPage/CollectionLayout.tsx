@@ -1,8 +1,7 @@
-import { BackButton } from '../../components/Controls/Button';
-import { NavigationRow } from '../../components/ScreenHeader/ScreenHeader';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { reducedMotion } from '../../utils/swipe';
-import { Illustration } from '../../components/EmptyState/Illustration';
+import ArrowLeft from '../../assets/icons/solar/arrow-left.svg?react';
+import { Illustration } from '../../components/EmptyState/ChatEmpty';
 import { TestWallpaper } from '../../components/TestSettings/TestWallpaper';
 import { FormPanel } from '../../components/TestSettings/FormPanel';
 import '../../components/TestSettings/TaskHeader.css';
@@ -22,10 +21,13 @@ export function CollectionHeader({ title }: { title: string }) {
     <>
       <TestWallpaper />
       <header className="collection-header task-pass-header">
-        <NavigationRow as="div" className="task-pass-header__row">
-          <BackButton className="task-pass-header__action task-header-disc task-header-disc--start" onClick={() => goBack('/')} />
+        <div className="nav-row task-pass-header__row">
+          <button type="button" className="task-pass-header__action task-header-disc task-header-disc--start"
+            aria-label="Назад" onClick={() => goBack('/')}>
+            <ArrowLeft aria-hidden="true" />
+          </button>
           <h1 className="task-pass-header__title">{title}</h1>
-        </NavigationRow>
+        </div>
       </header>
     </>
   );

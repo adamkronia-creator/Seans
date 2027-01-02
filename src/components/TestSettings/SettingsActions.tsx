@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { useRef } from 'react';
 import { useTabAction } from '../TabBar/useTabAction';
 import Left from '../../assets/icons/solar/arrow-left.svg?react';
@@ -19,17 +18,17 @@ export function SettingsActions({ open, disabled, hasBlank = true }: SettingsAct
 
   return (
     <div ref={row} className="test-settings__cta settings-actions">
-      <Button aria-haspopup="dialog" disabled={disabled || !hasBlank} onClick={() => open('preview')}>
+      <button type="button" aria-haspopup="dialog" disabled={disabled || !hasBlank} onClick={() => open('preview')}>
         <IconEye aria-hidden="true" />
         Просмотр
-      </Button>
-      <Button aria-haspopup="dialog" disabled={!hasBlank} onClick={() => open('download')}>
+      </button>
+      <button type="button" aria-haspopup="dialog" disabled={!hasBlank} onClick={() => open('download')}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6 8V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3M6 17H5a3 3 0 0 1-3-3v-3a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-1M17 11h1" />
           <rect x="6" y="14" width="12" height="7" rx="2" />
         </svg>
         Печать
-      </Button>
+      </button>
     </div>
   );
 }
@@ -62,11 +61,11 @@ export function StepButtons({ label, onNext, onBack, disabled, last, ariaLabel, 
   useExitAnimation(row, 'parent');
   return (
     <div className={floating ? 'settings-actions settings-actions--floating' : 'settings-actions'} ref={row}>
-      <Button onClick={onBack}><Left aria-hidden="true" />Назад</Button>
-      <Button onClick={onNext} disabled={disabled} data-step-next="" aria-label={ariaLabel}>
+      <button type="button" onClick={onBack}><Left aria-hidden="true" />Назад</button>
+      <button type="button" onClick={onNext} disabled={disabled} data-step-next="" aria-label={ariaLabel}>
         <span key={label} className="step-action-label">{label}</span>
         {!last && <Right aria-hidden="true" />}
-      </Button>
+      </button>
     </div>
   );
 }

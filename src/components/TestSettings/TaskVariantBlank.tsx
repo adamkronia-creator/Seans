@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { IconCaseEdit, IconPlus } from '../icons';
 import IconTitle from '../../assets/icons/solar/document-text.svg?react';
@@ -49,7 +48,7 @@ function EditablePanel({ title, renderPanel, onEdit, onSelect, tools, selected, 
   const action = (
     <div className="task-variant__controls" style={{ '--variant-control-count': selected ? 4 : undefined } as CSSProperties}>
       <div className={`task-variant__control-layer task-variant__pencil${selected ? '' : ' task-variant__control-layer--visible'}`} aria-hidden={selected || undefined}>
-        <Button className="case-card__edit" aria-label={`Редактировать: ${title}`}
+        <button type="button" className="case-card__edit" aria-label={`Редактировать: ${title}`}
           tabIndex={selected ? -1 : undefined} aria-keyshortcuts="Shift+F10" onClick={onEdit}
           onKeyDown={(event) => {
             if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
@@ -58,7 +57,7 @@ function EditablePanel({ title, renderPanel, onEdit, onSelect, tools, selected, 
             }
           }}>
           <IconCaseEdit aria-hidden="true" />
-        </Button>
+        </button>
       </div>
       <div className={`task-variant__control-layer task-variant__tools${selected ? ' task-variant__control-layer--visible' : ''}`}
         role="group" aria-label={`Действия блока «${title}»`} aria-hidden={!selected || undefined}>
@@ -225,10 +224,10 @@ export function TaskVariantBlank({ draft, data, form, options, commit, settings 
         onSelect={() => setSelected(active ? undefined : target)} selected={active}
         tools={
           <>
-            <Button className="composer__emoji" tabIndex={tabIndex} aria-label="Поместить выше" disabled={index <= 0} onClick={() => runCommand(target, 'up')}><IconUp aria-hidden="true" /></Button>
-            <Button className="composer__emoji" tabIndex={tabIndex} aria-label="Поместить ниже" disabled={index >= count - 1} onClick={() => runCommand(target, 'down')}><IconDown aria-hidden="true" /></Button>
-            <Button className="composer__emoji" tabIndex={tabIndex} aria-label="Скопировать блок" onClick={() => runCommand(target, 'copy')}><IconCopy aria-hidden="true" /></Button>
-            <Button className="composer__emoji" tabIndex={tabIndex} aria-label="Удалить блок" disabled={count <= 1} onClick={() => runCommand(target, 'remove')}><IconTrash aria-hidden="true" /></Button>
+            <button type="button" className="composer__emoji" tabIndex={tabIndex} aria-label="Поместить выше" disabled={index <= 0} onClick={() => runCommand(target, 'up')}><IconUp aria-hidden="true" /></button>
+            <button type="button" className="composer__emoji" tabIndex={tabIndex} aria-label="Поместить ниже" disabled={index >= count - 1} onClick={() => runCommand(target, 'down')}><IconDown aria-hidden="true" /></button>
+            <button type="button" className="composer__emoji" tabIndex={tabIndex} aria-label="Скопировать блок" onClick={() => runCommand(target, 'copy')}><IconCopy aria-hidden="true" /></button>
+            <button type="button" className="composer__emoji" tabIndex={tabIndex} aria-label="Удалить блок" disabled={count <= 1} onClick={() => runCommand(target, 'remove')}><IconTrash aria-hidden="true" /></button>
           </>
         } />
     );
@@ -298,7 +297,7 @@ export function TaskVariantBlank({ draft, data, form, options, commit, settings 
       </TaskVariantMotionList>
       <div className="task-variant__add" role="group" aria-label="Добавить блок">
         {NEW_BLOCKS.map((type) => (
-          <Button key={type.kind} onClick={() => addBlock(type)}><IconPlus aria-hidden="true" />{type.label}</Button>
+          <button key={type.kind} type="button" onClick={() => addBlock(type)}><IconPlus aria-hidden="true" />{type.label}</button>
         ))}
       </div>
     </>

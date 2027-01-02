@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { useLayer } from '../../utils/layer';
+import { isWhiteBackground } from '../../utils/appearance';
 import { TestWallpaper } from '../TestSettings/TestWallpaper';
 import './Skeleton.css';
 
@@ -23,12 +24,13 @@ function SettingsSkeleton({ material }: { material: Material }) {
         <Skeleton width="32%" />
         <Skeleton width={24} height={24} radius={12} />
       </div>
+      <Skeleton className="settings-skeleton__tabs" height="var(--size-touch)" />
       <div className="skeleton-screen__body">
         {panels.map((count, i) => {
           if (!count) return null;
           const choices = material.kind === 'test' ? i !== 1 : i === 3;
           return (
-            <div className="skeleton-card" key={i} data-choices={choices || undefined} data-completion={i === panels.length - 1 || undefined}
+            <div className="skeleton-card" key={i} data-choices={choices || undefined}
               data-diary={(material.kind === 'task' && material.diary && i === 0) || undefined}>
               <div><Skeleton width="42%" /></div>
               {Array.from({ length: count }, (_, j) => choices
@@ -58,7 +60,7 @@ export function ScreenSkeleton({ settings = false, material }: { settings?: bool
     return () => setAction?.(undefined);
   }, [setAction, settings]);
 
-  if (settings && material) return <SettingsSkeleton material={material} />;
+  if (settings && material && isWhiteBackground()) return <SettingsSkeleton material={material} />;
 
   return (
     <div className={settings ? 'skeleton-screen skeleton-screen--settings' : 'skeleton-screen'} role="status" aria-label="Загрузка">

@@ -1,11 +1,10 @@
-import { Button } from '../../components/Controls/Button';
-import { InviteActions } from '../../components/GroupUi/InviteActions';
 import { useRef, useState } from 'react';
 import { ActionSheet, Card, CheckMark, Empty, Field, Hint, PersonAvatar, PersonRow, PhotoField, RadioDot, Row, SubPage, SwitchRow } from '../../components/GroupUi/GroupUi';
 import {
   IconCheckMark,
   IconCloseLine,
   IconDotsV,
+  IconShareLine,
   IconGlobal,
   IconHistory,
   IconKey,
@@ -20,6 +19,7 @@ import {
   IconUsersGroup,
 } from '../../components/GroupUi/GroupIcons';
 import IconComment from '../../assets/icons/solar/chat-round-dots.svg?react';
+import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
 import { LeaveSheet } from '../../components/GroupUi/GroupSheets';
 import { targetOfLink, useLinkTools } from '../../components/GroupUi/LinkTools';
 import { Badge } from '../../components/Badge/Badge';
@@ -306,11 +306,20 @@ export function GroupTypePage({ chatId }: { chatId: string }) {
             <div className="gu-invite">
               <div className="gu-invite__box">
                 <span className="gu-invite__url">{shortUrl(targetOfLink(primary).url)}</span>
-                <Button variant="icon" className="gu-invite__more" aria-label="Сбросить ссылку" onClick={tools.requestReset}>
+                <button type="button" className="gu-invite__more" aria-label="Сбросить ссылку" onClick={tools.requestReset}>
                   <IconDotsV />
-                </Button>
+                </button>
               </div>
-              <InviteActions onCopy={() => tools.copy(targetOfLink(primary).url)} onShare={() => tools.share(targetOfLink(primary))} />
+              <div className="gu-invite__btns">
+                <button type="button" className="gu-invite__btn" onClick={() => tools.copy(targetOfLink(primary).url)}>
+                  <CopyIcon />
+                  Скопировать
+                </button>
+                <button type="button" className="gu-invite__btn" onClick={() => tools.share(targetOfLink(primary))}>
+                  <IconShareLine />
+                  Поделиться
+                </button>
+              </div>
             </div>
           </Card>
         )
@@ -507,7 +516,8 @@ export function GroupRequestsPage({ chatId }: { chatId: string }) {
                 note={noteOf(r)}
                 end={
                   <span className="gu-ibtns">
-                    <Button
+                    <button
+                      type="button"
                       className="gu-ibtn gu-ibtn--no"
                       aria-label={`Отклонить: ${nameOf(r.contactId)}`}
                       onClick={() => {
@@ -516,8 +526,9 @@ export function GroupRequestsPage({ chatId }: { chatId: string }) {
                       }}
                     >
                       <IconCloseLine />
-                    </Button>
-                    <Button
+                    </button>
+                    <button
+                      type="button"
                       className="gu-ibtn gu-ibtn--ok"
                       aria-label={`Принять: ${nameOf(r.contactId)}`}
                       onClick={() => {
@@ -526,7 +537,7 @@ export function GroupRequestsPage({ chatId }: { chatId: string }) {
                       }}
                     >
                       <IconCheckMark />
-                    </Button>
+                    </button>
                   </span>
                 }
               />

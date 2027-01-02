@@ -125,7 +125,7 @@
     .composer__emoji,
     .viewer__action,
     .sheet__icon,
-    .tone-swatch,
+    .sheet__tone,
     .chats-header__action,
     .fs-rec__add
   ) {
@@ -156,14 +156,14 @@
 
 /* Одинаковая обратная связь у строк, открывающих следующий экран. */
 @media (prefers-reduced-motion: no-preference) {
-  :root {
+  :root[data-bg='white'] {
     :is(.gu-row__chevron, .material-chevron, .ts-row__chevron) {
       transition: translate var(--dur-quick) var(--ease-ios);
     }
     button:is([data-pressed], :focus-visible) :is(.gu-row__chevron, .material-chevron, .ts-row__chevron) {
       translate: var(--space-1) 0;
     }
-    :is(.gu-row__icon, .ts-row__icon, .material-icon) {
+    :is(.gu-row__icon, .ts-row__icon, .nc-icon, .material-icon) {
       transition: scale var(--dur-quick) var(--ease-ios), filter var(--dur-base) ease;
     }
     button[data-pressed] > :is(.gu-row__icon, .ts-row__icon, .material-icon) {

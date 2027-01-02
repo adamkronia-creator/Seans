@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { isWhiteBackground } from '../../utils/appearance';
 import { reducedMotion } from '../../utils/swipe';
 import './DocumentMotion.css';
 
@@ -23,7 +24,7 @@ export function usePanelMotion<T extends HTMLElement>(
   useLayoutEffect(() => {
     const host = ref.current;
     const page = host?.closest<HTMLElement>(scroller);
-    if (!host || !page || !enabled || reducedMotion() || !window.IntersectionObserver) return;
+    if (!host || !page || !enabled || !isWhiteBackground() || reducedMotion() || !window.IntersectionObserver) return;
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
@@ -72,7 +73,7 @@ export function moveToPanel(page: HTMLElement, target: HTMLElement, align: Scrol
     page.scrollTop = to;
     return;
   }
-  // Перейти к разделу можно, пока раскрываются параметры дневника или поле сообщения.
+  // Чипс можно нажать, пока раскрываются параметры дневника или поле сообщения.
   // Их высота ещё меняется, поэтому следим за положением раздела до конца раскрытия.
   const section = target.hasAttribute('data-feed-part');
   const resizing = section && !anchor ? Array.from(page.querySelectorAll('.collapse')).flatMap(el => el.getAnimations()) : [];

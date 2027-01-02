@@ -1,4 +1,3 @@
-import { Button } from '../../components/Controls/Button';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MediaTabs, useMediaChips } from '../../components/Profile/PhotoTabs';
@@ -9,7 +8,7 @@ import { SwipePager } from '../../components/SwipePager/SwipePager';
 import { STORY_BACKGROUNDS, type Story, type StoryAuthor } from '../../data/stories';
 import type { SharedFile, SharedLink, SharedMedia } from '../../data/contactShared';
 import { CopyIcon } from '../../components/CopyIcon/CopyIcon';
-import { IconFile, IconLink } from './ContactIcons';
+import { IconFile, IconImage, IconLink, IconStory } from './ContactIcons';
 
 const TABS = ['Истории', 'Медиа', 'Файлы', 'Ссылки'] as const;
 type Tab = (typeof TABS)[number];
@@ -32,7 +31,7 @@ interface Props {
 /** Общие материалы собеседника на вкладках в стиле галереи. */
 export function ContactTabs({ author, root, stories, media, files, links, onCopy, whose = 'собеседника', compactTabs }: Props) {
   const [tab, setTab] = useState<Tab>('Истории');
-  const { chipRow, onPosition } = useMediaChips();
+  const { chipRow, onPosition } = useMediaChips(compactTabs);
   const [viewing, setViewing] = useState<{ at: number; x: number; y: number } | null>(null);
   const tabs = [
     { id: 'Истории', label: 'Истории', count: stories.length, Icon: IconStories },
@@ -59,7 +58,8 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                     <ul className="ct__tiles">
                       {stories.map((s, i) => (
                         <li key={s.id}>
-                          <Button
+                          <button
+                            type="button"
                             className="ct__story"
                             aria-label={`История: ${s.text}`}
                             style={{ background: STORY_BACKGROUNDS[s.bg % STORY_BACKGROUNDS.length] }}
@@ -72,12 +72,12 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                           >
                             <span className="ct__story-text">{s.text}</span>
                             <span className="ct__story-ago">{s.ago}</span>
-                          </Button>
+                          </button>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState scene="stories" title="Историй нет" text={`Здесь появятся истории ${whose}.`} />
+                    <EmptyState scene="stories" icon={<IconStory />} title="Историй нет" text={`Здесь появятся истории ${whose}.`} />
                   ))}
 
                 {name === 'Медиа' &&
@@ -90,7 +90,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState scene="media" title="Медиа нет" text="Фото и видео из переписки появятся здесь." />
+                    <EmptyState scene="media" icon={<IconImage />} title="Медиа нет" text="Фото и видео из переписки появятся здесь." />
                   ))}
 
                 {name === 'Файлы' &&
@@ -111,7 +111,7 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState scene="files" title="Файлов нет" text="Документы из переписки появятся здесь." />
+                    <EmptyState scene="files" icon={<IconFile />} title="Файлов нет" text="Документы из переписки появятся здесь." />
                   ))}
 
                 {name === 'Ссылки' &&
@@ -128,18 +128,19 @@ export function ContactTabs({ author, root, stories, media, files, links, onCopy
                               <span className="ct__item-url">{l.host}</span>
                             </span>
                           </a>
-                          <Button
+                          <button
+                            type="button"
                             className="ct__item-copy"
                             aria-label={`Скопировать ссылку: ${l.host}`}
                             onClick={() => onCopy(l.url, 'Ссылка скопирована')}
                           >
                             <CopyIcon />
-                          </Button>
+                          </button>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <EmptyState scene="links" title="Ссылок нет" text="Ссылки из переписки появятся здесь." />
+                    <EmptyState scene="links" icon={<IconLink />} title="Ссылок нет" text="Ссылки из переписки появятся здесь." />
                   ))}
             </div>
           ),

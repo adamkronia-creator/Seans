@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { useId, useState } from 'react';
 import { addAlbum, addToAlbum, renameAlbum, setAlbumPhotos, useProfile } from '../../data/profile';
 import { AutoTextarea } from '../EditSheet/AutoTextarea';
@@ -70,9 +69,9 @@ export function CollectionNameSheet({ title, initial = '', editing, onClose, onS
         />
       </section>
       {onDelete && (
-        <Button className="sheet__card pf-remove" onClick={onDelete}>
+        <button type="button" className="sheet__card pf-remove" onClick={onDelete}>
           {deleteLabel}
-        </Button>
+        </button>
       )}
     </Frame>
   );
@@ -100,14 +99,14 @@ export function AlbumPhotosSheet({ albumId, onClose }: { albumId: string; onClos
               const on = picked.includes(photo.id);
               return (
                 <li key={photo.id}>
-                  <Button className={`pf-tile${on ? ' pf-tile--on' : ''}`} aria-label={`Фото ${i + 1}`} aria-pressed={on} onClick={() => toggle(photo.id)}>
+                  <button type="button" className={`pf-tile${on ? ' pf-tile--on' : ''}`} aria-label={`Фото ${i + 1}`} aria-pressed={on} onClick={() => toggle(photo.id)}>
                     {thumbs[photo.id] && <img src={thumbs[photo.id]} alt="" />}
                     {on && (
                       <span className="pf-check">
                         <IconCheck />
                       </span>
                     )}
-                  </Button>
+                  </button>
                 </li>
               );
             })}
@@ -139,10 +138,10 @@ export function AlbumMoveSheet({ ids, onClose, onDone }: { ids: string[]; onClos
           <ul>
             {albums.map((a) => (
               <li key={a.id}>
-                <Button className="pf-album" onClick={() => put(a.id, a.name)}>
+                <button type="button" className="pf-album" onClick={() => put(a.id, a.name)}>
                   <span className="pf-album__name">{a.name}</span>
                   <span className="pf-album__count">{a.photoIds.length}</span>
-                </Button>
+                </button>
               </li>
             ))}
           </ul>

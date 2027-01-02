@@ -12,6 +12,10 @@
   font: var(--type-body);
 }
 
+:root[data-ink='light'] .prefs {
+  --prefs-page: var(--bg-canvas);
+}
+
 .prefs-header {
   display: grid;
   grid-template-columns: var(--size-touch) minmax(0, 1fr) var(--size-touch);
@@ -159,7 +163,32 @@
 }
 
 .prefs-slider button:last-child { font-size: var(--font-size-figure); }
-.prefs-slider input { flex: 1; touch-action: pan-y; }
+.prefs-slider input {
+  flex: 1;
+  min-width: 0;
+  height: var(--size-touch);
+  margin: 0;
+  cursor: pointer;
+  appearance: none;
+  background: linear-gradient(to right, var(--text-link) var(--progress), var(--border-subtle) var(--progress)) center / 100% var(--space-1) no-repeat;
+  touch-action: pan-y;
+}
+
+.prefs-slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--size-icon);
+  height: var(--size-icon);
+  border-radius: 50%;
+  background: var(--text-link);
+}
+
+.prefs-slider input::-moz-range-thumb {
+  width: var(--size-icon);
+  height: var(--size-icon);
+  border: none;
+  border-radius: 50%;
+  background: var(--text-link);
+}
 
 .prefs .theme-picker {
   --sheet-tile: var(--bg-subtle);

@@ -1,10 +1,11 @@
 import type { LibraryItem } from '../data/library';
+import { isWhiteBackground } from './appearance';
 
 // Vite подставляет URL. Браузер загружает только показанные иллюстрации.
 const art = import.meta.glob<string>('../assets/light/{covers,squares,avatars}/*.webp', { eager: true, import: 'default' });
 
 function lightArt(item: LibraryItem, format: 'covers' | 'squares' | 'avatars') {
-
+  if (!isWhiteBackground()) return;
   const id = item.variantBaseId ?? item.id;
   return art[`../assets/light/${format}/${id}.webp`];
 }

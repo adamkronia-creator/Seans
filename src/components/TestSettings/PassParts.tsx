@@ -1,8 +1,8 @@
-import { Button } from '../Controls/Button';
 import Check from '../../assets/icons/solar/check.svg?react';
 import { reducedMotion } from '../../utils/swipe';
 import { useLayoutEffect, useRef } from 'react';
-import { entriesOf, type EntriesField, type TaskFormOptions, type TaskSection, type TaskValues } from '../../data/taskValues';
+import { entriesOf, plural, type EntriesField, type TaskFormOptions, type TaskSection, type TaskValues } from '../../data/taskValues';
+import IconSteps from '../../assets/icons/solar/list-ordered.svg?react';
 import { TestHeader } from './TestHeader';
 import IconBackStep from '../../assets/icons/solar/alt-arrow-left.svg?react';
 import IconNextStep from '../../assets/icons/solar/alt-arrow-right.svg?react';
@@ -20,15 +20,54 @@ export function FillMeter({ label = 'Заполнено', done, total, onReset }
           {label}: {done} из {total}
         </span>
         {onReset && (
-          <Button className="test-pass__reset" onClick={onReset}>
+          <button type="button" className="test-pass__reset" onClick={onReset}>
             Сбросить
-          </Button>
+          </button>
         )}
       </div>
       <div className="test-pass__bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
         <span style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
       </div>
     </>
+  );
+}
+
+/**
+ * Полоса шагов под шапкой задания: «Шаг 2 из 5» и сегменты по числу шагов (пройденные бледнее, текущий яркий).
+ */
+export function PassStrip({ at: step, total, onSteps }: { at: number; total: number; onSteps?: () => void }) {
+  // Шага, которого уже нет (запись убрали), в счётчике не бывает: номер всегда в пределах полосы
+  const at = Math.min(Math.max(step, 0), total);
+  const intro = at === 0;
+  return (
+    <div className="pass-strip">
+      <div className="pass-strip__row">
+        <span className="pass-strip__step">{intro ? REGULATION_TITLE : `Шаг ${at} из ${total}`}</span>
+        {onSteps ? (
+          <button type="button" className="pass-strip__steps" onClick={onSteps} aria-haspopup="dialog">
+            <IconSteps aria-hidden="true" />
+            Все шаги
+          </button>
+        ) : (
+          intro && (
+            <span className="pass-strip__count">
+              {total} {plural(total, ['шаг', 'шага', 'шагов'])}
+            </span>
+          )
+        )}
+      </div>
+      <PassProgress at={at} total={total} />
+    </div>
+  );
+}
+
+function PassProgress({ at, total }: { at: number; total: number }) {
+  return (
+    <div className="pass-strip__bar" role="progressbar" aria-label="Шаги задания" aria-valuemin={0} aria-valuemax={total} aria-valuenow={at}>
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={`pass-strip__seg${i + 1 < at ? ' pass-strip__seg--done' : i + 1 === at ? ' pass-strip__seg--now' : ''}`} />
+      ))}
+    </div>
   );
 }
 
@@ -131,7 +170,7 @@ export function TaskStepMenu({ completed, steps, sections, active, stateTitle, o
           const detail = rest.map((part) => stepTitle(part, sections, stateTitle)).join(' · ');
           return (
             <li key={step}>
-              <Button className="sheet__row task-step-menu__button" ref={active === step ? current : undefined}
+              <button type="button" className="sheet__row task-step-menu__button" ref={active === step ? current : undefined}
                 data-done={done || undefined} data-missing={missing || undefined}
                 aria-current={active === step ? 'step' : undefined} onClick={e => select(step, e.currentTarget)}>
                 {active === step && <span className="step-glide" aria-hidden="true" />}
@@ -141,7 +180,7 @@ export function TaskStepMenu({ completed, steps, sections, active, stateTitle, o
                   {stepTitle(main, sections, stateTitle)}
                   {detail && <span className="task-step-menu__detail">{detail}</span>}
                 </span>
-              </Button>
+              </button>
             </li>
           );
         })}
@@ -161,13 +200,13 @@ export function TaskPassButtons({ label, onNext, onBack, disabled, advance = fal
   return (
     <div className={`test-pass__buttons task-pass__buttons${capsule ? ' task-pass__buttons--capsule' : ''}`}>
       {onBack && (
-        <Button className="test-pass__back" onClick={onBack}>
+        <button type="button" className="test-pass__back" onClick={onBack}>
           <IconBackStep aria-hidden="true" />Назад
-        </Button>
+        </button>
       )}
-      <Button className="test-settings__cta-button" disabled={disabled} onClick={onNext}>
+      <button type="button" className="test-settings__cta-button" disabled={disabled} onClick={onNext}>
         <span key={label}>{label}</span>{advance && <IconNextStep aria-hidden="true" />}
-      </Button>
+      </button>
     </div>
   );
 }

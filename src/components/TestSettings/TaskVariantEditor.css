@@ -203,7 +203,7 @@
   gap: var(--space-1);
   min-height: var(--size-touch);
   padding-inline: var(--space-2);
-  border: var(--hairline) solid transparent;
+  border: var(--hairline) solid var(--surface-edge);
   border-radius: var(--radius-pill);
   background: var(--glass-card);
   color: var(--text-link);

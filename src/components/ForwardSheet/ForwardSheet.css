@@ -32,6 +32,10 @@
   height: var(--size-search-h);
 }
 
+.fwd-page .screen-header__chips {
+  display: none;
+}
+
 .fwd-page__bar {
   position: absolute;
   right: 0;

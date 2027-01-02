@@ -1,5 +1,4 @@
-import { readText, writeText, storedFile, saveFile, unreadableHistory } from '../shared/storage/sessionVault';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { linkedResultId } from './resultLinks';
 import type { Chat } from './chats';
 import type { MessageGroup } from './messages';
@@ -7,17 +6,18 @@ import type { MessageGroup } from './messages';
 // Данные прототипа ограничены вкладкой. Отказ хранилища не должен блокировать ввод.
 const prefix = 'seans-dialog-v1:';
 function read<T>(key: string, fallback: T): T {
-  try { return JSON.parse(readText(prefix + key) ?? 'null') ?? fallback; }
+  try { return JSON.parse(sessionStorage.getItem(prefix + key) ?? 'null') ?? fallback; }
   catch { return fallback; }
 }
 function write(key: string, value: unknown, keepPrevious = false) {
   try {
-    writeText(prefix + key, value ? JSON.stringify(value) : null);
+    if (value) sessionStorage.setItem(prefix + key, JSON.stringify(value));
+    else sessionStorage.removeItem(prefix + key);
     return true;
   } catch {
     // У бланков не восстанавливаем старые ответы. Для переписки оставляем
     // последнюю успешную запись до тех пор, пока новая не поместится.
-    if (!keepPrevious && key.startsWith('pass:')) {
+    if (!keepPrevious) {
       try { sessionStorage.removeItem(prefix + key); } catch { /* приватный режим */ }
     }
     return false;
@@ -69,31 +69,10 @@ export function createAttachmentUrl(file: Blob) {
   return url;
 }
 
-const loading = new Set<string>();
-const filesChanged = new Set<() => void>();
-function subscribeFile(change: () => void) {
-  filesChanged.add(change);
-  return () => { filesChanged.delete(change); };
-}
-
-export function useAttachment(url: string) {
-  const local = !url.startsWith('blob:') || localFiles.has(url);
-  const source = useSyncExternalStore(subscribeFile, () => local ? url : restoredFiles.get(url));
-  useEffect(() => {
-    if (source !== undefined || loading.has(url)) return;
-    loading.add(url);
-    const key = 'media:' + url;
-    const finish = (result: string | null) => {
-      loading.delete(url);
-      if (referenced(url)) restoredFiles.set(url, result);
-      else if (result?.startsWith('blob:')) URL.revokeObjectURL(result);
-      filesChanged.forEach(change => change());
-    };
-    const blob = storedFile(prefix + key);
-    if (blob) void blob.then(file => finish(URL.createObjectURL(file)), () => finish(null));
-    else finish(read<string | null>(key, null)); // Старый data: или вкладка без IndexedDB.
-  }, [source, url]);
-  return source;
+export function attachmentSource(url: string) {
+  if (!url.startsWith('blob:') || localFiles.has(url)) return url;
+  if (!restoredFiles.has(url)) restoredFiles.set(url, read<string | null>('media:' + url, null));
+  return restoredFiles.get(url) ?? null;
 }
 
 function referenced(url: string) {
@@ -105,15 +84,6 @@ function referenced(url: string) {
 // квоту sessionStorage (5 МиБ). Вкладка продолжает показывать сам файл.
 const readFailed = Symbol('media');
 function saveAttachment(url: string, file: Blob) {
-  const key = 'media:' + url;
-  void saveFile(prefix + key, file, () => referenced(url)).then(() => {
-    if (pending.delete(key)) saveListeners.forEach(fn => fn());
-  }, () => {
-    if (referenced(url)) saveLegacyAttachment(url, file);
-  });
-}
-
-function saveLegacyAttachment(url: string, file: Blob) {
   const key = 'media:' + url;
   const failed = () => {
     if (!referenced(url)) return;
@@ -144,8 +114,6 @@ function trackAttachments(id: string, groups: MessageGroup[]) {
   before?.forEach(url => {
     if (referenced(url)) return;
     writeDialog('media:' + url, null);
-    const restored = restoredFiles.get(url);
-    if (restored?.startsWith('blob:')) URL.revokeObjectURL(restored);
     restoredFiles.delete(url);
   });
 }
@@ -165,8 +133,9 @@ function subscribeSave(fn: () => void) {
   saveListeners.add(fn);
   return () => saveListeners.delete(fn);
 }
-// Удаляем результат только после сохранения истории без его карточки.
-function afterHistorySaved(id: string, done: () => void) {
+// Для локального диалога не подтверждаем доставку раньше успешной записи.
+// Когда хранилище снова доступно, продолжаем с того же сообщения.
+export function afterHistorySaved(id: string, done: () => void) {
   const key = 'history:' + id;
   if (!pending.has(key)) return done();
   const unsubscribe = subscribeSave(() => {
@@ -214,7 +183,6 @@ export function useDraft(id: string) {
 type Session = { chats: Chat[]; nextId: number; date: string };
 export const session = read<Session | null>('index', null);
 export function savedHistory(id: string) {
-  if (unreadableHistory(id)) return [];
   const history = read<MessageGroup[] | null>('history:' + id, null);
   if (history && !attachments.has(id)) trackAttachments(id, history);
   return history;
@@ -236,23 +204,8 @@ export function savedResults<T extends { id: string }>(chatId: string, kind: 'te
 }
 
 const removedResults = new Set<(id: string) => void>();
-
-/** У тестов и заданий независимые подписчики, но общий источник удаления карточек. */
-export function resultEvents<T extends { id: string }>(readResults: () => T[], replace: (items: T[]) => void) {
-  const listeners = new Set<() => void>();
-  const emit = () => listeners.forEach(listener => listener());
-  const subscribe = (listener: () => void) => {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  };
-  removedResults.add(id => {
-    const current = readResults();
-    const next = current.filter(item => item.id !== id);
-    if (next.length === current.length) return;
-    replace(next);
-    emit();
-  });
-  return { emit, subscribe };
+export function onResultRemoved(listener: (id: string) => void) {
+  removedResults.add(listener);
 }
 
 export function forgetDialogResult(chatId: string, href?: string) {
@@ -291,7 +244,7 @@ export function persistDialogs(chats: Chat[], histories: Record<string, MessageG
   }
   for (const chat of chats) {
     const groups = histories[chat.id];
-    if (chat.kind || !groups || unreadableHistory(chat.id) || previous.get(chat.id) === groups) continue;
+    if (chat.kind || !groups || previous.get(chat.id) === groups) continue;
     previous.set(chat.id, groups);
     writeDialog('history:' + chat.id, groups);
     trackAttachments(chat.id, groups);

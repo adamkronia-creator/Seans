@@ -1,4 +1,3 @@
-import { Button } from '../Controls/Button';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { IconTestChevronDown } from '../icons';
 import { RowIcon } from '../RowIcon/RowIcon';
@@ -6,25 +5,34 @@ import { RowIcon } from '../RowIcon/RowIcon';
 const CHOICE_CONFIRM_MS = 420;
 type ChoiceIcon = 'limit' | 'period' | 'form';
 
-function Row({ Icon, choice, label, children }: {
+function Row({ Icon, choice, label, hint, children }: {
   Icon: ChoiceIcon;
   choice: string;
   label: string;
+  hint?: string;
   children: ReactNode;
 }) {
   return (
     <li className="ts-row">
       <RowIcon name={Icon} className="ts-row__icon" value={choice} />
-      <span className="ts-row__label">{label}</span>
+      {hint ? (
+        <span className="ts-row__text">
+          <span className="ts-row__label">{label}</span>
+          <span className="ts-row__hint">{hint}</span>
+        </span>
+      ) : (
+        <span className="ts-row__label">{label}</span>
+      )}
       {children}
     </li>
   );
 }
 
-export function SettingChoice<T extends string>({ Icon, label, value, options, disabled, active, onChange, checkmark }: {
+export function SettingChoice<T extends string>({ Icon, label, hint, value, options, disabled, active, onChange, checkmark }: {
   checkmark?: boolean;
   Icon: ChoiceIcon;
   label: string;
+  hint?: string;
   value: T;
   options: { value: T; label: string }[];
   disabled: boolean;
@@ -103,12 +111,12 @@ export function SettingChoice<T extends string>({ Icon, label, value, options, d
   }, [active]);
 
   if (options.length < 2) {
-    return <Row Icon={Icon} choice={value} label={label}><span className="ts-row__value">{selected}</span></Row>;
+    return <Row Icon={Icon} choice={value} label={label} hint={hint}><span className="ts-row__value">{selected}</span></Row>;
   }
 
   if (typeof HTMLElement.prototype.showPopover !== 'function') {
     return (
-      <Row Icon={Icon} choice={value} label={label}>
+      <Row Icon={Icon} choice={value} label={label} hint={hint}>
         <select className="ts-select ts-select--settings" aria-label={label} disabled={disabled} value={value} onChange={(event) => {
           const option = options.find((option) => option.value === event.currentTarget.value);
           if (option) onChange(option.value);
@@ -120,9 +128,10 @@ export function SettingChoice<T extends string>({ Icon, label, value, options, d
   }
 
   return (
-    <Row Icon={Icon} choice={value} label={label}>
-      <Button
+    <Row Icon={Icon} choice={value} label={label} hint={hint}>
+      <button
         ref={trigger}
+        type="button"
         className="ts-select ts-select--settings"
         aria-label={`${label}: ${selected}`}
         aria-controls={menuId}
@@ -132,11 +141,12 @@ export function SettingChoice<T extends string>({ Icon, label, value, options, d
       >
         <span className="ts-select__value">{selected}</span>
         <IconTestChevronDown className="ts-select__chevron" aria-hidden="true" />
-      </Button>
+      </button>
       <div ref={menuRef} id={menuId} className="blank-answers ts-choice-menu" data-checkmark={checkmark || undefined} role="group" aria-label={label} {...{ popover: 'auto' }}>
         {options.map((option) => (
-          <Button
+          <button
             key={option.value}
+            type="button"
             className="blank-answer"
             aria-pressed={option.value === value}
             onClick={() => {
@@ -149,7 +159,7 @@ export function SettingChoice<T extends string>({ Icon, label, value, options, d
             }}
           >
             {option.label}
-          </Button>
+          </button>
         ))}
       </div>
     </Row>

@@ -1,6 +1,3 @@
-import { FileInput } from '../Controls/FileInput';
-import { Slider } from '../Controls/Slider';
-import { Button } from '../Controls/Button';
 import { useRef, useState } from 'react';
 import { ThemePicker } from './ThemePicker';
 import './BackgroundControls.css';
@@ -8,15 +5,18 @@ import '../AttachSheet/AttachSheet.css';
 import { addToNamedAlbum } from '../../data/profile';
 import { uploadPhotos } from '../Profile/upload';
 import dawn from '../../assets/bg-default.webp';
+import { IconSheetPalette } from '../icons';
 import IconBlur from '../../assets/icons/solar/radial-blur.svg?react';
 import { IconCamera, IconCheck } from '../Profile/ProfileIcons';
 import {
   currentBackgroundId,
   getBackgrounds,
   getBlur,
+  isWhiteBackground,
   removeBackground,
   resetBackground,
   selectBackground,
+  selectWhiteBackground,
   setBackgroundFromFile,
   setBlur,
 } from '../../utils/appearance';
@@ -30,19 +30,21 @@ export function BackgroundControls() {
   const refresh = () => setTick((n) => n + 1);
   const list = getBackgrounds();
   const selected = currentBackgroundId();
-  const defaultSelected = selected === null;
+  const white = isWhiteBackground();
+  const defaultSelected = selected === null && !white;
   return (
     <>
       <ThemePicker />
       <div className="at-card">
         <ul className="at-photos">
           <li>
-            <Button className="at-photo at-photo--camera" aria-label="Загрузить фон" onClick={() => file.current?.click()}>
+            <button type="button" className="at-photo at-photo--camera" aria-label="Загрузить фон" onClick={() => file.current?.click()}>
               <IconCamera />
-            </Button>
+            </button>
           </li>
           <li>
-            <Button
+            <button
+              type="button"
               className={`at-photo${defaultSelected ? ' at-photo--on' : ''}`}
               aria-label="Фон по умолчанию"
               aria-pressed={defaultSelected}
@@ -57,16 +59,17 @@ export function BackgroundControls() {
                   <IconCheck />
                 </span>
               )}
-            </Button>
+            </button>
           </li>
           {list.map((bg, i) => (
             <li key={bg.id}>
-              <Button
+              <button
+                type="button"
                 className={`at-photo${bg.id === selected ? ' at-photo--on' : ''}`}
                 aria-label={`Мой фон ${i + 1}`}
                 aria-pressed={bg.id === selected}
-                onClick={() => {
-                  selectBackground(bg.id);
+                onClick={async () => {
+                  await selectBackground(bg.id);
                   refresh();
                 }}
               >
@@ -76,15 +79,19 @@ export function BackgroundControls() {
                     <IconCheck />
                   </span>
                 )}
-              </Button>
+              </button>
             </li>
           ))}
         </ul>
         {failed && <p className="bg-sheet__note">Не удалось прочитать файл: нужна картинка.</p>}
-        <FileInput
+        <input
           ref={file}
+          type="file"
           accept="image/*"
-          onFiles={async ([f]) => {
+          hidden
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = '';
             if (f) {
               const ok = await setBackgroundFromFile(f);
               setFailed(!ok);
@@ -99,7 +106,8 @@ export function BackgroundControls() {
         />
       </div>
       {selected && (
-        <Button
+        <button
+          type="button"
           className="sheet__card pf-remove"
           onClick={() => {
             removeBackground(selected);
@@ -107,28 +115,48 @@ export function BackgroundControls() {
           }}
         >
           Удалить выбранный фон
-        </Button>
+        </button>
       )}
 
-      <section className="sheet__card bg-sheet__card">
-        <label className="bg-sheet__label" htmlFor="bg-blur">
-          <IconBlur className="sheet__toggle-icon" aria-hidden="true" />
-          <span>Размытие</span>
-          <output className="bg-sheet__value">{blur}</output>
-        </label>
-        <Slider
-          id="bg-blur"
-          min={0}
-          max={60}
-          step={1}
-          value={blur}
-          onChange={(e) => {
-            const v = Number(e.target.value);
-            setBlurState(v);
-            setBlur(v);
-          }}
-        />
+      <section className="sheet__card bg-sheet__card" aria-labelledby="bg-color-label">
+        <div className="bg-sheet__label" id="bg-color-label">
+          <IconSheetPalette className="sheet__toggle-icon" aria-hidden="true" />
+          <span>Цвет фона</span>
+        </div>
+        <button type="button" className="bg-sheet__white" aria-pressed={white} onClick={() => {
+          selectWhiteBackground();
+          refresh();
+        }}>
+          <span className="bg-sheet__swatch" aria-hidden="true" />
+          Без обоев
+          {white && <IconCheck aria-hidden="true" />}
+        </button>
       </section>
+
+      {!white && <>
+        <section className="sheet__card bg-sheet__card">
+          <label className="bg-sheet__label" htmlFor="bg-blur">
+            <IconBlur className="sheet__toggle-icon" aria-hidden="true" />
+            <span>Размытие</span>
+            <output className="bg-sheet__value">{blur}</output>
+          </label>
+          <input
+            id="bg-blur"
+            className="bg-sheet__range"
+            type="range"
+            min={0}
+            max={60}
+            step={1}
+            value={blur}
+            onChange={(e) => {
+              const v = Number(e.target.value);
+              setBlurState(v);
+              setBlur(v);
+            }}
+          />
+        </section>
+
+      </>}
     </>
   );
 }

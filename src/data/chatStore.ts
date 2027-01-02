@@ -1,5 +1,4 @@
-import { unreadableHistory } from '../shared/storage/sessionVault';
-import { saveDialogResult, session, savedHistory, persistDialogs, forgetDialog, forgetDialogResult } from './chatSession';
+import { afterHistorySaved, saveDialogResult, session, savedHistory, persistDialogs, forgetDialog, forgetDialogResult } from './chatSession';
 import { useSyncExternalStore } from 'react';
 import { CHATS, type Chat } from './chats';
 import { MESSAGES, type Message, type MessageGroup } from './messages';
@@ -32,7 +31,11 @@ for (const chat of restored) {
   if (saved) {
     messages[chat.id] = saved.map(group => ({
       label: absoluteDay(group.label, session?.date),
-      messages: group.messages.map(m => m.from === 'me' ? { ...m, status: 'local' as const } : m),
+      messages: group.messages.map(m => {
+        const message = { ...m };
+        if (message.status === 'sending') message.status = 'sent';
+        return message;
+      }),
     }));
   } else if (!session && !messages[chat.id] && !chat.favorites && chat.lastMessage) {
     const yesterday = chat.time === 'Вчера';
@@ -75,11 +78,12 @@ for (const [chatId, saved] of Object.entries(restoredJournal.messages)) {
   for (const [id, message] of ordered) {
     reserveId(id);
     if (message && !original.has(id)) {
-      appendMessage(chatId, { ...message, status: 'local' });
+      appendMessage(chatId, { ...message, status: 'read' });
     }
   }
 }
 
+let typing: Record<string, boolean> = {};
 const listeners = new Set<() => void>();
 
 /**
@@ -95,7 +99,7 @@ function previewOf(groups: MessageGroup[] | undefined, kind?: Chat['kind']): Pic
     const lastAuthor = kind === 'group' && !last.service ? (last.from === 'me' ? 'Вы' : firstNameOf(last.author ?? '')) : undefined;
     return { lastMessage: text, time: last.time, outgoing: undefined, lastAuthor };
   }
-  return { lastMessage: text, time: last.time, outgoing: last.from === 'me' ? 'local' : undefined, lastAuthor: undefined };
+  return { lastMessage: text, time: last.time, outgoing: last.from === 'me' ? (last.status === 'read' || !last.status ? 'read' : 'sent') : undefined, lastAuthor: undefined };
 }
 
 let chats: Chat[] = restored.map(c => {
@@ -215,6 +219,7 @@ export function movePinned(id: string, direction: -1 | 1) {
 
 export function setBlockedMany(ids: string[], blocked: boolean) {
   const set = ordinary(ids);
+  if (blocked) set.forEach(id => { typing[id] = false; });
   chats = chats.map((c) => (set.has(c.id) ? { ...c, blocked } : c));
   emit();
 }
@@ -267,6 +272,11 @@ export function updateContact(id: string, patch: { name: string; phone: string }
 export function setSubscribed(id: string, subscribed: boolean) {
   chats = chats.map((c) => (c.id === id ? { ...c, subscribed } : c));
   emit();
+}
+
+/** Собеседник «печатает» */
+export function useTyping(chatId: string): boolean {
+  return useSyncExternalStore(subscribe, () => !!typing[chatId]);
 }
 
 export function markUnread(ids: string[]) {
@@ -326,7 +336,7 @@ export function setOpenChat(id: string | null) {
 function patchMessage(chatId: string, id: string, patch: Partial<Message>) {
   const history = getMessages(chatId).slice();
   const index = history.findIndex(g => g.messages.some(m => m.id === id));
-  if (index < 0) return;
+  if (index < 0) return; // Статус доставки может прийти уже после удаления.
   const group = history[index];
   history[index] = {
     ...group,
@@ -382,11 +392,11 @@ export function receiveMessage(
   return true;
 }
 
-/** Проверка прав группы, подпись канала и медленный режим. */
+/** Что хранилище групп добавляет к отправляемому сообщению (просмотры и подпись поста) и что делает после отправки (ответы участников) */
 interface SendHooks {
   canSend: (chatId: string, media: boolean) => boolean;
   decorate: (chatId: string) => Partial<Message>;
-  after: (chatId: string) => void;
+  after: (chatId: string, id: string, text: string) => void;
 }
 let sendHooks: SendHooks | null = null;
 export function registerSendHooks(hooks: SendHooks) {
@@ -428,15 +438,21 @@ export function addChat(chat: Chat, history: MessageGroup[] = []) {
   emit();
 }
 
-/** Добавление в демочат. Локальная запись ничего не говорит о доставке. */
+/** Показывать ли «печатает…» после отправки (демонстрация: ответа за этим не следует) */
+const SIMULATE_TYPING = true;
+
+/**
+ * Отправка сообщения: попадает в переписку и в превью чата; статус идёт «отправляется → отправлено → прочитано».
+ * С `test` уходит карточка теста: текст в ней необязателен. Возвращает номер нового сообщения.
+ */
 export function sendMessage(chatId: string, rawText: string, replyTo?: string, test?: Pick<Message, 'test' | 'testKind' | 'testOptions' | 'toSelf' | 'task' | 'taskOptions' | 'buttons' | 'forwarded' | 'image' | 'file'>): string | undefined {
-  if (unreadableHistory(chatId) || getChat(chatId)?.blocked || sendHooks?.canSend(chatId, Boolean(test?.image || test?.file)) === false) return;
+  if (getChat(chatId)?.blocked || sendHooks?.canSend(chatId, Boolean(test?.image || test?.file)) === false) return;
   const text = rawText.trim();
   if (!hasVisibleText(text) && !test?.test && !test?.task && !test?.image && !test?.file && !test?.buttons?.length) return;
 
   const recurring = test?.taskOptions?.permanent;
   const id = recurring ? 'assignment-' + journalId() : String(nextId++);
-  const message: Message = { id, from: 'me', text, ...timestamp(), status: 'local', ...sendHooks?.decorate(chatId), ...(replyTo ? { replyTo } : {}), ...test };
+  const message: Message = { id, from: 'me', text, ...timestamp(), status: 'sending', ...sendHooks?.decorate(chatId), ...(replyTo ? { replyTo } : {}), ...test };
   if (recurring && !saveJournalMessage(chatId, id, message)) return;
   appendMessage(chatId, message);
   reveal(chatId);
@@ -447,7 +463,30 @@ export function sendMessage(chatId: string, rawText: string, replyTo?: string, t
   setPreview(chatId);
   emit();
 
-  sendHooks?.after(chatId);
+  afterHistorySaved(chatId, () => {
+    setTimeout(() => patchMessage(chatId, id, { status: 'sent' }), 500);
+    setTimeout(() => patchMessage(chatId, id, { status: 'read' }), 1400);
+  });
+  sendHooks?.after(chatId, id, text);
+  // Собеседник иногда отвечает реакцией на ваше сообщение (в «Избранном» собеседника нет)
+  const peer = chats.find((c) => c.id === chatId);
+  if (peer && !peer.favorites && peer.online && !test?.toSelf && Math.random() < 0.6) {
+    const pool = ['❤️', '👍', '🔥', '🥰', '👏', '😁'];
+    setTimeout(() => patchMessage(chatId, id, { theirReaction: pool[Math.floor(Math.random() * pool.length)] }), 3000 + Math.random() * 2500);
+  }
+  if (chats.find((c) => c.id === chatId)?.online) {
+    if (SIMULATE_TYPING) {
+      setTimeout(() => {
+        if (getChat(chatId)?.blocked) return;
+        typing = { ...typing, [chatId]: true };
+        emit();
+      }, 2200);
+      setTimeout(() => {
+        typing = { ...typing, [chatId]: false };
+        emit();
+      }, 5200);
+    }
+  }
   return id;
 }
 
